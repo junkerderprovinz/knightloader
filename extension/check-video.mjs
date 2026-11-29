@@ -1202,10 +1202,20 @@ const PAGE_LABELS = {
   if (!/background: var\(--accent\)/.test(head) || !/color: var\(--accent-contrast\)/.test(head) || !/text-transform: uppercase/.test(head) || !/border-radius: min\(var\(--radius\), 6px\)/.test(head)) fail('a part\'s name is not a filled heading badge with rounded corners');
   if (/opacity|var\(--sub\)/.test(head) || /\.switch\[aria-checked="(true|false)"\]\s*\{/.test(css)) fail('a part\'s heading badge changes with its switch');
   // Nothing in the menu draws a line round itself: sub-cards, tiles, format
-  // rails, switches and the download button part by their fill alone. The
-  // one line left is the window's hairline, GlimStone's card edge.
+  // rails, switches and the download button part by their fill alone, and
+  // the window stands off the video by its step and its shadow.
   const lined = [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].filter(([, , body]) => /inset 0 0 0 1px|(^|[;\s])border(-top|-bottom|-left|-right)?:/.test(body)).map(([, sel]) => sel.replace(/\/\*[\s\S]*?\*\//g, '').trim());
-  if (lined.join() !== '.menu') fail(`inside the menu these draw a line: ${lined.filter((s) => s !== '.menu').join(', ')}`);
+  if (lined.length) fail(`these draw a line round themselves: ${lined.join(', ')}`);
+  // Disabled keeps a faint wash with its words at 38%, never see-through, and
+  // every transition reads the motion tokens.
+  const disabled = rule('.menu .segments button:disabled');
+  if (/opacity/.test(disabled) || !/var\(--disabled-wash\)/.test(disabled) || !/var\(--disabled-text\)/.test(disabled)) fail('a disabled format is dimmed with opacity, not the wash and the 38% words');
+  for (const m of css.matchAll(/(?<![\w-])transition\s*:\s*([^;}]+)/g)) {
+    if (m[1].trim() === 'none') continue;
+    for (const part of m[1].split(/,(?![^(]*\))/)) {
+      if (/\d(ms|s)\b/.test(part.replace(/var\([^)]*\)/g, '')) || !/var\(--motion-/.test(part)) fail(`"transition: ${part.trim()}" has a time or a curve of its own`);
+    }
+  }
   if (!/background: var\(--surface3\)/.test(rule('.segments')) || !/padding: 0\.2rem/.test(rule('.segments'))) fail('a format rail is not the groove one surface below its sub-card, padded 0.2rem');
   // A list is plain rows packed close, unfilled at rest and lit in the
   // accent's hover under the pointer; only the picked rows are filled.
@@ -1499,9 +1509,21 @@ for (const reduced of [false, true]) {
   const ratio = vm.runInContext('contrastRatio', ctx);
   const ink = vm.runInContext('contrastOn(DEFAULT_ACCENT)', ctx);
   const css = read('src', 'video-button.js');
+  // A token is a hex, a stone step tinted toward the accent, worked out here
+  // for the default one, or a fixed OKLCH colour.
+  const colour = (value) => {
+    const stone = /^oklch\(from var\(--accent\) ([\d.]+) min\(calc\(c \* ([\d.]+)\), ([\d.]+)\) h\)$/.exec(value);
+    if (stone) return vm.runInContext(`stoneOf(DEFAULT_ACCENT, ${stone[1]}, ${stone[2]}, ${stone[3]})`, ctx);
+    const fixed = /^oklch\(([\d.]+) ([\d.]+) ([\d.]+)\)$/.exec(value);
+    if (fixed) {
+      const [l, c, h] = fixed.slice(1).map(Number);
+      return vm.runInContext(`inkSrgb([${l}, ${c * Math.cos((h * Math.PI) / 180)}, ${c * Math.sin((h * Math.PI) / 180)}])`, ctx);
+    }
+    return /^#[0-9a-f]{6}$/i.test(value) ? value : undefined;
+  };
   const tokens = (selector) => {
     const block = css.slice(css.indexOf(selector)).split('}')[0];
-    return Object.fromEntries([...block.matchAll(/--([a-z0-9]+): (#[0-9a-f]{6})/g)].map((m) => [m[1], m[2]]));
+    return Object.fromEntries([...block.matchAll(/--([a-z0-9]+): ([^;]+);/g)].map((m) => [m[1], colour(m[2].trim())]).filter(([, v]) => v));
   };
   for (const [theme, t] of [['dark', tokens('.kl {')], ['light', tokens('.kl[data-theme="light"] {')]]) {
     for (const k of ['text', 'sub', 'ok', 'fail']) {
@@ -1512,9 +1534,10 @@ for (const reduced of [false, true]) {
     for (const [k, ground] of [['sub', 'surface2'], ['text', 'surface2'], ['sub', 'surface3'], ['text', 'raised']]) {
       if (!t[ground] || ratio(t[k], t[ground]) < 4.5) fail(`in the ${theme} theme --${k} on --${ground} is ${t[ground] ? ratio(t[k], t[ground]).toFixed(2) : 'missing'}`);
     }
-    // A switch's knob shows whether it is on, so on its sub-card it needs the
-    // 3:1 a control's outline does.
-    if (ratio(t.knob, t.surface2) < 3) fail(`in the ${theme} theme the knob on a sub-card is ${ratio(t.knob, t.surface2).toFixed(2)}:1, want 3:1`);
+    // A switch that is off reads by its track on the sub-card and by its knob
+    // on the track, each at the 3:1 a control's outline needs.
+    if (ratio(t.track, t.surface2) < 3) fail(`in the ${theme} theme the track on a sub-card is ${ratio(t.track, t.surface2).toFixed(2)}:1, want 3:1`);
+    if (ratio(t.knob, t.track) < 3) fail(`in the ${theme} theme the knob on its track is ${ratio(t.knob, t.track).toFixed(2)}:1, want 3:1`);
   }
   const gold = vm.runInContext('DEFAULT_ACCENT', ctx);
   if (ratio(ink, gold) < 4.5) fail(`the label on the accent is ${ratio(ink, gold).toFixed(2)}:1`);
