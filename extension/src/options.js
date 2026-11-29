@@ -385,7 +385,7 @@ function applyStaticText() {
   rowLabel('themeLabel', t('options.themeLabel'), t('options.themeHint', { system: t('options.themeSystem') }));
   rowLabel('oledLabel', t('options.oled'), t('options.oledHint'), oledEl);
   rowLabel('shapeLabel', t('options.shapeLabel'), t('options.shapeHint'));
-  rowLabel('lightLabel', t('options.lightLabel'), t('options.lightHint'));
+  rowLabel('lightLabel', t('options.lightLabel'), t('options.lightHint', { edge: t('options.lightEdge'), glow: t('options.lightGlow') }));
   rowLabel('glyphsLabel', t('options.glyphsLabel'), t('options.glyphsHint'));
   rowLabel('layoutLabel', t('options.layoutLabel'), t('options.layoutHint'));
 
