@@ -3,10 +3,12 @@ import {
   StyleSheet,
   Text as NativeText,
   TextInput as NativeTextInput,
+  View,
   type StyleProp,
   type TextInputProps,
   type TextProps,
   type TextStyle,
+  type ViewStyle,
 } from 'react-native';
 import { useT } from '../i18n/I18nContext';
 import { useAppearance } from '../theme/AppearanceContext';
@@ -67,11 +69,11 @@ export function TextInput(props: TextInputProps) {
   const { c } = useAppearance();
   const [focused, setFocused] = useState(false);
   const style = ready ? houseFont(props.style, false, lang) : props.style;
-  const raised = focused ? stepUp(c, StyleSheet.flatten(props.style)?.backgroundColor) : undefined;
-  return (
+  const { shell, field } = splitField(StyleSheet.flatten(style) ?? {});
+  const input = (
     <NativeTextInput
       {...props}
-      style={raised ? [style, { backgroundColor: raised }] : style}
+      style={field}
       onFocus={(e) => {
         setFocused(true);
         props.onFocus?.(e);
@@ -82,6 +84,28 @@ export function TextInput(props: TextInputProps) {
       }}
     />
   );
+  if (!shell) return input;
+  const raised = focused ? stepUp(c, shell.backgroundColor) : undefined;
+  return <View style={raised ? [shell, { backgroundColor: raised }] : shell}>{input}</View>;
+}
+
+/** What places the field and what it stands on, left to the view round a field that has a ground. */
+const SHELL = /^(margin|flex|alignSelf|width|minWidth|maxWidth|position|top|bottom|left|right|start|end|backgroundColor|boxShadow|border.*Radius)/;
+
+/**
+ * Splits a field's style between the view it stands in and the input itself.
+ *
+ * Android gives an input its theme's own padding back whenever its ground
+ * changes after it is drawn, as a theme or a focus step changes it, and the
+ * text then sits against the edge. The ground therefore lies on a view round
+ * the input, which keeps its own padding.
+ */
+function splitField(style: TextStyle): { shell: ViewStyle | null; field: TextStyle } {
+  if (style.backgroundColor === undefined && style.boxShadow === undefined) return { shell: null, field: style };
+  const shell: Record<string, unknown> = {};
+  const field: Record<string, unknown> = {};
+  for (const [k, v] of Object.entries(style)) (SHELL.test(k) ? shell : field)[k] = v;
+  return { shell: shell as ViewStyle, field: field as TextStyle };
 }
 
 /** The focus step of the field's wash, or for a field on a surface of its own the next surface up. */

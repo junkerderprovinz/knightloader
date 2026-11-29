@@ -791,6 +791,9 @@ jobs:
       - name: A well keeps to one row
         run: node check-well-selector.mjs
 
+      - name: A field's ground
+        run: node check-field-ground.mjs
+
   # Compiles and tests the desktop module on every relevant push, since
   # desktop.yml only runs for releases. Packaging stays in desktop.yml. gtk3 is
   # the tag the release build uses; without it Wails wants GTK 4.
