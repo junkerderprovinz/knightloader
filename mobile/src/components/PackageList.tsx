@@ -154,7 +154,7 @@ export default function PackageList({
   onSaveFile?: (task: Task, files: TorrentFileView[], index: number) => void;
 }) {
   const { t } = useT();
-  const { c, corners, accentInk } = useAppearance();
+  const { c, card, corners, accentInk } = useAppearance();
   const packages = groupByPackage(tasks);
 
   /** Which packages are open. Closed is the default, so the state records the
@@ -408,7 +408,7 @@ export default function PackageList({
         const seeds = onSeeding ? pkg.tasks.filter(seedingOn) : [];
         const stopped = onSeeding ? pkg.tasks.filter(seedingOff) : [];
         return (
-          <View style={[styles.header, { backgroundColor: c.surface2, ...corners.control }]}>
+          <View style={[styles.header, { backgroundColor: card.surface2, ...corners.control }]}>
             {/* The whole caption is the hit target, not the chevron: a folder
                 you open by hitting a 12-point glyph is a folder you miss. */}
             <TouchableOpacity
@@ -456,7 +456,7 @@ export default function PackageList({
             </TouchableOpacity>
             {onSetEnabled && (
               <IconBadge
-                icon={<Power color={c.textSub} hole={c.surface2} />}
+                icon={<Power color={c.textSub} hole={card.surface2} />}
                 onPress={() => scharf || onSetEnabled(pkg.tasks, allOff)}
                 accessibilityLabel={t(allOff ? 'packages.enable' : 'packages.disable')}
               />
@@ -522,7 +522,7 @@ export default function PackageList({
          * same.
          */
         empty={
-          <Arrive style={[styles.empty, { backgroundColor: c.surface, ...corners.card }]}>
+          <Arrive style={[styles.empty, { backgroundColor: card.surface, ...corners.card }]}>
             <View style={styles.emptyGlyph}>
               <Folder color={c.textMuted} size={44} />
             </View>

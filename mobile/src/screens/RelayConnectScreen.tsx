@@ -51,7 +51,7 @@ export default function RelayConnectScreen({
   onBack: () => void;
 }) {
   const { t } = useT();
-  const { c, accent, corners } = useAppearance();
+  const { c, card, accent, corners } = useAppearance();
   const [phrase, setPhrase] = useState('');
   // The relay field as typed, or as the last scanned code filled it. Empty is
   // the project relay, as in the browser extension.
@@ -376,7 +376,7 @@ export default function RelayConnectScreen({
         <>
           <Text style={[styles.sectionTitle, { color: c.textMuted }]}>{t('relay.instancesTitle')}</Text>
           {sibs.map((item) => (
-            <View key={item.instanceId} style={[styles.row, { backgroundColor: c.surface, ...corners.card }]}>
+            <View key={item.instanceId} style={[styles.row, { backgroundColor: card.surface, ...corners.card }]}>
               <View style={styles.rowText}>
                 <Text style={[styles.rowName, { color: c.text }]}>{item.name || item.instanceId}</Text>
                 <Text style={[styles.rowSub, { color: c.textMuted }]} numberOfLines={1}>
@@ -395,7 +395,7 @@ export default function RelayConnectScreen({
              empty state takes in the web UI, converted through boxForInk
              because a drawn glyph fills less than the box it is handed. */}
           {sibs.length === 0 && !searching && (
-            <View style={[styles.empty, { backgroundColor: c.surface, ...corners.card }]}>
+            <View style={[styles.empty, { backgroundColor: card.surface, ...corners.card }]}>
               <View style={styles.emptyIcon}>
                 <Connect color={c.textMuted} size={boxForInk(26)} />
               </View>

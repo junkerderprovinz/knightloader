@@ -99,6 +99,9 @@ export interface Appearance {
   setLayout: (l: Layout) => void;
   /** The palette inside a card without cards, which lies on the ground. */
   flatPalette: Palette;
+  /** The palette of a card or a list row the page draws by hand: without
+   *  cards its surface is the ground, so the row rests without a fill. */
+  card: Palette;
 
   /** True when a local override is in force for that axis. */
   overridden: { accent: boolean; shape: boolean; theme: boolean; rainbow: boolean };
@@ -422,6 +425,7 @@ export function AppearanceProvider({ children }: { children: ReactNode }) {
     // being switched off.
     const look = dark ? (oled ? 'oled' : 'dark') : 'light';
     const c = paletteFor(look, accent);
+    const flatPalette = paletteFor(look, accent, true);
 
     const shape = override.shape ?? asShape(instance?.shape) ?? DEFAULT_SHAPE;
 
@@ -455,7 +459,8 @@ export function AppearanceProvider({ children }: { children: ReactNode }) {
       setGlyphs,
       layout,
       setLayout,
-      flatPalette: paletteFor(look, accent, true),
+      flatPalette,
+      card: layout === 'flat' ? flatPalette : c,
       overridden: {
         accent: override.accent !== undefined,
         shape: override.shape !== undefined,
@@ -534,6 +539,6 @@ export function useAppearance(): Appearance {
  */
 export function CardPalette({ children }: { children: ReactNode }) {
   const a = useAppearance();
-  const value = useMemo(() => (a.layout === 'flat' ? { ...a, c: a.flatPalette } : a), [a]);
+  const value = useMemo(() => (a.layout === 'flat' ? { ...a, c: a.flatPalette, card: a.flatPalette } : a), [a]);
   return <AppearanceCtx.Provider value={value}>{children}</AppearanceCtx.Provider>;
 }

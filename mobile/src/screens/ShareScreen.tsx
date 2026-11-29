@@ -52,7 +52,7 @@ export default function ShareScreen({
   onClose: () => void;
 }) {
   const { t } = useT();
-  const { c, corners } = useAppearance();
+  const { c, card, corners } = useAppearance();
   const unreadable = text === UNREADABLE_FILE;
   const [phase, setPhase] = useState<Phase>({ kind: unreadable ? 'unreadable' : 'loading' });
 
@@ -116,7 +116,7 @@ export default function ShareScreen({
 
       {phase.kind === 'unreadable' && (
         <>
-          <Arrive style={[styles.card, { backgroundColor: c.surface, ...corners.card }]}>
+          <Arrive style={[styles.card, { backgroundColor: card.surface, ...corners.card }]}>
             <Text style={[styles.message, { color: c.textMuted }]}>{t('share.fileUnreadable')}</Text>
           </Arrive>
           <View style={styles.actions}>
@@ -128,7 +128,7 @@ export default function ShareScreen({
       {phase.kind === 'loading' && <ActivityIndicator color={c.textMuted} />}
 
       {phase.kind === 'unpaired' && (
-        <Arrive style={[styles.card, { backgroundColor: c.surface, ...corners.card }]}>
+        <Arrive style={[styles.card, { backgroundColor: card.surface, ...corners.card }]}>
           <Connect color={c.textMuted} />
           <Text style={[styles.message, { color: c.textMuted }]}>{t('share.noConnection')}</Text>
           <GlimButton
@@ -147,7 +147,7 @@ export default function ShareScreen({
             {phase.list.map((conn) => (
               <Arrive key={conn.id}>
                 <CardButton
-                  style={[styles.row, { backgroundColor: c.surface, ...corners.card }]}
+                  style={[styles.row, { backgroundColor: card.surface, ...corners.card }]}
                   onPress={() => void send(conn)}
                 >
                   <Image source={MARK} style={styles.rowMark} resizeMode="contain" />
@@ -166,7 +166,7 @@ export default function ShareScreen({
       )}
 
       {phase.kind === 'probing' && (
-        <Arrive style={[styles.card, { backgroundColor: c.surface, ...corners.card }]}>
+        <Arrive style={[styles.card, { backgroundColor: card.surface, ...corners.card }]}>
           <ActivityIndicator color={c.textMuted} />
           <Text style={[styles.message, { color: c.textMuted }]}>{t('video.probing')}</Text>
         </Arrive>
@@ -189,7 +189,7 @@ export default function ShareScreen({
       )}
 
       {phase.kind === 'busy' && (
-        <Arrive style={[styles.card, { backgroundColor: c.surface, ...corners.card }]}>
+        <Arrive style={[styles.card, { backgroundColor: card.surface, ...corners.card }]}>
           <ActivityIndicator color={c.textMuted} />
           <Text style={[styles.message, { color: c.textMuted }]}>{t('share.adding')}</Text>
         </Arrive>
@@ -197,7 +197,7 @@ export default function ShareScreen({
 
       {phase.kind === 'done' && (
         <>
-          <Arrive style={[styles.card, { backgroundColor: c.surface, ...corners.card }]}>
+          <Arrive style={[styles.card, { backgroundColor: card.surface, ...corners.card }]}>
             <Text style={[styles.message, { color: phase.count > 0 ? c.statusOkText : c.textMuted }]}>{result(phase)}</Text>
           </Arrive>
           <View style={styles.actions}>
@@ -209,7 +209,7 @@ export default function ShareScreen({
 
       {phase.kind === 'error' && (
         <>
-          <Arrive style={[styles.card, { backgroundColor: c.surface, ...corners.card }]}>
+          <Arrive style={[styles.card, { backgroundColor: card.surface, ...corners.card }]}>
             <Text style={[styles.message, { color: c.statusFailSolid }]}>
               {t('share.failed', { error: phase.message })}
             </Text>

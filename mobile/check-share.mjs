@@ -133,7 +133,7 @@ const modules = {
   '../components/VideoChoice': { VideoChoice: 'VideoChoice', VideoPicker: 'VideoPicker' },
   '../storage/connections': { listConnections: async () => connections },
   '../watch/watch': { startWatch: async () => {} },
-  '../theme/AppearanceContext': { useAppearance: () => ({ c: {}, corners: { card: {} } }) },
+  '../theme/AppearanceContext': { useAppearance: () => ({ c: {}, card: {}, corners: { card: {} } }) },
   '../theme/tokens': { TYPE: {} },
   '../i18n/I18nContext': { useT: () => ({ t }) },
   '../components/glim': {

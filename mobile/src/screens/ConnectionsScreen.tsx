@@ -131,13 +131,13 @@ function behindKind(t: ReturnType<typeof useT>['t'], d: BehindDevice): string {
 
 /** The card of a phone, an extension or a device left behind. */
 function DeviceCard({ name, hue, badges, line }: { name: string; hue?: string; badges: ReactNode; line: string }) {
-  const { c, corners, rainbow } = useAppearance();
+  const { c, card, corners, rainbow } = useAppearance();
   return (
     <View
       style={[
         styles.row,
-        { backgroundColor: c.surface, ...corners.card },
-        hue && !rainbow.reactive ? { backgroundColor: blend(c.surface, hue, 0.16) } : null,
+        { backgroundColor: card.surface, ...corners.card },
+        hue && !rainbow.reactive ? { backgroundColor: blend(card.surface, hue, 0.16) } : null,
       ]}
     >
       <View style={styles.rowMark}>
@@ -186,7 +186,7 @@ export default function ConnectionsScreen({
   onOpenSettings: () => void;
 }) {
   const { t, lang } = useT();
-  const { c, accent, corners, hueAt, rainbow } = useAppearance();
+  const { c, card, accent, corners, hueAt, rainbow } = useAppearance();
   const wide = useWide();
   const [connections, setConnections] = useState<ServerConnection[]>([]);
   const [loaded, setLoaded] = useState(false);
@@ -441,7 +441,7 @@ export default function ConnectionsScreen({
                   the top line and the graph sits under them inside the same
                   card, so the group's numbers and the group's curve are one
                   object rather than two saying the same thing. */}
-              <Arrive style={[styles.summary, { backgroundColor: c.surface, ...corners.card }]}>
+              <Arrive style={[styles.summary, { backgroundColor: card.surface, ...corners.card }]}>
                 <View style={styles.summaryTop}>
                   <View style={styles.summaryText}>
                     <Text style={[styles.summaryTitle, { color: c.text }]}>{t('overview.title')}</Text>
@@ -557,9 +557,9 @@ export default function ConnectionsScreen({
               <CardButton
                 style={[
                   styles.row,
-                  { backgroundColor: c.surface, ...corners.card },
+                  { backgroundColor: card.surface, ...corners.card },
                   hue && (!rainbow.reactive || laeuft)
-                    ? { backgroundColor: blend(c.surface, hue, laeuft ? 0.22 : 0.16) }
+                    ? { backgroundColor: blend(card.surface, hue, laeuft ? 0.22 : 0.16) }
                     : null,
                 ]}
                 onPress={() => activate(item)}
@@ -631,7 +631,7 @@ export default function ConnectionsScreen({
            a drawn glyph fills less than the box it is handed. */
         ListEmptyComponent={
           loaded ? (
-            <Arrive style={[styles.empty, { backgroundColor: c.surface, ...corners.card }]}>
+            <Arrive style={[styles.empty, { backgroundColor: card.surface, ...corners.card }]}>
               <View style={styles.emptyIcon}>
                 <Connect color={c.textMuted} size={boxForInk(26)} />
               </View>

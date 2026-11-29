@@ -128,7 +128,7 @@ export default function TaskRow({
   files?: (hue: string) => ReactNode;
 }) {
   const { t } = useT();
-  const { c, accent, accentInk, corners, hueAt, rainbow } = useAppearance();
+  const { c, card, accent, accentInk, corners, hueAt, rainbow } = useAppearance();
   // The rainbow hands colours out by position, so this row's colour comes from
   // where it sits rather than from its id. A hash keeps a row's colour when the
   // rows above it finish, and with three rows and eight colours it gives two
@@ -167,7 +167,7 @@ export default function TaskRow({
     <View
       style={[
         styles.row,
-        { backgroundColor: c.surface, ...corners.card },
+        { backgroundColor: card.surface, ...corners.card },
         // The row carries a wash of its colour. Without it the hue reaches the
         // row only through the progress bar, which turns green when a download
         // finishes, so a list of finished downloads would show nothing of the
@@ -184,7 +184,7 @@ export default function TaskRow({
         // A parked row has none: the wash is its colour, and colour is what a
         // parked row gives up.
         hue && !parked && (!rainbow.reactive || task.status === 'running')
-          ? { backgroundColor: blend(c.surface, hue, task.status === 'running' ? 0.22 : 0.16) }
+          ? { backgroundColor: blend(card.surface, hue, task.status === 'running' ? 0.22 : 0.16) }
           : null,
       ]}
     >
@@ -199,7 +199,7 @@ export default function TaskRow({
         </View>
 
         {task.status === 'running' && (
-          <View style={[styles.progressTrack, { backgroundColor: c.surface2, ...corners.pill }]}>
+          <View style={[styles.progressTrack, { backgroundColor: card.surface2, ...corners.pill }]}>
             <View
               style={[
                 styles.progressFill,
@@ -211,7 +211,7 @@ export default function TaskRow({
           </View>
         )}
         {(unpack || checkPct !== null) && (
-          <View style={[styles.progressTrack, { backgroundColor: c.surface2, ...corners.pill }]}>
+          <View style={[styles.progressTrack, { backgroundColor: card.surface2, ...corners.pill }]}>
             {/* Cut into segments where the web stripes it: the row's own colour
                 already means working, so the texture is what tells unpacking
                 from downloading. A size nobody knows fills the track. */}
@@ -303,7 +303,7 @@ export default function TaskRow({
           be parked on its own. */}
       {onSwitch && (
         <IconBadge
-          icon={<Power color={c.textSub} hole={c.surface2} />}
+          icon={<Power color={c.textSub} hole={card.surface2} />}
           onPress={onSwitch}
           accessibilityLabel={t(task.enabled ? 'task.disable' : 'task.enable')}
         />
