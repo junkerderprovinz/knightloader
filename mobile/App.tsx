@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, BackHandler, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, BackHandler, Image, StyleSheet, View } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useFonts } from 'expo-font';
@@ -79,7 +79,7 @@ export default function App() {
 }
 
 function Shell() {
-  const { c, accent, accentInk, dark, setInstanceAppearance } = useAppearance();
+  const { c, accent, accentInk, dark, light, setInstanceAppearance } = useAppearance();
   // Android draws every app edge to edge, so with three-button navigation the
   // bar covers the foot of each screen unless the screens stop above it.
   const insets = useSafeAreaInsets();
@@ -463,6 +463,12 @@ function Shell() {
           </View>
         </NavigationContainer>
       </CaptchaWatch>
+      {/* The stone, the light's hidden level: a fine grain over every screen,
+          out of the finger's way. Each speck lightens or darkens what is under
+          it, so the page keeps its colours. */}
+      {light === 'stone' && (
+        <Image source={GRAIN} resizeMode="repeat" pointerEvents="none" style={styles.grain} />
+      )}
     </HouseFontReady>
   );
 }
@@ -478,8 +484,11 @@ const navFonts = (lang: string) => ({
   heavy: { fontFamily: familyFor(600, lang), fontWeight: 'normal' as const },
 });
 
+const GRAIN = require('./assets/grain.png');
+
 const styles = StyleSheet.create({
   // The ground colour is applied inline from the resolved tokens rather than
   // baked in here: a stylesheet is built once and cannot follow a theme change.
   loading: { flex: 1, alignItems: 'center', justifyContent: 'center' },
+  grain: { position: 'absolute', top: 0, left: 0, width: '100%', height: '100%', opacity: 0.1, mixBlendMode: 'overlay' },
 });
