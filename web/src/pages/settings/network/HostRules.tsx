@@ -171,9 +171,9 @@ export function HostRulesCard({ hue }: { hue: number }) {
 
       {rowCount === 0 ? (
         // Inside the card rather than an EmptyState, which would hide Add.
-        <p className="py-6 text-center text-sm text-carbon-textSub">
+        <p className="py-6 text-center text-sm text-stone-textSub">
           {t('settings.hostRules.empty')}
-          <span className="mt-1 block text-meta text-carbon-textMuted">{t('settings.hostRules.emptyHint')}</span>
+          <span className="mt-1 block text-meta text-stone-textMuted">{t('settings.hostRules.emptyHint')}</span>
         </p>
       ) : (
         <ul className="flex flex-col">
@@ -317,7 +317,7 @@ function HostRuleRow({
   };
 
   return (
-    <li className={last ? '' : 'border-b border-carbon-border/60'}>
+    <li className={last ? '' : 'border-b border-stone-border/60'}>
       <div className="grid grid-cols-[1fr_auto] items-center gap-3 py-2.5">
         <button
           type="button"
@@ -325,12 +325,12 @@ function HostRuleRow({
           aria-haspopup="dialog"
           className="flex min-w-0 items-center gap-3 text-start"
         >
-          <span className="glim-num w-5 shrink-0 text-xs text-carbon-textMuted">{index + 1}</span>
-          <span dir="ltr" className="min-w-0 flex-1 truncate text-sm text-carbon-text">
-            {host || <span className="text-carbon-textMuted">{t('settings.hostRules.pattern')}</span>}
+          <span className="glim-num w-5 shrink-0 text-xs text-stone-textMuted">{index + 1}</span>
+          <span dir="ltr" className="min-w-0 flex-1 truncate text-sm text-stone-text">
+            {host || <span className="text-stone-textMuted">{t('settings.hostRules.pattern')}</span>}
           </span>
           {prefer && (
-            <span className="hidden truncate text-xs text-carbon-textMuted md:block md:max-w-[10rem]">
+            <span className="hidden truncate text-xs text-stone-textMuted md:block md:max-w-[10rem]">
               {labelOf(prefer)}
             </span>
           )}
@@ -519,7 +519,7 @@ function RetryNumber({
 /** Summary keeps its width when empty, so the numbers stay in their columns. */
 function Summary({ value, icon }: { value?: number; icon: ReactNode }) {
   return (
-    <span className="hidden w-12 shrink-0 items-center justify-end gap-1 text-xs text-carbon-textMuted sm:flex">
+    <span className="hidden w-12 shrink-0 items-center justify-end gap-1 text-xs text-stone-textMuted sm:flex">
       {value ? (
         <>
           {icon}

@@ -570,9 +570,9 @@ export function Resolvers() {
             phone, and the pickers would have to cut their labels short. */}
         <div className="glim-well p-0">
           {presetRows.length === 0 ? (
-            <p className="px-4 py-3 text-sm text-carbon-textMuted">{t('settings.resolvers.presetsEmpty')}</p>
+            <p className="px-4 py-3 text-sm text-stone-textMuted">{t('settings.resolvers.presetsEmpty')}</p>
           ) : (
-            <ul className="flex flex-col divide-y divide-carbon-border/40" aria-label={t('settings.resolvers.variantDefaults')}>
+            <ul className="flex flex-col divide-y divide-stone-border/40" aria-label={t('settings.resolvers.variantDefaults')}>
               {presetRows.map(([host, preset], i) => {
                 const pickers = presetPickers({
                   preset,
@@ -590,7 +590,7 @@ export function Resolvers() {
                       {/* Read-only, since the host is the lookup key; remove the
                           site and add it again instead. */}
                       <div className="flex items-center gap-2">
-                        <span className="flex min-w-0 flex-1 items-center gap-1 text-sm font-medium text-carbon-text">
+                        <span className="flex min-w-0 flex-1 items-center gap-1 text-sm font-medium text-stone-text">
                           <span className="min-w-0 break-words">{host}</span>
                           {hostMenus[host]?.known === false && (
                             <InfoBubble tip={t('settings.resolvers.presetFormatsUnknown', { host })} />

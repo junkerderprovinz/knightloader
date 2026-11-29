@@ -163,15 +163,15 @@ export function IdleActionBanner() {
     if (!failed || dismissed === failed.at) return null;
     return (
       <div className="fixed bottom-[calc(1.25rem+var(--phone-bar-space))] start-5 z-40 max-w-sm">
-        <div role="status" aria-live="polite" className="glim-card glim-fade flex items-start gap-3 px-4 py-3 text-xs">
+        <div role="status" aria-live="polite" className="glim-card glim-overlay glim-fade flex items-start gap-3 px-4 py-3 text-xs">
           <span className="text-statusWarn" aria-hidden="true">
             <IconWarning width={15} height={15} />
           </span>
           <span className="flex flex-col gap-1">
-            <span className="text-carbon-text">{t('idleAction.failedTitle')}</span>
+            <span className="text-stone-text">{t('idleAction.failedTitle')}</span>
             {/* No deployment, which would cost a request on every page load;
                 the linked settings card gives the container-specific text. */}
-            <span className="text-carbon-textSub">
+            <span className="text-stone-textSub">
               <FailedRun failed={failed} />
             </span>
             <Button
@@ -220,12 +220,12 @@ export function IdleActionBanner() {
         aria-live="polite"
         className="glim-card glim-fade flex items-center gap-3 px-4 py-3 text-xs"
       >
-        <span className="text-carbon-textMuted" aria-hidden="true">
+        <span className="text-stone-textMuted" aria-hidden="true">
           {actionIcon[state.action ?? ''] ?? <IconSchedules width={15} height={15} />}
         </span>
         <span className="flex flex-col gap-0.5">
-          <span className="text-carbon-text">{t('idleAction.title')}</span>
-          <span className="glim-num text-carbon-textSub">
+          <span className="text-stone-text">{t('idleAction.title')}</span>
+          <span className="glim-num text-stone-textSub">
             {actionLabel} {remaining !== null && t('idleAction.in', { countdown: fmtCountdown(remaining) })}
           </span>
         </span>

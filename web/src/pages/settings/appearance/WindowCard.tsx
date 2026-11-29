@@ -57,7 +57,7 @@ export function WindowCard({ hue }: { hue: number }) {
   return (
     <Card hue={hue} data-new="window-card" className="flex flex-col gap-4">
       <SectionTitle hint={t('settings.window.hint')}>{t('settings.window.title')}</SectionTitle>
-      {noTray && <p className="text-sm text-carbon-textSub">{t('settings.window.noTray')}</p>}
+      {noTray && <p className="text-sm text-stone-textSub">{t('settings.window.noTray')}</p>}
       <ToggleRow
         hue={0}
         label={t('tray.startHidden')}
@@ -111,7 +111,7 @@ export function BrowserWindowCard({ hue }: { hue: number }) {
   return (
     <Card hue={hue} data-new="desktop-card" className="flex flex-col gap-4">
       <SectionTitle hint={t('settings.window.hint')}>{t('settings.window.title')}</SectionTitle>
-      <p className="text-sm text-carbon-textSub">{t('settings.window.desktopOnly')}</p>
+      <p className="text-sm text-stone-textSub">{t('settings.window.desktopOnly')}</p>
       <KeepAwakeRow />
     </Card>
   );

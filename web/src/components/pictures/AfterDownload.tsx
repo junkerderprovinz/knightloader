@@ -258,7 +258,7 @@ function Caption({ box, className, name, on }: { box: Box; className: string; na
   return (
     <foreignObject {...box}>
       <div
-        className={`flex h-full flex-col text-meta leading-tight ${className} ${on ? 'text-carbon-text' : 'text-carbon-textMuted'}`}
+        className={`flex h-full flex-col text-meta leading-tight ${className} ${on ? 'text-stone-text' : 'text-stone-textMuted'}`}
       >
         <span className="max-w-full break-words">{name}</span>
         {!on && <span>{t('settings.modules.off')}</span>}

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { ACCENTS, RAINBOW } from './appearance';
-import { INK_LIGHTNESS, MIN_TEXT_CONTRAST, accentHovers, accentInks, contrastOn, contrastRatio, darkenTo, lightenTo } from './contrast';
+import { INK_LIGHTNESS, MIN_HOVER_STEP, MIN_TEXT_CONTRAST, accentHovers, accentInks, contrastOn, contrastRatio, darkenTo, lightenTo } from './contrast';
 
 const EXTREMES = {
   'near white': '#FAFAFA',
@@ -155,8 +155,21 @@ describe('the hover of an accent fill', () => {
     expect(dark).toBeUndefined();
   });
 
-  it('keeps the stylesheet hover on every preset', () => {
-    for (const a of ACCENTS) expect(accentHovers(a.hex), a.name).toEqual({ light: undefined, dark: undefined });
+  it('steps a light accent toward its ink on the dark theme, where the step toward the text would barely move it', () => {
+    const { light, dark } = accentHovers('#FCC419');
+    expect(light).toBeUndefined();
+    expect(contrastRatio('#FCC419', dark!)).toBeGreaterThanOrEqual(MIN_HOVER_STEP);
+    expect(contrastRatio(contrastOn('#FCC419'), dark!)).toBeGreaterThanOrEqual(MIN_TEXT_CONTRAST);
+  });
+
+  it('hovers every preset a visible step on both themes and keeps its ink', () => {
+    for (const a of ACCENTS) {
+      for (const hover of Object.values(accentHovers(a.hex))) {
+        if (hover === undefined) continue;
+        expect(contrastRatio(a.hex, hover), a.name).toBeGreaterThanOrEqual(MIN_HOVER_STEP);
+        expect(contrastRatio(contrastOn(a.hex), hover), a.name).toBeGreaterThanOrEqual(MIN_TEXT_CONTRAST);
+      }
+    }
   });
 
   it('sets nothing for a colour that is not a six-digit hex', () => {

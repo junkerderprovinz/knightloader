@@ -20,14 +20,14 @@ const STROKE: Record<KindTone, string> = {
   fail: 'stroke-statusFailSolid',
   warn: 'stroke-statusWarnSolid',
   run: 'stroke-accent',
-  neutral: 'stroke-carbon-surface3',
+  neutral: 'stroke-stone-surface3',
   ok: 'stroke-statusOkSolid',
 };
 const DOT: Record<KindTone, string> = {
   fail: 'bg-statusFailSolid',
   warn: 'bg-statusWarnSolid',
   run: 'bg-accent',
-  neutral: 'bg-carbon-surface3',
+  neutral: 'bg-stone-surface3',
   ok: 'bg-statusOkSolid',
 };
 const VERDICT: Record<KindTone, TranslationKey> = {
@@ -116,7 +116,7 @@ function StatusRing({
         <svg viewBox="0 0 64 64" aria-hidden="true" className="block h-full w-full overflow-visible fill-none stroke-6">
           <g transform="rotate(-90 32 32)">
             {percent !== null || segments.length === 0 ? (
-              <circle cx="32" cy="32" r={RADIUS} className="stroke-carbon-surface2" />
+              <circle cx="32" cy="32" r={RADIUS} className="stroke-stone-surface2" />
             ) : (
               segments.map((s, i) => (
                 <circle
@@ -213,8 +213,8 @@ export function OverviewHero({
       : state === 'done'
         ? 'text-statusOk'
         : state === 'running'
-          ? 'text-carbon-text'
-          : 'text-carbon-textMuted';
+          ? 'text-stone-text'
+          : 'text-stone-textMuted';
   const ring = <StatusRing segments={segments} percent={progress} centre={centre} ink={ink} />;
 
   return (
@@ -227,8 +227,8 @@ export function OverviewHero({
         ring
       )}
       <div className="min-w-0 flex-1 basis-48">
-        <h2 className="text-[22px] font-semibold leading-tight text-carbon-text">{title}</h2>
-        <p className="glim-num mt-1 text-sm text-carbon-textSub">{line.join(' · ')}</p>
+        <h2 className="text-[22px] font-semibold leading-tight text-stone-text">{title}</h2>
+        <p className="glim-num mt-1 text-sm text-stone-textSub">{line.join(' · ')}</p>
       </div>
     </div>
   );

@@ -63,7 +63,7 @@ export function WhatsNewEntry({ onOpen }: { onOpen: () => void }) {
       }}
     >
       <span className="min-w-0 flex-1 truncate text-start">{title}</span>
-      {unseen > 0 && <span className="glim-num text-carbon-textSub">{unseen}</span>}
+      {unseen > 0 && <span className="glim-num text-stone-textSub">{unseen}</span>}
     </Button>
   );
 }

@@ -46,8 +46,8 @@ const PINNED = /\babsolute\b/;
 const FULL_HEIGHT = /\binset-y-(?:px|0)\b/;
 const TRAILING = /\b(?:end|right)-[A-Za-z0-9.[\]]+/;
 const CONTROLS = /\bflex\b/;
-// Anchored so `bg-carbon-surface2/80` and `bg-carbon-hover/50` are caught too.
-const OWN_FILL = /\bbg-carbon-[A-Za-z0-9]+(?:\/\d+)?/;
+// Anchored so `bg-stone-surface2/80` and `bg-stone-surface3/50` are caught too.
+const OWN_FILL = /\bbg-stone-[A-Za-z0-9]+(?:\/\d+)?/;
 const ROW_GROUND = 'bg-[var(--row-ground)]';
 
 let failed = 0;

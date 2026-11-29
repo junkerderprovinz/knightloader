@@ -46,9 +46,9 @@ export function LogCard({ task, base, hue }: { task: Task; base: string; hue?: n
       <SectionTitle hint={t('detail.log.hint')}>{t('detail.log.title')}</SectionTitle>
 
       {!local ? (
-        <span className="text-sm text-carbon-textMuted">{t('detail.log.remote')}</span>
+        <span className="text-sm text-stone-textMuted">{t('detail.log.remote')}</span>
       ) : lines === null ? (
-        <span className="text-sm text-carbon-textMuted">{t('common.loading')}</span>
+        <span className="text-sm text-stone-textMuted">{t('common.loading')}</span>
       ) : lines.length === 0 ? (
         <EmptyState nested title={t('detail.log.empty')} hint={t('detail.log.emptyHint')} />
       ) : (
@@ -56,7 +56,7 @@ export function LogCard({ task, base, hue }: { task: Task; base: string; hue?: n
         <pre
           dir="ltr"
           className="max-h-64 overflow-auto whitespace-pre-wrap break-all rounded-[var(--radius-control)]
-            bg-carbon-surface2 p-4 font-mono text-meta leading-relaxed text-carbon-textSub"
+            bg-stone-surface2 p-4 font-mono text-meta leading-relaxed text-stone-textSub"
         >
           {lines.map((l) => l.line).join('\n')}
         </pre>

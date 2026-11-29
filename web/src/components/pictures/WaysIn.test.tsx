@@ -65,7 +65,7 @@ describe('the picture of the ways into the collector', () => {
       ['cnl', 'Off'],
       ['phone', 'Not set up'],
     ]) {
-      expect(line(id).getAttribute('stroke')).toBe('var(--carbon-text-muted)');
+      expect(line(id).getAttribute('stroke')).toBe('var(--stone-text-muted)');
       expect(line(id).getAttribute('stroke-dasharray')).toBe('2 7');
       expect(way(id).textContent).toContain(word);
     }
@@ -116,7 +116,7 @@ describe('the picture of the ways into the collector', () => {
     const width = vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(1200);
     await draw();
     const wide = host.querySelector('[data-new="ways-in"] > svg')!;
-    const nodes = [...wide.querySelectorAll('[data-way] circle[fill="var(--carbon-surface2)"]')].map((c) =>
+    const nodes = [...wide.querySelectorAll('[data-way] circle[fill="var(--stone-surface2)"]')].map((c) =>
       Number(c.getAttribute('cx')),
     );
     // Each side keeps room for its names and nothing more.

@@ -159,7 +159,7 @@ export function Dashboard() {
           >
             <div>
               <div className="glim-eyebrow">{t('overview.totalSpeed')}</div>
-              <div className="glim-num mt-1 text-[38px] font-semibold leading-none tracking-tight text-carbon-text">
+              <div className="glim-num mt-1 text-[38px] font-semibold leading-none tracking-tight text-stone-text">
                 {fmtRate(counts.speed)}
               </div>
               <div className="mt-4">
@@ -185,11 +185,11 @@ export function Dashboard() {
             {recent.length === 0 ? (
               <EmptyState nested icon={<IconDownload width={26} height={26} />} title={t('overview.noDownloads')} />
             ) : (
-              <div className="glim-well divide-y divide-carbon-border/60 p-0">
+              <div className="glim-well divide-y divide-stone-border/60 p-0">
                 {recent.map((x) => (
                   <div key={x.id} className="flex items-center gap-4 px-5 py-3">
                     <div className="min-w-0 flex-1">
-                      <div className="truncate text-sm text-carbon-text">{x.name || x.url}</div>
+                      <div className="truncate text-sm text-stone-text">{x.name || x.url}</div>
                       <div className="mt-1.5 max-w-xs">
                         <ProgressBar
                           percent={pct(x.loaded, x.size, x.status === 'done')}
@@ -200,7 +200,7 @@ export function Dashboard() {
                         />
                       </div>
                     </div>
-                    <span className="glim-num text-xs text-carbon-textSub">{fmtBytes(x.size)}</span>
+                    <span className="glim-num text-xs text-stone-textSub">{fmtBytes(x.size)}</span>
                     <StatusPill status={rowState(x)} />
                   </div>
                 ))}
@@ -212,7 +212,7 @@ export function Dashboard() {
         return (
           <Card hue={hue} className="flex flex-col gap-3">
             <SectionTitle>{t('overview.instances')}</SectionTitle>
-            <div className="glim-well divide-y divide-carbon-border/60 p-0">
+            <div className="glim-well divide-y divide-stone-border/60 p-0">
               <InstanceRow name={settings?.instanceName || t('instances.thisInstance')} base="/api" local />
               {(instances ?? []).map((i) => (
                 <InstanceRow
@@ -242,7 +242,7 @@ export function Dashboard() {
         <span
           aria-hidden
           onPointerDown={(e) => drag.press(e, id)}
-          className="flex h-[var(--btn-h)] w-6 shrink-0 cursor-grab touch-none items-center justify-center text-carbon-textMuted"
+          className="flex h-[var(--btn-h)] w-6 shrink-0 cursor-grab touch-none items-center justify-center text-stone-textMuted"
         >
           <IconGrip width={14} height={14} />
         </span>
@@ -294,7 +294,7 @@ export function Dashboard() {
       {editing && (
         <div className="flex flex-wrap items-center justify-end gap-3">
           {!phone && (
-            <p className="min-w-0 flex-1 basis-64 text-[13px] text-carbon-textMuted">{t('overview.customize.hint')}</p>
+            <p className="min-w-0 flex-1 basis-64 text-[13px] text-stone-textMuted">{t('overview.customize.hint')}</p>
           )}
           <Button kind="secondary" icon={<IconRefresh />} onClick={() => setStored(DEFAULT_LAYOUT)}>
             {t('overview.customize.reset')}
@@ -315,7 +315,7 @@ export function Dashboard() {
               key={id}
               data-ov-card={id}
               className={`min-w-0 flex-col ${at < 0 ? 'hidden' : 'flex'} ${drag.look(id)} ${
-                editing ? 'rounded-[var(--radius-card)] outline-2 outline-offset-[6px] outline-dashed outline-carbon-border' : ''
+                editing ? 'rounded-[var(--radius-card)] outline-2 outline-offset-[6px] outline-dashed outline-stone-border' : ''
               }`}
               style={phone || at < 0 ? undefined : { gridColumn: `span ${spans[at]}` }}
             >
@@ -327,7 +327,7 @@ export function Dashboard() {
               {editing && empty.has(id) && (
                 <Card hue={hue} className="flex grow flex-col gap-3">
                   <SectionTitle>{t(CARD_NAME[id])}</SectionTitle>
-                  <p className="text-sm text-carbon-textMuted">{t('overview.customize.empty')}</p>
+                  <p className="text-sm text-stone-textMuted">{t('overview.customize.empty')}</p>
                 </Card>
               )}
             </div>
@@ -336,7 +336,7 @@ export function Dashboard() {
       </div>
 
       {editing && layout.hidden.length > 0 && (
-        <div className="relative rounded-[var(--radius-card)] border border-dashed border-carbon-border px-4 pb-4 pt-6">
+        <div className="relative rounded-[var(--radius-card)] border border-dashed border-stone-border px-4 pb-4 pt-6">
           <SectionTitle>{t('overview.customize.hidden')}</SectionTitle>
           <div className="flex flex-wrap gap-2">
             {layout.hidden.map((id) => (

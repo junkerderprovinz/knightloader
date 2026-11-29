@@ -80,8 +80,8 @@ export function PaypalDialog({ onClose }: { onClose: () => void }) {
         />
       }
     >
-      <p className="text-sm text-carbon-text">{t('settings.about.donateAppeal')}</p>
-      <p className="text-sm text-carbon-textSub">{t('settings.about.paypalIntro')}</p>
+      <p className="text-sm text-stone-text">{t('settings.about.donateAppeal')}</p>
+      <p className="text-sm text-stone-textSub">{t('settings.about.paypalIntro')}</p>
 
       <FieldGroup label={frequencyLabel}>
         <Tabs
@@ -140,7 +140,7 @@ export function PaypalDialog({ onClose }: { onClose: () => void }) {
       <div className="mt-2">
         <div ref={buttons.container} className="[color-scheme:light]" />
         {!buttons.ready && status !== 'failed' && (
-          <p className="py-2 text-center text-xs text-carbon-textMuted">{t('settings.about.paypalLoading')}</p>
+          <p className="py-2 text-center text-xs text-stone-textMuted">{t('settings.about.paypalLoading')}</p>
         )}
       </div>
 

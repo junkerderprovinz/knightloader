@@ -97,7 +97,7 @@ export function FolderCheck() {
       <SubHead label={t('settings.owner.checkTitle')} hint={t('settings.owner.checkHint')} />
 
       {/* Why the check could not run, above the button until the next one. */}
-      {error && <span className="text-sm text-carbon-textSub">{error}</span>}
+      {error && <span className="text-sm text-stone-textSub">{error}</span>}
 
       <div className="flex flex-wrap items-center gap-3">
         <Button kind="secondary" icon={face.icon} verdict={face.verdict} shake={shake} onClick={() => void run()} disabled={running}>
@@ -106,7 +106,7 @@ export function FolderCheck() {
         <span role="status" className="sr-only">
           {face.verdict ? face.label : ''}
         </span>
-        <span className="text-meta text-carbon-textMuted">
+        <span className="text-meta text-stone-textMuted">
           {report ? t('settings.owner.checkedAt', { time: fmtDate(report.checkedAt) }) : t('settings.owner.never')}
         </span>
       </div>
@@ -148,14 +148,14 @@ function FolderRow({ f }: { f: FolderOwnerProbe }) {
   return (
     <div className="glim-well flex flex-col gap-1 p-4">
       <div className="flex flex-wrap items-baseline gap-2">
-        <span className="text-meta uppercase tracking-wide text-carbon-textMuted">{roleLabel(t, f.role)}</span>
-        <span className="glim-num break-all font-mono text-meta text-carbon-textSub" dir="ltr">
+        <span className="text-meta uppercase tracking-wide text-stone-textMuted">{roleLabel(t, f.role)}</span>
+        <span className="glim-num break-all font-mono text-meta text-stone-textSub" dir="ltr">
           {f.dir}
         </span>
       </div>
-      <span className={`text-sm ${bad ? 'text-statusFail' : 'text-carbon-textSub'}`}>{t(sentence, vars)}</span>
+      <span className={`text-sm ${bad ? 'text-statusFail' : 'text-stone-textSub'}`}>{t(sentence, vars)}</span>
       {fixes(f.verdict).map((key) => (
-        <span key={key} className="text-meta text-carbon-textMuted" dir={key === 'settings.owner.fix.chown' ? 'ltr' : undefined}>
+        <span key={key} className="text-meta text-stone-textMuted" dir={key === 'settings.owner.fix.chown' ? 'ltr' : undefined}>
           {/* The chown line gets pasted into a shell, where the isolate marks
               t() sets around a path would become part of the path. */}
           {key === 'settings.owner.fix.chown'

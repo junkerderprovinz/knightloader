@@ -90,7 +90,7 @@ const RESULT_CLASS: Record<'ok' | 'warn' | 'fail' | 'none', string> = {
   ok: 'bg-statusOkBg text-statusOk',
   warn: 'bg-statusWarnBg text-statusWarn',
   fail: 'bg-statusFailBg text-statusFail',
-  none: 'bg-carbon-surface3 text-carbon-textSub',
+  none: 'bg-stone-surface3 text-stone-textSub',
 };
 
 /**
@@ -465,14 +465,14 @@ function CrossSeedTest({
   return (
     <div className="flex flex-col gap-3">
       {answer?.ok && (
-        <p className="text-xs text-carbon-textSub">
+        <p className="text-xs text-stone-textSub">
           {answer.account
             ? t('settings.torrents.crossSeedTestOkAccount', { account: answer.account })
             : t('settings.torrents.crossSeedTestOk')}
         </p>
       )}
       {answer?.error && (
-        <p className="text-xs text-carbon-textSub">
+        <p className="text-xs text-stone-textSub">
           {t('settings.torrents.crossSeedTestFailed', { error: answer.error })}
         </p>
       )}
@@ -527,23 +527,23 @@ function CrossSeedLog() {
       }
     >
       {entries.length === 0 ? (
-        <p className="text-sm text-carbon-textMuted">{t('settings.torrents.crossSeedLogEmpty')}</p>
+        <p className="text-sm text-stone-textMuted">{t('settings.torrents.crossSeedLogEmpty')}</p>
       ) : (
-        <ul className="max-h-96 overflow-auto rounded-[var(--radius-control)] bg-carbon-surface2 p-3 font-mono text-meta leading-relaxed">
+        <ul className="max-h-96 overflow-auto rounded-[var(--radius-control)] bg-stone-surface2 p-3 font-mono text-meta leading-relaxed">
           {entries.map((e, i) => (
             <li key={`${e.time}-${e.infoHash}-${i}`} className="flex min-w-0 items-baseline gap-2 whitespace-nowrap">
-              <span className="glim-num shrink-0 text-carbon-textMuted">{fmtDate(e.time)}</span>
+              <span className="glim-num shrink-0 text-stone-textMuted">{fmtDate(e.time)}</span>
               <span className={`shrink-0 rounded-[var(--radius-pill)] px-1.5 ${RESULT_CLASS[RESULT_TONE[e.result] ?? 'none']}`}>
                 {t(`settings.torrents.crossSeedResult.${e.result}` as TranslationKey)}
               </span>
-              <span className="min-w-0 truncate text-carbon-text" title={e.name}>
+              <span className="min-w-0 truncate text-stone-text" title={e.name}>
                 {e.name}
               </span>
-              <span className="shrink-0 text-carbon-textSub">
+              <span className="shrink-0 text-stone-textSub">
                 {e.tracker === 'daemon' ? t('settings.torrents.crossSeedDaemon') : e.tracker}
               </span>
               {e.reason && (
-                <span className="min-w-0 flex-1 truncate text-carbon-textSub first-letter:uppercase" title={e.reason}>
+                <span className="min-w-0 flex-1 truncate text-stone-textSub first-letter:uppercase" title={e.reason}>
                   {e.reason}
                 </span>
               )}

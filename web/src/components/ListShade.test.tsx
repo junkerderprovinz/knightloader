@@ -184,7 +184,7 @@ describe('the shades', () => {
   const share = (band: string, from = css) => {
     const value = new RegExp(`--list-band-${band}:\\s*([^;]+);`).exec(from)?.[1].trim();
     if (value === 'transparent') return 0;
-    const pct = /var\(--carbon-text\)\s+([\d.]+)%/.exec(value ?? '')?.[1];
+    const pct = /var\(--stone-text\)\s+([\d.]+)%/.exec(value ?? '')?.[1];
     if (pct === undefined) throw new Error(`--list-band-${band} is no mix of the text colour: ${value}`);
     return Number(pct);
   };
@@ -220,8 +220,8 @@ describe('the shades', () => {
   // toward the text colour on a light theme and toward the page on a dark one.
   const sunk = (from = css) => {
     const value = /--list-band-sunk:\s*([^;]+);/.exec(from)?.[1] ?? '';
-    const light = /var\(--carbon-text\)\s+([\d.]+)%/.exec(value)?.[1];
-    const dark = /var\(--carbon-bg\)\s+([\d.]+)%/.exec(value)?.[1];
+    const light = /var\(--stone-text\)\s+([\d.]+)%/.exec(value)?.[1];
+    const dark = /var\(--stone-ground\)\s+([\d.]+)%/.exec(value)?.[1];
     if (light === undefined || dark === undefined) throw new Error(`--list-band-sunk is no light-dark sink: ${value}`);
     return { light: Number(light), dark: Number(dark) };
   };
@@ -243,14 +243,14 @@ describe('the shades', () => {
   });
 
   it('keeps the greyed text of a parked row at least as readable as before it sank', () => {
-    const ink = /--parked-ink:\s*light-dark\(color-mix\(in srgb, var\(--carbon-text-muted\), var\(--carbon-text\) ([\d.]+)%\), var\(--carbon-text-muted\)\);/.exec(
+    const ink = /--parked-ink:\s*light-dark\(color-mix\(in srgb, var\(--stone-text-muted\), var\(--stone-text\) ([\d.]+)%\), var\(--stone-text-muted\)\);/.exec(
       css,
     )?.[1];
     expect(ink, 'no --parked-ink stepping the muted text toward the text colour').toBeDefined();
     const parkedBlock = /\.kl-parked\s*\{([^}]*)\}/.exec(css)?.[1] ?? '';
-    expect(parkedBlock).not.toContain('var(--carbon-text-muted)');
-    expect(parkedBlock).toMatch(/--carbon-text-muted:\s*var\(--parked-ink\);/);
-    expect(parkedBlock).toMatch(/--color-carbon-textMuted:\s*var\(--parked-ink\);/);
+    expect(parkedBlock).not.toContain('var(--stone-text-muted)');
+    expect(parkedBlock).toMatch(/--stone-text-muted:\s*var\(--parked-ink\);/);
+    expect(parkedBlock).toMatch(/--color-stone-textMuted:\s*var\(--parked-ink\);/);
 
     const rgb = (hex: string) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
     /** `top` at `share` percent over `base`, as color-mix with transparent paints it. */

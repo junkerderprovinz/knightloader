@@ -81,7 +81,7 @@ export function LogFileSection({ hue, capacity }: { hue: number; capacity: numbe
 
         {/* FieldGroup, because a label with no control in it names nothing. */}
         <FieldGroup label={t('settings.diagnostics.fileWhere')} hint={t('settings.diagnostics.fileWhereHint')}>
-          <span className="break-all text-sm text-carbon-text" dir="ltr">
+          <span className="break-all text-sm text-stone-text" dir="ltr">
             {data.path}
           </span>
         </FieldGroup>
@@ -98,10 +98,10 @@ export function LogFileSection({ hue, capacity }: { hue: number; capacity: numbe
 function State({ state }: { state: LogFileState }) {
   const { t } = useT();
   if (!state.enabled) {
-    return <span className="text-sm text-carbon-textMuted">{t('settings.diagnostics.fileStateOff')}</span>;
+    return <span className="text-sm text-stone-textMuted">{t('settings.diagnostics.fileStateOff')}</span>;
   }
   return (
-    <span className="text-sm text-carbon-textSub">
+    <span className="text-sm text-stone-textSub">
       {t('settings.diagnostics.fileStateOn', { size: fmtBytes(state.bytes), max: fmtBytes(state.maxBytes) })}
     </span>
   );
@@ -121,7 +121,7 @@ function Problem({ state, capacity }: { state: LogFileState; capacity: number })
         {/* The ring size comes from the server, not a copy here. */}
         <InfoBubble tip={t('settings.diagnostics.fileProblemHint', { path: state.path, n: capacity })} />
       </span>
-      <span className="text-meta text-carbon-textMuted">
+      <span className="text-meta text-stone-textMuted">
         {state.freeKnown
           ? t('settings.diagnostics.fileProblemSpace', { free: fmtBytes(state.freeBytes ?? 0) })
           : t('settings.diagnostics.fileProblemSpaceUnknown')}
@@ -138,26 +138,26 @@ function Problem({ state, capacity }: { state: LogFileState; capacity: number })
 function Generations({ generations }: { generations: LogGeneration[] }) {
   const { t } = useT();
   if (generations.length === 0) {
-    return <span className="text-sm text-carbon-textMuted">{t('settings.diagnostics.fileEmpty')}</span>;
+    return <span className="text-sm text-stone-textMuted">{t('settings.diagnostics.fileEmpty')}</span>;
   }
   return (
     <div className="flex flex-col gap-2">
       {generations.map((g) => (
         <div key={g.index} className="flex flex-wrap items-center gap-3 text-sm">
-          <span className="min-w-[9rem] text-carbon-textSub">
+          <span className="min-w-[9rem] text-stone-textSub">
             {g.index === 0
               ? t('settings.diagnostics.fileCurrent')
               : t('settings.diagnostics.fileOlder', { n: g.index })}
           </span>
-          <span className="glim-num text-carbon-text">{fmtBytes(g.bytes)}</span>
-          <span className="text-meta text-carbon-textMuted">{fmtDate(g.modifiedAt)}</span>
+          <span className="glim-num text-stone-text">{fmtBytes(g.bytes)}</span>
+          <span className="text-meta text-stone-textMuted">{fmtDate(g.modifiedAt)}</span>
           <span className="flex-1" />
           {/* An anchor for its download attribute, drawn as a badge. */}
           <a
             href={logFileHref(g.index)}
             download
-            className="inline-flex h-[var(--btn-h)] shrink-0 items-center rounded-[var(--radius-pill)] bg-carbon-surface2
-              px-2.5 text-xs font-medium text-carbon-textSub transition-colors hover:bg-hover hover:text-carbon-text"
+            className="inline-flex h-[var(--btn-h)] shrink-0 items-center rounded-[var(--radius-pill)] bg-stone-surface2
+              px-2.5 text-xs font-medium text-stone-textSub transition-colors hover:bg-hover hover:text-stone-text"
           >
             {t('settings.diagnostics.fileDownload')}
           </a>

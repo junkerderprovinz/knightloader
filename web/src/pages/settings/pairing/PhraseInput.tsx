@@ -75,13 +75,13 @@ export function usePhraseEntry({ id, label, tip, bare = false, disabled = false,
     <div className={`flex flex-col gap-2 ${disabled ? 'opacity-50' : ''}`} data-testid={id}>
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
         {!bare && (
-          <label htmlFor={id} className="inline-flex items-center gap-1.5 text-xs font-semibold text-carbon-textSub">
+          <label htmlFor={id} className="inline-flex items-center gap-1.5 text-xs font-semibold text-stone-textSub">
             {label}
             <InfoBubble tip={tip} />
           </label>
         )}
         <span
-          className={`glim-num ms-auto text-xs ${complete ? 'text-statusOk' : 'text-carbon-textMuted'}`}
+          className={`glim-num ms-auto text-xs ${complete ? 'text-statusOk' : 'text-stone-textMuted'}`}
           aria-live="polite"
         >
           {t('pairing.wordCount', { n: words.length })}

@@ -86,7 +86,7 @@ export function SeedGauge({ ratio, target }: { ratio: number; target: number }) 
       <SeedRing ratio={ratio} target={target} label={t('columns.ratio')} />
       <div className="min-w-0">
         <div className="glim-eyebrow truncate">{t('columns.ratio')}</div>
-        <div className="glim-num mt-1 truncate text-xs text-carbon-textMuted">
+        <div className="glim-num mt-1 truncate text-xs text-stone-textMuted">
           {target > 0 ? t('picture.seed.target', { ratio: target.toFixed(2) }) : t('overview.torrents.noTarget')}
         </div>
       </div>

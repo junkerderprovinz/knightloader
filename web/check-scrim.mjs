@@ -233,16 +233,16 @@ function block(text, at) {
   };
 }
 
-// `--elevation` is the yardstick rather than a hard-coded list of three
+// `--stone-surface` is the yardstick rather than a hard-coded list of three
 // selectors: it is the other per-theme surface value, so a fourth theme block
 // added tomorrow is asked about the scrim without this file being touched.
 const themes = [];
-for (const found of css.matchAll(/--elevation\s*:/g)) {
+for (const found of css.matchAll(/--stone-surface\s*:/g)) {
   const b = block(css, found.index);
   if (!b) continue;
   themes.push(b);
   if (!/--glim-scrim\s*:/.test(b.body)) {
-    problems.push(`index.css:${b.line} ${b.selector} sets --elevation but not --glim-scrim -> this theme borrows another one's scrim`);
+    problems.push(`index.css:${b.line} ${b.selector} sets --stone-surface but not --glim-scrim -> this theme borrows another one's scrim`);
   }
 }
 if (themes.length < 2) {

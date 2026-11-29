@@ -105,18 +105,18 @@ describe('a connection row', () => {
     draw({ busy: true });
     expect(button('mount')!.disabled).toBe(true);
     draw({ tone: 'danger', title: 'The share refused the login' });
-    expect(button('mount')!.className).toContain('bg-statusFailSolid');
+    expect(button('mount')!.className).toContain('bg-statusFailWash');
     expect(host.querySelector('[role="status"]')!.textContent).toBe('The share refused the login');
     draw({ tone: 'ok', title: 'Mounted' });
-    expect(button('mount')!.className).toContain('bg-statusOkSolid');
+    expect(button('mount')!.className).toContain('bg-statusOkWash');
   });
 
   it('turns the test green or red with what it found', () => {
     render({ onTest: () => {}, test: { tone: 'ok', title: 'Reached' } });
-    expect(button('test')!.className).toContain('bg-statusOkSolid');
+    expect(button('test')!.className).toContain('bg-statusOkWash');
     expect(host.querySelector('[role="status"]')!.textContent).toBe('Reached');
     render({ onTest: () => {}, test: { tone: 'danger', title: 'Refused' } });
-    expect(button('test')!.className).toContain('bg-statusFailSolid');
+    expect(button('test')!.className).toContain('bg-statusFailWash');
   });
 
   it('holds the test while it runs', () => {
@@ -161,15 +161,15 @@ describe("a connection row's tile", () => {
   });
 
   it('steps its buttons one surface above the row, hovering to the accent', () => {
-    expect(rule('.glim-connection .glim-btn-subtle')).toMatch(/background-color:\s*var\(--carbon-surface3\)/);
+    expect(rule('.glim-connection .glim-btn-subtle')).toMatch(/background-color:\s*var\(--stone-surface3\)/);
     expect(rule('.glim-connection .glim-btn-subtle:not(:disabled):is(:hover, :focus-visible)')).toMatch(
       /background-color:\s*var\(--hover\)/,
     );
   });
 
   it('fills a neutral badge halfway between the well and the buttons, with no ring', () => {
-    const neutral = rule('.glim-connection-badges .bg-carbon-surface2');
-    expect(neutral).toMatch(/background-color:\s*color-mix\(in srgb, var\(--carbon-surface2\), var\(--carbon-surface3\)\)/);
+    const neutral = rule('.glim-connection-badges .bg-stone-surface2');
+    expect(neutral).toMatch(/background-color:\s*color-mix\(in srgb, var\(--stone-surface2\), var\(--stone-surface3\)\)/);
     expect(neutral).not.toMatch(/box-shadow/);
   });
 

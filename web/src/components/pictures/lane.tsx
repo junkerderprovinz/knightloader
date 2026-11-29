@@ -121,10 +121,10 @@ export function Name({
   const words = (
     <>
       {/* dir="auto": a hoster login's row is a host name. */}
-      <span dir="auto" className={`block truncate text-[13px] leading-[15px] ${quiet ? 'text-carbon-textMuted' : 'text-carbon-text'}`}>
+      <span dir="auto" className={`block truncate text-[13px] leading-[15px] ${quiet ? 'text-stone-textMuted' : 'text-stone-text'}`}>
         {children}
       </span>
-      {note && <span className="block truncate text-meta leading-[14px] text-carbon-textMuted">{note}</span>}
+      {note && <span className="block truncate text-meta leading-[14px] text-stone-textMuted">{note}</span>}
     </>
   );
   const named = onOpen ? (

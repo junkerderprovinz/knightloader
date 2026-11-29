@@ -463,7 +463,7 @@ export function Monogram({ name, box }: { name: string; box: { width: number; he
       aria-hidden
       style={{ ...box, ...hueVars(monogramHue(name)), fontSize: Math.max(9, Math.round(box.height * 0.55)) }}
       className="glim-monogram inline-flex shrink-0 items-center justify-center rounded-[var(--radius-control)]
-        bg-[var(--item-hue-soft)] font-semibold uppercase leading-none text-carbon-text"
+        bg-[var(--item-hue-soft)] font-semibold uppercase leading-none text-stone-text"
     >
       {name.charAt(0) || '?'}
     </span>

@@ -529,7 +529,7 @@ function RequestFields({ rc, write }: FieldProps) {
       )}
 
       {rows.length === 0 ? (
-        <p className="py-4 text-center text-sm text-carbon-textSub">{t('settings.reconnect.requestsEmpty')}</p>
+        <p className="py-4 text-center text-sm text-stone-textSub">{t('settings.reconnect.requestsEmpty')}</p>
       ) : (
         <ul className="flex flex-col gap-3">
           {rows.map((q, i) => (
@@ -736,7 +736,7 @@ function ImportPanel({
 
       {result && (
         <div className="flex flex-col gap-3">
-          <p className="text-xs text-carbon-textSub">
+          <p className="text-xs text-stone-textSub">
             {t('settings.reconnect.importMapped', { n: mapped.length })}
             {problems.length > 0 && (
               <span className="text-statusWarn">
@@ -750,8 +750,8 @@ function ImportPanel({
             <ul className="flex flex-col gap-1">
               {mapped.map((q, i) => (
                 <li key={i} className="text-xs">
-                  <span className="glim-num me-2 text-carbon-textMuted">{(q.method || 'GET').toUpperCase()}</span>
-                  <span dir="ltr" className="break-all text-carbon-textSub">
+                  <span className="glim-num me-2 text-stone-textMuted">{(q.method || 'GET').toUpperCase()}</span>
+                  <span dir="ltr" className="break-all text-stone-textSub">
                     {q.url}
                   </span>
                 </li>
@@ -764,12 +764,12 @@ function ImportPanel({
             <ul className="flex max-h-56 flex-col gap-2 overflow-y-auto">
               {problems.map((p, i) => (
                 <li key={i} className="text-xs">
-                  <span className="glim-num text-carbon-textMuted">
+                  <span className="glim-num text-stone-textMuted">
                     {t('settings.reconnect.importLine', { n: p.line })}
                   </span>
                   {/* A real space, so a screen reader does not run number and line together. */}
                   {' '}
-                  <span dir="ltr" className="ms-2 break-all text-carbon-textSub">
+                  <span dir="ltr" className="ms-2 break-all text-stone-textSub">
                     {p.text}
                   </span>
                   <span className="mt-0.5 block text-statusWarn">{p.why}</span>
@@ -944,7 +944,7 @@ function RunPanel({
           <span dir="ltr">
             {t('settings.reconnect.runMoved', { from: result.oldIp, to: result.newIp })}
           </span>
-          <span className="glim-num text-carbon-textMuted">
+          <span className="glim-num text-stone-textMuted">
             {' · '}
             {t('settings.reconnect.runDetail', {
               n: result.checks,
@@ -955,7 +955,7 @@ function RunPanel({
       )}
       {note && <StateLine tone={note.tone}>{note.text}</StateLine>}
 
-      <div className="flex items-center pt-1 text-xs text-carbon-textSub">
+      <div className="flex items-center pt-1 text-xs text-stone-textSub">
         {t('settings.reconnect.policy')}
         <InfoBubble tip={t('settings.reconnect.policyHint')} />
       </div>
@@ -966,9 +966,9 @@ function RunPanel({
 /** Fact is one word of state behind a coloured dot. */
 function Fact({ label, tone }: { label: string; tone: 'ok' | 'muted' | 'live' }) {
   const dot =
-    tone === 'ok' ? 'bg-statusOkSolid' : tone === 'live' ? 'bg-accent glim-live' : 'bg-carbon-surface3';
+    tone === 'ok' ? 'bg-statusOkSolid' : tone === 'live' ? 'bg-accent glim-live' : 'bg-stone-surface3';
   return (
-    <span className="flex items-center gap-2 text-xs text-carbon-textSub">
+    <span className="flex items-center gap-2 text-xs text-stone-textSub">
       <span className={`h-2 w-2 shrink-0 rounded-[var(--radius-pill)] ${dot}`} />
       {label}
     </span>
@@ -979,7 +979,7 @@ type Tone = 'muted' | 'warn' | 'fail';
 
 /** StateLine is a fact in a state hue; explanations sit behind the (i). */
 function StateLine({ tone, children }: { tone: Tone; children: ReactNode }) {
-  const cls = tone === 'fail' ? 'text-statusFail' : tone === 'warn' ? 'text-statusWarn' : 'text-carbon-textMuted';
+  const cls = tone === 'fail' ? 'text-statusFail' : tone === 'warn' ? 'text-statusWarn' : 'text-stone-textMuted';
   return <p className={`text-xs ${cls}`}>{children}</p>;
 }
 

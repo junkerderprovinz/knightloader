@@ -66,7 +66,7 @@ function SystemCard({ hue, bundle }: { hue: number; bundle: ReturnType<typeof us
       </SectionTitle>
 
       {loading ? (
-        <span className="text-sm text-carbon-textMuted">{t('common.loading')}</span>
+        <span className="text-sm text-stone-textMuted">{t('common.loading')}</span>
       ) : failed || !data ? (
         <ErrorCard
           nested

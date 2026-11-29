@@ -661,7 +661,7 @@ describe('every connected service as a connection row', () => {
     await act(async () => root.render(page));
     await act(async () => row('Real-Debrid').querySelector<HTMLButtonElement>('[data-connection="test"]')!.click());
     const test = row('Real-Debrid').querySelector<HTMLButtonElement>('[data-connection="test"]')!;
-    expect(test.className).toContain('bg-statusFailSolid');
+    expect(test.className).toContain('bg-statusFailWash');
     expect(row('Real-Debrid').querySelector('[role="status"]')?.textContent).toBe('The key was refused (401)');
   });
 

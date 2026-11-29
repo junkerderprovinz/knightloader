@@ -253,7 +253,7 @@ it('tests a session from its row and turns the button green while the site still
   await renderCard();
   await act(async () => rowButton('Patreon', 'test')!.click());
   expect(calls.some((c) => c.url === '/api/sitelogins/patreon/check' && c.method === 'POST')).toBe(true);
-  expect(rowButton('Patreon', 'test')!.className).toContain('bg-statusOkSolid');
+  expect(rowButton('Patreon', 'test')!.className).toContain('bg-statusOkWash');
   expect(row('Patreon')?.querySelector('[role="status"]')?.textContent).toBe('Signed in as Jane Doe');
 });
 
@@ -261,7 +261,7 @@ it('turns the test red and puts the badge on the row once the site no longer tak
   await renderCard();
   sites = [{ ...patreon, state: 'expired', account: undefined }, youtube];
   await act(async () => rowButton('Patreon', 'test')!.click());
-  expect(rowButton('Patreon', 'test')!.className).toContain('bg-statusFailSolid');
+  expect(rowButton('Patreon', 'test')!.className).toContain('bg-statusFailWash');
   expect(failBadge('Patreon')?.textContent).toBe('Sign-in ran out');
 });
 

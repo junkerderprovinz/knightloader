@@ -100,7 +100,7 @@ export function ListSearch({
   return (
     // Over the rows rather than above them, so the list keeps its place, in
     // the area around the list that does not scroll.
-    <div role="search" className="glim-card glim-fade absolute end-4 top-14 z-20 flex items-center gap-2 p-2">
+    <div role="search" className="glim-card glim-overlay glim-fade absolute end-4 top-14 z-20 flex items-center gap-2 p-2">
       <SearchBox
         value={value.text}
         onChange={(text) => onChange({ ...value, text })}

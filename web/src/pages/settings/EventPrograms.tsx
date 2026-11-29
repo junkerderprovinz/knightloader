@@ -70,9 +70,9 @@ export function EventProgramsCard({ hue }: { hue: number }) {
       <div>
         {rows.length === 0 ? (
           // Inside the card rather than an EmptyState, which would hide Add.
-          <p className="py-6 text-center text-sm text-carbon-textSub">
+          <p className="py-6 text-center text-sm text-stone-textSub">
             {t('settings.eventPrograms.empty')}
-            <span className="mt-1 block text-meta text-carbon-textMuted">{t('settings.eventPrograms.emptyHint')}</span>
+            <span className="mt-1 block text-meta text-stone-textMuted">{t('settings.eventPrograms.emptyHint')}</span>
           </p>
         ) : (
           <ul className="flex flex-col">

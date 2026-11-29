@@ -22,7 +22,7 @@ export function PartsList({ report }: { report: HealthReport }) {
           {/* The state at the row's end, so the states of all parts stand in one column. */}
           <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5">
             {/* A part this build has no label for shows its raw id. */}
-            <span className="min-w-0 text-sm text-carbon-text">
+            <span className="min-w-0 text-sm text-stone-text">
               {s.id === 'jd' ? (
                 <span data-new="jd-state">{healthLabel(t, 'health.part.', s.id)}</span>
               ) : (
@@ -54,17 +54,17 @@ function Reason({ part: s }: { part: HealthSubsystem }) {
   return (
     <div data-new="health-reason" className="flex flex-col gap-1.5">
       {s.remedy ? (
-        <span className="text-xs leading-relaxed text-carbon-textSub">
+        <span className="text-xs leading-relaxed text-stone-textSub">
           {healthLabel(t, 'health.remedy.', s.remedy)}
         </span>
       ) : (
         trouble &&
         !s.detail && (
-          <span className="text-xs leading-relaxed text-carbon-textSub">{t('settings.health.noReason')}</span>
+          <span className="text-xs leading-relaxed text-stone-textSub">{t('settings.health.noReason')}</span>
         )
       )}
       {s.detail && (
-        <span className="glim-num break-all text-meta text-carbon-textMuted" dir="ltr">
+        <span className="glim-num break-all text-meta text-stone-textMuted" dir="ltr">
           {s.detail}
         </span>
       )}

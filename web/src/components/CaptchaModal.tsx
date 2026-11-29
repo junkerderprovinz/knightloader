@@ -153,7 +153,7 @@ export function SolverStatus({
   const lines = (report.refusals ?? []).map(line);
 
   return (
-    <p className="flex items-center gap-1.5 text-meta text-carbon-textMuted">
+    <p className="flex items-center gap-1.5 text-meta text-stone-textMuted">
       <span dir="auto">{text}</span>
       {(hint || lines.length > 0) && (
         <InfoBubble
@@ -452,7 +452,7 @@ export function CaptchaModal() {
         <>
           {/* The forward button ends the row, so the clock goes first. */}
           {displayRemaining !== null && (
-            <span className="inline-flex shrink-0 items-center gap-1 text-meta text-carbon-textMuted">
+            <span className="inline-flex shrink-0 items-center gap-1 text-meta text-stone-textMuted">
               <IconCaptchaTimer width={12} height={12} />
               {fmtCountdown(displayRemaining)}
             </span>
@@ -485,13 +485,13 @@ export function CaptchaModal() {
       }
     >
       <div className="flex flex-col gap-1">
-        <p className="text-sm text-carbon-text" dir="auto">
+        <p className="text-sm text-stone-text" dir="auto">
           {current.test
             ? t(current.kind === 'widget' ? 'captcha.testForWidget' : 'captcha.testFor')
             : t('captcha.forHost', { host: current.host || '?' })}
         </p>
         {current.prompt && (
-          <p className="text-xs text-carbon-textSub" dir="auto">
+          <p className="text-xs text-stone-textSub" dir="auto">
             {current.prompt}
           </p>
         )}
@@ -553,7 +553,7 @@ export function CaptchaModal() {
             </div>
           </div>
           <div className="flex items-center gap-3">
-            <span className="text-meta text-carbon-textMuted">{t('captcha.clickCount', { n: points.length })}</span>
+            <span className="text-meta text-stone-textMuted">{t('captcha.clickCount', { n: points.length })}</span>
             {points.length > 0 && (
               <Button kind="secondary" icon={<IconEmpty />} onClick={() => setPoints([])}>
                 {t('captcha.clickClear')}
@@ -592,14 +592,14 @@ export function CaptchaModal() {
       )}
 
       {current.kind === 'widget' && unsolvable && (
-        <p className="flex items-center gap-1.5 text-sm text-carbon-text">
+        <p className="flex items-center gap-1.5 text-sm text-stone-text">
           {t('captcha.unsolvable')}
           {why && <InfoBubble tip={t(why)} />}
         </p>
       )}
 
       {current.kind === 'unsupported' && (
-        <p className="text-sm text-carbon-text">
+        <p className="text-sm text-stone-text">
           {t('captcha.unsupported', { vendor: (current.payload as CaptchaUnsupportedPayload | undefined)?.vendor || '?' })}
         </p>
       )}

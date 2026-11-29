@@ -156,7 +156,7 @@ export function CommandPalette() {
         <div className="px-4">
           <SectionTitle id={titleId}>{t('commands.paletteLabel')}</SectionTitle>
         </div>
-        <div className="border-b border-carbon-border/60 px-4 py-3">
+        <div className="border-b border-stone-border/60 px-4 py-3">
           <SearchBox
             inputRef={inputRef}
             value={query}
@@ -171,7 +171,7 @@ export function CommandPalette() {
 
         <div id="command-palette-list" role="listbox" aria-label={t('commands.paletteLabel')} className="overflow-y-auto py-1.5">
           {filtered.length === 0 && (
-            <p className="px-4 py-6 text-center text-xs text-carbon-textMuted">{t('commands.noResults')}</p>
+            <p className="px-4 py-6 text-center text-xs text-stone-textMuted">{t('commands.noResults')}</p>
           )}
           {groups.map(([group, cmds]) => (
             <div key={group} className="py-1">
@@ -198,14 +198,14 @@ export function CommandPalette() {
                     onMouseEnter={() => setActive(i)}
                     onClick={() => runIfEnabled(cmd)}
                     className={`flex w-full items-center gap-2.5 px-4 py-2 text-start text-sm transition-colors
-                      outline-none disabled:pointer-events-none disabled:opacity-35 ${
-                        isActive ? 'bg-hover text-carbon-text' : 'text-carbon-textSub'
+                      outline-none disabled:pointer-events-none disabled:text-off ${
+                        isActive ? 'bg-hover text-stone-text' : 'text-stone-textSub'
                       }`}
                   >
-                    {Icon && <Icon className="h-4 w-4 shrink-0 text-carbon-textMuted" />}
+                    {Icon && <Icon className="h-4 w-4 shrink-0 text-stone-textMuted" />}
                     <span className="min-w-0 flex-1 truncate">{t(cmd.labelKey)}</span>
                     {cmd.defaultShortcut && (
-                      <span className="glim-num shrink-0 text-meta text-carbon-textMuted">
+                      <span className="glim-num shrink-0 text-meta text-stone-textMuted">
                         {formatShortcut(cmd.defaultShortcut, t)}
                       </span>
                     )}

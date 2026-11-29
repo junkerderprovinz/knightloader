@@ -4,7 +4,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { ACCENTS, RAINBOW } from '../lib/appearance';
-import { MIN_TEXT_CONTRAST, contrastRatio, oklabOf, srgbOf } from '../lib/contrast';
+import { MIN_TEXT_CONTRAST, STONE, contrastRatio, oklabOf, srgbOf, stoneOf } from '../lib/contrast';
 
 /** The one call of node:fs used here; the web build carries no Node types. */
 interface NodeFs {
@@ -34,7 +34,9 @@ const tint = (l: number) => `oklab(from var(--accent) ${l} calc(a * var(--hover-
 const both = (light: number, dark: number) => `light-dark(${tint(light)}, ${tint(dark)})`;
 
 // GlimStone's lightness for the hover: light, dark and OLED.
-const STEP = [0.861, 0.432, 0.338] as const;
+const STEP = [0.885, 0.345, 0.315] as const;
+const RAISED = [0.86, 0.41, 0.405] as const;
+const CHROMA = 0.22;
 
 // What the colour picker can hand in: twelve hues at low, mid and high chroma
 // on four lightness steps, and a run of greys.
@@ -50,12 +52,16 @@ const SWEEP = [
 describe('the hover', () => {
   it("is GlimStone's one colour, declared again inside a rainbow position", () => {
     const own = block(':root,\n[data-theme],\n[data-rainbow] .glim-hue');
-    expect(own['--hover-chroma']).toBe('0.3');
+    expect(own['--hover-chroma']).toBe(String(CHROMA));
     expect(own['--hover']).toBe(both(STEP[0], STEP[1]));
+    expect(own['--hover-raised']).toBe(both(RAISED[0], RAISED[1]));
   });
 
   it('moves one step down with OLED', () => {
-    expect(block('[data-oled],\n[data-oled][data-rainbow] .glim-hue')).toEqual({ '--hover': both(STEP[0], STEP[2]) });
+    expect(block('[data-oled],\n[data-oled][data-rainbow] .glim-hue')).toEqual({
+      '--hover': both(STEP[0], STEP[2]),
+      '--hover-raised': both(RAISED[0], RAISED[2]),
+    });
   });
 
   it('follows a rainbow position as a Tailwind colour too', () => {
@@ -64,17 +70,20 @@ describe('the hover', () => {
   });
 
   it('keeps the text and the secondary text at 4.5:1 for every picked accent in every theme', () => {
+    // The text and the secondary text in the accent's stone, as index.css paints them.
+    const light = [STONE.lightText, [0.43, 0.07, 0.011]] as const;
+    const dark = [STONE.darkText, [0.8, 0.05, 0.009]] as const;
     const themes = [
-      { name: 'light', side: 0, inks: ['#161616', '#525252'] },
-      { name: 'dark', side: 1, inks: ['#f4f4f4', '#c6c6c6'] },
-      { name: 'OLED', side: 2, inks: ['#f4f4f4', '#c6c6c6'] },
+      { name: 'light', side: 0, steps: light },
+      { name: 'dark', side: 1, steps: dark },
+      { name: 'OLED', side: 2, steps: dark },
     ];
     const misses: string[] = [];
     for (const accent of [...ACCENTS.map((a) => a.hex), ...RAINBOW, ...SWEEP]) {
       const [, a, b] = oklabOf(accent);
-      for (const { name, side, inks } of themes) {
-        const ground = srgbOf([STEP[side], a * 0.3, b * 0.3]);
-        for (const ink of inks) {
+      for (const { name, side, steps } of themes) {
+        const ground = srgbOf([STEP[side], a * CHROMA, b * CHROMA]);
+        for (const ink of steps.map((step) => stoneOf(accent, ...step))) {
           const r = contrastRatio(ink, ground);
           if (r < MIN_TEXT_CONTRAST) misses.push(`${accent} ${ink} on ${name}: ${r.toFixed(2)}`);
         }
@@ -86,7 +95,7 @@ describe('the hover', () => {
 
 // The one hover ground, and the grounds that come from the accent, a rainbow
 // position, a brand tile or a state hue.
-const LIT = /var\(--(hover|accent[\w-]*|item-hue[\w-]*|tile[\w-]*|brand[\w-]*|status-[\w-]+)\)/;
+const LIT = /var\(--(hover(?:-raised)?|accent[\w-]*|item-hue[\w-]*|tile[\w-]*|brand[\w-]*|status-[\w-]+)\)|currentColor/;
 const SYSTEM = /^(Highlight|HighlightText|ButtonFace|ButtonText|Canvas|CanvasText|LinkText|GrayText|SelectedItem)$/;
 
 describe('every hover in the stylesheet', () => {

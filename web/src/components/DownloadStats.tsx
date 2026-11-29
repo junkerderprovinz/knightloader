@@ -61,8 +61,8 @@ export function DownloadStats({ all, hue, children }: { all: Task[]; hue: number
       <Card hue={hue} className="flex flex-1 flex-col gap-3">
         <SectionTitle>{t('downloads.stats.label')}</SectionTitle>
         <div className="flex flex-col gap-1 text-sm">
-          <p className="glim-num text-carbon-text">{line(first)}</p>
-          <p className="glim-num text-carbon-textSub">{line(second)}</p>
+          <p className="glim-num text-stone-text">{line(first)}</p>
+          <p className="glim-num text-stone-textSub">{line(second)}</p>
         </div>
         {children}
       </Card>

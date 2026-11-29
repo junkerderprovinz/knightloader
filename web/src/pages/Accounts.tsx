@@ -431,7 +431,7 @@ export function Accounts() {
             </>
           }
         >
-          <p className="text-sm text-carbon-text">
+          <p className="text-sm text-stone-text">
             {/* The account id tells two rows of one service apart. */}
             {t('accounts.removeConfirm', {
               name: confirming.account ? `${labelOf(confirming)} · ${confirming.account}` : labelOf(confirming),
@@ -864,7 +864,7 @@ function CredentialDialog({
       ) : (
         <div data-new="picker-form" className="flex flex-col gap-4">
           {fromEnv ? (
-            <p className="text-sm text-carbon-textSub">{t('accounts.credentialFromEnv', { env: editingRow?.envVar ?? '' })}</p>
+            <p className="text-sm text-stone-textSub">{t('accounts.credentialFromEnv', { env: editingRow?.envVar ?? '' })}</p>
           ) : (
             <>
               {!editing && hasDefault(picked.id) && (
@@ -1085,7 +1085,7 @@ ${t('accounts.routing.orderHintTorrents')}`}
         intro={t('accounts.routing.priorityIntro')}
       >
         {ids === null ? (
-          <p className="text-sm text-carbon-textMuted">{t('common.loading')}</p>
+          <p className="text-sm text-stone-textMuted">{t('common.loading')}</p>
         ) : (
           <div data-new="priority-accounts" className="flex flex-col gap-3">
             {ids.every((id) => BUILT_IN.includes(id)) ? (

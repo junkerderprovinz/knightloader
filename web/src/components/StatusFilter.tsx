@@ -22,7 +22,7 @@ export function StatusFilter({
   return (
     <div className="flex flex-col gap-3">
       <div className="flex items-center gap-2">
-        <span className="text-subline text-carbon-textMuted">{t('filter.label')}</span>
+        <span className="text-subline text-stone-textMuted">{t('filter.label')}</span>
         <span className="flex-1" />
         <IconBadge
           labelled

@@ -38,7 +38,7 @@ export function Fold({
   const body = useId();
 
   return (
-    <div className="flex flex-col border-t border-carbon-border pt-3">
+    <div className="flex flex-col border-t border-stone-border pt-3">
       {/* The button's ::after spans the row, so the whole row opens it, and
           the (i) sits above that layer, so asking what it is opens nothing. */}
       <div
@@ -58,9 +58,9 @@ export function Fold({
             <IconExpand
               width={16}
               height={16}
-              className={`shrink-0 text-carbon-textMuted transition-transform ${open ? '' : '-rotate-90 rtl:rotate-90'}`}
+              className={`shrink-0 text-stone-textMuted transition-transform ${open ? '' : '-rotate-90 rtl:rotate-90'}`}
             />
-            <span data-glim-label={label} className="min-w-0 text-sm text-carbon-text">
+            <span data-glim-label={label} className="min-w-0 text-sm text-stone-text">
               {label}
             </span>
           </button>

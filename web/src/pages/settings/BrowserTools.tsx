@@ -291,7 +291,7 @@ function PhoneCard() {
         <div className="flex flex-col gap-2 pt-1">
           {/* The iOS steps sit in a bubble on the caption, shown only where the
               browser offers no Install button. */}
-          <span className="flex items-center gap-1.5 text-xs font-semibold text-carbon-textSub">
+          <span className="flex items-center gap-1.5 text-xs font-semibold text-stone-textSub">
             {t('settings.browsertools.installPwaLabel')}
             {!canInstall && iOS && <InfoBubble tip={t('settings.browsertools.installIOS')} />}
           </span>
@@ -653,8 +653,8 @@ function dockerRun(): string {
  * without a link.
  */
 function ReleaseVersion({ version }: { version: string }) {
-  const notch = `glim-num absolute end-5 top-0 z-10 -translate-y-1/2 rounded-[var(--radius-pill)] bg-carbon-surface2
-    px-2.5 py-[3px] text-meta leading-[15px] text-carbon-textMuted shadow-[var(--elevation)]`;
+  const notch = `glim-num absolute end-5 top-0 z-10 -translate-y-1/2 rounded-[var(--radius-pill)] bg-stone-surface2
+    px-2.5 py-[3px] text-meta leading-[15px] text-stone-textMuted shadow-[var(--elevation)]`;
   if (!/^\d+\.\d+\.\d+$/.test(version)) return <span className={notch}>{version}</span>;
   return (
     <a
@@ -662,7 +662,7 @@ function ReleaseVersion({ version }: { version: string }) {
       target="_blank"
       rel="noreferrer noopener"
       onClick={followExternal}
-      className={`${notch} no-underline hover:text-carbon-text`}
+      className={`${notch} no-underline hover:text-stone-text`}
     >
       {version}
     </a>

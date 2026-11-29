@@ -20,7 +20,7 @@ import {
 } from '../../../lib/versionCards';
 
 // GlimStone's InfoVersionCard and InfoComponentsCard (packages/react/src/
-// AboutCard.tsx), drawn with this UI's own Card, Button and ToggleRow. The
+// InfoTile.tsx), drawn with this UI's own Card, Button and ToggleRow. The
 // classes are the ones tokens.css gives them, copied into index.css.
 
 /**

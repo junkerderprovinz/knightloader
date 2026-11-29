@@ -33,7 +33,7 @@ export function TargetProbe({ row }: { row: Channel }) {
   return (
     <FieldGroup label={t('settings.eventTargets.testResult')} hint={t('settings.eventTargets.testHint')}>
       <div className="flex flex-col gap-2">
-        {refused && <p dir="auto" className="text-xs text-carbon-textSub">{refused}</p>}
+        {refused && <p dir="auto" className="text-xs text-stone-textSub">{refused}</p>}
         <div className="flex">
           <TestButton
             icon={<IconSendTest />}
@@ -47,15 +47,15 @@ export function TargetProbe({ row }: { row: Channel }) {
         {result && (
           <div className="glim-well flex flex-col gap-2 p-3 text-xs">
             {result.ok ? (
-              <p className="text-carbon-textSub">{t('settings.eventTargets.testOk')}</p>
+              <p className="text-stone-textSub">{t('settings.eventTargets.testOk')}</p>
             ) : (
               // The translated reason first, then the server's own words.
               <>
                 <p className="text-statusWarn">{problemText(t, result.code ?? 'invalid')}</p>
-                {result.error && <p className="text-carbon-textMuted">{result.error}</p>}
+                {result.error && <p className="text-stone-textMuted">{result.error}</p>}
               </>
             )}
-            <p className="text-carbon-textMuted">{t('settings.eventTargets.took', { duration: fmtUnit(result.durationMs, 'ms') })}</p>
+            <p className="text-stone-textMuted">{t('settings.eventTargets.took', { duration: fmtUnit(result.durationMs, 'ms') })}</p>
           </div>
         )}
       </div>

@@ -176,7 +176,7 @@ export function Routes({
       {(['wide', 'narrow'] as const).map((shape) => (
         <Net key={shape} shape={shape} drawn={drawn} test={test} alt={alt} onPick={onPick} />
       ))}
-      {more && <p className="mt-2 text-center text-meta text-carbon-textMuted">{more}</p>}
+      {more && <p className="mt-2 text-center text-meta text-stone-textMuted">{more}</p>}
     </div>
   );
 }

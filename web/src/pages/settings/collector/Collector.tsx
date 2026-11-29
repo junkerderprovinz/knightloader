@@ -75,7 +75,7 @@ export function CollectorCard({ hue }: { hue: number }) {
           label={t('settings.downloads.autoConfirmDelay')}
           hint={t('settings.downloads.autoConfirmDelayHint')}
         >
-          <span className="text-sm text-carbon-textSub">{t('settings.downloads.autoConfirmOff')}</span>
+          <span className="text-sm text-stone-textSub">{t('settings.downloads.autoConfirmOff')}</span>
         </SettingRow>
       )}
 

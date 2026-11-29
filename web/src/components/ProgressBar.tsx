@@ -61,14 +61,14 @@ export function ProgressBar({
   const fill =
     tone === 'ok' ? 'var(--status-ok-solid)' : tone === 'fail' ? 'var(--status-fail-solid)' : 'var(--accent)';
   const stripes = striped ? ' kl-bar-stripes' : '';
-  const ink = tone === 'accent' ? 'text-accentContrast' : 'text-carbon-background';
+  const ink = tone === 'accent' ? 'text-accentContrast' : 'text-stone-ground';
   // The fill grows from the start edge, the right one in a right-to-left page.
   const rest = `${100 - clamped}%`;
   const clip = document.documentElement.dir === 'rtl' ? `inset(0 0 0 ${rest})` : `inset(0 ${rest} 0 0)`;
   const text = 'glim-num pointer-events-none absolute inset-0 flex items-center justify-center text-meta font-medium';
   return (
     <div
-      className="relative h-5 w-full overflow-hidden rounded-[var(--radius-pill)] bg-carbon-surface3/70 glim-meter"
+      className="relative h-5 w-full overflow-hidden rounded-[var(--radius-pill)] bg-stone-surface3/70 glim-meter"
       role="progressbar"
       aria-valuemin={0}
       aria-valuemax={100}
@@ -98,7 +98,7 @@ export function ProgressBar({
       )}
       {label !== undefined && !isIndet && (
         <>
-          <span aria-hidden className={`${text} text-carbon-text`}>
+          <span aria-hidden className={`${text} text-stone-text`}>
             {label}
           </span>
           <span

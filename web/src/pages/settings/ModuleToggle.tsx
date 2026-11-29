@@ -146,7 +146,7 @@ function SwitchRow({
           onChange={(next) => void onSwitch(next)}
         />
         {state && (
-          <p dir="auto" className="text-meta text-carbon-textMuted">
+          <p dir="auto" className="text-meta text-stone-textMuted">
             {state}
           </p>
         )}

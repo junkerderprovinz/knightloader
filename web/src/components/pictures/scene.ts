@@ -5,11 +5,11 @@
 import { useLayoutEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type RefObject } from 'react';
 import { hueVars } from '../../lib/appearance';
 
-export const INK = 'var(--carbon-text)';
-export const LABEL = 'var(--carbon-text-sub)';
-export const QUIET = 'var(--carbon-text-muted)';
-export const SURFACE = 'var(--carbon-surface)';
-export const GROUND = 'var(--carbon-surface2)';
+export const INK = 'var(--stone-text)';
+export const LABEL = 'var(--stone-text-sub)';
+export const QUIET = 'var(--stone-text-muted)';
+export const SURFACE = 'var(--stone-surface)';
+export const GROUND = 'var(--stone-surface2)';
 /** The accent as a fill. A detail drawn inside it is cut out in the colour of the surface behind. */
 export const FILL = 'var(--accent)';
 /**

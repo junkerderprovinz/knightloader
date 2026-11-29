@@ -96,12 +96,12 @@ function WatchElsewhereDialog({
     >
       <ul className="flex flex-col gap-1.5">
         {others.map((w) => (
-          <li key={w.id} className="text-sm text-carbon-text">
+          <li key={w.id} className="text-sm text-stone-text">
             {t('intake.watcherLine', { device: w.name, kind: t(KIND_LABEL[w.kind]), instance: w.instance ?? '' })}
           </li>
         ))}
       </ul>
-      <p className="text-xs text-carbon-textMuted">{t('intake.watchElsewhereBody')}</p>
+      <p className="text-xs text-stone-textMuted">{t('intake.watchElsewhereBody')}</p>
     </Modal>
   );
 }

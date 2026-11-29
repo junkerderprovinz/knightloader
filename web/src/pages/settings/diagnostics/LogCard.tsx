@@ -80,15 +80,15 @@ export function LogCard({ hue }: { hue: number }) {
 
       {task && (
         <div className="flex flex-wrap items-center gap-3">
-          <span className="text-sm text-carbon-textSub">{t('settings.diagnostics.logTaskOnly')}</span>
-          <span className="glim-num text-sm text-carbon-text" dir="ltr">
+          <span className="text-sm text-stone-textSub">{t('settings.diagnostics.logTaskOnly')}</span>
+          <span className="glim-num text-sm text-stone-text" dir="ltr">
             {task}
           </span>
           <button
             type="button"
             onClick={() => setTask('')}
-            className="rounded-[var(--radius-pill)] px-2 py-1 text-meta text-carbon-textMuted
-              transition-colors hover:bg-hover hover:text-carbon-text"
+            className="rounded-[var(--radius-pill)] px-2 py-1 text-meta text-stone-textMuted
+              transition-colors hover:bg-hover hover:text-stone-text"
           >
             {t('settings.diagnostics.logTaskClear')}
           </button>
@@ -101,14 +101,14 @@ export function LogCard({ hue }: { hue: number }) {
         </span>
       )}
 
-      <span className="text-meta text-carbon-textMuted">
+      <span className="text-meta text-stone-textMuted">
         {t('settings.diagnostics.logMatches', { shown: shown.length, total: lines.length })}
       </span>
 
       {lines.length === 0 ? (
-        <span className="text-sm text-carbon-textMuted">{t('settings.diagnostics.logEmpty')}</span>
+        <span className="text-sm text-stone-textMuted">{t('settings.diagnostics.logEmpty')}</span>
       ) : shown.length === 0 ? (
-        <span className="text-sm text-carbon-textMuted">{t('settings.diagnostics.logNoMatches')}</span>
+        <span className="text-sm text-stone-textMuted">{t('settings.diagnostics.logNoMatches')}</span>
       ) : (
         // One block-level <span> per line, because a line may carry a button
         // and a <pre> may hold phrasing content but no <div>.
@@ -116,7 +116,7 @@ export function LogCard({ hue }: { hue: number }) {
           ref={box}
           dir="ltr"
           className="max-h-96 overflow-auto whitespace-pre-wrap break-all rounded-[var(--radius-control)]
-            bg-carbon-surface2 p-4 font-mono text-meta leading-relaxed text-carbon-textSub"
+            bg-stone-surface2 p-4 font-mono text-meta leading-relaxed text-stone-textSub"
         >
           {shown.map((line) => (
             <Row key={line.seq} line={line} onTask={setTask} chipLabel={t('settings.diagnostics.logTaskChip')} />
@@ -158,7 +158,7 @@ function TaskChip({ id, label, onTask }: { id: string; label: string; onTask: (i
         aria-label={label}
         {...tipHoverProps}
         onClick={() => onTask(id)}
-        className="rounded-[var(--radius-pill)] bg-carbon-surface3 px-1.5 text-carbon-text
+        className="rounded-[var(--radius-pill)] bg-stone-surface3 px-1.5 text-stone-text
           transition-colors hover:bg-hover"
       >
         {id}

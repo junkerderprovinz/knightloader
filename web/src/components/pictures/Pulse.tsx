@@ -169,8 +169,8 @@ function Line({
       {checks.map((c, i) => (
         <foreignObject key={c.id} {...a.caption(i)}>
           <div className={`flex h-full flex-col text-meta leading-tight ${a.captionClass}`}>
-            <span className="max-w-full break-words text-carbon-text">{c.name}</span>
-            <span className="max-w-full truncate text-carbon-textMuted">{c.word}</span>
+            <span className="max-w-full break-words text-stone-text">{c.name}</span>
+            <span className="max-w-full truncate text-stone-textMuted">{c.word}</span>
           </div>
         </foreignObject>
       ))}

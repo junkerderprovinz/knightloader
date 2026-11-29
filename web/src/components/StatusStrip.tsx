@@ -138,16 +138,16 @@ export function StatusStrip() {
 
   return (
     <div className="fixed top-[calc(5rem+var(--window-bar))] end-5 z-30">
-      <div role="status" aria-live="polite" className="glim-card glim-fade flex min-w-[190px] flex-col gap-2 px-3.5 py-3">
+      <div role="status" aria-live="polite" className="glim-card glim-overlay glim-fade flex min-w-[190px] flex-col gap-2 px-3.5 py-3">
         {rows.map((s) => {
           const countdown = countdownOf(s);
           return (
             <div key={s.kind} className="flex items-center gap-2 text-meta">
               <span className="h-1.5 w-1.5 shrink-0 rounded-[var(--radius-pill)] bg-accent glim-live" aria-hidden="true" />
-              <span className="text-carbon-textMuted">{kindIcon(s.kind)}</span>
-              <span className="text-carbon-textMuted">{t(LABEL_KEY[s.kind])}</span>
+              <span className="text-stone-textMuted">{kindIcon(s.kind)}</span>
+              <span className="text-stone-textMuted">{t(LABEL_KEY[s.kind])}</span>
               <span className="flex-1" />
-              <span className="glim-num font-semibold text-carbon-text">
+              <span className="glim-num font-semibold text-stone-text">
                 {countdown ? <TimeLeft due={countdown.due} /> : formatCount(t, s.kind, s)}
               </span>
               <InfoBubble

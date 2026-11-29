@@ -76,7 +76,7 @@ function KeyAndProxies() {
         </SettingRow>
       </div>
       {access?.appKeyCopiesUntil && (
-        <span className="text-sm text-carbon-textSub">
+        <span className="text-sm text-stone-textSub">
           {t('settings.appKeyCopies', { date: fmtDate(access.appKeyCopiesUntil) })}
         </span>
       )}

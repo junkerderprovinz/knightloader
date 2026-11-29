@@ -11,15 +11,15 @@ import { IconCheck, IconCopy, IconPaste } from '../../../lib/icons';
 import { useStillPictures } from '../../../lib/motion';
 import { TRAVEL } from '../../../components/pictures/scene';
 
-const TILE = 'var(--carbon-surface2)';
-const RAISED = 'var(--carbon-surface3)';
-const INK = 'var(--carbon-text)';
-const LABEL = 'var(--carbon-text-sub)';
-const LINE = 'var(--carbon-text-muted)';
+const TILE = 'var(--stone-surface2)';
+const RAISED = 'var(--stone-surface3)';
+const INK = 'var(--stone-text)';
+const LABEL = 'var(--stone-text-sub)';
+const LINE = 'var(--stone-text-muted)';
 const KEY = 'var(--accent)';
 // A detail inside a filled shape is cut out in the surface behind the figure,
 // so it holds under every accent and every rainbow position.
-const CUT = 'var(--carbon-surface)';
+const CUT = 'var(--stone-surface)';
 const OK = 'var(--status-ok-text)';
 const OK_GROUND = 'var(--status-ok-bg)';
 const FAIL = 'var(--status-fail-text)';

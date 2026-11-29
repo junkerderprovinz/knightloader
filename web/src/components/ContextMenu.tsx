@@ -388,15 +388,15 @@ function Panel({
           // select's. A menu of actions is as tall as its entries and scrolls
           // only in a window shorter than that; the placement above moves it
           // up rather than letting it run off the bottom.
-          className={`glim-card glim-fade z-[60] ${choices ? 'max-h-[min(24rem,calc(100dvh-1rem))]' : 'max-h-[calc(100dvh-1rem)]'}
-            min-w-[13rem] max-w-[22rem] divide-y divide-carbon-border/60 overflow-y-auto py-0.5`}
+          className={`glim-card glim-overlay glim-fade z-[60] ${choices ? 'max-h-[min(24rem,calc(100dvh-1rem))]' : 'max-h-[calc(100dvh-1rem)]'}
+            min-w-[13rem] max-w-[22rem] divide-y divide-stone-border/60 overflow-y-auto py-0.5`}
         >
           {shown.map((g) => (
             <div key={g.id} role={g.heading ? 'group' : undefined} aria-label={g.heading} className="py-1">
               {/* In line with the labels, past the rows' 16px glyph gutter. The
                   group carries the name for a screen reader. */}
               {g.heading && (
-                <div aria-hidden className="pe-3 ps-[38px] pb-1 pt-0.5 text-meta font-medium text-carbon-textMuted">
+                <div aria-hidden className="pe-3 ps-[38px] pb-1 pt-0.5 text-meta font-medium text-stone-textMuted">
                   {g.heading}
                 </div>
               )}
@@ -434,11 +434,11 @@ function Panel({
                       item.onSelect?.();
                     }}
                     className={`flex w-full items-center gap-2.5 px-3 py-1.5 text-start text-[12px]
-                      transition-colors outline-none disabled:opacity-35 disabled:pointer-events-none
-                      ${item.checked ? 'text-carbon-text' : 'text-carbon-textSub'}
-                      hover:bg-hover hover:text-carbon-text
-                      focus-visible:bg-hover focus-visible:text-carbon-text
-                      ${openHere ? 'bg-hover text-carbon-text' : ''}`}
+                      transition-colors outline-none disabled:text-off disabled:pointer-events-none
+                      ${item.checked ? 'text-stone-text' : 'text-stone-textSub'}
+                      hover:bg-hover hover:text-stone-text
+                      focus-visible:bg-hover focus-visible:text-stone-text
+                      ${openHere ? 'bg-hover text-stone-text' : ''}`}
                   >
                     {/* The gutter sets every glyph to 14px whatever size the
                         caller passed, and stays without an icon so labels line
@@ -448,7 +448,7 @@ function Panel({
                     </span>
                     <span className="min-w-0 flex-1 truncate">{item.label}</span>
                     {item.detail && (
-                      <span className="glim-num shrink-0 text-meta text-carbon-textMuted">{item.detail}</span>
+                      <span className="glim-num shrink-0 text-meta text-stone-textMuted">{item.detail}</span>
                     )}
                     {/* In the caret's place, since a choice has no submenu. */}
                     {item.checked && (
@@ -457,7 +457,7 @@ function Panel({
                       </span>
                     )}
                     {nested && (
-                      <span className="shrink-0 text-carbon-textMuted">
+                      <span className="shrink-0 text-stone-textMuted">
                         <Caret rtl={rtl} />
                       </span>
                     )}
