@@ -86,13 +86,6 @@ const FIELD_LABELS: Record<CredentialField, TranslationKey> = {
 /** The glyph GlimStone's catalogs give a debrid service or captcha solver that has no mark. */
 const serviceGlyph = (solver: boolean) => (solver ? <IconCaptcha /> : <IconDownload />);
 
-// The services whose marks lose their parts in one ink: under the pointer
-// they keep their own colours, on a fill those colours read on (index.css).
-const OWN_COLOURS: Partial<Record<string, string>> = {
-  realdebrid: 'kl-tile-realdebrid kl-own-colours',
-  torbox: 'kl-tile-torbox kl-own-colours',
-};
-
 /** The catalogue groups this page adds and edits accounts of itself. */
 type AccountGroup = 'debrid' | 'captchaSolver';
 
@@ -755,12 +748,9 @@ function CredentialDialog({
   // view; a tile without one shows its name alone, also under the pointer.
   // GlimStone's catalog names the services and gives their marks; a service
   // it does not know wears the picture bundled for its site, or the catalog's
-  // glyph. A mark whose parts run together in one ink keeps its own colours
-  // on a fill of its own (OWN_COLOURS).
-  const where = (s: CatalogueService): Partial<Brand> => ({
-    ...(hasDefault(s.id) ? { sub: t('accounts.connected'), held: true } : { sub: undefined, held: false }),
-    ...(OWN_COLOURS[s.id] ? { tile: OWN_COLOURS[s.id], paint: undefined } : {}),
-  });
+  // glyph.
+  const where = (s: CatalogueService): Partial<Brand> =>
+    hasDefault(s.id) ? { sub: t('accounts.connected'), held: true } : { sub: undefined, held: false };
   const byService = new Map(services.map((s) => [s.id, s]));
   const catalog: Catalog<string, string> = solver ? CAPTCHA_PROVIDERS : DOWNLOAD_PROVIDERS;
   const known = new Set(catalog.entries.map((e) => e.id));
