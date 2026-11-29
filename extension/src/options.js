@@ -385,6 +385,9 @@ function applyStaticText() {
   rowLabel('themeLabel', t('options.themeLabel'), t('options.themeHint', { system: t('options.themeSystem') }));
   rowLabel('oledLabel', t('options.oled'), t('options.oledHint'), oledEl);
   rowLabel('shapeLabel', t('options.shapeLabel'), t('options.shapeHint'));
+  rowLabel('lightLabel', t('options.lightLabel'), t('options.lightHint'));
+  rowLabel('glyphsLabel', t('options.glyphsLabel'), t('options.glyphsHint'));
+  rowLabel('layoutLabel', t('options.layoutLabel'), t('options.layoutHint'));
 
   document.getElementById('pairNoticeHeading').textContent = t('common.pairTitle');
   document.getElementById('pairNoticeBody').textContent = t('options.pairBody');
@@ -1208,6 +1211,11 @@ const discoTaps = { taps: 0, last: 0 };
 let leafFound = false;
 const leafTaps = { taps: 0 };
 
+/** The same for the stone, the light found by tapping a chosen glow five more
+ *  times (stoneTap in appearance.js). */
+let stoneFound = false;
+const stoneTaps = { taps: 0 };
+
 /** Wires a rainbow switch: write, apply, redraw. */
 function wireRainbowSwitch(el, key) {
   el.addEventListener('click', async () => {
@@ -1336,6 +1344,9 @@ async function restoreLocalLook() {
 
 const themeSeg = document.getElementById('themeSeg');
 const shapeSeg = document.getElementById('shapeSeg');
+const lightSeg = document.getElementById('lightSeg');
+const glyphsSeg = document.getElementById('glyphsSeg');
+const layoutSeg = document.getElementById('layoutSeg');
 const accentSwatches = document.getElementById('accentSwatches');
 
 oledEl.addEventListener('click', async () => {
@@ -1368,7 +1379,7 @@ function paintHues() {
   setHues([rainbowRow, rainbowReactiveRow, rainbowRotateRow, rainbowDiscoRow]);
   // Every selector that sets a value wears a colour of its own on its chosen
   // segment, counted in the order they stand (GlimStone 3.5.0).
-  setHues([themeSeg, shapeSeg]);
+  setHues([themeSeg, shapeSeg, lightSeg, glyphsSeg, layoutSeg]);
 }
 
 /**
@@ -1523,6 +1534,56 @@ async function renderAppearance() {
       const next = found ?? v;
       await writeAppearance({ shape: next });
       applyShape(next);
+      await renderAppearance();
+    },
+  );
+
+  if (a.light === 'stone') stoneFound = true;
+  segment(
+    lightSeg,
+    [
+      { value: 'off', label: t('options.lightOff') },
+      { value: 'edge', label: t('options.lightEdge') },
+      { value: 'glow', label: t('options.lightGlow') },
+      ...(stoneFound ? [{ value: 'stone', label: t('options.lightStone') }] : []),
+    ],
+    a.light,
+    async (v) => {
+      // Taps on a chosen glow count toward the hidden level.
+      const found = stoneTap(stoneTaps, v, a.light);
+      if (found) stoneFound = true;
+      const next = found ?? v;
+      await writeAppearance({ light: next });
+      applyLight(next);
+      await renderAppearance();
+    },
+  );
+
+  segment(
+    glyphsSeg,
+    [
+      { value: 'filled', label: t('options.glyphsFilled') },
+      { value: 'line', label: t('options.glyphsLine') },
+    ],
+    a.glyphs,
+    async (v) => {
+      await writeAppearance({ glyphs: v });
+      applyGlyphs(v);
+      await renderAppearance();
+    },
+  );
+
+  segment(
+    layoutSeg,
+    [
+      { value: 'cards', label: t('options.layoutCards') },
+      { value: 'flat', label: t('options.layoutFlat') },
+    ],
+    a.layout,
+    async (v) => {
+      await writeAppearance({ layout: v });
+      wipeColours();
+      applyLayout(v);
       await renderAppearance();
     },
   );
