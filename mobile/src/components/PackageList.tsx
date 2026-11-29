@@ -574,11 +574,11 @@ const styles = StyleSheet.create({
   headerTop: { flexDirection: 'row', alignItems: 'center', gap: 8, minWidth: 0 },
   chevron: { fontSize: 17, lineHeight: 20, width: 12, textAlign: 'center' },
   chevronOpen: { transform: [{ rotate: '90deg' }] },
-  // Body, off the table. 15 is not a step of the scale, and one 15 beside the
-  // 14s around it is how a four-step scale grows a fifth step nobody chose.
+  // Body, the size of the rows under it. The section step is for a group's
+  // title on a card, and a package header is one more row of the list.
   headerName: { fontSize: TYPE.body, fontWeight: '600', flexShrink: 1 },
   // The row's status word, as TaskRow sets it, after the name.
-  headerState: { fontSize: TYPE.meta, fontWeight: '600', textTransform: 'uppercase', marginStart: 'auto' },
+  headerState: { fontSize: TYPE.meta, fontWeight: '500', marginStart: 'auto' },
   // Tabular figures: a file count, a size and a live speed, in a line repeated
   // once per folder down the screen.
   headerLine: { fontSize: TYPE.meta, marginStart: 20, ...NUM },

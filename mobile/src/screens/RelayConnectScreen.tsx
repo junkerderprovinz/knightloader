@@ -222,10 +222,11 @@ export default function RelayConnectScreen({
   }
   if (!problem && check.words.length > WORD_COUNT) problem = t('phrase.errWordCount', { count: check.words.length });
 
-  // Filled and borderless, as every field in the family is: a surface is told
-  // apart by its shade, never by a drawn line.
+  // Filled and frameless, as every field in the family is: a translucent wash
+  // that reads on any ground, never a drawn line.
   const inputStyle = {
-    backgroundColor: c.surface,
+    backgroundColor: c.field,
+    boxShadow: c.fieldSink,
     color: c.text,
     ...corners.control,
   };
@@ -480,7 +481,7 @@ const styles = StyleSheet.create({
   // and never by a line.
   buttonStack: { gap: 12, marginTop: 16 },
   error: { marginTop: 12, fontSize: TYPE.body },
-  sectionTitle: { fontSize: TYPE.meta, fontWeight: '600', textTransform: 'uppercase', letterSpacing: 0.5, marginTop: 20, marginBottom: 8 },
+  sectionTitle: { fontSize: TYPE.section, fontWeight: '600', marginTop: 20, marginBottom: 8 },
   row: {
     flexDirection: 'row',
     alignItems: 'center',

@@ -53,7 +53,7 @@ export function Text(props: TextProps) {
 /**
  * React Native's TextInput, set in the house font, placeholder included.
  *
- * Focus moves the field's fill one step up the ramp rather than drawing a ring
+ * Focus moves the field's wash to the focus step rather than drawing a ring
  * (GlimStone's rule 14): the caret already says where the typing goes, and a
  * ring is a line this language does not draw.
  */
@@ -79,8 +79,9 @@ export function TextInput(props: TextInputProps) {
   );
 }
 
-/** The next surface up from the one a field stands on, if it stands on one. */
+/** The focus step of the field's wash, or for a field on a surface of its own the next surface up. */
 function stepUp(c: Palette, ground: unknown): string | undefined {
+  if (ground === c.field) return c.fieldFocus;
   if (ground === c.surface) return c.surface2;
   if (ground === c.surface2) return c.surface3;
   if (ground === c.surface3) return c.hoverRaised;

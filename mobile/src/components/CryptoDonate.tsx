@@ -89,7 +89,7 @@ export function CryptoDonate({ visible, onClose }: { visible: boolean; onClose: 
         <Pressable style={[styles.scrim, { backgroundColor: c.scrim }]} onPress={onClose}>
           {/* Swallows the press so a tap inside the window closes nothing. */}
           <Pressable style={styles.window} onPress={() => {}} accessibilityViewIsModal>
-            <NotchCard title={t('settings.cryptoTitle')} info={t('settings.cryptoIntro')} style={styles.flush}>
+            <NotchCard title={t('settings.cryptoTitle')} info={t('settings.cryptoIntro')} floating style={styles.flush}>
               {/* Only the body scrolls, so the title and the bottom row stay in
                   place on a short screen (rule 15). */}
               <ScrollView style={{ maxHeight: height * 0.66 }} contentContainerStyle={styles.body}>

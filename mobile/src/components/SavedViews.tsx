@@ -113,7 +113,7 @@ export function SavedViews({
       <NoArrival>
         <Pressable style={[styles.scrim, { backgroundColor: c.scrim }]} onPress={() => show(null)}>
           <Pressable style={styles.window} onPress={() => {}} accessibilityViewIsModal>
-            <NotchCard title={title} style={styles.flush}>
+            <NotchCard title={title} floating style={styles.flush}>
               {body}
             </NotchCard>
           </Pressable>
@@ -134,7 +134,7 @@ export function SavedViews({
           <InfoTip text={t('views.saveHint')} />
         </View>
         <TextInput
-          style={[styles.field, { backgroundColor: c.surface2, color: c.text, ...corners.control }]}
+          style={[styles.field, { backgroundColor: c.field, boxShadow: c.fieldSink, color: c.text, ...corners.control }]}
           value={name}
           onChangeText={setName}
           maxLength={MAX_VIEW_NAME}

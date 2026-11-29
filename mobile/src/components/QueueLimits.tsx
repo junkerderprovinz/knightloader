@@ -88,7 +88,7 @@ export function QueueLimits({
     }
   };
 
-  const field = [styles.field, NUM, { backgroundColor: c.surface2, color: c.text, ...corners.control }];
+  const field = [styles.field, NUM, { backgroundColor: c.field, boxShadow: c.fieldSink, color: c.text, ...corners.control }];
 
   return (
     <Modal visible={visible} transparent animationType={motion === 'off' ? 'none' : 'fade'} onRequestClose={onClose}>
@@ -96,7 +96,7 @@ export function QueueLimits({
         <Pressable style={[styles.scrim, { backgroundColor: c.scrim }]} onPress={onClose}>
           {/* Swallows the press so a tap on the card itself closes nothing. */}
           <Pressable style={styles.window} onPress={() => {}} accessibilityViewIsModal>
-            <NotchCard title={t('quick.title')} style={styles.flush}>
+            <NotchCard title={t('quick.title')} floating style={styles.flush}>
               {stored === null && error === '' ? (
                 <ActivityIndicator style={styles.loading} color={c.textMuted} />
               ) : stored !== null ? (

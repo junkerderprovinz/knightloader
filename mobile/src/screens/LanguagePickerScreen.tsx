@@ -4,6 +4,7 @@ import { useT } from '../i18n/I18nContext';
 import { LANGUAGES, flagEmoji } from '../i18n/catalogue';
 import { getLanguageOverride } from '../storage/languagePreference';
 import { useAppearance } from '../theme/AppearanceContext';
+import { selection } from '../theme/light';
 import { TYPE } from '../theme/tokens';
 import { Text } from '../components/Text';
 import { CardButton } from '../components/glim';
@@ -12,7 +13,8 @@ import { Arrive, MovingList } from '../components/Moving';
 
 export default function LanguagePickerScreen({ onBack }: { onBack: () => void }) {
   const { t, lang, setLanguage } = useT();
-  const { c, accentInk, corners } = useAppearance();
+  const { c, accent, light, corners } = useAppearance();
+  const pick = selection(accent, light);
   const [override, setOverride] = useState<string | null>(null);
 
   useEffect(() => {
@@ -25,7 +27,7 @@ export default function LanguagePickerScreen({ onBack }: { onBack: () => void })
   // selecting that row says it outright.
   const rows = LANGUAGES.map((l) => ({ code: l.code, label: l.label, flag: flagEmoji(l.flag) }));
 
-  const pick = (code: string | null) => {
+  const choose = (code: string | null) => {
     setLanguage(code);
     onBack();
   };
@@ -54,16 +56,19 @@ export default function LanguagePickerScreen({ onBack }: { onBack: () => void })
               <CardButton
                 style={[
                   styles.row,
-                  // The chosen row is a deeper fill with accent ink rather than
-                  // an outline: this language separates by shade, and a ring
-                  // here would be the one drawn border on the screen.
-                  { backgroundColor: isSelected ? c.surface2 : c.surface, ...corners.card },
+                  // The chosen row is filled with the accent rather than
+                  // outlined: a ring here would be the one drawn line on the
+                  // screen.
+                  corners.card,
+                  isSelected ? pick.fill : { backgroundColor: c.surface },
                 ]}
-                onPress={() => pick(item.code)}
+                onPress={() => choose(item.code)}
               >
                 <Text style={styles.flag}>{item.flag}</Text>
-                <Text style={[styles.rowLabel, { color: c.text }]}>{item.label}</Text>
-                {isSelected && <Check color={accentInk} size={18} />}
+                <Text style={[styles.rowLabel, isSelected && styles.chosenLabel, { color: isSelected ? pick.ink : c.text }]}>
+                  {item.label}
+                </Text>
+                {isSelected && <Check color={pick.ink} size={18} />}
               </CardButton>
             </Arrive>
           );
@@ -94,4 +99,5 @@ const styles = StyleSheet.create({
   // is why it stays a number while the heading beside it does not.
   flag: { fontSize: 20, width: 30 },
   rowLabel: { fontSize: TYPE.body, flex: 1 },
+  chosenLabel: { fontWeight: '600' },
 });

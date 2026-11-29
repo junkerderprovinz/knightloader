@@ -711,7 +711,7 @@ const styles = StyleSheet.create({
   // under it because this top bar also holds the badges. A wordmark stands
   // outside the type scale, and 20 is the size the web interface's rail gives
   // the same name.
-  title: { fontSize: 20, fontWeight: '700', letterSpacing: -0.5 },
+  title: { fontSize: 20, fontWeight: '600', letterSpacing: -0.5 },
   badgeRow: { flexDirection: 'row', gap: 10 },
   list: { ...capped, paddingHorizontal: 16, paddingBottom: 32, gap: 8 },
   // The cell is what two cards on a tablet's line share. The card fills it, so
@@ -727,7 +727,7 @@ const styles = StyleSheet.create({
   },
   columns: { gap: 8 },
   devices: { marginTop: 16 },
-  devicesTitle: { fontSize: TYPE.meta, fontWeight: '600', textTransform: 'uppercase', letterSpacing: 0.5, marginBottom: 8 },
+  devicesTitle: { fontSize: TYPE.section, fontWeight: '600', marginBottom: 8 },
   devicesHead: { flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 8 },
   devicesHeadTitle: { marginBottom: 0 },
   deviceColumn: { gap: 8 },

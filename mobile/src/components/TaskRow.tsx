@@ -330,7 +330,7 @@ const styles = StyleSheet.create({
   // Persian, and a physical edge keeps its gap on the same side of the screen
   // while everything around it mirrors.
   name: { fontSize: TYPE.body, fontWeight: '500', flex: 1, marginEnd: 8 },
-  status: { fontSize: TYPE.meta, fontWeight: '600', textTransform: 'uppercase' },
+  status: { fontSize: TYPE.meta, fontWeight: '500' },
   progressTrack: {
     height: 4,
     marginTop: 8,

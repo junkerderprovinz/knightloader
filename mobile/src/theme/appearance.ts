@@ -57,6 +57,75 @@ export function leafTap(state: { taps: number }, tapped: string, current: string
 }
 
 /**
+ * How light falls on the stone. `edge` draws a light top edge on every raised
+ * surface, `glow` also lets the accent fill, a selection and an on switch catch
+ * light and glow softly, and `off` leaves the plain shadows. `stone` is glow
+ * with a fine grain over the page, a real level no picker offers; stoneTap
+ * reveals it.
+ */
+export type Light = 'off' | 'edge' | 'glow' | 'stone';
+
+/** The levels a picker shows. */
+export const LIGHT_LEVELS: Light[] = ['off', 'edge', 'glow'];
+
+/** The levels a stored value may hold, so a found stone survives a restart. */
+export const LIGHT_STORED: Light[] = [...LIGHT_LEVELS, 'stone'];
+
+export const DEFAULT_LIGHT: Light = 'edge';
+
+/** How many taps on `glow`, once it is chosen, reveal the stone. */
+export const STONE_TAPS = 5;
+
+/**
+ * stoneTap counts the gesture that reveals the stone, the storm's gesture on
+ * the light picker: with the light at `glow`, tap `glow` five more times. The
+ * count lives in the state of the screen that found it, never in storage.
+ *
+ * Returns the level to switch to, or undefined when the tap was not the fifth.
+ */
+export function stoneTap(state: { taps: number }, tapped: string, current: string): Light | undefined {
+  if (tapped !== 'glow' || current !== 'glow') {
+    state.taps = 0;
+    return undefined;
+  }
+  state.taps += 1;
+  if (state.taps < STONE_TAPS) return undefined;
+  state.taps = 0;
+  return 'stone';
+}
+
+/** Whether glyphs are drawn as filled shapes or as lines. Brand marks stay filled. */
+export type GlyphStyle = 'filled' | 'line';
+
+export const GLYPH_STYLES: GlyphStyle[] = ['filled', 'line'];
+
+export const DEFAULT_GLYPHS: GlyphStyle = 'filled';
+
+/**
+ * Whether what lies on the page is drawn as surfaces of its own. With `cards`
+ * every group of settings stands on a card; with `flat` the card draws no
+ * surface and its title alone marks the group.
+ */
+export type Layout = 'cards' | 'flat';
+
+export const LAYOUTS: Layout[] = ['cards', 'flat'];
+
+/** Cards, because a filled group tells one set of settings from the next at a glance. */
+export const DEFAULT_LAYOUT: Layout = 'cards';
+
+export function asLight(v: string | undefined): Light | undefined {
+  return LIGHT_STORED.includes(v as Light) ? (v as Light) : undefined;
+}
+
+export function asGlyphs(v: string | undefined): GlyphStyle | undefined {
+  return GLYPH_STYLES.includes(v as GlyphStyle) ? (v as GlyphStyle) : undefined;
+}
+
+export function asLayout(v: string | undefined): Layout | undefined {
+  return LAYOUTS.includes(v as Layout) ? (v as Layout) : undefined;
+}
+
+/**
  * The accent before anyone touches the picker. A fresh install of every app in
  * the family opens in this colour, so they look like one product from the
  * first launch rather than after a settings visit.

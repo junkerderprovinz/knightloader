@@ -14,10 +14,15 @@ const DARK_INK = '#161616';
 const WHITE = '#FFFFFF';
 const BLACK = '#000000';
 
-// The card of each theme in tokens.ts, where accent text mostly sits. OLED's
-// card is darker than dark's, so the dark ink holds there as well.
-const LIGHT_CARD = '#FFFFFF';
-const DARK_CARD = '#262626';
+/**
+ * The stone steps the inks are measured on, as stone.ts writes them: each
+ * ramp's card, where accent text mostly sits. OLED's darker card only adds to
+ * the dark figure, so the dark ink holds there as well.
+ */
+export const STONE = {
+  lightCard: [0.997, 0.01, 0.002],
+  darkCard: [0.235, 0.07, 0.011],
+} as const;
 
 // The share of the accent in the accent's wash, the web's --accent-soft.
 const SOFT_SHARE = 0.14;
@@ -140,6 +145,18 @@ function srgbOf([L, a, b]: Oklab): string {
   return hexOf(c.map((v) => Math.round(Math.min(1, Math.max(0, gamma(v))) * 255)) as Rgb);
 }
 
+/**
+ * stoneOf is a stone step as tokens.css paints it for the accent `hex`:
+ * `lightness` in OKLab, in the accent's hue, with `share` of its chroma and at
+ * most `cap`.
+ */
+export function stoneOf(hex: string, lightness: number, share: number, cap: number): string {
+  const [, a, b] = oklabOf(hex);
+  const c = Math.hypot(a, b);
+  const k = c === 0 ? 0 : Math.min(c * share, cap) / c;
+  return srgbOf([lightness, a * k, b * k]);
+}
+
 /** darkenTo is `hex` moved toward black in OKLab until its lightness is at most `lightness`. */
 export function darkenTo(hex: string, lightness: number): string {
   const [l, a, b] = oklabOf(hex);
@@ -157,8 +174,8 @@ export function lightenTo(hex: string, lightness: number): string {
 }
 
 /**
- * accentInks is the accent as text on each theme where the OKLab step falls
- * short of 4.5:1 on that theme's card or on the accent's own wash there (a
+ * accentInks is the accent as text on each ramp where the OKLab step falls
+ * short of 4.5:1 on that ramp's stone card or on the accent's own wash there (a
  * picked row or a selected badge), and undefined where the step holds, which
  * it does for every preset. Each starts from the step and, should that fall
  * short, goes on in sRGB: the light ink toward black, the dark one toward
@@ -169,13 +186,15 @@ export function accentInks(hex: string): { light: string | undefined; dark: stri
   const accent = rgb(hex);
   const light = rgb(darkenTo(hex, INK_LIGHTNESS.light));
   const dark = rgb(lightenTo(hex, INK_LIGHTNESS.dark));
-  // The wash darkens white and lightens the dark card, so it is the tighter
-  // ground on either theme.
-  const lightWash = mix(rgb(LIGHT_CARD), accent, SOFT_SHARE).map(Math.round) as Rgb;
-  const darkWash = mix(rgb(DARK_CARD), accent, SOFT_SHARE).map(Math.round) as Rgb;
+  const lightCard = rgb(stoneOf(hex, ...STONE.lightCard));
+  const darkCard = rgb(stoneOf(hex, ...STONE.darkCard));
+  // The wash darkens the light card and lightens the dark one, so it is the
+  // tighter ground on either ramp.
+  const lightWash = mix(lightCard, accent, SOFT_SHARE).map(Math.round) as Rgb;
+  const darkWash = mix(darkCard, accent, SOFT_SHARE).map(Math.round) as Rgb;
   const reads = (ink: Rgb, card: Rgb, wash: Rgb) => Math.min(ratio(ink, card), ratio(ink, wash)) >= MIN_TEXT_CONTRAST;
   return {
-    light: reads(light, rgb(LIGHT_CARD), lightWash) ? undefined : pushed(light, rgb(BLACK), lightWash),
-    dark: reads(dark, rgb(DARK_CARD), darkWash) ? undefined : pushed(dark, rgb(WHITE), darkWash),
+    light: reads(light, lightCard, lightWash) ? undefined : pushed(light, rgb(BLACK), lightWash),
+    dark: reads(dark, darkCard, darkWash) ? undefined : pushed(dark, rgb(WHITE), darkWash),
   };
 }

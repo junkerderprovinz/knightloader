@@ -4,9 +4,15 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import {
   ACCENTS,
   DEFAULT_ACCENT,
+  DEFAULT_GLYPHS,
+  DEFAULT_LAYOUT,
+  DEFAULT_LIGHT,
   DEFAULT_SHAPE,
   DISCO_FRAME_MS,
   DISCO_TICK_MS,
+  asGlyphs,
+  asLayout,
+  asLight,
   asShape,
   contrastOn,
   rainbowColor,
@@ -14,7 +20,10 @@ import {
   softOn,
   valid,
   walkedColour,
+  type GlyphStyle,
   type InstanceAppearance,
+  type Layout,
+  type Light,
   type RainbowState,
   type Shape,
 } from './appearance';
@@ -22,7 +31,7 @@ import { SYSTEM_ACCENT, resolveAccent } from './accentSource';
 import { buildLoop } from './discoLoop';
 import { useMotion } from './MotionContext';
 import { useSystemTones, watchSystemAccent } from './systemAccent';
-import { DARK, LIGHT, OLED, TYPE, cornersFor, inkFor, type Corners, type Palette } from './tokens';
+import { TYPE, cornersFor, inkFor, paletteFor, type Corners, type Palette } from './tokens';
 
 // Where the app's look comes from, and in which order.
 //
@@ -79,6 +88,17 @@ export interface Appearance {
   /** Whether OLED is switched on. It shows whenever dark does. */
   oled: boolean;
   setOled: (on: boolean) => void;
+  /** How light falls on the stone; `stone` stays hidden until found. */
+  light: Light;
+  setLight: (l: Light) => void;
+  /** Whether glyphs are drawn filled or as lines. */
+  glyphs: GlyphStyle;
+  setGlyphs: (g: GlyphStyle) => void;
+  /** Whether a card draws a surface of its own, or its groups lie on the page. */
+  layout: Layout;
+  setLayout: (l: Layout) => void;
+  /** The palette inside a card without cards, which lies on the ground. */
+  flatPalette: Palette;
 
   /** True when a local override is in force for that axis. */
   overridden: { accent: boolean; shape: boolean; theme: boolean; rainbow: boolean };
@@ -154,6 +174,11 @@ const DISCO_KEY = 'glim-disco';
 /** OLED's switch, the phone's alone for the same reason: it belongs to this
  *  screen, and no instance ever carries it. */
 const OLED_KEY = 'glim-oled';
+
+/** The light, the glyph style and the layout, each this phone's own like OLED. */
+const LIGHT_KEY = 'glim-light';
+const GLYPHS_KEY = 'glim-glyphs';
+const LAYOUT_KEY = 'glim-layout';
 
 /**
  * Where a local look waits while the instance's own is being worn.
@@ -234,6 +259,9 @@ export function AppearanceProvider({ children }: { children: ReactNode }) {
   const [instance, setInstance] = useState<InstanceAppearance | undefined>(undefined);
   const [disco, setDiscoState] = useState(false);
   const [oled, setOledState] = useState(false);
+  const [light, setLightState] = useState<Light>(DEFAULT_LIGHT);
+  const [glyphs, setGlyphsState] = useState<GlyphStyle>(DEFAULT_GLYPHS);
+  const [layout, setLayoutState] = useState<Layout>(DEFAULT_LAYOUT);
   /** How much of a full turn disco has walked, from 0 up to 1, and only ever
    *  a whole colour's worth while it steps. Never stored and never written
    *  into the rainbow state, so stopping hands back the palette as it was set. */
@@ -275,6 +303,29 @@ export function AppearanceProvider({ children }: { children: ReactNode }) {
       .catch(() => {
         /* an unreadable switch is off */
       });
+    // An unreadable or unknown value keeps the default, as a missing one does.
+    Promise.all([LIGHT_KEY, GLYPHS_KEY, LAYOUT_KEY].map((k) => AsyncStorage.getItem(k)))
+      .then(([l, g, y]) => {
+        setLightState(asLight(l ?? undefined) ?? DEFAULT_LIGHT);
+        setGlyphsState(asGlyphs(g ?? undefined) ?? DEFAULT_GLYPHS);
+        setLayoutState(asLayout(y ?? undefined) ?? DEFAULT_LAYOUT);
+      })
+      .catch(() => {});
+  }, []);
+
+  const setLight = useCallback((l: Light) => {
+    setLightState(l);
+    void AsyncStorage.setItem(LIGHT_KEY, l).catch(() => {});
+  }, []);
+
+  const setGlyphs = useCallback((g: GlyphStyle) => {
+    setGlyphsState(g);
+    void AsyncStorage.setItem(GLYPHS_KEY, g).catch(() => {});
+  }, []);
+
+  const setLayout = useCallback((l: Layout) => {
+    setLayoutState(l);
+    void AsyncStorage.setItem(LAYOUT_KEY, l).catch(() => {});
   }, []);
 
   const setOled = useCallback((on: boolean) => {
@@ -361,14 +412,16 @@ export function AppearanceProvider({ children }: { children: ReactNode }) {
     // light system has made a decision nobody asked for. So this axis has two
     // layers: a local choice, or the system.
     const dark = override.theme ? override.theme === 'dark' : system !== 'light';
-    // OLED counts whenever dark shows, chosen or from the phone, and waits
-    // through light without being switched off.
-    const c = dark ? (oled ? OLED : DARK) : LIGHT;
-
     // The accent is used as given, in both themes. Darkening belongs to the
     // ink rather than to the colour; see accentInk below and tokens.inkFor.
     const systemAccent = tones?.[dark ? 'dark' : 'light'];
     const accent = resolveAccent(override.accent, instance?.accent, systemAccent) ?? DEFAULT_ACCENT;
+
+    // The stone takes a faint share of the accent's hue. OLED counts whenever
+    // dark shows, chosen or from the phone, and waits through light without
+    // being switched off.
+    const look = dark ? (oled ? 'oled' : 'dark') : 'light';
+    const c = paletteFor(look, accent);
 
     const shape = override.shape ?? asShape(instance?.shape) ?? DEFAULT_SHAPE;
 
@@ -396,6 +449,13 @@ export function AppearanceProvider({ children }: { children: ReactNode }) {
       setDisco,
       oled,
       setOled,
+      light,
+      setLight,
+      glyphs,
+      setGlyphs,
+      layout,
+      setLayout,
+      flatPalette: paletteFor(look, accent, true),
       overridden: {
         accent: override.accent !== undefined,
         shape: override.shape !== undefined,
@@ -456,7 +516,7 @@ export function AppearanceProvider({ children }: { children: ReactNode }) {
       },
       setInstanceAppearance: setInstance,
     };
-  }, [override, shelf, instance, system, persist, shelve, rainbow, walking, walk, steps, loop, disco, setDisco, oled, setOled, tones]);
+  }, [override, shelf, instance, system, persist, shelve, rainbow, walking, walk, steps, loop, disco, setDisco, oled, setOled, light, setLight, glyphs, setGlyphs, layout, setLayout, tones]);
 
   return <AppearanceCtx.Provider value={value}>{children}</AppearanceCtx.Provider>;
 }
@@ -465,4 +525,15 @@ export function useAppearance(): Appearance {
   const v = useContext(AppearanceCtx);
   if (!v) throw new Error('useAppearance must be used inside AppearanceProvider');
   return v;
+}
+
+/**
+ * The palette inside a card without cards, where the card lies on the ground
+ * and what stood on its surface stands on the page. With cards it hands
+ * the palette on unchanged.
+ */
+export function CardPalette({ children }: { children: ReactNode }) {
+  const a = useAppearance();
+  const value = useMemo(() => (a.layout === 'flat' ? { ...a, c: a.flatPalette } : a), [a]);
+  return <AppearanceCtx.Provider value={value}>{children}</AppearanceCtx.Provider>;
 }
