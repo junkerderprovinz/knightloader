@@ -56,11 +56,15 @@
     clearTimeout(flashTimer);
   }
 
-  function show(trigger, tip = trigger.getAttribute('data-tip')) {
+  // A tooltip names a control and an info bubble explains, so the "(i)" and a
+  // refusal's reason get the roomier bubble.
+  function show(trigger, tip = trigger.getAttribute('data-tip'), explains = trigger.classList.contains('glim-info-icon')) {
     if (!tip) return;
     const el = bubbleEl();
     const rect = trigger.getBoundingClientRect();
     el.textContent = tip;
+    el.classList.toggle('glim-bubble--info', explains);
+    el.classList.toggle('glim-bubble--tip', !explains);
     // Shown before measuring: offsetWidth/Height only resolve while the
     // element is actually laid out.
     el.style.display = 'block';
@@ -209,7 +213,7 @@
     bubbleEl().setAttribute('role', 'status');
     currentTrigger = trigger;
     pinned = true;
-    show(trigger, text);
+    show(trigger, text, true);
     flashTimer = setTimeout(hide, FLASH_MS);
   }
 

@@ -12,7 +12,7 @@
  * claim a release the files are not from. Bump it in the change that lifts the
  * ports.
  */
-const GLIMSTONE_VERSION = '4.9.2';
+const GLIMSTONE_VERSION = '5.0.0';
 
 const GLIMSTONE_REPO = 'https://github.com/junkerderprovinz/glimstone';
 
@@ -49,6 +49,48 @@ function leafTap(state, tapped, current) {
   state.taps = 0;
   return 'leaf';
 }
+
+/** How light falls on the stone, the levels the picker shows. `stone` is glow
+ *  with a grain over the page (see `data-light="stone"` in glimstone.css),
+ *  which no picker offers; stoneTap reveals it. */
+const LIGHT_LEVELS = ['off', 'edge', 'glow'];
+
+/** The levels a stored value may hold, so a found stone survives a reload. */
+const LIGHT_STORED = [...LIGHT_LEVELS, 'stone'];
+
+const DEFAULT_LIGHT = 'edge';
+
+/** How many taps on `glow`, once it is chosen, reveal the stone. */
+const STONE_TAPS = 5;
+
+/**
+ * stoneTap counts the gesture that reveals the stone, the leaf's gesture on the
+ * light picker: with the light at `glow`, tap `glow` five more times. The
+ * caller keeps the count in the page's state, never in storage.
+ *
+ * Returns the level to switch to, or undefined when the tap was not the fifth.
+ */
+function stoneTap(state, tapped, current) {
+  if (tapped !== 'glow' || current !== 'glow') {
+    state.taps = 0;
+    return undefined;
+  }
+  state.taps += 1;
+  if (state.taps < STONE_TAPS) return undefined;
+  state.taps = 0;
+  return 'stone';
+}
+
+/** Every glyph drawn filled, the default, or as a line drawing. */
+const GLYPH_STYLES = ['filled', 'line'];
+
+const DEFAULT_GLYPHS = 'filled';
+
+/** Whether a card is drawn as a surface of its own (`cards`) or lies flat on
+ *  the ground with only its notch (`flat`). */
+const LAYOUTS = ['cards', 'flat'];
+
+const DEFAULT_LAYOUT = 'cards';
 
 /** The accent every app of the family starts with. */
 const DEFAULT_ACCENT = '#FCC419';
@@ -114,10 +156,10 @@ function sanitiseCustoms(raw) {
 }
 
 // The contrast arithmetic of WCAG 2 and the inks the colour engine computes
-// with it (GlimStone's rule 45), web/src/lib/contrast.ts with the types
-// stripped. Every ink reaches 4.5:1, whatever colour somebody picked or the
-// system gave. The helpers carry an ink prefix because every script of a page
-// shares one global scope.
+// with it, glimstone's packages/core/src/contrast.ts with the types stripped.
+// Every ink reaches 4.5:1, whatever colour somebody picked or the system gave.
+// The helpers carry an ink prefix because every script of a page shares one
+// global scope.
 
 /** The ratio body text needs, and the floor of every ink computed here. */
 const MIN_TEXT_CONTRAST = 4.5;
@@ -229,6 +271,27 @@ function inkSrgb([L, a, b]) {
   return inkHex(c.map((v) => Math.round(Math.min(1, Math.max(0, inkGamma(v))) * 255)));
 }
 
+/**
+ * The stone steps of glimstone.css the inks are measured on, as the lightness,
+ * the share of the accent's chroma and its cap: each ramp's card, where accent
+ * text mostly sits, and each ramp's text, which a filled control's hover moves
+ * toward. OLED's darker card only adds to the dark figure.
+ */
+const STONE = {
+  lightCard: [0.997, 0.01, 0.002],
+  darkCard: [0.235, 0.07, 0.011],
+  lightText: [0.2, 0.05, 0.009],
+  darkText: [0.95, 0.03, 0.005],
+};
+
+/** stoneOf is the stone step at `lightness` tinted toward `hex`'s hue, as glimstone.css builds it. */
+function stoneOf(hex, lightness, share, cap) {
+  const [, a, b] = inkOklab(hex);
+  const c = Math.hypot(a, b);
+  const k = c === 0 ? 0 : Math.min(c * share, cap) / c;
+  return inkSrgb([lightness, a * k, b * k]);
+}
+
 /** darkenTo is `hex` moved toward black in OKLab until its lightness is at most `lightness`. */
 function darkenTo(hex, lightness) {
   const [l, a, b] = inkOklab(hex);
@@ -259,44 +322,54 @@ function inkCss(colour) {
 }
 
 /**
- * accentInks is the accent as text on each theme where glimstone.css's own
- * step falls short of 4.5:1 on that theme's card (#ffffff light, #262626 dark)
- * or on the accent's own wash there, and undefined where it holds, which it
- * does for every preset.
+ * accentInks is the accent as text on each ramp where glimstone.css's own step
+ * falls short of 4.5:1 on that ramp's stone card or on the accent's own wash
+ * there, and undefined where it holds, which it does for every preset.
  */
 function accentInks(hex) {
   if (!validHex(hex)) return { light: undefined, dark: undefined };
   const accent = inkRgb(hex);
-  const white = [255, 255, 255];
-  const darkCard = inkRgb('#262626');
   const light = inkRgb(darkenTo(hex, INK_LIGHTNESS.light));
   const dark = inkRgb(lightenTo(hex, INK_LIGHTNESS.dark));
-  const lightWash = inkMix(white, accent, 0.14).map(Math.round);
+  const lightCard = inkRgb(stoneOf(hex, ...STONE.lightCard));
+  const darkCard = inkRgb(stoneOf(hex, ...STONE.darkCard));
+  // The wash darkens the light card and lightens the dark one, so it is the
+  // tighter ground on either ramp.
+  const lightWash = inkMix(lightCard, accent, 0.14).map(Math.round);
   const darkWash = inkMix(darkCard, accent, 0.14).map(Math.round);
   const reads = (ink, card, wash) => Math.min(inkRatio(ink, card), inkRatio(ink, wash)) >= MIN_TEXT_CONTRAST;
   return {
-    light: reads(light, white, lightWash) ? undefined : inkPushed(light, [0, 0, 0], lightWash),
-    dark: reads(dark, darkCard, darkWash) ? undefined : inkPushed(dark, white, darkWash),
+    light: reads(light, lightCard, lightWash) ? undefined : inkPushed(light, [0, 0, 0], lightWash),
+    dark: reads(dark, darkCard, darkWash) ? undefined : inkPushed(dark, [255, 255, 255], darkWash),
   };
 }
 
+/** The least contrast between a control's resting fill and its hovered one, so a hover always shows. */
+const MIN_HOVER_STEP = 1.08;
+
 /**
- * accentHovers is the hover of an accent fill on each theme where
+ * accentHovers is the hover of an accent fill on each ramp where
  * glimstone.css's step toward the text colour would take the fill's ink under
- * 4.5:1, as on a mid-tone grey. The hover then takes the same step away from
- * the ink. Undefined means the stylesheet's step holds, as it does for every
- * preset.
+ * 4.5:1, as on a mid-tone grey, or barely move the fill, as a light accent on
+ * the dark ramp. The hover then takes the same step away from the ink, or
+ * toward it where that moves the fill too little. Undefined means the
+ * stylesheet's step holds.
  */
 function accentHovers(hex) {
   if (!validHex(hex)) return { light: undefined, dark: undefined };
   const fill = inkRgb(hex);
   const ink = inkRgb(contrastOn(hex));
   const away = inkLuminance(ink) > inkLuminance(fill) ? [0, 0, 0] : [255, 255, 255];
+  const step = (to) => inkMix(fill, to, 0.15).map(Math.round);
+  const reads = (c) => inkRatio(ink, c) >= MIN_TEXT_CONTRAST;
+  const shows = (c) => inkRatio(fill, c) >= MIN_HOVER_STEP;
   const hover = (text) => {
-    const toward = inkMix(fill, inkRgb(text), 0.15).map(Math.round);
-    return inkRatio(ink, toward) >= MIN_TEXT_CONTRAST ? undefined : inkHex(inkMix(fill, away, 0.15));
+    const toward = step(inkRgb(text));
+    if (reads(toward) && shows(toward)) return undefined;
+    const steps = [step(away), step(ink)].filter(reads);
+    return inkHex(steps.find(shows) ?? steps[0] ?? step(away));
   };
-  return { light: hover('#161616'), dark: hover('#F4F4F4') };
+  return { light: hover(stoneOf(hex, ...STONE.lightText)), dark: hover(stoneOf(hex, ...STONE.darkText)) };
 }
 
 /**
@@ -373,6 +446,18 @@ function applyShape(shape) {
   document.documentElement.setAttribute('data-shape', SHAPES_STORED.includes(shape) ? shape : DEFAULT_SHAPE);
 }
 
+function applyLight(light) {
+  document.documentElement.setAttribute('data-light', LIGHT_STORED.includes(light) ? light : DEFAULT_LIGHT);
+}
+
+function applyGlyphs(style) {
+  document.documentElement.setAttribute('data-glyphs', GLYPH_STYLES.includes(style) ? style : DEFAULT_GLYPHS);
+}
+
+function applyLayout(layout) {
+  document.documentElement.setAttribute('data-layout', LAYOUTS.includes(layout) ? layout : DEFAULT_LAYOUT);
+}
+
 /**
  * applyAccent overrides the accent tokens with a colour or the system's, or
  * removes the override so the theme's own gold returns, as it does for the
@@ -389,7 +474,9 @@ function applyAccent(accent) {
     if (ink) root.setProperty(`--accent-ink-${theme}`, ink);
     else root.removeProperty(`--accent-ink-${theme}`);
   }
-  for (const [theme, hover] of Object.entries(accentHovers(hex))) {
+  // The stylesheet's gold needs its hover worked out too, or it barely moves on
+  // the dark ramp.
+  for (const [theme, hover] of Object.entries(accentHovers(validHex(hex) ? hex : DEFAULT_ACCENT))) {
     if (hover) root.setProperty(`--accent-hover-${theme}`, hover);
     else root.removeProperty(`--accent-hover-${theme}`);
   }
@@ -417,6 +504,7 @@ async function readAppearance() {
     'rainbowDisco',
     'followInstance',
     'oled',
+    'light', 'glyphs', 'layout',
   ]);
 
   const accent = validHex(s.accent) || s.accent === SYSTEM_ACCENT ? s.accent : '';
@@ -458,6 +546,10 @@ async function readAppearance() {
     // Whether the look, the theme included, comes from the default instance.
     followInstance: s.followInstance === true,
     oled: s.oled === true,
+    // The instance knows nothing of these either, so they stay this browser's.
+    light: LIGHT_STORED.includes(s.light) ? s.light : DEFAULT_LIGHT,
+    glyphs: GLYPH_STYLES.includes(s.glyphs) ? s.glyphs : DEFAULT_GLYPHS,
+    layout: LAYOUTS.includes(s.layout) ? s.layout : DEFAULT_LAYOUT,
   };
 }
 
@@ -472,6 +564,9 @@ async function applyAppearance() {
   applyTheme(a.theme);
   applyOled(a.oled);
   applyShape(a.shape);
+  applyLight(a.light);
+  applyGlyphs(a.glyphs);
+  applyLayout(a.layout);
   applyAccent(a.accent);
   applyRainbow(a.rainbow);
   return a;

@@ -285,15 +285,11 @@ function labelWords(id, text) {
  * setRefused(), since pointer-events: none would still let the keyboard press
  * it.
  *
- * Callers pass the label's words and the controls, not the row, so the "(i)"
- * keeps full strength. The empty string hands the value back to the
- * stylesheet.
+ * Callers pass the label's words, not the row, so the "(i)" keeps full
+ * strength.
  */
 function setDimmed(parts, off) {
-  for (const el of parts) {
-    if (!el) continue;
-    el.style.opacity = off ? '.5' : '';
-  }
+  for (const el of parts) el?.classList.toggle('glim-dim', off);
 }
 
 /**
@@ -585,7 +581,10 @@ async function renderGroup({ quiet = false } = {}) {
     // and without an action button, since connect and refresh sit right above.
     const empty = document.createElement('div');
     empty.className = 'emptyState glim-content-fade';
-    empty.appendChild(instancesGlyph(28));
+    const well = document.createElement('span');
+    well.className = 'emptyGlyph';
+    well.appendChild(instancesGlyph(20));
+    empty.appendChild(well);
     const title = document.createElement('span');
     title.textContent = t('options.groupEmpty');
     empty.appendChild(title);
@@ -1357,14 +1356,6 @@ addEventListener('focus', async () => {
   await renderAppearance();
 });
 
-/** The wand of GlimStone's IconAccentSystem, boxed as segGlyph boxes the others. */
-const D_WAND =
-  'M0.793 11.793L6.893 5.693A1 1 0 0 1 8.307 7.107L2.207 13.207A1 1 0 0 1 0.793 11.793Z' +
-  'M10.5 0.5Q11 3 13.5 3.5Q11 4 10.5 6.5Q10 4 7.5 3.5Q10 3 10.5 0.5Z' +
-  'M3.75 2.25Q4.1 3.65 5.5 4Q4.1 4.35 3.75 5.75Q3.4 4.35 2 4Q3.4 3.65 3.75 2.25Z' +
-  'M11 9Q11.35 10.4 12.75 10.75Q11.35 11.1 11 12.5Q10.65 11.1 9.25 10.75Q10.65 10.4 11 9Z';
-const WAND_BOX = '-1.667 -1.667 17.333 17.333';
-
 /**
  * paintHues gives every card a palette position and the rainbow rows their own
  * run. A position points at the root's colours, so a palette change or a
@@ -1422,52 +1413,24 @@ function resetBadge(onClick) {
   return b;
 }
 
-/**
- * The selectors' glyphs, the web UI's (web/src/lib/glyphs.tsx) path for path.
- * Each is drawn on a 14-unit grid, and the box is the one its glyph() helper
- * works out: the ink's longer side spans three quarters of it.
- */
-const SEG_BOX = '-2.333 -2.333 18.667 18.667';
+/** The glyph each selector value wears, GlimStone's drawing for that meaning. */
 const SEG_GLYPHS = {
-  dark: {
-    box: '-2.348 -2.333 18.667 18.667',
-    d: 'M9 0a7 7 0 0 0 0 14l0.004 0a7.079 7.079 0 0 0 2.657 -0.538 0.5 0.5 0 0 0 0.061 -0.894A6.5 6.5 0 0 1 8.5 7a6.5 6.5 0 0 1 3.194 -5.568 0.5 0.5 0 0 0 -0.063 -0.893A7.08 7.08 0 0 0 9.006 0H9Z',
-  },
-  light: {
-    box: SEG_BOX,
-    d:
-      'M7 0c0.41421 0 0.75 0.335786 0.75 0.75v1c0 0.41421 -0.33579 0.75 -0.75 0.75s-0.75 -0.33579 -0.75 -0.75v-1C6.25 0.335786 6.58579 0 7 0Z' +
-      'm2.25 7c0 1.24264 -1.00736 2.25 -2.25 2.25S4.75 8.24264 4.75 7 5.75736 4.75 7 4.75 9.25 5.75736 9.25 7Z' +
-      'm-1.5 5.25c0 -0.4142 -0.33579 -0.75 -0.75 -0.75s-0.75 0.3358 -0.75 0.75v1c0 0.4142 0.33579 0.75 0.75 0.75s0.75 -0.3358 0.75 -0.75v-1Z' +
-      'M11.5 7c0 -0.41421 0.3358 -0.75 0.75 -0.75h1c0.4142 0 0.75 0.33579 0.75 0.75s-0.3358 0.75 -0.75 0.75h-1c-0.4142 0 -0.75 -0.33579 -0.75 -0.75Z' +
-      'M0.75 6.25C0.335786 6.25 0 6.58579 0 7s0.335786 0.75 0.75 0.75h1c0.41421 0 0.75 -0.33579 0.75 -0.75s-0.33579 -0.75 -0.75 -0.75h-1Z' +
-      'm1.30024 -4.19976c0.29289 -0.2929 0.76776 -0.2929 1.06066 0l0.86066 0.86066c0.29289 0.29289 0.29289 0.76776 0 1.06066 -0.2929 0.29289 -0.76777 0.29289 -1.06066 0l-0.86066 -0.86066c-0.2929 -0.2929 -0.2929 -0.76777 0 -1.06066Z' +
-      'm9.03886 7.97806c-0.2929 -0.29293 -0.7678 -0.29293 -1.0607 0 -0.29285 0.2929 -0.29285 0.7677 0 1.0606l0.8607 0.8607c0.2929 0.2929 0.7678 0.2929 1.0607 0 0.2929 -0.2929 0.2929 -0.7678 0 -1.0607l-0.8607 -0.8606Z' +
-      'm0.8607 -7.97806c0.2929 0.29289 0.2929 0.76776 0 1.06066l-0.8607 0.86066c-0.2929 0.29289 -0.7678 0.29289 -1.0607 0 -0.29285 -0.2929 -0.29285 -0.76777 0 -1.06066l0.8607 -0.86066c0.2929 -0.2929 0.7678 -0.2929 1.0607 0Z' +
-      'M3.97156 11.0889c0.29289 -0.2929 0.29289 -0.7677 0 -1.0606 -0.2929 -0.29293 -0.76777 -0.29293 -1.06066 0l-0.86066 0.8606c-0.2929 0.2929 -0.2929 0.7678 0 1.0607 0.29289 0.2929 0.76776 0.2929 1.06066 0l0.86066 -0.8607Z',
-  },
-  system: { box: SEG_BOX, d: 'M7 0a7 7 0 1 0 0 14A7 7 0 1 0 7 0ZM7 2A5 5 0 0 0 7 12Z' },
-  round: {
-    box: SEG_BOX,
-    d: 'M6 0H8A6 6 0 0 1 14 6V8A6 6 0 0 1 8 14H6A6 6 0 0 1 0 8V6A6 6 0 0 1 6 0ZM6 2H8A4 4 0 0 1 12 6V8A4 4 0 0 1 8 12H6A4 4 0 0 1 2 8V6A4 4 0 0 1 6 2Z',
-  },
-  soft: {
-    box: SEG_BOX,
-    d: 'M3 0H11A3 3 0 0 1 14 3V11A3 3 0 0 1 11 14H3A3 3 0 0 1 0 11V3A3 3 0 0 1 3 0ZM3 2H11A1 1 0 0 1 12 3V11A1 1 0 0 1 11 12H3A1 1 0 0 1 2 11V3A1 1 0 0 1 3 2Z',
-  },
-  square: { box: SEG_BOX, d: 'M0 0H14V14H0ZM2 2H12V12H2Z' },
-  leaf: {
-    box: SEG_BOX,
-    d: 'M6 0H14V8A6 6 0 0 1 8 14H0V6A6 6 0 0 1 6 0ZM6 2H12V8A4 4 0 0 1 8 12H2V6A4 4 0 0 1 6 2Z',
-  },
+  dark: 'IconMoon',
+  light: 'IconSun',
+  system: 'IconThemeSystem',
+  round: 'IconCornerRound',
+  soft: 'IconCornerSoft',
+  square: 'IconCornerSquare',
+  leaf: 'IconCornerLeaf',
+  off: 'IconLightOff',
+  edge: 'IconLightEdge',
+  glow: 'IconLightGlow',
+  stone: 'IconLightStone',
+  filled: 'IconGlyphsFilled',
+  line: 'IconGlyphsLine',
+  cards: 'IconLayoutCards',
+  flat: 'IconLayoutFlat',
 };
-
-/** segGlyph draws one of SEG_GLYPHS at 16px, with its gaps carved by evenodd. */
-function segGlyph(name) {
-  const svg = glyph(SEG_GLYPHS[name].d, 16, SEG_GLYPHS[name].box);
-  svg.firstChild.setAttribute('fill-rule', 'evenodd');
-  return svg;
-}
 
 /**
  * segment builds a "well" selector, the web UI's Tabs with variant="well".
@@ -1481,7 +1444,7 @@ function segment(host, options, current, onPick) {
     b.type = 'button';
     const words = document.createElement('span');
     words.textContent = o.label;
-    b.append(segGlyph(o.value), words);
+    b.append(glimGlyph(SEG_GLYPHS[o.value], 16), words);
     b.setAttribute('aria-pressed', String(o.value === current));
     b.addEventListener('click', () => onPick(o.value));
     host.appendChild(b);
@@ -1603,7 +1566,7 @@ async function renderAppearance() {
     b.classList.add('glim-swatch--system');
     b.style.color = contrastOn(system);
     b.setAttribute('data-tip', `${t('options.accentSystem')}. ${t('options.accentSystemHint')}`);
-    b.appendChild(glyph(D_WAND, 16, WAND_BOX));
+    b.appendChild(glimGlyph('IconAccentSystem', 16));
     accentSwatches.appendChild(b);
   }
   const pick = async (v) => {
@@ -1729,7 +1692,7 @@ async function renderAppearance() {
   // collector buttons, so the row is dimmed but stays usable, and its bubble
   // says the rainbow is in charge (GlimStone 1.16.0), with the web UI's
   // sentence. Following the instance refuses it outright.
-  setDimmed([labelWordsOf(accentLabelEl), accentSwatches], following || a.rainbow.on);
+  setDimmed([labelWordsOf(accentLabelEl)], following || a.rainbow.on);
   setRefused([accentSwatches], following);
   glimSetInfo(
     'accentLabel',

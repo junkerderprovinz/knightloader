@@ -1,8 +1,7 @@
 <!doctype html>
 <!-- lang and dir hold until i18n.js knows the language, which it sets before any
-     text is written. The extension has no motion setting, so the page runs at
-     GlimStone's default level. -->
-<html lang="en" dir="ltr" data-motion="subtle">
+     text is written. -->
+<html lang="en" dir="ltr">
   <head>
     <meta charset="UTF-8" />
     <title>KnightLoader</title>
@@ -16,8 +15,8 @@
            one line. */
         max-width: 720px;
         padding: 28px;
-        background: var(--carbon-bg);
-        color: var(--carbon-text);
+        background: var(--stone-ground);
+        color: var(--stone-text);
         font-family: var(--font-sans);
         font-size: var(--text-body);
         line-height: 1.5;
@@ -25,36 +24,40 @@
       /* An id or class rule that sets `display` outranks the browser's own
          `[hidden] { display: none }`, so the attribute gets the weight to win. */
       [hidden] { display: none !important; }
-      /* 40px between stacked cards, the shared number. The first visible card
+      /* 32px between stacked cards, the shared number. The first visible card
          gets none: the hint cards at the top are usually hidden. */
-      section.glim-card:not([hidden]) ~ section.glim-card:not([hidden]) { margin-top: 40px; }
+      section.glim-card:not([hidden]) ~ section.glim-card:not([hidden]) { margin-top: 32px; }
       h2 { margin: 0; font-size: var(--text-meta); font-weight: 500; }
-      label { display: block; font-size: var(--text-subline); color: var(--carbon-text-sub); margin-bottom: 6px; }
-      /* Fields match the web UI's (ui.tsx inputClass): a filled surface and no
-         border, since GlimStone separates by surface. A text field shows its
-         focus by stepping its fill up the ramp, with the caret, and without a
-         ring (rule 14, GlimStone 4.2.0). A select opens a list and has no
-         caret, so it keeps the ring, a box-shadow because an outline ignores
-         the radius. */
+      label { display: block; font-size: var(--text-subline); color: var(--stone-text-sub); margin-bottom: 6px; }
+      /* A field sits a little into the surface it stands on: a translucent
+         wash with a faint shade under its top edge, and no border or ring. It
+         shows its focus by lifting to the brightest step, a select as well as
+         a text field. */
       input,
       select {
         box-sizing: border-box;
         /* --btn-h, so fields and buttons share one height. */
         height: var(--btn-h);
-        padding: 0 10px;
+        padding: 0 12px;
         border: 0;
         border-radius: var(--radius-control);
-        background: var(--carbon-surface2);
-        color: var(--carbon-text);
+        background: var(--field-rest);
+        box-shadow: var(--field-sink);
+        caret-color: var(--accent-ink);
+        color: var(--stone-text);
         font: inherit;
         outline: none;
-        transition: background-color 150ms ease, box-shadow 150ms ease;
+        transition: background-color var(--motion-content-dur) var(--motion-ease);
       }
-      input:focus { background: var(--carbon-surface3); }
-      input:focus-visible { outline: none; }
-      /* A value the field cannot take wears the fault wash until it is fixed. */
-      input[aria-invalid='true'] { background: var(--status-fail-bg); }
-      select:focus { box-shadow: 0 0 0 2px var(--focus-ring); }
+      @media (hover: hover) {
+        :is(input, select):hover:not(:focus, :disabled) { background: var(--field-hover); }
+      }
+      :is(input, select):focus { background: var(--field-focus); }
+      :is(input, select):focus-visible { outline: none; }
+      /* A value the field cannot take turns the wash red until it is fixed. */
+      input[aria-invalid='true'] { background: var(--field-invalid); }
+      input[aria-invalid='true']:focus { background: var(--field-invalid-focus); }
+      :is(input, select):disabled { color: var(--disabled-text); cursor: not-allowed; }
       /* Links styled as buttons share the button rules; every pressable thing
          is --btn-h high. */
       button,
@@ -64,11 +67,14 @@
         padding: 0 16px;
         border: 0;
         border-radius: var(--radius-pill);
-        background: var(--accent);
+        background-color: var(--accent);
+        background-image: var(--light-sheen);
         color: var(--accent-contrast);
+        box-shadow: var(--elevation-accent), var(--light-halo);
         font: inherit;
         font-weight: 500;
         cursor: pointer;
+        transition: background-color var(--motion-control-dur) var(--motion-ease), scale var(--motion-control-dur) var(--motion-spring);
       }
       a.btnlike { text-decoration: none; }
       /* Space between a glyph and its label. */
@@ -81,14 +87,24 @@
       }
       button > svg,
       a.btnlike > svg { flex: 0 0 auto; }
-      /* The accent kind steps toward the text colour under the pointer
-         (GlimStone 3.3.0); the subtle kind lights in the accent's --hover
-         (.glim-btn-subtle in glimstone.css). */
-      button.primary:not(:disabled):hover { background: var(--accent-hover); }
+      /* The accent kind steps toward the text colour under the pointer; the
+         subtle kind lights in the accent's --hover (.glim-btn-subtle in
+         glimstone.css). */
+      button.primary:not(:disabled):hover { background-color: var(--accent-hover); }
       button.glim-btn-subtle,
       a.btnlike.glim-btn-subtle {
-        background: var(--carbon-surface2);
-        color: var(--carbon-text);
+        background: var(--stone-surface2);
+        color: var(--stone-text);
+        box-shadow: none;
+      }
+      /* Disabled is one look for every button: a faint wash and the words at
+         38% of the text colour, never see-through. */
+      button:disabled {
+        background-color: var(--disabled-wash);
+        background-image: none;
+        box-shadow: none;
+        color: var(--disabled-text);
+        cursor: not-allowed;
       }
       /* Inside a card the list has the card's own padding around it already. */
       #list:not(:empty) { margin-bottom: 2px; }
@@ -96,21 +112,32 @@
       .ok { color: var(--status-ok-text); }
       /* 16 between cards and 16 to the button below, as in the popup. */
       #list { display: flex; flex-direction: column; gap: 16px; }
-      .empty { color: var(--carbon-text-muted); font-size: var(--text-body); padding: 8px 0; }
-      /* The shared empty state, a muted icon over a muted title. `.empty` above
-         is for loading and relay failures. No card of its own inside the Group
-         card. */
+      .empty { color: var(--stone-text-muted); font-size: var(--text-body); padding: 8px 0; }
+      /* The shared empty state: the glyph in a well of its own over one title,
+         compact inside a card. `.empty` above is for loading and relay
+         failures. */
       .emptyState {
         display: flex;
         flex-direction: column;
         align-items: center;
-        gap: 8px;
-        padding: 20px 0 12px;
-        color: var(--carbon-text-muted);
+        justify-content: center;
+        gap: 6px;
+        min-height: 5rem;
+        padding: 6px 0;
+        color: var(--stone-text-sub);
         font-size: var(--text-body);
+        line-height: 1.25rem;
         text-align: center;
       }
-      .emptyState svg { opacity: .45; }
+      .emptyGlyph {
+        display: inline-grid;
+        place-items: center;
+        width: var(--space-13);
+        height: var(--space-13);
+        border-radius: var(--radius-control);
+        background-color: var(--stone-surface2);
+      }
+      .emptyGlyph svg { width: var(--glyph-l); height: var(--glyph-l); }
       .fields { display: flex; gap: 8px; }
       /* Twelve words need the phrase field on its own line. */
       #joinForm { display: flex; flex-direction: column; gap: 10px; margin: 0; }
@@ -118,18 +145,16 @@
       #deviceName, #relayAddress { flex: 0 1 16rem; min-width: 0; }
       #joinForm > .glim-row { margin-top: 0; }
       #refreshGroup { margin-top: 16px; }
-      #ownKey { display: flex; align-items: center; gap: 6px; margin: 12px 0 0; color: var(--carbon-text-muted); font-size: var(--text-meta); font-variant-numeric: tabular-nums; }
+      #ownKey { display: flex; align-items: center; gap: 6px; margin: 12px 0 0; color: var(--stone-text-muted); font-size: var(--text-meta); font-variant-numeric: tabular-nums; }
       #ownKey[hidden] { display: none; }
-      #phraseMoved { margin: 8px 0 0; color: var(--carbon-text-muted); font-size: var(--text-meta); }
+      #phraseMoved { margin: 8px 0 0; color: var(--stone-text-muted); font-size: var(--text-meta); }
       /* The devices left on the old phrase, quieter than the cards above. */
       .behind { display: flex; flex-direction: column; gap: 8px; }
       .behind-title { display: flex; align-items: center; gap: 6px; margin: 0; }
       .behind-list { margin: 0; padding: 4px 12px; list-style: none; }
       .behind-list li { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 6px 0; }
-      .behind-list li + li { border-top: 1px solid var(--carbon-border); }
       .behind-list .glim-instance-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
       .behind-list .glim-instance-what { flex-shrink: 0; }
-      #refreshGroup:disabled { opacity: 0.55; cursor: default; }
       /* The info glyph inside a heading badge takes the badge's ink. */
       .glim-section-badge .glim-info-icon { color: currentColor; }
       .axes { display: flex; flex-direction: column; gap: 12px; }
@@ -151,16 +176,16 @@
         padding: 0;
         border: 0;
         border-radius: var(--radius-pill);
-        background: var(--carbon-surface2);
-        color: var(--carbon-text-sub);
+        background: var(--stone-surface2);
+        color: var(--stone-text-sub);
+        box-shadow: none;
         cursor: pointer;
-        transition: background-color 150ms ease, color 150ms ease;
       }
       /* Label left, control right. */
       .glim-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 14px; }
-      .glim-row-label { font-size: var(--text-body); color: var(--carbon-text); }
+      .glim-row-label { font-size: var(--text-body); color: var(--stone-text); }
       .glim-row-control { display: flex; align-items: center; gap: 8px; }
-      .glim-row-unit { font-size: var(--text-meta); color: var(--carbon-text-muted); }
+      .glim-row-unit { font-size: var(--text-meta); color: var(--stone-text-muted); }
       /* Where the row is too narrow for both, the selector moves under its
          label and keeps the row's end. */
       .segRow { flex-wrap: wrap; justify-content: flex-end; column-gap: 16px; row-gap: 8px; }
@@ -203,13 +228,15 @@
         border: 0;
         border-radius: 0;
         background: none;
-        color: var(--carbon-text-muted);
+        color: var(--stone-text-muted);
+        box-shadow: none;
         cursor: pointer;
-        transition: color 150ms ease;
+        transition: color var(--motion-control-dur) var(--motion-ease);
       }
       .stepper svg { display: block; }
-      .stepper:disabled { opacity: 0.35; cursor: default; }
-      .aboutText { margin: 0 0 8px; font-size: var(--text-body); color: var(--carbon-text-sub); }
+      .stepper:not(:disabled):hover { color: var(--accent-glyph); }
+      .stepper:disabled { background: none; color: var(--disabled-text); cursor: not-allowed; }
+      .aboutText { margin: 0 0 8px; font-size: var(--text-body); color: var(--stone-text-sub); }
       .cnlRefused,
       .captureRefused { margin-top: 14px; }
       /* A list field takes the card's width under its label. */
@@ -231,11 +258,12 @@
         justify-content: flex-start;
         gap: 12px;
         border-radius: var(--radius-control);
-        background: var(--carbon-surface2);
-        color: var(--carbon-text);
+        background: var(--tile-rest);
+        box-shadow: var(--elevation-tile);
+        color: var(--stone-text);
         font-weight: 400;
         text-align: start;
-        transition: background-color 150ms ease;
+        transition: background-color var(--motion-control-dur) var(--motion-ease);
       }
       .videoTile > .glim-switch {
         position: absolute;
@@ -249,7 +277,7 @@
       .videoTile > .videoTileOpen:not(:last-child) { padding-inline-end: 68px; }
       .videoTileText { display: flex; flex-direction: column; flex: 1 1 auto; min-width: 0; }
       .videoTileName { font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-      .videoTileSum { font-size: var(--text-subline); color: var(--carbon-text-sub); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      .videoTileSum { font-size: var(--text-subline); color: var(--stone-text-sub); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
       /* The mark at the start: a site's own favicon, or its first letter
          where it has none, standing bare on the row. A glyph or letter takes
          the accent while the row is reached. */
@@ -260,11 +288,11 @@
         justify-content: center;
         width: var(--btn-h);
         height: var(--btn-h);
-        color: var(--carbon-text-sub);
+        color: var(--stone-text-muted);
         font-size: var(--text-body);
         font-weight: 600;
         text-transform: uppercase;
-        transition: color 150ms ease;
+        transition: color var(--motion-control-dur) var(--motion-ease);
       }
       .videoMark img { display: block; width: 24px; height: 24px; object-fit: contain; }
       /* The tile lights in the accent's --hover (rule 21). The switch's off
@@ -273,16 +301,15 @@
       .videoTileOpen:focus-visible { background: var(--hover); }
       .videoTileOpen:focus-visible .videoMark { color: var(--accent-glyph); }
       .videoTileOpen:focus-visible ~ .glim-switch[aria-checked='false'] .glim-switch-track {
-        background-color: color-mix(in srgb, var(--toggle-off), var(--carbon-text) 25%);
+        background-color: color-mix(in srgb, var(--toggle-off), var(--stone-text) 25%);
       }
       @media (hover: hover) {
         .videoTile:hover > .videoTileOpen:not(:disabled) { background: var(--hover); }
         .videoTile:hover > .videoTileOpen:not(:disabled) .videoMark { color: var(--accent-glyph); }
         .videoTile:hover > .glim-switch[aria-checked='false'] .glim-switch-track {
-          background-color: color-mix(in srgb, var(--toggle-off), var(--carbon-text) 25%);
+          background-color: color-mix(in srgb, var(--toggle-off), var(--stone-text) 25%);
         }
       }
-      .videoTileOpen:disabled { opacity: 0.55; cursor: default; }
       /* A site's window holds the controls the tiles open. Only its middle
          scrolls (rule 15); the padding keeps the focus rings inside it. */
       .videoWindow { max-width: 560px; }
@@ -309,18 +336,13 @@
       .videoPicks { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 16px; }
       .videoPicks label { display: flex; flex-direction: column; gap: 6px; margin: 0; }
       .videoPicks select { width: 100%; }
-      .videoLangs { display: flex; flex-direction: column; gap: 6px; font-size: var(--text-subline); color: var(--carbon-text-sub); }
-      .videoNone { color: var(--carbon-text-muted); }
+      .videoLangs { display: flex; flex-direction: column; gap: 6px; font-size: var(--text-subline); color: var(--stone-text-sub); }
+      .videoNone { color: var(--stone-text-muted); }
       #videoShortcutRow > .glim-row { margin-top: 0; }
       #videoShortcut { width: 9.5rem; text-align: center; font-variant-numeric: tabular-nums; cursor: pointer; }
       #videoShortcut[tabindex="-1"] { cursor: default; }
       .videoShortcutError { margin: 6px 0 0; font-size: var(--text-subline); color: var(--status-fail-text); justify-content: flex-end; }
-      #videoSpotReset:disabled,
-      #videoShortcut:disabled,
-      #videoShortcutAction:disabled,
-      .videoPicks select:disabled,
-      .videoWindow .glim-modal-actions button:disabled { opacity: 0.55; cursor: default; }
-      .clipWatchers { margin: 0 0 10px; padding-left: 18px; color: var(--carbon-text); }
+      .clipWatchers { margin: 0 0 10px; padding-inline-start: 18px; color: var(--stone-text); }
       pre.report {
         margin: 0 0 10px;
         padding: 12px;
@@ -329,7 +351,7 @@
         white-space: pre-wrap;
         word-break: break-word;
         font-size: var(--text-meta);
-        color: var(--carbon-text-sub);
+        color: var(--stone-text-sub);
       }
     </style>
   </head>

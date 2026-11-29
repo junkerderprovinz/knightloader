@@ -39,12 +39,6 @@ function glyph(d, size = 14, box = '0 0 16 16') {
   return svg;
 }
 const G_SEND = 'M1.3 7.1 14.2 1.4c.6-.3 1.2.3.9.9L9.4 15.2c-.3.6-1.1.5-1.3-.1l-1.4-4.3-4.3-1.4c-.6-.2-.7-1-.1-1.3z';
-// GlimStone's IconFleet for the other instances, Streamline's
-// interface-essential/hierarchy-2.svg (CC BY 4.0), in a box with the margin
-// the glyphs above have.
-const G_FLEET =
-  'M6.5 0.5C5.67157 0.5 5 1.17157 5 2v1c0 0.74325 0.54057 1.36024 1.25 1.47926V6.25H3c-0.9665 0 -1.75 0.7835 -1.75 1.75v1.52074C0.540572 9.63976 0 10.2568 0 11v1c0 0.8284 0.671573 1.5 1.5 1.5h1c0.82843 0 1.5 -0.6716 1.5 -1.5v-1c0 -0.7432 -0.54057 -1.36024 -1.25 -1.47926V8c0 -0.13807 0.11193 -0.25 0.25 -0.25h3.25v1.77074C5.54057 9.63976 5 10.2568 5 11v1c0 0.8284 0.67157 1.5 1.5 1.5h1c0.82843 0 1.5 -0.6716 1.5 -1.5v-1c0 -0.7432 -0.54057 -1.36024 -1.25 -1.47926V7.75H11c0.1381 0 0.25 0.11193 0.25 0.25v1.52074C10.5406 9.63976 10 10.2568 10 11v1c0 0.8284 0.6716 1.5 1.5 1.5h1c0.8284 0 1.5 -0.6716 1.5 -1.5v-1c0 -0.7432 -0.5406 -1.36024 -1.25 -1.47926V8c0 -0.9665 -0.7835 -1.75 -1.75 -1.75H7.75V4.47926C8.45943 4.36024 9 3.74325 9 3V2C9 1.17157 8.32843 0.5 7.5 0.5h-1Z';
-const G_FLEET_BOX = '-1 -1 16 16';
 // The web sidebar's IconCollector (web/src/lib/icons.tsx), so the collector
 // wears one drawing in both places.
 const G_COLLECTOR = [
@@ -58,6 +52,7 @@ function label(btn, text, icon) {
 }
 const statusEl = document.getElementById('status');
 const openOptionsBtn = document.getElementById('openOptions');
+openOptionsBtn.replaceChildren(glimGlyph('IconGear', 16));
 openOptionsBtn.addEventListener('click', () => chrome.runtime.openOptionsPage());
 
 let group = [];
@@ -352,9 +347,9 @@ function renderTabs() {
   }
   tabsEl.hidden = false;
   tabsEl.innerHTML = '';
-  for (const [i, [value, label, d, box]] of [
-    ['send', t('popup.tabInstances'), G_FLEET, G_FLEET_BOX],
-    ['collector', t('popup.tabCollector'), G_COLLECTOR, G_COLLECTOR_BOX],
+  for (const [i, [value, label, icon]] of [
+    ['send', t('popup.tabInstances'), () => glimGlyph('IconFleet', 14)],
+    ['collector', t('popup.tabCollector'), () => glyph(G_COLLECTOR, 14, G_COLLECTOR_BOX)],
   ].entries()) {
     const b = document.createElement('button');
     b.type = 'button';
@@ -362,7 +357,7 @@ function renderTabs() {
     setHue(b, i);
     const words = document.createElement('span');
     words.textContent = label;
-    b.replaceChildren(glyph(d, 14, box), words);
+    b.replaceChildren(icon(), words);
     b.setAttribute('aria-pressed', String(value === pane));
     b.addEventListener('click', () => {
       cancelCountdown();
@@ -397,10 +392,7 @@ async function renderCnlAccess() {
   document.getElementById('cnlAccessTitle').textContent = t('options.cnlAccessHeading');
   document.getElementById('cnlAccessReason').textContent = t('popup.cnlAccess');
   // The header's cog, so the button and the badge beside the name agree.
-  const cog = openOptionsBtn.querySelector('svg').cloneNode(true);
-  cog.setAttribute('width', '14');
-  cog.setAttribute('height', '14');
-  cnlAccessOpenEl.replaceChildren(cog, document.createTextNode(t('common.settings')));
+  cnlAccessOpenEl.replaceChildren(glimGlyph('IconGear', 14), document.createTextNode(t('common.settings')));
 }
 
 // The popup closes on its own once the options tab takes the focus.
