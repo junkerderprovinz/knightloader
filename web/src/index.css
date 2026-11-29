@@ -3359,6 +3359,25 @@ body {
   :is(.glim-brand-tile:hover, .group:hover > .glim-brand-tile) .glim-mark-rest { display: none; }
   :is(.glim-brand-tile:hover, .group:hover > .glim-brand-tile) .glim-mark-hover { display: block; }
 }
+/* A mark that keeps its own colours on the lit tile: its parts fall back to
+   them, and Real-Debrid's ring takes its dark theme's green on its deep fill
+   in both themes. */
+@media (hover: hover) {
+  .kl-own-colours:hover > .glim-brand-tile {
+    --mark-ink: initial;
+    --mark-cut: initial;
+  }
+  .kl-tile-realdebrid:hover > .glim-brand-tile {
+    color-scheme: dark;
+  }
+}
+.kl-own-colours > .glim-brand-tile:focus-visible {
+  --mark-ink: initial;
+  --mark-cut: initial;
+}
+.kl-tile-realdebrid > .glim-brand-tile:focus-visible {
+  color-scheme: dark;
+}
 /* The keyboard's focus lights a tile as the pointer does. */
 .glim-brand-tile:focus-visible {
   background-color: var(--tile);
@@ -3415,6 +3434,12 @@ body {
 .kl-tile-knightloader { --tile: #e6bc59; --tile-ink: #161616; }
 /* ParleyPort's logo shares the gold. 10.1:1. */
 .kl-tile-parleyport   { --tile: #e6bc59; --tile-ink: #161616; }
+/* Two debrid services whose marks run together in one ink keep their own
+   colours on the lit tile (.kl-own-colours), so each takes a fill its colours
+   read on: Real-Debrid's light ring on a deep green, TorBox's three greens
+   and its dark face on a pale one. */
+.kl-tile-realdebrid { --tile: #27381b; --tile-ink: #ffffff; }
+.kl-tile-torbox     { --tile: #eef6f0; --tile-ink: #161616; }
 /* The browsers the extension buttons offer: Chrome in the README button's
    blue, the others in the colour Simple Icons publishes for each. */
 .kl-tile-chrome    { --tile: #188038; --tile-ink: #ffffff; } /* 5.0:1 */
