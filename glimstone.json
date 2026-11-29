@@ -15,7 +15,7 @@
     {
       "name": "phone",
       "mode": "port",
-      "version": "4.9.2",
+      "version": "5.0.0",
       "versionFile": "mobile/src/theme/version.ts"
     },
     {
