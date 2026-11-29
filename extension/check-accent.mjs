@@ -1,10 +1,10 @@
-// The extension's colour engine keeps GlimStone's promises: every ink reaches
-// 4.5:1, on a fill as the web UI computes it and as text on the stone card and
-// the accent's wash of either ramp, a filled control's hover keeps its ink at
-// 4.5:1 and shows wherever a step can, the system's colour shows in a browser
-// that reports it and gives way to the theme's gold in one that does not, and
-// OLED, light, glyphs and layout are this browser's own, so taking the look
-// from an instance leaves them alone.
+// The extension's colour engine keeps GlimStone's promises: every ink and hover
+// is the one the web UI computes for the same colour, every ink reaches 4.5:1 on
+// a fill and as text on the stone card and the accent's wash of either ramp, a
+// filled control's hover keeps its ink at 4.5:1 and shows wherever a step can,
+// the system's colour shows in a browser that reports it and gives way to the
+// theme's gold in one that does not, and OLED, light, glyphs and layout are
+// this browser's own, so taking the look from an instance leaves them alone.
 //
 // The check runs appearance.js against a stand-in root, storage and relay, and
 // measures with the web UI's contrast.ts, its types stripped.
@@ -75,19 +75,6 @@ function page(ua, { stored = {}, system = 'rgb(224, 56, 62)', instance } = {}) {
   const steps = [0x00, 0x33, 0x66, 0x99, 0xcc, 0xff];
   const sweep = ['#FCC419', '#1D99F3', '#FF8389', '#BE95FF', '#FF832B', '#FF7EB6', '#7B7B7B', '#FFFF00', '#0000FF'];
   for (const r of steps) for (const g of steps) for (const b of steps) sweep.push('#' + [r, g, b].map((c) => c.toString(16).padStart(2, '0')).join('').toUpperCase());
-  // glimstone.css's stone step at `l`, tinted toward the accent's hue.
-  const stone = (hex, [l, share, cap]) => {
-    const [, a, b] = web.oklabOf(hex);
-    const c = Math.hypot(a, b);
-    const k = c === 0 ? 0 : Math.min(c * share, cap) / c;
-    return web.srgbOf([l, a * k, b * k]);
-  };
-  const STONE = {
-    lightCard: [0.997, 0.01, 0.002],
-    darkCard: [0.235, 0.07, 0.011],
-    lightText: [0.2, 0.05, 0.009],
-    darkText: [0.95, 0.03, 0.005],
-  };
   const rgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
   const hexOf = (c) => '#' + c.map((v) => Math.round(v).toString(16).padStart(2, '0')).join('').toUpperCase();
   const mix = (from, to, t) => hexOf(rgb(from).map((v, i) => v + (rgb(to)[i] - v) * t));
@@ -95,11 +82,13 @@ function page(ua, { stored = {}, system = 'rgb(224, 56, 62)', instance } = {}) {
     const ink = ctx.contrastOn(hex);
     check(`the ink on ${hex} reads at 4.5:1`, web.contrastRatio(ink, hex) >= 4.5);
     check(`the ink on ${hex} is the web UI's`, ink === web.contrastOn(hex));
+    check(`${hex} as text gets the web UI's inks`, JSON.stringify(ctx.accentInks(hex)) === JSON.stringify(web.accentInks(hex)));
+    check(`${hex} as a fill gets the web UI's hovers`, JSON.stringify(ctx.accentHovers(hex)) === JSON.stringify(web.accentHovers(hex)));
 
     const inks = ctx.accentInks(hex);
     for (const [ramp, card, step] of [
-      ['light', stone(hex, STONE.lightCard), web.darkenTo(hex, web.INK_LIGHTNESS.light)],
-      ['dark', stone(hex, STONE.darkCard), web.lightenTo(hex, web.INK_LIGHTNESS.dark)],
+      ['light', web.stoneOf(hex, ...web.STONE.lightCard), web.darkenTo(hex, web.INK_LIGHTNESS.light)],
+      ['dark', web.stoneOf(hex, ...web.STONE.darkCard), web.lightenTo(hex, web.INK_LIGHTNESS.dark)],
     ]) {
       const text = inks[ramp] ?? step;
       const wash = mix(card, hex, 0.14);
@@ -108,11 +97,11 @@ function page(ua, { stored = {}, system = 'rgb(224, 56, 62)', instance } = {}) {
     }
 
     const hovers = ctx.accentHovers(hex);
-    for (const [ramp, toward] of [['light', STONE.lightText], ['dark', STONE.darkText]]) {
-      const hover = hovers[ramp] ?? mix(hex, stone(hex, toward), 0.15);
+    for (const [ramp, toward] of [['light', web.STONE.lightText], ['dark', web.STONE.darkText]]) {
+      const hover = hovers[ramp] ?? mix(hex, web.stoneOf(hex, ...toward), 0.15);
       check(`${hex}'s ${ramp} hover keeps its ink at 4.5:1, got ${hover}`, web.contrastRatio(ink, hover) >= 4.5);
       const best = Math.max(...[[0, 0, 0], [255, 255, 255]].map((to) => mix(hex, hexOf(to), 0.15)).filter((c) => web.contrastRatio(ink, c) >= 4.5).map((c) => web.contrastRatio(hex, c)));
-      if (best >= 1.08) check(`${hex}'s ${ramp} hover shows, got ${hover}`, web.contrastRatio(hex, hover) >= 1.08);
+      if (best >= web.MIN_HOVER_STEP) check(`${hex}'s ${ramp} hover shows, got ${hover}`, web.contrastRatio(hex, hover) >= web.MIN_HOVER_STEP);
     }
   }
 }
@@ -133,6 +122,7 @@ function page(ua, { stored = {}, system = 'rgb(224, 56, 62)', instance } = {}) {
   check(`Firefox paints the system's colour, got ${props['--accent']}`, props['--accent'] === '#E0383E');
   ctx.applyAccent('#777777');
   check('a mid-tone grey gets its own light hover', /^#[0-9A-F]{6}$/.test(props['--accent-hover-light'] ?? ''));
+  check(`#777777 gets the web UI's hovers`, props['--accent-hover-light'] === web.accentHovers('#777777').light && !('--accent-hover-dark' in props));
   ctx.applyAccent('#1D99F3');
   check('blue leaves the inks and hovers to the stylesheet', !['--accent-ink-light', '--accent-ink-dark', '--accent-hover-light', '--accent-hover-dark'].some((k) => k in props));
   ctx.applyAccent('');
@@ -184,4 +174,4 @@ if (problems.length) {
   for (const p of problems.slice(0, 20)) console.error(`  ${p}`);
   process.exit(1);
 }
-console.log("ok: the extension's inks reach 4.5:1 on the stone, its hovers keep their ink and show, the system colour shows where the browser reports it, and OLED, light, glyphs and layout stay this browser's");
+console.log("ok: the extension's inks and hovers are the web UI's and reach 4.5:1 on the stone, its hovers keep their ink and show, the system colour shows where the browser reports it, and OLED, light, glyphs and layout stay this browser's");
