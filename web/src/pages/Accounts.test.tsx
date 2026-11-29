@@ -458,9 +458,9 @@ it('opens the list of services from the debrid card, and a new account leads bac
 
   await addIn('Debrid accounts');
   expect(windowTitle()).toContain('Choose a debrid account');
-  // A tile is the brand's name over the site it lives at.
+  // A tile without a key is the brand's name alone, under the pointer too.
   const service = [...document.querySelectorAll<HTMLButtonElement>('[role="dialog"] button')].find(
-    (b) => b.textContent === 'TorBoxtorbox.app',
+    (b) => b.textContent === 'TorBox',
   )!;
   await act(async () => service.click());
   expect(windowTitle()).toContain('Add your TorBox account');

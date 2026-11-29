@@ -54,7 +54,7 @@ const SERVICE_MARKS = {
   'fakirdebrid.net': 'fakirdebrid.png',
   'linksnappy.com': 'linksnappy.png',
   // The site's touch icon is the default of the framework it runs on.
-  'multiup.io': 'multiup.png',
+  'multiup.io': 'multiup.svg',
   'neodebrid.com': 'neodebrid.png',
   'rpnet.biz': 'rpnet.png',
   // The site's icon draws the cube on a white plate, and lifted off it the
