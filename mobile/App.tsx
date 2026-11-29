@@ -101,7 +101,7 @@ function Shell() {
   // them, and it steps aside while the list is the screen in front.
   const nav = useNavigationContainerRef<RootStackParamList>();
   const [screen, setScreen] = useState<string | undefined>();
-  const { t } = useT();
+  const { t, lang } = useT();
   // Set when an instance has taken this phone out of its group.
   const [removed, setRemoved] = useState(false);
   // The names of the connections an older build saved by address, which the
@@ -287,7 +287,7 @@ function Shell() {
               border: c.border,
               notification: accent,
             },
-            fonts: navFonts,
+            fonts: navFonts(lang),
           }}
         >
           <StatusBar style={dark ? 'light' : 'dark'} />
@@ -468,15 +468,15 @@ function Shell() {
 }
 
 // The navigator draws its own text, outside components/Text.tsx, so each entry
-// names its Noto cut itself. The weight is left at normal because the cut
+// names its house font cut itself. The weight is left at normal because the cut
 // already carries it, and on Android a bold weight on top of a runtime-loaded
 // family falls back to the system font.
-const navFonts = {
-  regular: { fontFamily: familyFor(400), fontWeight: 'normal' as const },
-  medium: { fontFamily: familyFor(500), fontWeight: 'normal' as const },
-  bold: { fontFamily: familyFor(700), fontWeight: 'normal' as const },
-  heavy: { fontFamily: familyFor(900), fontWeight: 'normal' as const },
-};
+const navFonts = (lang: string) => ({
+  regular: { fontFamily: familyFor(400, lang), fontWeight: 'normal' as const },
+  medium: { fontFamily: familyFor(500, lang), fontWeight: 'normal' as const },
+  bold: { fontFamily: familyFor(600, lang), fontWeight: 'normal' as const },
+  heavy: { fontFamily: familyFor(600, lang), fontWeight: 'normal' as const },
+});
 
 const styles = StyleSheet.create({
   // The ground colour is applied inline from the resolved tokens rather than
