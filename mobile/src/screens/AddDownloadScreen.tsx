@@ -93,7 +93,7 @@ export default function AddDownloadScreen({
       {/* Filled and borderless, as every field in the family is: a surface is
           told apart by its shade, never by a drawn line. */}
       <TextInput
-        style={[styles.textArea, { backgroundColor: c.surface, color: c.text, ...corners.control }]}
+        style={[styles.textArea, { backgroundColor: c.field, boxShadow: c.fieldSink, color: c.text, ...corners.control }]}
         multiline
         placeholder={t('addDownload.placeholder')}
         placeholderTextColor={c.fieldPlaceholder}

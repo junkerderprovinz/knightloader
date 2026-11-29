@@ -99,7 +99,7 @@ const { AddFileSection } = compile(join(here, 'src', 'components', 'AddFileSecti
   'expo-file-system': { File },
   '../api/fileIntake': intake,
   '../api/stats': { fmtBytes },
-  '../theme/AppearanceContext': { useAppearance: () => ({ c: {}, corners: {} }) },
+  '../theme/AppearanceContext': { useAppearance: () => ({ c: {}, card: {}, corners: {} }) },
   '../theme/tokens': { NUM: {}, TYPE: {} },
   '../i18n/I18nContext': { useT: () => ({ t }) },
   './glim': { GlimButton: 'GlimButton', GlimToggle: 'GlimToggle' },

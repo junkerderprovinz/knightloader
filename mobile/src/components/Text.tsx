@@ -8,9 +8,10 @@ import {
   type TextProps,
   type TextStyle,
 } from 'react-native';
+import { useT } from '../i18n/I18nContext';
 import { useAppearance } from '../theme/AppearanceContext';
 import { familyFor } from '../theme/font';
-import type { Palette } from '../theme/tokens';
+import { TRACKING, type Palette } from '../theme/tokens';
 
 /**
  * Whether the house font has loaded. App provides it once expo-font settles;
@@ -23,45 +24,49 @@ export const HouseFontReady = createContext(false);
 const InsideText = createContext(false);
 
 /**
- * The style with its fontWeight swapped for the Noto Sans cut of that weight.
+ * The style with its fontWeight swapped for the house font's cut of that
+ * weight, in the language's script, and the tracking of its size on the type
+ * scale where it sets none of its own.
  *
  * A nested run without a weight of its own keeps whatever cut it inherits,
  * since naming the regular one would undo a bold parent. An explicit family,
  * such as the monospace of an address, is left alone.
  *
- * includeFontPadding goes off because Noto's glyph box reaches far below its
- * descender to fit Devanagari's stacked marks. Android pads a line to that box
- * by default, which sets every label high in its control; without the padding
- * the line is Noto's own ascent and descent, about the height the system font
- * had with it.
+ * includeFontPadding goes off because Android pads a line to the font's whole
+ * glyph box by default, which for Noto's Devanagari marks reaches far below
+ * the descender and sets every label high in its control.
  */
-function houseFont(style: StyleProp<TextStyle>, nested: boolean): StyleProp<TextStyle> {
+function houseFont(style: StyleProp<TextStyle>, nested: boolean, lang: string): StyleProp<TextStyle> {
   const flat = StyleSheet.flatten(style) ?? {};
   if (flat.fontFamily || (nested && flat.fontWeight === undefined)) return style;
   const { fontWeight, ...rest } = flat;
-  return { includeFontPadding: false, ...rest, fontFamily: familyFor(fontWeight) };
+  const em = flat.fontSize === undefined ? undefined : TRACKING[flat.fontSize];
+  const tracking = flat.letterSpacing === undefined && em !== undefined ? { letterSpacing: em * flat.fontSize! } : null;
+  return { includeFontPadding: false, ...tracking, ...rest, fontFamily: familyFor(fontWeight, lang) };
 }
 
 /** React Native's Text, set in the house font. Every screen imports this one. */
 export function Text(props: TextProps) {
   const ready = useContext(HouseFontReady);
   const nested = useContext(InsideText);
-  const text = <NativeText {...props} style={ready ? houseFont(props.style, nested) : props.style} />;
+  const { lang } = useT();
+  const text = <NativeText {...props} style={ready ? houseFont(props.style, nested, lang) : props.style} />;
   return nested ? text : <InsideText value>{text}</InsideText>;
 }
 
 /**
  * React Native's TextInput, set in the house font, placeholder included.
  *
- * Focus moves the field's fill one step up the ramp rather than drawing a ring
+ * Focus moves the field's wash to the focus step rather than drawing a ring
  * (GlimStone's rule 14): the caret already says where the typing goes, and a
  * ring is a line this language does not draw.
  */
 export function TextInput(props: TextInputProps) {
   const ready = useContext(HouseFontReady);
+  const { lang } = useT();
   const { c } = useAppearance();
   const [focused, setFocused] = useState(false);
-  const style = ready ? houseFont(props.style, false) : props.style;
+  const style = ready ? houseFont(props.style, false, lang) : props.style;
   const raised = focused ? stepUp(c, StyleSheet.flatten(props.style)?.backgroundColor) : undefined;
   return (
     <NativeTextInput
@@ -79,8 +84,9 @@ export function TextInput(props: TextInputProps) {
   );
 }
 
-/** The next surface up from the one a field stands on, if it stands on one. */
+/** The focus step of the field's wash, or for a field on a surface of its own the next surface up. */
 function stepUp(c: Palette, ground: unknown): string | undefined {
+  if (ground === c.field) return c.fieldFocus;
   if (ground === c.surface) return c.surface2;
   if (ground === c.surface2) return c.surface3;
   if (ground === c.surface3) return c.hoverRaised;

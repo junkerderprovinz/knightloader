@@ -151,7 +151,7 @@ function Bubble({ text, at, onClose }: { text: string; at: Rect; onClose: () => 
           style={[
             styles.bubble,
             {
-              backgroundColor: c.surface,
+              backgroundColor: c.overlay,
               ...corners.control,
               maxWidth: Math.min(MAX_WIDTH, vw - 2 * MARGIN),
               left: place.left,

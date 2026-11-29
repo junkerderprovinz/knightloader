@@ -29,6 +29,7 @@ import type { ServerConnection, Task } from '../api/types';
 import { useT } from '../i18n/I18nContext';
 import { useAppearance } from '../theme/AppearanceContext';
 import { useMotion } from '../theme/MotionContext';
+import { selection } from '../theme/light';
 import { TYPE } from '../theme/tokens';
 import { ConfirmDialog } from './ConfirmDialog';
 import { GlimButton, NotchCard } from './glim';
@@ -76,7 +77,8 @@ export function ActionSheet({
   onClose: () => void;
 }) {
   const { t } = useT();
-  const { c, corners } = useAppearance();
+  const { c, corners, accent, light } = useAppearance();
+  const pick = selection(accent, light);
   const { motion } = useMotion();
   const { height } = useWindowDimensions();
   const [page, setPage] = useState<ActionEntry | null>(null);
@@ -99,13 +101,13 @@ export function ActionSheet({
         close();
         e.onPress?.();
       }}
-      style={[styles.row, corners.control, e.checked && { backgroundColor: c.surface2 }]}
+      style={[styles.row, corners.control, e.checked && pick.fill]}
     >
-      <Text style={[styles.label, { color: c.text }]} numberOfLines={1}>
+      <Text style={[styles.label, e.checked && styles.chosenLabel, { color: e.checked ? pick.ink : c.text }]} numberOfLines={1}>
         {e.label}
       </Text>
-      {e.detail ? <Text style={[styles.detail, { color: c.textMuted }]}>{e.detail}</Text> : null}
-      {e.checked && <Check color={c.text} size={TYPE.body} />}
+      {e.detail ? <Text style={[styles.detail, { color: e.checked ? pick.ink : c.textMuted }]}>{e.detail}</Text> : null}
+      {e.checked && <Check color={pick.ink} size={TYPE.body} />}
       {e.submenu && <Text style={[styles.chevron, { color: c.textSub }]}>›</Text>}
     </TouchableOpacity>
   );
@@ -121,7 +123,7 @@ export function ActionSheet({
         <Pressable style={[styles.scrim, { backgroundColor: c.scrim }]} onPress={close}>
           {/* Swallows the press so a tap on the card itself closes nothing. */}
           <Pressable style={styles.window} onPress={() => {}} accessibilityViewIsModal>
-            <NotchCard title={page ? page.label : (title ?? '')} style={styles.flush}>
+            <NotchCard title={page ? page.label : (title ?? '')} floating style={styles.flush}>
               <ScrollView style={{ maxHeight: height * 0.7 }}>
                 {page && (
                   <TouchableOpacity
@@ -377,6 +379,7 @@ const styles = StyleSheet.create({
   group: { gap: 2, marginTop: 8 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 10, paddingHorizontal: 12 },
   label: { flex: 1, fontSize: TYPE.body },
+  chosenLabel: { fontWeight: '600' },
   detail: { fontSize: TYPE.subline },
   chevron: { fontSize: 17, lineHeight: 20, width: 12, textAlign: 'center' },
   retryFailed: { alignSelf: 'flex-start', marginBottom: 12 },

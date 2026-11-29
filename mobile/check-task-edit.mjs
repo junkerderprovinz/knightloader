@@ -67,6 +67,7 @@ const view = {
   '../i18n/I18nContext': { useT: () => ({ t }) },
   '../theme/AppearanceContext': { useAppearance: () => ({ c: {}, corners: {} }) },
   '../theme/MotionContext': { useMotion: () => ({ motion: 'off' }) },
+  '../theme/light': { selection: () => ({ fill: {}, ink: '' }) },
   '../theme/tokens': { TYPE: {} },
 };
 const edit = compile(join(here, 'src', 'components', 'TaskEdit.tsx'), {

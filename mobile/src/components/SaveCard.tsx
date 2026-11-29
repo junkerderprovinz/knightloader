@@ -85,7 +85,7 @@ export function useSaveToPhone(
 
 function SaveCard({ state, onStop }: { state: State; onStop: () => void }) {
   const { t } = useT();
-  const { c, accent, corners } = useAppearance();
+  const { c, card, accent, corners } = useAppearance();
   if (state.kind === 'idle') return null;
   if (state.kind === 'failed') {
     return (
@@ -103,12 +103,12 @@ function SaveCard({ state, onStop }: { state: State; onStop: () => void }) {
   }
   const pct = state.size > 0 ? Math.min(100, Math.floor((state.done / state.size) * 100)) : 0;
   return (
-    <Arrive style={[styles.card, { backgroundColor: c.surface, ...corners.card }]}>
+    <Arrive style={[styles.card, { backgroundColor: card.surface, ...corners.card }]}>
       <View style={styles.body}>
         <Text style={[styles.title, { color: c.text }]} numberOfLines={2}>
           {t('task.saving', { name: state.name })}
         </Text>
-        <View style={[styles.track, { backgroundColor: c.surface2, ...corners.pill }]}>
+        <View style={[styles.track, { backgroundColor: card.surface2, ...corners.pill }]}>
           <View style={[styles.fill, { width: `${pct}%`, backgroundColor: accent }]} />
         </View>
         <Text style={[styles.meta, { color: c.textMuted }]}>

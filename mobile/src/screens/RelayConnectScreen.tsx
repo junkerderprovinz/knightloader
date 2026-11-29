@@ -51,7 +51,7 @@ export default function RelayConnectScreen({
   onBack: () => void;
 }) {
   const { t } = useT();
-  const { c, accent, corners } = useAppearance();
+  const { c, card, accent, corners } = useAppearance();
   const [phrase, setPhrase] = useState('');
   // The relay field as typed, or as the last scanned code filled it. Empty is
   // the project relay, as in the browser extension.
@@ -222,10 +222,11 @@ export default function RelayConnectScreen({
   }
   if (!problem && check.words.length > WORD_COUNT) problem = t('phrase.errWordCount', { count: check.words.length });
 
-  // Filled and borderless, as every field in the family is: a surface is told
-  // apart by its shade, never by a drawn line.
+  // Filled and frameless, as every field in the family is: a translucent wash
+  // that reads on any ground, never a drawn line.
   const inputStyle = {
-    backgroundColor: c.surface,
+    backgroundColor: c.field,
+    boxShadow: c.fieldSink,
     color: c.text,
     ...corners.control,
   };
@@ -375,7 +376,7 @@ export default function RelayConnectScreen({
         <>
           <Text style={[styles.sectionTitle, { color: c.textMuted }]}>{t('relay.instancesTitle')}</Text>
           {sibs.map((item) => (
-            <View key={item.instanceId} style={[styles.row, { backgroundColor: c.surface, ...corners.card }]}>
+            <View key={item.instanceId} style={[styles.row, { backgroundColor: card.surface, ...corners.card }]}>
               <View style={styles.rowText}>
                 <Text style={[styles.rowName, { color: c.text }]}>{item.name || item.instanceId}</Text>
                 <Text style={[styles.rowSub, { color: c.textMuted }]} numberOfLines={1}>
@@ -394,7 +395,7 @@ export default function RelayConnectScreen({
              empty state takes in the web UI, converted through boxForInk
              because a drawn glyph fills less than the box it is handed. */}
           {sibs.length === 0 && !searching && (
-            <View style={[styles.empty, { backgroundColor: c.surface, ...corners.card }]}>
+            <View style={[styles.empty, { backgroundColor: card.surface, ...corners.card }]}>
               <View style={styles.emptyIcon}>
                 <Connect color={c.textMuted} size={boxForInk(26)} />
               </View>
@@ -480,7 +481,7 @@ const styles = StyleSheet.create({
   // and never by a line.
   buttonStack: { gap: 12, marginTop: 16 },
   error: { marginTop: 12, fontSize: TYPE.body },
-  sectionTitle: { fontSize: TYPE.meta, fontWeight: '600', textTransform: 'uppercase', letterSpacing: 0.5, marginTop: 20, marginBottom: 8 },
+  sectionTitle: { fontSize: TYPE.section, fontWeight: '600', marginTop: 20, marginBottom: 8 },
   row: {
     flexDirection: 'row',
     alignItems: 'center',

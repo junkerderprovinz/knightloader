@@ -3,6 +3,7 @@
   "version": "1.0.0",
   "main": "index.ts",
   "dependencies": {
+    "@expo-google-fonts/ibm-plex-sans": "^0.4.1",
     "@expo-google-fonts/noto-sans": "^0.4.2",
     "@noble/ciphers": "^2.4.0",
     "@noble/curves": "^2.4.0",

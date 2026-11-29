@@ -157,7 +157,7 @@ export function CaptchaCard({
         <>
           <Picture uri={picture} natural={natural} />
           <TextInput
-            style={[styles.field, { backgroundColor: c.surface2, color: c.text, ...corners.control }]}
+            style={[styles.field, { backgroundColor: c.field, boxShadow: c.fieldSink, color: c.text, ...corners.control }]}
             value={answer}
             onChangeText={setAnswer}
             placeholder={t('captcha.answerPlaceholder')}

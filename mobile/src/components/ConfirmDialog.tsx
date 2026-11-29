@@ -49,7 +49,7 @@ export function ConfirmDialog({
         <Pressable style={[styles.scrim, { backgroundColor: c.scrim }]} onPress={onCancel}>
           {/* Swallows the press so a tap on the card itself cancels nothing. */}
           <Pressable style={styles.window} onPress={() => {}} accessibilityViewIsModal>
-            <NotchCard title={title} style={styles.flush}>
+            <NotchCard title={title} floating style={styles.flush}>
               <Text style={[styles.message, { color: c.textSub }]}>{message}</Text>
               <View style={styles.actions}>
                 <GlimButton tone="quiet" grow label={cancelLabel} icon={(ink) => <Cross color={ink} />} onPress={onCancel} />

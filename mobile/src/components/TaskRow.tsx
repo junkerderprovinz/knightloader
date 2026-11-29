@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import { fmtBytes, fmtSpeed } from '../api/stats';
 import type { Task } from '../api/types';
 import { useAppearance } from '../theme/AppearanceContext';
@@ -71,22 +71,18 @@ function rgb(hex: string): { r: number; g: number; b: number } | null {
 }
 
 /**
- * The status word's colour: `accentInk` rather than the accent.
- *
- * A colour on a background is the accent; a colour a reader has to read is the
- * accent darkened until they can, because gold text on a white card is
- * unreadable at 12 points whichever gold it is. The row's own fill, the wash
- * and the progress bar, takes the undarkened one, which is why the palette and
- * the ink arrive as two arguments. A parked row (isParked) says its word in
- * the muted ink, whatever the word is.
+ * The colour of a status's mark. The words beside it stay neutral, so the
+ * colour on a list belongs to the small marks and a row that is fine reads
+ * quietly. Running takes the row's own colour, the one its bar fills with. A
+ * parked row (isParked) gives up its colour whatever the word is.
  */
-export function statusColor(word: StateWord | null, c: Palette, accentInk: string, parked = false): string {
-  if (parked) return c.textMuted;
+export function statusMark(word: StateWord | null, c: Palette, hue: string, parked = false): string {
+  if (parked) return c.statusNeutralSolid;
   switch (word) {
     case 'running':
     case 'leeching':
     case 'seeding':
-      return accentInk;
+      return hue;
     case 'finished':
       return c.statusOkSolid;
     case 'failed':
@@ -95,8 +91,19 @@ export function statusColor(word: StateWord | null, c: Palette, accentInk: strin
     case 'paused':
       return c.statusWarnSolid;
     default:
-      return c.textMuted;
+      return c.statusNeutralSolid;
   }
+}
+
+/** A status as GlimStone draws it in a list: a 6px dot in the state's colour and its word in the secondary text. */
+export function StatusWord({ word, label, hue, parked, style }: { word: StateWord | null; label: string; hue: string; parked?: boolean; style?: StyleProp<ViewStyle> }) {
+  const { c } = useAppearance();
+  return (
+    <View style={[styles.statusMark, style]}>
+      <View style={[styles.statusDot, { backgroundColor: statusMark(word, c, hue, parked) }]} />
+      <Text style={[styles.status, { color: parked ? c.textMuted : c.textSub }]}>{label}</Text>
+    </View>
+  );
 }
 
 export default function TaskRow({
@@ -128,7 +135,7 @@ export default function TaskRow({
   files?: (hue: string) => ReactNode;
 }) {
   const { t } = useT();
-  const { c, accent, accentInk, corners, hueAt, rainbow } = useAppearance();
+  const { c, card, accent, accentInk, corners, hueAt, rainbow } = useAppearance();
   // The rainbow hands colours out by position, so this row's colour comes from
   // where it sits rather than from its id. A hash keeps a row's colour when the
   // rows above it finish, and with three rows and eight colours it gives two
@@ -167,7 +174,7 @@ export default function TaskRow({
     <View
       style={[
         styles.row,
-        { backgroundColor: c.surface, ...corners.card },
+        { backgroundColor: card.surface, ...corners.card },
         // The row carries a wash of its colour. Without it the hue reaches the
         // row only through the progress bar, which turns green when a download
         // finishes, so a list of finished downloads would show nothing of the
@@ -184,7 +191,7 @@ export default function TaskRow({
         // A parked row has none: the wash is its colour, and colour is what a
         // parked row gives up.
         hue && !parked && (!rainbow.reactive || task.status === 'running')
-          ? { backgroundColor: blend(c.surface, hue, task.status === 'running' ? 0.22 : 0.16) }
+          ? { backgroundColor: blend(card.surface, hue, task.status === 'running' ? 0.22 : 0.16) }
           : null,
       ]}
     >
@@ -193,13 +200,11 @@ export default function TaskRow({
           <Text style={[styles.name, { color: parked ? c.textMuted : c.text }]} numberOfLines={1}>
             {task.name || task.url}
           </Text>
-          <Text style={[styles.status, { color: statusColor(word, c, accentInk, parked) }]}>
-            {word ? t(STATE_KEYS[word]) : task.status}
-          </Text>
+          <StatusWord word={word} label={word ? t(STATE_KEYS[word]) : task.status} hue={rowAccent} parked={parked} />
         </View>
 
         {task.status === 'running' && (
-          <View style={[styles.progressTrack, { backgroundColor: c.surface2, ...corners.pill }]}>
+          <View style={[styles.progressTrack, { backgroundColor: card.surface2, ...corners.pill }]}>
             <View
               style={[
                 styles.progressFill,
@@ -211,7 +216,7 @@ export default function TaskRow({
           </View>
         )}
         {(unpack || checkPct !== null) && (
-          <View style={[styles.progressTrack, { backgroundColor: c.surface2, ...corners.pill }]}>
+          <View style={[styles.progressTrack, { backgroundColor: card.surface2, ...corners.pill }]}>
             {/* Cut into segments where the web stripes it: the row's own colour
                 already means working, so the texture is what tells unpacking
                 from downloading. A size nobody knows fills the track. */}
@@ -303,7 +308,7 @@ export default function TaskRow({
           be parked on its own. */}
       {onSwitch && (
         <IconBadge
-          icon={<Power color={c.textSub} hole={c.surface2} />}
+          icon={<Power color={c.textSub} hole={card.surface2} />}
           onPress={onSwitch}
           accessibilityLabel={t(task.enabled ? 'task.disable' : 'task.enable')}
         />
@@ -330,7 +335,9 @@ const styles = StyleSheet.create({
   // Persian, and a physical edge keeps its gap on the same side of the screen
   // while everything around it mirrors.
   name: { fontSize: TYPE.body, fontWeight: '500', flex: 1, marginEnd: 8 },
-  status: { fontSize: TYPE.meta, fontWeight: '600', textTransform: 'uppercase' },
+  status: { fontSize: TYPE.meta, fontWeight: '500' },
+  statusMark: { flexDirection: 'row', alignItems: 'center', gap: 6, flexShrink: 0 },
+  statusDot: { width: 6, height: 6, borderRadius: 3 },
   progressTrack: {
     height: 4,
     marginTop: 8,

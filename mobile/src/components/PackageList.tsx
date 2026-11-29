@@ -11,7 +11,7 @@ import {
   unpackProgress,
   type UnpackProgress,
 } from '../api/taskState';
-import TaskRow, { STATE_KEYS, statusColor } from './TaskRow';
+import TaskRow, { STATE_KEYS, StatusWord } from './TaskRow';
 import DragList, { type DragRow } from './DragList';
 import IconBadge, { Folder, More, Power, Trash } from './IconBadge';
 import { ConfirmDialog } from './ConfirmDialog';
@@ -154,7 +154,7 @@ export default function PackageList({
   onSaveFile?: (task: Task, files: TorrentFileView[], index: number) => void;
 }) {
   const { t } = useT();
-  const { c, corners, accentInk } = useAppearance();
+  const { c, card, corners, accent } = useAppearance();
   const packages = groupByPackage(tasks);
 
   /** Which packages are open. Closed is the default, so the state records the
@@ -408,7 +408,7 @@ export default function PackageList({
         const seeds = onSeeding ? pkg.tasks.filter(seedingOn) : [];
         const stopped = onSeeding ? pkg.tasks.filter(seedingOff) : [];
         return (
-          <View style={[styles.header, { backgroundColor: c.surface2, ...corners.control }]}>
+          <View style={[styles.header, { backgroundColor: card.surface2, ...corners.control }]}>
             {/* The whole caption is the hit target, not the chevron: a folder
                 you open by hitting a 12-point glyph is a folder you miss. */}
             <TouchableOpacity
@@ -427,9 +427,13 @@ export default function PackageList({
                   {pkg.name || t('packages.loose')}
                 </Text>
                 {state.word && (
-                  <Text style={[styles.headerState, { color: statusColor(state.word, c, accentInk, allOff) }]}>
-                    {t(STATE_KEYS[state.word])}
-                  </Text>
+                  <StatusWord
+                    word={state.word}
+                    label={t(STATE_KEYS[state.word])}
+                    hue={accent}
+                    parked={allOff}
+                    style={styles.headerState}
+                  />
                 )}
               </View>
               {/* The speed goes on the header as well as on the rows inside,
@@ -456,7 +460,7 @@ export default function PackageList({
             </TouchableOpacity>
             {onSetEnabled && (
               <IconBadge
-                icon={<Power color={c.textSub} hole={c.surface2} />}
+                icon={<Power color={c.textSub} hole={card.surface2} />}
                 onPress={() => scharf || onSetEnabled(pkg.tasks, allOff)}
                 accessibilityLabel={t(allOff ? 'packages.enable' : 'packages.disable')}
               />
@@ -522,7 +526,7 @@ export default function PackageList({
          * same.
          */
         empty={
-          <Arrive style={[styles.empty, { backgroundColor: c.surface, ...corners.card }]}>
+          <Arrive style={[styles.empty, { backgroundColor: card.surface, ...corners.card }]}>
             <View style={styles.emptyGlyph}>
               <Folder color={c.textMuted} size={44} />
             </View>
@@ -574,11 +578,11 @@ const styles = StyleSheet.create({
   headerTop: { flexDirection: 'row', alignItems: 'center', gap: 8, minWidth: 0 },
   chevron: { fontSize: 17, lineHeight: 20, width: 12, textAlign: 'center' },
   chevronOpen: { transform: [{ rotate: '90deg' }] },
-  // Body, off the table. 15 is not a step of the scale, and one 15 beside the
-  // 14s around it is how a four-step scale grows a fifth step nobody chose.
+  // Body, the size of the rows under it. The section step is for a group's
+  // title on a card, and a package header is one more row of the list.
   headerName: { fontSize: TYPE.body, fontWeight: '600', flexShrink: 1 },
   // The row's status word, as TaskRow sets it, after the name.
-  headerState: { fontSize: TYPE.meta, fontWeight: '600', textTransform: 'uppercase', marginStart: 'auto' },
+  headerState: { marginStart: 'auto' },
   // Tabular figures: a file count, a size and a live speed, in a line repeated
   // once per folder down the screen.
   headerLine: { fontSize: TYPE.meta, marginStart: 20, ...NUM },

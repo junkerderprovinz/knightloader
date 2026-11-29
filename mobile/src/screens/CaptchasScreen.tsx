@@ -20,7 +20,7 @@ import { TYPE } from '../theme/tokens';
  */
 export default function CaptchasScreen({ conn, onBack }: { conn: ServerConnection; onBack: () => void }) {
   const { t } = useT();
-  const { c, accentInk, corners } = useAppearance();
+  const { c, card, accentInk, corners } = useAppearance();
   const { list, loaded, error, reload, refresh } = useCaptchas();
   const [now, setNow] = useState(() => Date.now());
   const [pulling, setPulling] = useState(false);
@@ -91,7 +91,7 @@ export default function CaptchasScreen({ conn, onBack }: { conn: ServerConnectio
         )}
         ListEmptyComponent={
           loaded ? (
-            <Arrive style={[styles.empty, { backgroundColor: c.surface, ...corners.card }]}>
+            <Arrive style={[styles.empty, { backgroundColor: card.surface, ...corners.card }]}>
               <View style={styles.emptyIcon}>
                 <Check color={c.textMuted} size={boxForInk(26)} />
               </View>

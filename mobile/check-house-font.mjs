@@ -1,11 +1,12 @@
 // Every text on the phone is set in the house font.
 //
-// React Native has no cascade, so a Text that does not name Noto Sans draws in
-// the system font, and nothing looks broken on the device the change was tried
-// on. src/components/Text.tsx is the one place that names it: its Text and
-// TextInput swap each fontWeight for the matching cut. A screen that imports
-// either from 'react-native' instead, or reaches for Animated.Text, is back on
-// Roboto without anyone noticing. So is a style that names the system family.
+// React Native has no cascade, so a Text that does not name IBM Plex Sans
+// draws in the system font, and nothing looks broken on the device the change
+// was tried on. src/components/Text.tsx is the one place that names it: its
+// Text and TextInput swap each fontWeight for the matching cut. A screen that
+// imports either from 'react-native' instead, or reaches for Animated.Text, is
+// back on Roboto without anyone noticing. So is a style that names the system
+// family.
 //
 // Run by hand and by CI, from mobile/: `node check-house-font.mjs`
 import { readFileSync, readdirSync, statSync } from 'node:fs';

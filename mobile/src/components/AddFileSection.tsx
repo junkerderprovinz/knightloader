@@ -47,7 +47,7 @@ export function AddFileSection({
   onAdded?: () => void;
 }) {
   const { t } = useT();
-  const { c, corners } = useAppearance();
+  const { c, card, corners } = useAppearance();
   const [busy, setBusy] = useState(false);
   const [results, setResults] = useState<Outcome[]>([]);
   const [pending, setPending] = useState<Pending | null>(null);
@@ -139,7 +139,7 @@ export function AddFileSection({
       {busy && !pending && <Text style={[styles.line, { color: c.textMuted }]}>{t('addFile.uploading')}</Text>}
 
       {pending && (
-        <View style={[styles.review, { backgroundColor: c.surface, ...corners.card }]}>
+        <View style={[styles.review, { backgroundColor: card.surface, ...corners.card }]}>
           <View style={styles.head}>
             <View style={styles.headText}>
               <Text style={[styles.name, { color: c.text }]} numberOfLines={1}>
@@ -150,7 +150,7 @@ export function AddFileSection({
               </Text>
             </View>
             {pending.tree.private && (
-              <Text style={[styles.badge, { color: c.textSub, backgroundColor: c.surface2, ...corners.pill }]}>
+              <Text style={[styles.badge, { color: c.textSub, backgroundColor: card.surface2, ...corners.pill }]}>
                 {t('addFile.treePrivate')}
               </Text>
             )}

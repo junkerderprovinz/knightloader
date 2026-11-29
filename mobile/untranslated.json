@@ -1155,7 +1155,8 @@
       "subs.sponsorBlockCard",
       "subs.sb.sponsor",
       "subs.sb.intro",
-      "subs.test"
+      "subs.test",
+      "settings.layout"
     ],
     "el": [
       "addDownload.placeholder",
@@ -1460,7 +1461,8 @@
       "subs.mediaVideo",
       "subs.sponsorBlockCard",
       "subs.sb.sponsor",
-      "subs.sb.intro"
+      "subs.sb.intro",
+      "settings.layout"
     ],
     "ja": [
       "addDownload.placeholder",
@@ -1805,7 +1807,8 @@
       "subs.mediaVideo",
       "subs.sponsorBlockCard",
       "subs.sb.sponsor",
-      "subs.sb.intro"
+      "subs.sb.intro",
+      "settings.layout"
     ],
     "th": [
       "addDownload.placeholder",
