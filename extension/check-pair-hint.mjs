@@ -102,7 +102,7 @@ async function openPopup({ phrase, siblings = [] }) {
     groupInstances: async () => { groupAsked++; return siblings; },
     groupStatus: async () => siblings,
     readDefaultTarget: async () => '', defaultOf: (s) => s[0]?.instanceId ?? '',
-    instanceCard: () => new El(), staggerRows() {}, fitSegments() {}, replay() {}, shake() {},
+    instanceCard: () => new El(), staggerRows() {}, fitSegments() {}, clearSegments() {}, watchSegThumb() {}, replay() {}, shake() {},
     CLIP_LINK_RULE: /^https?:\/\//,
   });
   vm.runInContext(read('src', 'popup.js'), ctx, { filename: 'popup.js' });

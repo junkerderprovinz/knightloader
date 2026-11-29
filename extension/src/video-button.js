@@ -45,11 +45,17 @@
   const SVG = 'http://www.w3.org/2000/svg';
   const CARET = 'M1.4 1.4 L8.6 1.4 L5 4.6 Z';
   const STAR = 'M5 0 L6.2 3.6 L10 3.8 L7 6.1 L8.1 10 L5 7.8 L1.9 10 L3 6.1 L0 3.8 L3.8 3.6 Z';
-  // GlimStone's quick out curve, which settles without a bounce.
+  // The stars' curve: out fast, then settling without a bounce.
   const EASE_OUT = 'cubic-bezier(0.16, 1, 0.3, 1)';
+  // GlimStone's success pulse at the subtle level, --motion-confirm-dur on the
+  // spring, with the colour on --motion-ease, since a spring would carry it
+  // past its mark.
+  const CONFIRM_MS = 260;
+  const SPRING = 'linear(0, 0.06 2.5%, 0.22 6%, 0.45 11%, 0.67 17%, 0.83 24%, 0.93 32%, 0.985 42%, 1.006 53%, 1.008 64%, 1.002 80%, 1)';
+  const EASE = 'cubic-bezier(0.4, 0, 0.2, 1)';
   // GlimStone's control radius per shape. Round and leaf stop at 12px, since a
   // pressable thing is rounded but never a pill.
-  const RADIUS = { round: '12px', soft: '5px', square: '0px', leaf: '12px' };
+  const RADIUS = { round: '12px', soft: '6px', square: '0px', leaf: '12px' };
   // What a player draws over its video for people to use, whatever the site
   // calls it.
   const CONTROLS = 'a, button, input, select, textarea, [role="button"], [role="link"], [role="slider"], [role="checkbox"], [role="menuitem"]';
@@ -59,25 +65,42 @@
   const STYLE = `
     :host { all: initial; position: fixed; z-index: 2147483647; translate: -50% -50%; }
     .kl {
-      --surface: #262626; --surface2: #393939; --surface3: #525252; --raised: #6f6f6f; --text: #f4f4f4; --sub: #c6c6c6;
-      --ok: #6fdc8c; --fail: #ff8389; --line: rgba(255, 255, 255, .08);
-      --knob: #c6c6c6; --track: rgba(255, 255, 255, .16);
-      /* GlimStone's --hover: surface3's lightness in the accent's hue. */
-      --hover: oklab(from var(--accent) 0.432 calc(a * 0.3) calc(b * 0.3));
-      --elevation: 0 1px 2px rgba(0, 0, 0, .40), 0 18px 40px -24px rgba(0, 0, 0, .85);
+      --surface: oklch(from var(--accent) 0.235 min(calc(c * 0.07), 0.011) h); --surface2: oklch(from var(--accent) 0.29 min(calc(c * 0.07), 0.011) h);
+      --surface3: oklch(from var(--accent) 0.36 min(calc(c * 0.07), 0.011) h); --raised: oklch(from var(--accent) 0.44 min(calc(c * 0.07), 0.011) h);
+      --text: oklch(from var(--accent) 0.95 min(calc(c * 0.03), 0.005) h); --sub: oklch(from var(--accent) 0.8 min(calc(c * 0.05), 0.009) h);
+      --ok: oklch(0.8 0.13 152); --fail: oklch(0.78 0.12 22); --line: rgba(255, 255, 255, .08);
+      /* The switch's track sits a step further from the sub-card than
+         GlimStone's, which is measured on the card, so it keeps 3:1 there. */
+      --track: oklch(from var(--accent) 0.57 min(calc(c * 0.07), 0.011) h); --knob: oklch(from var(--accent) 0.2 min(calc(c * 0.07), 0.011) h);
+      /* GlimStone's --hover: a step under surface3 in the accent's hue. */
+      --hover: oklab(from var(--accent) 0.345 calc(a * 0.22) calc(b * 0.22));
+      --elevation: inset 0 1px 0 0 rgb(255 255 255 / 0.1), 0 4px 8px -2px rgb(0 0 0 / 0.45), 0 16px 32px -12px rgb(0 0 0 / 0.75), 0 1px 2px rgb(0 0 0 / 0.4);
+      --disabled-wash: rgb(255 255 255 / 0.06);
+      --disabled-text: color-mix(in oklab, var(--text) 38%, transparent);
+      --motion-spring: linear(0, 0.06 2.5%, 0.22 6%, 0.45 11%, 0.67 17%, 0.83 24%, 0.93 32%, 0.985 42%, 1.006 53%, 1.008 64%, 1.002 80%, 1);
+      --motion-ease: cubic-bezier(0.4, 0, 0.2, 1);
+      --motion-control-dur: 80ms;
+      --motion-content-dur: 120ms;
+      --motion-shape-dur: 140ms;
+      --motion-page-dur: 220ms;
+      --motion-shake-dur: 220ms;
+      --motion-pulse-dur: 3.2s;
       position: relative;
-      font: 500 14px/1.4 "Noto Sans Variable", "Noto Sans", system-ui, sans-serif;
+      font: 500 14px/1.4 "IBM Plex Sans Variable", "IBM Plex Sans", "Noto Sans Variable", "Noto Sans", system-ui, sans-serif;
       color: var(--text);
       opacity: 0;
       pointer-events: none;
-      transition: opacity 140ms ease;
+      transition: opacity var(--motion-content-dur) var(--motion-ease);
     }
     .kl[data-theme="light"] {
-      --surface: #ffffff; --surface2: #e8e8e8; --surface3: #d1d1d1; --raised: #c6c6c6; --text: #161616; --sub: #525252;
-      --ok: #0e6027; --fail: #da1e28; --line: rgba(0, 0, 0, .08);
-      --knob: #6f6f6f; --track: rgba(0, 0, 0, .12);
-      --hover: oklab(from var(--accent) 0.861 calc(a * 0.3) calc(b * 0.3));
-      --elevation: 0 1px 2px rgba(0, 0, 0, .10), 0 16px 36px -26px rgba(0, 0, 0, .45);
+      --surface: oklch(from var(--accent) 0.997 min(calc(c * 0.01), 0.002) h); --surface2: oklch(from var(--accent) 0.955 min(calc(c * 0.03), 0.005) h);
+      --surface3: oklch(from var(--accent) 0.905 min(calc(c * 0.035), 0.006) h); --raised: oklch(from var(--accent) 0.86 min(calc(c * 0.05), 0.009) h);
+      --text: oklch(from var(--accent) 0.2 min(calc(c * 0.05), 0.009) h); --sub: oklch(from var(--accent) 0.43 min(calc(c * 0.07), 0.011) h);
+      --ok: oklch(0.46 0.11 152); --fail: oklch(0.48 0.17 25); --line: rgba(0, 0, 0, .08);
+      --track: oklch(from var(--accent) 0.62 min(calc(c * 0.05), 0.009) h); --knob: #ffffff;
+      --hover: oklab(from var(--accent) 0.885 calc(a * 0.22) calc(b * 0.22));
+      --elevation: inset 0 1px 0 0 rgb(255 255 255 / 0.9), 0 4px 8px -2px rgb(0 0 0 / 0.08), 0 16px 32px -12px rgb(0 0 0 / 0.18), 0 1px 2px rgb(0 0 0 / 0.05);
+      --disabled-wash: rgb(0 0 0 / 0.05);
     }
     .kl.shown { opacity: 1; pointer-events: auto; }
     /* The faint line shows only between the two halves. */
@@ -95,7 +118,7 @@
       height: 32px;
       cursor: pointer;
       white-space: nowrap;
-      transition: background-color 120ms ease, color 120ms ease;
+      transition: background-color var(--motion-control-dur) var(--motion-ease), color var(--motion-control-dur) var(--motion-ease);
     }
     button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
     .send {
@@ -105,7 +128,7 @@
       border-start-start-radius: var(--radius); border-end-start-radius: var(--radius);
     }
     .mark { display: block; flex: 0 0 auto; width: 13px; height: 20px; }
-    .mark * { transition: fill 120ms ease; }
+    .mark * { transition: fill var(--motion-control-dur) var(--motion-ease); }
     .more {
       width: 32px;
       background: var(--surface); color: var(--sub);
@@ -125,11 +148,11 @@
     .kl[data-ring] .ring { display: block; }
     .ring circle { fill: none; stroke-width: 2; }
     .ring .track { stroke: color-mix(in srgb, var(--accent) 22%, transparent); }
-    .ring .arc { stroke: var(--accent); stroke-linecap: round; transition: stroke-dasharray 400ms ease; }
+    .ring .arc { stroke: var(--accent); stroke-linecap: round; transition: stroke-dasharray var(--motion-page-dur) var(--motion-ease); }
     .send:hover .ring .arc, .send:focus-visible .ring .arc { stroke: currentColor; }
     .send:hover .ring .track, .send:focus-visible .ring .track { stroke: color-mix(in srgb, currentColor 30%, transparent); }
     .kl[data-ring="unknown"] .ring { animation: spin 2.4s linear infinite; }
-    .kl[data-state="sending"] .send { animation: pulse 3.2s ease-in-out infinite; }
+    .kl[data-state="sending"] .send { animation: pulse var(--motion-pulse-dur) ease-in-out infinite; }
     .kl[data-state="sent"] .send, .kl[data-state="done"] .send { color: var(--ok); }
     .kl[data-state="already"] .send { color: var(--text); }
     .kl[data-state="held"] .send, .kl[data-state="refused"] .send, .kl[data-state="offline"] .send,
@@ -149,7 +172,7 @@
       font-size: 13px; line-height: 1.35;
       background: var(--surface);
       border-radius: min(var(--radius), 10px);
-      box-shadow: var(--elevation), inset 0 0 0 1px var(--line);
+      box-shadow: var(--elevation);
       scrollbar-width: thin; scrollbar-color: var(--track) transparent;
     }
     .menu.up { top: auto; bottom: calc(100% + 8px); }
@@ -172,21 +195,23 @@
     .menu .switch {
       position: static; display: block; box-sizing: border-box; width: fit-content;
       max-width: calc(100% - 66px); height: 22px; margin-top: -25px; margin-bottom: 3px; margin-inline-start: 10px; padding: 2px 10px;
-      box-shadow: var(--elevation);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, .3);
       overflow: hidden; text-overflow: ellipsis;
       background: var(--accent); color: var(--accent-contrast); border-radius: min(var(--radius), 6px);
-      font-size: 12px; font-weight: 500; line-height: 18px; letter-spacing: 1.2px; text-transform: uppercase;
+      font-size: 12px; font-weight: 500; line-height: 18px; letter-spacing: 0.1em; text-transform: uppercase;
     }
     /* The track, and over it the knob that slides along, centred on the
        card's first row. */
     .switch::before, .switch::after { content: ""; position: absolute; top: 20px; translate: 0 -50%; }
     .switch::after {
       inset-inline-end: 8px; width: 28px; height: 16px; border-radius: 8px;
-      background: var(--track); transition: background-color 150ms ease;
+      background: var(--track); transition: background-color var(--motion-control-dur) var(--motion-ease);
     }
+    /* The knob keeps 3px of track on every side, as GlimStone's switch does. */
     .switch::before {
       z-index: 1; inset-inline-end: 23px; width: 10px; height: 10px; border-radius: 50%;
-      background: var(--knob); transition: inset-inline-end 180ms ${EASE_OUT}, background-color 150ms ease;
+      background: var(--knob); box-shadow: 0 1px 2px rgba(0, 0, 0, .3);
+      transition: inset-inline-end var(--motion-shape-dur) var(--motion-spring), background-color var(--motion-control-dur) var(--motion-ease);
     }
     .switch[aria-checked="true"]::after { background: var(--accent); }
     .switch[aria-checked="true"]::before { inset-inline-end: 11px; background: var(--accent-contrast); }
@@ -226,8 +251,11 @@
     .segments .aside { color: var(--sub); font-size: 10.5px; font-weight: 400; white-space: normal; text-align: center; }
     .segments button:hover .aside { color: inherit; }
     .menu .segments [aria-checked="true"] { background: var(--accent); color: var(--accent-contrast); }
-    .segments [aria-checked="true"] .aside { color: inherit; opacity: .7; }
-    .menu .segments button:disabled { opacity: .4; cursor: default; }
+    .segments [aria-checked="true"] .aside { color: color-mix(in oklab, currentColor 78%, transparent); }
+    /* Disabled keeps a faint wash with its words at 38% of the text colour,
+       never see-through. */
+    .menu .segments button:disabled { background: var(--disabled-wash); color: var(--disabled-text); cursor: not-allowed; }
+    .menu .segments button:disabled .aside { color: inherit; }
     /* A choice that needs a word more shows it in a bubble above itself while
        the pointer or the keyboard is on it, ending where the choice ends, since
        such a choice stands last in its row. */
@@ -252,7 +280,7 @@
     .pair strong { color: var(--text); font-size: 14px; font-weight: 600; }
     .pair span { color: var(--sub); line-height: 1.45; }
     .choices .note { min-height: 0; padding: 0 6px; }
-    .menu[aria-busy="true"] .note.busy { animation: pulse 3.2s ease-in-out infinite; }
+    .menu[aria-busy="true"] .note.busy { animation: pulse var(--motion-pulse-dur) ease-in-out infinite; }
     @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: .45; } }
     @keyframes spin { from { rotate: -90deg; } to { rotate: 270deg; } }
     @keyframes shake {
@@ -261,7 +289,7 @@
     }
     @keyframes shake-reduced { 0%, 100% { opacity: 1; } 50% { opacity: .5; } }
     @media (prefers-reduced-motion: no-preference) {
-      .send.shake { animation: shake 220ms ease-in-out; }
+      .send.shake { animation: shake var(--motion-shake-dur) ease-in-out; }
     }
     @media (prefers-reduced-motion: reduce) {
       .kl, button, .mark *, .ring .arc, .switch::before, .switch::after { transition: none; }
@@ -799,10 +827,10 @@
     burst.replaceChildren();
     const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
     const flash = [{ backgroundColor: look.accent, color: look.ink }, {}];
-    cheer = [send.animate(flash, { duration: 320, easing: EASE_OUT })];
-    cheerUntil = performance.now() + (reduced ? 320 : 700);
+    cheer = [send.animate(flash, { duration: CONFIRM_MS, easing: EASE })];
+    cheerUntil = performance.now() + (reduced ? CONFIRM_MS : 700);
     if (!reduced) {
-      cheer.push(send.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.08)', offset: 0.35 }, { transform: 'scale(1)' }], { duration: 320, easing: EASE_OUT }));
+      cheer.push(send.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.08)', offset: 0.35 }, { transform: 'scale(1)' }], { duration: CONFIRM_MS, easing: SPRING }));
       const x = send.offsetLeft + send.offsetWidth / 2;
       const y = send.offsetTop + send.offsetHeight / 2;
       const count = 5 + Math.floor(Math.random() * 3);

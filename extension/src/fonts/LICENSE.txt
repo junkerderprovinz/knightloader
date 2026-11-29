@@ -1,3 +1,4 @@
+Copyright 2019 IBM Corp. All rights reserved. (https://github.com/IBM/plex)
 Copyright 2022 The Noto Project Authors (https://github.com/notofonts/latin-greek-cyrillic) NotoSans-Italic[wdth,wght].ttf: Copyright 2022 The Noto Project Authors (https://github.com/notofonts/latin-greek-cyrillic)
 Copyright 2022 The Noto Project Authors (https://github.com/notofonts/arabic)
 Copyright 2024 The Noto Project Authors (https://github.com/notofonts/hebrew)
