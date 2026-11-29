@@ -445,7 +445,9 @@ export default function ConnectionsScreen({
                 <View style={styles.summaryTop}>
                   <View style={styles.summaryText}>
                     <Text style={[styles.summaryTitle, { color: c.text }]}>{t('overview.title')}</Text>
-                    <FiguresLine style={[styles.summaryLine, { color: c.textMuted }]} speed={gesamt.speed}>
+                    {/* The graph below carries the speed, so the figures may
+                        take a second line and never lose a word. */}
+                    <Text style={[styles.summaryLine, { color: c.textMuted }]} numberOfLines={2}>
                       {[
                         t('overview.connected', { n: gesamt.online, total: gesamt.total }),
                         gesamt.files === 1 ? t('instance.filesOne') : t('instance.files', { n: gesamt.files }),
@@ -453,7 +455,7 @@ export default function ConnectionsScreen({
                       ]
                         .filter(Boolean)
                         .join(' · ')}
-                    </FiguresLine>
+                    </Text>
                   </View>
                   {/* Only offered when at least one instance answered: a start
                       button over a group that is entirely unreachable promises
