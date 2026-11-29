@@ -12,6 +12,13 @@
   const BUBBLE_ID = 'glim-bubble';
   // Long enough to read the longest refusal reason twice.
   const FLASH_MS = 6000;
+  // How long the pointer rests on a control before its tooltip opens, and how
+  // soon after one closes the next opens without the wait, so running along a
+  // row of controls reads each tip at once.
+  const TOOLTIP_DELAY_MS = 500;
+  const TOOLTIP_SKIP_MS = 300;
+  let lastTipClose = -Infinity;
+  let restTimer = 0;
   let currentTrigger = null;
   // A flashed bubble answers a press, so it stays when the pointer or focus
   // moves on.
@@ -46,10 +53,12 @@
   }
 
   function hide() {
+    clearTimeout(restTimer);
     const el = document.getElementById(BUBBLE_ID);
-    if (el) {
+    if (el && el.style.display !== 'none') {
       el.style.display = 'none';
       el.removeAttribute('role');
+      if (el.classList.contains('glim-bubble--tip')) lastTipClose = performance.now();
     }
     currentTrigger = null;
     pinned = false;
@@ -111,7 +120,12 @@
       if (trigger === currentTrigger) return;
       hide();
       currentTrigger = trigger;
-      show(trigger);
+      // A control's tooltip waits for the pointer to rest; focus and the "(i)"
+      // answer at once.
+      const waits = event.type === 'mouseover' && !trigger.classList.contains('glim-info-icon');
+      const ms = waits && performance.now() - lastTipClose >= TOOLTIP_SKIP_MS ? TOOLTIP_DELAY_MS : 0;
+      if (ms) restTimer = setTimeout(() => currentTrigger === trigger && show(trigger), ms);
+      else show(trigger);
     }
 
     function out(event) {
@@ -125,12 +139,18 @@
     document.addEventListener('mouseout', out);
     document.addEventListener('focusin', over);
     document.addEventListener('focusout', out);
-    // A press means the person is acting, not reading.
+    // A press means the person is acting, not reading, except on an "(i)",
+    // which is there to be read.
     document.addEventListener(
       'pointerdown',
-      () => {
+      (event) => {
         pointerWasLast = true;
-        hide();
+        const info = event.target instanceof Element ? event.target.closest('.glim-info-icon[data-tip]') : null;
+        if (!info) return hide();
+        clearTimeout(restTimer);
+        if (info !== currentTrigger || bubbleEl().style.display === 'none') show(info);
+        currentTrigger = info;
+        pinned = true;
       },
       true,
     );
@@ -200,7 +220,7 @@
    * keyboard the bubble is already open when Enter runs the click handler.
    */
   function refreshTip(el) {
-    if (currentTrigger === el) show(el);
+    if (currentTrigger === el && bubbleEl().style.display !== 'none') show(el);
   }
 
   /**
