@@ -346,7 +346,7 @@ function renderTabs() {
     return;
   }
   tabsEl.hidden = false;
-  tabsEl.innerHTML = '';
+  clearSegments(tabsEl);
   for (const [i, [value, label, icon]] of [
     ['send', t('popup.tabInstances'), () => glimGlyph('IconFleet', 14)],
     ['collector', t('popup.tabCollector'), () => glyph(G_COLLECTOR, 14, G_COLLECTOR_BOX)],
@@ -373,6 +373,7 @@ function renderTabs() {
     tabsEl.appendChild(b);
   }
   fitSegments(tabsEl);
+  watchSegThumb(tabsEl);
 }
 
 function showPane() {

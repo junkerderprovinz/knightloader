@@ -476,6 +476,10 @@ body {
     background-color: Highlight;
     color: HighlightText;
   }
+  .glim-seg-thumb {
+    forced-color-adjust: none;
+    background: Highlight;
+  }
   .glim-switch-track {
     forced-color-adjust: none;
     border: 1px solid ButtonText;
@@ -720,6 +724,47 @@ body {
   box-shadow: var(--elevation-accent), var(--light-halo);
 }
 .glim-seg button[aria-pressed="true"]:not(:disabled):hover { background-color: var(--accent-hover); }
+
+/* The well is one track, and its fill sits on a thumb under the segments that
+   glides from the old choice to the new one (watchSegThumb in selectorFit.js).
+   Until the thumb is placed the chosen segment keeps its own fill, so nothing
+   flashes empty. */
+.glim-seg {
+  position: relative;
+  isolation: isolate;
+}
+.glim-seg > button {
+  position: relative;
+  z-index: var(--z-raised-top);
+}
+.glim-seg-thumb {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: var(--z-raised);
+  border-radius: var(--radius-pill);
+  background-color: var(--accent);
+  background-image: var(--light-sheen);
+  box-shadow: var(--elevation-accent), var(--light-halo);
+  pointer-events: none;
+}
+.glim-seg-thumb:not([data-placed]) { display: none; }
+.glim-seg:has(> .glim-seg-thumb[data-placed]) > button[aria-pressed="true"] {
+  background-color: transparent;
+  background-image: none;
+  box-shadow: none;
+}
+.glim-seg:has(> button[aria-pressed="true"]:not(:disabled):hover) > .glim-seg-thumb { background-color: var(--accent-hover); }
+.glim-seg:has(> button[aria-pressed="true"]:disabled) > .glim-seg-thumb {
+  background-color: var(--disabled-wash);
+  background-image: none;
+  box-shadow: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .glim-seg-thumb[data-placed] {
+    transition: translate var(--motion-page-dur) var(--motion-spring), width var(--motion-page-dur) var(--motion-spring), height var(--motion-page-dur) var(--motion-spring), background-color var(--motion-control-dur) var(--motion-ease);
+  }
+}
 
 /* A ring marks the current colour; a tick would need its own ink on every
    colour, and a fill is what the swatch already is. */

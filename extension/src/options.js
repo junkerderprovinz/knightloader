@@ -1449,7 +1449,7 @@ const SEG_GLYPHS = {
  * alike.
  */
 function segment(host, options, current, onPick) {
-  host.replaceChildren();
+  clearSegments(host);
   for (const o of options) {
     const b = document.createElement('button');
     b.type = 'button';
@@ -1461,6 +1461,7 @@ function segment(host, options, current, onPick) {
     host.appendChild(b);
   }
   fitSegments(host);
+  watchSegThumb(host);
 }
 
 /**
