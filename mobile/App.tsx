@@ -463,6 +463,10 @@ function Shell() {
           </View>
         </NavigationContainer>
       </CaptchaWatch>
+      {/* Android draws the app under the status bar, so the page's ground
+          stands behind the clock and a scrolled page passes under it instead
+          of running through it. */}
+      <View pointerEvents="none" style={[styles.statusGround, { height: insets.top, backgroundColor: c.bg }]} />
       {/* The stone, the light's hidden level: a fine grain over every screen,
           out of the finger's way. Each speck lightens or darkens what is under
           it, so the page keeps its colours. */}
@@ -490,5 +494,6 @@ const styles = StyleSheet.create({
   // The ground colour is applied inline from the resolved tokens rather than
   // baked in here: a stylesheet is built once and cannot follow a theme change.
   loading: { flex: 1, alignItems: 'center', justifyContent: 'center' },
+  statusGround: { position: 'absolute', top: 0, left: 0, right: 0 },
   grain: { position: 'absolute', top: 0, left: 0, width: '100%', height: '100%', opacity: 0.1, mixBlendMode: 'overlay' },
 });
