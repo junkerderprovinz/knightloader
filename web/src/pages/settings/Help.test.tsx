@@ -209,8 +209,9 @@ describe('the Info tile', () => {
     });
     // GitHub, Discord, the book shut and open, the bug: each box is the longer
     // side of its ink. An ordinary glyph keeps a quarter of its box as air, so
-    // GitHub's 24 would stand in a box of 32.
-    expect(sides).toEqual([24, 24, 512, 14, 13.9]);
+    // GitHub's 24 would stand in a box of 32. The bug has a line drawing, so
+    // its ink is moved onto the line set's grid of 24.
+    expect(sides).toEqual([24, 24, 512, 14, 24]);
   });
 
   it('downloads the diagnostics bundle as the bug report', async () => {

@@ -136,8 +136,8 @@ export function FailureAdvice({
     >
       <FieldGroup label={t(reasonLabel)} hint={t(hint, words)}>
         <div className="flex flex-col gap-1.5">
-          <p className="text-sm text-carbon-text">{t(line, words)}</p>
-          {!action && <p className="text-xs text-carbon-textMuted">{t('failure.nothingToDo')}</p>}
+          <p className="text-sm text-stone-text">{t(line, words)}</p>
+          {!action && <p className="text-xs text-stone-textMuted">{t('failure.nothingToDo')}</p>}
         </div>
       </FieldGroup>
 
@@ -146,7 +146,7 @@ export function FailureAdvice({
           {/* Verbatim, since it gets pasted into searches and bug reports. */}
           <div
             dir="ltr"
-            className="glim-well max-h-40 overflow-auto whitespace-pre-wrap break-all p-3 font-mono text-meta leading-relaxed text-carbon-textSub"
+            className="glim-well max-h-40 overflow-auto whitespace-pre-wrap break-all p-3 font-mono text-meta leading-relaxed text-stone-textSub"
           >
             {task.error}
           </div>

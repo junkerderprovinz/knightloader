@@ -55,7 +55,7 @@ export function SettingRow({
   return (
     <Row className={`flex flex-wrap items-center justify-end gap-x-4 gap-y-2 ${control ? '@container w-full' : ''}`}>
       {/* data-glim-label is where the settings search scrolls to, as on ToggleRow. */}
-      <span data-glim-label={label} className="min-w-0 flex-[1_1_12.5rem] text-sm text-carbon-text">
+      <span data-glim-label={label} className="min-w-0 flex-[1_1_12.5rem] text-sm text-stone-text">
         <RowLabel label={label} hint={hint} />
       </span>
       {control ? <span className={CONTROL_WIDTH[control]}>{children}</span> : children}
@@ -247,13 +247,13 @@ export function NeutralSwitch({
       aria-label={name}
       disabled={disabled}
       onClick={() => onChange(!on)}
-      className={`${hue !== undefined ? 'glim-hue' : ''} flex shrink-0 items-center gap-2.5 text-start text-xs text-carbon-textSub select-none disabled:opacity-40`}
+      className={`${hue !== undefined ? 'glim-hue' : ''} flex shrink-0 items-center gap-2.5 text-start text-xs text-stone-textSub select-none disabled:text-off`}
       style={hue !== undefined ? (hueVars(hue) as CSSProperties) : undefined}
     >
       {worded && <span className="glim-num w-6 text-end">{on ? onLabel : offLabel}</span>}
       <span
         className={`relative h-5 w-9 shrink-0 rounded-[var(--radius-pill)] transition-colors ${
-          on ? (hue !== undefined ? 'bg-accent' : 'bg-carbon-textSub') : 'bg-toggleOff'
+          on ? (hue !== undefined ? 'bg-accent' : 'bg-stone-textSub') : 'bg-toggleOff'
         }`}
       >
         {/* Without start-0 the knob starts from the button's centred text
@@ -261,8 +261,8 @@ export function NeutralSwitch({
             `translate` property, not `transform`. On the accent the knob takes
             the fill's ink, as on Toggle. */}
         <span
-          className={`absolute start-0 top-0.5 h-4 w-4 rounded-[var(--radius-pill)] shadow-sm transition-[translate] duration-150 ${
-            on && hue !== undefined ? 'bg-accentContrast' : 'bg-carbon-background'
+          className={`absolute start-0 top-0.5 h-4 w-4 rounded-[var(--radius-pill)] shadow-sm transition-[translate] ${
+            on && hue !== undefined ? 'bg-accentContrast' : 'bg-stone-ground'
           } ${on ? 'translate-x-4 rtl:-translate-x-4' : 'translate-x-0.5 rtl:-translate-x-0.5'}`}
         />
       </span>

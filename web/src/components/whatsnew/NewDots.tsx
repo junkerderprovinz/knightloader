@@ -193,7 +193,7 @@ function Dot({
       {target.changes.map((c) => (
         <span key={c.id}>{sentenceOf(t, c)}</span>
       ))}
-      {!way && <span className="text-carbon-textMuted">{t('whatsnew.seenHint')}</span>}
+      {!way && <span className="text-stone-textMuted">{t('whatsnew.seenHint')}</span>}
     </span>
   );
   const tip = useTooltip<HTMLButtonElement>(bubble);
@@ -224,7 +224,7 @@ function Dot({
         />
         <span
           aria-hidden
-          className="relative h-3 w-3 rounded-[var(--radius-pill)] bg-statusOkSolid shadow-[0_0_0_2px_var(--carbon-bg)]"
+          className="relative h-3 w-3 rounded-[var(--radius-pill)] bg-statusOkSolid shadow-[0_0_0_2px_var(--stone-ground)]"
         />
       </button>
       {tip.node}

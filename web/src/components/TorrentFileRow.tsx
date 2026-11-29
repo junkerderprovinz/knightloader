@@ -181,7 +181,7 @@ export function TorrentFileRow({
           <Tip
             tip={file.path}
             dir="ltr"
-            className={`block truncate text-start text-sm ${file.selected ? 'text-carbon-textSub' : 'text-carbon-textMuted'}`}
+            className={`block truncate text-start text-sm ${file.selected ? 'text-stone-textSub' : 'text-stone-textMuted'}`}
           >
             {file.path}
           </Tip>
@@ -244,7 +244,7 @@ export function TorrentFileRow({
                   }
                 : undefined
             }
-            className={`min-w-0 truncate text-xs text-carbon-textSub ${col.id === 'name' ? IN_NAME_COL : 'px-2'} ${
+            className={`min-w-0 truncate text-xs text-stone-textSub ${col.id === 'name' ? IN_NAME_COL : 'px-2'} ${
               col.align === 'end' ? 'text-end' : col.align === 'center' ? 'text-center' : 'text-start'
             } ${col.numeric ? 'glim-num' : ''} ${parked ? PARKED : ''}`}
           >

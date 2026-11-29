@@ -31,7 +31,7 @@ export function SelectionReach({
   if (hidden <= 0) {
     if (!owns) return null;
     return (
-      <span className="glim-num text-sm text-carbon-textSub">
+      <span className="glim-num text-sm text-stone-textSub">
         {total} {t('select.count')}
       </span>
     );
@@ -42,14 +42,14 @@ export function SelectionReach({
   );
   return (
     <span className="flex items-center gap-1">
-      <span className="glim-num text-sm text-carbon-textSub">
+      <span className="glim-num text-sm text-stone-textSub">
         {owns && `${total} ${t('select.count')}, `}
         <button
           type="button"
           {...tipHoverProps}
           aria-label={aria}
-          className="rounded-[var(--radius-pill)] bg-carbon-surface2 px-1.5 py-0.5 transition-colors
-            hover:bg-hover hover:text-carbon-text focus-visible:text-carbon-text"
+          className="rounded-[var(--radius-pill)] bg-stone-surface2 px-1.5 py-0.5 transition-colors
+            hover:bg-hover hover:text-stone-text focus-visible:text-stone-text"
           onClick={onReduce}
         >
           {t('select.hidden', { n: hidden })}

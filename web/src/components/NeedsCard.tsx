@@ -210,7 +210,7 @@ export function NeedsCard({ feed, hue }: { feed: NeedsFeed; hue?: number }) {
       {/* The rows scroll here rather than the card, which would cut its badge. */}
       <div
         data-new="overview-needs"
-        className="-mx-2 flex max-h-[28rem] flex-col divide-y divide-carbon-border/60 overflow-y-auto"
+        className="-mx-2 flex max-h-[28rem] flex-col divide-y divide-stone-border/60 overflow-y-auto"
       >
         {feed.needs.map((need) => {
           const row = rowOf(need);
@@ -234,14 +234,14 @@ export function NeedsCard({ feed, hue }: { feed: NeedsFeed; hue?: number }) {
                   type="button"
                   dir="auto"
                   onClick={row.open}
-                  className="block max-w-full truncate text-start text-sm font-semibold text-carbon-text
+                  className="block max-w-full truncate text-start text-sm font-semibold text-stone-text
                     after:absolute after:inset-0 after:rounded-[var(--radius-control)] after:content-['']
                     focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:-outline-offset-2
                     focus-visible:after:outline-accent"
                 >
                   {row.name}
                 </button>
-                <p dir="auto" className="mt-0.5 break-words text-[13px] text-carbon-textMuted">
+                <p dir="auto" className="mt-0.5 break-words text-[13px] text-stone-textMuted">
                   {row.sub}
                 </p>
               </div>

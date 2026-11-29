@@ -37,13 +37,13 @@ function inline(text: string): ReactNode[] {
       );
     } else if (m[3] !== undefined) {
       out.push(
-        <strong key={key} className="font-semibold text-carbon-text">
+        <strong key={key} className="font-semibold text-stone-text">
           {inline(m[3])}
         </strong>,
       );
     } else {
       out.push(
-        <code key={key} dir="ltr" className="glim-num text-carbon-text">
+        <code key={key} dir="ltr" className="glim-num text-stone-text">
           {m[4]}
         </code>,
       );
@@ -67,7 +67,7 @@ export function ReleaseNotes({ text }: { text: string }) {
     blocks.push(
       <ul key={blocks.length} className="flex flex-col gap-1.5 ps-4">
         {items.map((item, i) => (
-          <li key={i} className="list-disc marker:text-carbon-textMuted">
+          <li key={i} className="list-disc marker:text-stone-textMuted">
             {inline(item)}
           </li>
         ))}
@@ -88,7 +88,7 @@ export function ReleaseNotes({ text }: { text: string }) {
     const heading = /^#{1,6}\s+(.*)$/.exec(line);
     blocks.push(
       heading ? (
-        <h3 key={blocks.length} className="pt-2 text-sm font-semibold text-carbon-text first:pt-0">
+        <h3 key={blocks.length} className="pt-2 text-sm font-semibold text-stone-text first:pt-0">
           {inline(heading[1])}
         </h3>
       ) : (
@@ -99,7 +99,7 @@ export function ReleaseNotes({ text }: { text: string }) {
   endList();
 
   return (
-    <div lang="en" dir="ltr" className="flex flex-col gap-2 text-sm text-carbon-textSub">
+    <div lang="en" dir="ltr" className="flex flex-col gap-2 text-sm text-stone-textSub">
       {blocks}
     </div>
   );

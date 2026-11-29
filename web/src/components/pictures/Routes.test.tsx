@@ -128,7 +128,7 @@ describe('the picture of the routes', () => {
   it('draws a route that is off as a grey dotted line and says so', async () => {
     await draw(read({ rows: [{ ...proxy, enabled: false }] }));
     expect(spoke('p').getAttribute('data-state')).toBe('off');
-    expect(line('p').getAttribute('stroke')).toBe('var(--carbon-text-muted)');
+    expect(line('p').getAttribute('stroke')).toBe('var(--stone-text-muted)');
     expect(line('p').getAttribute('stroke-dasharray')).toBe('2 7');
     expect(spoke('p').textContent).toContain('Off');
   });

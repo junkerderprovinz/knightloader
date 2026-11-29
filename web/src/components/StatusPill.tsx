@@ -244,7 +244,7 @@ export function ResolverBadge({ task }: { task: Pick<Task, 'resolver' | 'url' | 
   const site = DEBRID_SITES[id];
   const Glyph = BACKEND_GLYPH[id] ?? IconLink;
   return (
-    <span className="flex min-w-0 items-center gap-1.5 text-meta text-carbon-textMuted">
+    <span className="flex min-w-0 items-center gap-1.5 text-meta text-stone-textMuted">
       {site ? <HosterIcon host={site} size={16} /> : <Glyph width={16} height={16} />}
       <span className="truncate">
         {resolverLabel(id, t)}

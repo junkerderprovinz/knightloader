@@ -36,7 +36,7 @@ describe('a button that tests something', () => {
     expect(button().textContent).toBe('Test');
     await press();
     expect(button().textContent).toBe('Connected');
-    expect(button().className).toContain('bg-statusOkSolid');
+    expect(button().className).toContain('bg-statusOkWash');
     expect(host.querySelector('[role="status"]')!.textContent).toBe('Connected');
   });
 
@@ -44,7 +44,7 @@ describe('a button that tests something', () => {
     render(async () => 'fail');
     await press();
     expect(button().textContent).toBe('Not connected');
-    expect(button().className).toContain('bg-statusFailSolid');
+    expect(button().className).toContain('bg-statusFailWash');
     expect([...button().classList].some((c) => c.endsWith('-shake'))).toBe(true);
   });
 
@@ -74,7 +74,7 @@ describe('a button that tests something', () => {
     render(run, 'b');
     await act(async () => finish('fail'));
     expect(button().textContent).toBe('Test');
-    expect(button().className).not.toContain('bg-statusFailSolid');
+    expect(button().className).not.toContain('bg-statusFailWash');
     expect([...button().classList].some((c) => c.endsWith('-shake'))).toBe(false);
   });
 
@@ -85,7 +85,7 @@ describe('a button that tests something', () => {
     expect(button().textContent).toBe('Connected');
     render(run, 'b');
     expect(button().textContent).toBe('Test');
-    expect(button().className).not.toContain('bg-statusOkSolid');
+    expect(button().className).not.toContain('bg-statusOkWash');
   });
 
   it('keeps its own word when the test has no answer to show', async () => {

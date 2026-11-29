@@ -124,9 +124,9 @@ export function EventTargetsCard({ hue }: { hue: number }) {
     >
       <div>
         {rows.length === 0 ? (
-          <p className="py-6 text-center text-sm text-carbon-textSub">
+          <p className="py-6 text-center text-sm text-stone-textSub">
             {t('settings.eventTargets.empty')}
-            <span className="mt-1 block text-meta text-carbon-textMuted">{t('settings.eventTargets.emptyHint')}</span>
+            <span className="mt-1 block text-meta text-stone-textMuted">{t('settings.eventTargets.emptyHint')}</span>
           </p>
         ) : (
           <ul className="flex flex-col">

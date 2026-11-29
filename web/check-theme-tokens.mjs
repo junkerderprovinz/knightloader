@@ -9,7 +9,7 @@
 // working in dark mode sees.
 //
 // Tailwind v4 emits a utility only for a key in @theme, so a class such as
-// `hover:bg-carbon-hoverRaised` without --color-carbon-hoverRaised produces
+// `hover:bg-stone-hoverRaised` without --color-stone-hoverRaised produces
 // nothing, silently.
 //
 // One exemption: a token may stand in a single block when it is derived (it
@@ -152,7 +152,7 @@ if (keys.size < 10) fail(`only ${keys.size} --color-* keys in @theme, which is t
 /** The colour utilities (divide and ring are in use too) and the three stems
  *  of this app's palette. */
 const UTIL =
-  /^(?:bg|text|fill|stroke|shadow|caret|accent|decoration|placeholder|from|via|to|outline|ring|ring-offset|border|border-[trblxyse]|divide|divide-[xy])-((?:carbon-|accent|status)[A-Za-z0-9]*)$/;
+  /^(?:bg|text|fill|stroke|shadow|caret|accent|decoration|placeholder|from|via|to|outline|ring|ring-offset|border|border-[trblxyse]|divide|divide-[xy])-((?:stone-|accent|status|hover)[A-Za-z0-9]*)$/;
 
 function sources(dir) {
   const found = [];
@@ -234,7 +234,7 @@ const parked = masked.match(/\.kl-parked\s*\{/);
 if (!parked) fail('no .kl-parked block in src/index.css.');
 const parkedBody = masked.slice(parked.index, closes(parked.index + parked[0].length));
 const inks = [...keys].filter(
-  (k) => /^(?:carbon-text|accent|status)/.test(k) && !/Bg|Contrast|Soft|textMuted|statusNeutralSolid/.test(k),
+  (k) => /^(?:stone-text|accent|status)/.test(k) && !/Bg|Contrast|Soft|textMuted|statusNeutralSolid/.test(k),
 );
 for (const ink of inks) {
   if (new RegExp(`--color-${ink}\\s*:`).test(parkedBody)) continue;

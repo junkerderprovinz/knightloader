@@ -37,13 +37,13 @@ export function ProgramHealth({
         {status?.check ? (
           <span className="text-statusWarn">{idleProblemText(t, status.check, { program, deployment, runsAs })}</span>
         ) : (
-          status && <span className="text-carbon-textMuted">{t('settings.eventPrograms.checkOk')}</span>
+          status && <span className="text-stone-textMuted">{t('settings.eventPrograms.checkOk')}</span>
         )}
         {!last ? (
-          <span className="text-carbon-textSub">{t('settings.eventPrograms.statusUnknown')}</span>
+          <span className="text-stone-textSub">{t('settings.eventPrograms.statusUnknown')}</span>
         ) : (
           <>
-            <span className="text-carbon-textMuted">
+            <span className="text-stone-textMuted">
               {t('settings.eventPrograms.lastRun', {
                 when: fmtDate(last.lastStart),
                 event: triggerLabel(last.lastEvent ?? ''),
@@ -62,17 +62,17 @@ export function ProgramHealth({
               </span>
             ) : (
               <>
-                <span className="text-carbon-textMuted">
+                <span className="text-stone-textMuted">
                   {t('settings.eventPrograms.lastRunOk', { duration: fmtDuration(last.lastDurationMs) })}
                 </span>
                 {last.lastOutput && (
-                  <span dir="ltr" className="whitespace-pre-wrap break-words text-carbon-textMuted">
+                  <span dir="ltr" className="whitespace-pre-wrap break-words text-stone-textMuted">
                     {t('settings.eventPrograms.output', { output: last.lastOutput })}
                   </span>
                 )}
               </>
             )}
-            <span className="text-carbon-textMuted">
+            <span className="text-stone-textMuted">
               {last.runs === 1
                 ? t('settings.eventPrograms.runCountOne')
                 : t('settings.eventPrograms.runCount', { n: last.runs, failed: last.failed })}

@@ -212,12 +212,12 @@ function ToastBubble({ item, onDismiss }: { item: ToastMessage; onDismiss: (id: 
       onFocus={() => hold('focus', true)}
       onBlur={() => hold('focus', false)}
       // pointer-events-auto undoes the stack's pointer-events-none, or the
-      // buttons could not be clicked. surface2 and a ring set the bubble apart
-      // from the card behind it. relative contains the parade's row. One width
+      // buttons could not be clicked. The floating surface and its shadow set
+      // the bubble apart from the card behind it, with no frame. relative
+      // contains the parade's row. One width
       // for every bubble (GlimStone 4.2), so a stack of them lines up.
       className="glim-toast kl-toast pointer-events-auto relative flex w-[24rem] max-w-[calc(100vw-2.5rem)] items-start gap-2.5
-        rounded-[var(--radius-control)] bg-carbon-surface2 px-4 py-2.5 text-sm text-carbon-text shadow-[var(--elevation)]
-        ring-1 ring-carbon-border"
+        rounded-[var(--radius-control)] bg-surfaceOverlay px-4 py-2.5 text-sm text-stone-text shadow-[var(--elevation-float)]"
     >
       {/* The parade replaces the tone dot; both would say the same thing. The
           box is a line high, so either sits beside the first line. */}

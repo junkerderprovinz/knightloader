@@ -68,7 +68,7 @@ export function InterfaceField({ value, onValue }: { value: string; onValue: (na
       {value &&
         list &&
         (current?.up ? (
-          <p className="text-xs text-carbon-textSub">
+          <p className="text-xs text-stone-textSub">
             {t('settings.torrents.interfaceUp', { addrs: (current.addrs ?? []).join(', ') })}
           </p>
         ) : (

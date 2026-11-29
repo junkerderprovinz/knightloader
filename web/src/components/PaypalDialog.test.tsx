@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { desktopOS, isDesktop, openURL } from '../lib/desktop';
 import { PAYPAL } from '../lib/donate';
@@ -50,6 +50,10 @@ function fakeNamespace() {
     },
   };
 }
+
+// The first import of the page transforms most of the app and can outlast a
+// test's timeout on a busy machine; later imports after resetModules are quick.
+beforeAll(() => import('../pages/settings/Help'), 30000);
 
 beforeEach(async () => {
   vi.resetModules();

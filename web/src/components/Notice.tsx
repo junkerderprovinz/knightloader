@@ -39,7 +39,7 @@ export function Notice({
   return (
     <section aria-label={title} className={`glim-card flex flex-col gap-3 p-4 ${className}`}>
       <header className="flex items-center gap-2">
-        <h3 className="glim-num flex min-w-0 items-center text-sm font-medium text-carbon-text">
+        <h3 className="glim-num flex min-w-0 items-center text-sm font-medium text-stone-text">
           {title}
           {info && <InfoBubble tip={info} />}
         </h3>
@@ -90,12 +90,12 @@ export function NoticeRow({
 }) {
   return (
     <div className="glim-row col-span-full grid grid-cols-subgrid items-center gap-y-0.5 rounded-[var(--radius-control)] py-1 text-xs">
-      <span className="break-words text-carbon-text">{reason}</span>
-      <Tip tip={name} dir="ltr" className="truncate text-carbon-textMuted max-sm:order-last max-sm:col-span-2">
+      <span className="break-words text-stone-text">{reason}</span>
+      <Tip tip={name} dir="ltr" className="truncate text-stone-textMuted max-sm:order-last max-sm:col-span-2">
         {middleEllipsis(name)}
       </Tip>
-      <span className="hidden truncate text-carbon-textSub sm:inline">{source}</span>
-      <span className="glim-num hidden truncate text-carbon-textMuted sm:inline">{at}</span>
+      <span className="hidden truncate text-stone-textSub sm:inline">{source}</span>
+      <span className="glim-num hidden truncate text-stone-textMuted sm:inline">{at}</span>
       <span className="justify-self-end">{action}</span>
     </div>
   );

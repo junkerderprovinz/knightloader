@@ -114,7 +114,7 @@ export function JDImportPreviewDialog({
     >
       <div className="flex min-w-0 flex-col gap-3">
         {preview.files.length > 0 && (
-          <span className="break-all text-meta text-carbon-textMuted">
+          <span className="break-all text-meta text-stone-textMuted">
             {t('settings.jdimport.previewFiles', { files: preview.files.join(', ') })}
           </span>
         )}
@@ -139,7 +139,7 @@ export function JDImportPreviewDialog({
         </div>
 
         {picked.size === 0 && (
-          <span className="text-meta text-carbon-textMuted">{t('settings.transfer.nothingSelected')}</span>
+          <span className="text-meta text-stone-textMuted">{t('settings.transfer.nothingSelected')}</span>
         )}
         {error && <span className="text-xs text-statusFail">{error}</span>}
 
@@ -150,11 +150,11 @@ export function JDImportPreviewDialog({
             if (rows.length === 0) return null;
             return (
               <div key={group} className="flex min-w-0 flex-col gap-2">
-                <span className="text-meta font-medium uppercase tracking-[1px] text-carbon-textMuted">
+                <span className="text-meta font-medium uppercase tracking-[1px] text-stone-textMuted">
                   {t(GROUP_LABEL[group])}
                 </span>
                 {group === 'downloads' && (
-                  <span className="text-meta text-carbon-textSub">{t('settings.jdimport.downloadsHint')}</span>
+                  <span className="text-meta text-stone-textSub">{t('settings.jdimport.downloadsHint')}</span>
                 )}
                 {rows.map((it, i) => (
                   <Row
@@ -204,7 +204,7 @@ function Row({
     <div className="flex min-w-0 items-start gap-2.5">
       <NeutralSwitch on={on && !blocked} onChange={onChange} name={item.id} disabled={blocked || busy} hue={hue} />
       <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-        <span className="flex flex-wrap items-center gap-1.5 text-xs text-carbon-text">
+        <span className="flex flex-wrap items-center gap-1.5 text-xs text-stone-text">
           <span className={`break-all ${item.kind === 'folder' ? 'font-mono' : ''} ${dim}`}>{itemName(t, item)}</span>
           {kind && <Badge dim={dim}>{kind}</Badge>}
           {item.same && <Badge dim={dim}>{t('settings.jdimport.badge.same')}</Badge>}
@@ -237,7 +237,7 @@ function Row({
 }
 
 function Sub({ children }: { children: ReactNode }) {
-  return <span className="min-w-0 break-words text-meta text-carbon-textMuted">{children}</span>;
+  return <span className="min-w-0 break-words text-meta text-stone-textMuted">{children}</span>;
 }
 
 /** Badge is a short marker beside the name, not a status badge. */
@@ -245,7 +245,7 @@ function Badge({ children, warn = false, dim = '' }: { children: ReactNode; warn
   return (
     <span
       className={`rounded-[var(--radius-pill)] px-1.5 py-px text-meta leading-[14px] ${
-        warn ? 'bg-statusWarnBg text-statusWarn' : 'bg-carbon-surface3 text-carbon-textMuted'
+        warn ? 'bg-statusWarnBg text-statusWarn' : 'bg-stone-surface3 text-stone-textMuted'
       } ${dim}`}
     >
       {children}

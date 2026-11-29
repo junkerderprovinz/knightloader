@@ -45,7 +45,7 @@ export function OwnerSection() {
 
       {!data.known ? (
         // Windows has no unix owners, and "0:0" would read as root.
-        <span className="text-sm text-carbon-textSub">{t('settings.owner.noOwners')}</span>
+        <span className="text-sm text-stone-textSub">{t('settings.owner.noOwners')}</span>
       ) : (
         <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
           <Stat label={t('settings.owner.uid')} value={named(data.uid, data.user)} />
@@ -58,17 +58,17 @@ export function OwnerSection() {
       )}
 
       {data.deployment === 'desktop' && (
-        <span className="text-meta text-carbon-textMuted">{t('settings.owner.desktopNote')}</span>
+        <span className="text-meta text-stone-textMuted">{t('settings.owner.desktopNote')}</span>
       )}
 
       {data.deployment !== 'desktop' && asked.length > 0 && (
         <div className="flex flex-col gap-1">
-          <span className="flex items-center text-meta uppercase tracking-wide text-carbon-textMuted">
+          <span className="flex items-center text-meta uppercase tracking-wide text-stone-textMuted">
             {t('settings.owner.asked')}
             <InfoBubble tip={t('settings.owner.envHow')} />
           </span>
           {asked.map(({ name, line, took }) => (
-            <span key={name} className={took ? 'text-sm text-carbon-textSub' : 'text-sm text-statusWarn'}>
+            <span key={name} className={took ? 'text-sm text-stone-textSub' : 'text-sm text-statusWarn'}>
               {line}
             </span>
           ))}
@@ -82,8 +82,8 @@ export function OwnerSection() {
 export function Stat({ label, value }: { label: string; value: string }) {
   return (
     <div className="flex flex-col gap-1">
-      <span className="text-meta text-carbon-textMuted">{label}</span>
-      <span className="glim-num text-sm text-carbon-text" dir="ltr">
+      <span className="text-meta text-stone-textMuted">{label}</span>
+      <span className="glim-num text-sm text-stone-text" dir="ltr">
         {value}
       </span>
     </div>

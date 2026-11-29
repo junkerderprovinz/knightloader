@@ -173,7 +173,7 @@ function ShellBar({ visible, side }: { visible: boolean; side: Ref<HTMLDivElemen
           <span className="flex items-center gap-2">
             <span className="glim-eyebrow">{t('shell.scope')}</span>
             {/* dir="auto": the peer's name may be in a right-to-left script. */}
-            <span className="text-xs font-medium text-carbon-text" dir="auto">
+            <span className="text-xs font-medium text-stone-text" dir="auto">
               {instance}
             </span>
             <InfoBubble tip={t('shell.scopeHint')} />
@@ -253,7 +253,7 @@ export function Layout() {
           both are one number. The content column therefore only has
           horizontal padding. On a phone the rail is a bar under the page, and
           the dynamic height keeps it above the browser's own toolbar. */}
-      <div className="glim-shell flex h-[calc(100dvh-var(--window-bar))] flex-col gap-4 overflow-hidden bg-carbon-background p-4 md:flex-row">
+      <div className="glim-shell flex h-[calc(100dvh-var(--window-bar))] flex-col gap-4 overflow-hidden bg-stone-ground p-4 md:flex-row">
         <Sidebar />
         <main className={`flex min-w-0 flex-1 flex-col ${ownsFrame ? 'overflow-hidden' : 'overflow-y-auto'}`}>
           <ShellBar visible={section === 'downloads'} side={setSideSlot} />

@@ -135,7 +135,7 @@ const SIZE = {
 } as const;
 
 // An idle tab on the sidebar's ground hovers as a sidebar row does.
-const SIDEBAR_OFF = 'bg-carbon-sidebar text-carbon-textMuted hover:bg-hover hover:text-carbon-text';
+const SIDEBAR_OFF = 'bg-stone-sidebar text-stone-textMuted hover:bg-hover hover:text-stone-text';
 
 // A well segment reads bigger than a chip at the same stage, so it has its own
 // padding; `sm` suits TaskProperties' smaller selectors.
@@ -524,7 +524,7 @@ export function Tabs(props: TabsProps) {
               reorderable ? 'relative -mx-1 px-1' : ''
             } ${className}`
           : `flex ${span} flex-nowrap items-center [contain:inline-size] ${
-              isWell ? 'rounded-[var(--radius-pill)] bg-carbon-surface3 p-[0.2rem]' : reorderable ? 'relative' : ''
+              isWell ? 'rounded-[var(--radius-pill)] bg-stone-surface3 p-[0.2rem]' : reorderable ? 'relative' : ''
             } ${listed ? 'glim-sel--listed' : ''} ${className}`
       }
       style={vertical ? undefined : { gap, ...trackWidth }}
@@ -561,7 +561,7 @@ export function Tabs(props: TabsProps) {
             // groove until the pointer lights it (rule 21). The chosen one is
             // filled with the colour its selector was counted.
             `${segBase} glim-nav-row ${pages ? '' : 'glim-hue'} justify-center text-center leading-snug ${WELL_SIZE[size]}
-              ${on ? 'glim-active bg-accent text-accentContrast' : 'bg-transparent text-carbon-textSub hover:bg-hover hover:text-carbon-text'}
+              ${on ? 'glim-active bg-accent text-accentContrast' : 'bg-transparent text-stone-textSub hover:bg-hover hover:text-stone-text'}
               flex items-center ${!on && item.dim ? 'opacity-60' : ''}`
           : `${segBase} glim-nav-row glim-hue glim-hue-icon ${on ? `glim-active ${segOn}` : segOff} ${
               SIZE[size]
@@ -601,7 +601,7 @@ export function Tabs(props: TabsProps) {
               // On the filled tab the badge takes the ink colour.
               <span
                 className="glim-num rounded-[var(--radius-pill)] px-1 text-meta font-semibold leading-none
-                  text-carbon-textMuted [.glim-active_&]:bg-black/15 [.glim-active_&]:text-current"
+                  text-stone-textMuted [.glim-active_&]:bg-black/15 [.glim-active_&]:text-current"
               >
                 {item.badge}
               </span>
@@ -701,7 +701,7 @@ export function FoldChip({
         {count !== undefined && (
           <span
             className="glim-num rounded-[var(--radius-pill)] px-1 text-meta font-semibold leading-none
-              text-carbon-textMuted [.glim-active_&]:bg-black/15 [.glim-active_&]:text-current"
+              text-stone-textMuted [.glim-active_&]:bg-black/15 [.glim-active_&]:text-current"
           >
             {count}
           </span>

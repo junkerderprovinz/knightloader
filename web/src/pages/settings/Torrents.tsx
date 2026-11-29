@@ -173,7 +173,7 @@ export function Torrents() {
                 max={8760}
                 onValue={(v) => write({ seedDurationSeconds: Math.max(0, v) * 3600 })}
               />
-              <span className="glim-num shrink-0 text-xs text-carbon-textMuted">
+              <span className="glim-num shrink-0 text-xs text-stone-textMuted">
                 {t('settings.torrents.seedDurationUnit')}
               </span>
             </div>
@@ -288,7 +288,7 @@ export function Torrents() {
               max={DEBRID_STALL_MAX}
               onValue={(v) => write({ debridStallMinutes: Math.max(0, Math.min(DEBRID_STALL_MAX, v)) })}
             />
-            <span className="glim-num shrink-0 text-xs text-carbon-textMuted">
+            <span className="glim-num shrink-0 text-xs text-stone-textMuted">
               {t('settings.torrents.debridStallUnit')}
             </span>
           </div>
@@ -512,10 +512,10 @@ function QBittorrentTest({ q }: { q: QBittorrentSettings }) {
     <div className="flex flex-col gap-3">
       {/* Which version answered, or why none did; the button holds the answer. */}
       {result?.version && (
-        <p className="text-xs text-carbon-textSub">{t('settings.torrents.qbitTestOk', { version: result.version })}</p>
+        <p className="text-xs text-stone-textSub">{t('settings.torrents.qbitTestOk', { version: result.version })}</p>
       )}
       {result?.error && (
-        <p className="text-xs text-carbon-textSub">{t('settings.torrents.qbitTestFailed', { error: result.error })}</p>
+        <p className="text-xs text-stone-textSub">{t('settings.torrents.qbitTestFailed', { error: result.error })}</p>
       )}
       <div className="flex flex-wrap items-center gap-3">
         <TestButton
@@ -617,12 +617,12 @@ function TrackerListStatus({ saved }: { saved: string }) {
   return (
     <div className="flex flex-col gap-0.5 text-xs">
       {state.trackers > 0 ? (
-        <p className="text-carbon-textSub">
+        <p className="text-stone-textSub">
           {t('settings.torrents.trackerListFetched', { n: state.trackers, when: fmtDate(state.fetchedAt) })}
         </p>
       ) : (
         !state.error && (
-          <p className="text-carbon-textMuted">
+          <p className="text-stone-textMuted">
             {state.fetching ? t('settings.torrents.trackerListFetching') : t('settings.torrents.trackerListPending')}
           </p>
         )
@@ -684,16 +684,16 @@ function PortMapPanel({ port }: { port: number }) {
   return (
     <div className="flex flex-col gap-3">
       {/* What the router said, above the button until the next attempt. */}
-      {unavailable && <p className="text-xs text-carbon-textMuted">{t('settings.torrents.portMapUnavailable')}</p>}
-      {error && <p className="text-xs text-carbon-textSub">{t('settings.torrents.portMapFailed', { error })}</p>}
+      {unavailable && <p className="text-xs text-stone-textMuted">{t('settings.torrents.portMapUnavailable')}</p>}
+      {error && <p className="text-xs text-stone-textSub">{t('settings.torrents.portMapFailed', { error })}</p>}
       {result?.outcome === 'confirmed' && (
-        <p className="text-xs text-carbon-textSub">{t('settings.torrents.portMapConfirmed', { port })}</p>
+        <p className="text-xs text-stone-textSub">{t('settings.torrents.portMapConfirmed', { port })}</p>
       )}
       {result?.outcome === 'unconfirmed' && (
-        <p className="text-xs text-carbon-textSub">{t('settings.torrents.portMapUnconfirmed')}</p>
+        <p className="text-xs text-stone-textSub">{t('settings.torrents.portMapUnconfirmed')}</p>
       )}
       {result?.outcome === 'failed' && (
-        <p className="text-xs text-carbon-textSub">
+        <p className="text-xs text-stone-textSub">
           {t('settings.torrents.portMapFailed', { error: result.detail ?? result.reason })}
         </p>
       )}

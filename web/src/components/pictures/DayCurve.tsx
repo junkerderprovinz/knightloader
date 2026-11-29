@@ -169,11 +169,11 @@ export function DayCurve({
       <div className="grid grid-cols-[2.5rem_minmax(0,1fr)] items-center">
         <span className="text-xs font-semibold text-accentInk">{dayLabel}</span>
         <div
-          className="relative h-20 rounded-[var(--radius-control)] bg-carbon-surface2"
+          className="relative h-20 rounded-[var(--radius-control)] bg-stone-surface2"
           style={{
             // The band's hairlines, so the two read on one clock.
             backgroundImage:
-              'repeating-linear-gradient(to right, color-mix(in srgb, var(--carbon-text-muted) 28%, transparent) 0 1px, transparent 1px 25%)',
+              'repeating-linear-gradient(to right, color-mix(in srgb, var(--stone-text-muted) 28%, transparent) 0 1px, transparent 1px 25%)',
           }}
         >
           {/* Under the plot, so the line stays in sight where it runs along the ground. */}
@@ -238,16 +238,16 @@ export function DayCurve({
             )}
           </svg>
           {ceiling > 0 && (
-            <span data-ceiling className="glim-num absolute end-1.5 top-1 text-meta leading-none text-carbon-textMuted">
+            <span data-ceiling className="glim-num absolute end-1.5 top-1 text-meta leading-none text-stone-textMuted">
               {fmtSpeed(ceiling)}
             </span>
           )}
           <span
             data-now
             style={{ insetInlineStart: share(nowAt) }}
-            className="pointer-events-none absolute -inset-y-1 z-10 w-0.5 -translate-x-1/2 rounded-[var(--radius-pill)] bg-carbon-text"
+            className="pointer-events-none absolute -inset-y-1 z-10 w-0.5 -translate-x-1/2 rounded-[var(--radius-pill)] bg-stone-text"
           >
-            <span className="glim-live absolute -top-1 left-1/2 h-1.5 w-1.5 -translate-x-1/2 rounded-[var(--radius-pill)] bg-carbon-text" />
+            <span className="glim-live absolute -top-1 left-1/2 h-1.5 w-1.5 -translate-x-1/2 rounded-[var(--radius-pill)] bg-stone-text" />
           </span>
         </div>
       </div>
@@ -259,7 +259,7 @@ export function DayCurve({
             <span
               key={hour}
               style={{ insetInlineStart: share(hour * 60) }}
-              className={`glim-num absolute top-0 text-meta leading-4 text-carbon-textMuted ${
+              className={`glim-num absolute top-0 text-meta leading-4 text-stone-textMuted ${
                 hour === 0 ? '' : hour === 24 ? '-translate-x-full rtl:translate-x-full' : '-translate-x-1/2 rtl:translate-x-1/2'
               }`}
             >
@@ -269,7 +269,7 @@ export function DayCurve({
         </div>
       </div>
 
-      <div className="flex flex-wrap gap-x-4 gap-y-1 ps-10 text-xs text-carbon-textSub">
+      <div className="flex flex-wrap gap-x-4 gap-y-1 ps-10 text-xs text-stone-textSub">
         <span className="inline-flex items-center gap-1.5">
           <span
             className="h-2.5 w-4 rounded-[var(--radius-control)] border-t-[1.5px]"
@@ -289,7 +289,7 @@ export function DayCurve({
           {t('speed.legend.seeding')}
         </span>
         {since > 0 && (
-          <span data-since className="text-carbon-textMuted">
+          <span data-since className="text-stone-textMuted">
             {t('picture.day.since', { time: clock(since) })}
           </span>
         )}

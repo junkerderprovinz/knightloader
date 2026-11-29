@@ -20,7 +20,7 @@ function Chip({ label, hint, tone }: { label: string; hint?: string; tone: 'neut
       ? 'bg-statusFailBg text-statusFail'
       : tone === 'warn'
         ? 'bg-statusWarnBg text-statusWarn'
-        : 'bg-carbon-surface3 text-carbon-textSub';
+        : 'bg-stone-surface3 text-stone-textSub';
   return (
     <span
       dir="auto"
@@ -76,11 +76,11 @@ export function DiskVolumeRow({ v, cfg, hint }: { v: DiskVolume; cfg: Settings |
       <div className="flex min-w-0 flex-1 flex-col gap-2">
         <div className="flex flex-wrap items-center gap-x-2 gap-y-1.5">
           {/* dir="auto": a path can be in a right-to-left script. */}
-          <span {...pathTip.triggerProps} dir="auto" className="min-w-0 truncate text-[14px] text-carbon-text">
+          <span {...pathTip.triggerProps} dir="auto" className="min-w-0 truncate text-[14px] text-stone-text">
             {folderName(v.dir)}
           </span>
           {pathTip.node}
-          <span className="flex shrink-0 items-center text-meta text-carbon-textMuted">
+          <span className="flex shrink-0 items-center text-meta text-stone-textMuted">
             {roleLabel(t, v.role)}
             {hint && <InfoBubble tip={hint} label={t('disk.title')} />}
           </span>
@@ -105,32 +105,32 @@ export function DiskVolumeRow({ v, cfg, hint }: { v: DiskVolume; cfg: Settings |
         </div>
 
         {v.known ? (
-          <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1 text-meta text-carbon-textMuted">
+          <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1 text-meta text-stone-textMuted">
             <span className="flex items-baseline gap-1.5">
               <span>{t('disk.free')}</span>
-              <span className="glim-num text-carbon-text">{fmtTotal(v.free)}</span>
+              <span className="glim-num text-stone-text">{fmtTotal(v.free)}</span>
               <span>{t('strip.of')}</span>
-              <span {...sizeTip.triggerProps} className="glim-num text-carbon-textSub">
+              <span {...sizeTip.triggerProps} className="glim-num text-stone-textSub">
                 {fmtTotal(v.total)}
               </span>
               {sizeTip.node}
             </span>
             <span className="flex items-baseline gap-1.5">
               <span>{t('disk.used')}</span>
-              <span className="glim-num text-carbon-textSub">{fmtTotal(v.used)}</span>
+              <span className="glim-num text-stone-textSub">{fmtTotal(v.used)}</span>
             </span>
             {/* Not subtracted from free: a running download already claimed its
                 room. Shown at zero too, so the row does not reflow. */}
             <span className="flex items-baseline gap-1.5">
               <span>{t('disk.queued')}</span>
-              <span className="glim-num text-carbon-text">{fmtTotal(v.queued)}</span>
+              <span className="glim-num text-stone-text">{fmtTotal(v.queued)}</span>
               <span>{t('disk.tasks', { n: v.tasks })}</span>
               <InfoBubble tip={t('disk.queuedHint')} />
             </span>
           </div>
         ) : (
           // The platform cannot measure, so the zeros mean nothing and no level is drawn.
-          <span className="flex items-center text-meta text-carbon-textMuted">
+          <span className="flex items-center text-meta text-stone-textMuted">
             {t('disk.unknown')}
             <InfoBubble tip={t('disk.unknownHint')} />
           </span>
@@ -156,7 +156,7 @@ export function DiskSpaceTile({ settings, hue }: { settings: Settings | null; hu
     // hue on it recolours the whole subtree.
     <Card hue={hue} data-new="fill-surface" className="flex flex-col gap-3">
       <SectionTitle hint={spaceHint(t, report)}>{t('disk.title')}</SectionTitle>
-      <div className="glim-well divide-y divide-carbon-border/60 p-0">
+      <div className="glim-well divide-y divide-stone-border/60 p-0">
         {volumes.map((v, i) => (
           // One folder can appear under two roles.
           <DiskVolumeRow key={`${v.role}|${v.dir}|${i}`} v={v} cfg={settings} />
@@ -164,7 +164,7 @@ export function DiskSpaceTile({ settings, hue }: { settings: Settings | null; hu
       </div>
       {/* The server cuts only unconfigured destinations owed the least. */}
       {report?.truncated && (
-        <span className="flex items-center text-meta text-carbon-textMuted">
+        <span className="flex items-center text-meta text-stone-textMuted">
           {t('disk.truncated')}
           <InfoBubble tip={t('disk.truncatedHint')} />
         </span>

@@ -72,7 +72,7 @@ export function PairingSection({
     <section className="flex flex-col gap-10">
       <PairingSteps hues={[0, 1, 2]} />
       {group?.relayKeyDropped && (
-        <p role="status" className="rounded-[var(--radius-card)] bg-statusWarnBgSoft px-3 py-2.5 text-sm text-carbon-text">
+        <p role="status" className="rounded-[var(--radius-card)] bg-statusWarnBgSoft px-3 py-2.5 text-sm text-stone-text">
           {t('pairing.relayKeyDropped')}
         </p>
       )}

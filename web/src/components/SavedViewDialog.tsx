@@ -102,7 +102,7 @@ export function ViewDeleteDialog({
         </>
       }
     >
-      <p className="text-sm text-carbon-textSub">{t('views.deleteBody')}</p>
+      <p className="text-sm text-stone-textSub">{t('views.deleteBody')}</p>
     </Modal>
   );
 }

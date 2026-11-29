@@ -112,9 +112,9 @@ function StatusGlyph({ status }: { status: SelfTestStatus | 'pending' }) {
     case 'unknown':
       return <IconHelp {...size} className="shrink-0 text-statusInfo" />;
     case 'pending':
-      return <IconQueued {...size} className="shrink-0 text-carbon-textMuted" />;
+      return <IconQueued {...size} className="shrink-0 text-stone-textMuted" />;
     default:
-      return <span className="mt-0.5 size-3 shrink-0 rounded-full border border-carbon-border" />;
+      return <span className="mt-0.5 size-3 shrink-0 rounded-full border border-stone-border" />;
   }
 }
 
@@ -139,30 +139,30 @@ export function CheckRow({
 }) {
   const { t } = useT();
   return (
-    <div className="flex items-start gap-3 border-t border-carbon-border py-3 first:border-t-0 first:pt-0">
+    <div className="flex items-start gap-3 border-t border-stone-border py-3 first:border-t-0 first:pt-0">
       <span className="mt-0.5 flex">
         <StatusGlyph status={status} />
       </span>
       <div className="flex min-w-0 flex-1 flex-col gap-1">
         <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
-          <span className="text-sm font-medium text-carbon-text">{name}</span>
-          <span className="glim-eyebrow text-meta text-carbon-textMuted">
+          <span className="text-sm font-medium text-stone-text">{name}</span>
+          <span className="glim-eyebrow text-meta text-stone-textMuted">
             {status === 'pending' ? t('settings.selftest.pending') : t(STATUS_WORDS[status])}
           </span>
         </div>
-        <span className="flex items-start gap-1 text-sm text-carbon-textSub">
+        <span className="flex items-start gap-1 text-sm text-stone-textSub">
           <span className="min-w-0">{sentence}</span>
           {advice && <InfoBubble tip={advice} />}
         </span>
         {detail && (
           <span
             dir="ltr"
-            className="max-w-full overflow-x-auto whitespace-pre-wrap break-all font-mono text-meta leading-relaxed text-carbon-textMuted"
+            className="max-w-full overflow-x-auto whitespace-pre-wrap break-all font-mono text-meta leading-relaxed text-stone-textMuted"
           >
             {detail}
           </span>
         )}
-        {children && <div className="mt-1 flex flex-col gap-2 border-s border-carbon-border ps-3">{children}</div>}
+        {children && <div className="mt-1 flex flex-col gap-2 border-s border-stone-border ps-3">{children}</div>}
       </div>
     </div>
   );
@@ -189,15 +189,15 @@ export function SubRow({
         <StatusGlyph status={status} />
       </span>
       <div className="flex min-w-0 flex-1 flex-col gap-1">
-        {name && <span className="glim-eyebrow text-meta text-carbon-textMuted">{name}</span>}
-        <span className="flex items-start gap-1 text-sm text-carbon-textSub">
+        {name && <span className="glim-eyebrow text-meta text-stone-textMuted">{name}</span>}
+        <span className="flex items-start gap-1 text-sm text-stone-textSub">
           <span className="min-w-0">{sentence}</span>
           {advice && <InfoBubble tip={advice} />}
         </span>
         {detail && (
           <span
             dir="ltr"
-            className="max-w-full overflow-x-auto whitespace-pre-wrap break-all font-mono text-meta leading-relaxed text-carbon-textMuted"
+            className="max-w-full overflow-x-auto whitespace-pre-wrap break-all font-mono text-meta leading-relaxed text-stone-textMuted"
           >
             {detail}
           </span>

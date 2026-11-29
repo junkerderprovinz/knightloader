@@ -190,7 +190,7 @@ export function Instances({
       {/* Said once after the update, until the owner puts it away. */}
       {(group?.droppedInstances ?? []).length > 0 && (
         <Card hue={firstHue} className="flex flex-wrap items-center gap-3">
-          <p role="status" className="min-w-0 flex-1 text-sm text-carbon-text">
+          <p role="status" className="min-w-0 flex-1 text-sm text-stone-text">
             {t('instances.droppedNote', { names: (group?.droppedInstances ?? []).join(', ') })}
           </p>
           <Button

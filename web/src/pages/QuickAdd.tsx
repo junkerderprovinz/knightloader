@@ -66,15 +66,15 @@ export function QuickAdd() {
   }
 
   return (
-    <div className="flex min-h-[calc(100dvh-var(--window-bar))] items-center justify-center bg-carbon-background p-6">
+    <div className="flex min-h-[calc(100dvh-var(--window-bar))] items-center justify-center bg-stone-ground p-6">
       <div className="flex w-full max-w-sm flex-col gap-4">
         <div className="flex items-center gap-2">
           <IconDownload width={20} height={20} className="text-accentGlyph" />
-          <span className="text-title font-semibold text-carbon-text">{t('quickadd.title')}</span>
+          <span className="text-title font-semibold text-stone-text">{t('quickadd.title')}</span>
         </div>
 
         {/* A link bound for another machine always names it. */}
-        {to !== '' && <p className="-mt-2 text-xs text-carbon-textMuted">{t('quickadd.toPeer', { name: to })}</p>}
+        {to !== '' && <p className="-mt-2 text-xs text-stone-textMuted">{t('quickadd.toPeer', { name: to })}</p>}
 
         <Card className="flex flex-col gap-4">
           {phase.kind === 'form' && (
@@ -100,7 +100,7 @@ export function QuickAdd() {
             </>
           )}
 
-          {phase.kind === 'busy' && <p className="text-sm text-carbon-textSub">{t('quickadd.adding')}</p>}
+          {phase.kind === 'busy' && <p className="text-sm text-stone-textSub">{t('quickadd.adding')}</p>}
 
           {phase.kind === 'done' && (
             <>
@@ -143,7 +143,7 @@ export function QuickAdd() {
             </>
           )}
 
-          {phase.kind === 'undone' && <p className="text-sm text-carbon-textSub">{t('quickadd.undone')}</p>}
+          {phase.kind === 'undone' && <p className="text-sm text-stone-textSub">{t('quickadd.undone')}</p>}
 
           {phase.kind === 'error' && (
             <>

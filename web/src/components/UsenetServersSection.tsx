@@ -155,7 +155,7 @@ export function UsenetServersSection({
         {t('accounts.usenet.title')}
       </SectionTitle>
       {rows === null ? (
-        <p className="text-sm text-carbon-textMuted">{t('common.loading')}</p>
+        <p className="text-sm text-stone-textMuted">{t('common.loading')}</p>
       ) : rows.length === 0 ? (
         <EmptyState
           nested
@@ -215,7 +215,7 @@ export function UsenetServersSection({
             </>
           }
         >
-          <p className="text-sm text-carbon-text">{t('accounts.removeConfirm', { name: confirming.host })}</p>
+          <p className="text-sm text-stone-text">{t('accounts.removeConfirm', { name: confirming.host })}</p>
         </Modal>
       )}
     </>
@@ -476,7 +476,7 @@ function ServerDialog({
           />
           {/* Why the server refused, above the buttons until the next test. */}
           {result && !result.ok && (
-            <p className="text-xs text-carbon-textSub">{t('accounts.verifyFailed', { detail: result.detail })}</p>
+            <p className="text-xs text-stone-textSub">{t('accounts.verifyFailed', { detail: result.detail })}</p>
           )}
         </div>
       )}

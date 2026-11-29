@@ -182,7 +182,7 @@ export function PackageMoveDialog({
       footer={
         <>
           {/* The forward button ends the row, so the count goes first. */}
-          <span className="glim-num text-xs text-carbon-textMuted">
+          <span className="glim-num text-xs text-stone-textMuted">
             {count} {t('select.count')}
           </span>
           <span className="flex-1" />

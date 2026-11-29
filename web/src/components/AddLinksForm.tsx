@@ -207,7 +207,7 @@ export function AddLinksForm({
       onDragLeave={() => setDragOver(false)}
       onDrop={onDrop}
       className={`relative rounded-[var(--radius-control)] m-3 flex-1 transition-colors ${
-        dragOver ? 'bg-accentSoft shadow-[0_0_0_var(--focus-ring-width)_var(--focus-ring)]' : 'bg-carbon-surface2'
+        dragOver ? 'bg-accentSoft shadow-[0_0_0_var(--focus-ring-width)_var(--focus-ring)]' : 'bg-stone-surface2'
       }`}
     >
       <textarea
@@ -219,7 +219,7 @@ export function AddLinksForm({
         onKeyDown={(e) => {
           if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') void onAdd();
         }}
-        className="h-full min-h-[6rem] w-full resize-y rounded-[var(--radius-control)] bg-transparent px-4 py-3 text-sm text-carbon-text outline-none"
+        className="h-full min-h-[6rem] w-full resize-y rounded-[var(--radius-control)] bg-transparent px-4 py-3 text-sm text-stone-text outline-none"
       />
       {dragOver && (
         <div className="pointer-events-none absolute inset-0 grid place-items-center rounded-[var(--radius-control)]">
@@ -309,7 +309,7 @@ export function AddLinksForm({
       </SettingRow>
       {recent.length > 0 && (
         <div className="flex flex-col gap-1.5">
-          <span className="glim-eyebrow text-carbon-textSub">{t('collector.destinationRecent')}</span>
+          <span className="glim-eyebrow text-stone-textSub">{t('collector.destinationRecent')}</span>
           <div dir="ltr" className="flex flex-wrap gap-1.5">
             {recent.map((d) => (
               <Button

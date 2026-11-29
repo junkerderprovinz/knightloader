@@ -101,7 +101,7 @@ describe('a connection row', () => {
     await act(async () => test.click());
 
     expect(test.textContent).toBe('Not connected');
-    expect(test.className).toContain('bg-statusFailSolid');
+    expect(test.className).toContain('bg-statusFailWash');
     const reason = [...sheet()!.querySelectorAll('p')].find((p) => p.textContent === 'connection refused')!;
     expect(reason.className).not.toMatch(/text-status/);
     // The reason stands before the button in the window.

@@ -69,7 +69,7 @@ export function BrandPicker({
   /** The brand picked before, which stands marked and takes the focus when Back leads from its form to the tiles. */
   selected?: string;
 }) {
-  if (brands.length === 0) return <p className="px-2 py-6 text-center text-sm text-carbon-textMuted">{none}</p>;
+  if (brands.length === 0) return <p className="px-2 py-6 text-center text-sm text-stone-textMuted">{none}</p>;
   return (
     <ul data-new="account-picker" className="glim-provider-pick" onKeyDown={tileKey}>
       {brands.map((b) => (
@@ -111,7 +111,7 @@ function BrandTile({ brand: b, current, onPick }: { brand: Brand; current: boole
         <span className="glim-readme-btn" aria-disabled aria-label={label}>
           {face}
         </span>
-        <span className="glim-readme-btn-hint text-carbon-textSub">
+        <span className="glim-readme-btn-hint text-stone-textSub">
           <InfoBubble tip={b.unavailable} />
         </span>
       </li>

@@ -56,12 +56,12 @@ function Row({
   return (
     <li
       data-nk={entry}
-      className={`flex min-h-11 flex-wrap items-center gap-x-2.5 gap-y-0.5 rounded-[var(--radius-control)] bg-carbon-surface2 px-3 py-1.5 ${
+      className={`flex min-h-11 flex-wrap items-center gap-x-2.5 gap-y-0.5 rounded-[var(--radius-control)] bg-stone-surface2 px-3 py-1.5 ${
         hot ? 'shadow-[inset_0_0_0_2px_var(--accent)]' : ''
       }`}
     >
       <span className="shrink-0 text-accentGlyph [&>svg]:h-4.5 [&>svg]:w-4.5">{glyph}</span>
-      <span className="min-w-24 flex-1 truncate text-sm font-medium text-carbon-text">{name}</span>
+      <span className="min-w-24 flex-1 truncate text-sm font-medium text-stone-text">{name}</span>
       {tag && <span className="glim-eyebrow shrink-0 tracking-[.12em]">{tag}</span>}
       {state}
       {action}
@@ -94,11 +94,11 @@ function PendingRow({
 }) {
   const glyph = device.kind === 'mobile' ? <IconPhone /> : device.kind === 'extension' ? <IconBrowser /> : <IconFleet />;
   return (
-    <li className="flex min-h-11 flex-wrap items-center gap-x-2.5 gap-y-1.5 rounded-[var(--radius-control)] bg-carbon-surface2 px-3 py-1.5">
+    <li className="flex min-h-11 flex-wrap items-center gap-x-2.5 gap-y-1.5 rounded-[var(--radius-control)] bg-stone-surface2 px-3 py-1.5">
       <span className="shrink-0 text-accentGlyph [&>svg]:h-4.5 [&>svg]:w-4.5">{glyph}</span>
       <span className="flex min-w-24 flex-1 flex-col">
-        <span className="truncate text-sm font-medium text-carbon-text">{device.name || device.id}</span>
-        <span className="glim-num text-xs text-carbon-textMuted">{t('pairing.fingerprint', { fingerprint: device.fingerprint })}</span>
+        <span className="truncate text-sm font-medium text-stone-text">{device.name || device.id}</span>
+        <span className="glim-num text-xs text-stone-textMuted">{t('pairing.fingerprint', { fingerprint: device.fingerprint })}</span>
       </span>
       <span className="glim-eyebrow shrink-0 tracking-[.12em]">
         {APP_KIND[device.kind] ? t(APP_KIND[device.kind]) : t('pairing.pendingInstance')}
@@ -129,7 +129,7 @@ function PendingRow({
 
 function WaitRow({ text, seconds }: { text: string; seconds?: number }) {
   return (
-    <div className="flex items-center gap-1.5 rounded-[var(--radius-control)] bg-carbon-surface2 px-3 py-2.5 text-sm text-carbon-textSub">
+    <div className="flex items-center gap-1.5 rounded-[var(--radius-control)] bg-stone-surface2 px-3 py-2.5 text-sm text-stone-textSub">
       <span className="me-1.5 flex shrink-0 gap-1.5" aria-hidden="true">
         {[0, 1, 2].map((i) => (
           <span key={i} className="glim-live h-1.5 w-1.5 rounded-full bg-accentInk" style={{ animationDelay: `${i * 200}ms` }} />
@@ -247,7 +247,7 @@ export function GroupCard({
       {group.awaiting && <WaitRow text={t('pairing.awaiting')} />}
       {group.pending.length > 0 && (
         <section className="flex flex-col gap-2" data-testid="pending">
-          <span className="flex items-center gap-1.5 text-xs font-semibold text-carbon-textSub">
+          <span className="flex items-center gap-1.5 text-xs font-semibold text-stone-textSub">
             {t('pairing.pendingTitle')}
             <InfoBubble tip={t('pairing.pendingTip')} />
           </span>
@@ -322,7 +322,7 @@ export function GroupCard({
       </ul>
       <BehindList devices={group.behind} onRemove={setRemoving} />
       {group.fingerprint && (
-        <p className="flex items-center gap-1.5 px-3 text-xs text-carbon-textMuted" data-testid="own-key">
+        <p className="flex items-center gap-1.5 px-3 text-xs text-stone-textMuted" data-testid="own-key">
           <span className="glim-num">{t('pairing.ownKey', { fingerprint: group.fingerprint })}</span>
           <InfoBubble tip={t('pairing.ownKeyTip')} />
         </p>

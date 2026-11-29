@@ -104,7 +104,7 @@ const SIGN_GAP = 3;
 
 // A limit is a setting, not a reading, so its mark stays out of the curves'
 // colours: colour on the graph always means a live value.
-const LIMIT_INK = 'var(--carbon-text-muted)';
+const LIMIT_INK = 'var(--stone-text-muted)';
 
 // Half the height of the glyph at the right edge, and how far the figure stays
 // from that edge so the two never touch.
@@ -230,7 +230,7 @@ function LimitFigure({ figure, end }: { figure: string; end: number }) {
           width={SIGN}
           height={SIGN}
           fill={LIMIT_INK}
-          stroke="var(--carbon-surface)"
+          stroke="var(--stone-surface)"
           // In the sign's own units, 14 to its 9px: the figure's halo.
           strokeWidth="4.5"
           strokeLinejoin="round"
@@ -246,7 +246,7 @@ function LimitFigure({ figure, end }: { figure: string; end: number }) {
         textAnchor="end"
         fontSize={LABEL_SIZE}
         fill={LIMIT_INK}
-        stroke="var(--carbon-surface)"
+        stroke="var(--stone-surface)"
         strokeWidth="3"
         strokeLinejoin="round"
         paintOrder="stroke"
@@ -437,7 +437,7 @@ export function Plot(props: PlotProps) {
         y1={h - pad}
         x2={w}
         y2={h - pad}
-        stroke="var(--carbon-border)"
+        stroke="var(--stone-border)"
         strokeWidth="1"
         vectorEffect="non-scaling-stroke"
       />
@@ -644,7 +644,7 @@ export function SpeedLegend({ limits }: { limits: Limits }) {
     <span
       data-speed-legend=""
       data-new="seeding-always"
-      className="flex items-center gap-3 whitespace-nowrap text-meta leading-none text-carbon-textMuted"
+      className="flex items-center gap-3 whitespace-nowrap text-meta leading-none text-stone-textMuted"
     >
       <span className="inline-flex items-center gap-1">
         <span className="h-2 w-3 border-t-[1.5px]" style={areaKey(DOWNLOAD_INK)} />
@@ -743,7 +743,7 @@ export function SpeedGraph({
         <span className="ms-auto flex items-center gap-1.5">
           <LiveRates download={value} upload={upload} />
           <InfoBubble tip={t('overview.speedGraphHint')} />
-          <span className="glim-num text-meta leading-none text-carbon-textMuted">
+          <span className="glim-num text-meta leading-none text-stone-textMuted">
             {fmtSpeed(ceiling)}
           </span>
         </span>
@@ -762,9 +762,9 @@ export function SpeedGraph({
       {/* Both ends of the time axis, oldest on the left. The plot does not
           mirror in a right-to-left language, so neither do its labels. */}
       <div dir="ltr" className="flex items-center justify-between gap-3">
-        <span className="glim-num text-meta leading-none text-carbon-textMuted">{spanLabel(span * win.step)}</span>
+        <span className="glim-num text-meta leading-none text-stone-textMuted">{spanLabel(span * win.step)}</span>
         <SpeedLegend limits={limits} />
-        <span className="glim-num text-meta leading-none text-carbon-textMuted">0s</span>
+        <span className="glim-num text-meta leading-none text-stone-textMuted">0s</span>
       </div>
     </div>
   );
@@ -846,7 +846,7 @@ export function SpeedMeter({
     // than the squares.
     <span dir="ltr" className="-my-2 flex min-h-22 min-w-0 grow basis-60 flex-col gap-0.5 self-stretch">
       <span className="flex items-end justify-between gap-3 whitespace-nowrap leading-none">
-        <span className="glim-num text-meta text-carbon-textMuted">{fmtSpeed(ceiling)}</span>
+        <span className="glim-num text-meta text-stone-textMuted">{fmtSpeed(ceiling)}</span>
         <LiveRates download={value} upload={upload} />
       </span>
       {/* h-0 with flex-auto: without a height the svg's aspect ratio would set
@@ -864,7 +864,7 @@ export function SpeedMeter({
       >
         <Plot win={win} span={points} w={w} h={h} pad={3} ceiling={ceiling} stroke={1.5} limits={limits} />
       </svg>
-      <span className="flex items-center justify-between gap-3 text-meta leading-none text-carbon-textMuted">
+      <span className="flex items-center justify-between gap-3 text-meta leading-none text-stone-textMuted">
         <span className="glim-num">{spanLabel(points * win.step)}</span>
         <SpeedLegend limits={limits} />
         <span className="glim-num">0s</span>

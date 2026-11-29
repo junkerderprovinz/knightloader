@@ -19,24 +19,24 @@ export function TargetHealth({ status }: { status?: EventTargetStatus }) {
     <FieldGroup label={t('settings.eventTargets.status')} hint={t('settings.eventTargets.droppedHint')}>
       <div className="flex flex-col gap-1.5 text-xs">
         {!known ? (
-          <span className="text-carbon-textSub">{t('settings.eventTargets.statusUnknown')}</span>
+          <span className="text-stone-textSub">{t('settings.eventTargets.statusUnknown')}</span>
         ) : (
           <>
-            <span className="text-carbon-textMuted">
+            <span className="text-stone-textMuted">
               {t('settings.eventTargets.lastAttempt')}: {fmtWhen(status.lastAttempt)}
             </span>
-            <span className="text-carbon-textMuted">
+            <span className="text-stone-textMuted">
               {happened(status.lastOk)
                 ? `${t('settings.eventTargets.lastOk')}: ${fmtWhen(status.lastOk)}`
                 : t('settings.eventTargets.lastOkNever')}
             </span>
-            <span className="text-carbon-textMuted">{t('settings.eventTargets.sentCount', { n: status.sent })}</span>
+            <span className="text-stone-textMuted">{t('settings.eventTargets.sentCount', { n: status.sent })}</span>
             {status.dropped > 0 && (
               <span className="text-statusWarn">{t('settings.eventTargets.dropped', { n: status.dropped })}</span>
             )}
             {/* The translated reason first, then the server's own words. */}
             {status.lastCode && <span className="text-statusWarn">{problemText(t, status.lastCode)}</span>}
-            {status.lastError && <span className="text-carbon-textMuted">{status.lastError}</span>}
+            {status.lastError && <span className="text-stone-textMuted">{status.lastError}</span>}
           </>
         )}
       </div>

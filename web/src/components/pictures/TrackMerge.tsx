@@ -190,9 +190,9 @@ export function TrackMerge({
               <Tile x={PICKED} y={lane(i)} face={figure} at={walks[i].stops[1].arrive} loop={loop} still={still} />
               {/* Over the line, which the parcel travels along. */}
               <foreignObject x={PICKED + TILE + 8} y={lane(i) - 42} width={meet - PICKED - TILE - 16} height="34">
-                <span className="block truncate text-meta leading-[16px] text-carbon-textMuted">{tr.name}</span>
+                <span className="block truncate text-meta leading-[16px] text-stone-textMuted">{tr.name}</span>
                 {/* dir="auto": a list of language codes, or a selector somebody typed. */}
-                <span dir="auto" className="block truncate text-[13px] font-medium leading-[18px] text-carbon-text">
+                <span dir="auto" className="block truncate text-[13px] font-medium leading-[18px] text-stone-text">
                   {tr.value}
                 </span>
               </foreignObject>
@@ -250,10 +250,10 @@ export function TrackMerge({
             ),
         )}
         <foreignObject x="8" y={foot} width={width - 16} height={18 + (split ? LINE : 0)}>
-          <span dir="ltr" data-filename className="glim-num block truncate text-end text-meta leading-[18px] text-carbon-text">
+          <span dir="ltr" data-filename className="glim-num block truncate text-end text-meta leading-[18px] text-stone-text">
             {filename}
           </span>
-          {split && <span className="block truncate text-end text-meta leading-[16px] text-carbon-textMuted">{split}</span>}
+          {split && <span className="block truncate text-end text-meta leading-[16px] text-stone-textMuted">{split}</span>}
         </foreignObject>
 
         {!still &&

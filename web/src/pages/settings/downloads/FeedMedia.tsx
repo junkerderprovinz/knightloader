@@ -125,7 +125,7 @@ export function MediaRows({ row, onChange }: { row: FeedSubscription; onChange: 
             const pair = menus.qualities.length > 0 ? pairs[kind] : undefined;
             return (
               <Fragment key={kind}>
-                <span className="text-sm text-carbon-text">{kindLabel}</span>
+                <span className="text-sm text-stone-text">{kindLabel}</span>
                 {[0, 1].map((i) => {
                   const p = pair?.[i];
                   return p ? <VariantDropdown key={i} picker={p} width="fill" /> : <span key={i} />;

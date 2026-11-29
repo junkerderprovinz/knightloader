@@ -57,11 +57,11 @@ export function SearchBox({
   return (
     <div
       data-new="search-box"
-      className={`group flex h-[var(--btn-h)] items-center gap-1 rounded-[var(--radius-control)] bg-carbon-surface2 pe-1 ps-2.5
-        transition-colors has-[input:focus]:bg-carbon-surface3 ${className}`}
+      className={`group flex h-[var(--btn-h)] items-center gap-1 rounded-[var(--radius-control)] bg-stone-surface2 pe-1 ps-2.5
+        transition-colors has-[input:focus]:bg-stone-surface3 ${className}`}
     >
       <IconSearch
-        className="shrink-0 text-carbon-textMuted transition-colors group-has-[input:focus]:text-accentGlyph"
+        className="shrink-0 text-stone-textMuted transition-colors group-has-[input:focus]:text-accentGlyph"
         width={15}
         height={15}
       />
@@ -74,7 +74,7 @@ export function SearchBox({
         aria-label={input['aria-label'] ?? label}
         onChange={(e) => onChange(e.target.value)}
         onKeyDown={keyDown}
-        className="glim-focus-drawn h-full min-w-0 flex-1 text-ellipsis bg-transparent text-sm text-carbon-text caret-accentGlyph
+        className="glim-focus-drawn h-full min-w-0 flex-1 text-ellipsis bg-transparent text-sm text-stone-text caret-accentGlyph
           outline-none [&::-webkit-search-cancel-button]:hidden"
       />
       {value && (
@@ -87,7 +87,7 @@ export function SearchBox({
             own.current?.focus();
           }}
           className="grid h-6 w-6 shrink-0 place-items-center rounded-[var(--radius-pill)]
-            text-carbon-textMuted transition-colors hover:bg-hover hover:text-carbon-text"
+            text-stone-textMuted transition-colors hover:bg-hover hover:text-stone-text"
         >
           <IconClose width={13} height={13} />
         </button>

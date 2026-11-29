@@ -50,11 +50,11 @@ function weigh(rows: Task[]): Figures {
 // The label goes under its figure when the column is too narrow for both, and
 // breaks inside a word only when even that does not fit, so it never runs
 // into the next column.
-function Item({ label, value, tone = 'text-carbon-text' }: { label: string; value: string | number; tone?: string }) {
+function Item({ label, value, tone = 'text-stone-text' }: { label: string; value: string | number; tone?: string }) {
   return (
     <div className="flex min-w-0 flex-wrap items-baseline gap-x-1.5 gap-y-0.5">
       <span className={`glim-num whitespace-nowrap text-sm font-semibold leading-none ${tone}`}>{value}</span>
-      <span className="min-w-0 text-meta text-carbon-textMuted [overflow-wrap:anywhere]">{label}</span>
+      <span className="min-w-0 text-meta text-stone-textMuted [overflow-wrap:anywhere]">{label}</span>
     </div>
   );
 }
@@ -110,9 +110,9 @@ export function CollectorStats({
           <Item label={t('collector.stats.totalSize')} value={fmtTotal(f.bytes)} />
           <Item label={t('collector.stats.hosts')} value={f.hosts} />
           <Item label={t('filter.online')} value={f.online} />
-          <Item label={t('filter.offline')} value={f.offline} tone={f.offline > 0 ? 'text-statusFail' : 'text-carbon-textMuted'} />
-          <Item label={t('filter.uncheckable')} value={f.uncheckable} tone="text-carbon-textMuted" />
-          <Item label={t('filter.unchecked')} value={f.unchecked} tone="text-carbon-textMuted" />
+          <Item label={t('filter.offline')} value={f.offline} tone={f.offline > 0 ? 'text-statusFail' : 'text-stone-textMuted'} />
+          <Item label={t('filter.uncheckable')} value={f.uncheckable} tone="text-stone-textMuted" />
+          <Item label={t('filter.unchecked')} value={f.unchecked} tone="text-stone-textMuted" />
         </div>
         {children}
       </Card>

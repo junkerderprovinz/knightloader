@@ -175,18 +175,18 @@ function Report({ preview, report, ticked }: { preview: JDImportPreview; report:
         {t('settings.jdimport.done', { n: report.imported.length, total: ticked })}
       </span>
       {report.links > 0 && (
-        <span className="text-sm text-carbon-text">
+        <span className="text-sm text-stone-text">
           {report.links === 1 ? t('settings.jdimport.doneLinksOne') : t('settings.jdimport.doneLinks', { n: report.links })}
         </span>
       )}
       {report.held > 0 && (
-        <span className="text-sm text-carbon-text">{t('collector.filtered.heldSummary', { n: report.held })}</span>
+        <span className="text-sm text-stone-text">{t('collector.filtered.heldSummary', { n: report.held })}</span>
       )}
       {report.filterStops && <span className="text-sm text-statusWarn">{t('settings.jdimport.filterStops')}</span>}
       {lines.length > 0 && (
         <>
-          <span className="mt-1 text-sm text-carbon-text">{t('settings.jdimport.leftBehind')}</span>
-          <ul className="flex max-h-64 min-w-0 flex-col gap-0.5 overflow-y-auto ps-4 text-meta text-carbon-textMuted">
+          <span className="mt-1 text-sm text-stone-text">{t('settings.jdimport.leftBehind')}</span>
+          <ul className="flex max-h-64 min-w-0 flex-col gap-0.5 overflow-y-auto ps-4 text-meta text-stone-textMuted">
             {lines.map((line, i) => (
               <li key={i} className="list-disc break-words">
                 {line}

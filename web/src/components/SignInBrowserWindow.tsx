@@ -386,7 +386,7 @@ export function SignInBrowserWindow({
               onClick={() => send({ type: 'reload' })}
             />
             <span
-              className="inline-flex min-w-0 items-center gap-1.5 text-meta text-carbon-textSub"
+              className="inline-flex min-w-0 items-center gap-1.5 text-meta text-stone-textSub"
               title={host || undefined}
               dir="ltr"
             >
@@ -416,7 +416,7 @@ export function SignInBrowserWindow({
         {/* The window's own surface under the tint, since the page beneath
             can be any colour. */}
         {(noticeText || error) && (
-          <div className="pointer-events-none absolute inset-x-3 top-3 z-20 rounded-[var(--radius-control)] bg-carbon-surface shadow-[var(--elevation)]">
+          <div className="pointer-events-none absolute inset-x-3 top-3 z-20 rounded-[var(--radius-control)] bg-stone-surface shadow-[var(--elevation)]">
             <p
               role="status"
               dir="auto"
@@ -427,22 +427,22 @@ export function SignInBrowserWindow({
           </div>
         )}
         {signedInAs && (
-          <div className="kl-signed-in pointer-events-none absolute inset-0 z-10 grid place-items-center bg-carbon-background/60 p-6">
+          <div className="kl-signed-in pointer-events-none absolute inset-0 z-10 grid place-items-center bg-stone-ground/60 p-6">
             <div
               role="status"
               dir="auto"
-              className="kl-signed-in-card flex max-w-sm flex-col items-center gap-2 rounded-[var(--radius-card)] bg-carbon-surface px-6 py-5 text-center shadow-[var(--elevation)]"
+              className="kl-signed-in-card flex max-w-sm flex-col items-center gap-2 rounded-[var(--radius-card)] bg-stone-surface px-6 py-5 text-center shadow-[var(--elevation)]"
             >
               <span className="mb-1 grid size-12 place-items-center rounded-[var(--radius-pill)] bg-statusOkBg text-statusOk">
                 <IconCheckDrawn width={22} height={22} />
               </span>
-              <p className="text-base font-semibold text-carbon-text">
+              <p className="text-base font-semibold text-stone-text">
                 {t('signInBrowser.signedInTitle', { site: site.name })}
               </p>
               {signedInAs.account && (
-                <p className="text-sm text-carbon-textSub">{t('siteLogins.signedInAs', { account: signedInAs.account })}</p>
+                <p className="text-sm text-stone-textSub">{t('siteLogins.signedInAs', { account: signedInAs.account })}</p>
               )}
-              <p className="text-sm text-carbon-textSub">
+              <p className="text-sm text-stone-textSub">
                 {t('signInBrowser.signedInNext', { button: t('signInBrowser.done') })}
               </p>
             </div>
@@ -477,7 +477,7 @@ export function SignInBrowserWindow({
             style={{ width: shown.width, height: shown.height }}
           />
           {phase === 'starting' && (
-            <p className="absolute inset-x-6 text-center text-sm text-carbon-textSub" dir="auto">
+            <p className="absolute inset-x-6 text-center text-sm text-stone-textSub" dir="auto">
               {t('signInBrowser.starting')}
             </p>
           )}

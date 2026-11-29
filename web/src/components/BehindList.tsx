@@ -26,7 +26,7 @@ export function BehindList({ devices, onRemove }: { devices: BehindDevice[]; onR
   if (devices.length === 0) return null;
   return (
     <section className="flex flex-col gap-2" data-testid="behind" aria-label={t('pairing.behindTitle')}>
-      <span className="flex items-center gap-1.5 text-xs font-semibold text-carbon-textSub">
+      <span className="flex items-center gap-1.5 text-xs font-semibold text-stone-textSub">
         {t('pairing.behindTitle')}
         <InfoBubble tip={t('pairing.behindTip')} />
       </span>
@@ -36,12 +36,12 @@ export function BehindList({ devices, onRemove }: { devices: BehindDevice[]; onR
           return (
             <li
               key={d.id}
-              className="flex min-h-11 flex-wrap items-center gap-x-2.5 gap-y-0.5 rounded-[var(--radius-control)] bg-carbon-surface2 px-3 py-1.5"
+              className="flex min-h-11 flex-wrap items-center gap-x-2.5 gap-y-0.5 rounded-[var(--radius-control)] bg-stone-surface2 px-3 py-1.5"
             >
-              <span className="shrink-0 text-carbon-textMuted [&>svg]:h-4.5 [&>svg]:w-4.5">
+              <span className="shrink-0 text-stone-textMuted [&>svg]:h-4.5 [&>svg]:w-4.5">
                 {d.kind === 'mobile' ? <IconPhone /> : d.kind === 'extension' ? <IconBrowser /> : <IconFleet />}
               </span>
-              <span className="min-w-24 flex-1 truncate text-sm font-medium text-carbon-text">{name}</span>
+              <span className="min-w-24 flex-1 truncate text-sm font-medium text-stone-text">{name}</span>
               <span className="glim-eyebrow shrink-0 tracking-[.12em]">{t(kindOf(d))}</span>
               <Button
                 kind="secondary"

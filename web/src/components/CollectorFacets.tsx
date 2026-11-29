@@ -137,12 +137,12 @@ function FacetRow({
   const row = (
     <label
       className="flex w-full min-w-0 cursor-pointer items-center gap-2 rounded-[var(--radius-control)] px-1.5 py-1 text-xs
-        text-carbon-textSub transition-colors hover:bg-hover"
+        text-stone-textSub transition-colors hover:bg-hover"
     >
       <Tip tip={label} className="min-w-0 flex-1 truncate">
         {label}
       </Tip>
-      <span className="glim-num shrink-0 text-meta text-carbon-textMuted">{count}</span>
+      <span className="glim-num shrink-0 text-meta text-stone-textMuted">{count}</span>
       <Toggle hideLabel label={label} checked={checked} onChange={onToggle} hue={hue} />
     </label>
   );
@@ -276,7 +276,7 @@ export function CollectorFacets({
   return (
     <div className="flex flex-col gap-3" data-new="collector-filter">
       <div className="flex items-center gap-2">
-        <span className="flex items-center text-subline text-carbon-textMuted">
+        <span className="flex items-center text-subline text-stone-textMuted">
           {t('collector.facets.title')}
           <InfoBubble tip={t('collector.facets.hint')} />
         </span>

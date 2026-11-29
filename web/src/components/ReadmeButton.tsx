@@ -189,7 +189,7 @@ export function ReadmeButton({
       {/* A sibling of the buttons, so pressing it starts nothing. onColor, so
           the (i) takes the lit unit's ink through the hint's own colour. */}
       {hint && (
-        <span className="glim-readme-btn-hint text-carbon-textSub">
+        <span className="glim-readme-btn-hint text-stone-textSub">
           <InfoBubble tip={hint} label={hintLabel} onColor />
         </span>
       )}

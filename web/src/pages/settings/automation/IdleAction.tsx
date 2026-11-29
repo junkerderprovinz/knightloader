@@ -286,7 +286,7 @@ export function IdleActionCard({ hue }: { hue: number }) {
             <div className="flex flex-col gap-2">
               {/* What the check found, above the buttons until the next one. */}
               {check && (
-                <div className="glim-well p-3 text-xs text-carbon-textSub">
+                <div className="glim-well p-3 text-xs text-stone-textSub">
                   {check.problem
                     ? idleProblemText(t, check.problem, { program: probeName, deployment, runsAs })
                     : t('settings.downloads.idleCommandCheckOk', {
@@ -327,13 +327,13 @@ export function IdleActionCard({ hue }: { hue: number }) {
         <FieldGroup label={t('idleAction.lastRun')} hint={t('idleAction.lastRunHint')}>
           <div className="glim-well flex flex-col gap-1 p-3 text-xs">
             {!lastRun ? (
-              <p className="text-carbon-textSub">{t('idleAction.lastRunNever')}</p>
+              <p className="text-stone-textSub">{t('idleAction.lastRunNever')}</p>
             ) : lastRun.ok ? (
-              <p className="text-carbon-textSub">{t('idleAction.lastRunOk', { at: fmtDate(lastRun.at) })}</p>
+              <p className="text-stone-textSub">{t('idleAction.lastRunOk', { at: fmtDate(lastRun.at) })}</p>
             ) : (
               <>
                 <p className="text-statusWarn">{t('idleAction.lastRunFailed', { at: fmtDate(lastRun.at) })}</p>
-                <p className="text-carbon-textSub">
+                <p className="text-stone-textSub">
                   {idleProblemText(t, lastRun.problem, {
                     program: lastRun.program ?? probeName,
                     deployment,
@@ -374,7 +374,7 @@ export function IdleActionCard({ hue }: { hue: number }) {
             </>
           }
         >
-          <p className="text-sm text-carbon-textSub">
+          <p className="text-sm text-stone-textSub">
             {t('settings.downloads.idleCommandRunConfirm', { program: probeName })}
           </p>
         </Modal>

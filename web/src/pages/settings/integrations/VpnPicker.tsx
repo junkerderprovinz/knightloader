@@ -221,22 +221,22 @@ function ConnectForm({
     <div data-new="picker-form" className="flex flex-col gap-4">
       <div className="flex items-center gap-3">
         <VpnMark id={p.id} size={36} />
-        <p className="text-sm text-carbon-textSub">
+        <p className="text-sm text-stone-textSub">
           {t(p.portForwarding ? 'settings.vpn.portForwardingHint' : 'settings.vpn.noPortForwardingHint', { name })}
         </p>
       </div>
-      {note && <p className="text-sm text-carbon-textSub">{t(note, { name })}</p>}
+      {note && <p className="text-sm text-stone-textSub">{t(note, { name })}</p>}
       {p.state === 'failed' && (
         <p role="status" className="text-sm text-statusFail">
           {failureOf(t, p)}
         </p>
       )}
       {current && current.id !== p.id && (
-        <p className="rounded-[var(--radius-card)] bg-statusWarnBgSoft px-3 py-2.5 text-sm text-carbon-text">
+        <p className="rounded-[var(--radius-card)] bg-statusWarnBgSoft px-3 py-2.5 text-sm text-stone-text">
           {t('settings.vpn.replaces', { name, current: current.name })}
         </p>
       )}
-      {p.configured && <p className="text-meta text-carbon-textSub">{t('settings.vpn.keepSaved')}</p>}
+      {p.configured && <p className="text-meta text-stone-textSub">{t('settings.vpn.keepSaved')}</p>}
       {p.fields.map((f) => (
         <div key={f} className="flex flex-col gap-1.5">
           {f === 'config' ? (
@@ -285,7 +285,7 @@ function ConfigField({ hint, value, onValue }: { hint: string; value: string; on
   return (
     <>
       <span className="flex flex-wrap items-center justify-between gap-2">
-        <span data-glim-label={label} className="flex items-center gap-1.5 text-sm text-carbon-text">
+        <span data-glim-label={label} className="flex items-center gap-1.5 text-sm text-stone-text">
           {label}
           <HintBubble hint={hint} />
         </span>

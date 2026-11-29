@@ -149,15 +149,15 @@ export function LinkPopup() {
               ))}
           </span>
           <span className="flex min-w-0 flex-col items-start gap-0.5 text-start">
-            <span key={batch.seq} className={`text-body font-semibold text-carbon-text${grown ? ' kl-popup-bump' : ''}`}>
+            <span key={batch.seq} className={`text-body font-semibold text-stone-text${grown ? ' kl-popup-bump' : ''}`}>
               {batch.n === 1 ? t('linkPopup.caughtOne') : t('linkPopup.caught', { n: batch.n })}
             </span>
             {batch.host && (
-              <span className="max-w-full truncate text-meta text-carbon-textSub">
+              <span className="max-w-full truncate text-meta text-stone-textSub">
                 {t('linkPopup.from', { host: batch.host })}
               </span>
             )}
-            <span className="text-meta text-carbon-textMuted">{t('linkPopup.open')}</span>
+            <span className="text-meta text-stone-textMuted">{t('linkPopup.open')}</span>
           </span>
         </button>
         <Button

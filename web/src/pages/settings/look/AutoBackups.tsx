@@ -89,12 +89,12 @@ export function AutoBackupSection({ hue }: { hue: number }) {
           </SettingRow>
 
           <div className="flex flex-col gap-1">
-            <span className="text-sm text-carbon-textSub">
+            <span className="text-sm text-stone-textSub">
               {newest ? t('settings.autoBackup.last', { when: fmtDate(newest.createdAt) }) : t('settings.autoBackup.none')}
             </span>
             <LastRun state={data} />
             {data.nextRunAt && !data.running && (
-              <span className="text-meta text-carbon-textMuted">
+              <span className="text-meta text-stone-textMuted">
                 {t('settings.autoBackup.next', { when: fmtDate(data.nextRunAt) })}
               </span>
             )}
@@ -107,17 +107,17 @@ export function AutoBackupSection({ hue }: { hue: number }) {
         <div className="flex flex-col gap-2">
           {data.files.map((f) => (
             <div key={f.name} className="flex flex-wrap items-center gap-3 text-sm">
-              <span className="min-w-0 break-all text-carbon-textSub" dir="ltr">
+              <span className="min-w-0 break-all text-stone-textSub" dir="ltr">
                 {f.name}
               </span>
-              <span className="glim-num text-carbon-text">{fmtBytes(f.bytes)}</span>
+              <span className="glim-num text-stone-text">{fmtBytes(f.bytes)}</span>
               <span className="flex-1" />
               {/* An anchor for its download attribute, drawn as a badge. */}
               <a
                 href={autoBackupHref(f.name)}
                 download
-                className="inline-flex h-[var(--btn-h)] shrink-0 items-center rounded-[var(--radius-pill)] bg-carbon-surface2
-                  px-2.5 text-xs font-medium text-carbon-textSub transition-colors hover:bg-hover hover:text-carbon-text"
+                className="inline-flex h-[var(--btn-h)] shrink-0 items-center rounded-[var(--radius-pill)] bg-stone-surface2
+                  px-2.5 text-xs font-medium text-stone-textSub transition-colors hover:bg-hover hover:text-stone-text"
               >
                 {t('settings.diagnostics.fileDownload')}
               </a>
@@ -134,7 +134,7 @@ function LastRun({ state }: { state: AutoBackupState }) {
   const { t } = useT();
   const last = state.last;
   if (state.running) {
-    return <span className="text-sm text-carbon-textSub">{t('settings.autoBackup.running')}</span>;
+    return <span className="text-sm text-stone-textSub">{t('settings.autoBackup.running')}</span>;
   }
   if (last?.error) {
     return (
