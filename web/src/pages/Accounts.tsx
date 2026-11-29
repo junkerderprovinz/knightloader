@@ -292,7 +292,6 @@ export function Accounts() {
             nested
             icon={<IconAccounts width={26} height={26} />}
             title={t('accounts.debrid.empty')}
-            hint={t('accounts.debrid.emptyHint')}
           />
         )}
       </Card>
@@ -335,7 +334,6 @@ export function Accounts() {
               nested
               icon={<IconFleet width={26} height={26} />}
               title={t('accounts.server.empty')}
-              hint={t('accounts.server.emptyHint')}
             />
           )}
         </Card>
@@ -361,7 +359,6 @@ export function Accounts() {
             nested
             icon={<IconCaptcha width={26} height={26} />}
             title={t('accounts.captcha.empty')}
-            hint={t('accounts.captcha.emptyHint', { order: captchaOrder })}
           />
         )}
       </Card>

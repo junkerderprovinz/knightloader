@@ -161,7 +161,6 @@ export function UsenetServersSection({
           nested
           icon={<IconGlobe width={26} height={26} />}
           title={t('accounts.usenet.empty')}
-          hint={t('accounts.usenet.emptyHint')}
         />
       ) : (
         <ConnectionList label={t('accounts.usenet.title')}>

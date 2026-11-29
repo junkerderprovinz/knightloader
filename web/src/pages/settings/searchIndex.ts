@@ -453,7 +453,6 @@ export const SETTINGS_INDEX: Record<string, SettingsCard[]> = {
         'accounts.usenet.test',
       ],
       body: [
-        'accounts.usenet.emptyHint',
         'accounts.usenet.hostHint',
         'accounts.usenet.portHint',
         'accounts.usenet.tlsHint',

@@ -1660,12 +1660,10 @@ export const en = {
   'accounts.captcha.title': 'Captcha accounts',
   'accounts.captcha.hint': 'A captcha account is your key for a paid service that answers a captcha before you are asked. Each service needs its own key, and none of these keys unlocks a download. In what order and when they are tried is set in "{order}".',
   'accounts.captcha.empty': 'No captcha accounts yet',
-  'accounts.captcha.emptyHint': 'Connect your key for a captcha service, and it shows in "{order}" right away.',
   'accounts.captcha.pick': 'Choose a captcha account',
   'accounts.server.title': 'Seedboxes',
   'accounts.server.hint': 'A seedbox is a rented server that downloads torrents for you. KnightLoader fetches the finished files from it over FTP, SFTP or WebDAV with the login you store here. The login is looked up by the seedbox’s hostname, so the password never goes into the link. Any other FTP, SFTP or WebDAV server works the same way, and public FTP servers need no login.',
   'accounts.server.empty': 'No seedbox yet',
-  'accounts.server.emptyHint': 'Add your seedbox’s login and KnightLoader can bring its finished downloads home.',
   'accounts.server.add': 'Add a seedbox',
   'accounts.server.hostField': 'Hostname',
   'accounts.server.hostHint': 'The server’s name as it appears in its links, for example seedbox.example.net. You can also paste a whole link; only the hostname is kept.',
@@ -1674,7 +1672,6 @@ export const en = {
   'accounts.usenet.hint':
     'The servers of your own Usenet provider. KnightLoader logs in and fetches every article of an .nzb itself, with no TorBox, Premiumize.me or Deepbrid in between. If an article is missing on every server, the .nzb goes to a debrid account instead, if you have one. The priority order below sets which goes first. Damaged downloads are not repaired yet.',
   'accounts.usenet.empty': 'No Usenet servers yet',
-  'accounts.usenet.emptyHint': 'Add the server your Usenet provider gave you, with your login, and .nzb files are fetched straight from it.',
   'accounts.usenet.add': 'Add a server',
   'accounts.usenet.addTitle': 'New Usenet server',
   'accounts.usenet.pick': 'Choose a Usenet provider',
@@ -1698,7 +1695,6 @@ export const en = {
   'accounts.usenet.optionalHint': 'An optional server is skipped while it cannot be reached. For any other server KnightLoader waits and tries again, since that server might have the missing articles.',
   'accounts.usenet.test': 'Test',
   'accounts.debrid.empty': 'No debrid accounts yet',
-  'accounts.debrid.emptyHint': 'Add an account at one of the supported debrid services to unlock hoster links automatically.',
   'accounts.debrid.title': 'Debrid accounts',
   'accounts.debrid.hint':
     'A debrid service is one paid account that unlocks many file hosters at once. KnightLoader sends it the link and downloads the direct link it gets back, at full speed and without waiting time or captchas. It is the recommended way, because the alternative is a separate premium account at every single hoster.',
