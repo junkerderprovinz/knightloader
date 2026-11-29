@@ -1639,7 +1639,7 @@ body {
    main action, what is chosen and a switch that is on take the sheen from
    above and a soft halo of the accent. Under edge and off both are none. */
 :is(button, a, [role="tab"]).bg-accent.text-accentContrast,
-.glim-row.glim-active {
+.glim-row-current {
   background-image: var(--light-sheen);
   box-shadow: var(--elevation-accent), var(--light-halo);
 }
@@ -1650,20 +1650,21 @@ body {
 
 /* A picked row is filled with the accent itself and sets its words and glyph
    in the accent's ink (GlimStone, "Let a selection take the components'
-   fill"), so its tile gives the fill back and keeps only the ink. */
-.glim-row.glim-active {
+   fill"), so its tile gives the fill back and keeps only the ink. A list row
+   that is merely running keeps its own ground. */
+.glim-row-current {
   background-color: var(--accent);
   color: var(--accent-contrast);
 }
-.glim-row.glim-active:hover {
+.glim-row-current:hover {
   background-color: var(--accent-hover);
 }
-.glim-row.glim-active > .glim-row-tile,
-[data-rainbow] .glim-row.glim-active > .glim-row-tile.glim-tint-badge {
+.glim-row-current > .glim-row-tile,
+[data-rainbow] .glim-row-current > .glim-row-tile.glim-tint-badge {
   background-color: transparent;
   color: var(--accent-contrast);
 }
-.glim-row.glim-active :is(svg, .text-stone-textMuted) {
+.glim-row-current :is(svg, .text-stone-textMuted) {
   color: inherit;
 }
 

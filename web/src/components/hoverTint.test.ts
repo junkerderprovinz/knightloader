@@ -71,8 +71,9 @@ describe('the hover', () => {
 
   it('keeps the text and the secondary text at 4.5:1 for every picked accent in every theme', () => {
     // The text and the secondary text in the accent's stone, as index.css paints them.
-    const light = [STONE.lightText, [0.43, 0.07, 0.011]] as const;
-    const dark = [STONE.darkText, [0.8, 0.05, 0.009]] as const;
+    type Step = readonly [number, number, number];
+    const light: Step[] = [STONE.lightText, [0.43, 0.07, 0.011]];
+    const dark: Step[] = [STONE.darkText, [0.8, 0.05, 0.009]];
     const themes = [
       { name: 'light', side: 0, steps: light },
       { name: 'dark', side: 1, steps: dark },

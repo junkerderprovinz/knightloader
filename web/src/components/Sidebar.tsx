@@ -626,7 +626,7 @@ function PhoneBar({
                 key={p.to}
                 to={p.to}
                 onClick={() => setSheet(false)}
-                className={({ isActive }) => `${sheetRow} ${isActive ? 'glim-active' : ''}`}
+                className={({ isActive }) => `${sheetRow} ${isActive ? 'glim-active glim-row-current' : ''}`}
               >
                 <IconTile icon={p.icon} hue={p.hue} />
                 <span className="min-w-0 flex-1 truncate">{p.label}</span>
