@@ -2,6 +2,7 @@ import type { ComponentType, SVGProps } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import list from '../../scripts/glyphs.json';
+import lineList from '../../scripts/glyphs-line.json';
 import readmeBook from '../../../scripts/brand-paths/book.txt?raw';
 import { MANUAL_SVG } from './appMarks';
 import * as glyphs from './glyphs';
@@ -19,9 +20,22 @@ function markup(name: string): string {
   return renderToStaticMarkup(<Icon />);
 }
 
+const filledPart = (svg: string) => /<g class="glim-glyph-filled"[^>]*>([\s\S]*?)<\/g>/.exec(svg);
+
+/**
+ * The box a glyph frames its filled drawing in. One with a line drawing sits on
+ * the line set's grid and moves the filled one onto it, so its box is what the
+ * grid shows of the filled drawing's own coordinates.
+ */
 function viewBox(svg: string): number[] {
-  return /viewBox="([^"]+)"/.exec(svg)![1].split(' ').map(Number);
+  const moved = /class="glim-glyph-filled" transform="matrix\(([^)]+)\)"/.exec(svg);
+  if (!moved) return /viewBox="([^"]+)"/.exec(svg)![1].split(' ').map(Number);
+  const [s, , , , tx, ty] = moved[1].split(' ').map(Number);
+  return [-tx / s, -ty / s, 24 / s, 24 / s];
 }
+
+/** The filled drawing alone, without the line one beside it. */
+const filled = (svg: string) => filledPart(svg)?.[1] ?? svg;
 
 describe('the generated glyphs', () => {
   it('are all drawings from the list', () => {
@@ -47,9 +61,18 @@ describe('the generated glyphs', () => {
   it.each(drawn)('$name is the drawing the list has', ({ name, svg }) => {
     const shapes = (s: string) => [...s.matchAll(/<(path|rect|circle|ellipse)\b/g)].length;
     const paths = (s: string) => [...s.matchAll(/ d="([^"]+)"/g)].map((m) => m[1]);
-    const out = markup(name);
+    const out = filled(markup(name));
     expect(paths(out)).toEqual(paths(svg));
     expect(shapes(out)).toBe(shapes(svg));
+  });
+
+  const lined = lineList.filter((entry) => entry.name in components);
+
+  it.each(lined)('$name carries the line drawing beside the filled one', ({ name, svg }) => {
+    const out = markup(name);
+    const line = /<g class="glim-glyph-line"[^>]*>([\s\S]*?)<\/g><\/svg>/.exec(out)![1];
+    expect(paths(line)).toEqual(paths(svg));
+    expect(/viewBox="([^"]+)"/.exec(out)![1]).toBe('0 0 24 24');
   });
 
   const paths = (s: string) => [...s.matchAll(/ d="([^"]+)"/g)].map((m) => m[1]);
@@ -62,7 +85,7 @@ describe('the generated glyphs', () => {
   it('draw the check in over the check itself', () => {
     const plain = markup('IconCheck');
     const drawing = markup('IconCheckDrawn');
-    expect(viewBox(drawing)).toEqual(viewBox(plain));
-    expect(drawing).toContain(/<path[^>]*>/.exec(plain)![0]);
+    viewBox(drawing).forEach((n, i) => expect(n).toBeCloseTo(viewBox(plain)[i], 3));
+    expect(drawing).toContain(/<path[^>]*>/.exec(filled(plain))![0]);
   });
 });
