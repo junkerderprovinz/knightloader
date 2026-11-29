@@ -11,7 +11,7 @@ import {
   unpackProgress,
   type UnpackProgress,
 } from '../api/taskState';
-import TaskRow, { STATE_KEYS, statusColor } from './TaskRow';
+import TaskRow, { STATE_KEYS, StatusWord } from './TaskRow';
 import DragList, { type DragRow } from './DragList';
 import IconBadge, { Folder, More, Power, Trash } from './IconBadge';
 import { ConfirmDialog } from './ConfirmDialog';
@@ -154,7 +154,7 @@ export default function PackageList({
   onSaveFile?: (task: Task, files: TorrentFileView[], index: number) => void;
 }) {
   const { t } = useT();
-  const { c, card, corners, accentInk } = useAppearance();
+  const { c, card, corners, accent } = useAppearance();
   const packages = groupByPackage(tasks);
 
   /** Which packages are open. Closed is the default, so the state records the
@@ -427,9 +427,13 @@ export default function PackageList({
                   {pkg.name || t('packages.loose')}
                 </Text>
                 {state.word && (
-                  <Text style={[styles.headerState, { color: statusColor(state.word, c, accentInk, allOff) }]}>
-                    {t(STATE_KEYS[state.word])}
-                  </Text>
+                  <StatusWord
+                    word={state.word}
+                    label={t(STATE_KEYS[state.word])}
+                    hue={accent}
+                    parked={allOff}
+                    style={styles.headerState}
+                  />
                 )}
               </View>
               {/* The speed goes on the header as well as on the rows inside,
@@ -578,7 +582,7 @@ const styles = StyleSheet.create({
   // title on a card, and a package header is one more row of the list.
   headerName: { fontSize: TYPE.body, fontWeight: '600', flexShrink: 1 },
   // The row's status word, as TaskRow sets it, after the name.
-  headerState: { fontSize: TYPE.meta, fontWeight: '500', marginStart: 'auto' },
+  headerState: { marginStart: 'auto' },
   // Tabular figures: a file count, a size and a live speed, in a line repeated
   // once per folder down the screen.
   headerLine: { fontSize: TYPE.meta, marginStart: 20, ...NUM },

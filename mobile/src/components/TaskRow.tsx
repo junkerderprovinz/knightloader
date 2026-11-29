@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import { fmtBytes, fmtSpeed } from '../api/stats';
 import type { Task } from '../api/types';
 import { useAppearance } from '../theme/AppearanceContext';
@@ -71,22 +71,18 @@ function rgb(hex: string): { r: number; g: number; b: number } | null {
 }
 
 /**
- * The status word's colour: `accentInk` rather than the accent.
- *
- * A colour on a background is the accent; a colour a reader has to read is the
- * accent darkened until they can, because gold text on a white card is
- * unreadable at 12 points whichever gold it is. The row's own fill, the wash
- * and the progress bar, takes the undarkened one, which is why the palette and
- * the ink arrive as two arguments. A parked row (isParked) says its word in
- * the muted ink, whatever the word is.
+ * The colour of a status's mark. The words beside it stay neutral, so the
+ * colour on a list belongs to the small marks and a row that is fine reads
+ * quietly. Running takes the row's own colour, the one its bar fills with. A
+ * parked row (isParked) gives up its colour whatever the word is.
  */
-export function statusColor(word: StateWord | null, c: Palette, accentInk: string, parked = false): string {
-  if (parked) return c.textMuted;
+export function statusMark(word: StateWord | null, c: Palette, hue: string, parked = false): string {
+  if (parked) return c.statusNeutralSolid;
   switch (word) {
     case 'running':
     case 'leeching':
     case 'seeding':
-      return accentInk;
+      return hue;
     case 'finished':
       return c.statusOkSolid;
     case 'failed':
@@ -95,8 +91,19 @@ export function statusColor(word: StateWord | null, c: Palette, accentInk: strin
     case 'paused':
       return c.statusWarnSolid;
     default:
-      return c.textMuted;
+      return c.statusNeutralSolid;
   }
+}
+
+/** A status as GlimStone draws it in a list: a 6px dot in the state's colour and its word in the secondary text. */
+export function StatusWord({ word, label, hue, parked, style }: { word: StateWord | null; label: string; hue: string; parked?: boolean; style?: StyleProp<ViewStyle> }) {
+  const { c } = useAppearance();
+  return (
+    <View style={[styles.statusMark, style]}>
+      <View style={[styles.statusDot, { backgroundColor: statusMark(word, c, hue, parked) }]} />
+      <Text style={[styles.status, { color: parked ? c.textMuted : c.textSub }]}>{label}</Text>
+    </View>
+  );
 }
 
 export default function TaskRow({
@@ -193,9 +200,7 @@ export default function TaskRow({
           <Text style={[styles.name, { color: parked ? c.textMuted : c.text }]} numberOfLines={1}>
             {task.name || task.url}
           </Text>
-          <Text style={[styles.status, { color: statusColor(word, c, accentInk, parked) }]}>
-            {word ? t(STATE_KEYS[word]) : task.status}
-          </Text>
+          <StatusWord word={word} label={word ? t(STATE_KEYS[word]) : task.status} hue={rowAccent} parked={parked} />
         </View>
 
         {task.status === 'running' && (
@@ -331,6 +336,8 @@ const styles = StyleSheet.create({
   // while everything around it mirrors.
   name: { fontSize: TYPE.body, fontWeight: '500', flex: 1, marginEnd: 8 },
   status: { fontSize: TYPE.meta, fontWeight: '500' },
+  statusMark: { flexDirection: 'row', alignItems: 'center', gap: 6, flexShrink: 0 },
+  statusDot: { width: 6, height: 6, borderRadius: 3 },
   progressTrack: {
     height: 4,
     marginTop: 8,
