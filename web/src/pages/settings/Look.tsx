@@ -119,6 +119,7 @@ import { applyDisco, discoTap } from '../../lib/disco';
 import { applySpeedLines, lineColours, linesFromSettings } from '../../lib/speedLines';
 import { useDraft } from './context';
 import { SettingRow, SubHead } from './controls';
+import { TileOrderRow } from './TileOrderRow';
 import { same } from './paths';
 import { NotificationsCard } from './look/Notifications';
 import { BrowserWindowCard, WindowCard } from './appearance/WindowCard';
@@ -860,6 +861,7 @@ export function Look({ section = 'general' }: { section?: LookSection } = {}) {
             />
           </SettingRow>
         </div>
+        <TileOrderRow />
         {/* How tall a row of the download and collector lists is, per browser
             like the motion level (lib/rowHeight.ts). */}
         <SettingRow label={t('settings.rowHeight.title')} hint={t('settings.rowHeight.hint')}>

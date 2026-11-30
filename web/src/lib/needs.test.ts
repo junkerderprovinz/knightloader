@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import type { Account, CaptchaChallenge, DiskVolume, HealthReport, HosterLogin, Task, VolumeUsage } from './api';
-import { countTasks, headState, kindSegments, needsOf, openDownloads, queueFigures, type NeedSources } from './needs';
+import { countTasks, headState, needGroups, needsOf, openDownloads, queueFigures, type NeedSources } from './needs';
 
 const NOW = Date.parse('2026-10-10T12:00:00Z');
 const DAY = 24 * 60 * 60 * 1000;
@@ -177,39 +177,6 @@ describe('what needs the person', () => {
   });
 });
 
-describe('the ring', () => {
-  it('has one segment per backend, coloured by the worst of its downloads', () => {
-    const tasks = [
-      task({ id: '1', resolver: 'jd', status: 'done' }),
-      task({ id: '2', resolver: 'jd', status: 'running' }),
-      task({ id: '3', resolver: 'torrent', status: 'done' }),
-      task({ id: '4', resolver: 'ytdlp', status: 'error', gaveUp: true }),
-      task({ id: '5', resolver: 'ytdlp', status: 'running' }),
-      task({ id: '6', resolver: 'realdebrid#main', status: 'queued', waiting: 'captcha' }),
-      task({ id: '7', resolver: 'http', status: 'queued', waiting: 'slot' }),
-      task({ id: '8', resolver: 'nntp', status: 'collected' }),
-    ];
-    expect(kindSegments(tasks, new Set(), NOW)).toEqual([
-      { id: 'http', tone: 'neutral', held: undefined },
-      { id: 'jd', tone: 'run', held: undefined },
-      { id: 'realdebrid', tone: 'warn', held: 'captcha' },
-      { id: 'torrent', tone: 'ok', held: undefined },
-      { id: 'ytdlp', tone: 'fail', held: undefined },
-    ]);
-  });
-
-  it('is green for a kind only once everything of it is loaded', () => {
-    const tasks = [task({ id: '1', status: 'done' }), task({ id: '2', status: 'queued' })];
-    expect(kindSegments(tasks, new Set(), NOW)[0].tone).toBe('neutral');
-  });
-
-  it('counts a failure marked as done as settled', () => {
-    const tasks = [task({ id: '1', status: 'error' }), task({ id: '2', status: 'done' })];
-    expect(kindSegments(tasks, new Set(), NOW)[0].tone).toBe('fail');
-    expect(kindSegments(tasks, new Set(['task:1']), NOW)[0].tone).toBe('ok');
-  });
-});
-
 describe('the one count of the lists', () => {
   const tasks = [
     task({ id: '1', status: 'running', speed: 100 }),
@@ -282,5 +249,37 @@ describe('the sentence of the head', () => {
     expect(headState(0, figures([task({ status: 'done' }), task({ id: 'b' })]))).toBe('waiting');
     expect(headState(0, figures([task({ status: 'done' })]))).toBe('done');
     expect(headState(0, figures([task({ status: 'collected' })]))).toBe('empty');
+  });
+});
+
+describe('the counts of the summary', () => {
+  it('counts what waits by what settles it, worst tone first, and leaves out what counts nothing', () => {
+    const needs = needsOf(
+      sources({
+        captchas: [{ id: 'c1', source: 'jd', host: 'files.example', kind: 'image', expiresAt: GO_ZERO } as CaptchaChallenge],
+        tasks: [
+          task({ id: 'f1', status: 'error', gaveUp: true, package: 'Films' }),
+          task({ id: 'f2', status: 'error', gaveUp: true, package: 'Films' }),
+          task({ id: 'f3', status: 'error', gaveUp: true, package: 'Music' }),
+        ],
+        logins: [{ host: 'hoster.example', enabled: true, status: 'rejected' } as HosterLogin],
+        accounts: [
+          { id: 'x', service: 'rd', account: '', label: '', enabled: true, configured: true, ok: true, detail: '', expiry: new Date(NOW + DAY).toISOString() } as Account,
+        ],
+      }),
+    );
+    const groups = needGroups(needs);
+    expect(groups.map((g) => [g.id, g.count, g.tone])).toEqual([
+      ['captcha', 1, 'warn'],
+      ['failed', 2, 'fail'],
+      ['accounts', 2, 'fail'],
+    ]);
+    // Every need is counted once, so the sum is the head's count.
+    expect(groups.reduce((n, g) => n + g.count, 0)).toBe(needs.length);
+    expect(groups[1].needs.flatMap((n) => (n.kind === 'failed' ? n.tasks.map((x) => x.id) : []))).toEqual(['f1', 'f2', 'f3']);
+  });
+
+  it('is empty while nothing waits', () => {
+    expect(needGroups([])).toEqual([]);
   });
 });

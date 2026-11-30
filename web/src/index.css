@@ -439,6 +439,7 @@ body {
      shows the same colour. Custom properties resolve where they are declared,
      so this stays :root's accent. */
   --accent-fixed:      var(--accent);
+  --accent-contrast-fixed: var(--accent-contrast);
 
   /* The four state hues, soft and on one band of lightness per theme. A hue's
      text stands a step further from the ground than its solid, so it reads at
@@ -1442,19 +1443,60 @@ body {
   background-image: linear-gradient(var(--list-band-sunk), var(--list-band-sunk));
 }
 
-/* The wash on a selected list row. A class rather than a `bg-accent/20`
-   utility, because the rainbow wash is an inset shadow painted above the
-   background; the wash has to live in the same property at a higher
-   specificity. No line runs down the row's edge: what is picked is filled
-   (GlimStone rule 5), and the fill alone says which, with aria-selected
-   saying it to a screen reader. */
+/* A selected list row is filled with the accent and sets its words and glyphs
+   in the accent's ink, as a chosen tab or nav row does (GlimStone, "Let a
+   selection take the components' fill"). A class rather than a `bg-accent`
+   utility, because the rainbow tint is an inset shadow painted above the
+   background; the fill has to live in the same property at a higher
+   specificity. No line runs down the row's edge: the fill alone says which
+   row is picked, with aria-selected saying it to a screen reader. */
 .glim-row-selected,
-/* Listed with :hover so the row's hover utility cannot take the wash away. */
+/* Listed with :hover so the row's hover utility cannot take the fill away. */
 .glim-row-selected:hover {
-  background-color: color-mix(in oklab, var(--accent-fixed) 22%, transparent);
+  background-color: var(--accent-fixed);
+  color: var(--accent-contrast-fixed);
 }
 [data-rainbow] .glim-tint.glim-row-selected {
-  box-shadow: inset 0 0 0 999px color-mix(in oklab, var(--accent-fixed) 22%, transparent);
+  box-shadow: inset 0 0 0 999px var(--accent-fixed);
+}
+/* Every ink on the fill turns to the accent's own, both names of each token
+   as on a parked row, and a bar or a mark filled with the accent takes the
+   ink while its track steps toward it, so nothing vanishes into the fill. */
+.glim-row-selected {
+  --row-ground: var(--accent-fixed);
+  --stone-text: var(--accent-contrast-fixed);
+  --stone-text-sub: var(--accent-contrast-fixed);
+  --stone-text-muted: var(--accent-contrast-fixed);
+  --accent: var(--accent-contrast-fixed);
+  --accent-contrast: var(--accent-fixed);
+  --accent-ink: var(--accent-contrast-fixed);
+  --accent-glyph: var(--accent-contrast-fixed);
+  --status-ok-text: var(--accent-contrast-fixed);
+  --status-ok-solid: var(--accent-contrast-fixed);
+  --status-fail-text: var(--accent-contrast-fixed);
+  --status-fail-solid: var(--accent-contrast-fixed);
+  --status-warn-text: var(--accent-contrast-fixed);
+  --status-warn-solid: var(--accent-contrast-fixed);
+  --status-info-text: var(--accent-contrast-fixed);
+  --status-info-solid: var(--accent-contrast-fixed);
+  --status-neutral-text: var(--accent-contrast-fixed);
+  --color-stone-text: var(--accent-contrast-fixed);
+  --color-stone-textSub: var(--accent-contrast-fixed);
+  --color-stone-textMuted: var(--accent-contrast-fixed);
+  --color-stone-surface2: color-mix(in srgb, var(--accent-contrast-fixed) 14%, transparent);
+  --color-stone-surface3: color-mix(in srgb, var(--accent-contrast-fixed) 20%, transparent);
+  --color-accent: var(--accent-contrast-fixed);
+  --color-accentContrast: var(--accent-fixed);
+  --color-accentInk: var(--accent-contrast-fixed);
+  --color-accentGlyph: var(--accent-contrast-fixed);
+  --color-statusOk: var(--accent-contrast-fixed);
+  --color-statusOkSolid: var(--accent-contrast-fixed);
+  --color-statusFail: var(--accent-contrast-fixed);
+  --color-statusFailSolid: var(--accent-contrast-fixed);
+  --color-statusWarn: var(--accent-contrast-fixed);
+  --color-statusWarnSolid: var(--accent-contrast-fixed);
+  --color-statusInfo: var(--accent-contrast-fixed);
+  --color-statusNeutral: var(--accent-contrast-fixed);
 }
 
 /* A list row's buttons come in while the pointer is over the row or the focus
@@ -1467,6 +1509,11 @@ body {
 .glim-row:is(:hover, :focus-within) .glim-row-actions,
 /* A button whose menu is open stays, though the pointer is in the menu. */
 .glim-row-actions:has([aria-expanded='true']) {
+  opacity: 1;
+}
+/* A download row's one action and its More button stay in view (GlimStone's
+   list row), so the row never waits for the pointer to show them. */
+.glim-row-actions--steady {
   opacity: 1;
 }
 @media (hover: none) {
@@ -1485,7 +1532,7 @@ body {
 }
 .glim-row-selected.glim-drag-lift,
 .glim-row-selected.glim-drag-settle {
-  background-color: color-mix(in oklab, var(--accent-fixed) 22%, var(--stone-surface));
+  background-color: var(--accent-fixed);
 }
 [data-rainbow] .glim-tint.glim-drag-lift.glim-drag-lift,
 [data-rainbow] .glim-tint.glim-drag-lift.glim-drag-lift:hover {
@@ -1495,7 +1542,7 @@ body {
   box-shadow: inset 0 0 0 999px var(--item-hue-soft), var(--drag-lift-shadow);
 }
 [data-rainbow] .glim-tint.glim-row-selected.glim-drag-lift.glim-drag-lift {
-  box-shadow: inset 0 0 0 999px color-mix(in oklab, var(--accent-fixed) 22%, transparent), var(--drag-lift-shadow);
+  box-shadow: inset 0 0 0 999px var(--accent-fixed), var(--drag-lift-shadow);
 }
 
 /* The keyboard-focused list row (components/listKeyboard.ts). The rows sit in
@@ -1590,12 +1637,19 @@ body {
 /* A lit list row already wears --hover, which a quiet button in it would hover
    to and vanish into, so there it fills with the accent, as the row's tile
    does. */
-.glim-list-row:is(:hover, :focus-within) > .glim-list-row-actions .glim-btn-subtle:not(:disabled):is(:hover, :focus-visible) {
+.glim-list-row:is(:hover, :focus-within) > :is(.glim-list-row-actions, .glim-list-row-end) .glim-btn-subtle:not(:disabled):is(:hover, :focus-visible) {
   background-color: var(--accent);
   color: var(--accent-contrast);
 }
-.glim-list-row:is(:hover, :focus-within) > .glim-list-row-actions .glim-btn-subtle:not(:disabled):is(:hover, :focus-visible) > .glim-btn-glyph {
+.glim-list-row:is(:hover, :focus-within) > :is(.glim-list-row-actions, .glim-list-row-end) .glim-btn-subtle:not(:disabled):is(:hover, :focus-visible) > .glim-btn-glyph {
   color: var(--accent-contrast);
+}
+/* At rest on the lit row the quiet action steps up to --hover-raised, as
+   everything resting on a lit ground does, and the More button takes the same
+   step while it is reached or its menu is open. */
+.glim-list-row:is(:hover, :focus-within) > .glim-list-row-end > .glim-btn-subtle:not(:disabled, :hover, :focus-visible),
+.glim-icon-btn.glim-list-row-more:is(:hover, :focus-visible, [aria-expanded="true"]) {
+  background-color: var(--hover-raised);
 }
 
 /* The wash at the stronger badge tier, for a small badge that needs colour at
@@ -2853,22 +2907,6 @@ body {
       glim-fade-in var(--motion-content-dur) ease-out both;
   }
 
-  /* The overview's ring. Its segments draw in one after another when the page
-     opens, a kind that takes a turn for the worse pulses once, and the arc of
-     a running queue follows its figure. At "off" the durations are 0, so the
-     ring stands as it is. The second class outweighs the app's one transition
-     set, which would otherwise replace the arc's. */
-  .kl-ring-seg {
-    animation: kl-ring-draw var(--motion-check-dur) ease-out backwards;
-    animation-delay: calc(var(--seg-i, 0) * var(--motion-stagger-step) * 4);
-  }
-  .kl-ring-seg.kl-ring-worse {
-    animation: kl-ring-pulse var(--motion-confirm-dur) ease-in-out;
-  }
-  .kl-ring .kl-ring-progress {
-    transition: stroke-dashoffset var(--motion-content-dur) linear;
-  }
-
   /* The progress bar's front edge breathes on glim-pulse while bytes are
      moving. .kl-bar-edge is the mark; .kl-bar-edge-live is the caller saying
      the download is moving, so finished and paused rows stay still and only the
@@ -4118,16 +4156,6 @@ body {
 @keyframes kl-count-roll {
   from { transform: translateY(-45%); }
   to   { transform: none; }
-}
-
-/* A ring segment growing from its start to the length its attribute gives. */
-@keyframes kl-ring-draw {
-  from { stroke-dasharray: 0 var(--ring-round); }
-}
-
-/* A ring segment swelling once. */
-@keyframes kl-ring-pulse {
-  50% { stroke-width: 11; opacity: .55; }
 }
 
 /* The doze: two blinks, the second slower, then a settle. It ends dimmed and
@@ -6436,6 +6464,7 @@ a.glim-version-number {
   --z-raised-top: 2;
   --z-docked: 10;
   --z-window: 50;
+  --z-menu: 60;
   --z-toast: 70;
 }
 /* GlimStone's fields rest, hover and focus on translucent washes of the
@@ -6823,11 +6852,71 @@ a.glim-version-number {
     align-items: center;
     justify-content: flex-end;
     gap: var(--space-3);
-  }  /* A switch among the buttons is a setting, not one more button, so it keeps
+  }
+  /* A status gets its own place before the value, and the value a column of
+     fixed width at the row's end, so a "Failed" beside one row moves no
+     figure. */
+  .glim-list-row {
+    --list-value-w: 4.5rem;
+  }
+  .glim-list-row-status {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: var(--space-3);
+    color: var(--stone-text-sub);
+    font-size: var(--text-subline);
+    white-space: nowrap;
+  }
+  .glim-status-dot {
+    flex: none;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background-color: var(--status-ok-solid);
+  }
+  .glim-status-mark {
+    flex: none;
+    width: var(--glyph-s);
+    height: var(--glyph-s);
+  }
+  .glim-list-row-status[data-tone="warn"] > .glim-status-mark { color: var(--status-warn-solid); }
+  .glim-list-row-status[data-tone="fail"] > .glim-status-mark { color: var(--status-fail-solid); }
+  .glim-list-row-value {
+    flex: none;
+    width: var(--list-value-w);
+    color: var(--stone-text);
+    font-size: var(--text-subline);
+    font-variant-numeric: tabular-nums lining-nums;
+    text-align: end;
+    white-space: nowrap;
+  }
+  .glim-list-row-value small {
+    color: var(--stone-text-muted);
+    font-size: var(--text-meta);
+  }
+  :is(.glim-list-row-actions, .glim-list-row-end) {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: var(--space-1);
+  }
+  /* A switch among the buttons is a setting, not one more button, so it keeps
      its distance from them. */
   .glim-list-row-actions > .glim-toggle:not(:last-child) { margin-inline-end: var(--space-6); }
+  /* Buttons that always show take room the name needs on a phone, so they drop
+     under it, still at the end, before the name is squeezed. */
   .glim-list-row--steady { flex-wrap: wrap; }
-  .glim-list-row--steady > .glim-list-row-text { flex: 1 1 12rem; }  .glim-list-row:has(> .glim-list-row-text) {
+  .glim-list-row--steady > .glim-list-row-text { flex: 1 1 12rem; }
+  .glim-list-row--steady > :is(.glim-list-row-actions, .glim-list-row-end) {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    max-width: 100%;
+    margin-inline-start: auto;
+  }
+  /* A row with a quiet line under its name: two lines in one column, so every
+     such row in a card is as tall as the next and its buttons stand in line. */
+  .glim-list-row:has(> .glim-list-row-text) {
     min-height: calc(var(--row-h) + var(--space-8));
     padding-block: var(--space-3);
   }
@@ -6844,10 +6933,10 @@ a.glim-version-number {
     font-size: var(--text-subline);
     overflow-wrap: anywhere;
   }
-  @media (hover: none) {  }
   .glim-list-row { container: list-row / inline-size; }
   @container list-row (max-width: 30rem) {
     .glim-list-row-badges { display: none; }
+    .glim-list-row-status > :not(.glim-status-dot, .glim-status-mark) { display: none; }
   }
   .glim-icon-btn {
     display: grid;
@@ -7532,6 +7621,35 @@ a.glim-version-number {
   .glim-window--large {
     max-width: 45rem;
   }
+  /* GlimStone's own context menu, which a list row's More button opens. It
+     sits on the body, above the windows and below toasts and bubbles. */
+  .glim-menu {
+    position: fixed;
+    z-index: var(--z-menu);
+    display: flex;
+    flex-direction: column;
+    min-width: 16rem;
+    max-height: calc(100vh - 2rem);
+    overflow: auto;
+    padding: var(--space-3);
+    border-radius: var(--radius-card);
+    background-color: var(--surface-overlay);
+    box-shadow: var(--elevation-float), var(--hairline);
+  }
+  .glim-menu-item:hover,
+  .glim-menu:not([data-pointer]) .glim-menu-item:focus-visible,
+  .glim-menu-item[aria-expanded="true"] { background-color: var(--hover); }
+  .glim-menu-item--current { background-color: var(--accent-soft); }
+  .glim-menu-item:is(:hover, [aria-expanded="true"], [data-highlighted], .glim-menu-item--current) > .glim-menu-glyph,
+  .glim-menu:not([data-pointer]) .glim-menu-item:focus-visible > .glim-menu-glyph {
+    color: var(--accent-glyph);
+  }
+  .glim-menu-sep {
+    flex: none;
+    height: 1px;
+    margin: var(--space-2) var(--space-3);
+    background-color: color-mix(in srgb, var(--stone-text) 9%, transparent);
+  }
   .glim-menu-item {
     display: flex;
     flex: none;
@@ -7847,5 +7965,272 @@ a.glim-version-number {
   .glim-time-seg[data-editing] {
     background-color: var(--accent-soft);
     color: var(--stone-text);
+  }
+}
+
+/* GlimStone's settings navigation (@glimstone/react's SettingsNav) beside the
+   settings pages. The rules come from its tokens.css, layered like the blocks
+   above, and its nav rows are scoped to the settings rows, so the app's own
+   nav rows and tabs keep their look. */
+@layer components {
+  :is(.glim-settings-row.glim-nav-row, .glim-nav-row-main) > svg {
+    width: var(--glyph-l);
+    height: var(--glyph-l);
+    flex: none;
+  }
+  .glim-settings-tile.glim-sel-tile.glim-active:hover {
+    background-color: var(--accent-hover);
+  }
+  .glim-settings-row.glim-nav-row {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: var(--space-6);
+    height: var(--nav-row-h);
+    padding-inline: var(--space-6);
+    border-radius: var(--radius-pill);
+    color: var(--sidebar-text);
+    font-size: var(--text-body);
+    font-weight: 500;
+    line-height: 1.25rem;
+    text-decoration: none;
+    user-select: none;
+    transition: background-color var(--motion-control-dur) var(--motion-ease), color var(--motion-control-dur) var(--motion-ease), translate var(--motion-shape-dur) var(--motion-spring);
+  }
+  .glim-settings-row.glim-nav-row:not(.glim-active):hover {
+    background-color: var(--hover);
+    color: var(--stone-text);
+  }
+  .glim-settings-row.glim-nav-row.glim-active {
+    background-color: var(--accent);
+    background-image: var(--light-sheen);
+    color: var(--accent-contrast);
+    font-weight: 600;
+    box-shadow: var(--elevation-accent), var(--light-halo);
+  }
+  .glim-settings-row.glim-nav-row.glim-active:hover {
+    background-color: var(--accent-hover);
+  }
+}
+@layer components {
+  @media (prefers-reduced-motion: no-preference) {
+    .glim-settings-row.glim-nav-row:not(.glim-active):hover {
+      translate: 2px 0;
+    }
+    .glim-settings-row.glim-nav-row:not(.glim-active):hover:dir(rtl) {
+      translate: -2px 0;
+    }
+  }
+}
+@layer components {
+  button.glim-settings-row.glim-nav-row {
+    width: 100%;
+    text-align: start;
+    cursor: pointer;
+  }
+  .glim-settings {
+    container: glim-settings / inline-size;
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-12);
+  }
+  .glim-settings-nav {
+    position: sticky;
+    top: 0;
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    width: 13.5rem;
+    max-height: 100dvh;
+    margin: calc(-1 * var(--space-2));
+    padding: var(--space-2);
+    overflow-y: auto;
+  }
+  .glim-settings-group {
+    display: flex;
+    flex-direction: column;
+  }
+  .glim-settings-group-title {
+    padding: var(--space-7) var(--space-5) var(--space-2);
+    color: var(--stone-text-muted);
+    font-size: var(--text-meta);
+    font-weight: var(--font-weight-strong);
+    line-height: 1rem;
+  }
+  .glim-settings-group:first-child > .glim-settings-group-title {
+    padding-block-start: 0;
+  }
+  .glim-settings-row:not(.glim-active) > svg {
+    color: var(--stone-text-muted);
+  }
+  .glim-settings-row:not(.glim-active):hover > svg {
+    color: var(--accent-glyph);
+  }
+  .glim-settings-chevron {
+    display: none;
+  }
+  .glim-settings-page {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+  .glim-settings-back {
+    display: none;
+    align-items: center;
+    gap: var(--space-2);
+    height: 2rem;
+    margin: 0 0 var(--space-2);
+    margin-inline-start: calc(-1 * var(--space-3));
+    padding-inline: var(--space-3) var(--space-5);
+    border: 0;
+    border-radius: var(--radius-control);
+    background-color: transparent;
+    color: var(--stone-text-sub);
+    font: inherit;
+    font-weight: 500;
+    text-decoration: none;
+    cursor: pointer;
+  }
+  .glim-settings-back:hover {
+    background-color: var(--hover);
+    color: var(--stone-text);
+  }
+  .glim-settings-back > svg {
+    width: var(--glyph-s);
+    height: var(--glyph-s);
+  }
+  :is(.glim-settings-back, .glim-settings-chevron):dir(rtl) > svg {
+    scale: -1 1;
+  }
+  .glim-settings-tiles {
+    gap: var(--space-4);
+    width: calc(13.5rem + 2 * (var(--space-6) - var(--space-2)));
+    margin: calc(-1 * var(--space-6));
+    padding: var(--space-6);
+  }
+  .glim-settings-tile.glim-active {
+    box-shadow: var(--elevation-raised), var(--elevation-accent), var(--light-halo);
+  }
+  .glim-settings-tiles--reorder > .glim-settings-tile {
+    -webkit-touch-callout: none;
+    user-select: none;
+  }
+}
+@layer components {
+  @container glim-settings (width < 36rem) {
+    .glim-settings[data-root] > .glim-settings-page, .glim-settings:not([data-root]) > .glim-settings-nav {
+      display: none;
+    }
+    .glim-settings-nav {
+      position: static;
+      flex: 1 1 auto;
+      gap: var(--space-4);
+      width: auto;
+      max-height: none;
+      margin: 0;
+      padding: 0;
+      overflow: visible;
+    }
+    .glim-settings-group > .glim-settings-group-title, .glim-settings-group:first-child > .glim-settings-group-title {
+      padding: var(--space-4) var(--space-6) var(--space-1);
+    }
+    .glim-settings-chevron {
+      display: inline-flex;
+      margin-inline-start: auto;
+      color: var(--stone-text-muted);
+    }
+    .glim-settings-chevron > svg {
+      width: 0.75rem;
+      height: 0.75rem;
+    }
+    .glim-settings-back {
+      display: inline-flex;
+    }
+  }
+}
+/* KnightLoader's cards carry their title in a notch over their top edge, so
+   the page beside the navigation keeps room above its first card, and the
+   back link on a phone keeps the notch clear of it. */
+.glim-settings-page {
+  padding-top: 0.75rem;
+}
+.glim-settings-page > .glim-settings-back {
+  margin-block-end: var(--space-8);
+}
+
+/* GlimStone's status summary, which opens the overview. */
+@layer components {
+  .glim-status-summary {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-8);
+  }
+  .glim-status-summary-line {
+    display: flex;
+    align-items: center;
+    gap: var(--space-6);
+  }
+  .glim-status-summary-mark {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: 50%;
+  }
+  .glim-status-summary-mark > svg {
+    width: var(--glyph-l);
+    height: var(--glyph-l);
+  }
+  .glim-status-summary[data-tone="ok"] .glim-status-summary-mark { background-color: var(--status-ok-bg); color: var(--status-ok-text); }
+  .glim-status-summary[data-tone="warn"] .glim-status-summary-mark { background-color: var(--status-warn-bg); color: var(--status-warn-text); }
+  .glim-status-summary[data-tone="fail"] .glim-status-summary-mark { background-color: var(--status-fail-bg); color: var(--status-fail-text); }
+  .glim-status-summary-title {
+    margin: 0;
+    font-size: var(--text-title);
+    font-weight: 600;
+    color: var(--stone-text);
+  }
+  .glim-status-summary-detail {
+    margin: var(--space-1) 0 0;
+    font-size: var(--text-subline);
+    color: var(--stone-text-sub);
+  }
+  .glim-status-summary-needs {
+    display: grid;
+    margin: 0;
+    padding: var(--space-4);
+    list-style: none;
+  }
+  .glim-status-summary-need {
+    display: flex;
+    align-items: center;
+    gap: var(--space-6);
+    min-height: var(--row-h);
+    padding-block: var(--space-2);
+    padding-inline: var(--row-pad) var(--space-4);
+    border-radius: var(--radius-control);
+    cursor: pointer;
+  }
+  .glim-status-summary-need:hover { background-color: var(--hover); }
+  .glim-status-summary-need:hover > .glim-btn-subtle:not(:disabled, :hover, :focus-visible) { background-color: var(--hover-raised); }
+  .glim-status-summary-count {
+    display: inline-grid;
+    flex: none;
+    place-items: center;
+    min-width: 1.75rem;
+    height: 1.5rem;
+    padding-inline: var(--space-4);
+    border-radius: var(--radius-pill);
+    font-size: var(--text-subline);
+    font-weight: 600;
+  }
+  .glim-status-summary-count[data-tone="warn"] { background-color: var(--status-warn-bg-strong); color: var(--status-warn-text); }
+  .glim-status-summary-count[data-tone="fail"] { background-color: var(--status-fail-bg); color: var(--status-fail-text); }
+  .glim-status-summary-label {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+  @media (forced-colors: active) {
+    :is(.glim-status-summary-mark, .glim-status-summary-count) { border: 1px solid CanvasText; }
   }
 }

@@ -1,13 +1,11 @@
-// What a failed row is waiting for, and the control that retries it now. The
-// status cell, row tooltip, hover strip and context menu all read the state
-// through retryStateOf. A restart never resets Retries or NextTry
-// (app.RestartTasksIn), so the backoff continues from the attempts spent.
-import { restartTasks, type Task } from '../lib/api';
+// What a failed row is waiting for. The status cell, row tooltip and context
+// menu all read it through retryStateOf. A restart never resets Retries or
+// NextTry (app.RestartTasksIn), so the backoff continues from the attempts
+// spent.
+import type { Task } from '../lib/api';
 import { fmtCountdown, goTimeMs, useCountdown } from '../lib/countdown';
 import { useT, type TranslationKey } from '../lib/i18n';
-import { IconBolt } from '../lib/icons';
-import { useToast } from '../lib/toast';
-import { IconBadge, useTooltip } from './ui';
+import { useTooltip } from './ui';
 
 // How long a passed deadline still reads as "due", covering the moment before
 // the requeue arrives over the socket. It also retires a stale deadline from a
@@ -129,43 +127,5 @@ function CompactNote({ text, full }: { text: string; full: string }) {
       </span>
       {tip.node}
     </>
-  );
-}
-
-/**
- * RetrySkipBadge retries a waiting row now, with the same restartTasks call the
- * server's timer would make. Spent attempts stay spent. Its bubble explains
- * that, so it differs from the short aria-label.
- */
-export function RetrySkipBadge({
-  task,
-  base,
-  focusable,
-}: {
-  task: Task;
-  base: string;
-  /** Whether the row owns the list's roving tab stop (listKeyboard.ts). */
-  focusable: boolean;
-}) {
-  const { t } = useT();
-  const { toast } = useToast();
-  if (!retryPending(task)) return null;
-  return (
-    <IconBadge
-      tabIndex={focusable ? 0 : -1}
-      // A fixed slot hue. No `labelled`: a label would widen the table column.
-      hue={2}
-      icon={<IconBolt width={16} height={16} />}
-      title={t('task.retry.skipDetail')}
-      aria-label={t('task.retry.skip')}
-      onClick={() => {
-        void restartTasks([task.id], base).then(
-          (r) => {
-            if (!r.ok) toast(t('task.retry.skipFailed'), 'fail');
-          },
-          () => toast(t('task.retry.skipFailed'), 'fail'),
-        );
-      }}
-    />
   );
 }

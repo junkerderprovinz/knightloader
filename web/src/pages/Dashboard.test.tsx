@@ -102,8 +102,12 @@ async function render(withRail = false) {
 }
 
 const main = () => host.querySelector('main')!;
-const heading = () => main().querySelector('h2')!.textContent;
-const needRows = () => [...main().querySelectorAll('[data-need]')];
+const heading = () => main().querySelector('.glim-status-summary-title')!.textContent;
+const detail = () => main().querySelector('.glim-status-summary-detail')!.textContent!;
+const summaryTone = () => main().querySelector('[data-glim="StatusSummary"]')!.getAttribute('data-tone');
+const needRows = () => [...main().querySelectorAll('.glim-status-summary-need')];
+/** The rows of the window a count opens, which stands on the body. */
+const windowRows = () => [...document.querySelectorAll<HTMLElement>('[data-need]')];
 const button = (text: string, within: Element = main()) =>
   [...within.querySelectorAll('button')].find((b) => (b.textContent || b.getAttribute('aria-label') || '').includes(text));
 /** The cards on show, in the order they are drawn, with the columns each takes. */
@@ -151,33 +155,17 @@ describe('the head of the overview', () => {
     });
     await render();
     expect(heading()).toBe('1 download is running');
-    const line = main().querySelector('h2 + p')!.textContent!;
-    expect(line).toContain('kB/s');
-    expect(line).toContain('1min left');
-    expect(line).toContain('1 in the queue');
-    // While the queue runs and nothing waits for the person, the ring is its progress.
-    expect(main().querySelector('.kl-ring-progress')).not.toBeNull();
-    expect(main().querySelector('.kl-ring')!.textContent).toBe('0%');
-  });
-
-  it('draws one ring segment per kind of download while the queue rests', async () => {
-    vi.mocked(useTasks).mockReturnValue({
-      a: task({ resolver: 'jd' }),
-      b: task({ id: 'b', resolver: 'torrent' }),
-      c: task({ id: 'c', resolver: 'torrent', status: 'queued' }),
-    });
-    await render();
-    expect(main().querySelectorAll('.kl-ring-seg')).toHaveLength(2);
-    expect(main().querySelector('.kl-ring')!.getAttribute('aria-label')).toBe(
-      'JDownloader: Done, Torrent engine (qBittorrent): Queued',
-    );
+    expect(detail()).toContain('kB/s');
+    expect(detail()).toContain('1min left');
+    expect(detail()).toContain('1 in the queue');
+    expect(summaryTone()).toBe('ok');
   });
 });
 
 describe('what needs the person', () => {
   const failed = { a: task({ status: 'error', gaveUp: true, name: 'broken.zip', errorCode: 'gone' }), b: task({ id: 'b' }) };
 
-  it('shows the same count in the head, on the rows and on the rail', async () => {
+  it('counts the same in the sentence, on the rows and on the rail', async () => {
     vi.mocked(useTasks).mockReturnValue(failed);
     vi.mocked(fetchHealthReport).mockResolvedValue({
       status: 'failed',
@@ -186,29 +174,52 @@ describe('what needs the person', () => {
     } as unknown as HealthReport);
     await render(true);
     expect(heading()).toBe('2 things need you');
-    expect(needRows()).toHaveLength(2);
-    expect(main().querySelector('.kl-ring')!.textContent).toBe('2');
+    expect(needRows().map((row) => row.querySelector('.glim-status-summary-count')!.textContent)).toEqual(['1', '1']);
+    expect(summaryTone()).toBe('fail');
     // The rail's badge waits for its count to hold still.
     await vi.waitFor(() => expect(host.querySelector('nav a[href="/"] .kl-count')?.textContent).toBe('2'));
   });
 
-  it('retries a failed download from its row and says why it failed', async () => {
-    vi.mocked(useTasks).mockReturnValue(failed);
+  it('opens the failed downloads from their count and retries one package from its row', async () => {
+    vi.mocked(useTasks).mockReturnValue({
+      ...failed,
+      c: task({ id: 'c', status: 'error', gaveUp: true, package: 'Films' }),
+      d: task({ id: 'd', status: 'error', gaveUp: true, package: 'Films' }),
+    });
     await render();
     const row = needRows()[0];
-    expect(row.textContent).toContain('broken.zip');
-    expect(row.textContent).toContain('The source says this is not there any more.');
-    await act(async () => button('Try again', row)!.click());
-    expect(restartTasks).toHaveBeenCalledWith(['a']);
+    expect(row.querySelector('.glim-status-summary-count')!.textContent).toBe('2');
+    expect(row.querySelector('.glim-status-summary-label')!.textContent).toBe('failed downloads');
+    expect(windowRows()).toHaveLength(0);
+    await act(async () => button('Show', row)!.click());
+    const [broken, films] = windowRows();
+    expect(broken.textContent).toContain('broken.zip');
+    expect(broken.textContent).toContain('The source says this is not there any more.');
+    expect(films.textContent).toContain('Films');
+    expect(films.textContent).toContain('2 links');
+    await act(async () => button('Try again', films)!.click());
+    expect(restartTasks).toHaveBeenCalledWith(['c', 'd']);
   });
 
-  it('sets a row aside with Done, and the count follows', async () => {
+  it('sets a need aside with Done from its menu, and the counts follow', async () => {
     vi.mocked(useTasks).mockReturnValue(failed);
     await render(true);
-    await act(async () => button('Done', needRows()[0])!.click());
+    await act(async () => button('Show', needRows()[0])!.click());
+    await act(async () => button('More', windowRows()[0])!.click());
+    const done = [...document.querySelectorAll<HTMLElement>('[role="menuitem"]')].find((b) => b.textContent === 'Done')!;
+    await act(async () => done.click());
+    expect(windowRows()).toHaveLength(0);
     expect(needRows()).toHaveLength(0);
     expect(heading()).toBe('Everything is downloaded');
     await vi.waitFor(() => expect(host.querySelector('nav a[href="/"] .kl-count')).toBeNull());
+  });
+
+  it('says one calm sentence and lists nothing while nothing waits', async () => {
+    vi.mocked(useTasks).mockReturnValue({ b: task({ id: 'b' }) });
+    await render();
+    expect(heading()).toBe('Everything is downloaded');
+    expect(needRows()).toHaveLength(0);
+    expect(summaryTone()).toBe('ok');
   });
 
   it('brings a waiting captcha to the front from its row', async () => {
@@ -217,8 +228,9 @@ describe('what needs the person', () => {
     ]);
     await render();
     expect(heading()).toBe('1 thing needs you');
-    expect(needRows()[0].textContent).toContain('Captcha for files.example');
-    expect(button('Done', needRows()[0])).toBeUndefined();
+    expect(needRows()[0].textContent).toContain('captcha to solve');
+    expect(summaryTone()).toBe('warn');
+    // A captcha cannot be set aside, so its count solves it at once.
     await act(async () => button('Solve')!.click());
     expect(showCaptcha).toHaveBeenCalledWith('c1');
   });
@@ -228,15 +240,17 @@ describe('what needs the person', () => {
       { id: 'x', service: 'realdebrid', account: '', label: '', enabled: true, configured: true, ok: false, detail: 'bad token' } as Account,
     ]);
     await render();
-    expect(needRows()[0].textContent).toContain('realdebrid is not working');
-    expect(needRows()[0].textContent).toContain('bad token');
+    expect(needRows()[0].textContent).toContain('account to check');
+    await act(async () => button('Show', needRows()[0])!.click());
+    expect(windowRows()[0].textContent).toContain('realdebrid is not working');
+    expect(windowRows()[0].textContent).toContain('bad token');
+    expect(button('Open', windowRows()[0])).toBeDefined();
   });
 });
 
 describe('the cards of the overview', () => {
   it('opens on the cards that have something to show, each row filled', async () => {
     await render();
-    // Nothing needs the person, so that card gives its place up.
     expect(cards()).toEqual([
       ['speed', 'span 6'],
       ['flow', 'span 3'],
@@ -269,9 +283,9 @@ describe('the cards of the overview', () => {
     await act(async () => button('Customize')!.click());
     const disk = main().querySelector('[data-ov-card="disk"]')!;
     await act(async () => button('Move up', disk)!.click());
-    expect(cards().map(([id]) => id)).toEqual(['needs', 'speed', 'flow', 'disk', 'recent']);
+    expect(cards().map(([id]) => id)).toEqual(['speed', 'flow', 'disk', 'recent']);
     await act(async () => button('⅔', disk)!.click());
-    expect(cards().slice(2)).toEqual([
+    expect(cards().slice(1)).toEqual([
       ['flow', 'span 6'],
       ['disk', 'span 6'],
       ['recent', 'span 6'],
@@ -283,16 +297,15 @@ describe('the cards of the overview', () => {
     await act(async () => button('Customize')!.click());
     await act(async () => button('Hide', main().querySelector('[data-ov-card="disk"]')!)!.click());
     await act(async () => button('Reset')!.click());
-    expect(cards().map(([id]) => id)).toEqual(['needs', 'speed', 'flow', 'recent', 'disk']);
+    expect(cards().map(([id]) => id)).toEqual(['speed', 'flow', 'recent', 'disk']);
   });
 
-  it('keeps one order on a phone, with what needs the person first', async () => {
+  it('keeps one order on a phone', async () => {
     vi.mocked(usePhoneLayout).mockReturnValue(true);
     vi.mocked(useTasks).mockReturnValue({ a: task({ status: 'error', gaveUp: true }) });
-    writeUIState('overview.cards', { order: ['disk', 'recent', 'needs', 'speed'], hidden: [], widths: { disk: 2 } });
+    writeUIState('overview.cards', { order: ['disk', 'recent', 'speed'], hidden: [], widths: { disk: 2 } });
     await render();
     expect(cards()).toEqual([
-      ['needs', ''],
       ['speed', ''],
       ['flow', ''],
       ['recent', ''],

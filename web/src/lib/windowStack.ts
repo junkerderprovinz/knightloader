@@ -6,6 +6,8 @@
 // it too. It reaches the DOM only through the elements it is handed, so
 // web/check-window-stack.mjs can run it on stand-ins.
 
+import { menuIsOpen } from '@glimstone/core/menu';
+
 const open = new Map<Element, () => void>();
 
 // What the stack made inert, so taking a window off gives back only what it
@@ -46,7 +48,9 @@ function inertOutsideTop() {
 }
 
 function closeTop(e: KeyboardEvent) {
-  if (e.key !== 'Escape') return;
+  // A GlimStone menu open over the window, such as a list row's More, takes
+  // this press for itself.
+  if (e.key !== 'Escape' || menuIsOpen()) return;
   const top = topWindow();
   if (top) open.get(top)?.();
 }
