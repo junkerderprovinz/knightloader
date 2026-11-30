@@ -1637,12 +1637,19 @@ body {
 /* A lit list row already wears --hover, which a quiet button in it would hover
    to and vanish into, so there it fills with the accent, as the row's tile
    does. */
-.glim-list-row:is(:hover, :focus-within) > .glim-list-row-actions .glim-btn-subtle:not(:disabled):is(:hover, :focus-visible) {
+.glim-list-row:is(:hover, :focus-within) > :is(.glim-list-row-actions, .glim-list-row-end) .glim-btn-subtle:not(:disabled):is(:hover, :focus-visible) {
   background-color: var(--accent);
   color: var(--accent-contrast);
 }
-.glim-list-row:is(:hover, :focus-within) > .glim-list-row-actions .glim-btn-subtle:not(:disabled):is(:hover, :focus-visible) > .glim-btn-glyph {
+.glim-list-row:is(:hover, :focus-within) > :is(.glim-list-row-actions, .glim-list-row-end) .glim-btn-subtle:not(:disabled):is(:hover, :focus-visible) > .glim-btn-glyph {
   color: var(--accent-contrast);
+}
+/* At rest on the lit row the quiet action steps up to --hover-raised, as
+   everything resting on a lit ground does, and the More button takes the same
+   step while it is reached or its menu is open. */
+.glim-list-row:is(:hover, :focus-within) > .glim-list-row-end > .glim-btn-subtle:not(:disabled, :hover, :focus-visible),
+.glim-icon-btn.glim-list-row-more:is(:hover, :focus-visible, [aria-expanded="true"]) {
+  background-color: var(--hover-raised);
 }
 
 /* The wash at the stronger badge tier, for a small badge that needs colour at
@@ -6483,6 +6490,7 @@ a.glim-version-number {
   --z-raised-top: 2;
   --z-docked: 10;
   --z-window: 50;
+  --z-menu: 60;
   --z-toast: 70;
 }
 /* GlimStone's fields rest, hover and focus on translucent washes of the
@@ -6870,11 +6878,71 @@ a.glim-version-number {
     align-items: center;
     justify-content: flex-end;
     gap: var(--space-3);
-  }  /* A switch among the buttons is a setting, not one more button, so it keeps
+  }
+  /* A status gets its own place before the value, and the value a column of
+     fixed width at the row's end, so a "Failed" beside one row moves no
+     figure. */
+  .glim-list-row {
+    --list-value-w: 4.5rem;
+  }
+  .glim-list-row-status {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: var(--space-3);
+    color: var(--stone-text-sub);
+    font-size: var(--text-subline);
+    white-space: nowrap;
+  }
+  .glim-status-dot {
+    flex: none;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background-color: var(--status-ok-solid);
+  }
+  .glim-status-mark {
+    flex: none;
+    width: var(--glyph-s);
+    height: var(--glyph-s);
+  }
+  .glim-list-row-status[data-tone="warn"] > .glim-status-mark { color: var(--status-warn-solid); }
+  .glim-list-row-status[data-tone="fail"] > .glim-status-mark { color: var(--status-fail-solid); }
+  .glim-list-row-value {
+    flex: none;
+    width: var(--list-value-w);
+    color: var(--stone-text);
+    font-size: var(--text-subline);
+    font-variant-numeric: tabular-nums lining-nums;
+    text-align: end;
+    white-space: nowrap;
+  }
+  .glim-list-row-value small {
+    color: var(--stone-text-muted);
+    font-size: var(--text-meta);
+  }
+  :is(.glim-list-row-actions, .glim-list-row-end) {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: var(--space-1);
+  }
+  /* A switch among the buttons is a setting, not one more button, so it keeps
      its distance from them. */
   .glim-list-row-actions > .glim-toggle:not(:last-child) { margin-inline-end: var(--space-6); }
+  /* Buttons that always show take room the name needs on a phone, so they drop
+     under it, still at the end, before the name is squeezed. */
   .glim-list-row--steady { flex-wrap: wrap; }
-  .glim-list-row--steady > .glim-list-row-text { flex: 1 1 12rem; }  .glim-list-row:has(> .glim-list-row-text) {
+  .glim-list-row--steady > .glim-list-row-text { flex: 1 1 12rem; }
+  .glim-list-row--steady > :is(.glim-list-row-actions, .glim-list-row-end) {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    max-width: 100%;
+    margin-inline-start: auto;
+  }
+  /* A row with a quiet line under its name: two lines in one column, so every
+     such row in a card is as tall as the next and its buttons stand in line. */
+  .glim-list-row:has(> .glim-list-row-text) {
     min-height: calc(var(--row-h) + var(--space-8));
     padding-block: var(--space-3);
   }
@@ -6891,10 +6959,10 @@ a.glim-version-number {
     font-size: var(--text-subline);
     overflow-wrap: anywhere;
   }
-  @media (hover: none) {  }
   .glim-list-row { container: list-row / inline-size; }
   @container list-row (max-width: 30rem) {
     .glim-list-row-badges { display: none; }
+    .glim-list-row-status > :not(.glim-status-dot, .glim-status-mark) { display: none; }
   }
   .glim-icon-btn {
     display: grid;
@@ -7578,6 +7646,35 @@ a.glim-version-number {
 @layer components {
   .glim-window--large {
     max-width: 45rem;
+  }
+  /* GlimStone's own context menu, which a list row's More button opens. It
+     sits on the body, above the windows and below toasts and bubbles. */
+  .glim-menu {
+    position: fixed;
+    z-index: var(--z-menu);
+    display: flex;
+    flex-direction: column;
+    min-width: 16rem;
+    max-height: calc(100vh - 2rem);
+    overflow: auto;
+    padding: var(--space-3);
+    border-radius: var(--radius-card);
+    background-color: var(--surface-overlay);
+    box-shadow: var(--elevation-float), var(--hairline);
+  }
+  .glim-menu-item:hover,
+  .glim-menu:not([data-pointer]) .glim-menu-item:focus-visible,
+  .glim-menu-item[aria-expanded="true"] { background-color: var(--hover); }
+  .glim-menu-item--current { background-color: var(--accent-soft); }
+  .glim-menu-item:is(:hover, [aria-expanded="true"], [data-highlighted], .glim-menu-item--current) > .glim-menu-glyph,
+  .glim-menu:not([data-pointer]) .glim-menu-item:focus-visible > .glim-menu-glyph {
+    color: var(--accent-glyph);
+  }
+  .glim-menu-sep {
+    flex: none;
+    height: 1px;
+    margin: var(--space-2) var(--space-3);
+    background-color: color-mix(in srgb, var(--stone-text) 9%, transparent);
   }
   .glim-menu-item {
     display: flex;
