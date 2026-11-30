@@ -335,6 +335,12 @@ type Settings struct {
 	// interface keeps its choice per browser; this copy is what a client that
 	// follows the instance's look, such as the browser extension, takes.
 	Theme string `json:"theme"`
+	// Light, Glyphs and Layout are GlimStone's light on the edges, glyph style
+	// and card layout, one of the Light*, Glyphs* and Layout* words. They sit
+	// with the instance like Shape, so every client follows one look.
+	Light  string `json:"light"`
+	Glyphs string `json:"glyphs"`
+	Layout string `json:"layout"`
 
 	// Rainbow replaces the single accent with a palette handed out by position,
 	// so a long list of downloads reads as distinct rows instead of one gold
@@ -842,6 +848,9 @@ func Defaults() Settings {
 		OnDupes:         string(confirm.DefaultPolicy),
 		OnOffline:       string(confirm.DefaultPolicy),
 		Shape:           DefaultShape,
+		Light:           LightEdge,
+		Glyphs:          GlyphsFilled,
+		Layout:          LayoutCards,
 		ButtonLabels:    LabelsBoth,
 		SidebarLabels:   LabelsBoth,
 		TabLabels:       LabelsBoth,

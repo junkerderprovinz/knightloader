@@ -31,6 +31,22 @@ const (
 	ThemeLight  = "light"
 )
 
+// GlimStone's light, glyph style and layout. The light picker offers the first
+// three; stone is found like the leaf and kept like it. Anything else, the
+// empty string of an older settings.json included, takes GlimStone's default.
+const (
+	LightOff   = "off"
+	LightEdge  = "edge"
+	LightGlow  = "glow"
+	LightStone = "stone"
+
+	GlyphsFilled = "filled"
+	GlyphsLine   = "line"
+
+	LayoutCards = "cards"
+	LayoutFlat  = "flat"
+)
+
 // How much of a control is drawn, the value of each of the four label
 // settings.
 //
@@ -144,6 +160,17 @@ func sanitizeAppearance(n Settings) Settings {
 	case ThemeSystem, ThemeDark, ThemeLight:
 	default:
 		n.Theme = ""
+	}
+	switch n.Light {
+	case LightOff, LightEdge, LightGlow, LightStone:
+	default:
+		n.Light = LightEdge
+	}
+	if n.Glyphs != GlyphsLine {
+		n.Glyphs = GlyphsFilled
+	}
+	if n.Layout != LayoutFlat {
+		n.Layout = LayoutCards
 	}
 	n.ButtonLabels = labelMode(n.ButtonLabels)
 	n.SidebarLabels = labelMode(n.SidebarLabels)
