@@ -1,5 +1,7 @@
 // While the extension follows the default instance, its pages show the
 // instance's light or dark, not a copy taken when following was switched on.
+// The light, the glyph style and the layout come along the same way, and the
+// local ones wait in the stash until following is switched off.
 //
 // The look is stored, so no page waits on the relay before painting. A copy
 // that is never taken again keeps whatever the instance held then: no theme at
@@ -118,6 +120,42 @@ for (const { what, stored, instance, want } of cases) {
   }
 }
 
+{
+  const local = { light: 'off', glyphs: 'filled', layout: 'cards' };
+  const { ctx, attrs } = page({ followInstance: true, ...local }, { ...LOOK, light: 'glow', glyphs: 'line', layout: 'flat' });
+  await ctx.applyAppearance();
+  await ctx.refreshFollowedLook();
+  const got = ['data-light', 'data-glyphs', 'data-layout'].map((k) => attrs[k]).join(', ');
+  if (got !== 'glow, line, flat') fail(`following: the instance says glow, line, flat but the page shows ${got}`);
+  const a = await ctx.readAppearance();
+  if (`${a.light}, ${a.glyphs}, ${a.layout}` !== 'glow, line, flat') {
+    fail(`following: the stored copy holds ${a.light}, ${a.glyphs}, ${a.layout}, so the next page paints the old look first`);
+  }
+}
+
+{
+  const { ctx, attrs, asked } = page(
+    { followInstance: false, light: 'stone', glyphs: 'line', layout: 'flat' },
+    { ...LOOK, light: 'edge', glyphs: 'filled', layout: 'cards' },
+  );
+  await ctx.applyAppearance();
+  await ctx.refreshFollowedLook();
+  const got = ['data-light', 'data-glyphs', 'data-layout'].map((k) => attrs[k]).join(', ');
+  if (asked.length || got !== 'stone, line, flat') fail(`following off: the local stone, line, flat gave way to ${got}`);
+}
+
+{
+  const options = read('src', 'options.js');
+  const adopted = options.match(/const ADOPTED_KEYS = \[([^\]]*)\]/)?.[1] ?? '';
+  for (const key of ['light', 'glyphs', 'layout']) {
+    if (!adopted.includes(`'${key}'`)) fail(`src/options.js: ADOPTED_KEYS leaves out ${key}, so switching following off loses the local one`);
+  }
+  const refused = options.match(/setRefused\(\[themeSeg, shapeSeg[^\]]*\], following\)/)?.[0] ?? '';
+  for (const seg of ['lightSeg', 'glyphsSeg', 'layoutSeg']) {
+    if (!refused.includes(seg)) fail(`src/options.js: ${seg} stays open while the instance decides the look`);
+  }
+}
+
 // Every page that paints the look takes it again once it is open.
 for (const file of ['popup.js', 'options.js']) {
   if (!/refreshFollowedLook\(/.test(read('src', file))) {
@@ -129,4 +167,4 @@ if (problems.length) {
   for (const p of problems) console.error(`✗ ${p}`);
   process.exit(1);
 }
-console.log("ok: while following, the popup and the options page take the default instance's light or dark when they open");
+console.log("ok: while following, the popup and the options page take the default instance's look when they open");

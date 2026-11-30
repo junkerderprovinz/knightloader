@@ -546,7 +546,6 @@ async function readAppearance() {
     // Whether the look, the theme included, comes from the default instance.
     followInstance: s.followInstance === true,
     oled: s.oled === true,
-    // The instance knows nothing of these either, so they stay this browser's.
     light: LIGHT_STORED.includes(s.light) ? s.light : DEFAULT_LIGHT,
     glyphs: GLYPH_STYLES.includes(s.glyphs) ? s.glyphs : DEFAULT_GLYPHS,
     layout: LAYOUTS.includes(s.layout) ? s.layout : DEFAULT_LAYOUT,
@@ -577,7 +576,8 @@ async function applyAppearance() {
  * relay's GET /api/appearance, which needs no host permission.
  *
  * The theme is the one last chosen in the instance's web interface. An
- * instance that names none keeps the local theme. Returns false when there is
+ * instance that names no theme, light, glyph style or layout keeps the local
+ * one. Returns false when there is
  * no instance to ask, so the caller can say so.
  */
 async function adoptFromInstance() {
@@ -603,6 +603,9 @@ async function adoptFromInstance() {
     ...(THEMES.includes(a.theme) ? { theme: a.theme } : {}),
     accent: validHex(a.accent) ? a.accent : '',
     shape: SHAPES_STORED.includes(a.shape) ? a.shape : DEFAULT_SHAPE,
+    ...(LIGHT_STORED.includes(a.light) ? { light: a.light } : {}),
+    ...(GLYPH_STYLES.includes(a.glyphs) ? { glyphs: a.glyphs } : {}),
+    ...(LAYOUTS.includes(a.layout) ? { layout: a.layout } : {}),
     rainbow: a.rainbow === true,
     rainbowReactive: a.rainbowReactive === true,
     rainbowRotate: a.rainbowRotate === true,
@@ -625,6 +628,9 @@ async function refreshFollowedLook() {
   const a = await readAppearance();
   applyTheme(a.theme);
   applyShape(a.shape);
+  applyLight(a.light);
+  applyGlyphs(a.glyphs);
+  applyLayout(a.layout);
   applyAccent(a.accent);
   applyRainbow(a.rainbow);
   return true;
