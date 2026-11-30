@@ -6455,6 +6455,8 @@ a.glim-version-number {
   --glyph-s: 14px;
   --glyph-m: 16px;
   --glyph-l: 20px;
+  /* The ground around the rail and between it and the page. */
+  --page-gutter: 1rem;
   /* A field row's name column and the width its controls take. */
   --field-row-name: 9rem;
   --field-row-min: 10rem;
@@ -8148,10 +8150,22 @@ a.glim-version-number {
   }
 }
 /* KnightLoader's cards carry their title in a notch over their top edge, so
-   the page beside the navigation keeps room above its first card, and the
-   back link on a phone keeps the notch clear of it. */
+   the page beside the navigation keeps half the 22px badge above its first
+   card and the badge meets the rail's top line. The back link on a phone keeps
+   the notch clear of it. */
 .glim-settings-page {
-  padding-top: 0.75rem;
+  padding-top: 11px;
+}
+/* GlimStone sticks the settings list at top: 0, and a sticky box never rises
+   above its line, so the negative margin that gives the list room for its
+   focus ring and the tiles' shadow would leave the first entry that inset
+   below the rail's top line. Sticking the list the inset above the line keeps
+   the entry on it, at rest and while the page scrolls. */
+[data-settings-content] .glim-settings-nav {
+  top: calc(-1 * var(--space-2));
+}
+[data-settings-content] .glim-settings-tiles {
+  top: calc(-1 * var(--space-6));
 }
 .glim-settings-page > .glim-settings-back {
   margin-block-end: var(--space-8);

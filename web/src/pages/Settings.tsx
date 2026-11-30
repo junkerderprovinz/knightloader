@@ -492,7 +492,9 @@ function SettingsColumn({ pages, children }: { pages: FeaturePage[]; children: R
       onReorder={setOrder}
       text={componentText(lang).settingsNav}
       onChange={(next) => navigate(next ? pagePath(next) : '/settings')}
-      className="grow pb-4"
+      // The page stands as far from the list as the list from the rail: the
+      // frame's gutter and the column's side padding.
+      className="grow pb-4 sm:gap-[calc(var(--page-gutter)+--spacing(6))] md:gap-[calc(var(--page-gutter)+--spacing(8))]"
     >
       {children}
     </SettingsNav>
