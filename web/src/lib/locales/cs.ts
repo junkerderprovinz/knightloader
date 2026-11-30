@@ -2976,6 +2976,8 @@ export const cs: Dict = {
   'settings.module.playback': 'Tichý režim při přehrávání',
   'archive.held': 'Čeká na konec přehrávání',
   'settings.schedule.action.quiet': 'Tichý režim',
+  'settings.schedule.action.confirm': 'Spustit sběrač odkazů',
+  'settings.schedule.confirmHint': 'V tento čas se vše ze sběrače odkazů přesune do stahování, stejně jako tlačítkem „Spustit vše“.',
   'settings.quietmode.title': 'Tichý režim',
   'settings.quietmode.hint': 'Druhá sada limitů, kterou fronta používá, dokud je tichý režim zapnutý. Zapne ho tiché okno v plánu nahoře, stejně tak volání přes API nebo server MCP, a stejně tak stream na tvém mediálním serveru, jakmile to níže zapneš. Pole ponechané na 0 drží obvyklý limit, takže můžeš třeba v noci snížit jen počet stahování. Stahování, která už běží, pokračují: nižší čísla platí pro to, co se spustí příště, rychlost platí hned.',
   'settings.quietmode.speedLimit': 'Omezení rychlosti',

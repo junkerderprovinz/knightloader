@@ -2954,6 +2954,8 @@ export const fr: Dict = {
   'settings.module.playback': 'Mode silencieux pendant la lecture',
   'archive.held': 'En attente de la fin de la lecture',
   'settings.schedule.action.quiet': 'Mode silencieux',
+  'settings.schedule.action.confirm': 'Démarrer le collecteur de liens',
+  'settings.schedule.confirmHint': 'À cette heure, tout ce qui se trouve dans le collecteur de liens passe dans les téléchargements, comme avec « Tout démarrer ».',
   'settings.quietmode.title': 'Mode silencieux',
   'settings.quietmode.hint': 'Un second jeu de limites que la file utilise tant que le mode silencieux est actif. Une plage silencieuse dans les horaires ci-dessus l’active, un appel à l’API ou au serveur MCP aussi, et une lecture sur votre serveur multimédia également, une fois que vous l’avez activé plus bas. Un champ laissé à 0 garde la limite habituelle : vous pouvez par exemple ne réduire que le nombre de téléchargements la nuit. Les téléchargements déjà en cours continuent : les nombres plus bas valent pour ce qui démarre ensuite, la vitesse s’applique tout de suite.',
   'settings.quietmode.speedLimit': 'Limite de vitesse',

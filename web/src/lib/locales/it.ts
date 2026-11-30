@@ -2950,6 +2950,8 @@ export const it: Dict = {
   'settings.module.playback': 'Modalità silenziosa durante la riproduzione',
   'archive.held': 'In attesa della fine della riproduzione',
   'settings.schedule.action.quiet': 'Modalità silenziosa',
+  'settings.schedule.action.confirm': 'Avvia il raccoglitore di link',
+  'settings.schedule.confirmHint': 'A quest’ora tutto ciò che è nel raccoglitore di link passa ai download, come con «Avvia tutti».',
   'settings.quietmode.title': 'Modalità silenziosa',
   'settings.quietmode.hint': 'Un secondo gruppo di limiti che la coda usa mentre la modalità silenziosa è attiva. La attiva una fascia silenziosa nella pianificazione qui sopra, una chiamata all’API o al server MCP e, se lo attivi qui sotto, uno stream sul tuo server multimediale. Un campo lasciato a 0 mantiene il limite solito, così di notte puoi per esempio ridurre solo il numero di download. I download già in corso vanno avanti: i numeri più bassi valgono per quello che parte dopo, la velocità vale subito.',
   'settings.quietmode.speedLimit': 'Limite di velocità',

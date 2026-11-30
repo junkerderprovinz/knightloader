@@ -2966,6 +2966,8 @@ export const sv: Dict = {
   'settings.module.playback': 'Tyst läge under uppspelning',
   'archive.held': 'Väntar på att uppspelningen tar slut',
   'settings.schedule.action.quiet': 'Tyst läge',
+  'settings.schedule.action.confirm': 'Starta länksamlaren',
+  'settings.schedule.confirmHint': 'Vid den här tiden flyttas allt i länksamlaren till nedladdningarna, precis som med ”Starta alla”.',
   'settings.quietmode.title': 'Tyst läge',
   'settings.quietmode.hint': 'En andra uppsättning gränser som kön använder medan tyst läge är på. Ett tyst fönster i schemat ovan slår på det, det gör också ett anrop till API:et eller MCP-servern, och likaså en ström på din medieserver när du har slagit på det nedan. Ett fält som står kvar på 0 behåller den vanliga gränsen, så du kan till exempel sänka bara antalet nedladdningar på natten. Nedladdningar som redan pågår fortsätter: de lägre talen gäller för det som startar härnäst, hastigheten gäller direkt.',
   'settings.quietmode.speedLimit': 'Hastighetsgräns',

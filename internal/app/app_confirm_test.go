@@ -299,3 +299,19 @@ func sprintfID(prefix string, i int) string {
 	digits := "0123456789"
 	return prefix + string(digits[i%10])
 }
+
+func TestScheduledConfirmEmptiesTheCollector(t *testing.T) {
+	a := confirmApp(t, confirm.Ask, confirm.DefaultPolicy)
+	first := putTask(t, a, collectedTask("first", nil))
+	second := putTask(t, a, collectedTask("second", nil))
+
+	a.confirmScheduled()
+
+	a.mu.Lock()
+	defer a.mu.Unlock()
+	for _, id := range []string{first.ID, second.ID} {
+		if a.tasks[id].Status == core.StatusCollected {
+			t.Errorf("%s is still in the collector after the scheduled confirm", id)
+		}
+	}
+}

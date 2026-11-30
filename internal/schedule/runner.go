@@ -35,6 +35,12 @@ type Options struct {
 	// must not block for long or the next boundary is served late.
 	Apply func(State)
 
+	// Confirm is called when an ActionConfirm row comes due, on the same
+	// goroutine as Apply. A moment the process was not running for is not
+	// made up after a restart; one the machine slept through is served on
+	// waking. Nil means such rows do nothing.
+	Confirm func()
+
 	// Base reports the state to fall back to where no entry applies: the speed
 	// limit and pause switch the user set by hand. It is read again on every pass,
 	// so the timetable never has to be reloaded to pick up a new manual limit.
@@ -54,9 +60,10 @@ type Options struct {
 // Runner applies a schedule as time passes. It owns exactly one goroutine,
 // started by Start and stopped by Close.
 type Runner struct {
-	apply func(State)
-	base  func() State
-	clock Clock
+	apply   func(State)
+	confirm func()
+	base    func() State
+	clock   Clock
 
 	// last and have are touched only by the loop goroutine, so they need no lock.
 	last State
@@ -94,15 +101,20 @@ func NewRunner(o Options) (*Runner, error) {
 	if clock == nil {
 		clock = systemClock{}
 	}
+	confirm := o.Confirm
+	if confirm == nil {
+		confirm = func() {}
+	}
 	return &Runner{
-		apply: o.Apply,
-		base:  base,
-		clock: clock,
-		sched: Compile(o.Entries),
-		susp:  o.Suspension,
-		wake:  make(chan struct{}, 1),
-		stop:  make(chan struct{}),
-		done:  make(chan struct{}),
+		apply:   o.Apply,
+		confirm: confirm,
+		base:    base,
+		clock:   clock,
+		sched:   Compile(o.Entries),
+		susp:    o.Suspension,
+		wake:    make(chan struct{}, 1),
+		stop:    make(chan struct{}),
+		done:    make(chan struct{}),
 	}, nil
 }
 
@@ -178,6 +190,10 @@ func (r *Runner) Close() error {
 
 func (r *Runner) loop() {
 	defer close(r.done)
+	// since is the clock of the previous round. Confirm rows that came due
+	// after it fire in this one, so none is lost to a late wake-up and none
+	// fires twice.
+	var since time.Time
 	for {
 		// One clock reading serves the whole round. Asking twice could put the
 		// evaluation on one side of a boundary and the sleep on the other, which
@@ -196,9 +212,16 @@ func (r *Runner) loop() {
 			r.last, r.have = state, true
 			r.apply(state)
 		}
+		if !since.IsZero() && confirmDue(sched, susp, since, now) {
+			r.confirm()
+		}
+		since = now
 
 		d := recheck
 		if next, ok := susp.Next(sched, now, base); ok && next.Sub(now) < d {
+			d = next.Sub(now)
+		}
+		if next, ok := sched.NextConfirm(now); ok && next.Sub(now) < d {
 			d = next.Sub(now)
 		}
 		wait, release := r.clock.After(d)
@@ -211,6 +234,17 @@ func (r *Runner) loop() {
 		case <-wait:
 		}
 	}
+}
+
+// confirmDue reports whether a confirm row came due in (since, now] at a
+// moment the suspension left the timetable in force.
+func confirmDue(sched Schedule, susp Suspension, since, now time.Time) bool {
+	for _, at := range sched.ConfirmsBetween(since, now) {
+		if !susp.Covers(at) {
+			return true
+		}
+	}
+	return false
 }
 
 // recheck is the longest the loop sleeps before it reads the clock again,

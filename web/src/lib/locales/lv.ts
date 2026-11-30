@@ -2957,6 +2957,8 @@ export const lv: Dict = {
   'settings.module.playback': 'Klusais režīms atskaņošanas laikā',
   'archive.held': 'Gaida atskaņošanas beigas',
   'settings.schedule.action.quiet': 'Klusais režīms',
+  'settings.schedule.action.confirm': 'Palaist saišu savācēju',
+  'settings.schedule.confirmHint': 'Šajā laikā viss no saišu savācēja pāriet uz lejupielādēm, tāpat kā ar “Palaist visas”.',
   'settings.quietmode.title': 'Klusais režīms',
   'settings.quietmode.hint': 'Otrs ierobežojumu komplekts, ko rinda izmanto, kamēr klusais režīms ir ieslēgts. To ieslēdz kluss logs grafikā augstāk, arī izsaukums caur API vai MCP serveri, un arī straume tavā mediju serverī, kad to zemāk ieslēgsi. Lauks, kas atstāts uz 0, patur parasto ierobežojumu, tāpēc tu vari, piemēram, naktī samazināt tikai lejupielāžu skaitu. Lejupielādes, kas jau notiek, turpinās: mazākie skaitļi attiecas uz to, kas sāksies nākamais, ātrums attiecas uzreiz.',
   'settings.quietmode.speedLimit': 'Ātruma ierobežojums',

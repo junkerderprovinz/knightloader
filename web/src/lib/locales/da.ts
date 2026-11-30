@@ -2952,6 +2952,8 @@ export const da: Dict = {
   'settings.module.playback': 'Stille tilstand under afspilning',
   'archive.held': 'Venter på, at afspilningen slutter',
   'settings.schedule.action.quiet': 'Stille tilstand',
+  'settings.schedule.action.confirm': 'Start linksamleren',
+  'settings.schedule.confirmHint': 'På dette tidspunkt flyttes alt i linksamleren til downloads, ligesom med „Start alle“.',
   'settings.quietmode.title': 'Stille tilstand',
   'settings.quietmode.hint': "Et ekstra sæt grænser, som køen bruger, mens stille tilstand er slået til. Et stille vindue i tidsplanen ovenfor slår den til, det gør et kald til API'et eller MCP-serveren også, og det gør en stream på din medieserver også, når du har slået det til nedenfor. Et felt, der står på 0, beholder den sædvanlige grænse, så du for eksempel kun kan sænke antallet af downloads om natten. Downloads, der allerede kører, fortsætter: de lavere tal gælder for det, der starter bagefter, hastigheden gælder med det samme.",
   'settings.quietmode.speedLimit': 'Hastighedsgrænse',

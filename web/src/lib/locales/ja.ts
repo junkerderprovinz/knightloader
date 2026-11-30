@@ -2966,6 +2966,8 @@ export const ja: Dict = {
   'settings.module.playback': '再生中の静音モード',
   'archive.held': '再生の終了待ち',
   'settings.schedule.action.quiet': '静音モード',
+  'settings.schedule.action.confirm': 'リンクコレクターを開始',
+  'settings.schedule.confirmHint': 'この時刻にリンクコレクターの中身がすべてダウンロードに移ります。「すべて開始」を押したときと同じです。',
   'settings.quietmode.title': '静音モード',
   'settings.quietmode.hint': '静音モードがオンの間にキューが使う、もう一組の制限です。上のスケジュールにある静音の時間帯がこれをオンにし、API や MCP サーバーへの呼び出しも、下でオンにすればメディアサーバーでのストリームもオンにします。0 のままの欄はいつもの制限を保つので、たとえば夜はダウンロードの数だけを減らすこともできます。すでに動いているダウンロードは続きます。小さい数はこのあと始まるものに、速度はすぐに効きます。',
   'settings.quietmode.speedLimit': '速度制限',

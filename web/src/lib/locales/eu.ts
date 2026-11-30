@@ -2961,6 +2961,8 @@ export const eu: Dict = {
   'settings.module.playback': 'Modu isila erreprodukzioan',
   'archive.held': 'Erreprodukzioa amaitu arte zain',
   'settings.schedule.action.quiet': 'Modu isila',
+  'settings.schedule.action.confirm': 'Abiarazi esteka biltzailea',
+  'settings.schedule.confirmHint': 'Ordu honetan esteka biltzaileko guztia deskargetara pasatzen da, «Hasi guztiak» sakatzean bezala.',
   'settings.quietmode.title': 'Modu isila',
   'settings.quietmode.hint': 'Ilarak modu isila aktibatuta dagoen bitartean erabiltzen duen bigarren muga-multzo bat. Goiko ordutegiko leiho isil batek aktibatzen du, baita API edo MCP zerbitzarirako dei batek ere, eta baita zure media-zerbitzariko stream batek ere, behean hori aktibatzen duzunean. 0n uzten den eremu batek ohiko muga mantentzen du, beraz, adibidez, gauez deskarga kopurua bakarrik jaitsi dezakezu. Dagoeneko martxan dauden deskargek jarraitu egiten dute: zenbaki txikiagoak hurrengo abiatzen denari aplikatzen zaizkio, abiadura berehala.',
   'settings.quietmode.speedLimit': 'Abiadura-muga',

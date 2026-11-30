@@ -2021,6 +2021,8 @@ export const en = {
   'settings.schedule.action.resume': 'Resume',
   'settings.schedule.action.limit': 'Limit speed',
   'settings.schedule.action.quiet': 'Quiet mode',
+  'settings.schedule.action.confirm': 'Start the link collector',
+  'settings.schedule.confirmHint': 'At this time everything in the link collector moves to the downloads, as if you had pressed Start all.',
   'settings.schedule.limit': 'Speed limit',
   'settings.schedule.disabledOff': 'This schedule is switched off and never runs. The queue behaves as if it were not here.',
   'settings.schedule.activeNow': 'Active now, until {time}',

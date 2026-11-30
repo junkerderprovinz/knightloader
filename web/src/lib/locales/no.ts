@@ -2969,6 +2969,8 @@ export const no: Dict = {
   'settings.module.playback': 'Stille modus under avspilling',
   'archive.held': 'Venter på at avspillingen tar slutt',
   'settings.schedule.action.quiet': 'Stille modus',
+  'settings.schedule.action.confirm': 'Start linksamleren',
+  'settings.schedule.confirmHint': 'På dette tidspunktet flyttes alt i linksamleren til nedlastinger, som med «Start alle».',
   'settings.quietmode.title': 'Stille modus',
   'settings.quietmode.hint': 'Et ekstra sett med grenser som køen bruker mens stille modus er på. Et stille vindu i tidsplanen ovenfor slår den på, det gjør også et kall til API-et eller MCP-serveren, og det gjør også en strøm på medieserveren din når du har slått det på nedenfor. Et felt som står på 0, beholder den vanlige grensen, så du for eksempel bare kan senke antall nedlastinger om natten. Nedlastinger som allerede går, fortsetter: de lavere tallene gjelder for det som starter etterpå, hastigheten gjelder med en gang.',
   'settings.quietmode.speedLimit': 'Hastighetsgrense',

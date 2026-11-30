@@ -2966,6 +2966,8 @@ export const hu: Dict = {
   'settings.module.playback': 'Csendes mód lejátszás közben',
   'archive.held': 'A lejátszás végére vár',
   'settings.schedule.action.quiet': 'Csendes mód',
+  'settings.schedule.action.confirm': 'Linkgyűjtő indítása',
+  'settings.schedule.confirmHint': 'Ebben az időpontban a linkgyűjtő teljes tartalma a letöltésekhez kerül, mint az „Összes indítása” gombbal.',
   'settings.quietmode.title': 'Csendes mód',
   'settings.quietmode.hint': 'Egy második korlátkészlet, amelyet a sor addig használ, amíg a csendes mód be van kapcsolva. Bekapcsolja egy csendes ablak a fenti időzítésben, egy API- vagy MCP-kiszolgálóhívás is, és egy stream is a médiakiszolgálódon, ha ezt lent bekapcsolod. A 0-n hagyott mező megtartja a szokásos korlátot, így éjszakára például csak a letöltések számát csökkentheted. A már futó letöltések folytatódnak: a kisebb számok arra vonatkoznak, ami ezután indul, a sebesség azonnal érvényes.',
   'settings.quietmode.speedLimit': 'Sebességkorlát',

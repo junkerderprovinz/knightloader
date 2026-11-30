@@ -2965,6 +2965,8 @@ export const tr: Dict = {
   'settings.module.playback': 'Oynatma sırasında sessiz mod',
   'archive.held': 'Oynatmanın bitmesini bekliyor',
   'settings.schedule.action.quiet': 'Sessiz mod',
+  'settings.schedule.action.confirm': 'Bağlantı toplayıcıyı başlat',
+  'settings.schedule.confirmHint': 'Bu saatte bağlantı toplayıcıdaki her şey indirmelere geçer, tıpkı "Hepsini başlat" gibi.',
   'settings.quietmode.title': 'Sessiz mod',
   'settings.quietmode.hint': "Sessiz mod açıkken kuyruğun kullandığı ikinci bir sınır takımı. Onu yukarıdaki zaman çizelgesindeki sessiz bir aralık açar, API'ye ya da MCP sunucusuna yapılan bir çağrı da açar, aşağıda bunu açtığında medya sunucundaki bir yayın da açar. 0'da bırakılan bir alan olağan sınırı korur, böylece örneğin geceleri yalnızca indirme sayısını düşürebilirsin. Zaten süren indirmeler devam eder: düşük sayılar bundan sonra başlayanlar için geçerlidir, hız hemen geçerli olur.",
   'settings.quietmode.speedLimit': 'Hız sınırı',

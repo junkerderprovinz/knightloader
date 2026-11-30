@@ -45,6 +45,8 @@ function minuteOf(clock: string): number | null {
 export function stretches(entries: WeekEntry[]): Stretch[] {
   const out: Stretch[] = [];
   entries.forEach((e, entry) => {
+    // A row that starts the link collector is a moment, not a window.
+    if (e.action === 'confirm') return;
     const from = minuteOf(e.start);
     const to = minuteOf(e.end);
     if (from === null || to === null || from === to) return;

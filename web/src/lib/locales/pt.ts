@@ -2955,6 +2955,8 @@ export const pt: Dict = {
   'settings.module.playback': 'Modo silencioso durante a reprodução',
   'archive.held': 'À espera do fim da reprodução',
   'settings.schedule.action.quiet': 'Modo silencioso',
+  'settings.schedule.action.confirm': 'Iniciar o coletor de links',
+  'settings.schedule.confirmHint': 'Neste horário tudo o que estiver no coletor de links vai para os downloads, como em "Iniciar tudo".',
   'settings.quietmode.title': 'Modo silencioso',
   'settings.quietmode.hint': 'Um segundo conjunto de limites que a fila usa enquanto o modo silencioso está ligado. Liga-o uma janela silenciosa no horário acima, uma chamada à API ou ao servidor MCP e, depois de ligares essa opção abaixo, um stream no teu servidor multimédia. Um campo deixado a 0 mantém o limite habitual, por isso podes, por exemplo, baixar só o número de transferências à noite. As transferências que já estão a decorrer continuam: os números mais baixos valem para o que arrancar a seguir, a velocidade vale logo.',
   'settings.quietmode.speedLimit': 'Limite de velocidade',

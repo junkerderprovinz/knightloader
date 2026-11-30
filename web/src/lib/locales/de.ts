@@ -1818,6 +1818,8 @@ export const de: Dict = {
   'settings.schedule.action.resume': 'Fortsetzen',
   'settings.schedule.action.limit': 'Geschwindigkeit begrenzen',
   'settings.schedule.action.quiet': 'Ruhemodus',
+  'settings.schedule.action.confirm': 'Linksammler starten',
+  'settings.schedule.confirmHint': 'Zu dieser Uhrzeit geht alles aus dem Linksammler in die Downloads, wie mit „Alle starten“.',
   'settings.schedule.limit': 'Geschwindigkeitslimit',
   'settings.schedule.disabledOff':
     'Dieser Zeitplan ist ausgeschaltet und wird nie aktiv. Die Warteschlange verhält sich, als gäbe es ihn nicht.',

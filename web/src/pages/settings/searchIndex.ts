@@ -1076,7 +1076,7 @@ export const SETTINGS_INDEX: Record<string, SettingsCard[]> = {
       rows: [
         { key: 'settings.schedule.name' },
         { key: 'settings.schedule.action' },
-        { key: 'settings.schedule.start' },
+        { key: 'settings.schedule.start', hint: 'settings.schedule.confirmHint' },
         { key: 'settings.schedule.end', hint: 'settings.schedule.endHint' },
         { key: 'settings.schedule.limit' },
         { key: 'settings.schedule.days', hint: 'settings.schedule.daysHint' },

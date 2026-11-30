@@ -75,7 +75,19 @@ const (
 	// added here is another value a stored row can carry and every editor has
 	// to keep meaning.
 	ActionQuiet Action = "quiet"
+
+	// ActionConfirm moves everything waiting in the link collector into the
+	// queue at Start, the way a nightly "add downloads" does in JDownloader. It
+	// is a moment rather than a window: End is ignored, and the row never
+	// changes the State that At reports.
+	ActionConfirm Action = "confirm"
 )
+
+// Actions lists every action a row can carry, in menu order. It returns a
+// fresh slice on every call.
+func Actions() []Action {
+	return []Action{ActionPause, ActionResume, ActionLimit, ActionQuiet, ActionConfirm}
+}
 
 // Entry is one row of the user's timetable.
 type Entry struct {
@@ -183,16 +195,20 @@ func (e Entry) compile() (rule, error) {
 	if err != nil {
 		return rule{}, fmt.Errorf("start time: %w", err)
 	}
-	end, err := parseClock(e.End)
-	if err != nil {
-		return rule{}, fmt.Errorf("end time: %w", err)
-	}
-	if start == end {
-		// Read one way this is a whole day, read the other it is nothing. Guessing
-		// is the dangerous option: an accidental 00:00 to 00:00 pause taken as a
-		// whole day would hold the queue down forever with nothing on screen to
-		// explain it.
-		return rule{}, errors.New("start and end are the same minute; a window needs a length")
+	r := rule{start: start, action: e.Action, limit: e.Limit}
+	if e.Action != ActionConfirm {
+		end, err := parseClock(e.End)
+		if err != nil {
+			return rule{}, fmt.Errorf("end time: %w", err)
+		}
+		if start == end {
+			// Read one way this is a whole day, read the other it is nothing.
+			// Guessing is the dangerous option: an accidental 00:00 to 00:00 pause
+			// taken as a whole day would hold the queue down forever with nothing
+			// on screen to explain it.
+			return rule{}, errors.New("start and end are the same minute; a window needs a length")
+		}
+		r.end, r.wrap = end, end < start
 	}
 	if len(e.Days) == 0 {
 		// An empty list does not mean "every day". A pause window that applies
@@ -200,7 +216,6 @@ func (e Entry) compile() (rule, error) {
 		// than a row that refuses to save.
 		return rule{}, errors.New("pick at least one weekday")
 	}
-	r := rule{start: start, end: end, wrap: end < start, action: e.Action, limit: e.Limit}
 	for _, d := range e.Days {
 		if d < time.Sunday || d > time.Saturday {
 			return rule{}, fmt.Errorf("weekday %d is not a day (0 = Sunday .. 6 = Saturday)", int(d))
@@ -208,7 +223,7 @@ func (e Entry) compile() (rule, error) {
 		r.days[int(d)] = true
 	}
 	switch e.Action {
-	case ActionPause, ActionResume, ActionQuiet:
+	case ActionPause, ActionResume, ActionQuiet, ActionConfirm:
 	case ActionLimit:
 		if e.Limit < 0 {
 			return rule{}, errors.New("a speed limit cannot be negative (0 means unlimited)")
@@ -272,7 +287,7 @@ func (r rule) covers(t time.Time) bool {
 func (s Schedule) At(t time.Time, base State) State {
 	out := base
 	for _, r := range s.rules {
-		if !r.covers(t) {
+		if r.action == ActionConfirm || !r.covers(t) {
 			continue
 		}
 		switch r.action {
@@ -336,7 +351,7 @@ func (s Schedule) boundaries(t time.Time) []time.Time {
 		// time.Date would normalise that into a neighbouring day.
 		wd := int(time.Date(y, mo, d+off, 12, 0, 0, 0, time.UTC).Weekday())
 		for _, r := range s.rules {
-			if !r.days[wd] {
+			if !r.days[wd] || r.action == ActionConfirm {
 				continue
 			}
 			// Each edge is built from its own wall-clock fields rather than by
@@ -365,6 +380,48 @@ func (s Schedule) boundaries(t time.Time) []time.Time {
 
 	slices.SortFunc(out, func(a, b time.Time) int { return a.Compare(b) })
 	return out
+}
+
+// ConfirmsBetween lists the moments in (from, to] at which an ActionConfirm row
+// fires, in order and without repeats. Each row fires once a day: on the day the
+// clocks go back its time happens twice and only the first pass counts, and on
+// the day they go forward a time inside the gap does not happen at all.
+func (s Schedule) ConfirmsBetween(from, to time.Time) []time.Time {
+	loc := from.Location()
+	y, mo, d := from.Date()
+	ty, tmo, td := to.In(loc).Date()
+	last := time.Date(ty, tmo, td, 12, 0, 0, 0, time.UTC)
+
+	var out []time.Time
+	for off := 0; ; off++ {
+		// Days are counted at midday in UTC for the reason boundaries gives.
+		day := time.Date(y, mo, d+off, 12, 0, 0, 0, time.UTC)
+		if day.After(last) {
+			break
+		}
+		wd := int(day.Weekday())
+		for _, r := range s.rules {
+			if r.action != ActionConfirm || !r.days[wd] {
+				continue
+			}
+			at := wallInstants(y, mo, d+off, r.start/60, r.start%60, loc)
+			if len(at) > 0 && at[0].After(from) && !at[0].After(to) {
+				out = append(out, at[0])
+			}
+		}
+	}
+	slices.SortFunc(out, func(a, b time.Time) int { return a.Compare(b) })
+	return slices.CompactFunc(out, func(a, b time.Time) bool { return a.Equal(b) })
+}
+
+// NextConfirm returns the first moment after t at which an ActionConfirm row
+// fires, or false when the timetable has none.
+func (s Schedule) NextConfirm(t time.Time) (time.Time, bool) {
+	at := s.ConfirmsBetween(t, t.Add(time.Duration(horizonDays+1)*24*time.Hour))
+	if len(at) == 0 {
+		return time.Time{}, false
+	}
+	return at[0], true
 }
 
 // wallInstants returns every instant whose local clock reads h:m on the given

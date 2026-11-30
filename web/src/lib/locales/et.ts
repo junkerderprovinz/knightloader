@@ -2957,6 +2957,8 @@ export const et: Dict = {
   'settings.module.playback': 'Vaikne režiim esituse ajal',
   'archive.held': 'Ootab esituse lõppu',
   'settings.schedule.action.quiet': 'Vaikne režiim',
+  'settings.schedule.action.confirm': 'Käivita linkide koguja',
+  'settings.schedule.confirmHint': 'Sel kellaajal liigub kõik linkide kogujast allalaadimistesse, nagu nupuga „Käivita kõik“.',
   'settings.quietmode.title': 'Vaikne režiim',
   'settings.quietmode.hint': 'Teine piirangute komplekt, mida järjekord kasutab, kui vaikne režiim on sees. Selle lülitab sisse vaikne aken ülal olevas ajakavas, samuti päring API või MCP-serveri kaudu ning samuti voog sinu meediaserveris, kui oled selle allpool sisse lülitanud. Väljale 0 jäetud väärtus hoiab tavalist piirangut, nii et saad näiteks öösel vähendada ainult allalaadimiste arvu. Juba käivad allalaadimised jätkuvad: väiksemad arvud kehtivad sellele, mis järgmisena käivitub, kiirus kehtib kohe.',
   'settings.quietmode.speedLimit': 'Kiiruspiirang',

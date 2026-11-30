@@ -2951,6 +2951,8 @@ export const pl: Dict = {
   'settings.module.playback': 'Tryb cichy podczas odtwarzania',
   'archive.held': 'Czeka na koniec odtwarzania',
   'settings.schedule.action.quiet': 'Tryb cichy',
+  'settings.schedule.action.confirm': 'Uruchom kolektor linków',
+  'settings.schedule.confirmHint': 'O tej godzinie wszystko z kolektora linków trafia do pobierania, tak jak po kliknięciu „Uruchom wszystkie”.',
   'settings.quietmode.title': 'Tryb cichy',
   'settings.quietmode.hint': 'Drugi zestaw limitów, z którego kolejka korzysta, gdy tryb cichy jest włączony. Włącza go ciche okno w harmonogramie powyżej, wywołanie API lub serwera MCP, a także stream na twoim serwerze mediów, gdy włączysz to poniżej. Pole zostawione na 0 zachowuje zwykły limit, więc możesz na przykład w nocy obniżyć tylko liczbę pobrań. Pobrania, które już trwają, idą dalej: niższe liczby dotyczą tego, co startuje jako następne, prędkość obowiązuje od razu.',
   'settings.quietmode.speedLimit': 'Limit prędkości',
