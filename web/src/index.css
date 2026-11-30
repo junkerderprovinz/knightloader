@@ -2907,22 +2907,6 @@ body {
       glim-fade-in var(--motion-content-dur) ease-out both;
   }
 
-  /* The overview's ring. Its segments draw in one after another when the page
-     opens, a kind that takes a turn for the worse pulses once, and the arc of
-     a running queue follows its figure. At "off" the durations are 0, so the
-     ring stands as it is. The second class outweighs the app's one transition
-     set, which would otherwise replace the arc's. */
-  .kl-ring-seg {
-    animation: kl-ring-draw var(--motion-check-dur) ease-out backwards;
-    animation-delay: calc(var(--seg-i, 0) * var(--motion-stagger-step) * 4);
-  }
-  .kl-ring-seg.kl-ring-worse {
-    animation: kl-ring-pulse var(--motion-confirm-dur) ease-in-out;
-  }
-  .kl-ring .kl-ring-progress {
-    transition: stroke-dashoffset var(--motion-content-dur) linear;
-  }
-
   /* The progress bar's front edge breathes on glim-pulse while bytes are
      moving. .kl-bar-edge is the mark; .kl-bar-edge-live is the caller saying
      the download is moving, so finished and paused rows stay still and only the
@@ -4172,16 +4156,6 @@ body {
 @keyframes kl-count-roll {
   from { transform: translateY(-45%); }
   to   { transform: none; }
-}
-
-/* A ring segment growing from its start to the length its attribute gives. */
-@keyframes kl-ring-draw {
-  from { stroke-dasharray: 0 var(--ring-round); }
-}
-
-/* A ring segment swelling once. */
-@keyframes kl-ring-pulse {
-  50% { stroke-width: 11; opacity: .55; }
 }
 
 /* The doze: two blinks, the second slower, then a settle. It ends dimmed and
@@ -8181,4 +8155,82 @@ a.glim-version-number {
 }
 .glim-settings-page > .glim-settings-back {
   margin-block-end: var(--space-8);
+}
+
+/* GlimStone's status summary, which opens the overview. */
+@layer components {
+  .glim-status-summary {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-8);
+  }
+  .glim-status-summary-line {
+    display: flex;
+    align-items: center;
+    gap: var(--space-6);
+  }
+  .glim-status-summary-mark {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: 50%;
+  }
+  .glim-status-summary-mark > svg {
+    width: var(--glyph-l);
+    height: var(--glyph-l);
+  }
+  .glim-status-summary[data-tone="ok"] .glim-status-summary-mark { background-color: var(--status-ok-bg); color: var(--status-ok-text); }
+  .glim-status-summary[data-tone="warn"] .glim-status-summary-mark { background-color: var(--status-warn-bg); color: var(--status-warn-text); }
+  .glim-status-summary[data-tone="fail"] .glim-status-summary-mark { background-color: var(--status-fail-bg); color: var(--status-fail-text); }
+  .glim-status-summary-title {
+    margin: 0;
+    font-size: var(--text-title);
+    font-weight: 600;
+    color: var(--stone-text);
+  }
+  .glim-status-summary-detail {
+    margin: var(--space-1) 0 0;
+    font-size: var(--text-subline);
+    color: var(--stone-text-sub);
+  }
+  .glim-status-summary-needs {
+    display: grid;
+    margin: 0;
+    padding: var(--space-4);
+    list-style: none;
+  }
+  .glim-status-summary-need {
+    display: flex;
+    align-items: center;
+    gap: var(--space-6);
+    min-height: var(--row-h);
+    padding-block: var(--space-2);
+    padding-inline: var(--row-pad) var(--space-4);
+    border-radius: var(--radius-control);
+    cursor: pointer;
+  }
+  .glim-status-summary-need:hover { background-color: var(--hover); }
+  .glim-status-summary-need:hover > .glim-btn-subtle:not(:disabled, :hover, :focus-visible) { background-color: var(--hover-raised); }
+  .glim-status-summary-count {
+    display: inline-grid;
+    flex: none;
+    place-items: center;
+    min-width: 1.75rem;
+    height: 1.5rem;
+    padding-inline: var(--space-4);
+    border-radius: var(--radius-pill);
+    font-size: var(--text-subline);
+    font-weight: 600;
+  }
+  .glim-status-summary-count[data-tone="warn"] { background-color: var(--status-warn-bg-strong); color: var(--status-warn-text); }
+  .glim-status-summary-count[data-tone="fail"] { background-color: var(--status-fail-bg); color: var(--status-fail-text); }
+  .glim-status-summary-label {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+  @media (forced-colors: active) {
+    :is(.glim-status-summary-mark, .glim-status-summary-count) { border: 1px solid CanvasText; }
+  }
 }

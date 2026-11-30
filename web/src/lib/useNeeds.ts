@@ -167,8 +167,6 @@ function answered(key: string, tasks: readonly Task[], a: Ambient): boolean {
 
 export interface NeedsFeed {
   needs: Need[];
-  /** What was marked as done, for the ring. */
-  done: ReadonlySet<string>;
   /** markDone sets a need aside until the thing behind it changes. */
   markDone: (need: Need) => void;
   /** restore brings back what markDone set aside. */
@@ -224,5 +222,5 @@ export function useNeeds(tasks: Record<string, Task>): NeedsFeed {
     [setStored],
   );
 
-  return { needs, done, markDone, restore };
+  return { needs, markDone, restore };
 }

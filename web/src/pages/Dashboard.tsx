@@ -37,8 +37,7 @@ import { ProgressBar } from '../components/ProgressBar';
 import { StatusPill, rowState } from '../components/StatusPill';
 import { InstanceRow } from '../components/InstanceCard';
 import { TorrentCard } from '../components/TorrentCard';
-import { NeedsCard } from '../components/NeedsCard';
-import { OverviewHero } from '../components/OverviewHero';
+import { OverviewSummary } from '../components/OverviewSummary';
 import { TransferFlow } from '../components/pictures/TransferFlow';
 import { PageAction, PageActions } from '../components/PageActions';
 import { Tabs } from '../components/Tabs';
@@ -56,7 +55,6 @@ import {
 } from '../lib/icons';
 
 const CARD_NAME: Record<OverviewCard, TranslationKey> = {
-  needs: 'overview.needs.title',
   speed: 'overview.totalSpeed',
   flow: 'overview.flow.title',
   recent: 'overview.recent',
@@ -147,8 +145,6 @@ export function Dashboard() {
 
   function body(id: OverviewCard, hue: number): ReactNode {
     switch (id) {
-      case 'needs':
-        return <NeedsCard feed={feed} hue={hue} />;
       case 'speed':
         return (
           // A hand-rolled card, so the hue class and properties are set here
@@ -289,7 +285,7 @@ export function Dashboard() {
     <div className="flex flex-col gap-10">
       <PageHeader title={t('overview.title')} />
 
-      <OverviewHero tasks={list} needs={feed.needs} done={feed.done} />
+      <OverviewSummary tasks={list} feed={feed} />
 
       {editing && (
         <div className="flex flex-wrap items-center justify-end gap-3">
