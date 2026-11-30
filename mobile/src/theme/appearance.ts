@@ -317,6 +317,9 @@ export function softOn(hex: string, alpha = 0.14): string {
 export interface InstanceAppearance {
   shape?: string;
   accent?: string;
+  light?: string;
+  glyphs?: string;
+  layout?: string;
   rainbow?: boolean;
   rainbowReactive?: boolean;
   rainbowRotate?: boolean;

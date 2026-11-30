@@ -489,9 +489,9 @@ export function captchaErrorText(t: (key: TranslationKey) => string, e: unknown)
 }
 
 /**
- * fetchAppearance reads the accent, the shape and the rainbow state an instance
- * is configured with, so the app shows the same product as that instance's own
- * web UI.
+ * fetchAppearance reads the accent, the shape, the light, the glyph style, the
+ * layout and the rainbow state an instance is configured with, so the app shows
+ * the same product as that instance's own web UI.
  *
  * It reads GET /api/appearance rather than picking the fields out of
  * /api/settings, which would hand a sibling every download path and connection
@@ -504,16 +504,7 @@ export function captchaErrorText(t: (key: TranslationKey) => string, e: unknown)
  */
 export async function fetchAppearance(conn: ServerConnection): Promise<InstanceAppearance | undefined> {
   try {
-    const s = await request<Record<string, unknown>>(conn, '/api', '/appearance');
-    return {
-      shape: typeof s.shape === 'string' ? s.shape : undefined,
-      accent: typeof s.accent === 'string' ? s.accent : undefined,
-      rainbow: !!s.rainbow,
-      rainbowReactive: !!s.rainbowReactive,
-      rainbowRotate: !!s.rainbowRotate,
-      rainbowSeed: typeof s.rainbowSeed === 'number' ? s.rainbowSeed : 0,
-      rainbowPalette: Array.isArray(s.rainbowPalette) ? (s.rainbowPalette as string[]) : undefined,
-    };
+    return appearanceOf(await request<Record<string, unknown>>(conn, '/api', '/appearance'));
   } catch {
     return undefined;
   }
@@ -556,9 +547,18 @@ export async function setRainbowPalette(
     method: 'POST',
     body: JSON.stringify({ rainbowPalette: palette }),
   });
+  return appearanceOf(s);
+}
+
+/** appearanceOf keeps the fields of an /api/appearance answer that have the type they should. */
+function appearanceOf(s: Record<string, unknown>): InstanceAppearance {
+  const text = (v: unknown) => (typeof v === 'string' ? v : undefined);
   return {
-    shape: typeof s.shape === 'string' ? s.shape : undefined,
-    accent: typeof s.accent === 'string' ? s.accent : undefined,
+    shape: text(s.shape),
+    accent: text(s.accent),
+    light: text(s.light),
+    glyphs: text(s.glyphs),
+    layout: text(s.layout),
     rainbow: !!s.rainbow,
     rainbowReactive: !!s.rainbowReactive,
     rainbowRotate: !!s.rainbowRotate,

@@ -262,7 +262,13 @@ export default function SettingsScreen({
   const [override, setOverride] = useState<string | null>(null);
   // The theme is left out: it is the phone's own, and choosing one takes nothing
   // over from the instance.
-  const anyOverride = overridden.accent || overridden.shape || overridden.rainbow;
+  const anyOverride =
+    overridden.accent ||
+    overridden.shape ||
+    overridden.rainbow ||
+    overridden.light ||
+    overridden.glyphs ||
+    overridden.layout;
   const following = !anyOverride;
   const [nameDraft, setNameDraft] = useState(chosenDeviceName);
   const nameRef = useRef(nameDraft);
@@ -544,46 +550,6 @@ export default function SettingsScreen({
           }
         />
 
-        {/* Light, glyphs and layout belong to this phone, as the theme and
-            OLED do, so following the instance leaves them alone. */}
-        <View style={styles.options}>
-          <View style={[styles.axisLabelGroup, styles.axisLabelLine]}>
-            <Text style={[styles.axisLabel, styles.axisLabelInline, { color: c.textSub }]}>{t('settings.light')}</Text>
-            <InfoTip text={t('settings.lightHint')} />
-          </View>
-          <WellSelector
-            options={(stoneFound ? LIGHT_STORED : LIGHT_LEVELS).map((l) => ({ value: l, label: t(LIGHT_LABELS[l]) }))}
-            value={light}
-            hue={3}
-            onPick={(v) => {
-              // Taps on a chosen glow count toward the hidden stone.
-              const found = stoneTap(stoneTaps.current, v, light);
-              if (found) setStoneFound(true);
-              setLight(found ?? v);
-            }}
-          />
-          <View style={[styles.axisLabelGroup, styles.axisLabelLine]}>
-            <Text style={[styles.axisLabel, styles.axisLabelInline, { color: c.textSub }]}>{t('settings.glyphs')}</Text>
-            <InfoTip text={t('settings.glyphsHint')} />
-          </View>
-          <WellSelector
-            options={GLYPH_STYLES.map((g) => ({ value: g, label: t(g === 'line' ? 'settings.glyphs.line' : 'settings.glyphs.filled') }))}
-            value={glyphs}
-            hue={4}
-            onPick={setGlyphs}
-          />
-          <View style={[styles.axisLabelGroup, styles.axisLabelLine]}>
-            <Text style={[styles.axisLabel, styles.axisLabelInline, { color: c.textSub }]}>{t('settings.layout')}</Text>
-            <InfoTip text={t('settings.layoutHint')} />
-          </View>
-          <WellSelector
-            options={LAYOUTS.map((l) => ({ value: l, label: t(l === 'flat' ? 'settings.layout.flat' : 'settings.layout.cards') }))}
-            value={layout}
-            hue={5}
-            onPick={setLayout}
-          />
-        </View>
-
         {/* A switch rather than a link that appears once something is
             overridden: following the instance is a state, and a state gets the
             control every state in this family gets. Off snapshots the current
@@ -628,6 +594,41 @@ export default function SettingsScreen({
               if (found) setLeafFound(true);
               setShape(found ?? v);
             }}
+          />
+          <View style={[styles.axisLabelGroup, styles.axisLabelLine]}>
+            <Text style={[styles.axisLabel, styles.axisLabelInline, { color: c.textSub }]}>{t('settings.light')}</Text>
+            <InfoTip text={t('settings.lightHint')} />
+          </View>
+          <WellSelector
+            options={(stoneFound ? LIGHT_STORED : LIGHT_LEVELS).map((l) => ({ value: l, label: t(LIGHT_LABELS[l]) }))}
+            value={light}
+            hue={3}
+            onPick={(v) => {
+              // Taps on a chosen glow count toward the hidden stone.
+              const found = stoneTap(stoneTaps.current, v, light);
+              if (found) setStoneFound(true);
+              setLight(found ?? v);
+            }}
+          />
+          <View style={[styles.axisLabelGroup, styles.axisLabelLine]}>
+            <Text style={[styles.axisLabel, styles.axisLabelInline, { color: c.textSub }]}>{t('settings.glyphs')}</Text>
+            <InfoTip text={t('settings.glyphsHint')} />
+          </View>
+          <WellSelector
+            options={GLYPH_STYLES.map((g) => ({ value: g, label: t(g === 'line' ? 'settings.glyphs.line' : 'settings.glyphs.filled') }))}
+            value={glyphs}
+            hue={4}
+            onPick={setGlyphs}
+          />
+          <View style={[styles.axisLabelGroup, styles.axisLabelLine]}>
+            <Text style={[styles.axisLabel, styles.axisLabelInline, { color: c.textSub }]}>{t('settings.layout')}</Text>
+            <InfoTip text={t('settings.layoutHint')} />
+          </View>
+          <WellSelector
+            options={LAYOUTS.map((l) => ({ value: l, label: t(l === 'flat' ? 'settings.layout.flat' : 'settings.layout.cards') }))}
+            value={layout}
+            hue={5}
+            onPick={setLayout}
           />
 
           {/* Label left, swatches right, one row, the shape the web interface's
