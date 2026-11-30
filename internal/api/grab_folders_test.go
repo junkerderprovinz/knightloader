@@ -112,15 +112,21 @@ func TestSonarrsCleanupOfAGrabFromSABnzbdLeavesEverythingElse(t *testing.T) {
 			}
 
 			rows := map[string]map[string]any{}
-			waitUntil(t, "both grabs to finish", func() bool {
+			for deadline := time.Now().Add(20 * time.Second); len(rows) < 2; time.Sleep(20 * time.Millisecond) {
+				if time.Now().After(deadline) {
+					// Where each task stands says why a grab never finished.
+					tasks, _ := json.Marshal(a.Tasks())
+					_, queue := sabGet(t, srv, key, map[string]string{"mode": "queue"})
+					_, history := sabGet(t, srv, key, map[string]string{"mode": "history"})
+					t.Fatalf("both grabs did not finish: queue %v, history %v, tasks %s", queue, history, tasks)
+				}
 				_, doc := sabGet(t, srv, key, map[string]string{"mode": "history", "category": "tv"})
 				for _, row := range slots(t, doc, "history") {
 					if row["status"] == "Completed" {
 						rows[row["nzo_id"].(string)] = row
 					}
 				}
-				return len(rows) == 2
-			})
+			}
 			for id, file := range grabs {
 				path := sonarrOutputPath(rows[id]["storage"].(string), rows[id]["name"].(string))
 				if got := filesUnder(t, path); !slices.Equal(got, []string{file}) {
