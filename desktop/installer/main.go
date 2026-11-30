@@ -1,8 +1,9 @@
 // Command installer installs KnightLoader on Windows and Linux. The desktop
 // build (scripts/desktop.mjs) copies the program and UnRAR into payload/ and
 // builds this around it; on macOS the app ships as a disk image instead.
-// yt-dlp, ffmpeg, Deno, Java and JDownloader are too large or change too often
-// for the payload, so the window fetches them into the data folder at the end.
+// yt-dlp, ffmpeg, Deno, Java, JDownloader and qBittorrent are too large or
+// change too often for the payload, so the window fetches them into the data
+// folder at the end.
 package main
 
 import (

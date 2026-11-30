@@ -8,6 +8,7 @@ import (
 	"github.com/junkerderprovinz/pommelporter"
 
 	"github.com/junkerderprovinz/knightloader/internal/checksum"
+	"github.com/junkerderprovinz/knightloader/internal/desktopdata"
 	"github.com/junkerderprovinz/knightloader/internal/httpx"
 )
 
@@ -31,15 +32,19 @@ func TestTheCauseOfAFailedFetchReachesTheWindow(t *testing.T) {
 }
 
 func TestTheInstallerFetchesEveryComponent(t *testing.T) {
-	var ids []string
-	for _, c := range components(t.TempDir()) {
-		if c.Target == "" || c.Fetch == nil || c.Name["en"] == "" {
-			t.Errorf("%s is missing its target, its fetch or its name", c.ID)
-		}
-		ids = append(ids, c.ID)
+	dir := t.TempDir()
+	var want, got []string
+	for _, c := range desktopdata.Components(dir) {
+		want = append(want, c.ID+" "+c.Target)
 	}
-	if fmt.Sprint(ids) != "[yt-dlp ffmpeg deno java jdownloader]" {
-		t.Fatalf("components %v", ids)
+	for _, c := range components(dir) {
+		if c.Fetch == nil || c.Name["en"] == "" {
+			t.Errorf("%s is missing its fetch or its name", c.ID)
+		}
+		got = append(got, c.ID+" "+c.Target)
+	}
+	if fmt.Sprint(got) != fmt.Sprint(want) {
+		t.Fatalf("the installer fetches %v, want what the app looks for: %v", got, want)
 	}
 }
 

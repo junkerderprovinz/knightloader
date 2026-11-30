@@ -831,6 +831,17 @@ jobs:
       - name: Test the test build
         run: go test -tags gtk3,updatetest . -count=1 -run 'Sample|TheTestBuild'
 
+      # The installer is a module of its own, which ./... above stops short of.
+      # It embeds payload/, which only scripts/desktop.mjs fills, so a stand-in
+      # program takes the place of the real one.
+      - name: Test the installer
+        working-directory: desktop/installer
+        run: |
+          mkdir -p payload
+          echo stand-in > payload/KnightLoader
+          go vet -tags gtk3 ./...
+          go test -tags gtk3 ./... -count=1
+
       # desktop.yml cross-builds the Windows arm64 bundle without cgo, so a
       # dependency that starts to need it fails here rather than at a release.
       - name: Build for Windows arm64
