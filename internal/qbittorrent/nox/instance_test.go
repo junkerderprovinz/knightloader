@@ -96,6 +96,15 @@ func TestOneThatIgnoresTheShutdownIsEndedAnyway(t *testing.T) {
 }
 
 func TestALeftoverFromALastRunIsAskedToQuitBeforeTheNextStarts(t *testing.T) {
+	for name, mode := range map[string]string{
+		"that answers the shutdown":  fakeGood,
+		"whose answer does not come": fakeQuitsUnanswered,
+	} {
+		t.Run(name, func(t *testing.T) { leftoverQuitsBeforeTheNextStarts(t, mode) })
+	}
+}
+
+func leftoverQuitsBeforeTheNextStarts(t *testing.T, mode string) {
 	profile := t.TempDir()
 	// What a crash leaves: a qBittorrent on the saved port with the saved
 	// login, which nobody supervises.
@@ -110,7 +119,7 @@ func TestALeftoverFromALastRunIsAskedToQuitBeforeTheNextStarts(t *testing.T) {
 	if err := WriteConfig(profile, Config{Port: l.Port, Username: l.Username, Password: l.Password}); err != nil {
 		t.Fatal(err)
 	}
-	leftover := exec.Command(fakeBinary(t, fakeGood), "--profile="+profile)
+	leftover := exec.Command(fakeBinary(t, mode), "--profile="+profile)
 	if err := leftover.Start(); err != nil {
 		t.Fatal(err)
 	}

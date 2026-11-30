@@ -29,6 +29,9 @@ const (
 	fakeGood          = "good"
 	fakeCrashOnce     = "crash-once"
 	fakeDeafToRequest = "deaf"
+	// fakeQuitsUnanswered breaks off the shutdown call and quits a moment
+	// later, as a busy qBittorrent's answer can be lost on the way.
+	fakeQuitsUnanswered = "quits-unanswered"
 )
 
 func TestMain(m *testing.M) {
@@ -96,7 +99,21 @@ func fakeMain(mode string) {
 		os.Exit(4)
 	}
 	fmt.Fprintf(os.Stderr, "pid %d listening on %s\n", os.Getpid(), ln.Addr())
-	http.Serve(ln, q)
+	var h http.Handler = q
+	if mode == fakeQuitsUnanswered {
+		h = http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			if r.URL.Path != "/api/v2/app/shutdown" {
+				q.ServeHTTP(w, r)
+				return
+			}
+			if conn, _, err := http.NewResponseController(w).Hijack(); err == nil {
+				conn.Close()
+			}
+			time.Sleep(300 * time.Millisecond)
+			os.Exit(0)
+		})
+	}
+	http.Serve(ln, h)
 }
 
 func iniValues(conf []byte) map[string]string {
