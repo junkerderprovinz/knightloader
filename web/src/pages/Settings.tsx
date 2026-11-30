@@ -484,7 +484,6 @@ function SettingsColumn({ pages, children }: { pages: FeaturePage[]; children: R
   const [order, setOrder] = useUIState<string[]>('settingsTabOrder', []);
   return (
     <SettingsNav
-      data-new="settings-groups"
       groups={useNavGroups(pages)}
       value={here?.params.page ?? null}
       label={t('settings.title')}
