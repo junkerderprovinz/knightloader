@@ -69,14 +69,24 @@ The installed app keeps the switch in that file too and only watches the entry's
 `DisplayVersion` for a newer version to announce. Any other copy is portable and
 updates itself.
 
-The Updates card's **Install now** (`POST /api/system/update-install`) does not
-wait for either. The installed copy starts `KnightLoader.exe --update --now`
-with `runas`, so Windows asks for an administrator, and that run does what the
-task does, whatever the switch says. It records how far it has come in
-`update-progress.json` beside `update.log`, which the window follows, and once
-the entry's `DisplayVersion` is newer the card offers the restart. A portable
-copy runs the daily download and swap at once. The card polls the same route with
-GET for the progress and for any error.
+The Version card's **Update now** (`POST /api/system/update-install`) does not
+wait for either, and restarts into the new version once it is in place. The
+installed copy writes the time of the request as `updateRequested` into the
+switch file and starts the task through the Task Scheduler (`internal/schedtask`).
+The task honours a request newer than its last record and at most ten minutes
+old, whatever the switch says, and records how far it has come in
+`update-progress.json` beside `update.log`, which the window follows. Starting
+the task takes an entry for `IU` in its security descriptor, which the installer
+adds after an install and every run of the task adds where it is missing. Without
+it the window starts `KnightLoader.exe --update --now` with `runas`, so Windows
+asks for an administrator, and that run does the same. A portable copy runs the
+daily download and swap at once. The card polls the same route with GET for the
+progress and for any error, and **Restart now** (`POST /api/system/update-restart`)
+restarts into a version that already waits.
+
+The task's run skips a `KnightLoader.exe.old` that still runs without logging an
+error. Only the task may remove it from Program Files, so an installed copy that
+finds it beside itself at start starts the task once.
 
 To try the whole path locally, build with `-tags updatetest`. That build reads
 `KL_UPDATE_API` (a stand-in for `https://api.github.com` that serves

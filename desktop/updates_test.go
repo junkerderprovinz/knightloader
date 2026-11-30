@@ -19,6 +19,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/junkerderprovinz/knightloader/internal/settings"
 	"github.com/junkerderprovinz/knightloader/internal/update"
 )
 
@@ -67,17 +68,27 @@ func sumsOf(files map[string][]byte) string {
 }
 
 // testUpdater runs v1.3.0 from a program file of its own and asks srv for
-// releases. For the copy installed for all users, a stand-in for the elevated
-// run records the version it puts in place in *installed.
+// releases. For the copy installed for all users, a stand-in for the
+// scheduled task records the version it puts in place in *installed.
 func testUpdater(t *testing.T, srv *httptest.Server) (*updater, *string) {
 	t.Helper()
 	platform := runtime.GOOS + "/" + runtime.GOARCH
-	prevElevated, prevInstalled := updateElevated, installedVersion
-	t.Cleanup(func() { updateElevated, installedVersion = prevElevated, prevInstalled })
+	prevTask, prevElevated, prevInstalled, prevStart := updateThroughTask, updateElevated, installedVersion, startUpdateTask
+	t.Cleanup(func() {
+		updateThroughTask, updateElevated, installedVersion, startUpdateTask = prevTask, prevElevated, prevInstalled, prevStart
+	})
 	installed := "1.3.0"
 	installedVersion = func() string { return installed }
-	updateElevated = func(context.Context, func(update.Progress)) error {
+	updateThroughTask = func(context.Context, func(update.Progress)) error {
 		installed = "1.4.0"
+		return nil
+	}
+	updateElevated = func(context.Context, func(update.Progress)) error {
+		t.Error("asked Windows for an administrator")
+		return nil
+	}
+	startUpdateTask = func() error {
+		t.Error("started the update task")
 		return nil
 	}
 
@@ -136,11 +147,11 @@ func TestInstallOfTheInstalledCopyEndsReadyForARestart(t *testing.T) {
 	}
 }
 
-func TestInstallOfTheInstalledCopyShowsHowFarTheElevatedRunHasCome(t *testing.T) {
+func TestInstallOfTheInstalledCopyShowsHowFarTheTaskHasCome(t *testing.T) {
 	srv := fakeGitHub(t, "v1.4.0", nil, "")
 	up, installed := testUpdater(t, srv)
 	halfway, carryOn := make(chan struct{}), make(chan struct{})
-	updateElevated = func(_ context.Context, progress func(update.Progress)) error {
+	updateThroughTask = func(_ context.Context, progress func(update.Progress)) error {
 		progress(update.Progress{State: update.Downloading, Version: "1.4.0", Done: 40, Total: 100})
 		close(halfway)
 		<-carryOn
@@ -161,9 +172,33 @@ func TestInstallOfTheInstalledCopyShowsHowFarTheElevatedRunHasCome(t *testing.T)
 	}
 }
 
+// A task that signed-in users may not start, as an older installer left it,
+// takes an administrator instead.
+func TestInstallOfTheInstalledCopyAsksForAnAdministratorWhenTheTaskIsClosed(t *testing.T) {
+	srv := fakeGitHub(t, "v1.4.0", nil, "")
+	up, installed := testUpdater(t, srv)
+	updateThroughTask = func(context.Context, func(update.Progress)) error {
+		return fmt.Errorf("%w: access denied", errTaskUnavailable)
+	}
+	updateElevated = func(context.Context, func(update.Progress)) error {
+		*installed = "1.4.0"
+		return nil
+	}
+
+	if err := up.install(context.Background(), true); err != nil {
+		t.Fatal(err)
+	}
+	if got := settled(t, up); got.State != update.Ready || got.Version != "1.4.0" {
+		t.Fatalf("install ended at %+v, want 1.4.0 ready", got)
+	}
+}
+
 func TestInstallOfTheInstalledCopySaysWhenWindowsRefused(t *testing.T) {
 	srv := fakeGitHub(t, "v1.4.0", nil, "")
 	up, _ := testUpdater(t, srv)
+	updateThroughTask = func(context.Context, func(update.Progress)) error {
+		return errTaskUnavailable
+	}
 	updateElevated = func(context.Context, func(update.Progress)) error {
 		return errors.New("permission to run it was refused")
 	}
@@ -183,7 +218,7 @@ func TestInstallOfTheInstalledCopySaysWhenWindowsRefused(t *testing.T) {
 func TestInstallOfTheInstalledCopySaysWhenNothingNewerWasPutInPlace(t *testing.T) {
 	srv := fakeGitHub(t, "v1.4.0", nil, "")
 	up, _ := testUpdater(t, srv)
-	updateElevated = func(context.Context, func(update.Progress)) error { return nil }
+	updateThroughTask = func(context.Context, func(update.Progress)) error { return nil }
 
 	if err := up.install(context.Background(), true); err != nil {
 		t.Fatal(err)
@@ -248,8 +283,8 @@ func TestInstallOfAPortableCopyPutsTheNewVersionInPlace(t *testing.T) {
 	files := map[string][]byte{"knightloader-test.zip": zippedProgram("new program")}
 	srv := fakeGitHub(t, "v1.4.0", files, sumsOf(files))
 	up, _ := testUpdater(t, srv)
-	updateElevated = func(context.Context, func(update.Progress)) error {
-		t.Error("a portable copy asked for an elevated run")
+	updateThroughTask = func(context.Context, func(update.Progress)) error {
+		t.Error("a portable copy started the update task")
 		return nil
 	}
 
@@ -287,4 +322,225 @@ func TestAnAppImageUpdatesItsOwnFile(t *testing.T) {
 	if got := up.u.Assets["linux/amd64"]; got != "knightloader-linux-amd64.AppImage" {
 		t.Errorf("the update downloads %q on linux/amd64, want the AppImage", got)
 	}
+}
+
+func TestUpdateNowRestartsIntoTheNewVersion(t *testing.T) {
+	files := map[string][]byte{"knightloader-test.zip": zippedProgram("new program")}
+	srv := fakeGitHub(t, "v1.4.0", files, sumsOf(files))
+	up, _ := testUpdater(t, srv)
+	restarted := make(chan string, 1)
+	up.restart = func() bool {
+		restarted <- up.readyVersion()
+		return true
+	}
+
+	if err := up.install(context.Background(), false); err != nil {
+		t.Fatal(err)
+	}
+	select {
+	case v := <-restarted:
+		if v != "1.4.0" {
+			t.Errorf("restarted with %q waiting, want 1.4.0", v)
+		}
+	case <-time.After(10 * time.Second):
+		t.Fatalf("no restart after the install ended at %+v", up.currentProgress())
+	}
+}
+
+func TestUpdateNowDoesNotRestartWhenNothingWasPutInPlace(t *testing.T) {
+	srv := fakeGitHub(t, "v1.3.0", nil, "")
+	up, _ := testUpdater(t, srv)
+	up.restart = func() bool {
+		t.Error("restarted without a new version")
+		return true
+	}
+
+	if err := up.install(context.Background(), false); err != nil {
+		t.Fatal(err)
+	}
+	if got := settled(t, up); got.State != update.Failed {
+		t.Fatalf("install ended at %+v, want a failure", got)
+	}
+}
+
+// The daily run may already be under way when Update now starts the task,
+// and the task then ignores the second start. When that run put the new
+// version in place, Update now has nothing left to do.
+func TestInstallOfTheInstalledCopyTakesWhatADailyRunPutInPlace(t *testing.T) {
+	srv := fakeGitHub(t, "v1.4.0", nil, "")
+	up, installed := testUpdater(t, srv)
+	updateThroughTask = func(context.Context, func(update.Progress)) error {
+		*installed = "1.4.0"
+		return errTaskEnded
+	}
+
+	if err := up.install(context.Background(), true); err != nil {
+		t.Fatal(err)
+	}
+	if got := settled(t, up); got.State != update.Ready || got.Version != "1.4.0" {
+		t.Fatalf("install ended at %+v, want 1.4.0 ready", got)
+	}
+}
+
+func TestInstallOfTheInstalledCopySaysWhenTheTaskEndedWithoutAWord(t *testing.T) {
+	srv := fakeGitHub(t, "v1.4.0", nil, "")
+	up, _ := testUpdater(t, srv)
+	updateThroughTask = func(context.Context, func(update.Progress)) error { return errTaskEnded }
+
+	if err := up.install(context.Background(), true); err != nil {
+		t.Fatal(err)
+	}
+	if got := settled(t, up); got.State != update.Failed || got.Error != errTaskEnded.Error() {
+		t.Fatalf("install ended at %+v, want %q", got, errTaskEnded)
+	}
+}
+
+// quickTaskWatch speeds up followTask and returns where the record goes, a
+// start time by the clock of the disk that holds it, which may be a file
+// server's, and a context that ends a test that would otherwise wait forever.
+func quickTaskWatch(t *testing.T) (string, time.Time, context.Context) {
+	t.Helper()
+	prevPoll, prevGrace := taskPoll, taskGrace
+	t.Cleanup(func() { taskPoll, taskGrace = prevPoll, prevGrace })
+	taskPoll, taskGrace = 5*time.Millisecond, 100*time.Millisecond
+
+	dir := t.TempDir()
+	mark := filepath.Join(dir, "started")
+	if err := os.WriteFile(mark, nil, 0o644); err != nil {
+		t.Fatal(err)
+	}
+	info, err := os.Stat(mark)
+	if err != nil {
+		t.Fatal(err)
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 20*time.Second)
+	t.Cleanup(cancel)
+	return filepath.Join(dir, progressFile), info.ModTime(), ctx
+}
+
+func TestFollowingTheTaskPassesOnItsRecordUntilTheNewVersionIsInPlace(t *testing.T) {
+	record, started, ctx := quickTaskWatch(t)
+	go func() {
+		time.Sleep(20 * time.Millisecond)
+		writeProgress(record, update.Progress{State: update.Downloading, Version: "1.4.0", Done: 1, Total: 2})
+		time.Sleep(50 * time.Millisecond)
+		writeProgress(record, update.Progress{State: update.Ready, Version: "1.4.0"})
+	}()
+
+	var seen []update.Progress
+	err := followTask(ctx, record, started, func(p update.Progress) { seen = append(seen, p) }, func() bool { return true })
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(seen) == 0 || seen[0].State != update.Downloading || seen[0].Done != 1 {
+		t.Errorf("passed on %+v, want the download first", seen)
+	}
+}
+
+func TestFollowingTheTaskPassesOnWhyItFailed(t *testing.T) {
+	record, started, ctx := quickTaskWatch(t)
+	writeProgress(record, update.Progress{State: update.Failed, Error: "not updating to v1.4.0: checksum mismatch"})
+
+	err := followTask(ctx, record, started, func(update.Progress) {}, func() bool { return true })
+	if err == nil || !strings.Contains(err.Error(), "checksum") {
+		t.Fatalf("followTask = %v, want the task's reason", err)
+	}
+}
+
+func TestFollowingTheTaskEndsWhenTheTaskEndsWithoutARecord(t *testing.T) {
+	record, _, ctx := quickTaskWatch(t)
+	// What an earlier run left says nothing about this one.
+	writeProgress(record, update.Progress{State: update.Ready, Version: "1.3.0"})
+	earlier := time.Now().Add(-time.Hour)
+	os.Chtimes(record, earlier, earlier)
+	polls := 0
+	running := func() bool {
+		polls++
+		return polls < 5
+	}
+
+	err := followTask(ctx, record, time.Now(), func(update.Progress) {}, running)
+	if !errors.Is(err, errTaskEnded) {
+		t.Fatalf("followTask = %v, want errTaskEnded", err)
+	}
+}
+
+func TestATaskThatNeverStartsIsGivenUpOn(t *testing.T) {
+	record, _, ctx := quickTaskWatch(t)
+	start := time.Now()
+
+	err := followTask(ctx, record, start, func(update.Progress) {}, func() bool { return false })
+	if !errors.Is(err, errTaskEnded) {
+		t.Fatalf("followTask = %v, want errTaskEnded", err)
+	}
+	if took := time.Since(start); took < taskGrace {
+		t.Errorf("gave up after %v, before the task had %v to start", took, taskGrace)
+	}
+}
+
+// The scheduled task runs as the system and reads only the switch file, where
+// Update now leaves its request. A request counts once, and only while fresh.
+func TestTheTaskHonoursAnUpdateRequestOnce(t *testing.T) {
+	now := time.Date(2026, 11, 29, 14, 0, 0, 0, time.Local)
+	tests := []struct {
+		name      string
+		requested time.Duration
+		recorded  time.Duration
+		want      bool
+	}{
+		{name: "fresh and not yet handled", requested: -time.Second, want: true},
+		{name: "already handled", requested: -time.Minute, recorded: -30 * time.Second},
+		{name: "handled before by an earlier run", requested: -time.Second, recorded: -time.Hour, want: true},
+		{name: "too old to have come from a click just now", requested: -time.Hour},
+		{name: "from the future", requested: time.Hour},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			dir := t.TempDir()
+			switchFile := filepath.Join(dir, machineSettingsFile)
+			record := filepath.Join(dir, progressFile)
+			if err := settings.RequestUpdate(switchFile, now.Add(tt.requested)); err != nil {
+				t.Fatal(err)
+			}
+			if tt.recorded != 0 {
+				writeProgress(record, update.Progress{State: update.Ready})
+				os.Chtimes(record, now.Add(tt.recorded), now.Add(tt.recorded))
+			}
+			if got := requested(switchFile, record, now); got != tt.want {
+				t.Errorf("requested = %v, want %v", got, tt.want)
+			}
+		})
+	}
+	if requested(filepath.Join(t.TempDir(), machineSettingsFile), "", now) {
+		t.Error("a switch file without a request asks for an update")
+	}
+}
+
+// Only the scheduled task may remove the program an update replaced in
+// Program Files, so the new version asks it to once the old one is gone.
+func TestTheInstalledCopyHasTheTaskRemoveTheProgramItReplaced(t *testing.T) {
+	srv := fakeGitHub(t, "v1.3.0", nil, "")
+	up, _ := testUpdater(t, srv)
+	os.WriteFile(up.u.Path+".old", []byte("replaced program"), 0o755)
+	started := 0
+	startUpdateTask = func() error {
+		started++
+		return nil
+	}
+	ctx, cancel := context.WithCancel(context.Background())
+	cancel()
+
+	up.follow(ctx)
+	if started != 1 {
+		t.Errorf("started the task %d times, want once", started)
+	}
+}
+
+func TestTheInstalledCopyLeavesTheTaskAloneWithNothingLeftOver(t *testing.T) {
+	srv := fakeGitHub(t, "v1.3.0", nil, "")
+	up, _ := testUpdater(t, srv)
+	ctx, cancel := context.WithCancel(context.Background())
+	cancel()
+
+	up.follow(ctx)
 }

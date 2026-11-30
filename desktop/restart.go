@@ -12,14 +12,16 @@ const afterFlag = "--after"
 
 // waitForPrevious waits for the program a restart replaces to end, so this one
 // can take the single-instance lock, the data folder and the Click'n'Load
-// port. A start without the flag returns at once.
-func waitForPrevious(args []string) {
+// port, and reports whether this start is such a restart. A start without the
+// flag returns at once.
+func waitForPrevious(args []string) bool {
 	if len(args) != 3 || args[1] != afterFlag {
-		return
+		return false
 	}
 	if pid, err := strconv.Atoi(args[2]); err == nil {
 		waitGone(pid, 30*time.Second)
 	}
+	return true
 }
 
 // startAgain starts the program anew from the file an update replaced: the

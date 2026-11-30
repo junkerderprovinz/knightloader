@@ -329,9 +329,11 @@ KnightLoader, so nothing changes while it runs, and a note in the corner of the
 window says when it is ready. Pre-releases are never installed. **Update
 automatically** on the Version card under Settings, Info turns this off; it is
 on from the start. When **Check for updates** there finds a newer release,
-**Update now** fetches it at once instead of waiting for the next daily check.
-Once a new version is in place, **Restart for** on the same card closes
-KnightLoader and opens the new one, so you need not wait for the next start.
+**Update now** fetches it at once instead of waiting for the next daily check,
+puts it in place and restarts KnightLoader into it. When a new version already
+waits for the next start, the card and the note in the corner offer **Restart
+now** instead. A restart stops running downloads the way quitting does, and they
+carry on when the new version opens.
 
 **The installed copy** on Windows cannot replace itself, since no user may
 write to its folder. A scheduled task named **KnightLoader Update** does it instead,
@@ -343,12 +345,13 @@ switch applies to everyone on the computer: it lives in
 `%ProgramData%\KnightLoader\settings.json`, which every user may change, and the
 task skips its run while it is off. An open window notices within ten minutes
 when the task has put a new version in place and shows the note. **Update
-now** does not wait for the task. Windows asks for an administrator, and
-KnightLoader then does at once what the task does, whatever the switch says: it
-downloads the release, checks it against `checksums.txt` and replaces
-`KnightLoader.exe`. **Restart for** then opens the new version. The replaced
-program waits beside the new one as `KnightLoader.exe.old` until a later run
-removes it.
+now** starts the task at once, which the installer lets everyone signed in to
+the computer do, and the task then updates whatever the switch says. Once the
+new version is in place, KnightLoader restarts into it. Where signed-in users
+may not start the task yet, as after an install by an older installer, Windows
+asks for an administrator instead, and the task's next run opens it. The
+replaced program waits beside the new one as `KnightLoader.exe.old`, and the new
+version has the task remove it once the old one has closed.
 
 **A portable copy** updates itself while it runs: a minute after it starts and
 once a day after that, in its own folder, and it stays portable. The app on
