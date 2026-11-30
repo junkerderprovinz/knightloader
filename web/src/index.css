@@ -1511,6 +1511,11 @@ body {
 .glim-row-actions:has([aria-expanded='true']) {
   opacity: 1;
 }
+/* A download row's one action and its More button stay in view (GlimStone's
+   list row), so the row never waits for the pointer to show them. */
+.glim-row-actions--steady {
+  opacity: 1;
+}
 @media (hover: none) {
   .glim-row-actions {
     opacity: 1;

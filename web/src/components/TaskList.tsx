@@ -33,10 +33,8 @@ import { hueVars } from '../lib/appearance';
 import {
   pause,
   resume,
-  remove,
   ok,
   restartTasks,
-  recheckTasks,
   renamePackage,
   setPackage,
   setTaskOptions,
@@ -126,7 +124,6 @@ import {
   type ResolvedLayout,
   type SortState,
 } from './columns';
-import { RetrySkipBadge } from './RetryCountdown';
 import { rowState } from './StatusPill';
 import { TaskDetailPanel } from './taskdetail/TaskDetailPanel';
 import { useListKeyboard } from './listKeyboard';
@@ -165,6 +162,7 @@ import {
   IconFolder,
   IconFolderOpen,
   IconGear,
+  IconMore,
   IconMoveDown,
   IconMoveUp,
   IconPause,
@@ -173,7 +171,6 @@ import {
   IconRetry,
   IconSave,
   IconSearch,
-  IconTrash,
 } from '../lib/icons';
 import { SettingRow } from '../pages/settings/controls';
 import type { Folded } from '../lib/selectionReach';
@@ -246,11 +243,10 @@ function drawnRows(strip: HTMLElement): HTMLElement[] {
  * The cell holding a row's action badges, in the track at the row's trailing
  * edge. It paints no ground, so the row's own fill, selection tint and rainbow
  * wash run through it, and it pushes its badges to the end of the track, so
- * the trash of every row lines up however many badges stand before it. The badges show while the pointer or
- * the focus is on the row, and always on a touch screen (`.glim-row-actions`
- * in index.css).
+ * the More button of every row lines up whether a step stands before it. The
+ * badges stay in view (`.glim-row-actions--steady` in index.css).
  */
-const ACTIONS_CELL = `glim-row-actions flex items-center justify-end gap-1 ${AT_ROW_END}`;
+const ACTIONS_CELL = `glim-row-actions glim-row-actions--steady flex items-center justify-end gap-1 ${AT_ROW_END}`;
 
 /**
  * Whether a parked row greys this cell (see isParked). The name cell greys its
@@ -618,13 +614,35 @@ function TaskRow({
   );
 }
 
-/** A link row's badges at its trailing edge; see ACTIONS_CELL for when they show. */
+/**
+ * openRowMenu opens a row's menu under its More button. The menu is the one the
+ * row's right-click opens, so it lists every verb the row has, with the
+ * selection taken along as a right-click takes it.
+ */
+function openRowMenu(button: HTMLElement): void {
+  const r = button.getBoundingClientRect();
+  const rtl = document.documentElement.dir === 'rtl';
+  button.dispatchEvent(
+    new MouseEvent('contextmenu', {
+      bubbles: true,
+      cancelable: true,
+      // A point one pixel inside the button's foot, so the menu opens under it.
+      clientX: Math.max(1, rtl ? r.right - 1 : r.left + 1),
+      clientY: Math.max(1, r.bottom - 1),
+    }),
+  );
+}
+
+/**
+ * A link row's actions at its trailing edge (GlimStone's list row): the one
+ * step its state asks for, as a quiet button, and More with the rest of what
+ * the row can do. Both stay in view, so a row never waits for the pointer to
+ * show its buttons.
+ */
 export function TaskActions({ task, base, current }: { task: Task; base: string; current: boolean }) {
   const { t } = useT();
   const { toast } = useToast();
   const start = useStartTasks();
-  const collected = task.status === 'collected';
-  const settled = task.status === 'done' || task.status === 'error';
   // These routes answer with a bare status, so a refusal, or a peer that has
   // gone, only shows if the status is read.
   const send = (run: () => Promise<Response>) => () =>
@@ -633,84 +651,46 @@ export function TaskActions({ task, base, current }: { task: Task; base: string;
       .catch((e: unknown) =>
         toast(taskRefusal(e, t) ?? t('list.failed', { error: e instanceof Error ? e.message : String(e) }), 'fail'),
       );
+  const step =
+    task.status === 'collected'
+      ? { label: t('task.start'), icon: <IconPlay width={16} height={16} />, run: () => void start([task.id], base) }
+      : task.status === 'running'
+        ? { label: t('task.pause'), icon: <IconPause width={16} height={16} />, run: send(() => pause(task.id, base)) }
+        : task.status === 'paused'
+          ? { label: t('task.resume'), icon: <IconPlay width={16} height={16} />, run: send(() => resume(task.id, base)) }
+          : task.status === 'done' || task.status === 'error'
+            ? {
+                label: t('task.restart'),
+                icon: <IconRetry width={16} height={16} />,
+                run: send(() => restartTasks([task.id], base)),
+              }
+            : null;
+  const more = t('menu.more');
   return (
     <div data-new="row-buttons" className={ACTIONS_CELL}>
-      {collected && (
+      {step && (
         <IconBadge
           quiet
           hue={0}
           // Roving tabindex reaches inside the row too: without it Tab walks
           // every badge of every drawn row and the one-stop list is decorative.
           tabIndex={current ? 0 : -1}
-          icon={<IconPlay width={16} height={16} />}
-          title={t('task.start')}
-          aria-label={t('task.start')}
-          onClick={() => void start([task.id], base)}
+          icon={step.icon}
+          title={step.label}
+          aria-label={step.label}
+          onClick={step.run}
         />
       )}
-      {task.status === 'running' && (
-        <IconBadge
-          quiet
-          hue={0}
-          tabIndex={current ? 0 : -1}
-          icon={<IconPause width={16} height={16} />}
-          title={t('task.pause')}
-          aria-label={t('task.pause')}
-          onClick={send(() => pause(task.id, base))}
-        />
-      )}
-      {task.status === 'paused' && (
-        <IconBadge
-          quiet
-          hue={0}
-          tabIndex={current ? 0 : -1}
-          icon={<IconPlay width={16} height={16} />}
-          title={t('task.resume')}
-          aria-label={t('task.resume')}
-          onClick={send(() => resume(task.id, base))}
-        />
-      )}
-      <div className="flex items-center gap-1">
-        {collected && (
-          <IconBadge
-            quiet
-            hue={1}
-            tabIndex={current ? 0 : -1}
-            icon={<IconSearch width={16} height={16} />}
-            title={t('task.recheck')}
-            aria-label={t('task.recheck')}
-            onClick={send(() => recheckTasks([task.id], base))}
-          />
-        )}
-        {/* Before Restart and never instead of it. This one appears only
-            while a wait is running, and it spends the retry that was already
-            scheduled rather than granting a new one; Restart beside it is the
-            plain "run this again" for a row that is finished or done waiting.
-            No guard at the call site: RetrySkipBadge draws nothing unless a
-            retry is pending, which is narrower than `settled`. */}
-        <RetrySkipBadge task={task} base={base} focusable={current} />
-        {settled && (
-          <IconBadge
-            quiet
-            hue={3}
-            tabIndex={current ? 0 : -1}
-            icon={<IconRetry width={16} height={16} />}
-            title={t('task.restart')}
-            aria-label={t('task.restart')}
-            hint={t('task.restartHint')}
-            onClick={send(() => restartTasks([task.id], base))}
-          />
-        )}
-        <IconBadge
-          quiet
-          hue={4}
-          tabIndex={current ? 0 : -1}
-          icon={<IconTrash width={16} height={16} />}
-          title={t('task.remove')}
-          aria-label={t('task.remove')}
-          onClick={send(() => remove(task.id, base))}
-        />
-      </div>
+      <IconBadge
+        quiet
+        hue={1}
+        tabIndex={current ? 0 : -1}
+        icon={<IconMore width={16} height={16} />}
+        title={more}
+        aria-label={more}
+        aria-haspopup="menu"
+        onClick={(e) => openRowMenu(e.currentTarget)}
+      />
     </div>
   );
 }
@@ -1187,19 +1167,20 @@ function PackageRow({
           {ytdlpHost && ctx.profile === 'collector' && (
             <HosterPresetButton host={ytdlpHost} base={base} focusable={current} />
           )}
-          {/* Does not delete itself: it asks the same question a multiple
-              selection asks, with its count, its file choice and its undo. A
-              removal path of its own here would be a second place for that
-              question to drift. */}
+          {/* The package's menu, the one a right-click on its header opens,
+              holds Remove with the rest. Its removal asks the same question a
+              multiple selection asks, with its count, its file choice and its
+              undo. */}
           {ctx.onRemovePackage && (
             <IconBadge
               quiet
-              hue={4}
+              hue={1}
               tabIndex={current ? 0 : -1}
-              icon={<IconTrash width={16} height={16} />}
-              title={ctx.t('task.remove')}
-              aria-label={ctx.t('task.remove')}
-              onClick={() => ctx.onRemovePackage?.(items.map((x) => x.id))}
+              icon={<IconMore width={16} height={16} />}
+              title={ctx.t('menu.more')}
+              aria-label={ctx.t('menu.more')}
+              aria-haspopup="menu"
+              onClick={(e) => openRowMenu(e.currentTarget)}
             />
           )}
         </div>

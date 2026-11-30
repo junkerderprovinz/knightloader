@@ -76,7 +76,7 @@ describe('a row badge', () => {
     for (const [status, label] of [
       ['running', 'Pause'],
       ['paused', 'Resume'],
-      ['done', 'Remove'],
+      ['done', 'Reset'],
     ] as const) {
       answer(() => new Response('the instance cellar is not connected', { status: 502 }));
       expect(await press(task({ status }), label)).toContain('That did not work: the instance cellar is not connected');
@@ -86,21 +86,45 @@ describe('a row badge', () => {
   });
 });
 
-describe('the badges of a row', () => {
-  it('end with Remove whatever the status', async () => {
-    for (const status of ['collected', 'running', 'paused', 'done', 'error'] as const) {
-      await act(async () =>
-        root.render(
-          <I18nProvider>
-            <ToastProvider>
-              <TaskActions task={task({ status })} base="/api/instances/cellar" current />
-            </ToastProvider>
-          </I18nProvider>,
-        ),
-      );
-      const labels = Array.from(host.querySelectorAll('button'), (b) => b.getAttribute('aria-label'));
-      expect(labels.length, status).toBeGreaterThan(1);
-      expect(labels[labels.length - 1], status).toBe('Remove');
+async function draw(t: Task) {
+  await act(async () =>
+    root.render(
+      <I18nProvider>
+        <ToastProvider>
+          <TaskActions task={t} base="/api/instances/cellar" current />
+        </ToastProvider>
+      </I18nProvider>,
+    ),
+  );
+  return Array.from(host.querySelectorAll('button'), (b) => b.getAttribute('aria-label'));
+}
+
+describe('the actions of a row', () => {
+  it('are the one step its state asks for and More, always in view', async () => {
+    for (const [status, action] of [
+      ['collected', 'Start'],
+      ['running', 'Pause'],
+      ['paused', 'Resume'],
+      ['done', 'Reset'],
+      ['error', 'Reset'],
+    ] as const) {
+      expect(await draw(task({ status })), status).toEqual([action, 'More']);
     }
+    expect(host.querySelector('.glim-row-actions')?.classList.contains('glim-row-actions--steady')).toBe(true);
+  });
+
+  it('keep only More while nothing is the step to take', async () => {
+    expect(await draw(task({ status: 'queued' }))).toEqual(['More']);
+  });
+
+  it('open the row menu from More, under the button', async () => {
+    await draw(task({ status: 'running' }));
+    const asked: MouseEvent[] = [];
+    host.addEventListener('contextmenu', (e) => asked.push(e as MouseEvent));
+    const more = host.querySelector<HTMLButtonElement>('button[aria-label="More"]')!;
+    await act(async () => more.click());
+    expect(asked).toHaveLength(1);
+    expect(asked[0].target).toBe(more);
+    expect(more.getAttribute('aria-haspopup')).toBe('menu');
   });
 });

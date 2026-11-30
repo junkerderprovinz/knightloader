@@ -185,11 +185,11 @@ describe('picking rows in the list', () => {
 });
 
 describe("a list row's buttons", () => {
-  it('stand in the cell that shows while the row is pointed at', async () => {
+  it('stand at the row end and stay in view', async () => {
     await show();
     const row = host.querySelector('[data-task-id="a"]')!;
-    const remove = row.querySelector('button[aria-label="Remove"]')!;
+    const more = row.querySelector('button[aria-label="More"]')!;
     expect(row.classList.contains('glim-row')).toBe(true);
-    expect(remove.closest('.glim-row-actions')).not.toBeNull();
+    expect(more.closest('.glim-row-actions.glim-row-actions--steady')).not.toBeNull();
   });
 });
