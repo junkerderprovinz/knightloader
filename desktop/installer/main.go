@@ -12,12 +12,14 @@ import (
 	"fmt"
 	"io/fs"
 	"os"
+	"slices"
 
 	"github.com/junkerderprovinz/pommelporter"
 
 	"github.com/junkerderprovinz/knightloader/internal/checksum"
 	"github.com/junkerderprovinz/knightloader/internal/desktopdata"
 	"github.com/junkerderprovinz/knightloader/internal/httpx"
+	"github.com/junkerderprovinz/knightloader/internal/schedtask"
 )
 
 var (
@@ -119,6 +121,21 @@ func main() {
 		fmt.Fprintln(os.Stderr, err)
 		os.Exit(1)
 	}
+	openUpdateTask(os.Args)
+}
+
+// allowSignedIn is schedtask.AllowSignedIn, which the tests stand in for.
+var allowSignedIn = schedtask.AllowSignedIn
+
+// openUpdateTask lets the people signed in to Windows start the scheduled task
+// an install has just created, so Update now in the app needs no
+// administrator. A task that cannot be opened is opened by its own next run,
+// and an uninstall has removed it.
+func openUpdateTask(args []string) {
+	if slices.Contains(args, "--uninstall") {
+		return
+	}
+	_, _ = allowSignedIn(name + " Update")
 }
 
 // components are fetched with the app's own code, into the data folder of the
