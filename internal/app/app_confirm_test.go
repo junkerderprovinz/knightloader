@@ -6,6 +6,7 @@ import (
 
 	"github.com/junkerderprovinz/knightloader/internal/confirm"
 	"github.com/junkerderprovinz/knightloader/internal/core"
+	"github.com/junkerderprovinz/knightloader/internal/schedule"
 	"github.com/junkerderprovinz/knightloader/internal/settings"
 )
 
@@ -313,5 +314,50 @@ func TestScheduledConfirmEmptiesTheCollector(t *testing.T) {
 		if a.tasks[id].Status == core.StatusCollected {
 			t.Errorf("%s is still in the collector after the scheduled confirm", id)
 		}
+	}
+}
+
+func TestScheduleStateNamesTheNextConfirmAsTheNextChange(t *testing.T) {
+	a := confirmApp(t, confirm.DefaultPolicy, confirm.DefaultPolicy)
+	at := time.Now().Add(2 * time.Hour)
+	s := a.Settings.Get()
+	s.Schedule = []schedule.Entry{{
+		Days:   []time.Weekday{at.Weekday()},
+		Start:  at.Format("15:04"),
+		Action: schedule.ActionConfirm,
+	}}
+	if _, err := a.ApplySettings(s); err != nil {
+		t.Fatal(err)
+	}
+
+	next := a.ScheduleState().Next
+	if next == nil {
+		t.Fatal("Next is nil, want the moment the collector is started")
+	}
+	if want := at.Truncate(time.Minute); !next.Equal(want) {
+		t.Errorf("Next = %s, want %s", next, want)
+	}
+}
+
+func TestScheduleStateHasNoNextConfirmWhileSetAsideUntilLifted(t *testing.T) {
+	a := confirmApp(t, confirm.DefaultPolicy, confirm.DefaultPolicy)
+	s := a.Settings.Get()
+	s.Schedule = []schedule.Entry{{Days: []time.Weekday{0, 1, 2, 3, 4, 5, 6}, Start: "02:00", Action: schedule.ActionConfirm}}
+	if _, err := a.ApplySettings(s); err != nil {
+		t.Fatal(err)
+	}
+	if err := a.SuspendSchedule(time.Time{}); err != nil {
+		t.Fatal(err)
+	}
+
+	done := make(chan *time.Time, 1)
+	go func() { done <- a.ScheduleState().Next }()
+	select {
+	case next := <-done:
+		if next != nil {
+			t.Errorf("Next = %s, want none while the timetable is set aside", next)
+		}
+	case <-time.After(5 * time.Second):
+		t.Fatal("ScheduleState did not return while the timetable is set aside")
 	}
 }
