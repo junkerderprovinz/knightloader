@@ -71,11 +71,25 @@ func (u *Updater) Cleanup() {
 		return
 	}
 	leftovers, _ := filepath.Glob(filepath.Join(filepath.Dir(target), downloadPrefix(target)+"*"))
-	for _, p := range append(leftovers, target+".old") {
-		if err := os.RemoveAll(p); err != nil {
+	old := target + ".old"
+	for _, p := range append(leftovers, old) {
+		// The window the last update replaced may still be open, and the
+		// next run after it has ended removes it.
+		if err := os.RemoveAll(p); err != nil && !(p == old && stillRuns(p)) {
 			u.logf("update: removing %s: %v", p, err)
 		}
 	}
+}
+
+// Leftover reports whether the program an update replaced still waits beside
+// the new one for Cleanup.
+func (u *Updater) Leftover() bool {
+	target, err := u.target()
+	if err != nil {
+		return false
+	}
+	_, err = os.Lstat(target + ".old")
+	return err == nil
 }
 
 func (u *Updater) target() (string, error) {

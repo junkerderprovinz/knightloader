@@ -1,6 +1,7 @@
 package update
 
 import (
+	"fmt"
 	"io"
 	"os"
 	"os/exec"
@@ -104,6 +105,28 @@ func TestReplaceFileMovesTheRunningProgramAside(t *testing.T) {
 	}
 }
 
+// The scheduled task runs every day, often while the window that the last
+// update replaced is still open, so finding that program at .old is no error.
+func TestCleanupSaysNothingAboutAnOldProgramThatStillRuns(t *testing.T) {
+	dir := t.TempDir()
+	prog, _ := startCopy(t, dir)
+	if err := replaceFile(prog, writeDownload(t, prog, "new")); err != nil {
+		t.Fatal(err)
+	}
+
+	var logged []string
+	u := &Updater{Path: prog, Logf: func(format string, args ...any) {
+		logged = append(logged, fmt.Sprintf(format, args...))
+	}}
+	u.Cleanup()
+	if len(logged) > 0 {
+		t.Errorf("cleanup logged %q", logged)
+	}
+	if !u.Leftover() {
+		t.Error("the old program that still runs is not reported as left over")
+	}
+}
+
 func TestCleanupRemovesTheOldProgramOnceItHasExited(t *testing.T) {
 	dir := t.TempDir()
 	prog, stop := startCopy(t, dir)
@@ -112,9 +135,16 @@ func TestCleanupRemovesTheOldProgramOnceItHasExited(t *testing.T) {
 	}
 	stop()
 
-	(&Updater{Path: prog, Logf: t.Logf}).Cleanup()
+	u := &Updater{Path: prog, Logf: t.Logf}
+	if !u.Leftover() {
+		t.Error("the replaced program is not reported as left over")
+	}
+	u.Cleanup()
 	if got := dirEntries(t, dir); len(got) != 1 || got[0] != "prog.exe" {
 		t.Errorf("after cleanup the folder holds %v", got)
+	}
+	if u.Leftover() {
+		t.Error("a leftover is reported after cleanup")
 	}
 	if got := readFile(t, prog); got != "new" {
 		t.Errorf("program holds %q", got)
