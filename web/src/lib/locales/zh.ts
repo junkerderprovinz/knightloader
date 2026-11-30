@@ -4472,7 +4472,7 @@ export const zh: Dict = {
   'componentsCard.about.java': '运行 JDownloader 后端',
   'componentsCard.about.jd': '从网盘下载',
   'componentsCard.about.qbit': '下载种子',
-  'versionCard.restart': '重启以使用 {version}',
+  'versionCard.restartNow': '立即重启',
   'versionCard.unchecked': '尚未检查',
   'versionCard.anyStore': '更新通过你获取此应用的商店提供。',
   'versionCard.direct': '新版本可在发布页面下载。',

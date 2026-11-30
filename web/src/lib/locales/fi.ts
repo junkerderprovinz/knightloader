@@ -4489,7 +4489,7 @@ export const fi: Dict = {
   'componentsCard.about.java': 'Suorittaa JDownloader-taustapalvelua',
   'componentsCard.about.jd': 'Lataa tiedostopalveluista',
   'componentsCard.about.qbit': 'Lataa torrentteja',
-  'versionCard.restart': 'Käynnistä uudelleen versiota {version} varten',
+  'versionCard.restartNow': 'Käynnistä uudelleen nyt',
   'versionCard.unchecked': 'Ei vielä tarkistettu',
   'versionCard.anyStore': 'Päivitykset tulevat kaupasta, josta sait sovelluksen.',
   'versionCard.direct': 'Uudet versiot ladataan julkaisusivulta.',

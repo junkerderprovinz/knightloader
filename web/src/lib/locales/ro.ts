@@ -4497,7 +4497,7 @@ export const ro: Dict = {
   'componentsCard.about.java': 'Rulează backendul JDownloader',
   'componentsCard.about.jd': 'Descarcă de pe serviciile de găzduire de fișiere',
   'componentsCard.about.qbit': 'Descarcă torente',
-  'versionCard.restart': 'Repornește pentru {version}',
+  'versionCard.restartNow': 'Repornește acum',
   'versionCard.unchecked': 'Încă neverificat',
   'versionCard.anyStore': 'Actualizările vin prin magazinul din care ai aplicația.',
   'versionCard.direct': 'Versiunile noi se descarcă de pe pagina de lansări.',

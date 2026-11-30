@@ -4487,7 +4487,7 @@ export const tr: Dict = {
   'componentsCard.about.java': 'JDownloader arka ucunu çalıştırır',
   'componentsCard.about.jd': 'Dosya barındırma servislerinden indirir',
   'componentsCard.about.qbit': 'Torrent indirir',
-  'versionCard.restart': '{version} için yeniden başlat',
+  'versionCard.restartNow': 'Şimdi yeniden başlat',
   'versionCard.unchecked': 'Henüz denetlenmedi',
   'versionCard.anyStore': 'Güncellemeler uygulamayı aldığın mağazadan gelir.',
   'versionCard.direct': 'Yeni sürümler sürüm sayfasından indirilir.',

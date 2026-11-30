@@ -26,7 +26,7 @@ import {
   rainbowFromSettings,
   readCachedDisco,
 } from '../lib/appearance';
-import { onShowPage, onUpdateReady, useTrayWords } from '../lib/desktop';
+import { onShowPage, useTrayWords } from '../lib/desktop';
 import { applyDisco } from '../lib/disco';
 import { InstanceProvider, useInstanceScope } from '../lib/instance';
 import { setListCards } from '../lib/listCards';
@@ -35,6 +35,7 @@ import { uploadOf } from '../lib/speedHistory';
 import { applySpeedLines, linesFromSettings } from '../lib/speedLines';
 import { useToast } from '../lib/toast';
 import { useExtractionToasts } from '../lib/useExtractionToasts';
+import { useUpdateReadyToast } from '../lib/useUpdateReadyToast';
 import { useTasks } from '../lib/useTasks';
 import { useT } from '../lib/i18n';
 
@@ -195,15 +196,6 @@ function ShellBar({ visible, side }: { visible: boolean; side: Ref<HTMLDivElemen
       <div ref={side} className="flex max-w-full flex-none flex-col empty:hidden" />
     </div>
   );
-}
-
-// The desktop build downloads a newer release in the background and says so
-// once it waits for the next start, which reaches people who never open
-// Settings.
-function useUpdateReadyToast() {
-  const { toast } = useToast();
-  const { t } = useT();
-  useEffect(() => onUpdateReady((version) => toast(t('settings.look.updatesReady', { version }), 'info')), [toast, t]);
 }
 
 // A click on the desktop app's corner popup brings the window up on the

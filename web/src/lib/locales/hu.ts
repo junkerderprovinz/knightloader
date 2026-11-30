@@ -4489,7 +4489,7 @@ export const hu: Dict = {
   'componentsCard.about.java': 'Futtatja a JDownloader háttérszolgáltatást',
   'componentsCard.about.jd': 'Fájltárhelyekről tölt le',
   'componentsCard.about.qbit': 'Torrenteket tölt le',
-  'versionCard.restart': 'Újraindítás a(z) {version} miatt',
+  'versionCard.restartNow': 'Újraindítás most',
   'versionCard.unchecked': 'Még nincs ellenőrizve',
   'versionCard.anyStore': 'A frissítések abból az áruházból jönnek, ahonnan az alkalmazást szerezted.',
   'versionCard.direct': 'Az új verziók a kiadások oldaláról tölthetők le.',

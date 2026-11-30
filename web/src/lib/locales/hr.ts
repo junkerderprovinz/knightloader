@@ -4502,7 +4502,7 @@ export const hr: Dict = {
   'componentsCard.about.java': 'Pokreće JDownloader pozadinu',
   'componentsCard.about.jd': 'Preuzima sa servisa za dijeljenje datoteka',
   'componentsCard.about.qbit': 'Preuzima torrente',
-  'versionCard.restart': 'Ponovno pokreni za {version}',
+  'versionCard.restartNow': 'Ponovno pokreni sada',
   'versionCard.unchecked': 'Još nije provjereno',
   'versionCard.anyStore': 'Ažuriranja stižu preko trgovine iz koje imaš aplikaciju.',
   'versionCard.direct': 'Nove verzije preuzimaju se sa stranice izdanja.',

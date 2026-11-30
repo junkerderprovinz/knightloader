@@ -4486,7 +4486,7 @@ export const ar: Dict = {
   'componentsCard.about.java': 'يشغّل خلفية JDownloader',
   'componentsCard.about.jd': 'ينزّل من خدمات استضافة الملفات',
   'componentsCard.about.qbit': 'ينزّل ملفات التورنت',
-  'versionCard.restart': 'أعد التشغيل للإصدار {version}',
+  'versionCard.restartNow': 'أعد التشغيل الآن',
   'versionCard.unchecked': 'لم يُفحص بعد',
   'versionCard.anyStore': 'تصل التحديثات عبر المتجر الذي حصلت منه على التطبيق.',
   'versionCard.direct': 'تأتي الإصدارات الجديدة للتنزيل في صفحة الإصدارات.',

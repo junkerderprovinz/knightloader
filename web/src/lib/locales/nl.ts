@@ -4471,7 +4471,7 @@ export const nl: Dict = {
   'componentsCard.about.java': 'Draait de JDownloader-backend',
   'componentsCard.about.jd': 'Downloadt van filehosters',
   'componentsCard.about.qbit': 'Downloadt torrents',
-  'versionCard.restart': 'Herstarten voor {version}',
+  'versionCard.restartNow': 'Nu herstarten',
   'versionCard.unchecked': 'Nog niet gecontroleerd',
   'versionCard.anyStore': 'Updates komen via de store waar je de app vandaan hebt.',
   'versionCard.direct': 'Nieuwe versies download je op de releasepagina.',

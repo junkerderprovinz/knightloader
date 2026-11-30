@@ -4505,7 +4505,7 @@ export const he: Dict = {
   'componentsCard.about.java': 'מריץ את שרת JDownloader',
   'componentsCard.about.jd': 'מוריד מאתרי אחסון קבצים',
   'componentsCard.about.qbit': 'מוריד טורנטים',
-  'versionCard.restart': 'הפעלה מחדש לגרסה {version}',
+  'versionCard.restartNow': 'הפעל מחדש עכשיו',
   'versionCard.unchecked': 'עוד לא נבדק',
   'versionCard.anyStore': 'העדכונים מגיעים מהחנות שממנה התקנת את האפליקציה.',
   'versionCard.direct': 'גרסאות חדשות זמינות להורדה בדף הגרסאות.',

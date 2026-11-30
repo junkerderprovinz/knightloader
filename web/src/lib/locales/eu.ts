@@ -4484,7 +4484,7 @@ export const eu: Dict = {
   'componentsCard.about.java': 'JDownloader-en backenda exekutatzen du',
   'componentsCard.about.jd': 'Fitxategi-ostatuetatik deskargatzen du',
   'componentsCard.about.qbit': 'Torrentak deskargatzen ditu',
-  'versionCard.restart': 'Berrabiarazi {version} bertsiorako',
+  'versionCard.restartNow': 'Berrabiarazi orain',
   'versionCard.unchecked': 'Oraindik egiaztatu gabe',
   'versionCard.anyStore': 'Eguneraketak aplikazioa lortu zenuen dendatik datoz.',
   'versionCard.direct': 'Bertsio berriak argitalpenen orrian deskargatzen dira.',
