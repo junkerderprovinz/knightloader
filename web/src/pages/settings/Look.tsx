@@ -107,7 +107,6 @@ import {
   leafTap,
   rainbowFromSettings,
   readCachedDisco,
-  readBrowserLook,
   readCachedMotionIntensity,
   setFollowsSystemAccent,
   stoneTap,
@@ -163,6 +162,9 @@ const SLOTS_KEY = 'kl-accent-slots';
 const LOOK_KEYS = [
   'shape',
   'accent',
+  'light',
+  'glyphs',
+  'layout',
   'rainbow',
   'rainbowReactive',
   'rainbowRotate',
@@ -535,11 +537,12 @@ export function Look({ section = 'general' }: { section?: LookSection } = {}) {
   }, [cfg.shape]);
   const leafTaps = useRef({ taps: 0 });
 
-  // The light, the glyph style and the layout belong to this browser, like
-  // the motion level. The stone, the light's hidden level, is found and
-  // offered by the storm's rule.
-  const [look, setLook] = useState(readBrowserLook);
-  const [stoneFound, setStoneFound] = useState(() => look.light === 'stone');
+  // The stone, the light's hidden level, is found and offered by the storm's
+  // rule. Like the leaf it arrives with the settings.
+  const [stoneFound, setStoneFound] = useState(false);
+  useEffect(() => {
+    if (cfg.light === 'stone') setStoneFound(true);
+  }, [cfg.light]);
   const stoneTaps = useRef({ taps: 0 });
 
   // Disco, the colour engine's egg (lib/disco.ts's discoTap), found by
@@ -566,13 +569,16 @@ export function Look({ section = 'general' }: { section?: LookSection } = {}) {
     applyRainbow(rainbow);
     applyDisco(disco);
     applyMotion(motion);
-    applyLight(look.light);
-    applyGlyphs(look.glyphs);
-    applyLayout(look.layout);
-    cacheAppearance(cfg.shape, cfg.accent, rainbow, undefined, look.light, look.glyphs, look.layout);
+    applyLight(cfg.light);
+    applyGlyphs(cfg.glyphs);
+    applyLayout(cfg.layout);
+    cacheAppearance(cfg.shape, cfg.accent, rainbow, undefined, cfg.light, cfg.glyphs, cfg.layout);
   }, [
     cfg.shape,
     cfg.accent,
+    cfg.light,
+    cfg.glyphs,
+    cfg.layout,
     cfg.rainbow,
     cfg.rainbowReactive,
     cfg.rainbowRotate,
@@ -583,7 +589,6 @@ export function Look({ section = 'general' }: { section?: LookSection } = {}) {
     cfg.seedingLine,
     motion,
     disco,
-    look,
   ]);
 
   // This page saves every change at once, debounced like Advanced's search, so
@@ -602,6 +607,9 @@ export function Look({ section = 'general' }: { section?: LookSection } = {}) {
       patchNow({
         shape: cfg.shape,
         accent: cfg.accent,
+        light: cfg.light,
+        glyphs: cfg.glyphs,
+        layout: cfg.layout,
         rainbow: cfg.rainbow,
         rainbowReactive: cfg.rainbowReactive,
         rainbowRotate: cfg.rainbowRotate,
@@ -621,6 +629,9 @@ export function Look({ section = 'general' }: { section?: LookSection } = {}) {
   }, [
     cfg.shape,
     cfg.accent,
+    cfg.light,
+    cfg.glyphs,
+    cfg.layout,
     cfg.rainbow,
     cfg.rainbowReactive,
     cfg.rainbowRotate,
@@ -815,13 +826,13 @@ export function Look({ section = 'general' }: { section?: LookSection } = {}) {
               inline
               hug
               labelled
-              active={look.light}
+              active={cfg.light}
               onSelect={(id) => {
-                const found = stoneTap(stoneTaps.current, id, look.light);
+                const found = stoneTap(stoneTaps.current, id, cfg.light);
                 if (found) setStoneFound(true);
-                setLook((l) => ({ ...l, light: found ?? (id as Light) }));
+                patch({ light: found ?? (id as Light) });
               }}
-              items={(stoneFound || look.light === 'stone' ? [...LIGHT_LEVELS, 'stone' as Light] : LIGHT_LEVELS).map((l) => {
+              items={(stoneFound || cfg.light === 'stone' ? [...LIGHT_LEVELS, 'stone' as Light] : LIGHT_LEVELS).map((l) => {
                 const Glyph = LIGHT_GLYPHS[l];
                 return { id: l, label: t(`settings.light.${l}` as TranslationKey), icon: <Glyph width={16} height={16} /> };
               })}
@@ -835,8 +846,8 @@ export function Look({ section = 'general' }: { section?: LookSection } = {}) {
               inline
               hug
               labelled
-              active={look.glyphs}
-              onSelect={(id) => setLook((l) => ({ ...l, glyphs: id as GlyphStyle }))}
+              active={cfg.glyphs}
+              onSelect={(id) => patch({ glyphs: id as GlyphStyle })}
               items={GLYPH_STYLES.map((g) => {
                 const Glyph = GLYPH_STYLE_GLYPHS[g];
                 return { id: g, label: t(`settings.glyphs.${g}` as TranslationKey), icon: <Glyph width={16} height={16} /> };
@@ -851,8 +862,8 @@ export function Look({ section = 'general' }: { section?: LookSection } = {}) {
               inline
               hug
               labelled
-              active={look.layout}
-              onSelect={(id) => setLook((l) => ({ ...l, layout: id as Layout }))}
+              active={cfg.layout}
+              onSelect={(id) => patch({ layout: id as Layout })}
               items={LAYOUTS.map((g) => {
                 const Glyph = LAYOUT_GLYPHS[g];
                 return { id: g, label: t(`settings.layout.${g}` as TranslationKey), icon: <Glyph width={16} height={16} /> };
