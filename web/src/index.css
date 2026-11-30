@@ -439,6 +439,7 @@ body {
      shows the same colour. Custom properties resolve where they are declared,
      so this stays :root's accent. */
   --accent-fixed:      var(--accent);
+  --accent-contrast-fixed: var(--accent-contrast);
 
   /* The four state hues, soft and on one band of lightness per theme. A hue's
      text stands a step further from the ground than its solid, so it reads at
@@ -1442,19 +1443,60 @@ body {
   background-image: linear-gradient(var(--list-band-sunk), var(--list-band-sunk));
 }
 
-/* The wash on a selected list row. A class rather than a `bg-accent/20`
-   utility, because the rainbow wash is an inset shadow painted above the
-   background; the wash has to live in the same property at a higher
-   specificity. No line runs down the row's edge: what is picked is filled
-   (GlimStone rule 5), and the fill alone says which, with aria-selected
-   saying it to a screen reader. */
+/* A selected list row is filled with the accent and sets its words and glyphs
+   in the accent's ink, as a chosen tab or nav row does (GlimStone, "Let a
+   selection take the components' fill"). A class rather than a `bg-accent`
+   utility, because the rainbow tint is an inset shadow painted above the
+   background; the fill has to live in the same property at a higher
+   specificity. No line runs down the row's edge: the fill alone says which
+   row is picked, with aria-selected saying it to a screen reader. */
 .glim-row-selected,
-/* Listed with :hover so the row's hover utility cannot take the wash away. */
+/* Listed with :hover so the row's hover utility cannot take the fill away. */
 .glim-row-selected:hover {
-  background-color: color-mix(in oklab, var(--accent-fixed) 22%, transparent);
+  background-color: var(--accent-fixed);
+  color: var(--accent-contrast-fixed);
 }
 [data-rainbow] .glim-tint.glim-row-selected {
-  box-shadow: inset 0 0 0 999px color-mix(in oklab, var(--accent-fixed) 22%, transparent);
+  box-shadow: inset 0 0 0 999px var(--accent-fixed);
+}
+/* Every ink on the fill turns to the accent's own, both names of each token
+   as on a parked row, and a bar or a mark filled with the accent takes the
+   ink while its track steps toward it, so nothing vanishes into the fill. */
+.glim-row-selected {
+  --row-ground: var(--accent-fixed);
+  --stone-text: var(--accent-contrast-fixed);
+  --stone-text-sub: var(--accent-contrast-fixed);
+  --stone-text-muted: var(--accent-contrast-fixed);
+  --accent: var(--accent-contrast-fixed);
+  --accent-contrast: var(--accent-fixed);
+  --accent-ink: var(--accent-contrast-fixed);
+  --accent-glyph: var(--accent-contrast-fixed);
+  --status-ok-text: var(--accent-contrast-fixed);
+  --status-ok-solid: var(--accent-contrast-fixed);
+  --status-fail-text: var(--accent-contrast-fixed);
+  --status-fail-solid: var(--accent-contrast-fixed);
+  --status-warn-text: var(--accent-contrast-fixed);
+  --status-warn-solid: var(--accent-contrast-fixed);
+  --status-info-text: var(--accent-contrast-fixed);
+  --status-info-solid: var(--accent-contrast-fixed);
+  --status-neutral-text: var(--accent-contrast-fixed);
+  --color-stone-text: var(--accent-contrast-fixed);
+  --color-stone-textSub: var(--accent-contrast-fixed);
+  --color-stone-textMuted: var(--accent-contrast-fixed);
+  --color-stone-surface2: color-mix(in srgb, var(--accent-contrast-fixed) 14%, transparent);
+  --color-stone-surface3: color-mix(in srgb, var(--accent-contrast-fixed) 20%, transparent);
+  --color-accent: var(--accent-contrast-fixed);
+  --color-accentContrast: var(--accent-fixed);
+  --color-accentInk: var(--accent-contrast-fixed);
+  --color-accentGlyph: var(--accent-contrast-fixed);
+  --color-statusOk: var(--accent-contrast-fixed);
+  --color-statusOkSolid: var(--accent-contrast-fixed);
+  --color-statusFail: var(--accent-contrast-fixed);
+  --color-statusFailSolid: var(--accent-contrast-fixed);
+  --color-statusWarn: var(--accent-contrast-fixed);
+  --color-statusWarnSolid: var(--accent-contrast-fixed);
+  --color-statusInfo: var(--accent-contrast-fixed);
+  --color-statusNeutral: var(--accent-contrast-fixed);
 }
 
 /* A list row's buttons come in while the pointer is over the row or the focus
@@ -1485,7 +1527,7 @@ body {
 }
 .glim-row-selected.glim-drag-lift,
 .glim-row-selected.glim-drag-settle {
-  background-color: color-mix(in oklab, var(--accent-fixed) 22%, var(--stone-surface));
+  background-color: var(--accent-fixed);
 }
 [data-rainbow] .glim-tint.glim-drag-lift.glim-drag-lift,
 [data-rainbow] .glim-tint.glim-drag-lift.glim-drag-lift:hover {
@@ -1495,7 +1537,7 @@ body {
   box-shadow: inset 0 0 0 999px var(--item-hue-soft), var(--drag-lift-shadow);
 }
 [data-rainbow] .glim-tint.glim-row-selected.glim-drag-lift.glim-drag-lift {
-  box-shadow: inset 0 0 0 999px color-mix(in oklab, var(--accent-fixed) 22%, transparent), var(--drag-lift-shadow);
+  box-shadow: inset 0 0 0 999px var(--accent-fixed), var(--drag-lift-shadow);
 }
 
 /* The keyboard-focused list row (components/listKeyboard.ts). The rows sit in
