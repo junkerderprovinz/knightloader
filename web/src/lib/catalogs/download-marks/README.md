@@ -26,7 +26,8 @@ Labs team and contributors: `mega.svg` is `svg/mega-nz.svg`, `premiumize.svg`
 is `svg/premiumize.svg` and `realdebrid.svg` is `svg/real-debrid.svg`, all
 unmodified. `premiumize-hover.svg`, the lit tile's drawing, is the same
 figure and check in one colour, with a gap cut into the figure along the
-check so the two stay apart in a single ink.
+check so the two stay apart in a single ink. `realdebrid-hover.svg` is the
+same two arcs in one colour, the second in a lighter tone of it.
 
 **The project's own repository**: `pixeldrain.svg` is
 `res/static/img/pixeldrain.svg` from <https://github.com/Fornaxian/pixeldrain_web>,
@@ -41,6 +42,8 @@ than under a licence.
 file is the vector the provider's own page serves:
 
 - `torbox.svg`: <https://torbox.app/logo.svg>, the logo of <https://torbox.app/>.
+  `torbox-hover.svg`, the lit tile's drawing, is the same cube in one colour,
+  its faces in three tones of it and the bolt cut out.
 - `workupload.svg`: the rocket of
   <https://workupload.com/bundles/app/img/workupload_logo_medium.svg>, the
   header logo of <https://workupload.com/>, without the word beside it.
