@@ -45,7 +45,7 @@ import { TYPE, cornersFor, inkFor, paletteFor, type Corners, type Palette } from
 //
 //   1. a local override, where somebody has set one here
 //   2. whatever the active instance reports
-//   3. GlimStone's defaults, Sunflower and soft
+//   3. GlimStone's defaults: Sunflower, soft, edge, filled and cards
 //
 // Light and dark have only layers 1 and 3: an instance carries no theme
 // setting, on the web either, where it follows the device through
@@ -104,7 +104,15 @@ export interface Appearance {
   card: Palette;
 
   /** True when a local override is in force for that axis. */
-  overridden: { accent: boolean; shape: boolean; theme: boolean; rainbow: boolean };
+  overridden: {
+    accent: boolean;
+    shape: boolean;
+    theme: boolean;
+    rainbow: boolean;
+    light: boolean;
+    glyphs: boolean;
+    layout: boolean;
+  };
   setAccent: (hex: string | undefined) => void;
   /** Material You's colour for the theme that shows, or undefined on a phone
    *  without one, where the wand swatch stays away. */
@@ -147,6 +155,9 @@ export interface Appearance {
 interface Override {
   accent?: string;
   shape?: Shape;
+  light?: Light;
+  glyphs?: GlyphStyle;
+  layout?: Layout;
   theme?: 'light' | 'dark';
   rainbow?: boolean;
   /**
@@ -177,11 +188,6 @@ const DISCO_KEY = 'glim-disco';
 /** OLED's switch, the phone's alone for the same reason: it belongs to this
  *  screen, and no instance ever carries it. */
 const OLED_KEY = 'glim-oled';
-
-/** The light, the glyph style and the layout, each this phone's own like OLED. */
-const LIGHT_KEY = 'glim-light';
-const GLYPHS_KEY = 'glim-glyphs';
-const LAYOUT_KEY = 'glim-layout';
 
 /**
  * Where a local look waits while the instance's own is being worn.
@@ -220,6 +226,9 @@ function sanitise(p: Override): Override {
         ? p.accent
         : undefined,
     shape: asShape(p.shape),
+    light: asLight(p.light),
+    glyphs: asGlyphs(p.glyphs),
+    layout: asLayout(p.layout),
     theme: p.theme === 'light' || p.theme === 'dark' ? p.theme : undefined,
     rainbow: typeof p.rainbow === 'boolean' ? p.rainbow : undefined,
     slot: Number.isInteger(p.slot) && p.slot! >= 0 && p.slot! < ACCENTS.length ? p.slot : undefined,
@@ -247,6 +256,9 @@ function followsInstance(o: Override): boolean {
   return (
     o.accent === undefined &&
     o.shape === undefined &&
+    o.light === undefined &&
+    o.glyphs === undefined &&
+    o.layout === undefined &&
     o.rainbow === undefined &&
     o.slot === undefined &&
     o.customs === undefined
@@ -262,9 +274,6 @@ export function AppearanceProvider({ children }: { children: ReactNode }) {
   const [instance, setInstance] = useState<InstanceAppearance | undefined>(undefined);
   const [disco, setDiscoState] = useState(false);
   const [oled, setOledState] = useState(false);
-  const [light, setLightState] = useState<Light>(DEFAULT_LIGHT);
-  const [glyphs, setGlyphsState] = useState<GlyphStyle>(DEFAULT_GLYPHS);
-  const [layout, setLayoutState] = useState<Layout>(DEFAULT_LAYOUT);
   /** How much of a full turn disco has walked, from 0 up to 1, and only ever
    *  a whole colour's worth while it steps. Never stored and never written
    *  into the rainbow state, so stopping hands back the palette as it was set. */
@@ -306,29 +315,6 @@ export function AppearanceProvider({ children }: { children: ReactNode }) {
       .catch(() => {
         /* an unreadable switch is off */
       });
-    // An unreadable or unknown value keeps the default, as a missing one does.
-    Promise.all([LIGHT_KEY, GLYPHS_KEY, LAYOUT_KEY].map((k) => AsyncStorage.getItem(k)))
-      .then(([l, g, y]) => {
-        setLightState(asLight(l ?? undefined) ?? DEFAULT_LIGHT);
-        setGlyphsState(asGlyphs(g ?? undefined) ?? DEFAULT_GLYPHS);
-        setLayoutState(asLayout(y ?? undefined) ?? DEFAULT_LAYOUT);
-      })
-      .catch(() => {});
-  }, []);
-
-  const setLight = useCallback((l: Light) => {
-    setLightState(l);
-    void AsyncStorage.setItem(LIGHT_KEY, l).catch(() => {});
-  }, []);
-
-  const setGlyphs = useCallback((g: GlyphStyle) => {
-    setGlyphsState(g);
-    void AsyncStorage.setItem(GLYPHS_KEY, g).catch(() => {});
-  }, []);
-
-  const setLayout = useCallback((l: Layout) => {
-    setLayoutState(l);
-    void AsyncStorage.setItem(LAYOUT_KEY, l).catch(() => {});
   }, []);
 
   const setOled = useCallback((on: boolean) => {
@@ -428,6 +414,9 @@ export function AppearanceProvider({ children }: { children: ReactNode }) {
     const flatPalette = paletteFor(look, accent, true);
 
     const shape = override.shape ?? asShape(instance?.shape) ?? DEFAULT_SHAPE;
+    const light = override.light ?? asLight(instance?.light) ?? DEFAULT_LIGHT;
+    const glyphs = override.glyphs ?? asGlyphs(instance?.glyphs) ?? DEFAULT_GLYPHS;
+    const layout = override.layout ?? asLayout(instance?.layout) ?? DEFAULT_LAYOUT;
 
     // What disco draws: each position walked along the loop from the colour it
     // has at rest, rotation included, so switching it on moves nothing until
@@ -454,11 +443,11 @@ export function AppearanceProvider({ children }: { children: ReactNode }) {
       oled,
       setOled,
       light,
-      setLight,
+      setLight: (l) => persist((p) => ({ ...p, light: l })),
       glyphs,
-      setGlyphs,
+      setGlyphs: (g) => persist((p) => ({ ...p, glyphs: g })),
       layout,
-      setLayout,
+      setLayout: (l) => persist((p) => ({ ...p, layout: l })),
       flatPalette,
       card: layout === 'flat' ? flatPalette : c,
       overridden: {
@@ -466,6 +455,9 @@ export function AppearanceProvider({ children }: { children: ReactNode }) {
         shape: override.shape !== undefined,
         theme: override.theme !== undefined,
         rainbow: override.rainbow !== undefined,
+        light: override.light !== undefined,
+        glyphs: override.glyphs !== undefined,
+        layout: override.layout !== undefined,
       },
       setAccent: (hex) => persist((p) => ({ ...p, accent: valid(hex) ? hex : undefined })),
       systemAccent,
@@ -517,11 +509,11 @@ export function AppearanceProvider({ children }: { children: ReactNode }) {
         // hands over what is on screen, so turning the switch off changes
         // nothing visible and leaves something to edit from. The theme is not
         // the instance's to give, so it stays as the device has it.
-        persist({ accent, shape, rainbow: rainbow.on, theme: override.theme });
+        persist({ accent, shape, light, glyphs, layout, rainbow: rainbow.on, theme: override.theme });
       },
       setInstanceAppearance: setInstance,
     };
-  }, [override, shelf, instance, system, persist, shelve, rainbow, walking, walk, steps, loop, disco, setDisco, oled, setOled, light, setLight, glyphs, setGlyphs, layout, setLayout, tones]);
+  }, [override, shelf, instance, system, persist, shelve, rainbow, walking, walk, steps, loop, disco, setDisco, oled, setOled, tones]);
 
   return <AppearanceCtx.Provider value={value}>{children}</AppearanceCtx.Provider>;
 }

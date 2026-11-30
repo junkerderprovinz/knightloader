@@ -34,8 +34,8 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-function renderLook() {
-  const cfg = { shape: 'soft', accent: '#1D99F3', rainbow: false } as Settings;
+function renderLook(look: Partial<Settings> = {}) {
+  const cfg = { shape: 'soft', accent: '#1D99F3', rainbow: false, light: 'edge', glyphs: 'filled', layout: 'cards', ...look } as Settings;
   const patch = vi.fn();
   const draft = { cfg, saved: cfg, patch, patchNow: vi.fn(async () => {}) } as unknown as SettingsDraft;
   act(() =>
@@ -126,4 +126,33 @@ it('refuses OLED while Light is chosen and keeps it switchable under System', ()
   expect(oled().hasAttribute('aria-disabled')).toBe(false);
   act(() => oled().click());
   expect(oled().getAttribute('aria-checked')).toBe('true');
+});
+
+const choice = (picker: string, name: string) =>
+  [...host.querySelectorAll<HTMLElement>(`[aria-label="${picker}"] [role="tab"]`)].find((tab) => tab.textContent?.trim() === name)!;
+const chosen = (picker: string, name: string) =>
+  (choice(picker, name).getAttribute('aria-selected') ?? choice(picker, name).getAttribute('aria-checked')) === 'true';
+
+it('wears the lighting, the icons and the layout the instance holds', () => {
+  localStorage.setItem('kl-appearance', JSON.stringify({ light: 'off', glyphs: 'filled', layout: 'cards' }));
+  renderLook({ light: 'glow', glyphs: 'line', layout: 'flat' });
+  expect(chosen('Lighting', 'Glow')).toBe(true);
+  expect(chosen('Icons', 'Line')).toBe(true);
+  expect(chosen('Layout', 'Without cards')).toBe(true);
+  const root = document.documentElement;
+  expect([root.getAttribute('data-light'), root.getAttribute('data-glyphs'), root.getAttribute('data-layout')]).toEqual([
+    'glow',
+    'line',
+    'flat',
+  ]);
+});
+
+it('saves the lighting, the icons and the layout with the instance', () => {
+  const patch = renderLook();
+  act(() => choice('Lighting', 'Glow').click());
+  expect(patch).toHaveBeenCalledWith({ light: 'glow' });
+  act(() => choice('Icons', 'Line').click());
+  expect(patch).toHaveBeenCalledWith({ glyphs: 'line' });
+  act(() => choice('Layout', 'Without cards').click());
+  expect(patch).toHaveBeenCalledWith({ layout: 'flat' });
 });

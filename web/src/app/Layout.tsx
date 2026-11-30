@@ -20,6 +20,9 @@ import { PageBoundary } from './PageBoundary';
 import { connectWS, fetchSettings, patchSettings, type Task } from '../lib/api';
 import {
   applyAccent,
+  applyGlyphs,
+  applyLayout,
+  applyLight,
   applyRainbow,
   applyShape,
   cacheAppearance,
@@ -71,8 +74,9 @@ function useCompletionToasts() {
   }, [toast, t]);
 }
 
-// Shape and accent are server settings, so they follow the instance. They are
-// applied here at the top so every page gets them, not just the settings page.
+// Shape, accent, light, glyph style and layout are server settings, so they
+// follow the instance. They are applied here at the top so every page gets
+// them, not just the settings page.
 // Motion and disco are stored in the browser and applyCachedAppearance has
 // already applied them.
 function useAppearance() {
@@ -84,13 +88,16 @@ function useAppearance() {
         const rainbow = rainbowFromSettings(s);
         applyShape(s.shape);
         applyAccent(s.accent);
+        applyLight(s.light);
+        applyGlyphs(s.glyphs);
+        applyLayout(s.layout);
         applySpeedLines(linesFromSettings(s), s.accent);
         applyRainbow(rainbow);
         // A running walk takes up the server's palette where it is.
         applyDisco(readCachedDisco());
         // Cached so the next load paints the chosen look immediately instead of
         // flashing the default while this request is in flight.
-        cacheAppearance(s.shape, s.accent, rainbow);
+        cacheAppearance(s.shape, s.accent, rainbow, undefined, s.light, s.glyphs, s.layout);
         // An instance older than the switches has both cards on.
         setListCards({ finished: s.finishedCard !== false, torrents: s.torrentCard !== false });
         // An instance that holds no theme yet takes this browser's.

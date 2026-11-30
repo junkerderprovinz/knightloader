@@ -776,6 +776,9 @@ jobs:
       - name: System colour
         run: node check-system-accent.mjs
 
+      - name: The look the instance holds
+        run: node check-follow-look.mjs
+
       - name: Speed graph
         run: node check-speed-graph.mjs
 

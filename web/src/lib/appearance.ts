@@ -470,12 +470,8 @@ interface Cached {
   layout?: Layout;
 }
 
-/**
- * The light, the glyph style and the layout this browser chose, which live in
- * the same cache as the instance's look. Unlike shape and accent they are no
- * server setting, so the cache is where they are kept.
- */
-export interface BrowserLook {
+/** The cached light, glyph style and layout, painted before the instance answers. */
+interface CachedLook {
   light: Light;
   glyphs: GlyphStyle;
   layout: Layout;
@@ -489,8 +485,8 @@ function readCache(): Cached {
   }
 }
 
-/** readBrowserLook is what this browser chose, each axis falling back to GlimStone's default. */
-export function readBrowserLook(): BrowserLook {
+/** readCachedLook is the last look the instance sent, each axis falling back to GlimStone's default. */
+function readCachedLook(): CachedLook {
   const { light, glyphs, layout } = readCache();
   return {
     light: light && LIGHT_STORED.includes(light) ? light : DEFAULT_LIGHT,
@@ -501,8 +497,7 @@ export function readBrowserLook(): BrowserLook {
 
 /**
  * cacheAppearance takes GlimStone's arguments, with the density this app has
- * none of. A light, glyph style or layout left out keeps the one cached, so a
- * page that only knows the instance's look never drops this browser's.
+ * none of. A light, glyph style or layout left out keeps the one cached.
  */
 export function cacheAppearance(
   shape: string,
@@ -513,7 +508,7 @@ export function cacheAppearance(
   glyphs?: GlyphStyle,
   layout?: Layout,
 ): void {
-  const kept = readBrowserLook();
+  const kept = readCachedLook();
   const look: Cached = {
     shape,
     accent,
@@ -535,7 +530,7 @@ export function cacheAppearance(
  */
 export function applyCachedAppearance(): void {
   applyMotion(readCachedMotionIntensity());
-  const look = readBrowserLook();
+  const look = readCachedLook();
   applyLight(look.light);
   applyGlyphs(look.glyphs);
   applyLayout(look.layout);

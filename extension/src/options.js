@@ -1304,6 +1304,9 @@ async function applyStoredLook() {
   const next = await readAppearance();
   applyTheme(next.theme);
   applyShape(next.shape);
+  applyLight(next.light);
+  applyGlyphs(next.glyphs);
+  applyLayout(next.layout);
   wipeColours();
   applyAccent(next.accent);
   applyRainbow(next.rainbow);
@@ -1315,7 +1318,7 @@ async function applyStoredLook() {
  */
 const ADOPTED_KEYS = [
   'theme', 'accent', 'accentSlotChosen', 'accentCustoms',
-  'shape', 'rainbow', 'rainbowReactive', 'rainbowRotate', 'rainbowSeed', 'rainbowPalette',
+  'shape', 'light', 'glyphs', 'layout', 'rainbow', 'rainbowReactive', 'rainbowRotate', 'rainbowSeed', 'rainbowPalette',
 ];
 
 async function stashLocalLook() {
@@ -1740,9 +1743,10 @@ async function renderAppearance() {
   // While the instance decides the look, its settings are shown but refused
   // through the controls' own `disabled`. The labels' words are dimmed so the
   // "(i)" stays readable.
-  setRefused([themeSeg, shapeSeg], following);
-  setDimmed([labelWordsOf(document.getElementById('themeLabel'))], following);
-  setDimmed([labelWordsOf(document.getElementById('shapeLabel'))], following);
+  setRefused([themeSeg, shapeSeg, lightSeg, glyphsSeg, layoutSeg], following);
+  for (const label of ['themeLabel', 'shapeLabel', 'lightLabel', 'glyphsLabel', 'layoutLabel']) {
+    setDimmed([labelWordsOf(document.getElementById(label))], following);
+  }
   setRefused([rainbowOnEl, rainbowReactiveEl, rainbowRotateEl], following);
   setRefused([paletteSwatches], following);
   setDimmed([labelWordsOf(rainbowLabelEl)], following);

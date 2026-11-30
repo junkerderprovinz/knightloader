@@ -3,8 +3,8 @@
 // a fill and as text on the stone card and the accent's wash of either ramp, a
 // filled control's hover keeps its ink at 4.5:1 and shows wherever a step can,
 // the system's colour shows in a browser that reports it and gives way to the
-// theme's gold in one that does not, and OLED, light, glyphs and layout are
-// this browser's own, so taking the look from an instance leaves them alone.
+// theme's gold in one that does not, OLED is this browser's own, and an
+// instance that names no light, glyphs or layout leaves them as they were.
 //
 // The check runs appearance.js against a stand-in root, storage and relay, and
 // measures with the web UI's contrast.ts, its types stripped.
@@ -154,7 +154,7 @@ function page(ua, { stored = {}, system = 'rgb(224, 56, 62)', instance } = {}) {
   check('the stored light, glyphs and layout go on the root', attrs['data-light'] === 'glow' && attrs['data-glyphs'] === 'line' && attrs['data-layout'] === 'flat');
   await ctx.adoptFromInstance();
   check("taking the instance's look leaves OLED as it was", storage.oled === true);
-  check("taking the instance's look leaves light, glyphs and layout as they were", storage.light === 'glow' && storage.glyphs === 'line' && storage.layout === 'flat');
+  check("an instance that names no light, glyphs or layout leaves them as they were", storage.light === 'glow' && storage.glyphs === 'line' && storage.layout === 'flat');
 }
 
 {
@@ -174,4 +174,4 @@ if (problems.length) {
   for (const p of problems.slice(0, 20)) console.error(`  ${p}`);
   process.exit(1);
 }
-console.log("ok: the extension's inks and hovers are the web UI's and reach 4.5:1 on the stone, its hovers keep their ink and show, the system colour shows where the browser reports it, and OLED, light, glyphs and layout stay this browser's");
+console.log("ok: the extension's inks and hovers are the web UI's and reach 4.5:1 on the stone, its hovers keep their ink and show, the system colour shows where the browser reports it, OLED stays this browser's, and light, glyphs and layout stay put where the instance names none");
