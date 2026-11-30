@@ -5,6 +5,7 @@ import (
 	"context"
 	"crypto/ed25519"
 	"crypto/sha256"
+	"encoding/hex"
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
@@ -773,6 +774,68 @@ func TestARemovalThatArrivesDuringAResetDoesNotEndTheNewGroup(t *testing.T) {
 	time.Sleep(100 * time.Millisecond)
 	if got, _ := a.Accounts.Get(federation.SeedAccount); got == "" {
 		t.Error("a removal meant for the group before the reset made the instance leave the new one")
+	}
+}
+
+// TestClosingWaitsForTheLeaveOfAnInstanceTakenOut holds the leave back behind
+// a reset while the app shuts down. Close waits for it, since the leave writes
+// the phrase, the member key and the group file, and a closed app writes
+// nothing.
+func TestClosingWaitsForTheLeaveOfAnInstanceTakenOut(t *testing.T) {
+	t.Parallel()
+	const secret = "abababababababababababababababab"
+	for _, c := range []struct {
+		name    string
+		takeOut func(t *testing.T, a *app.App)
+	}{
+		{"by an instance on an older release", func(t *testing.T, a *app.App) {
+			instance := signedMember(t, a, "instance-b", member.KindInstance)
+			if status, body := instance(http.MethodDelete, "/api/connect/members/"+groupID(a)); status != http.StatusNoContent {
+				t.Fatalf("the instance taking this one out = %d (%s), want 204", status, body)
+			}
+		}},
+		{"through the group", func(t *testing.T, a *app.App) {
+			seed, _ := hex.DecodeString(secret)
+			heard := make(chan struct{})
+			// kit/group runs OnRemoved on a goroutine of its own.
+			go func() {
+				leaveWhenTakenOut(a, seed)()
+				close(heard)
+			}()
+			select {
+			case <-heard:
+			case <-time.After(time.Second):
+			}
+		}},
+	} {
+		t.Run(c.name, func(t *testing.T) {
+			a, _, _, _, _ := groupServer(t)
+			if err := a.Accounts.Set(federation.SeedAccount, secret); err != nil {
+				t.Fatal(err)
+			}
+			// A reset holds what ends KnightLoader's own ways in, which the
+			// leave waits for.
+			a.Ending.Lock()
+			c.takeOut(t, a)
+			closed := make(chan struct{})
+			go func() {
+				a.Close()
+				close(closed)
+			}()
+			select {
+			case <-closed:
+				t.Error("Close returned while the leave was still waiting for the reset")
+			case <-time.After(200 * time.Millisecond):
+			}
+			a.Ending.Unlock()
+			<-closed
+			accounts := filepath.Join(a.DataDir, "accounts.json")
+			before, _ := os.ReadFile(accounts)
+			time.Sleep(200 * time.Millisecond)
+			if after, _ := os.ReadFile(accounts); !bytes.Equal(before, after) {
+				t.Error("the leave wrote accounts.json after Close returned")
+			}
+		})
 	}
 }
 

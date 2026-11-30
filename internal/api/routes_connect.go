@@ -519,14 +519,15 @@ func takePassedOn(w http.ResponseWriter, r *http.Request, a *app.App, id string)
 	// Answered before the group closes under this request. The leaving waits
 	// out a reset, and runs only while the instance that asked is still
 	// approved here: a reset puts this instance in a group of its own, which
-	// nobody else may make it leave.
+	// nobody else may make it leave. Close waits for it, since it writes the
+	// phrase, the member key and the group file.
 	w.WriteHeader(http.StatusNoContent)
-	go func() {
+	a.Go(func() {
 		err := whileStill(a, func() bool { return fromApprovedInstance(a, r) }, func() error { return enterGroup(a, nil) })
 		if err != nil {
 			log.Printf("connect: did not leave the group after an instance of it took this one out: %v", err)
 		}
-	}()
+	})
 }
 
 // enterGroup stores secret as this instance's group, or leaves the group with
