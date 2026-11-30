@@ -183,17 +183,17 @@
     },
     {
         "type": "file",
-        "url": "https://proxy.golang.org/github.com/dop251/goja/@v/v0.0.0-20261125210501-5e92a7e24d0c.mod",
+        "url": "https://proxy.golang.org/github.com/dop251/goja/@v/v0.0.0-20261127213540-516d13cfa287.mod",
         "sha256": "eaeb1cec3b41e983fb874ef0730a898a708df31b4c31c3292fd5eeafba12a83d",
         "dest": "gomod/github.com/dop251/goja/@v",
-        "dest-filename": "v0.0.0-20261125210501-5e92a7e24d0c.mod"
+        "dest-filename": "v0.0.0-20261127213540-516d13cfa287.mod"
     },
     {
         "type": "file",
-        "url": "https://proxy.golang.org/github.com/dop251/goja/@v/v0.0.0-20261125210501-5e92a7e24d0c.zip",
-        "sha256": "aee2e96165bc9e9199807d4fb48980dc58825f8e144e33949baa73747c877a4d",
+        "url": "https://proxy.golang.org/github.com/dop251/goja/@v/v0.0.0-20261127213540-516d13cfa287.zip",
+        "sha256": "10475d1e634b2908bf1d34b9becdc5b354c27ef939f47ae2e65d26e041371876",
         "dest": "gomod/github.com/dop251/goja/@v",
-        "dest-filename": "v0.0.0-20261125210501-5e92a7e24d0c.zip"
+        "dest-filename": "v0.0.0-20261127213540-516d13cfa287.zip"
     },
     {
         "type": "file",
@@ -1037,17 +1037,17 @@
     },
     {
         "type": "file",
-        "url": "https://proxy.golang.org/github.com/ulikunitz/xz/@v/v0.5.17.mod",
+        "url": "https://proxy.golang.org/github.com/ulikunitz/xz/@v/v0.5.18.mod",
         "sha256": "2e46a9bedbed1417b347937057054c463a5e9ab62f4ffbd512d9c8bb76e98db2",
         "dest": "gomod/github.com/ulikunitz/xz/@v",
-        "dest-filename": "v0.5.17.mod"
+        "dest-filename": "v0.5.18.mod"
     },
     {
         "type": "file",
-        "url": "https://proxy.golang.org/github.com/ulikunitz/xz/@v/v0.5.17.zip",
-        "sha256": "14fd36aba2f4bae6ed85e8b8b2269f3fe5743dc3b6e3d73a3ef7469f20d5cc5e",
+        "url": "https://proxy.golang.org/github.com/ulikunitz/xz/@v/v0.5.18.zip",
+        "sha256": "23d4432c23ef7442447099e8055d9ec98a70387e93d815e4f5289645ff92d454",
         "dest": "gomod/github.com/ulikunitz/xz/@v",
-        "dest-filename": "v0.5.17.zip"
+        "dest-filename": "v0.5.18.zip"
     },
     {
         "type": "file",
