@@ -1,18 +1,19 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from 'react';
+import { componentText, settingsNavOrder } from '@glimstone/core';
+import { useLayout } from '@glimstone/react/engines';
+import { SettingsNav } from '@glimstone/react/SettingsNav';
 import { Navigate, Route, Routes, useLocation, useMatch, useNavigate, useParams } from 'react-router-dom';
 import { type Settings, connectWS, fetchSettings, patchSettings } from '../lib/api';
 import { useResource } from '../lib/useResource';
 import { readUIState, useUIState } from '../lib/uistate';
-import { seedLabelModes, useLabelMode } from '../lib/labelModes';
+import { seedLabelModes } from '../lib/labelModes';
 import { setHidden } from '../lib/sidebarPrefs';
-import { useTabletLayout } from '../lib/phoneLayout';
 import { useT } from '../lib/i18n';
 import { withBase } from '../lib/basePath';
 import { useStagger, useTabSlide } from '../lib/motion';
 import { useToast } from '../lib/toast';
 import { ErrorCard, LoadingCard, PageHeader } from '../components/ui';
 import { PageActionsProvider, PageActionsSlot } from '../components/PageActions';
-import { Tabs } from '../components/Tabs';
 import { SettingsProvider, type FeatureAccess, type SettingsDraft } from './settings/context';
 import { fetchFeatures, setFeature, type FeaturePage, type FeatureState } from './settings/features';
 import {
@@ -33,6 +34,7 @@ import {
 } from './settings/paths';
 import { FALLBACK_PAGE, hasContent, pageIcon, pageId, renderSettingsPage } from './settings/registry';
 import { SettingsSearch } from './settings/SettingsSearch';
+import { groupPages } from './settings/groups';
 import { label, refusalText, useTx } from './settings/tx';
 
 /** Absolute, so resolution inside a splat route never matters. */
@@ -79,6 +81,7 @@ export function SettingsPage() {
   const [saving, setSaving] = useState(false);
   const { toast } = useToast();
   const [actionSlot, setActionSlot] = useState<HTMLDivElement | null>(null);
+  const column = useRef<HTMLDivElement>(null);
 
   // What the server did not take of the draft. A refused value shows beside
   // its field and is not sent again until the field holds something else.
@@ -369,43 +372,43 @@ export function SettingsPage() {
 
   return (
     <SettingsProvider draft={settingsDraft} features={featureAccess}>
-      {/* For screen readers only; the rail already names the page. */}
+      {/* For screen readers only; the navigation already names the page. */}
       <PageHeader title={t('settings.title')} />
-      {/* A column of tiles beside the sidebar, running the window's full
-          height. Only the content column scrolls; app/Layout.tsx gives this
-          page a definite height for that. It fades in over the loading
-          card it replaces. */}
-      <div className="glim-content-fade flex min-h-0 flex-1">
-        <SettingsRail pages={features.pages} />
-
-        {/* data-settings-content scopes the search's DOM lookups to this
-            column (settings/jump.ts). The padding matches app/Layout.tsx, and
-            glim-column-top keeps the first card's badge notch (index.css).
-            No page caps its width: a row keeps its name and its control
-            together by giving the control a width of its own. */}
-        <div
-          data-settings-content
-          data-new="settings-width"
-          className="glim-column-top flex min-w-0 flex-1 flex-col gap-6 overflow-y-auto ps-2 sm:px-6 md:px-8"
-        >
-          {/* Here rather than in PageHeader, which would push the rail down, and
-              outside the Routes so a search and its jump survive a page change. */}
-          <SettingsSearch pages={features.pages} />
-          <PageActionsProvider slot={actionSlot}>
-            <Routes>
-              <Route index element={<RememberedPage pages={features.pages} />} />
-              <Route path=":page" element={<SubPage pages={features.pages} />} />
-              {/* Anything deeper than one segment is not a page we ever made. */}
-              <Route path="*" element={<Navigate to={pagePath(FALLBACK_PAGE)} replace />} />
-            </Routes>
-          </PageActionsProvider>
-          {/* A tab's floating actions, such as Accounts' own. A short tab
-              ends above the foot of the column, so the slot takes the height
-              that is left. It is as tall as the column's gap at least and
-              takes that gap back, so it adds nothing under a long tab's last
-              card and its foot is the column's. */}
-          <PageActionsSlot ref={setActionSlot} className="-mt-6 min-h-6 flex-1" />
-        </div>
+      {/* The pages' navigation and the open page, in one column that scrolls
+          while the navigation stays at its top; app/Layout.tsx gives this
+          page a definite height for that. It fades in over the loading card
+          it replaces. data-settings-content scopes the search's DOM lookups
+          (settings/jump.ts). The padding matches app/Layout.tsx, and
+          glim-column-top keeps the first card's badge notch (index.css). No
+          page caps its width: a row keeps its name and its control together
+          by giving the control a width of its own. */}
+      <div
+        ref={column}
+        data-settings-content
+        data-new="settings-width"
+        className="glim-content-fade glim-column-top flex min-h-0 min-w-0 flex-1 flex-col overflow-y-auto ps-2 sm:px-6 md:px-8"
+      >
+        <SettingsColumn pages={features.pages}>
+          <div className="flex min-h-full flex-col gap-6">
+            {/* Here rather than in PageHeader, and outside the Routes, so a
+                search and its jump survive a page change. */}
+            <SettingsSearch pages={features.pages} />
+            <PageActionsProvider slot={actionSlot}>
+              <Routes>
+                <Route index element={<RememberedPage pages={features.pages} column={column} />} />
+                <Route path=":page" element={<SubPage pages={features.pages} />} />
+                {/* Anything deeper than one segment is not a page we ever made. */}
+                <Route path="*" element={<Navigate to={pagePath(FALLBACK_PAGE)} replace />} />
+              </Routes>
+            </PageActionsProvider>
+            {/* A page's floating actions, such as Accounts' own. A short page
+                ends above the foot of the column, so the slot takes the height
+                that is left. It is as tall as the column's gap at least and
+                takes that gap back, so it adds nothing under a long page's
+                last card and its foot is the column's. */}
+            <PageActionsSlot ref={setActionSlot} className="-mt-6 min-h-6 flex-1" />
+          </div>
+        </SettingsColumn>
       </div>
     </SettingsProvider>
   );
@@ -438,68 +441,76 @@ export function orderPages(pages: FeaturePage[], order: string[]): FeaturePage[]
 }
 
 /**
- * SettingsRail draws the section tiles with Tabs, the app's one chooser. Every
- * tile is a real link, so Ctrl-click opens a page beside the current one.
+ * useNavGroups is the settings pages in their groups as SettingsNav draws them,
+ * each a real link, so Ctrl-click opens a page beside the current one.
  */
-function SettingsRail({ pages }: { pages: FeaturePage[] }) {
+function useNavGroups(pages: FeaturePage[]) {
+  const { t } = useT();
   const { tx } = useTx();
-  const navigate = useNavigate();
-  const here = useMatch('/settings/:page');
-  // Live, since the selector that changes it sits in this page's own column
-  // (lib/labelModes.ts). Below `lg` the width goes to the page and the rail
-  // shows the glyphs alone, with each name in its bubble: beside the full
-  // sidebar, a rail with words would leave a card about 220px at 800px.
-  const narrow = useTabletLayout();
-  const chosen = useLabelMode('tabs');
-  const display = narrow ? 'glyph' : chosen;
-  // The drag order is a per-browser preference, like the remembered page.
-  const [order, setOrder] = useUIState<string[]>('settingsTabOrder', []);
-  const ordered = orderPages(pages, order);
-
-  return (
-    // Glyph-only narrows the rail; hover mode keeps its width so nothing moves
-    // under the pointer. shrink-0 keeps wide tables from squeezing it.
-    <div
-      // No vertical padding, so the rail starts and ends flush with the
-      // sidebar; the content column beside it keeps only the badge notch. The
-      // start keeps just the 4px that the focus ring and a lifted tile's shadow
-      // reach into, since main clips there.
-      className={`flex h-full shrink-0 flex-col gap-2 ps-1 pe-2 ${display === 'glyph' ? 'w-13' : 'w-51'}`}
-    >
-      <Tabs
-        className="min-h-0 flex-1"
-        orientation="vertical"
-        fill
-        sidebarGround
-        display={display}
-        label={tx('settings.railLabel')}
-        active={here?.params.page ?? null}
-        onSelect={(id) => navigate(pagePath(id))}
-        // Arrow keys move focus without selecting, since every selection pushes
-        // a history entry.
-        activateOnFocus={false}
-        // A long press starts the drag.
-        reorderable
-        onReorder={setOrder}
-        items={ordered.map((p) => ({
-          id: p.id,
-          label: label(tx, 'settings.nav.', p.id),
-          icon: pageIcon(p.id),
-          href: withBase(pagePath(p.id)),
-          // A page without controls is dimmed, not hidden: it still explains itself.
-          dim: !hasContent(p.id),
-        }))}
-      />
-    </div>
-  );
+  return groupPages(pages).map((g) => ({
+    title: t(`settings.group.${g.id}`),
+    items: g.pages.map((p) => ({
+      id: p.id,
+      label: label(tx, 'settings.nav.', p.id),
+      glyph: pageIcon(p.id),
+      href: withBase(pagePath(p.id)),
+    })),
+  }));
 }
 
 /**
- * RememberedPage redirects to the page that was open last. It waits for the
- * stored value, since useUIState returns its fallback until then and an early
- * redirect would overwrite the remembered page.
+ * useShownOrder is the pages in the order the navigation shows them: the
+ * person's own with cards, where the tiles can be moved, and the groups'
+ * without them.
  */
-function RememberedPage({ pages }: { pages: FeaturePage[] }) {
+export function useShownOrder(pages: FeaturePage[]): string[] {
+  const [layout] = useLayout();
+  const [order] = useUIState<string[]>('settingsTabOrder', []);
+  const groups = useNavGroups(pages);
+  return layout === 'flat' ? groups.flatMap((g) => g.items.map((i) => i.id)) : settingsNavOrder(groups, order);
+}
+
+/**
+ * SettingsColumn is GlimStone's SettingsNav over the settings pages, with the
+ * page beside it. With cards the pages stand as tiles in the order the person
+ * dragged them into, which the instance keeps for every browser, and without
+ * them as a list in their groups. Where the column is too narrow for both,
+ * the list and the page take turns, and a page leads back to the list.
+ */
+function SettingsColumn({ pages, children }: { pages: FeaturePage[]; children: ReactNode }) {
+  const { t, lang } = useT();
+  const navigate = useNavigate();
+  const here = useMatch('/settings/:page');
+  const [order, setOrder] = useUIState<string[]>('settingsTabOrder', []);
+  return (
+    <SettingsNav
+      data-new="settings-groups"
+      groups={useNavGroups(pages)}
+      value={here?.params.page ?? null}
+      label={t('settings.title')}
+      backHref={withBase('/settings')}
+      order={order}
+      onReorder={setOrder}
+      text={componentText(lang).settingsNav}
+      onChange={(next) => navigate(next ? pagePath(next) : '/settings')}
+      className="grow pb-4"
+    >
+      {children}
+    </SettingsNav>
+  );
+}
+
+/** Below this width of the column the navigation and the page take turns, as SettingsNav's own rule does. */
+const LIST_AND_PAGE = 576;
+
+/**
+ * RememberedPage redirects to the page that was open last where the column
+ * has room for the page beside the navigation, and leaves a narrower one on
+ * the list of pages. It waits for the stored value, since useUIState returns
+ * its fallback until then and an early redirect would overwrite the
+ * remembered page.
+ */
+function RememberedPage({ pages, column }: { pages: FeaturePage[]; column: RefObject<HTMLDivElement | null> }) {
   const [remembered] = useUIState<string>('settingsPage', FALLBACK_PAGE);
   const [ready, setReady] = useState(false);
   useEffect(() => {
@@ -510,7 +521,7 @@ function RememberedPage({ pages }: { pages: FeaturePage[] }) {
     };
   }, []);
 
-  if (!ready) return null;
+  if (!ready || (column.current?.clientWidth ?? 0) < LIST_AND_PAGE) return null;
   const id = pageId(remembered);
   const known = pages.some((p) => p.id === id);
   return <Navigate to={pagePath(known ? id : FALLBACK_PAGE)} replace />;
@@ -521,14 +532,10 @@ function SubPage({ pages }: { pages: FeaturePage[] }) {
   const { search, hash } = useLocation();
   const [, remember] = useUIState<string>('settingsPage', FALLBACK_PAGE);
   const known = pages.some((p) => p.id === page);
-  // A tab change slides the new page in from the side its tile lies on in the
-  // rail, in the rail's own order, and the page's cards arrive one after
-  // another. A page that is one card staggers what is in it.
-  const [order] = useUIState<string[]>('settingsTabOrder', []);
-  const slide = useTabSlide(
-    page,
-    orderPages(pages, order).map((p) => p.id),
-  );
+  // A page change slides the new page in from the side it lies on in the
+  // navigation, and the page's cards arrive one after another. A page that is
+  // one card staggers what is in it.
+  const slide = useTabSlide(page, useShownOrder(pages));
   const box = useRef<HTMLDivElement>(null);
   useStagger(() => {
     const el = box.current;

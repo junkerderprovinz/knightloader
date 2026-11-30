@@ -45,6 +45,7 @@ const FILE_PAGES = [
   { file: 'src/pages/settings/Archives.tsx', pages: ['archives'] },
   // One component, two rail entries, split by `{appearance && (` / `{general && (`.
   { file: 'src/pages/settings/Look.tsx', pages: ['look', 'appearance'] },
+  { file: 'src/pages/settings/TileOrderRow.tsx', pages: ['appearance'] },
   { file: 'src/pages/settings/look/', pages: ['look'] },
   { file: 'src/pages/settings/appearance/', pages: ['appearance'] },
   // The Info tile: the Version, Components, Help and About cards, whose
@@ -288,6 +289,7 @@ const NOT_PAGE_SOURCES = new Map([
   ['controls.tsx', 'NeutralSwitch, a control. Its labels come from its callers'],
   ['ModuleToggle.tsx', "a module's switch, the card it folds and the badge that leads to it. The switch's label and the card's title are read where a page draws them, from `<ModuleToggle id=\"x\"` and `<ModuleCard id=\"x\"`"],
   ['pageIcons.tsx', 'the glyph of each page in the rail, no catalogue text'],
+  ['groups.ts', 'the groups the navigation shows the pages in. Their titles name no setting'],
   ['Empty.tsx', 'the registered-but-not-built placeholder, which is not a card on any page'],
   ['Appearance.tsx', 'three lines: it renders <Look section="appearance" />, and Look.tsx is mapped'],
   ['SettingsSearch.tsx', 'the search box itself. It sits above the pages rather than on one, and indexing it would make it a result in its own list'],

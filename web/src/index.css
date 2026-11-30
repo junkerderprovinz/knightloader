@@ -7849,3 +7849,192 @@ a.glim-version-number {
     color: var(--stone-text);
   }
 }
+
+/* GlimStone's settings navigation (@glimstone/react's SettingsNav) beside the
+   settings pages. The rules come from its tokens.css, layered like the blocks
+   above, and its nav rows are scoped to the settings rows, so the app's own
+   nav rows and tabs keep their look. */
+@layer components {
+  :is(.glim-settings-row.glim-nav-row, .glim-nav-row-main) > svg {
+    width: var(--glyph-l);
+    height: var(--glyph-l);
+    flex: none;
+  }
+  .glim-settings-tile.glim-sel-tile.glim-active:hover {
+    background-color: var(--accent-hover);
+  }
+  .glim-settings-row.glim-nav-row {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: var(--space-6);
+    height: var(--nav-row-h);
+    padding-inline: var(--space-6);
+    border-radius: var(--radius-pill);
+    color: var(--sidebar-text);
+    font-size: var(--text-body);
+    font-weight: 500;
+    line-height: 1.25rem;
+    text-decoration: none;
+    user-select: none;
+    transition: background-color var(--motion-control-dur) var(--motion-ease), color var(--motion-control-dur) var(--motion-ease), translate var(--motion-shape-dur) var(--motion-spring);
+  }
+  .glim-settings-row.glim-nav-row:not(.glim-active):hover {
+    background-color: var(--hover);
+    color: var(--stone-text);
+  }
+  .glim-settings-row.glim-nav-row.glim-active {
+    background-color: var(--accent);
+    background-image: var(--light-sheen);
+    color: var(--accent-contrast);
+    font-weight: 600;
+    box-shadow: var(--elevation-accent), var(--light-halo);
+  }
+  .glim-settings-row.glim-nav-row.glim-active:hover {
+    background-color: var(--accent-hover);
+  }
+}
+@layer components {
+  @media (prefers-reduced-motion: no-preference) {
+    .glim-settings-row.glim-nav-row:not(.glim-active):hover {
+      translate: 2px 0;
+    }
+    .glim-settings-row.glim-nav-row:not(.glim-active):hover:dir(rtl) {
+      translate: -2px 0;
+    }
+  }
+}
+@layer components {
+  button.glim-settings-row.glim-nav-row {
+    width: 100%;
+    text-align: start;
+    cursor: pointer;
+  }
+  .glim-settings {
+    container: glim-settings / inline-size;
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-12);
+  }
+  .glim-settings-nav {
+    position: sticky;
+    top: 0;
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    width: 13.5rem;
+    max-height: 100dvh;
+    margin: calc(-1 * var(--space-2));
+    padding: var(--space-2);
+    overflow-y: auto;
+  }
+  .glim-settings-group {
+    display: flex;
+    flex-direction: column;
+  }
+  .glim-settings-group-title {
+    padding: var(--space-7) var(--space-5) var(--space-2);
+    color: var(--stone-text-muted);
+    font-size: var(--text-meta);
+    font-weight: var(--font-weight-strong);
+    line-height: 1rem;
+  }
+  .glim-settings-group:first-child > .glim-settings-group-title {
+    padding-block-start: 0;
+  }
+  .glim-settings-row:not(.glim-active) > svg {
+    color: var(--stone-text-muted);
+  }
+  .glim-settings-row:not(.glim-active):hover > svg {
+    color: var(--accent-glyph);
+  }
+  .glim-settings-chevron {
+    display: none;
+  }
+  .glim-settings-page {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+  .glim-settings-back {
+    display: none;
+    align-items: center;
+    gap: var(--space-2);
+    height: 2rem;
+    margin: 0 0 var(--space-2);
+    margin-inline-start: calc(-1 * var(--space-3));
+    padding-inline: var(--space-3) var(--space-5);
+    border: 0;
+    border-radius: var(--radius-control);
+    background-color: transparent;
+    color: var(--stone-text-sub);
+    font: inherit;
+    font-weight: 500;
+    text-decoration: none;
+    cursor: pointer;
+  }
+  .glim-settings-back:hover {
+    background-color: var(--hover);
+    color: var(--stone-text);
+  }
+  .glim-settings-back > svg {
+    width: var(--glyph-s);
+    height: var(--glyph-s);
+  }
+  :is(.glim-settings-back, .glim-settings-chevron):dir(rtl) > svg {
+    scale: -1 1;
+  }
+  .glim-settings-tiles {
+    gap: var(--space-4);
+    width: calc(13.5rem + 2 * (var(--space-6) - var(--space-2)));
+    margin: calc(-1 * var(--space-6));
+    padding: var(--space-6);
+  }
+  .glim-settings-tile.glim-active {
+    box-shadow: var(--elevation-raised), var(--elevation-accent), var(--light-halo);
+  }
+  .glim-settings-tiles--reorder > .glim-settings-tile {
+    -webkit-touch-callout: none;
+    user-select: none;
+  }
+}
+@layer components {
+  @container glim-settings (width < 36rem) {
+    .glim-settings[data-root] > .glim-settings-page, .glim-settings:not([data-root]) > .glim-settings-nav {
+      display: none;
+    }
+    .glim-settings-nav {
+      position: static;
+      flex: 1 1 auto;
+      gap: var(--space-4);
+      width: auto;
+      max-height: none;
+      margin: 0;
+      padding: 0;
+      overflow: visible;
+    }
+    .glim-settings-group > .glim-settings-group-title, .glim-settings-group:first-child > .glim-settings-group-title {
+      padding: var(--space-4) var(--space-6) var(--space-1);
+    }
+    .glim-settings-chevron {
+      display: inline-flex;
+      margin-inline-start: auto;
+      color: var(--stone-text-muted);
+    }
+    .glim-settings-chevron > svg {
+      width: 0.75rem;
+      height: 0.75rem;
+    }
+    .glim-settings-back {
+      display: inline-flex;
+    }
+  }
+}
+/* KnightLoader's cards carry their title in a notch over their top edge, so
+   the page beside the navigation keeps room above its first card, and the
+   back link on a phone keeps the notch clear of it. */
+.glim-settings-page {
+  padding-top: 0.75rem;
+}
+.glim-settings-page > .glim-settings-back {
+  margin-block-end: var(--space-8);
+}

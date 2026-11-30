@@ -350,6 +350,7 @@ export const SETTINGS_INDEX: Record<string, SettingsCard[]> = {
         { key: 'settings.light.title', hint: 'settings.light.hint' },
         { key: 'settings.glyphs.title', hint: 'settings.glyphs.hint' },
         { key: 'settings.layout.title', hint: 'settings.layout.hint' },
+        { key: 'settings.tileOrder.title', hint: 'settings.tileOrder.hint' },
         { key: 'settings.rowHeight.title', hint: 'settings.rowHeight.hint' },
         { key: 'settings.listShade.title', hint: 'settings.listShade.hint' },
       ],
