@@ -1,6 +1,9 @@
+import { menuPointUnder } from '@glimstone/core/menu';
+import { Button as GlimButton } from '@glimstone/react/Button';
+import { ContextMenu } from '@glimstone/react/ContextMenu';
 import { ListRow, type ListRowMenu } from '@glimstone/react/ListRow';
 import { StatusSummary, type StatusNeed } from '@glimstone/react/StatusSummary';
-import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ok, restartTasks, type HosterLogin, type Task } from '../lib/api';
 import { adviceFor } from '../lib/failureAdvice';
@@ -16,6 +19,7 @@ import {
   IconEye,
   IconHealth,
   IconHelp,
+  IconMore,
   IconRetry,
   IconSliders,
   IconUndo,
@@ -290,8 +294,7 @@ function NeedsWindow({ needs, feed, onClose }: { needs: Need[]; feed: NeedsFeed;
                 name={row.name}
                 meta={row.sub}
                 onClick={row.open}
-                action={{ label: row.main.label, labelKey: null, glyph: row.main.icon, onClick: row.main.run }}
-                menu={menuOf(need, row)}
+                actions={<NeedSteps main={row.main} menu={menuOf(need, row)} />}
               />
             );
           })}
@@ -303,6 +306,53 @@ function NeedsWindow({ needs, feed, onClose }: { needs: Need[]; feed: NeedsFeed;
           base="/api"
           reasonLabel={reasonKey[advised.reason]}
           onClose={() => setAdvised(null)}
+        />
+      )}
+    </>
+  );
+}
+
+/**
+ * NeedSteps is a need's step and its More button, as GlimStone's neutral
+ * buttons. ListRow draws its own on surface2 and bare, which on a window's
+ * overlay surface stands next to no step off the ground and hardly reads as a
+ * button.
+ */
+function NeedSteps({ main, menu }: { main: Act; menu?: ListRowMenu }) {
+  const more = useRef<HTMLButtonElement>(null);
+  const [at, setAt] = useState<{ x: number; y: number } | null>(null);
+  return (
+    <>
+      <GlimButton
+        tone="neutral"
+        label={main.label}
+        labelKey={null}
+        glyph={main.icon}
+        compactBelow={640}
+        onClick={main.run}
+      />
+      {menu && (
+        <GlimButton
+          ref={more}
+          tone="neutral"
+          compact
+          label={menu.label}
+          labelKey={null}
+          glyph={<IconMore />}
+          aria-haspopup="menu"
+          aria-expanded={at !== null}
+          onClick={() => setAt(at ? null : menuPointUnder(more.current!))}
+        />
+      )}
+      {menu && at && (
+        <ContextMenu
+          x={at.x}
+          y={at.y}
+          end
+          items={menu.items}
+          label={menu.label}
+          opener={more.current}
+          onClose={() => setAt(null)}
         />
       )}
     </>
