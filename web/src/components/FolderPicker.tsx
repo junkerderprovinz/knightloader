@@ -5,11 +5,11 @@
 // ever dropping the tail.
 import { useEffect, useId, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { Selector } from '@glimstone/react/Selector';
 import { ApiError, json } from '../lib/api';
 import { useT, type TranslationKey } from '../lib/i18n';
 import { IconApply, IconBack, IconClose, IconFolder, IconFolderAdd } from '../lib/icons';
 import { Button, EmptyState, FieldError, InfoBubble, Modal, TextInput } from './ui';
-import { Tabs } from './Tabs';
 
 interface FolderEntry {
   name: string;
@@ -364,14 +364,14 @@ export function FolderPicker({
       )}
 
       {data && data.roots.length > 1 && (
-        <Tabs
+        <Selector
           label={t('folders.roots')}
           size="sm"
           items={data.roots.map((r) => ({ id: r, label: r }))}
-          active={activeRoot}
+          value={activeRoot}
           // Each selection lists a whole root, so arrow keys only move focus.
-          activateOnFocus={false}
-          onSelect={navigate}
+          activation="manual"
+          onChange={navigate}
         />
       )}
 
