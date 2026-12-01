@@ -19,7 +19,7 @@ func confirmApp(t *testing.T, onDupes, onOffline confirm.Policy) *App {
 	t.Cleanup(func() { a.Close() })
 	if _, err := a.ApplySettings(settings.Settings{
 		MaxConcurrent: 4, MaxPerHost: 4, DownloadDir: t.TempDir(),
-		OnDupes: string(onDupes), OnOffline: string(onOffline),
+		OnDupes: string(onDupes), OfflineOnStart: string(onOffline),
 	}); err != nil {
 		t.Fatal(err)
 	}

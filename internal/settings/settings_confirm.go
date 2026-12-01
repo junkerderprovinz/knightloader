@@ -1,9 +1,10 @@
 package settings
 
 // The confirm-time policy this instance applies when a batch leaves the
-// collector: OnDupes, OnOffline, AddAtTop and the AutoConfirm,
+// collector: OnDupes, OfflineOnStart, AddAtTop and the AutoConfirm,
 // AutoConfirmDelay and AutoStart split, whose doc comments are on the Settings
-// struct, plus the migration that split demands from every existing install.
+// struct, plus the migrations the split and OfflineOnStart demand from every
+// existing install.
 
 import (
 	"encoding/json"
@@ -11,7 +12,7 @@ import (
 	"github.com/junkerderprovinz/knightloader/internal/confirm"
 )
 
-// sanitizeConfirm folds OnDupes and OnOffline onto a policy this instance can
+// sanitizeConfirm folds OnDupes and OfflineOnStart onto a policy this instance can
 // apply as a global default: any of the four real outcomes, never UseGlobal,
 // since a default cannot defer to itself, and never a value this build does not
 // recognise. confirm.Parse refuses both by falling back to
@@ -24,7 +25,7 @@ import (
 // meant to be watched.
 func sanitizeConfirm(n Settings) Settings {
 	n.OnDupes = string(confirm.Parse(n.OnDupes))
-	n.OnOffline = string(confirm.Parse(n.OnOffline))
+	n.OfflineOnStart = string(confirm.Parse(n.OfflineOnStart))
 	if n.AutoConfirmDelay < 0 {
 		n.AutoConfirmDelay = 0
 	}
@@ -68,5 +69,32 @@ func migrateAutoStart(raw []byte, n Settings) Settings {
 	}
 	n.AutoConfirm = *old.AutoStart
 	n.AutoStart = true
+	return n
+}
+
+// migrateOfflineOnStart reads the onOffline key an older build wrote into
+// OfflineOnStart. The absence of offlineOnStart marks such a document, as
+// autoConfirm's does in migrateAutoStart.
+//
+// Exclude, or anything that reads as it, becomes Ask. An older build's Start
+// button never consulted it, so it is the default nobody chose, and the starts
+// nobody watches leave the link in the collector under Ask as they did under
+// Exclude. Include, Ask and ExcludeAndRemove are choices somebody made and
+// carry over.
+func migrateOfflineOnStart(raw []byte, n Settings) Settings {
+	var old struct {
+		OnOffline      *string `json:"onOffline"`
+		OfflineOnStart *string `json:"offlineOnStart"`
+	}
+	if err := json.Unmarshal(raw, &old); err != nil {
+		return n
+	}
+	if old.OnOffline == nil || old.OfflineOnStart != nil {
+		return n
+	}
+	n.OfflineOnStart = string(confirm.Ask)
+	if p := confirm.Parse(*old.OnOffline); p != confirm.Exclude {
+		n.OfflineOnStart = string(p)
+	}
 	return n
 }

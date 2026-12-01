@@ -4,6 +4,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/junkerderprovinz/knightloader/internal/confirm"
 	"github.com/junkerderprovinz/knightloader/internal/core"
 	"github.com/junkerderprovinz/knightloader/internal/schedule"
 )
@@ -164,7 +165,7 @@ func TestStartReleasesAHaltSetByHand(t *testing.T) {
 
 	a.SetHalted(true)
 
-	res := a.StartTasksByHand([]string{task.ID})
+	res := a.StartTasksByHand([]string{task.ID}, confirm.UseGlobal)
 
 	if !res.Released {
 		t.Error("Released = false, want the manual halt to be reported as lifted")
@@ -190,7 +191,7 @@ func TestStartReportsAFilteredTaskInsteadOfSwallowingIt(t *testing.T) {
 		Skipped: true, SkipReason: `ueber dem Limit (link filter rule "zu gross")`,
 	})
 
-	res := a.StartTasksByHand([]string{task.ID})
+	res := a.StartTasksByHand([]string{task.ID}, confirm.UseGlobal)
 
 	if res.Started != 0 {
 		t.Errorf("Started = %d, want 0; the filter still holds", res.Started)
@@ -253,7 +254,7 @@ func TestAScheduledPauseIsReportedNotOverridden(t *testing.T) {
 	a.halted, a.manualHalt = true, true
 	a.mu.Unlock()
 
-	res := a.StartTasksByHand([]string{task.ID})
+	res := a.StartTasksByHand([]string{task.ID}, confirm.UseGlobal)
 
 	if res.Released {
 		t.Error("Released = true, want a schedule window to hold")
@@ -275,7 +276,7 @@ func TestStartWithNothingToStartLeavesTheHaltAlone(t *testing.T) {
 	a := newCaptchaTestApp(t)
 	a.SetHalted(true)
 
-	res := a.StartTasksByHand([]string{"no-such-id"})
+	res := a.StartTasksByHand([]string{"no-such-id"}, confirm.UseGlobal)
 
 	if res.Released {
 		t.Error("Released = true, want an empty start to leave the switch alone")

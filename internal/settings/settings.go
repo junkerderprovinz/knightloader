@@ -69,13 +69,15 @@ type Settings struct {
 	AutoConfirmDelay int  `json:"autoConfirmDelay"`
 	AutoStart        bool `json:"autoStart"`
 
-	// OnDupes and OnOffline are the confirm-time policies for a link that
+	// OnDupes and OfflineOnStart are the confirm-time policies for a link that
 	// duplicates one already in the list, or one a check has already found
 	// gone (internal/confirm.Policy, stored as its string form like
 	// MirrorPolicy and CollisionPolicy). A batch may carry its own override of
 	// either, see internal/app.ConfirmTasks; these are the fallback.
-	OnDupes   string `json:"onDupes"`
-	OnOffline string `json:"onOffline"`
+	// OfflineOnStart also decides what the Start button does with offline
+	// links, see app.StartTasksByHand.
+	OnDupes        string `json:"onDupes"`
+	OfflineOnStart string `json:"offlineOnStart"`
 	// AddAtTop puts a batch leaving the collector at the front of the wait
 	// order instead of the back.
 	AddAtTop bool `json:"addAtTop"`
@@ -846,7 +848,7 @@ func Defaults() Settings {
 		AutoStart: true,
 		// Never ExcludeAndRemove, see confirm.DefaultPolicy.
 		OnDupes:         string(confirm.DefaultPolicy),
-		OnOffline:       string(confirm.DefaultPolicy),
+		OfflineOnStart:  string(confirm.Ask),
 		Shape:           DefaultShape,
 		Light:           LightEdge,
 		Glyphs:          GlyphsFilled,
@@ -998,6 +1000,7 @@ func (s *Store) Path() string { return s.path }
 func migrate(raw []byte, n Settings) Settings {
 	n = migrateArchiveDisposal(raw, n)
 	n = migrateAutoStart(raw, n)
+	n = migrateOfflineOnStart(raw, n)
 	n = migrateStall(raw, n)
 	n = migrateLabels(raw, n)
 	n = migrateUploadLimit(raw, n)

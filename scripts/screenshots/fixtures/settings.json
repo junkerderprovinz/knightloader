@@ -11,7 +11,7 @@
   "autoConfirmDelay": 0,
   "autoStart": true,
   "onDupes": "exclude",
-  "onOffline": "exclude",
+  "offlineOnStart": "ask",
   "addAtTop": false,
   "downloadDir": "/data/downloads",
   "subfolderByPackage": true,

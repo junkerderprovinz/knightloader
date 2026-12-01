@@ -16,6 +16,7 @@ import (
 	"golang.org/x/text/collate"
 	"golang.org/x/text/language"
 
+	"github.com/junkerderprovinz/knightloader/internal/confirm"
 	"github.com/junkerderprovinz/knightloader/internal/core"
 	"github.com/junkerderprovinz/knightloader/internal/dedupe"
 	"github.com/junkerderprovinz/knightloader/internal/rules"
@@ -42,27 +43,59 @@ type StartResult struct {
 	// are queued and wait for the window to end. It is a separate flag because
 	// the interface says a different sentence for it.
 	Blocked bool `json:"blocked"`
+	// Ask is how many offline links wait on a person's answer. When it is set
+	// nothing has moved, and Others is how many links start whatever the
+	// answer is.
+	Ask    int `json:"ask"`
+	Others int `json:"others"`
+	// OfflineLeft is how many offline links stayed in the collector and
+	// OfflineRemoved how many were taken out of the list, as the answer or the
+	// setting said.
+	OfflineLeft    int `json:"offlineLeft"`
+	OfflineRemoved int `json:"offlineRemoved"`
 }
 
 // StartTasks moves collected tasks into the download queue and dispatches them.
-// An empty id list starts every collected task.
+// An empty id list starts every collected task, offline links included.
 //
 // This is the entrance for automation (auto-confirm, a watch folder, a forced
 // selection), and it never touches the master switch; otherwise a link arriving
 // from the browser extension would restart a stopped queue.
 // StartTasksByHand is the one that releases a halt.
 func (a *App) StartTasks(ids []string) StartResult {
-	return a.startTasks(ids, false)
+	return a.startTasks(ids, false, confirm.Include)
 }
 
 // StartTasksByHand is StartTasks for a start somebody pressed: it also releases
 // a halt they set by hand, since pressing start on a queue they stopped asks
 // for exactly that. A schedule window is never overridden, only reported.
-func (a *App) StartTasksByHand(ids []string) StartResult {
-	return a.startTasks(ids, true)
+//
+// offline is their answer about the offline links among the start. With
+// confirm.Ask the setting decides and, where it says Ask, nothing moves and the
+// result counts the links to ask about. confirm.UseGlobal follows the setting
+// for a caller with nobody to ask.
+func (a *App) StartTasksByHand(ids []string, offline confirm.Policy) StartResult {
+	return a.startTasks(ids, true, offline)
 }
 
-func (a *App) startTasks(ids []string, byHand bool) StartResult {
+// StartTasksUnattended is StartTasks for a caller that has not weighed the
+// offline links itself, such as an agent's tool call: they go as the setting
+// says, and its Ask leaves them in the collector.
+func (a *App) StartTasksUnattended(ids []string) StartResult {
+	return a.startTasks(ids, false, confirm.UseGlobal)
+}
+
+// offlinePolicy settles what a start does with its offline links. Only an
+// answer of Ask can bring a question back, and only when the setting is Ask
+// too. Every other start has nobody to put it to.
+func offlinePolicy(answer, setting confirm.Policy) confirm.Policy {
+	if answer == confirm.Ask {
+		return confirm.Resolve(confirm.UseGlobal, setting, true)
+	}
+	return confirm.Resolve(answer, setting, false)
+}
+
+func (a *App) startTasks(ids []string, byHand bool, answer confirm.Policy) StartResult {
 	want := map[string]bool{}
 	for _, id := range ids {
 		want[id] = true
@@ -72,12 +105,15 @@ func (a *App) startTasks(ids []string, byHand bool) StartResult {
 	// about a.tasks.
 	cfg := a.Settings.Get()
 	addAtTop := cfg.AddAtTop
+	offline := offlinePolicy(answer, confirm.Policy(cfg.OfflineOnStart))
 	// The timetable's answer without the manual switch, which tells a halt the
 	// user set from a configured window.
 	scheduledPause := a.sched.Suspension().At(schedule.Compile(cfg.Schedule), time.Now(), schedule.State{Limit: cfg.SpeedLimit}).Paused
 	var out StartResult
 	a.mu.Lock()
 	var toStart []*core.Task
+	// The offline links that stay behind, for the answer or the setting.
+	var gone []string
 	for id, t := range a.tasks {
 		if t.Status != core.StatusCollected || !(all || want[id]) {
 			continue
@@ -99,7 +135,15 @@ func (a *App) startTasks(ids []string, byHand bool) StartResult {
 			out.Disabled++
 			continue
 		}
+		if t.Online == core.AvailOffline && offline != confirm.Include {
+			gone = append(gone, id)
+			continue
+		}
 		toStart = append(toStart, t)
+	}
+	if offline == confirm.Ask && len(gone) > 0 {
+		a.mu.Unlock()
+		return StartResult{Ask: len(gone), Others: len(toStart)}
 	}
 	// toStart was filled from a map, so equal stamps need a tiebreak that
 	// does not change from one run to the next.
@@ -175,6 +219,11 @@ func (a *App) startTasks(ids []string, byHand bool) StartResult {
 	a.publishTasks(copies)
 	for _, id := range stranded {
 		a.removeTask(id, false)
+	}
+	if offline == confirm.ExcludeAndRemove {
+		out.OfflineRemoved = len(a.RemoveTasks(gone, false))
+	} else {
+		out.OfflineLeft = len(gone)
 	}
 	if len(toStart) > 0 {
 		// Links left the collector, which may be all a countdown was waiting
