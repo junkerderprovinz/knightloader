@@ -114,9 +114,9 @@ jobs:
               - 'internal/federation/members.go'
               - 'internal/core/errorcode.go'
               - '.github/workflows/ci.yml'
-            # The desktop module replaces the main one, so a change to either
-            # can break it, and its clipboard watch is tested against the web
-            # UI's cases.
+            # The desktop and installer modules replace the main one, so a
+            # change to any of them can break them, and the desktop's clipboard
+            # watch is tested against the web UI's cases.
             desktop:
               - 'desktop/**'
               - '**/*.go'
@@ -814,7 +814,9 @@ jobs:
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7
         with:
           go-version-file: desktop/go.mod
-          cache-dependency-path: desktop/go.sum
+          cache-dependency-path: |
+            desktop/go.sum
+            desktop/installer/go.sum
 
       # Wails links against WebKitGTK even for a plain go build.
       - name: System packages
@@ -833,6 +835,25 @@ jobs:
 
       - name: Test the test build
         run: go test -tags gtk3,updatetest . -count=1 -run 'Sample|TheTestBuild'
+
+      # The installer is a module of its own, so ./... above stops at its
+      # go.mod. It embeds the program it installs, which only a release build
+      # puts in payload/, so a stand-in takes its place here.
+      - name: Installer payload stand-in
+        working-directory: desktop/installer
+        run: mkdir -p payload && echo stand-in > payload/stand-in
+
+      - name: Vet the installer
+        working-directory: desktop/installer
+        run: go vet -tags gtk3 ./...
+
+      - name: Build the installer
+        working-directory: desktop/installer
+        run: go build -tags gtk3 ./...
+
+      - name: Test the installer
+        working-directory: desktop/installer
+        run: go test -tags gtk3 ./... -count=1
 
       # desktop.yml cross-builds the Windows arm64 bundle without cgo, so a
       # dependency that starts to need it fails here rather than at a release.
