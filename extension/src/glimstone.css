@@ -1702,6 +1702,16 @@ body {
 .glim-btn-neutral:not(:disabled):is(:hover, :focus-visible) {
   background-color: var(--hover-raised);
 }
+/* On the dark ramps a window stands within a hair of surface2, and under OLED
+   exactly on it, so a quiet button there rests one step up on surface3 and
+   lights one step further. The light ramp's white window already stands off
+   surface2. */
+.glim-modal-card .glim-btn-subtle:not(:disabled) {
+  background-color: light-dark(var(--stone-surface2), var(--stone-surface3));
+}
+.glim-modal-card .glim-btn-subtle:not(:disabled):is(:hover, :focus-visible) {
+  background-color: light-dark(var(--hover), var(--hover-raised));
+}
 :is(.glim-btn-neutral, .glim-btn-subtle):not(:disabled):is(:hover, :focus-visible) > svg,
 .glim-btn-bare:not(:disabled):is(:hover, :focus-visible) {
   color: var(--btn-tint);
