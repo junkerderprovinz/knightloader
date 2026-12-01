@@ -11,7 +11,7 @@ import {
   type StyleProp,
   type ViewStyle,
 } from 'react-native';
-import { CardPalette, useAppearance } from '../theme/AppearanceContext';
+import { CardPalette, FloatingPalette, useAppearance } from '../theme/AppearanceContext';
 import { settle, useMotion, usePress } from '../theme/MotionContext';
 import { accentLight, controlShadow, raisedShadow } from '../theme/light';
 import { BRAND, BTN_H_KEY, TYPE, inkFor, type Brand } from '../theme/tokens';
@@ -79,7 +79,7 @@ export function NotchCard({
   return (
     <Arrive style={[styles.cardWrap, style]}>
       <View style={[styles.card, corners.card, surface]}>
-        {floating ? children : <CardPalette>{children}</CardPalette>}
+        {floating ? <FloatingPalette>{children}</FloatingPalette> : <CardPalette>{children}</CardPalette>}
       </View>
       <View style={[styles.notch, { backgroundColor: fill, ...corners.pill }]}>
         <Text style={[styles.notchText, { color: ink }]} numberOfLines={1}>
@@ -811,10 +811,10 @@ export function ThisDeviceBadge() {
  *
  * `tone`:
  *   - "solid" (the default) fills with the hue and takes contrasting ink.
- *   - "quiet" keeps the neutral surface and takes ordinary text ink, without
- *     putting the hue in the ink. A coloured word on a grey ground reads as a
- *     link rather than a button, and the colour engine is about the pressable
- *     thing carrying the colour.
+ *   - "quiet" rests on the palette's quiet step and takes ordinary text ink,
+ *     without putting the hue in the ink. A coloured word on a grey ground
+ *     reads as a link rather than a button, and the colour engine is about the
+ *     pressable thing carrying the colour.
  *
  * There is no "danger" tone, and its absence is the guard. GlimStone 1.12.0
  * gives a destructive button the colour its siblings take, because what warns
@@ -871,7 +871,7 @@ export function GlimButton({
   // the text colour, never see-through, so an accent button does not turn
   // mustard on the dark ground.
   const off = disabled || busy;
-  const ground = off ? c.disabledWash : tone === 'solid' ? fill : c.surface2;
+  const ground = off ? c.disabledWash : tone === 'solid' ? fill : c.quiet;
   // Two tones, two answers, and no third branch for a destructive one: a quiet
   // button takes the page's own ink whatever it is about to do.
   const ink = off ? c.disabledText : tone === 'solid' ? filledInk : c.text;

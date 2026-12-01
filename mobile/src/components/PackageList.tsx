@@ -459,7 +459,7 @@ export default function PackageList({
             </TouchableOpacity>
             {onSetEnabled && (
               <IconBadge
-                icon={<Power color={c.textSub} hole={c.surface2} />}
+                icon={<Power color={c.textSub} hole={c.quiet} />}
                 onPress={() => scharf || onSetEnabled(pkg.tasks, allOff)}
                 accessibilityLabel={t(allOff ? 'packages.enable' : 'packages.disable')}
               />

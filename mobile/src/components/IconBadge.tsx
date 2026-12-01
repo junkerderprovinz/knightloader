@@ -99,12 +99,13 @@ export default function IconBadge({
     <TouchableOpacity
       style={[
         styles.badge,
-        // surface2, the step the web UI's IconBadge and the extension's
-        // .iconBadge both stand on. One value rather than one shade above
-        // whatever is behind it: these badges sit on the page ground in the top
-        // bar and on a card inside a row, and a badge that changed shade
-        // between the two would be two different badges.
-        { ...corners.pill, backgroundColor: c.surface2 },
+        // The quiet step: surface2, which the web UI's IconBadge and the
+        // extension's .iconBadge both stand on. One value rather than one
+        // shade above whatever is behind it: these badges sit on the page
+        // ground in the top bar and on a card inside a row, and a badge that
+        // changed shade between the two would be two different badges. Only a
+        // window or a toast lifts it, where surface2 would vanish.
+        { ...corners.pill, backgroundColor: c.quiet },
         accent && { backgroundColor: accentColor },
         { transform: [{ scale: press.scale }] },
       ]}

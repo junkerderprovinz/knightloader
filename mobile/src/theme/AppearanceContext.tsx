@@ -99,6 +99,8 @@ export interface Appearance {
   setLayout: (l: Layout) => void;
   /** The palette inside a card without cards, which lies on the ground. */
   flatPalette: Palette;
+  /** The palette on what floats over the page, a window or a toast. */
+  floatingPalette: Palette;
   /** The palette of a card or a list row the page draws by hand: without
    *  cards its surface is the ground, so the row rests without a fill. */
   card: Palette;
@@ -411,7 +413,8 @@ export function AppearanceProvider({ children }: { children: ReactNode }) {
     // being switched off.
     const look = dark ? (oled ? 'oled' : 'dark') : 'light';
     const c = paletteFor(look, accent);
-    const flatPalette = paletteFor(look, accent, true);
+    const flatPalette = paletteFor(look, accent, 'flat');
+    const floatingPalette = paletteFor(look, accent, 'floating');
 
     const shape = override.shape ?? asShape(instance?.shape) ?? DEFAULT_SHAPE;
     const light = override.light ?? asLight(instance?.light) ?? DEFAULT_LIGHT;
@@ -449,6 +452,7 @@ export function AppearanceProvider({ children }: { children: ReactNode }) {
       layout,
       setLayout: (l) => persist((p) => ({ ...p, layout: l })),
       flatPalette,
+      floatingPalette,
       card: layout === 'flat' ? flatPalette : c,
       overridden: {
         accent: override.accent !== undefined,
@@ -532,5 +536,16 @@ export function useAppearance(): Appearance {
 export function CardPalette({ children }: { children: ReactNode }) {
   const a = useAppearance();
   const value = useMemo(() => (a.layout === 'flat' ? { ...a, c: a.flatPalette, card: a.flatPalette } : a), [a]);
+  return <AppearanceCtx.Provider value={value}>{children}</AppearanceCtx.Provider>;
+}
+
+/**
+ * The palette on what floats over the page, a window or a toast, in either
+ * layout, since a window is never flat. A quiet button there rests on
+ * FLOATING_QUIET.
+ */
+export function FloatingPalette({ children }: { children: ReactNode }) {
+  const a = useAppearance();
+  const value = useMemo(() => ({ ...a, c: a.floatingPalette }), [a]);
   return <AppearanceCtx.Provider value={value}>{children}</AppearanceCtx.Provider>;
 }

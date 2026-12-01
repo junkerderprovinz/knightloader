@@ -99,5 +99,17 @@ export const FLAT_SURFACE2: Record<Look, Step> = {
   oled: RAMPS.oled.surface2,
 };
 
+/**
+ * What a quiet button rests on in a window or a toast. On the dark ramps what
+ * floats sits within a hair of surface2, and under OLED exactly on it, so
+ * there the button steps up to surface3. The light ramp's white already
+ * stands off surface2.
+ */
+export const FLOATING_QUIET: Record<Look, Step> = {
+  dark: RAMPS.dark.surface3,
+  light: RAMPS.light.surface2,
+  oled: RAMPS.oled.surface3,
+};
+
 /** How much of the accent's chroma the hover takes. */
 export const HOVER_CHROMA = 0.22;

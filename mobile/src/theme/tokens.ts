@@ -1,7 +1,7 @@
 import { I18nManager, type TextStyle } from 'react-native';
 import type { Shape } from './appearance';
 import { INK_LIGHTNESS, accentInks, darkenTo, lightenTo, stoneOf, validHex } from './contrast';
-import { FLAT_SURFACE2, HOVER_CHROMA, RAMPS, type Look, type Step } from './stone';
+import { FLAT_SURFACE2, FLOATING_QUIET, HOVER_CHROMA, RAMPS, type Look, type Step } from './stone';
 
 // GlimStone's palette, as this app's tokens.
 //
@@ -22,6 +22,9 @@ export interface Palette {
   surface: string;
   surface2: string;
   surface3: string;
+  /** What a quiet button and an icon badge rest on: surface2, one step up in
+   *  a window or a toast on the dark ramps. */
+  quiet: string;
   hover: string;
   /** Hover for something already filled with surface3, such as the neutral
    *  button or a raised segment: one step further from the surface. */
@@ -201,18 +204,27 @@ const FIXED: Record<Scheme, Fixed> = {
   },
 };
 
+/**
+ * Where a palette is worn: on a card, inside a card without cards, which lies
+ * on the ground, or on what floats over the page, a window or a toast.
+ */
+export type Ground = 'card' | 'flat' | 'floating';
+
 /** The steps of one ramp for one accent. */
-function stoneSteps(look: Look, accent: string, flat: boolean) {
+function stoneSteps(look: Look, accent: string, ground: Ground) {
   const ramp = RAMPS[look];
   const at = (step: Step | string) => (typeof step === 'string' ? step : stoneOf(accent, ...step));
+  const flat = ground === 'flat';
+  const surface2 = at(flat ? FLAT_SURFACE2[look] : ramp.surface2);
   return {
     bg: at(ramp.ground),
     sidebar: at(ramp.sidebar),
     // What matches its card, such as the gap round a chosen swatch, matches
     // the page once the card lies on it.
     surface: at(flat ? ramp.ground : ramp.surface),
-    surface2: at(flat ? FLAT_SURFACE2[look] : ramp.surface2),
+    surface2,
     surface3: at(ramp.surface3),
+    quiet: ground === 'floating' ? at(FLOATING_QUIET[look]) : surface2,
     hover: stoneOf(accent, ramp.hover, HOVER_CHROMA, Infinity),
     hoverRaised: at(ramp.hoverRaised),
     toggleOff: at(ramp.toggleOff),
@@ -228,13 +240,13 @@ function stoneSteps(look: Look, accent: string, flat: boolean) {
 
 /**
  * paletteFor is the palette on the stone of `accent`, as the browser draws it
- * for the same accent. `flat` is the palette inside a card without cards,
- * which lies on the ground, so its surface is the ground and surface2 takes
- * the step that stands off it.
+ * for the same accent. Inside a card without cards the card lies on the
+ * ground, so its surface is the ground and surface2 takes the step that stands
+ * off it. On what floats a quiet button takes FLOATING_QUIET.
  */
-export function paletteFor(look: Look, accent: string, flat = false): Palette {
+export function paletteFor(look: Look, accent: string, ground: Ground = 'card'): Palette {
   const scheme: Scheme = look === 'light' ? 'light' : 'dark';
-  const steps = stoneSteps(look, accent, flat);
+  const steps = stoneSteps(look, accent, ground);
   return {
     ...FIXED[scheme],
     ...steps,
