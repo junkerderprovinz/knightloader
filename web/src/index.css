@@ -1142,6 +1142,15 @@ body {
   background-color: transparent;
 }
 
+/* On the dark ramps what floats over the page, a window, a panel or a toast,
+   stands within a hair of surface2, and under OLED exactly on it, so a quiet
+   button there rests one step up, as GlimStone's own does. The light ramp's
+   white already stands off surface2. Kept weaker than the sub-card's rule
+   below, which lifts it in light too. */
+:where(.glim-modal-card, .glim-overlay, .glim-toast, .glim-toast-card, .glim-popover, .glim-hovercard, .glim-fpanel) .glim-btn-subtle.bg-stone-surface2:not(.glim-badge-quiet, :disabled) {
+  background-color: light-dark(var(--stone-surface2), var(--stone-surface3));
+}
+
 /* A field whose value cannot be taken wears the fault wash until it is fixed,
    above the step a well or a sub-card gives its fields. */
 :is(input, textarea, .glim-field)[aria-invalid='true'] {
@@ -1635,7 +1644,7 @@ body {
 :is(.glim-btn-neutral, .glim-btn-subtle):not(.glim-badge-quiet):not(:disabled):is(:hover, :focus-visible) {
   background-color: var(--hover);
 }
-:is(.glim-modal-card, .glim-toast-card, .glim-popover, .glim-hovercard, .glim-fpanel) .glim-btn-subtle:not(.glim-badge-quiet):not(:disabled):is(:hover, :focus-visible) {
+:is(.glim-modal-card, .glim-overlay, .glim-toast, .glim-toast-card, .glim-popover, .glim-hovercard, .glim-fpanel) .glim-btn-subtle:not(.glim-badge-quiet):not(:disabled):is(:hover, :focus-visible) {
   background-color: light-dark(var(--hover), var(--hover-raised));
 }
 :is(.glim-btn-neutral, .glim-btn-subtle):not(.glim-badge-quiet):not(:disabled):is(:hover, :focus-visible) > .glim-btn-glyph,
