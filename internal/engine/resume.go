@@ -394,9 +394,9 @@ func wholeFile(path string, size int64) bool {
 }
 
 // Resumes reports whether the next Start of the task carries on writing file,
-// with a transfer of it from before a restart or a failure. The caller leaves the file where
-// it is then; if the server does not send it in ranges, the start deletes
-// it before it begins again.
+// with a transfer of it from before a restart or a failure. The caller leaves
+// the file where it is then; if the server does not send it in ranges, the
+// start deletes it before it begins again.
 func (e *Engine) Resumes(taskID, file string) bool {
 	e.mu.Lock()
 	gid := e.restored[taskID]
@@ -413,8 +413,8 @@ func (e *Engine) Resumes(taskID, file string) bool {
 }
 
 // Holds reports whether the task has a transfer from before a restart or a
-// failure that its next Start carries on with. A retry then goes through Start again, rather
-// than through Remove, which deletes the bytes.
+// failure that its next Start carries on with. A retry then goes through Start
+// again, rather than through Remove, which deletes the bytes.
 func (e *Engine) Holds(taskID string) bool {
 	e.mu.Lock()
 	defer e.mu.Unlock()
@@ -440,11 +440,10 @@ func (e *Engine) PruneRestored(known func(taskID string) bool) {
 }
 
 // takeUp carries on with the transfer of j's task from before the restart or
-// the failure, and
-// reports whether the start is over: carried on, failed with the transfer kept
-// for the next start, or ended by a pause or a removal meanwhile. Otherwise the
-// old transfer is gone, with its file if that was still the transfer's, and the
-// start begins afresh.
+// the failure, and reports whether the start is over: carried on, failed with
+// the transfer kept for the next start, or ended by a pause or a removal
+// meanwhile. Otherwise the old transfer is gone, with its file if that was
+// still the transfer's, and the start begins afresh.
 func (e *Engine) takeUp(j Job, s *start) bool {
 	if e.takeUpMend(j, s) {
 		return true

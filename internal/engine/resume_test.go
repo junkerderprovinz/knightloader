@@ -4,7 +4,6 @@ import (
 	"bytes"
 	"encoding/json"
 	"errors"
-	"github.com/GopeedLab/gopeed/pkg/base"
 	"net"
 	"net/http"
 	"os"
@@ -14,6 +13,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/GopeedLab/gopeed/pkg/base"
 	"github.com/GopeedLab/gopeed/pkg/download"
 	"github.com/junkerderprovinz/knightloader/internal/collide"
 	"github.com/junkerderprovinz/knightloader/internal/core"
@@ -494,7 +494,7 @@ func TestACutOffDownloadCarriesOnFromAFreshLinkWithADateOfItsOwn(t *testing.T) {
 	carriedOnFrom(t, o, e, u, j, file)
 }
 
-// A cut-off download whose server now sends the file only whole starts over,
+// A cut-off download whose server then sends the file only whole starts over,
 // and nothing of it is kept as a record.
 func TestACutOffDownloadStartsOverWhenTheServerStoppedSendingParts(t *testing.T) {
 	t.Parallel()
@@ -665,7 +665,7 @@ func TestAPauseWhileACutOffDownloadChecksItsLinkHoldsIt(t *testing.T) {
 		t.Fatalf("the paused download went on (last %+v)", u.last())
 	}
 	if !e.Holds(j.TaskID) {
-		t.Fatal("the paused download no longer holds its bytes")
+		t.Fatal("the paused download let go of its bytes")
 	}
 	e.Resume(j.TaskID)
 	waitUntil(t, "the download settling", func() bool { return settledSince(u, before) })
@@ -714,7 +714,7 @@ func TestAPauseAndResumeWhileACutOffDownloadChecksItsLinkRunsItOnce(t *testing.T
 	}
 }
 
-// A mend that fails because the file on the server is no longer the one the
+// A mend that fails because the file on the server is not the one the
 // download began with keeps nothing for the next start.
 func TestAMendThatFindsTheFileChangedKeepsNothing(t *testing.T) {
 	t.Parallel()
