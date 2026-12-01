@@ -282,14 +282,13 @@ export function Sidebar() {
   }
 
   return (
-    // A card with the card radius and no shadow (GlimStone 1.8.0), on its own
-    // sidebar surface token. overflow-hidden keeps the logo inside the rounded
+    // GlimStone's rail: the card radius on a stone of its own, with the light
+    // engine's edge and no shadow. overflow-hidden keeps the logo inside the rounded
     // corner, which also makes the rail a scroller: anything that opens beside
     // it must portal to <body> (see EventBell.tsx). The narrow width, 85px, is
     // GlimStone's.
     <aside
-      className={`flex h-full shrink-0 flex-col overflow-hidden rounded-[var(--radius-card)]
-        bg-stone-sidebar ${narrow ? 'w-[85px]' : 'w-56'}`}
+      className={`glim-sidebar flex h-full shrink-0 flex-col overflow-hidden ${narrow ? 'w-[85px]' : 'w-56'}`}
     >
       {/* The logo above the name; the narrow rail drops the name and shrinks
           the logo to fit. */}

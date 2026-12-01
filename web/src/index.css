@@ -904,7 +904,7 @@ body {
    text colour instead, and a chosen or switched-on state takes the system's
    selection colours, which the theme guarantees to read against each other. */
 @media (forced-colors: active) {
-  :is(.glim-card, .glim-well, .glim-subcard, .glim-modal-card, .glim-window, .glim-bubble, .glim-tile) {
+  :is(.glim-card, .glim-sidebar, .glim-well, .glim-subcard, .glim-modal-card, .glim-window, .glim-bubble, .glim-tile) {
     outline: 1px solid CanvasText;
     outline-offset: -1px;
   }
@@ -1068,6 +1068,14 @@ body {
   .glim-card.glim-modal-card {
     background-color: var(--surface-overlay);
     box-shadow: var(--elevation-modal), var(--hairline);
+  }
+  /* The rail: a card's shape on a stone of its own. It takes the light
+     engine's edge like every surface but none of the raised step's shadow,
+     since a lift would rank it among the content it navigates. */
+  .glim-sidebar {
+    background-color: var(--stone-sidebar);
+    border-radius: var(--radius-card);
+    box-shadow: var(--light-edge), var(--hairline);
   }
 }
 
@@ -7133,7 +7141,7 @@ a.glim-version-number {
     outline-offset: -1px;
   }
   @media (forced-colors: active) {
-    :is(.glim-card, .glim-well, .glim-subcard, .glim-panel, .glim-bubble, .glim-menu, .glim-listbox,
+    :is(.glim-card, .glim-sidebar, .glim-well, .glim-subcard, .glim-panel, .glim-bubble, .glim-menu, .glim-listbox,
       .glim-select-content, .glim-popover, .glim-sheet-panel, .glim-modal-card, .glim-window,
       .glim-toast-card, .glim-notice, .glim-tile, .glim-sel--well, .glim-list) {
       border: 1px solid CanvasText;
