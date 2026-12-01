@@ -330,6 +330,12 @@ describe('the counts of the summary', () => {
     expect(groups[1].needs.flatMap((n) => (n.kind === 'failed' ? n.tasks.map((x) => x.id) : []))).toEqual(['f1', 'f2', 'f3']);
   });
 
+  it('counts a folder too full for its downloads with the limits', () => {
+    const report = health({ volumes: [volume({ free: 0, tasks: 1 })] });
+    const groups = needGroups(needsOf(sources({ health: report, tasks: [task({ waiting: 'disk' })] })));
+    expect(groups.map((g) => [g.id, g.count, g.tone])).toEqual([['limits', 1, 'fail']]);
+  });
+
   it('is empty while nothing waits', () => {
     expect(needGroups([])).toEqual([]);
   });
