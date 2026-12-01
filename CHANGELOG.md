@@ -147,6 +147,11 @@ Firefox Add-ons and the app to Google Play, each only when it changed.
 - **On the phone, a page you scroll no longer runs under the status bar** with
   the clock.
 
+### Translations
+
+- **Every new text in this release is in all 42 languages** of the web
+  interface, the phone app and the browser extension.
+
 ## [2.9.10] - 2026-11-29
 
 ### Improved
