@@ -15,7 +15,7 @@ import {
   type Offer,
   type Subscription,
 } from '../api/subscriptions';
-import { CardButton, GlimButton, NotchCard } from '../components/glim';
+import { CardButton, EmptyState, GlimButton, NotchCard } from '../components/glim';
 import IconBadge, { Back, Paste, Plus, Search } from '../components/IconBadge';
 import { MovingScroll } from '../components/Moving';
 import { SubscriptionEdit, type OpenSubscription } from '../components/SubscriptionEdit';
@@ -191,10 +191,7 @@ export default function SubscriptionsScreen({ conn, onBack }: { conn: ServerConn
             {rows ? (
               <NotchCard title={t('subs.list')} hue={1}>
                 {rows.length === 0 ? (
-                  <View style={styles.empty}>
-                    <Text style={[styles.emptyText, { color: c.textSub }]}>{t('subs.empty')}</Text>
-                    <Text style={[styles.emptyHint, { color: c.textMuted }]}>{t('subs.emptyHint')}</Text>
-                  </View>
+                  <EmptyState nested title={t('subs.empty')} hint={t('subs.emptyHint')} />
                 ) : (
                   <View style={styles.rows}>
                     {rows.map((r) => {
@@ -258,9 +255,6 @@ const styles = StyleSheet.create({
   foundName: { fontSize: TYPE.body, fontWeight: '600' },
   lookError: { fontSize: TYPE.subline },
   lookReason: { fontSize: TYPE.meta, marginTop: 4 },
-  empty: { alignItems: 'center', paddingVertical: 18, gap: 4 },
-  emptyText: { fontSize: TYPE.body, textAlign: 'center' },
-  emptyHint: { fontSize: TYPE.subline, textAlign: 'center' },
   rows: { gap: 8 },
   row: { paddingHorizontal: 14, paddingVertical: 10, gap: 2 },
   rowHead: { flexDirection: 'row', alignItems: 'baseline', gap: 8 },

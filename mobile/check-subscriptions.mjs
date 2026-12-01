@@ -377,6 +377,7 @@ const view = {
   'react-native-safe-area-context': { useSafeAreaInsets: () => ({ top: 24, bottom: 48, left: 0, right: 0 }) },
   '../components/glim': {
     CardButton: 'CardButton',
+    EmptyState: 'EmptyState',
     GlimButton: 'GlimButton',
     GlimRow: 'GlimRow',
     GlimToggle: 'GlimToggle',
@@ -500,7 +501,7 @@ async function editor(open, more = {}) {
   stored = [];
   const s = mount(() => screenMod.default({ conn, onBack: () => {} }));
   await s.settle();
-  expect('no subscriptions says so', handle(s).words().includes(t('subs.empty')), true);
+  expect('no subscriptions says so', handle(s).of('EmptyState')?.title, t('subs.empty'));
 }
 
 {

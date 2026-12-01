@@ -15,8 +15,7 @@ import TaskRow, { STATE_KEYS, StatusWord } from './TaskRow';
 import DragList, { type DragRow } from './DragList';
 import IconBadge, { Folder, More, Power, Trash } from './IconBadge';
 import { ConfirmDialog } from './ConfirmDialog';
-import { NotchLabel } from './glim';
-import { Arrive } from './Moving';
+import { EmptyState, NotchLabel } from './glim';
 import { useAppearance } from '../theme/AppearanceContext';
 import { NUM, TYPE } from '../theme/tokens';
 import { useT } from '../i18n/I18nContext';
@@ -515,24 +514,11 @@ export default function PackageList({
         header={header}
         lineKey={lineKey}
         /**
-         * A list with nothing in it gets a card, a muted glyph at reduced
-         * opacity and a muted title rather than blank space. One sentence
-         * floating in the middle of an empty screen reads as a screen that
-         * failed to load, and this is the first thing a new install shows
-         * anybody.
-         *
-         * The sentence is the caller's, because empty means nothing queued in
-         * one tab and nothing collected in the other, while the shape is the
-         * same.
+         * The first thing a new install shows anybody. The sentence is the
+         * caller's, because empty means nothing queued in one tab and nothing
+         * collected in the other, while the shape is the same.
          */
-        empty={
-          <Arrive style={[styles.empty, { backgroundColor: card.surface, ...corners.card }]}>
-            <View style={styles.emptyGlyph}>
-              <Folder color={c.textMuted} size={44} />
-            </View>
-            <Text style={[styles.emptyText, { color: c.textMuted }]}>{empty}</Text>
-          </Arrive>
-        }
+        empty={<EmptyState glyph={Folder} title={empty} style={styles.empty} />}
       />
       <ConfirmDialog
         visible={confirming !== null}
@@ -586,10 +572,5 @@ const styles = StyleSheet.create({
   // Tabular figures: a file count, a size and a live speed, in a line repeated
   // once per folder down the screen.
   headerLine: { fontSize: TYPE.meta, marginStart: 20, ...NUM },
-  empty: { marginTop: 40, paddingVertical: 32, paddingHorizontal: 24, alignItems: 'center', gap: 12 },
-  // The reduced opacity sits on the glyph rather than on the card, so the words
-  // under it stay at full strength: opacity applies to a whole subtree and a
-  // child cannot be less transparent than its parent.
-  emptyGlyph: { opacity: 0.45 },
-  emptyText: { textAlign: 'center', fontSize: TYPE.body },
+  empty: { marginTop: 40 },
 });
