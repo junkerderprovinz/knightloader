@@ -476,8 +476,10 @@ func (e *Engine) fetch(ctx context.Context, client *http.Client, f *os.File, url
 			return otherFile(fmt.Sprintf("the file on the server is %s, not the %s this download began with", mb(total), mb(m.size)))
 		}
 	case resp.StatusCode == http.StatusOK && g.from == 0:
+		// An expired link can answer with a page of its own, so another
+		// length here does not settle that the file changed.
 		if resp.ContentLength >= 0 && resp.ContentLength != m.size {
-			return otherFile(fmt.Sprintf("the file on the server is %s, not the %s this download began with", mb(resp.ContentLength), mb(m.size)))
+			return fmt.Errorf("the server answered with %s, not the %s this download began with", mb(resp.ContentLength), mb(m.size))
 		}
 	case resp.StatusCode == http.StatusOK:
 		return errors.New("the server can only send the whole file")

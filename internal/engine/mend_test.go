@@ -268,6 +268,41 @@ func TestAFreshLinkToAnotherFileIsNotSplicedIn(t *testing.T) {
 	}
 }
 
+// A link that has expired and answers with a page instead of the file says
+// nothing about the file, so the gap is fetched from a fresh link.
+func TestAPageFromAnExpiredLinkLeavesTheGapToAFreshLink(t *testing.T) {
+	data := make([]byte, 1<<20)
+	_, _ = cryptorand.Read(data)
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path == "/expired" {
+			_, _ = w.Write([]byte("<html>This link has expired.</html>"))
+			return
+		}
+		http.ServeContent(w, r, "f.bin", time.Time{}, bytes.NewReader(data))
+	}))
+	t.Cleanup(srv.Close)
+	e, u := mendingEngine(t, Job{URL: srv.URL + "/expired", Relink: func(context.Context) (string, error) {
+		return srv.URL + "/fresh", nil
+	}})
+	half := len(data) / 2
+	file := filepath.Join(t.TempDir(), "f.bin")
+	b := append([]byte(nil), data...)
+	clear(b[:half])
+	if err := os.WriteFile(file, b, 0o644); err != nil {
+		t.Fatal(err)
+	}
+
+	e.startMend("t1", finishedTask(t, len(data)), file, []span{{0, int64(half) - 1}})
+
+	waitUntil(t, "the task settling", func() bool { _, ok := u.settled(); return ok })
+	if last, _ := u.settled(); last.Status != core.StatusDone {
+		t.Fatalf("the task ended %q: %s", last.Status, last.Err)
+	}
+	if got, _ := os.ReadFile(file); !bytes.Equal(got, data) {
+		t.Error("the file is not the one the server has")
+	}
+}
+
 // The URL the transfer had is held to the date it was first answered with: a
 // file replaced there since is not mended from.
 func TestAFileChangedAtItsURLIsNotSplicedIn(t *testing.T) {
