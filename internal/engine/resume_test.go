@@ -494,6 +494,34 @@ func TestACutOffDownloadCarriesOnFromAFreshLinkWithADateOfItsOwn(t *testing.T) {
 	carriedOnFrom(t, o, e, u, j, file)
 }
 
+// A download carried on from a fresh link after a restart and cut off again
+// there carries on once more from that link, whose server answers with a date
+// of its own: the date the file was first answered with came from the first
+// link.
+func TestADownloadCarriedOnFromAFreshLinkCarriesOnFromItAgain(t *testing.T) {
+	t.Parallel()
+	o := newSlowOrigin(t, 32<<20)
+	o.dated.Store(true)
+	e, _, j, file, dir, state := failedPartWayOn(t, o)
+	if err := e.Close(); err != nil {
+		t.Fatal(err)
+	}
+	e, u := restarted(t, dir, state)
+	o.status.Store(0)
+	fresh := j
+	fresh.URL = o.srv.URL + "/big.bin?link=2"
+	asked := o.requests()
+	e.Start(fresh)
+	// The probe and the transfer's first requests for the rest, then a second
+	// of bytes from them before the cut.
+	waitUntil(t, "the fresh link sending the rest", func() bool { return o.requests() >= asked+3 })
+	time.Sleep(time.Second)
+	o.status.Store(http.StatusForbidden)
+	o.srv.CloseClientConnections()
+	waitUntil(t, "the download failing again", func() bool { return u.last().Status == core.StatusError })
+	carriedOnFrom(t, o, e, u, j, file)
+}
+
 // A cut-off download whose server then sends the file only whole starts over,
 // and nothing of it is kept as a record.
 func TestACutOffDownloadStartsOverWhenTheServerStoppedSendingParts(t *testing.T) {

@@ -530,6 +530,12 @@ func (e *Engine) carryOn(j Job, gid string, t *download.Task, file string) {
 		loaded = t.Progress.Downloaded
 	}
 	e.emit(j.TaskID, core.Update{Status: core.StatusRunning, Name: filepath.Base(file), Size: t.Meta.Res.Size, Loaded: loaded, File: file})
+	// The patch moves the task to j's link but keeps the date its first link
+	// was answered with. That server's dates say nothing about this one's, so
+	// neither a later probe nor a mend may hold this link to it.
+	if j.URL != t.Meta.Req.URL {
+		t.Meta.Res.Files[0].Ctime = nil
+	}
 	err := e.d.Patch(gid, req, nil)
 	if err == nil {
 		err = e.d.Continue(&download.TaskFilter{IDs: []string{gid}})
