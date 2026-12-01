@@ -79,6 +79,12 @@
   <content_rating type="oars-1.1"/>
 
   <releases>
+    <release version="3.0.0" date="2026-12-01">
+      <description>
+        <p>A new look on GlimStone 5 with your choice of lighting, icons and layout, an overview that opens with a summary of what needs you, DLC files opened by KnightLoader itself and the daily traffic of Keep2Share accounts.</p>
+      </description>
+      <url type="details">https://github.com/junkerderprovinz/knightloader/releases/tag/v3.0.0</url>
+    </release>
     <release version="2.9.10" date="2026-11-29">
       <description>
         <p>API tokens, accounts and settings stay whole through a crash or power cut, and the copy buttons work over plain http.</p>

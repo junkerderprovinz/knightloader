@@ -51,6 +51,22 @@ const INTEGRATIONS = ['/settings/integrations'];
 /** Every release that brought something new, newest first. */
 export const RELEASES: Release[] = [
   {
+    version: '3.0.0',
+    changes: [
+      {
+        id: 'light-icons-layout',
+        text: 'whatsnew.change.lightIconsLayout',
+        names: { page: 'settings.nav.appearance', light: 'settings.light.title', icons: 'settings.glyphs.title', layout: 'settings.layout.title' },
+      },
+      {
+        id: 'collector-schedule',
+        text: 'whatsnew.change.collectorSchedule',
+        names: { action: 'settings.schedule.action.confirm', startAll: 'collector.startAll' },
+      },
+      { id: 'keep2share-traffic', text: 'whatsnew.change.keep2shareTraffic' },
+    ],
+  },
+  {
     version: '2.9.9',
     changes: [
       { id: 'channel-subscriptions', text: 'whatsnew.change.channelSubscriptions', names: { downloads: 'settings.nav.downloads' } },

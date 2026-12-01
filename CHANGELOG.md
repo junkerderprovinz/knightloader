@@ -36,20 +36,116 @@ release is a fixed download. Once a release is out and is the newest one,
 `stores.yml` sends the extension to the Chrome Web Store, Edge Add-ons and
 Firefox Add-ons and the app to Google Play, each only when it changed.
 
-## [Unreleased]
+## [3.0.0] - 2026-12-01
 
 ### Added
 
-- **The timetable can start the link collector.** The new action "Start the
-  link collector" moves everything waiting in the collector to the downloads
-  at a set time, as if you had pressed Start all. Links you gather during the
-  day can then download together at night. Asked for by @Donimax in #342.
+- **Choose the lighting, the icons and the layout.** Settings > Appearance
+  offers Lighting (Off, Edge or Glow), Icons (Filled or Line) and Layout (With
+  cards or Without cards). The instance keeps your choice, so every browser
+  opens in the same look. The phone app's Appearance card and the extension's
+  Display card offer the same three and take the instance's choice while they
+  follow the default instance.
+- **The timetable can start the link collector.** The new action "Start the link
+  collector" under Settings > Automation > Schedules moves everything waiting in
+  the collector to the downloads at a set time, as if you had pressed Start all.
+  Links you gather during the day can then download together at night. Thanks to
+  @Donimax for asking in
+  [#342](https://github.com/junkerderprovinz/knightloader/issues/342).
+- **Keep2Share accounts show their daily traffic.** The account's row under
+  Settings > Accounts > Hoster accounts shows how much traffic is left today and
+  when it refills. Keep2Share sells plans of several sizes, so KnightLoader
+  learns each account's daily amount from a refill it has seen and from then on
+  draws what is left as a bar. Thanks to @faritvidal for
+  [#340](https://github.com/junkerderprovinz/knightloader/pull/340) and
+  [#348](https://github.com/junkerderprovinz/knightloader/pull/348).
+
+### Design
+
+- **KnightLoader follows GlimStone 5.0.1** in the web interface, the phone app
+  and the browser extension. Cards and windows stand on GlimStone's stone greys,
+  text is set in IBM Plex Sans, and a chosen row, tab or option is filled with
+  your accent colour. A button you cannot use right now keeps a faint fill
+  instead of turning see-through, and the sidebar catches the light like the
+  cards beside it.
+- **The overview opens with a status summary.** A sentence and the live figures
+  say how the downloads are doing. Below them is a count for each kind of thing
+  that waits for you: captchas, failed downloads, archives that did not unpack,
+  accounts, limits and parts of KnightLoader itself. A captcha's count opens the
+  captcha right away, and every other count opens a window with a row for each
+  item and the step that settles it.
+- **The settings column comes in five groups:** App, Downloading, Accounts and
+  services, Connection and System, with General and Appearance at the top. With
+  cards, the pages are tiles you can drag into your own order or move with Alt
+  and an arrow key, and "Reset tile order" under Settings > Appearance puts them
+  back. On a narrow screen the list and the page take turns.
+- **Download rows keep their buttons in view.** Each row shows the one step its
+  state needs, such as Start, Pause, Resume or Reset, and More for everything
+  else, without waiting for the pointer. A selected row is filled with your
+  accent colour.
+- **Empty cards and lists stay quiet.** They show the page's icon above one
+  short line, without a hint or a button of their own, since Add and the other
+  actions already sit in the card's header or the page's toolbar.
+- **The account picker is tidier.** A tile shows the service's name, with a
+  second line only once you have added a key for it. MultiUp's logo is redrawn
+  from the site's own icon so it stays sharp, and the Real-Debrid and TorBox
+  logos keep their parts apart when a tile lights up.
+- **On the phone, a download's state is a coloured dot beside plain words,** and
+  package headers and rows lie flat on the page when cards are off.
+
+### Improved
+
+- **DLC containers open in KnightLoader itself.** Each link keeps the file name
+  and size the container recorded, and the package keeps its name. JDownloader
+  took minutes to open them and lost the names on the way. It still gets any DLC
+  that KnightLoader cannot open. Thanks to @faritvidal for
+  [#340](https://github.com/junkerderprovinz/knightloader/pull/340).
+- **A spent Keep2Share allowance holds back only Keep2Share.** Its downloads
+  read "Not enough traffic left" instead of "Account unavailable", wait for the
+  refill, also across a restart, and start again by themselves once the traffic
+  is back. Downloads from other hosts keep going. Under Settings > Downloads >
+  After a restart, a queue that was only waiting for the refill counts as "What
+  was running". Thanks to @faritvidal for
+  [#340](https://github.com/junkerderprovinz/knightloader/pull/340) and
+  [#348](https://github.com/junkerderprovinz/knightloader/pull/348).
+- **pion/dtls is at 3.1.13** for
+  [GHSA-7c2r-jhm9-43vf](https://github.com/advisories/GHSA-7c2r-jhm9-43vf). None
+  of KnightLoader's programs builds this library in, so no install was affected.
 
 ### Fixed
 
-- **Quiet mode can be picked in the timetable.** The action menu on the
-  Schedules page took its choices from a server list that left quiet mode out,
-  so a quiet window could not be set up there.
+- **A full download folder says so, and the queue starts again once there is
+  room.** The overview counts the folder among the limits to check and names its
+  free space and how many downloads stopped. Freeing space used to leave the
+  queue waiting until another download ended or a new link came in. KnightLoader
+  now looks again every 15 seconds while downloads wait for room. Thanks to
+  @faritvidal for
+  [#347](https://github.com/junkerderprovinz/knightloader/pull/347).
+- **Downloads carry the name they came with from the first byte.** A name from a
+  DLC, Click'n'Load or a list in the watch folder used to be applied only after
+  the download, so a program that files finished downloads could take the
+  hoster's often shorter name first. Thanks to @faritvidal for
+  [#340](https://github.com/junkerderprovinz/knightloader/pull/340).
+- **Rapidgator links with more after the file name, such as /tag/..., are
+  recognised.** Thanks to @faritvidal for
+  [#340](https://github.com/junkerderprovinz/knightloader/pull/340).
+- **Quiet mode can be picked in the timetable.** The action menu under Settings
+  > Automation > Schedules took its choices from a server list that left quiet
+  mode out, so a quiet window could not be set up there.
+- **An instance taken out of its group finishes leaving before it stops.** The
+  leave ran on its own, so stopping KnightLoader right then could end while the
+  leave was still writing the accounts file.
+- **A qBittorrent left over from the last run gets time to quit.** KnightLoader
+  asks it to shut down before starting its own. When the old one answered late
+  or not at all, the new one started on another port while the old one was still
+  closing.
+- **Automatic backups list only what is in the folder.** When a backup run ended
+  while Settings > General > Automatic backups was reading the folder, the card
+  could still list a backup the run had just removed.
+- **On the phone, the text in a field stays in place** when you tap into it or
+  switch the theme. It used to slip to the field's edge.
+- **On the phone, a page you scroll no longer runs under the status bar** with
+  the clock.
 
 ## [2.9.10] - 2026-11-29
 
