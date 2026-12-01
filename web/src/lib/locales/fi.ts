@@ -1476,6 +1476,7 @@ export const fi: Dict = {
   'captcha.widgetRefused': 'Captcha-palvelu kieltäytyi toimimasta täällä ja ilmoitti koodin {code}. Monet hosterit sitovat captchansa omaan sivustoonsa, joten se ei ehkä lataudu KnightLoaderissa lainkaan. Päivitä yrittää uudelleen, ja Peruuta ohittaa tämän captchan.',
   'captcha.unsupported': 'KnightLoader ei voi näyttää tämäntyyppistä haastetta (ilmoitettu nimellä {vendor}).',
   'captcha.unsolvable': 'KnightLoader ei pysty ratkaisemaan tätä captchaa.',
+  'captcha.phoneOnly': 'Vastaa tähän captchaan puhelimesi KnightLoader-sovelluksessa.',
   'captcha.unsolvableVendor': 'JDownloader ei kertonut, mikä captcha-palvelu tämä on, eikä KnightLoader arvaa. Peruuta ohittaa tämän captchan.',
   'captcha.unsolvableAction': 'Tämä on reCAPTCHA v3 -tarkistus, eikä JDownloader välittänyt toimintoa, jota hosteri pyytää. Ilman sitä annettu vastaus hylättäisiin. Peruuta ohittaa tämän captchan.',
   'captcha.unsupportedHint': 'Käytä alla olevaa Peruuta-painiketta, tai estä tämän hosterin captchat tälle istunnolle.',

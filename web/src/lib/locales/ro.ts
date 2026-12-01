@@ -1478,6 +1478,7 @@ export const ro: Dict = {
   'captcha.widgetRefused': 'Serviciul captcha a refuzat să ruleze aici și a raportat {code}. Mulți hosteri își leagă captcha de propriul site, așa că s-ar putea să nu se încarce deloc în KnightLoader. Apasă Reîmprospătează ca să încerci din nou sau Anulează ca să sari peste această captcha.',
   'captcha.unsupported': 'KnightLoader nu poate afișa acest tip de provocare (raportat ca {vendor}).',
   'captcha.unsolvable': 'KnightLoader nu poate rezolva această captcha.',
+  'captcha.phoneOnly': 'Răspunde la acest captcha în aplicația KnightLoader de pe telefonul tău.',
   'captcha.unsolvableVendor': 'JDownloader nu a spus de la ce serviciu captcha vine, iar KnightLoader nu ghicește. Apasă Anulează ca să sari peste această captcha.',
   'captcha.unsolvableAction': 'Aceasta este o verificare reCAPTCHA v3, iar JDownloader nu a transmis acțiunea pe care o cere hosterul. Un răspuns fără ea ar fi refuzat. Apasă Anulează ca să sari peste această captcha.',
   'captcha.unsupportedHint': 'Folosește Anulează mai jos, sau blochează captcha acestui hoster pentru această sesiune.',

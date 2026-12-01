@@ -1476,6 +1476,7 @@ export const is: Dict = {
   'captcha.widgetRefused': 'Captcha-þjónustan neitaði að keyra hér og tilkynnti {code}. Margir hýsingaraðilar binda captcha sitt við eigin vefsíðu, svo það hleðst hugsanlega alls ekki í KnightLoader. Endurnýja reynir aftur, og Hætta við sleppir þessu captcha.',
   'captcha.unsupported': 'KnightLoader getur ekki sýnt þessa tegund af þraut (tilkynnt sem {vendor}).',
   'captcha.unsolvable': 'KnightLoader getur ekki leyst þetta captcha.',
+  'captcha.phoneOnly': 'Svaraðu þessu captcha í KnightLoader-forritinu í símanum þínum.',
   'captcha.unsolvableVendor': 'JDownloader sagði ekki frá hvaða captcha-þjónustu þetta er, og KnightLoader giskar ekki. Hætta við sleppir þessu captcha.',
   'captcha.unsolvableAction': 'Þetta er reCAPTCHA v3-athugun, og JDownloader skilaði ekki áfram aðgerðinni sem hýsingaraðilinn biður um. Svari án hennar yrði hafnað. Hætta við sleppir þessu captcha.',
   'captcha.unsupportedHint': 'Notaðu Hætta við hér fyrir neðan, eða loka á captcha frá þessum hýsingaraðila fyrir þessa setu.',

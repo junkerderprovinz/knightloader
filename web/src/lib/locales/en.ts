@@ -1832,6 +1832,7 @@ export const en = {
     'The captcha service refused to run here and reported {code}. Many hosters tie their captcha to their own website, so it may not load in KnightLoader at all. Refresh tries again, and Cancel skips this captcha.',
   'captcha.unsupported': 'KnightLoader cannot show this kind of challenge (reported as {vendor}).',
   'captcha.unsolvable': 'KnightLoader cannot solve this captcha.',
+  'captcha.phoneOnly': 'Answer this captcha in the KnightLoader app on your phone.',
   'captcha.unsolvableVendor': 'JDownloader did not say which captcha service this is, and KnightLoader does not guess. Cancel skips this captcha.',
   'captcha.unsolvableAction': 'This is a reCAPTCHA v3 check, and JDownloader did not pass on the action the hoster asks for. An answer without it would be refused. Cancel skips this captcha.',
   'captcha.unsupportedHint': 'Use Cancel below, or block this hoster’s captchas for this session.',

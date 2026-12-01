@@ -1476,6 +1476,7 @@ export const zh: Dict = {
   'captcha.widgetRefused': '验证码服务拒绝在这里运行，并报告了 {code}。很多网盘把验证码绑定在自己的网站上，所以它在 KnightLoader 里可能根本加载不出来。“刷新”会再试一次，“取消”会跳过这个验证码。',
   'captcha.unsupported': 'KnightLoader 无法显示此类验证（报告为 {vendor}）。',
   'captcha.unsolvable': 'KnightLoader 无法完成这个验证码。',
+  'captcha.phoneOnly': '请在手机上的 KnightLoader 应用里回答这个验证码。',
   'captcha.unsolvableVendor': 'JDownloader 没有说明这是哪个验证码服务，而 KnightLoader 不做猜测。“取消”会跳过这个验证码。',
   'captcha.unsolvableAction': '这是一次 reCAPTCHA v3 检查，而 JDownloader 没有转交网盘要求的 action 参数。没有它的答案会被拒绝。“取消”会跳过这个验证码。',
   'captcha.unsupportedHint': '使用下方的取消，或在本次会话中屏蔽此网盘的验证码。',

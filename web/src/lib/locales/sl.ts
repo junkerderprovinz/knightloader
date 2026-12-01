@@ -1476,6 +1476,7 @@ export const sl: Dict = {
   'captcha.widgetRefused': 'Storitev captcha tukaj ni hotela teči in je sporočila {code}. Veliko gostiteljev veže svojo captcho na lastno spletno stran, zato se v KnightLoaderju morda sploh ne naloži. Osveži poskusi znova, Prekliči pa to captcho preskoči.',
   'captcha.unsupported': 'KnightLoader ne more prikazati te vrste izziva (sporočeno kot {vendor}).',
   'captcha.unsolvable': 'KnightLoader te captche ne more rešiti.',
+  'captcha.phoneOnly': 'Odgovori na to captcho v aplikaciji KnightLoader na svojem telefonu.',
   'captcha.unsolvableVendor': 'JDownloader ni povedal, za katero storitev captcha gre, KnightLoader pa ne ugiba. Prekliči to captcho preskoči.',
   'captcha.unsolvableAction': 'To je preverjanje reCAPTCHA v3 in JDownloader ni posredoval dejanja, ki ga zahteva gostitelj. Odgovor brez njega bi bil zavrnjen. Prekliči to captcho preskoči.',
   'captcha.unsupportedHint': 'Uporabi Prekliči spodaj ali za to sejo blokiraj captche tega gostitelja.',

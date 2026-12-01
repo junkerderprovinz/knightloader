@@ -5,7 +5,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { CaptchaChallenge, CaptchaSolverReport } from '../lib/api';
 import { I18nProvider, useT } from '../lib/i18n';
-import { CaptchaModal, SolverStatus, testResultText } from './CaptchaModal';
+import { en } from '../lib/locales/en';
+import { CaptchaModal, SolverStatus, testResultText, usePhoneCaptchas } from './CaptchaModal';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -204,6 +205,39 @@ describe('CaptchaModal', () => {
       'POST /api/captcha/refresh',
       'DELETE /api/captcha/w1/unanswerable',
     ]);
+  });
+
+  const turnstile: CaptchaChallenge = {
+    ...widget,
+    id: 't1',
+    taskId: 'dl1',
+    payload: { vendor: 'turnstile', siteKey: '0x4AAA-key', siteUrl: 'https://ddownload.com/k3m9x2p7q1ab', contextUrl: '' },
+  };
+
+  it('sends a Turnstile to the phone app instead of loading it here', async () => {
+    pending = [turnstile];
+    await open();
+    expect(document.querySelector('iframe')).toBeNull();
+    expect(document.body.textContent).toContain(en['captcha.phoneOnly']);
+  });
+
+  it('tells the download list which downloads wait for the phone app', async () => {
+    pending = [turnstile, { ...widget, taskId: 'dl2' }];
+    let seen: ReadonlySet<string> = new Set();
+    function Rows() {
+      seen = usePhoneCaptchas();
+      return null;
+    }
+    await act(async () =>
+      root.render(
+        <I18nProvider>
+          <CaptchaModal />
+          <Rows />
+        </I18nProvider>,
+      ),
+    );
+    await act(async () => {});
+    expect([...seen]).toEqual(['dl1']);
   });
 
   it('does not report the next widget for the one before it that would not load', async () => {

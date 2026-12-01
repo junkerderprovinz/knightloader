@@ -1476,6 +1476,7 @@ export const fa: Dict = {
   'captcha.widgetRefused': 'سرویس کپچا از اجرا در اینجا سر باز زد و {code} را گزارش داد. بسیاری از میزبان‌ها کپچای خود را به وب‌سایت خودشان گره می‌زنند، پس شاید در KnightLoader اصلاً بار نشود. «تازه‌سازی» دوباره امتحان می‌کند، و «انصراف» از این کپچا می‌گذرد.',
   'captcha.unsupported': 'KnightLoader نمی‌تواند این نوع چالش را نشان دهد (با نام {vendor} گزارش شده).',
   'captcha.unsolvable': 'KnightLoader نمی‌تواند این کپچا را حل کند.',
+  'captcha.phoneOnly': 'به این کپچا در برنامهٔ KnightLoader روی گوشی‌تان پاسخ دهید.',
   'captcha.unsolvableVendor': 'JDownloader نگفت این کپچا از کدام سرویس است، و KnightLoader حدس نمی‌زند. «انصراف» از این کپچا می‌گذرد.',
   'captcha.unsolvableAction': 'این یک بررسی reCAPTCHA v3 است، و JDownloader کنشی را که میزبان می‌خواهد نفرستاد. پاسخی بدون آن رد می‌شد. «انصراف» از این کپچا می‌گذرد.',
   'captcha.unsupportedHint': 'از انصراف در پایین استفاده کنید، یا کپچاهای این هاستر را برای این نشست مسدود کنید.',

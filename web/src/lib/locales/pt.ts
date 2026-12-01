@@ -1468,6 +1468,7 @@ export const pt: Dict = {
   'captcha.widgetRefused': 'O serviço de captcha recusou-se a funcionar aqui e comunicou {code}. Muitos hosters prendem o captcha ao próprio site, por isso pode nem sequer carregar no KnightLoader. Atualizar tenta outra vez, e Cancelar salta este captcha.',
   'captcha.unsupported': 'O KnightLoader não consegue mostrar este tipo de desafio (comunicado como {vendor}).',
   'captcha.unsolvable': 'O KnightLoader não consegue resolver este captcha.',
+  'captcha.phoneOnly': 'Responda a este captcha na aplicação KnightLoader do seu telemóvel.',
   'captcha.unsolvableVendor': 'O JDownloader não disse de que serviço de captcha se trata, e o KnightLoader não adivinha. Cancelar salta este captcha.',
   'captcha.unsolvableAction': 'É uma verificação reCAPTCHA v3, e o JDownloader não passou a ação que o hoster pede. Uma resposta sem ela seria recusada. Cancelar salta este captcha.',
   'captcha.unsupportedHint': 'Utilize Cancelar abaixo, ou bloqueie os captchas deste hoster nesta sessão.',

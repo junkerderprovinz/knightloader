@@ -1476,6 +1476,7 @@ export const ms: Dict = {
   'captcha.widgetRefused': 'Perkhidmatan captcha enggan berjalan di sini dan melaporkan {code}. Banyak hoster mengikat captcha mereka kepada laman web mereka sendiri, jadi ia mungkin langsung tidak dimuatkan dalam KnightLoader. Tekan Segar semula untuk mencuba lagi, atau Batal untuk melangkau captcha ini.',
   'captcha.unsupported': 'KnightLoader tidak dapat memaparkan jenis cabaran ini (dilaporkan sebagai {vendor}).',
   'captcha.unsolvable': 'KnightLoader tidak dapat menyelesaikan captcha ini.',
+  'captcha.phoneOnly': 'Jawab captcha ini dalam aplikasi KnightLoader pada telefon anda.',
   'captcha.unsolvableVendor': 'JDownloader tidak menyatakan perkhidmatan captcha mana ini, dan KnightLoader tidak meneka. Tekan Batal untuk melangkau captcha ini.',
   'captcha.unsolvableAction': 'Ini ialah semakan reCAPTCHA v3, dan JDownloader tidak menghantar tindakan yang diminta oleh hoster. Jawapan tanpanya akan ditolak. Tekan Batal untuk melangkau captcha ini.',
   'captcha.unsupportedHint': 'Guna Batal di bawah, atau sekat captcha hoster ini untuk sesi ini.',

@@ -1476,6 +1476,7 @@ export const sr: Dict = {
   'captcha.widgetRefused': 'Captcha услуга је одбила да ради овде и пријавила {code}. Многи хостери везују своју captcha за сопствени сајт, па се у KnightLoader-у можда уопште неће учитати. „Освежи“ покушава поново, а „Откажи“ прескаче ову captcha.',
   'captcha.unsupported': 'KnightLoader не може да прикаже ову врсту изазова (пријављено као {vendor}).',
   'captcha.unsolvable': 'KnightLoader не може да реши ову captcha.',
+  'captcha.phoneOnly': 'Одговори на ову captcha у апликацији KnightLoader на свом телефону.',
   'captcha.unsolvableVendor': 'JDownloader није рекао која је ово captcha услуга, а KnightLoader не погађа. „Откажи“ прескаче ову captcha.',
   'captcha.unsolvableAction': 'Ово је reCAPTCHA v3 провера, а JDownloader није проследио радњу коју хостер тражи. Одговор без ње био би одбијен. „Откажи“ прескаче ову captcha.',
   'captcha.unsupportedHint': 'Користи Откажи испод, или блокирај captcha овог хостера за ову сесију.',

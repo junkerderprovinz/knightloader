@@ -195,6 +195,8 @@ export interface CellContext {
   extractions?: ReadonlyMap<string, ExtractJob>;
   /** The task the queue halts after (QueueState.stopMark), when one is marked. */
   stopMark?: string;
+  /** The downloads waiting on a captcha only the phone app can show. */
+  phoneCaptchas?: ReadonlySet<string>;
 }
 
 export interface ColumnDef {
@@ -991,13 +993,26 @@ const queueWideWaiting = new Set<NonNullable<Task['waiting']>>(['slot', 'halted'
 // which cuts mid-word with no ellipsis and no way to read the rest.
 const STATUS_LINE = 'inline-flex min-w-0 max-w-full items-center gap-2';
 
-function StatusCell({ task, t, unpack }: { task: Task; t: Translate; unpack: Unpacking | null }) {
+function StatusCell({
+  task,
+  t,
+  unpack,
+  phoneCaptcha,
+}: {
+  task: Task;
+  t: Translate;
+  unpack: Unpacking | null;
+  phoneCaptcha: boolean;
+}) {
   // A staged row can still turn up in the download list's history views, where
   // the availability dot is the only honest reading: the transfer has not begun
   // and the row has no state of its own yet.
   if (task.status === 'collected') return <AvailCell task={task} t={t} />;
   const state = rowState(task);
   const shown = unpack && !seedingOutranks(state, unpack) ? unpack : null;
+  // The backend only says that it waits for a captcha, and a Turnstile never
+  // comes up on this page, so the row says where to answer it.
+  const note = phoneCaptcha && task.status === 'running' ? t('captcha.phoneOnly') : task.note;
   return (
     <span className={STATUS_LINE}>
       {task.status === 'done' && task.repair ? (
@@ -1016,17 +1031,17 @@ function StatusCell({ task, t, unpack }: { task: Task; t: Translate; unpack: Unp
           moving", which is the question somebody asks while looking at the
           status. Muted and truncating, since it is a sentence from somebody
           else's program and may be long. */}
-      {task.note && (
-        <Tip tip={task.note} className="min-w-0 truncate text-meta text-stone-textMuted">
-          {task.note}
+      {note && (
+        <Tip tip={note} className="min-w-0 truncate text-meta text-stone-textMuted">
+          {note}
         </Tip>
       )}
       {/* A debrid service fetching a torrent onto its own servers, whose
           progress the bar shows until the files start coming here. */}
-      {!task.note && task.status === 'running' && task.remote && <RemoteNote task={task} remote={task.remote} t={t} />}
+      {!note && task.status === 'running' && task.remote && <RemoteNote task={task} remote={task.remote} t={t} />}
       {/* Why JDownloader has a download KnightLoader's own client for the
           hoster started: the client could not use the login. */}
-      {!task.note && task.takeover && task.status !== 'done' && (
+      {!note && task.takeover && task.status !== 'done' && (
         <Tip
           tip={t('task.takeover', { host: task.takeover })}
           className="min-w-0 truncate text-meta text-stone-textMuted"
@@ -1036,14 +1051,14 @@ function StatusCell({ task, t, unpack }: { task: Task; t: Translate; unpack: Unp
       )}
       {/* Why another backend has a download KnightLoader's own client for the
           hoster started: the hoster asked for a browser check. */}
-      {!task.note && !task.takeover && task.browserCheck && task.status !== 'done' && task.status !== 'error' && (
+      {!note && !task.takeover && task.browserCheck && task.status !== 'done' && task.status !== 'error' && (
         <Tip tip={browserCheckNote(task, t)} className="min-w-0 truncate text-meta text-stone-textMuted">
           {browserCheckNote(task, t)}
         </Tip>
       )}
       {/* Why a torrent a debrid service was given first is with another
           backend now, which otherwise only the log says. */}
-      {!task.note && !task.remote && !task.takeover && !task.browserCheck && task.declined && task.status === 'running' && (
+      {!note && !task.remote && !task.takeover && !task.browserCheck && task.declined && task.status === 'running' && (
         <Tip tip={declinedHint(task.declined, t)} className="min-w-0 truncate text-meta text-stone-textMuted">
           {t('task.declined', { service: resolverLabel(task.declined.service, t) })}
         </Tip>
@@ -1057,7 +1072,7 @@ function StatusCell({ task, t, unpack }: { task: Task; t: Translate; unpack: Unp
           Only when there is no note: a backend's sentence about what it is
           doing right now is more specific than our reason for not having
           started it, and two greys on one line stop the cell being readable. */}
-      {!task.note && !task.takeover && !task.browserCheck && task.waiting && !queueWideWaiting.has(task.waiting) && (
+      {!note && !task.takeover && !task.browserCheck && task.waiting && !queueWideWaiting.has(task.waiting) && (
         // A bubble for the same reason task.note has one: this column is narrow
         // by default and several of these reasons are longer in German than the
         // space they get, so the ellipsis needs somewhere to lead.
@@ -1074,7 +1089,7 @@ function StatusCell({ task, t, unpack }: { task: Task; t: Translate; unpack: Unp
           compete for the line. Compact here because this column is 148px by
           default and 90px at its floor; the whole sentence is one hover away in
           the row tooltip. */}
-      {!task.note && <RetryNote task={task} form="compact" />}
+      {!note && <RetryNote task={task} form="compact" />}
       {/* Only a real verdict is shown. An unverified download stays unmarked,
           because a tick that also means "not checked" is worse than none. */}
       {task.checksum === 'ok' && (
@@ -1892,7 +1907,12 @@ export const COLUMNS: ColumnDef[] = [
       ctx.profile === 'collector' ? (
         <AvailCell task={task} t={ctx.t} />
       ) : (
-        <StatusCell task={task} t={ctx.t} unpack={unpackingOf(task, ctx)} />
+        <StatusCell
+          task={task}
+          t={ctx.t}
+          unpack={unpackingOf(task, ctx)}
+          phoneCaptcha={ctx.phoneCaptchas?.has(task.id) ?? false}
+        />
       ),
     // A package that shows nothing in the status column looks like a spacer. It
     // gets the same pill as a link, over the whole package, or in the collector

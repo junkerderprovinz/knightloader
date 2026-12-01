@@ -1476,6 +1476,7 @@ export const gl: Dict = {
   'captcha.widgetRefused': 'O servizo de captcha negouse a funcionar aquí e informou de {code}. Moitos aloxadores vinculan o seu captcha ao seu propio sitio web, así que pode que non cargue en KnightLoader de ningún xeito. Preme Actualizar para tentalo de novo, ou Cancelar para saltar este captcha.',
   'captcha.unsupported': 'KnightLoader non pode amosar este tipo de reto (indicado como {vendor}).',
   'captcha.unsolvable': 'KnightLoader non pode resolver este captcha.',
+  'captcha.phoneOnly': 'Responde este captcha na aplicación KnightLoader do teu teléfono.',
   'captcha.unsolvableVendor': 'JDownloader non dixo de que servizo de captcha se trata, e KnightLoader non adiviña. Preme Cancelar para saltar este captcha.',
   'captcha.unsolvableAction': 'Esta é unha comprobación reCAPTCHA v3, e JDownloader non pasou a acción que pide o aloxador. Unha resposta sen ela sería rexeitada. Preme Cancelar para saltar este captcha.',
   'captcha.unsupportedHint': 'Usa Cancelar de abaixo, ou bloquea os captchas deste aloxador para esta sesión.',

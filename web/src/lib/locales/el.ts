@@ -1477,6 +1477,7 @@ export const el: Dict = {
   'captcha.widgetRefused': 'Η υπηρεσία captcha αρνήθηκε να τρέξει εδώ και ανέφερε {code}. Πολλοί hoster δένουν το captcha τους με τον δικό τους ιστότοπο, οπότε μπορεί να μη φορτώνει καθόλου στο KnightLoader. Η «Ανανέωση» δοκιμάζει ξανά, και το «Άκυρο» παραλείπει αυτό το captcha.',
   'captcha.unsupported': 'Το KnightLoader δεν μπορεί να εμφανίσει αυτό το είδος πρόκλησης (αναφέρθηκε ως {vendor}).',
   'captcha.unsolvable': 'Το KnightLoader δεν μπορεί να λύσει αυτό το captcha.',
+  'captcha.phoneOnly': 'Απαντήστε σε αυτό το captcha στην εφαρμογή KnightLoader στο κινητό σας.',
   'captcha.unsolvableVendor': 'Ο JDownloader δεν είπε ποια υπηρεσία captcha είναι αυτή, και το KnightLoader δεν μαντεύει. Το «Άκυρο» παραλείπει αυτό το captcha.',
   'captcha.unsolvableAction': 'Αυτός είναι έλεγχος reCAPTCHA v3, και ο JDownloader δεν μετέφερε την ενέργεια που ζητά ο hoster. Μια απάντηση χωρίς αυτήν θα απορριπτόταν. Το «Άκυρο» παραλείπει αυτό το captcha.',
   'captcha.unsupportedHint': 'Χρησιμοποιήστε το Άκυρο παρακάτω, ή αποκλείστε τα captcha αυτού του hoster για αυτήν τη συνεδρία.',

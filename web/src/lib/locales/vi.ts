@@ -1476,6 +1476,7 @@ export const vi: Dict = {
   'captcha.widgetRefused': 'Dịch vụ captcha từ chối chạy ở đây và báo {code}. Nhiều hoster gắn captcha với chính trang web của họ, nên nó có thể hoàn toàn không tải được trong KnightLoader. Làm mới sẽ thử lại, còn Hủy sẽ bỏ qua captcha này.',
   'captcha.unsupported': 'KnightLoader không thể hiển thị loại thử thách này (được báo cáo là {vendor}).',
   'captcha.unsolvable': 'KnightLoader không giải được captcha này.',
+  'captcha.phoneOnly': 'Hãy trả lời captcha này trong ứng dụng KnightLoader trên điện thoại của bạn.',
   'captcha.unsolvableVendor': 'JDownloader không cho biết đây là dịch vụ captcha nào, và KnightLoader không đoán. Hủy sẽ bỏ qua captcha này.',
   'captcha.unsolvableAction': 'Đây là một lượt kiểm tra reCAPTCHA v3, và JDownloader không chuyển tiếp action mà hoster yêu cầu. Một câu trả lời thiếu nó sẽ bị từ chối. Hủy sẽ bỏ qua captcha này.',
   'captcha.unsupportedHint': 'Dùng Hủy bên dưới, hoặc chặn captcha của dịch vụ lưu trữ này trong phiên này.',

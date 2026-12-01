@@ -1468,6 +1468,7 @@ export const fr: Dict = {
   'captcha.widgetRefused': 'Le service de captcha a refusé de fonctionner ici et a signalé {code}. Beaucoup d’hébergeurs lient leur captcha à leur propre site, il se peut donc qu’il ne se charge pas du tout dans KnightLoader. Le bouton Actualiser réessaie, et Annuler passe ce captcha.',
   'captcha.unsupported': 'KnightLoader ne peut pas afficher ce type de défi (signalé comme {vendor}).',
   'captcha.unsolvable': 'KnightLoader ne peut pas résoudre ce captcha.',
+  'captcha.phoneOnly': 'Répondez à ce captcha dans l’application KnightLoader de votre téléphone.',
   'captcha.unsolvableVendor': 'JDownloader n’a pas indiqué de quel service de captcha il s’agit, et KnightLoader ne devine pas. Annuler passe ce captcha.',
   'captcha.unsolvableAction': 'Il s’agit d’une vérification reCAPTCHA v3, et JDownloader n’a pas transmis l’action demandée par l’hébergeur. Une réponse sans elle serait refusée. Annuler passe ce captcha.',
   'captcha.unsupportedHint': 'Utilisez Annuler ci-dessous, ou bloquez les captchas de cet hébergeur pour cette session.',

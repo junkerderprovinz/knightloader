@@ -1476,6 +1476,7 @@ export const et: Dict = {
   'captcha.widgetRefused': 'Captcha-teenus keeldus siin töötamast ja teatas koodi {code}. Paljud hosterid seovad oma captcha oma veebisaidiga, nii et KnightLoaderis ei pruugi see üldse laadida. Värskenda proovib uuesti ja Loobu jätab selle captcha vahele.',
   'captcha.unsupported': 'KnightLoader ei suuda seda tüüpi ülesannet näidata (teatatud kui {vendor}).',
   'captcha.unsolvable': 'KnightLoader ei suuda seda captchat lahendada.',
+  'captcha.phoneOnly': 'Vasta sellele captchale oma telefoni KnightLoaderi rakenduses.',
   'captcha.unsolvableVendor': 'JDownloader ei öelnud, mis captcha-teenusega on tegu, ja KnightLoader ei arva. Loobu jätab selle captcha vahele.',
   'captcha.unsolvableAction': 'See on reCAPTCHA v3 kontroll ja JDownloader ei andnud edasi toimingut, mida hoster nõuab. Ilma selleta lükataks vastus tagasi. Loobu jätab selle captcha vahele.',
   'captcha.unsupportedHint': 'Kasuta allolevat nuppu Loobu või blokeeri selle hosteri captcha’d selleks seansiks.',

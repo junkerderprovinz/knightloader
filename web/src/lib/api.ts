@@ -3405,6 +3405,15 @@ export function captchaWidgetUrl(ch: CaptchaChallenge, lang: string): string {
   return withBase(`/api/captcha/${encodeURIComponent(ch.id)}/widget?${q.toString()}`);
 }
 
+/**
+ * phoneOnly reports whether only the phone app can show ch: a Cloudflare
+ * Turnstile runs only on the addresses its key names, which the app's page
+ * takes on and a tab on this instance cannot.
+ */
+export function phoneOnly(ch: CaptchaChallenge): boolean {
+  return ch.kind === 'widget' && (ch.payload as CaptchaWidgetPayload | undefined)?.vendor === 'turnstile';
+}
+
 /** What guards the instance besides the sign-in, for the Security page. */
 export interface AccessState {
   /** When the copies of the files from before the encryption key are deleted, while

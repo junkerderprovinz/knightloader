@@ -1476,6 +1476,7 @@ export const ja: Dict = {
   'captcha.widgetRefused': 'キャプチャのサービスはここでの動作を拒否し、{code} を報告しました。多くのホスターはキャプチャを自分のウェブサイトに結び付けているため、KnightLoader ではまったく読み込めないことがあります。「更新」でもう一度試し、「キャンセル」でこのキャプチャを飛ばします。',
   'captcha.unsupported': 'KnightLoader はこの種類の課題を表示できません（{vendor} として報告されました）。',
   'captcha.unsolvable': 'KnightLoader ではこのキャプチャを解けません。',
+  'captcha.phoneOnly': 'このキャプチャはスマートフォンの KnightLoader アプリで答えてください。',
   'captcha.unsolvableVendor': 'JDownloader はこれがどのキャプチャのサービスかを伝えておらず、KnightLoader は推測しません。「キャンセル」でこのキャプチャを飛ばします。',
   'captcha.unsolvableAction': 'これは reCAPTCHA v3 のチェックですが、ホスターが求めるアクションを JDownloader が渡してきませんでした。それなしの回答は拒否されます。「キャンセル」でこのキャプチャを飛ばします。',
   'captcha.unsupportedHint': '下の「キャンセル」を使うか、このセッションでこのホスターのキャプチャをブロックしてください。',

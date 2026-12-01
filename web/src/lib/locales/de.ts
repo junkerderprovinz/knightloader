@@ -1623,6 +1623,7 @@ export const de: Dict = {
     'Der Captcha-Dienst läuft hier nicht und hat {code} gemeldet. Viele Hoster binden ihr Captcha an ihre eigene Website, dann lädt es in KnightLoader vielleicht gar nicht. Aktualisieren versucht es noch einmal, Abbrechen überspringt dieses Captcha.',
   'captcha.unsupported': 'KnightLoader kann diese Art von Captcha nicht anzeigen (gemeldet als {vendor}).',
   'captcha.unsolvable': 'Dieses Captcha kann KnightLoader nicht lösen.',
+  'captcha.phoneOnly': 'Beantworte dieses Captcha in der KnightLoader-App auf deinem Handy.',
   'captcha.unsolvableVendor': 'JDownloader hat nicht gesagt, von welchem Captcha-Dienst es stammt, und KnightLoader rät nicht. Mit Abbrechen überspringst du es.',
   'captcha.unsolvableAction': 'Das ist eine reCAPTCHA-v3-Prüfung, und JDownloader hat die Aktion nicht mitgeliefert, die der Hoster verlangt. Eine Antwort ohne sie würde abgelehnt. Mit Abbrechen überspringst du es.',
   'captcha.unsupportedHint': 'Nutze Abbrechen unten, oder blockiere die Captchas dieses Hosters für diese Sitzung.',

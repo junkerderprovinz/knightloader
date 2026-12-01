@@ -1476,6 +1476,7 @@ export const th: Dict = {
   'captcha.widgetRefused': 'บริการแคปช่าไม่ยอมทำงานที่นี่ และรายงาน {code} โฮสเตอร์หลายรายผูกแคปช่าไว้กับเว็บไซต์ของตัวเอง จึงอาจโหลดใน KnightLoader ไม่ได้เลย กดรีเฟรชเพื่อลองอีกครั้ง หรือกดยกเลิกเพื่อข้ามแคปช่านี้',
   'captcha.unsupported': 'KnightLoader ไม่สามารถแสดงโจทย์ประเภทนี้ได้ (รายงานว่าเป็น {vendor})',
   'captcha.unsolvable': 'KnightLoader แก้แคปช่านี้ไม่ได้',
+  'captcha.phoneOnly': 'ตอบแคปช่านี้ในแอป KnightLoader บนมือถือของคุณ',
   'captcha.unsolvableVendor': 'JDownloader ไม่ได้บอกว่านี่เป็นบริการแคปช่าใด และ KnightLoader ไม่เดา กดยกเลิกเพื่อข้ามแคปช่านี้',
   'captcha.unsolvableAction': 'นี่คือการตรวจ reCAPTCHA v3 และ JDownloader ไม่ได้ส่งต่อ action ที่โฮสเตอร์ต้องการมาด้วย คำตอบที่ไม่มีสิ่งนี้จะถูกปฏิเสธ กดยกเลิกเพื่อข้ามแคปช่านี้',
   'captcha.unsupportedHint': 'ใช้ปุ่มยกเลิกด้านล่าง หรือบล็อกแคปช่าของโฮสต์นี้สำหรับเซสชันนี้',

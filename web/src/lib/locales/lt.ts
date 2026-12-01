@@ -1477,6 +1477,7 @@ export const lt: Dict = {
   'captcha.widgetRefused': 'Captcha paslauga atsisakė čia veikti ir pranešė {code}. Daugelis hosterių savo captcha susieja su savo svetaine, todėl KnightLoader ji gali visai neįsikelti. Atnaujinti bando dar kartą, o Atsisakyti praleidžia šią captcha.',
   'captcha.unsupported': 'KnightLoader negali parodyti šio tipo iššūkio (nurodyta kaip {vendor}).',
   'captcha.unsolvable': 'KnightLoader negali išspręsti šios captcha.',
+  'captcha.phoneOnly': 'Atsakyk į šią captcha KnightLoader programėlėje savo telefone.',
   'captcha.unsolvableVendor': 'JDownloader nepasakė, kokia tai captcha paslauga, o KnightLoader nespėlioja. Atsisakyti praleidžia šią captcha.',
   'captcha.unsolvableAction': 'Tai reCAPTCHA v3 patikra, ir JDownloader neperdavė veiksmo, kurio reikalauja hosteris. Atsakymas be jo būtų atmestas. Atsisakyti praleidžia šią captcha.',
   'captcha.unsupportedHint': 'Naudok Atsisakyti žemiau arba užblokuok šio hosterio captcha šiam seansui.',

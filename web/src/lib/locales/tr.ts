@@ -1476,6 +1476,7 @@ export const tr: Dict = {
   'captcha.widgetRefused': 'Captcha hizmeti burada çalışmayı reddetti ve {code} bildirdi. Birçok hoster captchasını kendi web sitesine bağlar, bu yüzden KnightLoader’da hiç yüklenmeyebilir. Yenile yeniden dener, Vazgeç ise bu captchayı atlar.',
   'captcha.unsupported': 'KnightLoader bu tür bir bulmacayı gösteremiyor ({vendor} olarak bildirildi).',
   'captcha.unsolvable': 'KnightLoader bu captchayı çözemez.',
+  'captcha.phoneOnly': 'Bu captchayı telefonunuzdaki KnightLoader uygulamasında yanıtlayın.',
   'captcha.unsolvableVendor': 'JDownloader bunun hangi captcha hizmeti olduğunu söylemedi ve KnightLoader tahmin yürütmez. Vazgeç bu captchayı atlar.',
   'captcha.unsolvableAction': 'Bu bir reCAPTCHA v3 denetimi ve JDownloader, hoster’ın istediği eylemi iletmedi. Onsuz bir yanıt reddedilirdi. Vazgeç bu captchayı atlar.',
   'captcha.unsupportedHint': 'Aşağıdaki Vazgeç’i kullanın veya bu oturum için bu hosterin captchalarını engelleyin.',

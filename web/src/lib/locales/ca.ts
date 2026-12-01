@@ -1476,6 +1476,7 @@ export const ca: Dict = {
   'captcha.widgetRefused': 'El servei de captcha s’ha negat a funcionar aquí i ha indicat {code}. Molts allotjadors lliguen el seu captcha al seu propi lloc web, així que potser no es carrega gens a KnightLoader. El botó «Actualitza» ho torna a provar, i «Cancel·la» se salta aquest captcha.',
   'captcha.unsupported': 'KnightLoader no pot mostrar aquest tipus de repte (indicat com a {vendor}).',
   'captcha.unsolvable': 'KnightLoader no pot resoldre aquest captcha.',
+  'captcha.phoneOnly': 'Respon aquest captcha a l’aplicació KnightLoader del teu mòbil.',
   'captcha.unsolvableVendor': 'JDownloader no ha dit de quin servei de captcha es tracta, i KnightLoader no ho endevina. «Cancel·la» se salta aquest captcha.',
   'captcha.unsolvableAction': 'És una comprovació de reCAPTCHA v3, i JDownloader no ha passat l’acció que demana l’allotjador. Una resposta sense aquesta acció es rebutjaria. «Cancel·la» se salta aquest captcha.',
   'captcha.unsupportedHint': 'Fes servir Cancel·la de sota, o bloca els captches d’aquest allotjador per a aquesta sessió.',

@@ -1468,6 +1468,7 @@ export const nl: Dict = {
   'captcha.widgetRefused': 'De captchadienst wilde hier niet draaien en meldde {code}. Veel hosters koppelen hun captcha aan hun eigen website, dus misschien laadt hij in KnightLoader helemaal niet. Vernieuwen probeert het opnieuw, en Annuleren slaat deze captcha over.',
   'captcha.unsupported': 'KnightLoader kan dit soort uitdaging niet tonen (gemeld als {vendor}).',
   'captcha.unsolvable': 'KnightLoader kan deze captcha niet oplossen.',
+  'captcha.phoneOnly': 'Beantwoord deze captcha in de KnightLoader-app op je telefoon.',
   'captcha.unsolvableVendor': 'JDownloader heeft niet gezegd van welke captchadienst deze is, en KnightLoader gaat niet gokken. Annuleren slaat deze captcha over.',
   'captcha.unsolvableAction': 'Dit is een reCAPTCHA v3-controle, en JDownloader heeft de actie die de hoster vraagt niet doorgegeven. Een antwoord zonder die actie zou worden geweigerd. Annuleren slaat deze captcha over.',
   'captcha.unsupportedHint': 'Gebruik Annuleren hieronder, of blokkeer de captcha’s van deze hoster voor deze sessie.',

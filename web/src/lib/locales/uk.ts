@@ -1477,6 +1477,7 @@ export const uk: Dict = {
   'captcha.widgetRefused': 'Сервіс капчі відмовився працювати тут і повідомив {code}. Багато хостерів прив’язують свою капчу до власного сайту, тож у KnightLoader вона може взагалі не завантажитися. «Оновити» пробує ще раз, а «Скасувати» пропускає цю капчу.',
   'captcha.unsupported': 'KnightLoader не може показати цей тип завдання (вказано як {vendor}).',
   'captcha.unsolvable': 'KnightLoader не може розв’язати цю капчу.',
+  'captcha.phoneOnly': 'Дайте відповідь на цю капчу в застосунку KnightLoader на телефоні.',
   'captcha.unsolvableVendor': 'JDownloader не сказав, який це сервіс капчі, а KnightLoader не вгадує. «Скасувати» пропускає цю капчу.',
   'captcha.unsolvableAction': 'Це перевірка reCAPTCHA v3, а JDownloader не передав дію, якої вимагає хостер. Відповідь без неї відхилили б. «Скасувати» пропускає цю капчу.',
   'captcha.unsupportedHint': 'Натисніть «Скасувати» нижче або заблокуйте капчі цього хостера на цю сесію.',

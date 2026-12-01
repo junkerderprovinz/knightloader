@@ -1477,6 +1477,7 @@ export const eu: Dict = {
   'captcha.widgetRefused': 'Captcha zerbitzuak ez du hemen exekutatu nahi izan eta {code} jakinarazi du. Ostalari askok beren captcha beren webgunera lotzen dute, beraz baliteke KnightLoaderren batere ez kargatzea. Sakatu Freskatu berriro saiatzeko, edo Utzi captcha hau saltatzeko.',
   'captcha.unsupported': 'KnightLoaderrek ezin du erronka mota hau erakutsi ({vendor} gisa jakinarazita).',
   'captcha.unsolvable': 'KnightLoaderrek ezin du captcha hau ebatzi.',
+  'captcha.phoneOnly': 'Erantzun captcha honi zure telefonoko KnightLoader aplikazioan.',
   'captcha.unsolvableVendor': 'JDownloaderrek ez du esan zein captcha zerbitzutakoa den, eta KnightLoaderrek ez du asmatzen. Sakatu Utzi captcha hau saltatzeko.',
   'captcha.unsolvableAction': 'Hau reCAPTCHA v3 egiaztapen bat da, eta JDownloaderrek ez du pasatu ostalariak eskatzen duen ekintza. Hura gabeko erantzun bat baztertu egingo litzateke. Sakatu Utzi captcha hau saltatzeko.',
   'captcha.unsupportedHint': 'Erabili beheko Utzi, edo blokeatu ostalari honen captchak saio honetarako.',

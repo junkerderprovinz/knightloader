@@ -1469,6 +1469,7 @@ export const ru: Dict = {
   'captcha.widgetRefused': 'Сервис капчи отказался работать здесь и сообщил {code}. Многие хостеры привязывают капчу к своему сайту, поэтому в KnightLoader она может вообще не загрузиться. «Обновить» пробует ещё раз, а «Отмена» пропускает эту капчу.',
   'captcha.unsupported': 'KnightLoader не может показать этот тип задания (указан как {vendor}).',
   'captcha.unsolvable': 'KnightLoader не может решить эту капчу.',
+  'captcha.phoneOnly': 'Ответьте на эту капчу в приложении KnightLoader на телефоне.',
   'captcha.unsolvableVendor': 'JDownloader не сообщил, какой это сервис капчи, а KnightLoader не гадает. «Отмена» пропускает эту капчу.',
   'captcha.unsolvableAction': 'Это проверка reCAPTCHA v3, а JDownloader не передал действие, которого требует хостер. Ответ без него был бы отклонён. «Отмена» пропускает эту капчу.',
   'captcha.unsupportedHint': 'Нажмите «Отмена» ниже или заблокируйте капчи этого хостера на эту сессию.',

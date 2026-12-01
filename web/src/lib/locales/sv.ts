@@ -1476,6 +1476,7 @@ export const sv: Dict = {
   'captcha.widgetRefused': 'Captcha-tjänsten vägrade köra här och rapporterade {code}. Många hosters knyter sin captcha till sin egen webbplats, så den kanske inte laddas i KnightLoader alls. Uppdatera försöker igen, och Avbryt hoppar över den här captchan.',
   'captcha.unsupported': 'KnightLoader kan inte visa den här typen av utmaning (rapporterad som {vendor}).',
   'captcha.unsolvable': 'KnightLoader kan inte lösa den här captchan.',
+  'captcha.phoneOnly': 'Besvara den här captchan i KnightLoader-appen på din telefon.',
   'captcha.unsolvableVendor': 'JDownloader sade inte vilken captcha-tjänst det är, och KnightLoader gissar inte. Avbryt hoppar över den här captchan.',
   'captcha.unsolvableAction': 'Det här är en reCAPTCHA v3-kontroll, och JDownloader skickade inte vidare åtgärden som hostern begär. Ett svar utan den skulle nekas. Avbryt hoppar över den här captchan.',
   'captcha.unsupportedHint': 'Använd Avbryt nedan, eller blockera den här hosterns captchor för den här sessionen.',

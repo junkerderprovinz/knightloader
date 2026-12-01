@@ -4,6 +4,7 @@ import {
   captchaWidgetUrl,
   connectWS,
   fetchCaptchas,
+  phoneOnly,
   refreshCaptchas,
   reportCaptchaUnanswerable,
   skipCaptcha,
@@ -87,6 +88,28 @@ export function showCaptcha(id: string): void {
 function onPick(l: () => void): () => void {
   pickListeners.add(l);
   return () => pickListeners.delete(l);
+}
+
+// The downloads, by task id, whose captcha in this window only the phone app
+// can show. The window is mounted once and already holds the list, so the rows
+// of the download list read it from here.
+let phoneTasks: ReadonlySet<string> = new Set();
+const phoneListeners = new Set<() => void>();
+
+function setPhoneTasks(next: ReadonlySet<string>) {
+  if (next.size === phoneTasks.size && [...next].every((id) => phoneTasks.has(id))) return;
+  phoneTasks = next;
+  for (const l of phoneListeners) l();
+}
+
+function onPhoneTasks(l: () => void): () => void {
+  phoneListeners.add(l);
+  return () => phoneListeners.delete(l);
+}
+
+/** usePhoneCaptchas is the downloads, by task id, waiting on a captcha only the phone app can show. */
+export function usePhoneCaptchas(): ReadonlySet<string> {
+  return useSyncExternalStore(onPhoneTasks, () => phoneTasks, () => phoneTasks);
 }
 
 // The widget page's error details that mean the vendor was never reached, as
@@ -211,6 +234,11 @@ export function CaptchaModal() {
   // case the response is lost.
   const answering = useRef(new Map<string, TestCaptchaResult | null>());
   const shownHere = useRef(new Set<string>());
+
+  useEffect(() => {
+    setPhoneTasks(new Set(Object.values(challenges).flatMap((c) => (c.taskId && phoneOnly(c) ? [c.taskId] : []))));
+  }, [challenges]);
+  useEffect(() => () => setPhoneTasks(new Set()), []);
 
   const front = useSyncExternalStore(onPick, () => picked);
   const current = useMemo(
@@ -427,7 +455,7 @@ export function CaptchaModal() {
   // Under this instance's address the widget page renders reCAPTCHA and
   // hCaptcha only, so a Turnstile is left to the phone app and the solvers
   // without loading it.
-  const turnstile = widget?.vendor === 'turnstile';
+  const turnstile = phoneOnly(current);
   const unsolvable = turnstile || widgetStatus === 'unsolvable';
   const why = turnstile
     ? 'captcha.unsolvableTurnstile'
@@ -593,7 +621,7 @@ export function CaptchaModal() {
 
       {current.kind === 'widget' && unsolvable && (
         <p className="flex items-center gap-1.5 text-sm text-stone-text">
-          {t('captcha.unsolvable')}
+          {t(turnstile ? 'captcha.phoneOnly' : 'captcha.unsolvable')}
           {why && <InfoBubble tip={t(why)} />}
         </p>
       )}

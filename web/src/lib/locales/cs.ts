@@ -1476,6 +1476,7 @@ export const cs: Dict = {
   'captcha.widgetRefused': 'Captcha služba tu odmítla běžet a nahlásila {code}. Hodně hosterů váže svou captchu na vlastní web, takže se v KnightLoaderu nemusí načíst vůbec. Obnovit to zkusí znovu a Zrušit tuhle captchu přeskočí.',
   'captcha.unsupported': 'KnightLoader neumí zobrazit tento typ výzvy (nahlášeno jako {vendor}).',
   'captcha.unsolvable': 'KnightLoader tuhle captchu vyřešit neumí.',
+  'captcha.phoneOnly': 'Odpovězte na tuto captchu v aplikaci KnightLoader ve svém telefonu.',
   'captcha.unsolvableVendor': 'JDownloader neřekl, o kterou captcha službu jde, a KnightLoader nehádá. Zrušit tuhle captchu přeskočí.',
   'captcha.unsolvableAction': 'Tohle je kontrola reCAPTCHA v3 a JDownloader nepředal akci, kterou hoster požaduje. Odpověď bez ní by byla odmítnuta. Zrušit tuhle captchu přeskočí.',
   'captcha.unsupportedHint': 'Použijte tlačítko Zrušit níže, nebo pro tuto relaci zablokujte captchy tohoto hostera.',

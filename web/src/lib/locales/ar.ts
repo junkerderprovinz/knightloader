@@ -1478,6 +1478,7 @@ export const ar: Dict = {
   'captcha.widgetRefused': 'رفضت خدمة الكابتشا العمل هنا وأبلغت عن {code}. كثير من المستضيفين يربطون الكابتشا الخاصة بهم بموقعهم نفسه، فقد لا تُحمَّل في KnightLoader أصلًا. «تحديث» يحاول من جديد، و«إلغاء» يتخطى هذه الكابتشا.',
   'captcha.unsupported': 'لا يمكن لـ KnightLoader عرض هذا النوع من التحديات (أُبلغ عنه باسم {vendor}).',
   'captcha.unsolvable': 'لا يستطيع KnightLoader حلّ هذه الكابتشا.',
+  'captcha.phoneOnly': 'أجب عن هذه الكابتشا في تطبيق KnightLoader على هاتفك.',
   'captcha.unsolvableVendor': 'لم يذكر JDownloader من أي خدمة كابتشا هذه، وKnightLoader لا يخمّن. «إلغاء» يتخطى هذه الكابتشا.',
   'captcha.unsolvableAction': 'هذا فحص reCAPTCHA v3، ولم يمرّر JDownloader الإجراء الذي يطلبه المستضيف. والإجابة بدونه ستُرفض. «إلغاء» يتخطى هذه الكابتشا.',
   'captcha.unsupportedHint': 'استخدم إلغاء أدناه، أو احظر كابتشا هذا المضيف لهذه الجلسة.',

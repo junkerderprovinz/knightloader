@@ -1478,6 +1478,7 @@ export const he: Dict = {
   'captcha.widgetRefused': 'שירות הקאפצ׳ה סירב לרוץ כאן ודיווח {code}. הרבה מארחים קושרים את הקאפצ׳ה שלהם לאתר שלהם עצמם, כך שייתכן שהיא לא תיטען ב-KnightLoader בכלל. „רענון” מנסה שוב, ו„ביטול” מדלג על הקאפצ׳ה הזו.',
   'captcha.unsupported': 'KnightLoader לא יכול להציג סוג כזה של אתגר (דווח בתור {vendor}).',
   'captcha.unsolvable': 'KnightLoader לא יכול לפתור את הקאפצ׳ה הזו.',
+  'captcha.phoneOnly': 'ענה על הקאפצ׳ה הזו באפליקציית KnightLoader בטלפון שלך.',
   'captcha.unsolvableVendor': 'JDownloader לא אמר מאיזה שירות קאפצ׳ה היא, ו-KnightLoader לא מנחש. „ביטול” מדלג על הקאפצ׳ה הזו.',
   'captcha.unsolvableAction': 'זו בדיקת reCAPTCHA v3, ו-JDownloader לא העביר את הפעולה שהמארח מבקש. תשובה בלעדיה הייתה נדחית. „ביטול” מדלג על הקאפצ׳ה הזו.',
   'captcha.unsupportedHint': 'השתמש בביטול שלמטה, או חסום את הקאפצ׳ות של המארח הזה עבור הפעלה זו.',

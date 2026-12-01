@@ -1477,6 +1477,7 @@ export const hu: Dict = {
   'captcha.widgetRefused': 'A captcha-szolgáltatás itt megtagadta a futást, és ezt jelentette: {code}. Sok tárhely a saját weboldalához köti a captcháját, így lehet, hogy a KnightLoaderben egyáltalán nem töltődik be. A Frissítés újra megpróbálja, a Mégse pedig kihagyja ezt a captchát.',
   'captcha.unsupported': 'A KnightLoader nem tudja megjeleníteni ezt a fajta kihívást ({vendor} néven jelentve).',
   'captcha.unsolvable': 'A KnightLoader nem tudja megoldani ezt a captchát.',
+  'captcha.phoneOnly': 'Erre a captchára a telefonodon, a KnightLoader alkalmazásban válaszolj.',
   'captcha.unsolvableVendor': 'A JDownloader nem árulta el, melyik captcha-szolgáltatásról van szó, a KnightLoader pedig nem találgat. A Mégse kihagyja ezt a captchát.',
   'captcha.unsolvableAction': 'Ez egy reCAPTCHA v3 ellenőrzés, és a JDownloader nem adta tovább a műveletet, amelyet a tárhely kér. Nélküle a választ elutasítanák. A Mégse kihagyja ezt a captchát.',
   'captcha.unsupportedHint': 'Használd a Mégse gombot alább, vagy tiltsd le ennek a hosternek a captcháit erre a munkamenetre.',

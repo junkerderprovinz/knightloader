@@ -1477,6 +1477,7 @@ export const lv: Dict = {
   'captcha.widgetRefused': 'Captcha pakalpojums atteicās šeit darboties un ziņoja {code}. Daudzi hosteri piesaista savu captcha savai tīmekļa vietnei, tāpēc KnightLoader tā var nemaz neielādēties. Atsvaidzināt mēģina vēlreiz, un Atcelt izlaiž šo captcha.',
   'captcha.unsupported': 'KnightLoader nevar parādīt šāda veida uzdevumu (norādīts kā {vendor}).',
   'captcha.unsolvable': 'KnightLoader nevar atrisināt šo captcha.',
+  'captcha.phoneOnly': 'Atbildi uz šo captcha KnightLoader lietotnē savā tālrunī.',
   'captcha.unsolvableVendor': 'JDownloader nepateica, kurš captcha pakalpojums tas ir, un KnightLoader neminē. Atcelt izlaiž šo captcha.',
   'captcha.unsolvableAction': 'Šī ir reCAPTCHA v3 pārbaude, un JDownloader nenodeva darbību, ko prasa hosteris. Atbilde bez tās tiktu noraidīta. Atcelt izlaiž šo captcha.',
   'captcha.unsupportedHint': 'Izmanto Atcelt zemāk vai bloķē šī hostera captcha šai sesijai.',
