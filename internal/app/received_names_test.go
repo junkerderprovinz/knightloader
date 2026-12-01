@@ -94,7 +94,7 @@ func TestAResolvedNameIsStoredAsTheFileName(t *testing.T) {
 	}
 }
 
-// The engine now writes the requested name from the start, so a finished
+// The engine writes the requested name from the start, so a finished
 // download is often already where the rename would put it. That is not an
 // error, even when the row's name was replaced by the hoster's on the way.
 func TestAFinishedDownloadAlreadyUnderTheRequestedNameNeedsNoRename(t *testing.T) {
