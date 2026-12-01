@@ -114,6 +114,12 @@ Firefox Add-ons and the app to Google Play, each only when it changed.
 
 ### Fixed
 
+- **A download cut off part way keeps what it already has.** When a hoster
+  stops sending mid-file, for example because the day's traffic ran out,
+  KnightLoader keeps the part on disk and fetches only the rest from a fresh
+  link, also after a restart. It used to delete the file and start again from
+  the first byte, which spent the traffic a second time. Thanks to @faritvidal
+  for [#353](https://github.com/junkerderprovinz/knightloader/pull/353).
 - **A full download folder says so, and the queue starts again once there is
   room.** The overview counts the folder among the limits to check and names its
   free space and how many downloads stopped. Freeing space used to leave the
