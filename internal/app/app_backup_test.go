@@ -217,6 +217,42 @@ func TestAChosenFolderGetsTheBackupsAndKeepsEverythingElse(t *testing.T) {
 	}
 }
 
+// A run can end after the state has read the folder but before it looks at
+// the run. Once the state says the run is over, it lists what the run left.
+func TestTheStateListsWhatARunThatEndedDuringTheReadLeft(t *testing.T) {
+	t.Parallel()
+	a := backupApp(t, t.TempDir(), 1, 1)
+	dir := a.AutoBackupDir()
+	if err := os.MkdirAll(dir, 0o700); err != nil {
+		t.Fatal(err)
+	}
+	old := backup.AutoName(time.Now().AddDate(0, 0, -3), false)
+	if err := os.WriteFile(filepath.Join(dir, old), []byte("x"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	r := &a.autoBackup
+	r.mu.Lock()
+	r.running = true
+	r.mu.Unlock()
+	var run AutoBackupRun
+	r.list = func(dir string) ([]backup.AutoFile, error) {
+		files, err := backup.ListAuto(dir)
+		if run.At.IsZero() {
+			run = a.makeAutoBackup(dir, 1)
+			a.finishAutoBackup(run)
+		}
+		return files, err
+	}
+
+	st := a.AutoBackupState()
+	if run.File == "" {
+		t.Fatalf("the run wrote nothing: %s", run.Error)
+	}
+	if got := fileNames(st.Files); st.Running || !slices.Equal(got, []string{run.File}) {
+		t.Errorf("after the run the state reads running %v with %v, want %s alone", st.Running, got, run.File)
+	}
+}
+
 func TestABackupBelowTheLowSpaceFloorIsSkippedAndSaysWhy(t *testing.T) {
 	t.Parallel()
 	a := backupApp(t, t.TempDir(), 1, 7)
