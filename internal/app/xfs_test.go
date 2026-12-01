@@ -223,6 +223,27 @@ func TestADdownloadFileIsNamedInTheCollectorAndDownloadedForFree(t *testing.T) {
 	}
 }
 
+func TestADdownloadTurnstileNobodyAnswersFailsAsOneOnlyThePhoneAppShows(t *testing.T) {
+	srv := ddltest.New(t)
+	a := newCrawlApp(t, false)
+	useDdownload(a, srv)
+	a.captchaStateFor().asks.TTL = 200 * time.Millisecond
+	link := srv.Add("k3m9x2p7q1ab", ddltest.File{Name: "a.bin", Body: make([]byte, 4096)})
+
+	id := a.AddLinks([]string{link}, "")[0].ID
+	a.ConfirmTasks([]string{id}, confirm.Config{}, confirm.TriggerManual)
+	var got core.Task
+	waitFor(t, "the download failing", func() bool {
+		a.mu.Lock()
+		defer a.mu.Unlock()
+		got = *a.tasks[id]
+		return got.Status == core.StatusError
+	})
+	if got.Reason != core.ReasonCaptcha || got.ErrorCode != core.CodeCaptchaPhone {
+		t.Errorf("failed as %q %q (%s), want a Turnstile only the phone app shows", got.Reason, got.ErrorCode, got.Error)
+	}
+}
+
 func TestADdownloadWaitKeepsTheTaskRunningAndIsNoStall(t *testing.T) {
 	srv := ddltest.New(t)
 	a := newCrawlApp(t, false)

@@ -9,6 +9,8 @@ package app
 import (
 	"context"
 	"encoding/base64"
+	"errors"
+	"fmt"
 	"log"
 	"net/http"
 	"net/url"
@@ -335,5 +337,13 @@ func (a *App) askCaptcha(ctx context.Context, host, taskID string, ch hoster.Cap
 		}
 	}
 	a.ensureCaptchaPoller()
-	return a.captchaStateFor().asks.Ask(ctx, c)
+	text, err := a.captchaStateFor().asks.Ask(ctx, c)
+	if ch.Kind == hoster.Turnstile && errors.Is(err, captcha.ErrUnanswered) {
+		err = fmt.Errorf("%w (%s)", err, phoneOnlyCaptcha)
+	}
+	return text, err
 }
+
+// phoneOnlyCaptcha closes the sentence of a Turnstile nobody answered, which
+// codeFor reads back as core.CodeCaptchaPhone.
+const phoneOnlyCaptcha = "a Cloudflare Turnstile, which KnightLoader shows only in the phone app"

@@ -69,6 +69,22 @@ describe('explainFailure', () => {
     expect(got?.line).toBe(en['failure.unknown.line']);
   });
 
+  it('sends somebody whose Turnstile went unanswered to the phone app', () => {
+    const got = explainFailure(t, {
+      error: 'ddownload: nobody answered the captcha: captcha: nobody answered the captcha in time (a Cloudflare Turnstile, which KnightLoader shows only in the phone app)',
+      errorCode: 'captchaPhone',
+      reason: 'captcha',
+    });
+    expect(got?.line).toBe(en['failure.captchaPhone.line']);
+    expect(got?.next).toBe(en['failure.captchaPhone.next']);
+  });
+
+  it('promises no captcha prompt for a captcha JDownloader gave up on', () => {
+    const got = explainFailure(t, { error: 'jd: Skipped - Captcha is required', errorCode: 'jdCaptcha', reason: 'captcha' });
+    expect(got?.line).toBe(en['failure.jdCaptcha.line']);
+    expect(got?.next).toBe(en['failure.jdCaptcha.next']);
+  });
+
   it('says nothing about a row that has not failed', () => {
     expect(explainFailure(t, {})).toBeNull();
   });

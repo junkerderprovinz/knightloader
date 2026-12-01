@@ -265,6 +265,13 @@ func codeFor(f failure, r core.Reason) (core.ErrorCode, map[string]string) {
 		if containsAny(low, premiumPhrases) {
 			return core.CodePremiumNeeded, nil
 		}
+	case core.ReasonCaptcha:
+		switch {
+		case strings.HasPrefix(low, "jd: "):
+			return core.CodeJDCaptcha, nil
+		case strings.Contains(low, strings.ToLower(phoneOnlyCaptcha)):
+			return core.CodeCaptchaPhone, nil
+		}
 	case core.ReasonUnknown:
 		if code, params := fileCode(f.err); code != "" {
 			return code, params
