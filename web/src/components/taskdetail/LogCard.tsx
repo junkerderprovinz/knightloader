@@ -50,7 +50,7 @@ export function LogCard({ task, base, hue }: { task: Task; base: string; hue?: n
       ) : lines === null ? (
         <span className="text-sm text-stone-textMuted">{t('common.loading')}</span>
       ) : lines.length === 0 ? (
-        <EmptyState nested title={t('detail.log.empty')} hint={t('detail.log.emptyHint')} />
+        <EmptyState nested title={t('detail.log.empty')} />
       ) : (
         // Log lines mix paths, hosts and stack traces, none of which reads mirrored.
         <pre

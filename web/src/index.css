@@ -6735,6 +6735,15 @@ a.glim-version-number {
     line-height: 1.25rem;
     color: var(--stone-text-muted);
   }
+  /* Inside a card the empty state is compact and of one height, the glyph's
+     well and the title's line, so every empty card on a page stands as tall
+     as the next. */
+  .glim-empty:not(.glim-card) {
+    justify-content: center;
+    gap: var(--space-3);
+    min-height: 5rem;
+    padding-block: var(--space-3);
+  }
   .glim-window-actions {
     display: flex;
     flex-wrap: wrap;

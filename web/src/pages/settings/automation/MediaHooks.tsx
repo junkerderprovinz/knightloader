@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import {
   Button,
   Card,
+  EmptyState,
   FieldGroup,
   IconBadge,
   Modal,
@@ -13,7 +14,7 @@ import {
 } from '../../../components/ui';
 import { Tabs } from '../../../components/Tabs';
 import { TestButton } from '../../../components/TestButton';
-import { IconAdd, IconClose, IconSave, IconSendTest, IconTrash } from '../../../lib/icons';
+import { IconAdd, IconClose, IconSave, IconSchedules, IconSendTest, IconTrash } from '../../../lib/icons';
 import { fmtUnit } from '../../../lib/format';
 import { useT, type TranslationKey } from '../../../lib/i18n';
 import {
@@ -225,11 +226,7 @@ export function MediaHooksCard({ hue }: { hue: number }) {
       </SectionTitle>
 
       {hooks.length === 0 ? (
-        // Inside the card rather than an EmptyState, which would hide Add.
-        <p className="py-6 text-center text-sm text-stone-textSub">
-          {t('settings.mediahook.empty')}
-          <span className="mt-1 block text-meta text-stone-textMuted">{t('settings.mediahook.emptyHint')}</span>
-        </p>
+        <EmptyState nested icon={<IconSchedules width={26} height={26} />} title={t('settings.mediahook.empty')} />
       ) : (
         <ul className="flex flex-col">
           {hooks.map((h, i) => (

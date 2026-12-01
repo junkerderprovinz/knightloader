@@ -429,7 +429,6 @@ export function Collector() {
             fill
             icon={<IconCollector width={26} height={26} />}
             title={t('empty.collectorTitle')}
-            hint={t('empty.collectorHint')}
           />
         ) : filtered.length === 0 ? (
           <EmptyState fill icon={<IconSearch width={26} height={26} />} title={t('downloads.noMatch')} />

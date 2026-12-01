@@ -185,7 +185,6 @@ export function McpCard() {
             nested
             icon={<IconLink width={26} height={26} />}
             title={t('settings.access.mcp.empty')}
-            hint={t('settings.access.mcp.emptyHint')}
           />
         ) : (
           <div className="flex flex-col divide-y divide-stone-border/40">

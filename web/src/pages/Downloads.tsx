@@ -523,7 +523,6 @@ export function Downloads() {
             fill
             icon={<IconDownloadArrow width={26} height={26} />}
             title={t('empty.downloadsTitle')}
-            hint={t('empty.downloadsHint')}
           />
         ) : filtered.length === 0 ? (
           <EmptyState fill icon={<IconSearch width={26} height={26} />} title={t('downloads.noMatch')} />

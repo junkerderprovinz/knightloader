@@ -1,6 +1,15 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Button, Card, FIELD_TRIGGER, IconBadge, SectionTitle, TextInput, UnitNumberInput } from '../../components/ui';
+import {
+  Button,
+  Card,
+  EmptyState,
+  FIELD_TRIGGER,
+  IconBadge,
+  SectionTitle,
+  TextInput,
+  UnitNumberInput,
+} from '../../components/ui';
 import { Dropdown } from '../../components/Dropdown';
 import { DayCurve, planOf, todayOf } from '../../components/pictures/DayCurve';
 import { WeekBand } from '../../components/pictures/WeekBand';
@@ -496,10 +505,7 @@ export function ScheduleCards({ hue }: { hue: number }) {
         }
       >
         {rows.length === 0 ? (
-          <p className="py-6 text-center text-sm text-stone-textSub">
-            {t('settings.schedule.empty')}
-            <span className="mt-1 block text-meta text-stone-textMuted">{t('settings.schedule.emptyHint')}</span>
-          </p>
+          <EmptyState nested icon={<IconSchedules width={26} height={26} />} title={t('settings.schedule.empty')} />
         ) : (
           <>
             {/* The band draws the rows as they stand on screen, so it follows an

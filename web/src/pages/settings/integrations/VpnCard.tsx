@@ -106,7 +106,6 @@ export function VpnCard({ hue, routesHue }: { hue: number; routesHue: number }) 
             nested
             icon={<IconShieldOn width={26} height={26} />}
             title={t('settings.vpn.empty')}
-            hint={t('settings.vpn.emptyHint', { button: t('settings.vpn.add') })}
           />
         ) : (
           <>

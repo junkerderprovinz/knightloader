@@ -1,5 +1,14 @@
 import { useEffect, useState } from 'react';
-import { Button, Card, FieldError, IconBadge, SectionTitle, TextInput, UnitNumberInput } from '../../components/ui';
+import {
+  Button,
+  Card,
+  EmptyState,
+  FieldError,
+  IconBadge,
+  SectionTitle,
+  TextInput,
+  UnitNumberInput,
+} from '../../components/ui';
 import { Dropdown } from '../../components/Dropdown';
 import { PathInput } from '../../components/FolderPicker';
 import { Tabs } from '../../components/Tabs';
@@ -13,7 +22,7 @@ import {
   type PriorityChoice,
 } from '../../lib/api';
 import { RATE_UNITS, fmtSpeed } from '../../lib/format';
-import { IconAdd, IconMoveDown, IconMoveUp, IconTrash } from '../../lib/icons';
+import { IconAdd, IconFilter, IconMoveDown, IconMoveUp, IconTrash } from '../../lib/icons';
 import { useT, type TranslationKey } from '../../lib/i18n';
 import { COLLISION_LABEL } from './Archives';
 import { AfterDownloadRow } from './AfterDownload';
@@ -285,13 +294,7 @@ export function CategoriesCard({ hue }: { hue: number }) {
       {listRefused && <FieldError>{listRefused}</FieldError>}
 
       {cats.length === 0 && !pending ? (
-        // Inside the card rather than an EmptyState, which would hide Add.
-        <p className="py-6 text-center text-sm text-stone-textSub">
-          {t('settings.categories.empty')}
-          <span className="mt-1 block text-meta text-stone-textMuted">
-            {t('settings.categories.emptyHint')}
-          </span>
-        </p>
+        <EmptyState nested icon={<IconFilter width={26} height={26} />} title={t('settings.categories.empty')} />
       ) : (
         <ul data-new="row-window" className="flex flex-col">
           {cats.map((cat, i) => (

@@ -2,6 +2,7 @@ import { useEffect, useState, type ReactNode } from 'react';
 import {
   Button,
   Card,
+  EmptyState,
   IconBadge,
   NumberInput,
   SectionTitle,
@@ -9,7 +10,7 @@ import {
   ToggleRow,
 } from '../../../components/ui';
 import { Dropdown, type DropdownOption } from '../../../components/Dropdown';
-import { IconAdd, IconBolt, IconDownload, IconRetry, IconTrash, IconWarning } from '../../../lib/icons';
+import { IconAdd, IconBolt, IconDownload, IconNetwork, IconRetry, IconTrash, IconWarning } from '../../../lib/icons';
 import { useT } from '../../../lib/i18n';
 import {
   fetchAccountCatalogue,
@@ -170,11 +171,7 @@ export function HostRulesCard({ hue }: { hue: number }) {
       </SectionTitle>
 
       {rowCount === 0 ? (
-        // Inside the card rather than an EmptyState, which would hide Add.
-        <p className="py-6 text-center text-sm text-stone-textSub">
-          {t('settings.hostRules.empty')}
-          <span className="mt-1 block text-meta text-stone-textMuted">{t('settings.hostRules.emptyHint')}</span>
-        </p>
+        <EmptyState nested icon={<IconNetwork width={26} height={26} />} title={t('settings.hostRules.empty')} />
       ) : (
         <ul className="flex flex-col">
           {/* One list, so a row that gets its host keeps its place among the

@@ -481,7 +481,6 @@ export const SETTINGS_INDEX: Record<string, SettingsCard[]> = {
       // The empty card, and the picker's window, which opens from Add.
       body: [
         'settings.vpn.empty',
-        'settings.vpn.emptyHint',
         'settings.vpn.pickHint',
         'settings.vpn.portForwardingHint',
         'settings.vpn.noPortForwardingHint',
@@ -534,7 +533,6 @@ export const SETTINGS_INDEX: Record<string, SettingsCard[]> = {
         'settings.access.tokens.rights',
       ],
       body: [
-        'settings.access.mcp.emptyHint',
         'settings.access.mcp.pickHint',
         'settings.access.mcp.cloudHint', 'settings.access.mcp.nameHint', 'settings.access.mcp.rightsHint'],
     },
@@ -1084,7 +1082,7 @@ export const SETTINGS_INDEX: Record<string, SettingsCard[]> = {
         { key: 'settings.schedule.limit' },
         { key: 'settings.schedule.days', hint: 'settings.schedule.daysHint' },
       ],
-      body: ['settings.schedule.empty', 'settings.schedule.emptyHint'],
+      body: ['settings.schedule.empty'],
     },
     {
       title: 'settings.quietmode.title',
@@ -1103,7 +1101,7 @@ export const SETTINGS_INDEX: Record<string, SettingsCard[]> = {
         { key: 'settings.playback.holdExtraction', hint: 'settings.playback.holdExtractionHint' },
       ],
       also: ['settings.playback.add', 'settings.playback.kindHint', 'settings.playback.test', 'settings.playback.waive'],
-      body: ['settings.playback.empty', 'settings.playback.emptyHint', 'settings.playback.statusIdle'],
+      body: ['settings.playback.empty', 'settings.playback.statusIdle'],
     },
     {
       title: 'settings.downloads.idleTitle',
@@ -1157,7 +1155,6 @@ export const SETTINGS_INDEX: Record<string, SettingsCard[]> = {
       ],
       body: [
         'settings.mediahook.empty',
-        'settings.mediahook.emptyHint',
         'settings.mediahook.goesTo',
         'settings.mediahook.goesToForeign',
         'settings.mediahook.waitImmediate',
@@ -1213,7 +1210,6 @@ export const SETTINGS_INDEX: Record<string, SettingsCard[]> = {
       // names them.
       body: [
         'settings.eventTargets.empty',
-        'settings.eventTargets.emptyHint',
         'settings.eventTargets.pickHint',
         'settings.eventTargets.discordUrlHint',
         'settings.eventTargets.slackUrlHint',
@@ -1253,7 +1249,6 @@ export const SETTINGS_INDEX: Record<string, SettingsCard[]> = {
       also: ['settings.eventPrograms.add', 'settings.eventPrograms.remove'],
       body: [
         'settings.eventPrograms.empty',
-        'settings.eventPrograms.emptyHint',
         'settings.eventPrograms.eventsNone',
         'settings.eventPrograms.eventsBurst',
         'settings.eventPrograms.statusUnknown',
@@ -1273,7 +1268,7 @@ export const SETTINGS_INDEX: Record<string, SettingsCard[]> = {
         { key: 'settings.scripts.code' },
       ],
       also: ['settings.scripts.run'],
-      body: ['settings.modules.about.scripting', 'settings.scripts.empty', 'settings.scripts.emptyHint'],
+      body: ['settings.modules.about.scripting', 'settings.scripts.empty'],
     },
   ],
 

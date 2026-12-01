@@ -3,9 +3,18 @@ import { fetchLogFileState, logFileHref, type LogFileState, type LogGeneration }
 import { useT } from '../../../lib/i18n';
 import { fmtBytes, fmtDate } from '../../../lib/format';
 import { useResource } from '../../../lib/useResource';
-import { ErrorCard, FieldGroup, InfoBubble, LoadingCard, NumberInput, ToggleRow } from '../../../components/ui';
+import {
+  EmptyState,
+  ErrorCard,
+  FieldGroup,
+  InfoBubble,
+  LoadingCard,
+  NumberInput,
+  ToggleRow,
+} from '../../../components/ui';
 import { useDraft } from '../context';
 import { SettingRow, SubCard } from '../controls';
+import { IconHealth } from '../../../lib/icons';
 
 /**
  * LogFileSection switches the on-disk copy of the log and lists what is
@@ -138,7 +147,7 @@ function Problem({ state, capacity }: { state: LogFileState; capacity: number })
 function Generations({ generations }: { generations: LogGeneration[] }) {
   const { t } = useT();
   if (generations.length === 0) {
-    return <span className="text-sm text-stone-textMuted">{t('settings.diagnostics.fileEmpty')}</span>;
+    return <EmptyState nested icon={<IconHealth width={26} height={26} />} title={t('settings.diagnostics.fileEmpty')} />;
   }
   return (
     <div className="flex flex-col gap-2">

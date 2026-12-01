@@ -3,6 +3,7 @@ import { useSearchParams } from 'react-router-dom';
 import {
   Button,
   Card,
+  EmptyState,
   ErrorCard,
   IconBadge,
   InfoBubble,
@@ -29,7 +30,16 @@ import {
   type Rule,
   type RuleSet,
 } from '../../components/RuleEditor';
-import { IconAdd, IconCopy, IconExport, IconImport, IconMoveDown, IconMoveUp, IconTrash } from '../../lib/icons';
+import {
+  IconAdd,
+  IconCopy,
+  IconExport,
+  IconFilter,
+  IconImport,
+  IconMoveDown,
+  IconMoveUp,
+  IconTrash,
+} from '../../lib/icons';
 import type { Category as Drawer } from '../../lib/api';
 import { rejectionReason } from '../../lib/rejectionReason';
 import { useT, type TranslationKey } from '../../lib/i18n';
@@ -364,15 +374,7 @@ function RuleCards() {
         )}
 
         {rules.length === 0 ? (
-          // Inside the card rather than an EmptyState, which would hide Add.
-          <p className="py-6 text-center text-sm text-stone-textSub">
-            {t('settings.rules.empty')}
-            <span className="mt-1 block text-meta text-stone-textMuted">
-              {flavour === 'packagizer'
-                ? t('settings.rules.emptyPackagizer')
-                : t('settings.rules.emptyFilter')}
-            </span>
-          </p>
+          <EmptyState nested icon={<IconFilter width={26} height={26} />} title={t('settings.rules.empty')} />
         ) : view === 'picture' ? (
           <>
             {/* Most rules read the file name, which a link does not say by itself. */}

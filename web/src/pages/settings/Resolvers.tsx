@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import {
   Button,
   Card,
+  EmptyState,
   IconBadge,
   InfoBubble,
   Modal,
@@ -27,7 +28,7 @@ import {
 import { fileTracks, mergedExtension } from './resolvers/fileTracks';
 import { ComponentsLink } from './resolvers/ComponentsLink';
 import { NO_SPONSORBLOCK, SponsorBlockRows } from './resolvers/SponsorBlock';
-import { IconAdd, IconClose, IconTrash } from '../../lib/icons';
+import { IconAdd, IconClose, IconResolvers, IconTrash } from '../../lib/icons';
 import {
   fetchHosterFormats,
   fetchOptions,
@@ -570,7 +571,7 @@ export function Resolvers() {
             phone, and the pickers would have to cut their labels short. */}
         <div className="glim-well p-0">
           {presetRows.length === 0 ? (
-            <p className="px-4 py-3 text-sm text-stone-textMuted">{t('settings.resolvers.presetsEmpty')}</p>
+            <EmptyState nested icon={<IconResolvers width={26} height={26} />} title={t('settings.resolvers.presetsEmpty')} />
           ) : (
             <ul className="flex flex-col divide-y divide-stone-border/40" aria-label={t('settings.resolvers.variantDefaults')}>
               {presetRows.map(([host, preset], i) => {

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { useNavigate } from 'react-router-dom';
 import {
   Button,
+  EmptyState,
   Field,
   IconBadge,
   Modal,
@@ -254,13 +255,7 @@ export function ConnectionsCard({ hue }: { hue: number }) {
         )}
 
         {rows.length === 0 ? (
-          // Inside the card rather than an EmptyState, which would hide Add.
-          <p className="py-6 text-center text-sm text-stone-textSub">
-            {t('settings.connections.empty')}
-            <span className="mt-1 block text-meta text-stone-textMuted">
-              {t('settings.connections.emptyHint')}
-            </span>
-          </p>
+          <EmptyState nested icon={<IconNetwork width={26} height={26} />} title={t('settings.connections.empty')} />
         ) : (
           <ul className="flex flex-col">
             {rows.map((row, i) => (

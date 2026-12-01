@@ -3,8 +3,9 @@ import { useNavigate } from 'react-router-dom';
 import { fetchTorrentOverview, type Settings, type TorrentOverview } from '../lib/api';
 import { fmtBytes, fmtRate, fmtUptime } from '../lib/format';
 import { useT } from '../lib/i18n';
+import { IconUpload } from '../lib/icons';
 import { SeedGauge, SeedRing } from './pictures/SeedRing';
-import { Card, SectionTitle } from './ui';
+import { Card, EmptyState, SectionTitle } from './ui';
 
 // The seeding figures move every few seconds, and the engine reads a torrent
 // about that often, so a faster poll would only redraw the same numbers.
@@ -97,7 +98,9 @@ export function TorrentCard({ settings, hue }: { settings: Settings | null; hue?
         <div className="min-w-0">
           <div className="glim-eyebrow">{t('overview.torrents.top')}</div>
           {top.length === 0 ? (
-            <p className="mt-2 text-sm text-stone-textMuted">{t('overview.torrents.noneUploading')}</p>
+            <div className="mt-2">
+              <EmptyState nested icon={<IconUpload width={26} height={26} />} title={t('overview.torrents.noneUploading')} />
+            </div>
           ) : (
             <ol className="mt-2 flex flex-col gap-2">
               {top.map((x) => (

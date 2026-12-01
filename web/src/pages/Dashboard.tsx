@@ -44,6 +44,7 @@ import { Tabs } from '../components/Tabs';
 import { useReorder } from '../components/dragLift';
 import {
   IconConfirm,
+  IconDashboard,
   IconDownload,
   IconEye,
   IconEyeOff,
@@ -323,7 +324,7 @@ export function Dashboard() {
               {editing && empty.has(id) && (
                 <Card hue={hue} className="flex grow flex-col gap-3">
                   <SectionTitle>{t(CARD_NAME[id])}</SectionTitle>
-                  <p className="text-sm text-stone-textMuted">{t('overview.customize.empty')}</p>
+                  <EmptyState nested icon={<IconDashboard width={26} height={26} />} title={t('overview.customize.empty')} />
                 </Card>
               )}
             </div>

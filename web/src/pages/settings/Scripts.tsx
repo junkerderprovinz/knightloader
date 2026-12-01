@@ -147,7 +147,7 @@ export function ScriptsCard({ hue }: { hue: number }) {
       }
     >
       {rows.length === 0 ? (
-        <EmptyState nested icon={<IconCode width={26} height={26} />} title={t('settings.scripts.empty')} hint={t('settings.scripts.emptyHint')} />
+        <EmptyState nested icon={<IconCode width={26} height={26} />} title={t('settings.scripts.empty')} />
       ) : (
         <ul className="flex flex-col">
           {rows.map((row, i) => (

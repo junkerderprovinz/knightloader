@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import {
   Button,
   Card,
+  EmptyState,
   IconBadge,
   Modal,
   NumberInput,
@@ -14,7 +15,16 @@ import {
 import { BrandPicker, type Brand } from '../../../components/BrandPicker';
 import { Logo, Monogram } from '../../../components/HosterIcon';
 import { TestButton } from '../../../components/TestButton';
-import { IconAdd, IconBack, IconCheck, IconClose, IconPower, IconSave, IconTrash } from '../../../lib/icons';
+import {
+  IconAdd,
+  IconBack,
+  IconCheck,
+  IconClose,
+  IconPower,
+  IconSave,
+  IconSchedules,
+  IconTrash,
+} from '../../../lib/icons';
 import { withBase } from '../../../lib/basePath';
 import { MEDIA_SERVERS } from '../../../lib/mediaServers';
 import { RATE_UNITS } from '../../../lib/format';
@@ -309,10 +319,7 @@ function PlaybackPanel({
           </Button>
         </SettingRow>
         {servers.length === 0 ? (
-          <p className="py-4 text-center text-sm text-stone-textSub">
-            {t('settings.playback.empty')}
-            <span className="mt-1 block text-meta text-stone-textMuted">{t('settings.playback.emptyHint')}</span>
-          </p>
+          <EmptyState nested icon={<IconSchedules width={26} height={26} />} title={t('settings.playback.empty')} />
         ) : (
           <ul className="flex flex-col">
             {servers.map((s, i) => (

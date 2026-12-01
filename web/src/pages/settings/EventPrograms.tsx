@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Button } from '../../components/ui';
+import { Button, EmptyState } from '../../components/ui';
 import { fetchDeploymentInfo } from '../../lib/api';
 import {
   TIMEOUT,
@@ -10,7 +10,7 @@ import {
   type EventProgramStatus,
 } from '../../lib/eventprograms';
 import type { Placeholder } from '../../lib/eventtargets';
-import { IconAdd } from '../../lib/icons';
+import { IconAdd, IconSchedules } from '../../lib/icons';
 import { useT } from '../../lib/i18n';
 import { FALLBACK_TRIGGERS, fetchScriptTriggers } from '../../lib/scripts';
 import { useDraft } from './context';
@@ -69,11 +69,7 @@ export function EventProgramsCard({ hue }: { hue: number }) {
     >
       <div>
         {rows.length === 0 ? (
-          // Inside the card rather than an EmptyState, which would hide Add.
-          <p className="py-6 text-center text-sm text-stone-textSub">
-            {t('settings.eventPrograms.empty')}
-            <span className="mt-1 block text-meta text-stone-textMuted">{t('settings.eventPrograms.emptyHint')}</span>
-          </p>
+          <EmptyState nested icon={<IconSchedules width={26} height={26} />} title={t('settings.eventPrograms.empty')} />
         ) : (
           <ul className="flex flex-col">
             {rows.map((row, i) => (

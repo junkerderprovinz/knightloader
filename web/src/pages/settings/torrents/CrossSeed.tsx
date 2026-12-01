@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import {
   Button,
   Card,
+  EmptyState,
   IconBadge,
   SectionTitle,
   TextInput,
@@ -13,7 +14,7 @@ import { TestButton } from '../../../components/TestButton';
 import { fmtDate } from '../../../lib/format';
 import { useT } from '../../../lib/i18n';
 import type { TranslationKey } from '../../../lib/locales/en';
-import { IconAdd, IconCheck, IconRetry, IconTrash } from '../../../lib/icons';
+import { IconAdd, IconCheck, IconRetry, IconTrash, IconUpload } from '../../../lib/icons';
 import { RowRefusal, SettingPathInput, SettingRow, SubCard, SubHead } from '../controls';
 
 /** Mirrors settings.GazelleSite. */
@@ -527,7 +528,7 @@ function CrossSeedLog() {
       }
     >
       {entries.length === 0 ? (
-        <p className="text-sm text-stone-textMuted">{t('settings.torrents.crossSeedLogEmpty')}</p>
+        <EmptyState nested icon={<IconUpload width={26} height={26} />} title={t('settings.torrents.crossSeedLogEmpty')} />
       ) : (
         <ul className="max-h-96 overflow-auto rounded-[var(--radius-control)] bg-stone-surface2 p-3 font-mono text-meta leading-relaxed">
           {entries.map((e, i) => (

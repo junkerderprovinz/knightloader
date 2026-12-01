@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import {
   Button,
+  EmptyState,
   FieldError,
   FieldGroup,
   IconBadge,
@@ -17,6 +18,7 @@ import {
   IconAdd,
   IconBook,
   IconCheck,
+  IconDownloadArrow,
   IconFileAudio,
   IconFilePlaylist,
   IconFileVideo,
@@ -281,11 +283,7 @@ export function FeedsCard({ hue }: { hue: number }) {
       }
     >
       {rowCount === 0 ? (
-        // Inside the card rather than an EmptyState, which would hide Add.
-        <p className="py-6 text-center text-sm text-stone-textSub">
-          {t('settings.feeds.empty')}
-          <span className="mt-1 block text-meta text-stone-textMuted">{t('settings.feeds.emptyHint')}</span>
-        </p>
+        <EmptyState nested icon={<IconDownloadArrow width={26} height={26} />} title={t('settings.feeds.empty')} />
       ) : (
         <ul className="flex flex-col">
           {/* One list, so a row that gets stored keeps its place among the

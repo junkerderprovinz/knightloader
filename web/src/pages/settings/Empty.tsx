@@ -1,10 +1,10 @@
 import { EmptyState } from '../../components/ui';
 import { useFeatures } from './context';
-import { label, moduleReason, useTx } from './tx';
+import { label, useTx } from './tx';
 
 /**
- * EmptyPage stands in for a registered sub-page that has no controls yet. The
- * reason comes from the server's module registry, so the page follows when the
+ * EmptyPage stands in for a registered sub-page that has no controls yet. Its
+ * modules come from the server's registry, so the page follows when the
  * subsystem ships.
  */
 export function EmptyPage({ id }: { id: string }) {
@@ -18,15 +18,11 @@ export function EmptyPage({ id }: { id: string }) {
     return (
       <div className="flex flex-col gap-3">
         {missing.map((m) => (
-          <EmptyState
-            key={m.id}
-            title={label(tx, 'settings.module.', m.id)}
-            hint={moduleReason(tx, m)}
-          />
+          <EmptyState key={m.id} title={label(tx, 'settings.module.', m.id)} />
         ))}
       </div>
     );
   }
 
-  return <EmptyState title={tx('settings.empty')} hint={tx('settings.emptyHint')} />;
+  return <EmptyState title={tx('settings.empty')} />;
 }

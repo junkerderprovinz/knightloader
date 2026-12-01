@@ -2,6 +2,7 @@ import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from 
 import {
   Button,
   Card,
+  EmptyState,
   Field,
   FieldError,
   IconBadge,
@@ -25,6 +26,7 @@ import {
   IconImport,
   IconMoveDown,
   IconMoveUp,
+  IconNetwork,
   IconPlay,
   IconRetry,
   IconSearch,
@@ -529,7 +531,7 @@ function RequestFields({ rc, write }: FieldProps) {
       )}
 
       {rows.length === 0 ? (
-        <p className="py-4 text-center text-sm text-stone-textSub">{t('settings.reconnect.requestsEmpty')}</p>
+        <EmptyState nested icon={<IconNetwork width={26} height={26} />} title={t('settings.reconnect.requestsEmpty')} />
       ) : (
         <ul className="flex flex-col gap-3">
           {rows.map((q, i) => (

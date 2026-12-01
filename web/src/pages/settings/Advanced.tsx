@@ -5,6 +5,7 @@ import { reasonKey } from '../../components/columns';
 import { Dropdown, type DropdownOption } from '../../components/Dropdown';
 import {
   Card,
+  EmptyState,
   FieldError,
   IconBadge,
   InfoBubble,
@@ -17,7 +18,7 @@ import { PathInput } from '../../components/FolderPicker';
 import { MaintenanceCard } from './advanced/Maintenance';
 import { ScrapeCard } from './advanced/Scrape';
 import { SearchToggle } from '../../components/SearchToggle';
-import { IconRefresh } from '../../lib/icons';
+import { IconRefresh, IconSearch } from '../../lib/icons';
 import { COLLISION_LABEL, DISPOSAL_LABEL } from './Archives';
 import { CONFIRM_LABEL } from './collector/Collector';
 import { useDraft, useFieldError } from './context';
@@ -217,7 +218,7 @@ export function Advanced() {
           <div className="overflow-x-auto">
             <div className="min-w-[34rem]">
               {shown.length === 0 ? (
-                <p className="p-6 text-center text-sm text-stone-textMuted">{tx('settings.advanced.noMatch')}</p>
+                <EmptyState nested icon={<IconSearch width={26} height={26} />} title={tx('settings.advanced.noMatch')} />
               ) : (
                 shown.map((r, i) => (
                   <KeyRow

@@ -2,6 +2,7 @@
 // the shared tokens in index.css, so a sibling app inherits the look by adopting
 // that file.
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
+import { EmptyState as GlimEmptyState } from '@glimstone/react/EmptyState';
 import { createPortal } from 'react-dom';
 import type { ButtonHTMLAttributes, CSSProperties, InputHTMLAttributes, ReactNode, Ref, RefObject } from 'react';
 import { hueVars } from '../lib/appearance';
@@ -1813,48 +1814,32 @@ export function PageHeader({
   );
 }
 
-// One treatment for "there is nothing here", used everywhere so an empty app
-// never looks broken and, where it makes sense, offers the way out.
-//
-// `nested` swaps the raised .glim-card surface for the quieter .glim-well one,
-// because this is called both as a whole-page replacement and from inside an
-// existing Card as that card's own empty state. A card with its own drop shadow
-// inside another card is what index.css forbids.
-//
-// `fill` is for a page whose list takes the rest of the window: standing in for
-// that list, the card takes the same height, so the page keeps its shape.
+// GlimStone's empty state, the one look of every list or card that holds
+// nothing: the page's glyph in its well over one line, with nothing to read
+// beyond it. `nested` stands it inside a card, which already gives it a
+// surface. `fill` is for a page whose list takes the rest of the window:
+// standing in for that list, the card takes the same height, so the page keeps
+// its shape. `action` is for a way out the page offers nowhere else.
 export function EmptyState({
   icon,
   title,
-  hint,
   action,
   nested,
   fill,
 }: {
   icon?: ReactNode;
   title: string;
-  hint?: string;
   action?: ReactNode;
   nested?: boolean;
   fill?: boolean;
 }) {
-  return (
-    <div
-      className={`${nested ? 'glim-well' : 'glim-card'} flex flex-col items-center gap-2 p-10 text-center ${
-        fill ? 'glim-actions-room flex-1 justify-center' : ''
-      }`}
-    >
-      {/* The sleeping knight (docs/easter-eggs.md): the mark itself blinks,
-          twice and slowly, because every caller hands this slot a house glyph
-          rather than a figure with eyes to close. One CSS animation-delay, no
-          timer and no state, and at motion "off" or under reduced motion the
-          rule is never reached. See .kl-doze in index.css. */}
-      {icon && <div className="kl-doze text-stone-textMuted/60">{icon}</div>}
-      <div className="text-sm text-stone-textSub">{title}</div>
-      {hint && <div className="text-meta text-stone-textMuted">{hint}</div>}
-      {action && <div className="mt-2">{action}</div>}
-    </div>
+  // The sleeping knight (docs/easter-eggs.md): the glyph blinks, twice and
+  // slowly. One CSS animation-delay, no timer and no state, and at motion
+  // "off" or under reduced motion the rule is never reached. See .kl-doze.
+  const empty = (
+    <GlimEmptyState glyph={icon && <span className="kl-doze">{icon}</span>} title={title} action={action} nested={nested} />
   );
+  return fill ? <div className="glim-actions-room flex flex-1 flex-col *:flex-1 *:justify-center">{empty}</div> : empty;
 }
 
 /**

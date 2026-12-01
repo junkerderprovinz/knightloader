@@ -8,7 +8,7 @@ import { createPortal } from 'react-dom';
 import { ApiError, json } from '../lib/api';
 import { useT, type TranslationKey } from '../lib/i18n';
 import { IconApply, IconBack, IconClose, IconFolder, IconFolderAdd } from '../lib/icons';
-import { Button, FieldError, InfoBubble, Modal, TextInput } from './ui';
+import { Button, EmptyState, FieldError, InfoBubble, Modal, TextInput } from './ui';
 import { Tabs } from './Tabs';
 
 interface FolderEntry {
@@ -394,7 +394,7 @@ export function FolderPicker({
           </button>
         ))}
         {data && data.entries.length === 0 && (
-          <p className="px-3 py-6 text-center text-xs text-stone-textMuted">{t('folders.empty')}</p>
+          <EmptyState nested icon={<IconFolder width={26} height={26} />} title={t('folders.empty')} />
         )}
       </div>
 

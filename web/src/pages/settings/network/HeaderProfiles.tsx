@@ -1,6 +1,15 @@
 import { useEffect, useState } from 'react';
-import { Button, Card, IconBadge, Modal, SectionTitle, TextInput, useTooltip } from '../../../components/ui';
-import { IconAdd, IconClose, IconSave, IconTrash } from '../../../lib/icons';
+import {
+  Button,
+  Card,
+  EmptyState,
+  IconBadge,
+  Modal,
+  SectionTitle,
+  TextInput,
+  useTooltip,
+} from '../../../components/ui';
+import { IconAdd, IconClose, IconNetwork, IconSave, IconTrash } from '../../../lib/icons';
 import { useT, type TranslationKey } from '../../../lib/i18n';
 import {
   ApiError,
@@ -129,13 +138,7 @@ export function HeaderProfilesCard({ hue }: { hue: number }) {
       </SectionTitle>
 
       {profiles.length === 0 ? (
-        // Inside the card rather than an EmptyState, which would hide Add.
-        <p className="py-6 text-center text-sm text-stone-textSub">
-          {t('settings.headerProfiles.empty')}
-          <span className="mt-1 block text-meta text-stone-textMuted">
-            {t('settings.headerProfiles.emptyHint')}
-          </span>
-        </p>
+        <EmptyState nested icon={<IconNetwork width={26} height={26} />} title={t('settings.headerProfiles.empty')} />
       ) : (
         <ul className="flex flex-col">
           {profiles.map((p, i) => (
