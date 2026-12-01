@@ -62,7 +62,7 @@ Firefox Add-ons and the app to Google Play, each only when it changed.
 
 ### Design
 
-- **KnightLoader follows GlimStone 5.0.1** in the web interface, the phone app
+- **KnightLoader follows GlimStone 5.0.3** in the web interface, the phone app
   and the browser extension. Cards and windows stand on GlimStone's stone greys,
   text is set in IBM Plex Sans, and a chosen row, tab or option is filled with
   your accent colour. A button you cannot use right now keeps a faint fill
