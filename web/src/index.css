@@ -1648,7 +1648,8 @@ body {
 /* A lit list row already wears --hover, which a quiet button in it would hover
    to and vanish into, so there it fills with the accent, as the row's tile
    does. */
-.glim-list-row:is(:hover, :focus-within) > :is(.glim-list-row-actions, .glim-list-row-end) .glim-btn-subtle:not(:disabled):is(:hover, :focus-visible) {
+.glim-list-row:is(:hover, :focus-within) > :is(.glim-list-row-actions, .glim-list-row-end) .glim-btn-subtle:not(:disabled):is(:hover, :focus-visible),
+:is(.glim-modal-card, .glim-toast-card, .glim-popover, .glim-hovercard, .glim-fpanel) .glim-list-row:is(:hover, :focus-within) .glim-list-row-more:is(:hover, :focus-visible) {
   background-color: var(--accent);
   color: var(--accent-contrast);
 }
@@ -1657,9 +1658,11 @@ body {
 }
 /* At rest on the lit row the quiet action steps up to --hover-raised, as
    everything resting on a lit ground does, and the More button takes the same
-   step while it is reached or its menu is open. */
+   step while it is reached or its menu is open, and in a window on the lit row
+   as well. */
 .glim-list-row:is(:hover, :focus-within) > .glim-list-row-end > .glim-btn-subtle:not(:disabled, :hover, :focus-visible),
-.glim-icon-btn.glim-list-row-more:is(:hover, :focus-visible, [aria-expanded="true"]) {
+.glim-icon-btn.glim-list-row-more:is(:hover, :focus-visible, [aria-expanded="true"]),
+:is(.glim-modal-card, .glim-toast-card, .glim-popover, .glim-hovercard, .glim-fpanel) .glim-list-row:is(:hover, :focus-within) .glim-list-row-more {
   background-color: var(--hover-raised);
 }
 
@@ -6930,6 +6933,13 @@ a.glim-version-number {
   /* A switch among the buttons is a setting, not one more button, so it keeps
      its distance from them. */
   .glim-list-row-actions > .glim-toggle:not(:last-child) { margin-inline-end: var(--space-6); }
+  /* In a window and whatever else floats over the page the buttons around the
+     More button are filled and a bare glyph hardly reads as a button, so there
+     it wears the action's fill beside it, and on the lit row the action's step
+     and hover as well (rule 38). */
+  :is(.glim-modal-card, .glim-toast-card, .glim-popover, .glim-hovercard, .glim-fpanel) .glim-list-row-more {
+    background-color: light-dark(var(--stone-surface2), var(--stone-surface3));
+  }
   /* Buttons that always show take room the name needs on a phone, so they drop
      under it, still at the end, before the name is squeezed. */
   .glim-list-row--steady { flex-wrap: wrap; }
@@ -7139,13 +7149,15 @@ a.glim-version-number {
 @layer components {
   @media (prefers-contrast: more) {
     :is(.glim-input, .glim-num-field, .glim-glyph-field, .glim-combobox-control, .glim-select-trigger,
-      .glim-btn, .glim-sel-seg, .glim-sel-tile, .glim-toggle-track, .glim-checkbox-box, .glim-rowmark):not(:focus-visible) {
+      .glim-btn, .glim-sel-seg, .glim-sel-tile, .glim-toggle-track, .glim-checkbox-box, .glim-rowmark):not(:focus-visible),
+    :is(.glim-modal-card, .glim-toast-card, .glim-popover, .glim-hovercard, .glim-fpanel) .glim-list-row-more:not(:focus-visible) {
       outline: 1px solid var(--stone-border);
       outline-offset: -1px;
     }
   }
   :root[data-contrast="more"] :is(.glim-input, .glim-num-field, .glim-glyph-field, .glim-combobox-control, .glim-select-trigger,
-      .glim-btn, .glim-sel-seg, .glim-sel-tile, .glim-toggle-track, .glim-checkbox-box, .glim-rowmark):not(:focus-visible) {
+      .glim-btn, .glim-sel-seg, .glim-sel-tile, .glim-toggle-track, .glim-checkbox-box, .glim-rowmark):not(:focus-visible),
+  :root[data-contrast="more"] :is(.glim-modal-card, .glim-toast-card, .glim-popover, .glim-hovercard, .glim-fpanel) .glim-list-row-more:not(:focus-visible) {
     outline: 1px solid var(--stone-border);
     outline-offset: -1px;
   }
@@ -7156,7 +7168,8 @@ a.glim-version-number {
       border: 1px solid CanvasText;
     }
     :is(.glim-input, .glim-num-field, .glim-glyph-field, .glim-combobox-control, .glim-select-trigger,
-      .glim-btn, .glim-badge, .glim-sel-seg, .glim-sel-tile, .glim-readme-btn, .glim-kbd) {
+      .glim-btn, .glim-badge, .glim-sel-seg, .glim-sel-tile, .glim-readme-btn, .glim-kbd),
+    :is(.glim-modal-card, .glim-toast-card, .glim-popover, .glim-hovercard, .glim-fpanel) .glim-list-row-more {
       border: 1px solid ButtonText;
     }
     .glim-glyph-field .glim-glyph-field-input { border: 0; }
