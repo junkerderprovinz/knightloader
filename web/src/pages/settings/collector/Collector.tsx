@@ -94,20 +94,24 @@ export function CollectorCard({ hue }: { hue: number }) {
         </SettingRow>
       )}
 
-      {/* What becomes of a link a check has already found gone. */}
+      {/* What becomes of a link a check has already found gone when a batch
+          starts, by hand or by itself. The Start buttons' question keeps its
+          answer here. */}
       {policies.length > 0 && (
-        <SettingRow label={tx('settings.advanced.onOffline')} hint={tx('settings.advanced.onOfflineHint')}>
-          <Tabs
-            variant="well"
-            size="sm"
-            inline
-            hug
-            label={tx('settings.advanced.onOffline')}
-            active={cfg.onOffline ?? ''}
-            onSelect={(onOffline) => patch({ onOffline })}
-            items={choices(tx, 'settings.advanced.offline.', policies)}
-          />
-        </SettingRow>
+        <div data-new="offline-question">
+          <SettingRow label={tx('settings.downloads.offlineOnStart')} hint={tx('settings.downloads.offlineOnStartHint')}>
+            <Tabs
+              variant="well"
+              size="sm"
+              inline
+              hug
+              label={tx('settings.downloads.offlineOnStart')}
+              active={cfg.offlineOnStart ?? ''}
+              onSelect={(offlineOnStart) => patch({ offlineOnStart })}
+              items={choices(tx, 'settings.downloads.offline.', policies)}
+            />
+          </SettingRow>
+        </div>
       )}
 
       {/* app.startTasks applies it however the batch was confirmed. */}

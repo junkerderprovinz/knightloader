@@ -83,7 +83,7 @@ const CHOICE_ROWS: Partial<Record<string, { list: ChoiceList; name: Namer }>> = 
   collisionPolicy: { list: 'collisionPolicies', name: fromMap(COLLISION_LABEL) },
   mirrorPolicy: { list: 'mirrorPolicies', name: fromPrefix('settings.advanced.mirror.') },
   onDupes: { list: 'confirmPolicies', name: fromMap(CONFIRM_LABEL) },
-  onOffline: { list: 'confirmPolicies', name: fromPrefix('settings.advanced.offline.') },
+  offlineOnStart: { list: 'confirmPolicies', name: fromPrefix('settings.downloads.offline.') },
   reclaimTrust: { list: 'reclaimTrustModes', name: fromPrefix('settings.advanced.reclaim.') },
   resumeOnStart: { list: 'resumeModes', name: fromPrefix('settings.resume.') },
 };

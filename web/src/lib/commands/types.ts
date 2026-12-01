@@ -12,6 +12,7 @@ import { useListView } from '../listview';
 import { useToast, type ToastTone } from '../toast';
 import { useT, type TranslationKey } from '../i18n';
 import { useQueueControl } from '../../components/QueueBar';
+import { useStartTasks } from '../useStartTasks';
 import { useCommandPageContext } from './pageContext';
 import { GLOBAL_COMMANDS } from './global';
 import { downloadsCommands } from './downloads';
@@ -70,6 +71,10 @@ export interface CommandContext {
   openSearch: () => void;
   /** The page's rename window. A no-op where no page has published one. */
   rename: (selection: readonly string[]) => void;
+  /** The start the Collector's buttons make (lib/useStartTasks.ts), with its
+   *  question about offline links and its toast. Resolves to whether anything
+   *  left the collector. */
+  start: (ids: string[]) => Promise<boolean>;
   /** The same t() the page itself renders with, for a run() that builds a toast sentence. */
   t: (key: TranslationKey, vars?: Record<string, string | number>) => string;
   /** A result banner without a command needing its own toast plumbing. */
@@ -143,6 +148,7 @@ export function useCommandContext(surface: CommandSurface): CommandContext {
   const page = useCommandPageContext();
   const { toast } = useToast();
   const { t } = useT();
+  const start = useStartTasks();
   // The hook QueueBar's switch uses, so both show the same queue state.
   const { queue, toggle: toggleQueue } = useQueueControl(base, instance);
 
@@ -161,11 +167,12 @@ export function useCommandContext(surface: CommandSurface): CommandContext {
       openFilePicker: page?.openFilePicker ?? (() => {}),
       openSearch: page?.openSearch ?? (() => {}),
       rename: page?.rename ?? (() => {}),
+      start: (ids: string[]) => start(ids, base),
       t,
       toast,
       queue,
       toggleQueue: () => void toggleQueue(),
     }),
-    [surface, navigate, instance, base, tasksById, list, page, t, toast, queue, toggleQueue],
+    [surface, navigate, instance, base, tasksById, list, page, t, toast, start, queue, toggleQueue],
   );
 }

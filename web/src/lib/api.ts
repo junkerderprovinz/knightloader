@@ -562,8 +562,9 @@ export interface Settings {
   /** confirm.Policy ("include"|"exclude"|"exclude-and-remove"|"ask") for a
    *  link that duplicates one already in the list. */
   onDupes: string;
-  /** Same shape as onDupes, for a link already known offline at confirm time. */
-  onOffline: string;
+  /** Same shape as onDupes, for a link already known offline when it is
+   *  started, by hand or by itself. "ask" asks whoever pressed Start. */
+  offlineOnStart: string;
   /** Places a newly confirmed batch at the front of the queue. */
   addAtTop: boolean;
   downloadDir: string;
@@ -1441,14 +1442,28 @@ export interface StartResult {
   released: boolean;
   /** A schedule window is holding the queue; the tasks are queued and waiting. */
   blocked: boolean;
+  /** Offline links waiting on an answer, in which case nothing moved. Others
+   *  is how many links start whatever the answer is. */
+  ask?: number;
+  others?: number;
+  /** Offline links left in the link collector, and taken out of the list. */
+  offlineLeft?: number;
+  offlineRemoved?: number;
 }
 
+/**
+ * What a start does with the offline links among it: offer to ask whoever
+ * pressed Start, or give their answer. Without one the instance follows its
+ * setting as for a start nobody watches.
+ */
+export type OfflineChoice = { offline: 'ask' } | { offline: 'include' | 'exclude'; remember: boolean };
+
 // startTasks moves collected tasks into the download queue (empty = start all).
-export const startTasks = async (ids: string[], base = '/api'): Promise<StartResult> => {
+export const startTasks = async (ids: string[], base = '/api', offline?: OfflineChoice): Promise<StartResult> => {
   const r = await fetch(`${base}/tasks/start`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ ids }),
+    body: JSON.stringify({ ids, ...offline }),
   });
   // An older instance answers 204 with no body.
   return (

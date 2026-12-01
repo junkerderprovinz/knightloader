@@ -51,6 +51,17 @@ const INTEGRATIONS = ['/settings/integrations'];
 /** Every release that brought something new, newest first. */
 export const RELEASES: Release[] = [
   {
+    version: '3.0.0',
+    changes: [
+      {
+        id: 'offline-question',
+        to: ['/settings/collector'],
+        text: 'whatsnew.change.offlineQuestion',
+        names: { setting: 'settings.downloads.offlineOnStart', page: 'settings.nav.collector' },
+      },
+    ],
+  },
+  {
     version: '2.9.9',
     changes: [
       { id: 'channel-subscriptions', text: 'whatsnew.change.channelSubscriptions', names: { downloads: 'settings.nav.downloads' } },

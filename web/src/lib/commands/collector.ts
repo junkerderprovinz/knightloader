@@ -1,7 +1,7 @@
 // The Collector page's page-level actions as commands. Each run() calls the
 // same function as the page's own buttons, or what the page publishes
 // through pageContext.ts.
-import { recheckTasks, startTasks, type Task } from '../api';
+import { recheckTasks, type Task } from '../api';
 import { RENAME_SHORTCUT } from '../../components/ListToolbar';
 import { IconFolder, IconPencil, IconPlay, IconSearch, IconSelectAll, IconTrash } from '../icons';
 import type { Command, CommandContext } from './types';
@@ -34,10 +34,7 @@ export const collectorCommands: Command[] = [
     defaultShortcut: 'mod+shift+enter',
     enabled: (ctx) => ctx.selection.length > 0,
     visible: (ctx) => ctx.selection.length > 0,
-    run: (ctx) => {
-      startTasks(ctx.selection);
-      ctx.toast(ctx.t('collector.toastStarted', { n: ctx.selection.length }), 'info');
-    },
+    run: (ctx) => void ctx.start(ctx.selection),
   },
   {
     id: 'collector.startAll',
@@ -51,10 +48,7 @@ export const collectorCommands: Command[] = [
     // An empty id list starts every staged link. As with the page's button,
     // the download list is where they go on once they have left.
     run: async (ctx) => {
-      const n = staged(ctx).length;
-      const r = await startTasks([]);
-      ctx.toast(ctx.t('collector.toastStarted', { n }), 'info');
-      if (r.started > 0) ctx.navigate('/downloads');
+      if (await ctx.start([])) ctx.navigate('/downloads');
     },
   },
   {
