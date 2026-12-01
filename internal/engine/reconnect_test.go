@@ -2,6 +2,7 @@ package engine
 
 import (
 	"bytes"
+	"context"
 	cryptorand "crypto/rand"
 	"fmt"
 	"net/http"
@@ -41,7 +42,8 @@ type slowOrigin struct {
 	ranges []string
 	agents []string
 	// gate, when set, holds every request for the first byte alone, the
-	// probe a carried-on start sends, until it is closed.
+	// probe a carried-on start sends, until it is closed or the probe's
+	// client gives up.
 	gate chan struct{}
 }
 
@@ -56,7 +58,11 @@ func newSlowOrigin(t *testing.T, size int) *slowOrigin {
 		gate := o.gate
 		o.mu.Unlock()
 		if gate != nil && r.Header.Get("Range") == "bytes=0-0" {
-			<-gate
+			select {
+			case <-gate:
+			case <-r.Context().Done():
+				return
+			}
 		}
 		if o.picky.Load() && !strings.HasPrefix(r.UserAgent(), "KnightLoader/") {
 			panic(http.ErrAbortHandler)
@@ -106,6 +112,41 @@ func (o *slowOrigin) requests() int {
 	o.mu.Lock()
 	defer o.mu.Unlock()
 	return len(o.ranges)
+}
+
+// A probe held at the origin's gate gives up with its client, so a test that
+// fails before it opens the gate still gets its server closed.
+func TestAProbeHeldAtTheGateLetsTheOriginClose(t *testing.T) {
+	o := newSlowOrigin(t, 1<<20)
+	gate := make(chan struct{})
+	o.mu.Lock()
+	o.gate = gate
+	o.mu.Unlock()
+	t.Cleanup(func() { close(gate) })
+	ctx, cancel := context.WithCancel(context.Background())
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, o.srv.URL+"/big.bin", nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	req.Header.Set("Range", "bytes=0-0")
+	go func() {
+		if resp, err := http.DefaultClient.Do(req); err == nil {
+			resp.Body.Close()
+		}
+	}()
+	waitUntil(t, "the probe reaching the gate", func() bool { return o.requests() > 0 })
+	cancel()
+
+	closed := make(chan struct{})
+	go func() {
+		o.srv.Close()
+		close(closed)
+	}()
+	select {
+	case <-closed:
+	case <-time.After(5 * time.Second):
+		t.Fatal("the server still waits for a probe whose client gave up")
+	}
 }
 
 // updates keeps everything the engine reported for one task.
