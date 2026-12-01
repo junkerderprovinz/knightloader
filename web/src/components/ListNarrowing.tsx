@@ -29,7 +29,7 @@ export function ListNarrowing({
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
           {narrowed && (
             <span className="flex items-center gap-2">
-              <span className="glim-num text-carbon-textSub">{t('search.shown', { n: shown, total })}</span>
+              <span className="glim-num text-stone-textSub">{t('search.shown', { n: shown, total })}</span>
               <Button
                 kind="secondary"
                 icon={<IconClose />}

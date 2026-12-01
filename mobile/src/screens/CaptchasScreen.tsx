@@ -5,8 +5,9 @@ import { expiryMs } from '../api/captcha';
 import type { ServerConnection } from '../api/types';
 import { CaptchaCard } from '../components/CaptchaCard';
 import { useCaptchas } from '../components/CaptchaWatch';
-import IconBadge, { Back, Check, boxForInk } from '../components/IconBadge';
-import { Arrive, MovingList } from '../components/Moving';
+import IconBadge, { Back, Check } from '../components/IconBadge';
+import { EmptyState } from '../components/glim';
+import { MovingList } from '../components/Moving';
 import { Text } from '../components/Text';
 import { useT } from '../i18n/I18nContext';
 import { useAppearance } from '../theme/AppearanceContext';
@@ -20,7 +21,7 @@ import { TYPE } from '../theme/tokens';
  */
 export default function CaptchasScreen({ conn, onBack }: { conn: ServerConnection; onBack: () => void }) {
   const { t } = useT();
-  const { c, accentInk, corners } = useAppearance();
+  const { c, accentInk } = useAppearance();
   const { list, loaded, error, reload, refresh } = useCaptchas();
   const [now, setNow] = useState(() => Date.now());
   const [pulling, setPulling] = useState(false);
@@ -90,14 +91,7 @@ export default function CaptchasScreen({ conn, onBack }: { conn: ServerConnectio
           <CaptchaCard conn={conn} challenge={item} hue={index} now={now} onSettled={settled} />
         )}
         ListEmptyComponent={
-          loaded ? (
-            <Arrive style={[styles.empty, { backgroundColor: c.surface, ...corners.card }]}>
-              <View style={styles.emptyIcon}>
-                <Check color={c.textMuted} size={boxForInk(26)} />
-              </View>
-              <Text style={[styles.emptyText, { color: c.textMuted }]}>{t('captcha.empty')}</Text>
-            </Arrive>
-          ) : undefined
+          loaded ? <EmptyState glyph={Check} title={t('captcha.empty')} style={styles.empty} /> : undefined
         }
       />
     </View>
@@ -116,7 +110,5 @@ const styles = StyleSheet.create({
   instance: { fontSize: TYPE.subline, marginTop: 2 },
   list: { ...capped, paddingHorizontal: 16, paddingBottom: 32 },
   error: { fontSize: TYPE.subline, marginTop: 8 },
-  empty: { alignItems: 'center', marginTop: 48, gap: 14, paddingVertical: 28, paddingHorizontal: 24 },
-  emptyIcon: { opacity: 0.5 },
-  emptyText: { fontSize: TYPE.body, textAlign: 'center' },
+  empty: { marginTop: 48 },
 });

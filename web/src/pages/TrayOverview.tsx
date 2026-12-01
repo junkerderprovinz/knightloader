@@ -95,12 +95,12 @@ export function TrayOverview() {
   const open = () => void showMain().catch(() => {});
 
   return (
-    <div className="flex h-screen flex-col gap-4 overflow-hidden bg-carbon-background p-4 text-carbon-text">
+    <div className="flex h-screen flex-col gap-4 overflow-hidden bg-stone-ground p-4 text-stone-text">
       <header className="flex items-center gap-3">
         <img src={logoUrl} alt="" className="h-9 w-auto shrink-0" />
         <div className="flex min-w-0 flex-1 flex-col">
           <span className="text-sm font-semibold">KnightLoader</span>
-          <span className={`truncate text-xs ${halted ? 'text-statusWarn' : 'text-carbon-textSub'}`}>
+          <span className={`truncate text-xs ${halted ? 'text-statusWarn' : 'text-stone-textSub'}`}>
             {halted ? t('task.waiting.halted') : running.length > 0 ? t('status.running') : t('tray.idle')}
           </span>
         </div>
@@ -124,12 +124,12 @@ export function TrayOverview() {
 
       <section className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto">
         {running.length > 0 && (
-          <ul className="glim-well flex flex-col divide-y divide-carbon-border/60 p-0">
+          <ul className="glim-well flex flex-col divide-y divide-stone-border/60 p-0">
             {running.slice(0, SHOWN).map((x) => (
               <li key={x.id} className="flex flex-col gap-1.5 px-3 py-2">
                 <div className="flex items-baseline gap-2">
                   <span className="min-w-0 flex-1 truncate text-sm">{x.name || x.url}</span>
-                  <span className="glim-num shrink-0 text-xs text-carbon-textSub">{fmtRate(x.speed)}</span>
+                  <span className="glim-num shrink-0 text-xs text-stone-textSub">{fmtRate(x.speed)}</span>
                 </div>
                 <ProgressBar
                   percent={pct(x.loaded, x.size, false)}
@@ -140,14 +140,14 @@ export function TrayOverview() {
               </li>
             ))}
             {running.length > SHOWN && (
-              <li className="px-3 py-2 text-xs text-carbon-textMuted">{t('tray.more', { n: running.length - SHOWN })}</li>
+              <li className="px-3 py-2 text-xs text-stone-textMuted">{t('tray.more', { n: running.length - SHOWN })}</li>
             )}
           </ul>
         )}
         {recent.length > 0 && (
           <div className="flex flex-col gap-2">
             <h2 className="glim-eyebrow">{t('overview.recent')}</h2>
-            <ul className="glim-well flex flex-col divide-y divide-carbon-border/60 p-0">
+            <ul className="glim-well flex flex-col divide-y divide-stone-border/60 p-0">
               {recent.map((x) => (
                 <li key={x.id} className="flex items-center gap-2 px-3 py-2">
                   <span className="min-w-0 flex-1 truncate text-sm">{x.name || x.url}</span>

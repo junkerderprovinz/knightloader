@@ -36,6 +36,10 @@ export const React = {
     return [s.value, s.set];
   },
   useRef: (initial) => cell(() => ({ current: initial })),
+  // A provider is drawn as an element like any other, so a check reads the
+  // value it hands down from its props, and a reader gets the default.
+  createContext: (value) => ({ Provider: 'Provider', value }),
+  useContext: (context) => context.value,
   useCallback(f, deps) {
     const c = cell(() => ({}));
     if (!same(c.deps, deps)) Object.assign(c, { f, deps });

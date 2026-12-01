@@ -3,7 +3,7 @@
 import type { LabelMode } from './labelModes';
 import type { EventProgramRow } from './eventprograms';
 import type { Channel } from './eventtargets';
-import type { Shape } from './appearance';
+import type { GlyphStyle, Layout, Light, Shape } from './appearance';
 import type { Theme } from './theme';
 import { socketURL, withBase } from './basePath';
 import { type LiveStream, type StreamHandlers, openDesktopStream } from './desktop';
@@ -785,6 +785,10 @@ export interface Settings {
   /** The theme last chosen in this interface, empty until one is (app/Layout.tsx).
    *  Each browser keeps its own; the extension follows this one. */
   theme?: Theme | '';
+  /** GlimStone's light, glyph style and layout, held by the instance like the shape. */
+  light: Light;
+  glyphs: GlyphStyle;
+  layout: Layout;
   rainbow: boolean;
   rainbowReactive: boolean;
   rainbowRotate: boolean;

@@ -136,7 +136,7 @@ export function StartupFold({ report }: { report: StartupReport | null }) {
       {nothingWrong && <span className="text-sm text-statusOk">{t('settings.diagnostics.startupNothingWrong')}</span>}
 
       {/* Why the check could not run, above the button until the next one. */}
-      {error && <span className="text-sm text-carbon-textSub">{error}</span>}
+      {error && <span className="text-sm text-stone-textSub">{error}</span>}
 
       <div className="flex flex-wrap items-center gap-1.5">
         <TestButton
@@ -157,7 +157,7 @@ export function StartupFold({ report }: { report: StartupReport | null }) {
 }
 
 function Line({ children }: { children: string }) {
-  return <span className="text-sm text-carbon-textSub">{children}</span>;
+  return <span className="text-sm text-stone-textSub">{children}</span>;
 }
 
 /** Row shows one check; the remedy sits behind an (i) so it does not bury the rows that pass. */
@@ -189,24 +189,24 @@ function Row({ check }: { check: StartupCheck }) {
       </span>
 
       {check.subject && (
-        <span className="glim-num break-all text-meta text-carbon-textMuted" dir="ltr">
+        <span className="glim-num break-all text-meta text-stone-textMuted" dir="ltr">
           {check.subject}
         </span>
       )}
       {/* A missing folder was measured somewhere else, often another disk. */}
       {check.measured && check.measured !== check.subject && (
-        <span className="glim-num break-all text-meta text-carbon-textMuted" dir="ltr">
+        <span className="glim-num break-all text-meta text-stone-textMuted" dir="ltr">
           {t('settings.diagnostics.startupNearest', { measured: check.measured })}
         </span>
       )}
       {check.detail && (
-        <span className="glim-num break-all text-meta text-carbon-textSub" dir="ltr">
+        <span className="glim-num break-all text-meta text-stone-textSub" dir="ltr">
           {check.detail}
         </span>
       )}
       {/* Raw, so the error stays searchable. */}
       {check.err && (
-        <span className="break-all font-mono text-meta text-carbon-textMuted" dir="ltr">
+        <span className="break-all font-mono text-meta text-stone-textMuted" dir="ltr">
           {check.err}
         </span>
       )}

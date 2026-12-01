@@ -53,15 +53,15 @@ export function Fact({
         {hint && <InfoBubble tip={hint} label={label} />}
       </div>
       <div className="flex min-w-0 items-start gap-2">
-        <div dir={ltr ? 'ltr' : undefined} className="min-w-0 flex-1 break-words text-carbon-text">
+        <div dir={ltr ? 'ltr' : undefined} className="min-w-0 flex-1 break-words text-stone-text">
           {children ?? text}
         </div>
         {copy && text && (
           <button
             ref={copyButton}
             type="button"
-            className="shrink-0 rounded-[var(--radius-pill)] bg-carbon-surface2 px-2 py-0.5 text-meta
-              font-medium text-carbon-textSub transition duration-150 hover:bg-hover
+            className="shrink-0 rounded-[var(--radius-pill)] bg-stone-surface2 px-2 py-0.5 text-meta
+              font-medium text-stone-textSub transition hover:bg-hover
               motion-safe:active:scale-[.97]"
             onClick={() => {
               // navigator.clipboard does not exist on a plain-http LAN address,

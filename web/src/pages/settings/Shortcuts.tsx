@@ -99,7 +99,7 @@ export function Shortcuts() {
                 {groupLabel(t, group)}
               </SectionTitle>
             </div>
-            <div className="flex flex-col divide-y divide-carbon-border/60">
+            <div className="flex flex-col divide-y divide-stone-border/60">
               {cmds.map((cmd) => (
                 <ShortcutRow
                   key={cmd.id}
@@ -149,7 +149,7 @@ export function Shortcuts() {
             </>
           }
         >
-          <p className="text-sm text-carbon-text">{t('settings.shortcuts.resetAllConfirmBody')}</p>
+          <p className="text-sm text-stone-text">{t('settings.shortcuts.resetAllConfirmBody')}</p>
         </Modal>
       )}
     </div>
@@ -180,11 +180,11 @@ function ShortcutRow({
     // the keys and the buttons move under it and keep the row's end.
     <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 px-4 py-2.5">
       <span className="flex min-w-[min(100%,11rem)] flex-1 items-center gap-3">
-        {Icon && <Icon className="h-4 w-4 shrink-0 text-carbon-textMuted" />}
-        <span className="min-w-0 text-sm text-carbon-text">{t(cmd.labelKey)}</span>
+        {Icon && <Icon className="h-4 w-4 shrink-0 text-stone-textMuted" />}
+        <span className="min-w-0 text-sm text-stone-text">{t(cmd.labelKey)}</span>
       </span>
       <span className="ms-auto flex items-center gap-3">
-        <kbd className="glim-num shrink-0 rounded-[var(--radius-control)] bg-carbon-surface2 px-2 py-1 text-meta font-medium text-carbon-textSub">
+        <kbd className="glim-num shrink-0 rounded-[var(--radius-control)] bg-stone-surface2 px-2 py-1 text-meta font-medium text-stone-textSub">
           {bound ? formatShortcut(bound, t) : ''}
         </kbd>
         {/* Reset, then Change, which moves the row on. JSX order, so the pair
@@ -272,7 +272,7 @@ function CaptureModal({
         </>
       }
     >
-      <p className="text-sm text-carbon-textSub">{t('settings.shortcuts.captureHint')}</p>
+      <p className="text-sm text-stone-textSub">{t('settings.shortcuts.captureHint')}</p>
       {error && <p className="text-sm text-statusFail">{error}</p>}
     </Modal>
   );

@@ -32,8 +32,8 @@ export function RowGrip({
       type="button"
       aria-disabled={busy || undefined}
       aria-label={label}
-      className="shrink-0 cursor-grab touch-none rounded-[var(--radius-pill)] px-1 py-0.5 text-carbon-textMuted
-        outline-none transition-colors hover:text-carbon-text focus-visible:shadow-[0_0_0_var(--focus-ring-width)_var(--focus-ring)]
+      className="shrink-0 cursor-grab touch-none rounded-[var(--radius-pill)] px-1 py-0.5 text-stone-textMuted
+        outline-none transition-colors hover:text-stone-text focus-visible:shadow-[0_0_0_var(--focus-ring-width)_var(--focus-ring)]
         active:cursor-grabbing aria-disabled:cursor-default"
       onKeyDown={onKeyDown}
       onPointerDown={onPointerDown}

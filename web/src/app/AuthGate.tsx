@@ -123,7 +123,7 @@ function SignIn({ offer, lapsed, onSignedIn }: { offer: SignInOffer; lapsed: boo
 function ResetDone({ text, onContinue }: { text: string; onContinue: () => void }) {
   const { t } = useT();
   return (
-    <div role="status" className="flex flex-col gap-4 text-sm text-carbon-text">
+    <div role="status" className="flex flex-col gap-4 text-sm text-stone-text">
       <p>{text}</p>
       <Button icon={<IconForward />} className="w-full" autoFocus onClick={onContinue}>
         {t('auth.reset.continue')}

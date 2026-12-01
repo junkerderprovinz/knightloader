@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import {
   Button,
   Card,
+  EmptyState,
   FieldGroup,
   IconBadge,
   Modal,
@@ -13,7 +14,7 @@ import {
 } from '../../../components/ui';
 import { Tabs } from '../../../components/Tabs';
 import { TestButton } from '../../../components/TestButton';
-import { IconAdd, IconClose, IconSave, IconSendTest, IconTrash } from '../../../lib/icons';
+import { IconAdd, IconClose, IconSave, IconSchedules, IconSendTest, IconTrash } from '../../../lib/icons';
 import { fmtUnit } from '../../../lib/format';
 import { useT, type TranslationKey } from '../../../lib/i18n';
 import {
@@ -225,18 +226,14 @@ export function MediaHooksCard({ hue }: { hue: number }) {
       </SectionTitle>
 
       {hooks.length === 0 ? (
-        // Inside the card rather than an EmptyState, which would hide Add.
-        <p className="py-6 text-center text-sm text-carbon-textSub">
-          {t('settings.mediahook.empty')}
-          <span className="mt-1 block text-meta text-carbon-textMuted">{t('settings.mediahook.emptyHint')}</span>
-        </p>
+        <EmptyState nested icon={<IconSchedules width={26} height={26} />} title={t('settings.mediahook.empty')} />
       ) : (
         <ul className="flex flex-col">
           {hooks.map((h, i) => (
             <li
               key={h.id}
               className={`flex flex-col gap-1 py-2.5 ${
-                i === hooks.length - 1 ? '' : 'border-b border-carbon-border/60'
+                i === hooks.length - 1 ? '' : 'border-b border-stone-border/60'
               }`}
             >
               <div className="flex items-center gap-3">
@@ -249,9 +246,9 @@ export function MediaHooksCard({ hue }: { hue: number }) {
                     setDraft(draftFor(h));
                   }}
                 >
-                  <span className="shrink-0 text-sm text-carbon-text">{h.name || h.id}</span>
+                  <span className="shrink-0 text-sm text-stone-text">{h.name || h.id}</span>
                   <HostLine host={h.host} url={h.url} />
-                  <span className="shrink-0 text-meta text-carbon-textMuted">
+                  <span className="shrink-0 text-meta text-stone-textMuted">
                     {h.usedBy.length > 0
                       ? t('settings.mediahook.usedBy', { n: h.usedBy.length })
                       : t('settings.mediahook.usedByNone')}
@@ -284,7 +281,7 @@ export function MediaHooksCard({ hue }: { hue: number }) {
                   }}
                 />
               </div>
-              <p className="ps-0 text-meta text-carbon-textMuted">
+              <p className="ps-0 text-meta text-stone-textMuted">
                 {lastLine(h.last)}
                 {lastFor(h.last) !== '' && <span className="ms-1">{lastFor(h.last)}</span>}
               </p>
@@ -369,7 +366,7 @@ export function MediaHooksCard({ hue }: { hue: number }) {
           </SettingRow>
 
           {hostOf(draft.url) !== '' && (
-            <p className="-mt-2 text-meta text-carbon-textMuted">
+            <p className="-mt-2 text-meta text-stone-textMuted">
               {t('settings.mediahook.goesTo', { host: hostOf(draft.url) })}
             </p>
           )}
@@ -420,7 +417,7 @@ export function MediaHooksCard({ hue }: { hue: number }) {
 
           {draft.original !== '' && (
             <FieldGroup label={t('settings.mediahook.lastCall')} hint={t('settings.mediahook.lastCallHint')}>
-              <p className="text-xs text-carbon-textSub">
+              <p className="text-xs text-stone-textSub">
                 {lastLine(hooks.find((h) => h.id === draft.original)?.last ?? null)}
               </p>
             </FieldGroup>
@@ -465,7 +462,7 @@ export function MediaHooksCard({ hue }: { hue: number }) {
             </>
           }
         >
-          <p className="text-sm text-carbon-textSub">
+          <p className="text-sm text-stone-textSub">
             {t('settings.mediahook.deleteConfirm', { name: confirming.name || confirming.id })}
           </p>
         </Modal>
@@ -482,7 +479,7 @@ function HostLine({ host, url }: { host: string; url: string }) {
   const { role: _tipRole, tabIndex: _tipTabIndex, ...tipHoverProps } = tip.triggerProps;
   return (
     <>
-      <span dir="ltr" {...tipHoverProps} className="min-w-0 flex-1 truncate text-xs text-carbon-textSub">
+      <span dir="ltr" {...tipHoverProps} className="min-w-0 flex-1 truncate text-xs text-stone-textSub">
         {host}
       </span>
       {tip.node}

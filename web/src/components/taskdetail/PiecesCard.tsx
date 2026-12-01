@@ -55,7 +55,7 @@ export function PiecesCard({ task, base, hue }: { task: Task; base: string; hue?
     <Card hue={hue} data-new="piece-map" className="flex flex-col gap-3">
       <SectionTitle hint={t('detail.piecesHint')}>{t('detail.pieces')}</SectionTitle>
       <PieceBand map={map} label={words} mending={task.repair?.stage === 'repairing'} />
-      <p aria-hidden className="glim-num text-meta text-carbon-textMuted">
+      <p aria-hidden className="glim-num text-meta text-stone-textMuted">
         {words}
       </p>
     </Card>

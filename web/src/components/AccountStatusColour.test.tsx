@@ -52,7 +52,7 @@ const patreon: SiteLogin = {
 /** The colour class the state's words wear. */
 function inkOf(node: React.ReactNode): string | undefined {
   act(() => root.render(<I18nProvider>{node}</I18nProvider>));
-  return host.querySelector('span')?.className.split(/\s+/).find((c) => /^text-(status|carbon)/.test(c));
+  return host.querySelector('span')?.className.split(/\s+/).find((c) => /^text-(status|stone)/.test(c));
 }
 
 it('paints a site that is not signed in, or whose session ran out, in the danger colour', () => {

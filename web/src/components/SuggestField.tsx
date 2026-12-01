@@ -114,8 +114,8 @@ export function SuggestField({
             field.current?.focus();
             toggle();
           }}
-          className="absolute inset-y-0 end-0 flex w-[var(--btn-h)] items-center justify-center text-carbon-textMuted
-            transition-colors hover:text-carbon-text"
+          className="absolute inset-y-0 end-0 flex w-[var(--btn-h)] items-center justify-center text-stone-textMuted
+            transition-colors hover:text-stone-text"
         >
           <IconExpand width={14} height={14} />
         </button>

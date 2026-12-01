@@ -8,7 +8,7 @@ import { createPortal } from 'react-dom';
 import { ApiError, json } from '../lib/api';
 import { useT, type TranslationKey } from '../lib/i18n';
 import { IconApply, IconBack, IconClose, IconFolder, IconFolderAdd } from '../lib/icons';
-import { Button, FieldError, InfoBubble, Modal, TextInput } from './ui';
+import { Button, EmptyState, FieldError, InfoBubble, Modal, TextInput } from './ui';
 import { Tabs } from './Tabs';
 
 interface FolderEntry {
@@ -356,7 +356,7 @@ export function FolderPicker({
       {tail && (
         <p className="flex min-w-0 items-center gap-2 text-xs">
           <span className="glim-eyebrow shrink-0">{t('folders.tail')}</span>
-          <code dir="ltr" className="truncate text-xs text-carbon-text">
+          <code dir="ltr" className="truncate text-xs text-stone-text">
             {tail}
           </code>
           <InfoBubble tip={t('folders.tailHint')} />
@@ -378,7 +378,7 @@ export function FolderPicker({
       {/* Bounded height, so the buttons stay put while browsing. */}
       <div dir="ltr" className="glim-well max-h-64 min-h-32 overflow-y-auto py-1">
         {!data && busy && (
-          <p className="px-3 py-6 text-center text-xs text-carbon-textMuted">{t('common.loading')}</p>
+          <p className="px-3 py-6 text-center text-xs text-stone-textMuted">{t('common.loading')}</p>
         )}
         {data?.entries.map((e) => (
           <button
@@ -386,15 +386,15 @@ export function FolderPicker({
             type="button"
             onClick={() => navigate(e.path)}
             className={`flex w-full items-center gap-2 px-3 py-1.5 text-start text-sm
-              transition-colors hover:bg-hover ${e.target ? 'text-carbon-textMuted' : 'text-carbon-text'}`}
+              transition-colors hover:bg-hover ${e.target ? 'text-stone-textMuted' : 'text-stone-text'}`}
           >
-            <IconFolder width={16} height={16} className="shrink-0 text-carbon-textMuted" />
+            <IconFolder width={16} height={16} className="shrink-0 text-stone-textMuted" />
             <span className="truncate">{e.name}</span>
             {e.target && <span className="truncate text-xs">{e.target}</span>}
           </button>
         ))}
         {data && data.entries.length === 0 && (
-          <p className="px-3 py-6 text-center text-xs text-carbon-textMuted">{t('folders.empty')}</p>
+          <EmptyState nested icon={<IconFolder width={26} height={26} />} title={t('folders.empty')} />
         )}
       </div>
 
@@ -481,7 +481,7 @@ export function FolderPicker({
         <p className="text-xs text-statusWarn">{missingHint ?? t('folders.new')}</p>
       )}
       {data?.truncated && (
-        <p className="glim-num text-xs text-carbon-textMuted">
+        <p className="glim-num text-xs text-stone-textMuted">
           {t('folders.truncated', { n: data.entries.length })}
         </p>
       )}

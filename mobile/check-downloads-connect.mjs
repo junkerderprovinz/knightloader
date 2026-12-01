@@ -59,7 +59,7 @@ const { default: DownloadsScreen } = compile(join(here, 'src', 'screens', 'Downl
   '../components/TaskEdit': { TaskEdit: 'TaskEdit' },
   '../components/glim': { GlimButton: 'GlimButton', WellSelector: 'WellSelector' },
   '../components/CaptchaWatch': { useCaptchas: () => ({ list: [] }) },
-  '../theme/AppearanceContext': { useAppearance: () => ({ c: {}, accent: '', accentInk: '', accentContrast: '', corners: {} }) },
+  '../theme/AppearanceContext': { useAppearance: () => ({ c: {}, card: {}, accent: '', accentInk: '', accentContrast: '', corners: {} }) },
   '../theme/tokens': { TYPE: {} },
   '../i18n/I18nContext': { useT: () => ({ t: (key) => key }) },
   '../components/IconBadge': { __esModule: true, default: 'IconBadge', Back: 'Back', SpeedLimit: 'SpeedLimit', Trash: 'Trash' },

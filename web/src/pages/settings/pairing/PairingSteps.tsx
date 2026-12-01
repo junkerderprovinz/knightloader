@@ -14,7 +14,7 @@ export function emphasize(text: string, token: string, what: string): ReactNode 
   return parts.map((part, i) => (
     <Fragment key={i}>
       {part}
-      {i < parts.length - 1 && <strong className="font-medium text-carbon-text">{what}</strong>}
+      {i < parts.length - 1 && <strong className="font-medium text-stone-text">{what}</strong>}
     </Fragment>
   ));
 }
@@ -46,7 +46,7 @@ export function PairingSteps({ hues }: { hues: [number, number, number] }) {
         {steps.map((s, i) => (
           <div
             key={i}
-            className="glim-hue relative rounded-[var(--radius-card)] bg-carbon-surface2 px-4 pb-4 pt-7"
+            className="glim-hue relative rounded-[var(--radius-card)] bg-stone-surface2 px-4 pb-4 pt-7"
             style={hueVars(hues[i]) as CSSProperties}
           >
             <SectionTitle hue={hues[i]} beside={[{ key: 'title', label: s.title }]}>
@@ -54,7 +54,7 @@ export function PairingSteps({ hues }: { hues: [number, number, number] }) {
             </SectionTitle>
             <div className="flex flex-col gap-3">
               <StepPicture step={(i + 1) as 1 | 2 | 3} labels={labels} />
-              <p className="text-sm text-carbon-textSub">{s.body}</p>
+              <p className="text-sm text-stone-textSub">{s.body}</p>
             </div>
           </div>
         ))}

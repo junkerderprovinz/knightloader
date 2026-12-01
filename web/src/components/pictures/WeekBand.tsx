@@ -81,7 +81,7 @@ function strokeClass(action: string): string {
   if (action === 'pause') return 'h-2 bg-statusNeutralSolid';
   if (action === 'resume') return 'h-2 bg-accentInk';
   if (action === 'limit') return 'my-0.5 h-1 bg-accentInk';
-  return 'h-2 border border-carbon-textMuted';
+  return 'h-2 border border-stone-textMuted';
 }
 
 /**
@@ -140,7 +140,7 @@ export function WeekBand({
               <span
                 key={hour}
                 style={{ insetInlineStart: share(hour * 60) }}
-                className={`glim-num absolute top-0 text-meta leading-4 text-carbon-textMuted ${
+                className={`glim-num absolute top-0 text-meta leading-4 text-stone-textMuted ${
                   hour === 0 ? '' : hour === 24 ? '-translate-x-full rtl:translate-x-full' : '-translate-x-1/2 rtl:translate-x-1/2'
                 }`}
               >
@@ -155,16 +155,16 @@ export function WeekBand({
           const tracks = Math.max(1, ...mine.map((s) => s.track + 1));
           return (
             <div key={day} data-day={day} className="grid grid-cols-[2.5rem_minmax(0,1fr)] items-center">
-              <span className={`text-xs font-semibold ${day === today ? 'text-accentInk' : 'text-carbon-textMuted'}`}>
+              <span className={`text-xs font-semibold ${day === today ? 'text-accentInk' : 'text-stone-textMuted'}`}>
                 {dayLabels[day]}
               </span>
               <div
-                className="relative rounded-[var(--radius-control)] bg-carbon-surface2"
+                className="relative rounded-[var(--radius-control)] bg-stone-surface2"
                 style={{
                   height: tracks * 10 + 6,
                   // A hairline every six hours, under the figures of the axis.
                   backgroundImage:
-                    'repeating-linear-gradient(to right, color-mix(in srgb, var(--carbon-text-muted) 28%, transparent) 0 1px, transparent 1px 25%)',
+                    'repeating-linear-gradient(to right, color-mix(in srgb, var(--stone-text-muted) 28%, transparent) 0 1px, transparent 1px 25%)',
                 }}
               >
                 {mine.map((s) => {
@@ -183,12 +183,12 @@ export function WeekBand({
                   <span
                     data-now
                     style={{ insetInlineStart: share(nowAt) }}
-                    className="pointer-events-none absolute -inset-y-1 z-10 w-0.5 -translate-x-1/2 rounded-[var(--radius-pill)] bg-carbon-text"
+                    className="pointer-events-none absolute -inset-y-1 z-10 w-0.5 -translate-x-1/2 rounded-[var(--radius-pill)] bg-stone-text"
                   >
-                    <span className="glim-live absolute -top-1 left-1/2 h-1.5 w-1.5 -translate-x-1/2 rounded-[var(--radius-pill)] bg-carbon-text" />
+                    <span className="glim-live absolute -top-1 left-1/2 h-1.5 w-1.5 -translate-x-1/2 rounded-[var(--radius-pill)] bg-stone-text" />
                     <span
-                      className={`glim-num absolute top-1/2 -translate-y-1/2 rounded-[var(--radius-control)] bg-carbon-text px-1 text-meta font-bold leading-[14px]
-                        text-carbon-surface ${nowAt > DAY * 0.85 ? 'end-1.5' : 'start-1.5'}`}
+                      className={`glim-num absolute top-1/2 -translate-y-1/2 rounded-[var(--radius-control)] bg-stone-text px-1 text-meta font-bold leading-[14px]
+                        text-stone-surface ${nowAt > DAY * 0.85 ? 'end-1.5' : 'start-1.5'}`}
                     >
                       {nowLabel}
                     </span>
@@ -200,7 +200,7 @@ export function WeekBand({
         })}
       </div>
 
-      <div className="flex flex-wrap gap-x-4 gap-y-1 ps-10 text-xs text-carbon-textSub">
+      <div className="flex flex-wrap gap-x-4 gap-y-1 ps-10 text-xs text-stone-textSub">
         {ACTIONS.map((action) => (
           <span key={action} className="inline-flex items-center gap-1.5">
             <span className={`w-4 rounded-[var(--radius-pill)] ${strokeClass(action)}`} />

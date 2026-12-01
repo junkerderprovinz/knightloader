@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { useNavigate } from 'react-router-dom';
 import {
   Button,
+  EmptyState,
   Field,
   IconBadge,
   Modal,
@@ -238,7 +239,7 @@ export function ConnectionsCard({ hue }: { hue: number }) {
           <div className="flex flex-col items-center gap-2">
             {/* Why a route did not answer, in the server's words; the button and the lines hold the answer. */}
             {refusals.map((reason) => (
-              <p key={reason} dir="auto" className="text-center text-xs text-carbon-textSub">
+              <p key={reason} dir="auto" className="text-center text-xs text-stone-textSub">
                 {reason}
               </p>
             ))}
@@ -254,13 +255,7 @@ export function ConnectionsCard({ hue }: { hue: number }) {
         )}
 
         {rows.length === 0 ? (
-          // Inside the card rather than an EmptyState, which would hide Add.
-          <p className="py-6 text-center text-sm text-carbon-textSub">
-            {t('settings.connections.empty')}
-            <span className="mt-1 block text-meta text-carbon-textMuted">
-              {t('settings.connections.emptyHint')}
-            </span>
-          </p>
+          <EmptyState nested icon={<IconNetwork width={26} height={26} />} title={t('settings.connections.empty')} />
         ) : (
           <ul className="flex flex-col">
             {rows.map((row, i) => (
@@ -318,7 +313,7 @@ function ConnectionRow({
   const inert = row.type === 'none' || row.type === 'direct';
 
   return (
-    <li className={last ? '' : 'border-b border-carbon-border/60'}>
+    <li className={last ? '' : 'border-b border-stone-border/60'}>
       {/* The actions wrap onto a line of their own where the card is too
           narrow for them beside the summary. */}
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2 py-2.5">
@@ -335,17 +330,17 @@ function ConnectionRow({
           aria-label={t('settings.connections.edit')}
           className="flex min-w-0 flex-1 basis-48 items-center gap-3 text-start"
         >
-          <span className="glim-num w-5 shrink-0 text-xs text-carbon-textMuted">{index + 1}</span>
-          <span className="w-16 shrink-0 text-meta font-medium uppercase tracking-wide text-carbon-textSub">
+          <span className="glim-num w-5 shrink-0 text-xs text-stone-textMuted">{index + 1}</span>
+          <span className="w-16 shrink-0 text-meta font-medium uppercase tracking-wide text-stone-textSub">
             {kindLabel(t, row.type)}
           </span>
-          <span dir="ltr" className="min-w-0 flex-1 truncate text-sm text-carbon-text">
-            {endpointOf(row) || <span className="text-carbon-textMuted">-</span>}
+          <span dir="ltr" className="min-w-0 flex-1 truncate text-sm text-stone-text">
+            {endpointOf(row) || <span className="text-stone-textMuted">-</span>}
           </span>
-          <span dir="ltr" className="hidden min-w-0 truncate text-xs text-carbon-textMuted sm:block sm:max-w-[14rem]">
+          <span dir="ltr" className="hidden min-w-0 truncate text-xs text-stone-textMuted sm:block sm:max-w-[14rem]">
             {filterSummary(t, row.filter)}
           </span>
-          <span className="glim-num hidden w-16 shrink-0 text-end text-xs text-carbon-textMuted md:block">
+          <span className="glim-num hidden w-16 shrink-0 text-end text-xs text-stone-textMuted md:block">
             {row.maxDownloads ? row.maxDownloads : t('settings.connections.capDefault')}
           </span>
         </button>
@@ -515,12 +510,12 @@ function TestPanel({ row }: { row: Connection }) {
   }
 
   return (
-    <div className="flex flex-col gap-3 border-t border-carbon-border/60 pt-4">
+    <div className="flex flex-col gap-3 border-t border-stone-border/60 pt-4">
       {/* How far the probe got, in the server's words; the button holds the answer. */}
       {report && (
-        <p className="text-xs text-carbon-textSub">
+        <p className="text-xs text-stone-textSub">
           {report.detail}
-          {report.ok && report.millis > 0 && <span className="glim-num text-carbon-textMuted"> · {fmtUnit(report.millis, 'ms')}</span>}
+          {report.ok && report.millis > 0 && <span className="glim-num text-stone-textMuted"> · {fmtUnit(report.millis, 'ms')}</span>}
         </p>
       )}
       <div className="flex flex-wrap items-end gap-3">
@@ -629,7 +624,7 @@ function ImportDialog({ onClose, onAdd }: { onClose: () => void; onAdd: (entries
 
       {result && (
         <div className="flex flex-col gap-2">
-          <p className="text-xs text-carbon-textSub">
+          <p className="text-xs text-stone-textSub">
             {t('settings.connections.importReady', { n: ready })}
             {result.rejected.length > 0 && (
               <span className="text-statusWarn">
@@ -639,19 +634,19 @@ function ImportDialog({ onClose, onAdd }: { onClose: () => void; onAdd: (entries
             )}
           </p>
           {ready === 0 && result.rejected.length === 0 && (
-            <p className="text-xs text-carbon-textMuted">{t('settings.connections.importNothing')}</p>
+            <p className="text-xs text-stone-textMuted">{t('settings.connections.importNothing')}</p>
           )}
           {result.rejected.length > 0 && (
             // Every refused line, named, so nothing is lost silently.
             <ul className="glim-well flex max-h-56 flex-col gap-2 overflow-y-auto p-3">
               {result.rejected.map((r) => (
                 <li key={r.line} className="text-xs">
-                  <span className="glim-num text-carbon-textMuted">
+                  <span className="glim-num text-stone-textMuted">
                     {t('settings.connections.importLine', { n: r.line })}
                   </span>
                   {/* A real space, so a screen reader does not run number and line together. */}
                   {' '}
-                  <span dir="ltr" className="ms-2 break-all text-carbon-textSub">
+                  <span dir="ltr" className="ms-2 break-all text-stone-textSub">
                     {lines[r.line - 1]}
                   </span>
                   <span dir="auto" className="mt-0.5 block text-statusWarn">{r.reason}</span>

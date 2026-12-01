@@ -110,11 +110,11 @@ export function LinkIntakeCard({ hue }: { hue: number }) {
         </>
       ) : (
         <div className="flex flex-col gap-1">
-          <span className="flex items-center text-sm text-carbon-text">
+          <span className="flex items-center text-sm text-stone-text">
             {t('intake.clipboardWatch')}
             <InfoBubble tip={t('intake.clipboardWatchHint')} />
           </span>
-          <span className="text-meta text-carbon-textMuted">
+          <span className="text-meta text-stone-textMuted">
             {t('intake.clipboardWatchUnavailable')}
           </span>
         </div>

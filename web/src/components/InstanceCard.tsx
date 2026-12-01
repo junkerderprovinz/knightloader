@@ -113,7 +113,7 @@ export function InstanceRow({
 
   const body = (
     <>
-      <span className="min-w-0 flex-1 truncate text-[14px] text-carbon-text">{name}</span>
+      <span className="min-w-0 flex-1 truncate text-[14px] text-stone-text">{name}</span>
       <LabelBadge
         label={state}
         tip={waiting ? t('instances.notApprovedTip') : undefined}
@@ -189,14 +189,14 @@ function Tile({
           {/* The name is never cut short: the badges move under it when the
               two do not fit one line. */}
           <div data-new="card-names" className="flex flex-wrap items-start gap-x-2.5 gap-y-1.5">
-            <span className="min-w-0 max-w-full font-semibold text-carbon-text [overflow-wrap:anywhere]">{name}</span>
+            <span className="min-w-0 max-w-full font-semibold text-stone-text [overflow-wrap:anywhere]">{name}</span>
             <span className="ms-auto flex py-px">{state}</span>
           </div>
           {(eyebrow || said.length > 0) && (
             <div className="-mt-3 flex flex-col gap-1">
               {eyebrow && <span className="glim-eyebrow">{eyebrow}</span>}
               {said.length > 0 && (
-                <div className="text-xs text-carbon-textMuted">
+                <div className="text-xs text-stone-textMuted">
                   {said.map((fact, i) => (
                     <span key={i}>
                       {i > 0 && ' · '}
@@ -253,7 +253,7 @@ const lastSeenOf = (t: ReturnType<typeof useT>['t'], unix: number) =>
 // The kind's badge is a square of the state pill's height, corner and quiet
 // ground, so the two read as one pair.
 const KIND_BADGE = `inline-grid h-[22px] w-[22px] shrink-0 place-items-center rounded-[min(6px,var(--radius-pill))]
-  bg-carbon-surface3 text-carbon-textSub`;
+  bg-stone-surface3 text-stone-textSub`;
 
 /**
  * KindMark stands beside the state and shows what kind of instance a card is,
@@ -298,7 +298,7 @@ function KindButton({ label, onOpen, children }: { label: string; onOpen: () => 
         {...hover}
         aria-label={label}
         onClick={onOpen}
-        className={`${KIND_BADGE} outline-none transition-colors hover:bg-hover hover:text-carbon-text
+        className={`${KIND_BADGE} outline-none transition-colors hover:bg-hover hover:text-stone-text
           focus-visible:shadow-[0_0_0_var(--focus-ring-width)_var(--focus-ring)]`}
       >
         {children}
@@ -321,7 +321,7 @@ function StateWithKind({ kind, onOpen, children }: { kind?: string; onOpen?: () 
 function Figure({ value, label }: { value: ReactNode; label: string }) {
   return (
     <div className="shrink-0">
-      <div className="glim-num text-sm font-semibold text-carbon-text">{value}</div>
+      <div className="glim-num text-sm font-semibold text-stone-text">{value}</div>
       <div className="glim-eyebrow">{label}</div>
     </div>
   );
@@ -329,9 +329,9 @@ function Figure({ value, label }: { value: ReactNode; label: string }) {
 
 function DetailRow({ label, children }: { label: string; children: ReactNode }) {
   return (
-    <div className="flex items-baseline justify-between gap-4 border-t border-carbon-border py-2.5 first:border-t-0 first:pt-0">
-      <dt className="shrink-0 text-sm text-carbon-textSub">{label}</dt>
-      <dd className="min-w-0 break-words text-end text-sm text-carbon-text">{children}</dd>
+    <div className="flex items-baseline justify-between gap-4 border-t border-stone-border py-2.5 first:border-t-0 first:pt-0">
+      <dt className="shrink-0 text-sm text-stone-textSub">{label}</dt>
+      <dd className="min-w-0 break-words text-end text-sm text-stone-text">{children}</dd>
     </div>
   );
 }
@@ -464,8 +464,8 @@ export function InstanceCard({
             {kind && <DetailRow label={t('events.filterLabel')}>{kind}</DetailRow>}
             {route && <DetailRow label={t('columns.connection')}>{route}</DetailRow>}
           </dl>
-          {waiting && <p className="text-sm text-carbon-textSub">{t('instances.notApprovedTip')}</p>}
-          <div className="flex flex-wrap items-baseline gap-x-7 gap-y-3 rounded-[var(--radius-control)] bg-carbon-surface2 px-4 py-3">
+          {waiting && <p className="text-sm text-stone-textSub">{t('instances.notApprovedTip')}</p>}
+          <div className="flex flex-wrap items-baseline gap-x-7 gap-y-3 rounded-[var(--radius-control)] bg-stone-surface2 px-4 py-3">
             {figures}
           </div>
         </Modal>

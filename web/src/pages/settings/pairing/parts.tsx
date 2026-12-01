@@ -27,16 +27,16 @@ export function SetRow({
   return (
     <div
       data-set-row
-      className="flex flex-wrap items-center gap-x-4 gap-y-2 border-carbon-border py-0.5
+      className="flex flex-wrap items-center gap-x-4 gap-y-2 border-stone-border py-0.5
         [[data-set-row]+&]:mt-2.5 [[data-set-row]+&]:border-t [[data-set-row]+&]:pt-3"
     >
       <div className="min-w-0 flex-[1_1_12.5rem]">
         {/* data-glim-label is where the settings search scrolls to. */}
-        <span data-glim-label={label} className="inline-flex items-center gap-1.5 text-sm text-carbon-text">
+        <span data-glim-label={label} className="inline-flex items-center gap-1.5 text-sm text-stone-text">
           <label htmlFor={htmlFor}>{label}</label>
           {hint && <InfoBubble tip={hint} />}
         </span>
-        {sub && <div className="mt-0.5 text-subline text-carbon-textMuted">{sub}</div>}
+        {sub && <div className="mt-0.5 text-subline text-stone-textMuted">{sub}</div>}
       </div>
       <div className="flex min-w-0 max-w-full flex-wrap items-center justify-end gap-2">{children}</div>
     </div>
@@ -46,10 +46,10 @@ export function SetRow({
 /** Fact is one sentence behind a glyph, with an optional bold lead-in. */
 export function Fact({ glyph, label, children }: { glyph: ReactNode; label?: string; children?: ReactNode }) {
   return (
-    <p className="flex items-start gap-2 text-sm text-carbon-textSub">
-      <span className="mt-0.5 shrink-0 text-carbon-textMuted [&>svg]:h-4 [&>svg]:w-4">{glyph}</span>
+    <p className="flex items-start gap-2 text-sm text-stone-textSub">
+      <span className="mt-0.5 shrink-0 text-stone-textMuted [&>svg]:h-4 [&>svg]:w-4">{glyph}</span>
       <span className="min-w-0">
-        {label && <strong className="font-semibold text-carbon-text">{label} </strong>}
+        {label && <strong className="font-semibold text-stone-text">{label} </strong>}
         {children}
       </span>
     </p>

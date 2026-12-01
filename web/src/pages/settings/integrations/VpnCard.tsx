@@ -106,7 +106,6 @@ export function VpnCard({ hue, routesHue }: { hue: number; routesHue: number }) 
             nested
             icon={<IconShieldOn width={26} height={26} />}
             title={t('settings.vpn.empty')}
-            hint={t('settings.vpn.emptyHint', { button: t('settings.vpn.add') })}
           />
         ) : (
           <>
@@ -158,7 +157,7 @@ export function VpnCard({ hue, routesHue }: { hue: number; routesHue: number }) 
               </>
             }
           >
-            <p className="text-sm text-carbon-text">{t('settings.vpn.removeConfirm', { name: removing.name })}</p>
+            <p className="text-sm text-stone-text">{t('settings.vpn.removeConfirm', { name: removing.name })}</p>
           </Modal>
         )}
       </Card>
@@ -209,7 +208,7 @@ function VpnTable({
     <div className="glim-well relative overflow-x-auto p-0">
       <table className="w-full min-w-[34rem] border-collapse text-sm" aria-label={label}>
         <thead>
-          <tr className="text-start text-xs text-carbon-textMuted">
+          <tr className="text-start text-xs text-stone-textMuted">
             <th className="w-12 px-4 py-3 text-start font-medium">{t('settings.vpn.col.inUse')}</th>
             <th className="px-2 py-3 text-start font-medium">{t('settings.vpn.col.provider')}</th>
             <th className="px-2 py-3 text-start font-medium">{t('accounts.col.status')}</th>
@@ -225,7 +224,7 @@ function VpnTable({
             </th>
           </tr>
         </thead>
-        <tbody className="divide-y divide-carbon-border/40">
+        <tbody className="divide-y divide-stone-border/40">
           {rows.map((p, i) => {
             const name = p.name;
             const up = p.state === 'connected';
@@ -250,7 +249,7 @@ function VpnTable({
                     hideLabel
                   />
                 </td>
-                <td className="px-2 py-3 font-medium text-carbon-text">
+                <td className="px-2 py-3 font-medium text-stone-text">
                   <span className="inline-flex items-center gap-2">
                     <VpnMark id={p.id} size={18} />
                     {name}
@@ -259,10 +258,10 @@ function VpnTable({
                 <td className="px-2 py-3">
                   <VpnStateBadge provider={p} t={t} />
                 </td>
-                <td className="glim-num px-2 py-3 text-carbon-textSub" dir="ltr">
+                <td className="glim-num px-2 py-3 text-stone-textSub" dir="ltr">
                   {up && p.exitIp ? p.exitIp : '-'}
                 </td>
-                <td className="glim-num px-2 py-3 text-carbon-textSub" dir="ltr">
+                <td className="glim-num px-2 py-3 text-stone-textSub" dir="ltr">
                   {!up || !p.forwardedPort ? (
                     '-'
                   ) : p.portManual ? (

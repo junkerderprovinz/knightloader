@@ -25,6 +25,9 @@ globalThis.document = {
 };
 
 const { openWindow, isOnTop } = await import('./src/lib/windowStack.ts');
+// GlimStone's menu module, which the stack asks whether a menu is open, starts
+// listening for the input modality as it loads.
+const ownListeners = listeners.size;
 
 const problems = [];
 const check = (what, ok) => ok || problems.push(what);
@@ -64,7 +67,7 @@ press('Escape');
 check(`the second Escape closed ${closed.slice(1).join(' and ') || 'nothing'}, want the captcha window`, closed.join() === 'chooser,captcha');
 
 offCaptcha();
-check('the Escape listener stays on the document with no window open', listeners.size === 0);
+check('the Escape listener stays on the document with no window open', listeners.size === ownListeners);
 check('an element outside every window counts as on top with none open', !isOnTop(el(5)));
 
 const modal = readFileSync(join(dirname(fileURLToPath(import.meta.url)), 'src/components/CaptchaModal.tsx'), 'utf8');

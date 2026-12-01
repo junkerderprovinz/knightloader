@@ -2,11 +2,21 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import type { LogLine } from '../../../lib/api';
 import { useT } from '../../../lib/i18n';
-import { Card, ErrorCard, InfoBubble, LoadingCard, SectionTitle, ToggleRow, useTooltip } from '../../../components/ui';
+import {
+  Card,
+  EmptyState,
+  ErrorCard,
+  InfoBubble,
+  LoadingCard,
+  SectionTitle,
+  ToggleRow,
+  useTooltip,
+} from '../../../components/ui';
 import { Dropdown } from '../../../components/Dropdown';
 import { SearchToggle } from '../../../components/SearchToggle';
 import { LogFileSection } from './LogFile';
 import { useLogTail } from './useLogTail';
+import { IconHealth, IconSearch } from '../../../lib/icons';
 
 /**
  * LogCard shows the log with a search box, a source picker and a switch that
@@ -80,15 +90,15 @@ export function LogCard({ hue }: { hue: number }) {
 
       {task && (
         <div className="flex flex-wrap items-center gap-3">
-          <span className="text-sm text-carbon-textSub">{t('settings.diagnostics.logTaskOnly')}</span>
-          <span className="glim-num text-sm text-carbon-text" dir="ltr">
+          <span className="text-sm text-stone-textSub">{t('settings.diagnostics.logTaskOnly')}</span>
+          <span className="glim-num text-sm text-stone-text" dir="ltr">
             {task}
           </span>
           <button
             type="button"
             onClick={() => setTask('')}
-            className="rounded-[var(--radius-pill)] px-2 py-1 text-meta text-carbon-textMuted
-              transition-colors hover:bg-hover hover:text-carbon-text"
+            className="rounded-[var(--radius-pill)] px-2 py-1 text-meta text-stone-textMuted
+              transition-colors hover:bg-hover hover:text-stone-text"
           >
             {t('settings.diagnostics.logTaskClear')}
           </button>
@@ -101,14 +111,14 @@ export function LogCard({ hue }: { hue: number }) {
         </span>
       )}
 
-      <span className="text-meta text-carbon-textMuted">
+      <span className="text-meta text-stone-textMuted">
         {t('settings.diagnostics.logMatches', { shown: shown.length, total: lines.length })}
       </span>
 
       {lines.length === 0 ? (
-        <span className="text-sm text-carbon-textMuted">{t('settings.diagnostics.logEmpty')}</span>
+        <EmptyState nested icon={<IconHealth width={26} height={26} />} title={t('settings.diagnostics.logEmpty')} />
       ) : shown.length === 0 ? (
-        <span className="text-sm text-carbon-textMuted">{t('settings.diagnostics.logNoMatches')}</span>
+        <EmptyState nested icon={<IconSearch width={26} height={26} />} title={t('settings.diagnostics.logNoMatches')} />
       ) : (
         // One block-level <span> per line, because a line may carry a button
         // and a <pre> may hold phrasing content but no <div>.
@@ -116,7 +126,7 @@ export function LogCard({ hue }: { hue: number }) {
           ref={box}
           dir="ltr"
           className="max-h-96 overflow-auto whitespace-pre-wrap break-all rounded-[var(--radius-control)]
-            bg-carbon-surface2 p-4 font-mono text-meta leading-relaxed text-carbon-textSub"
+            bg-stone-surface2 p-4 font-mono text-meta leading-relaxed text-stone-textSub"
         >
           {shown.map((line) => (
             <Row key={line.seq} line={line} onTask={setTask} chipLabel={t('settings.diagnostics.logTaskChip')} />
@@ -158,7 +168,7 @@ function TaskChip({ id, label, onTask }: { id: string; label: string; onTask: (i
         aria-label={label}
         {...tipHoverProps}
         onClick={() => onTask(id)}
-        className="rounded-[var(--radius-pill)] bg-carbon-surface3 px-1.5 text-carbon-text
+        className="rounded-[var(--radius-pill)] bg-stone-surface3 px-1.5 text-stone-text
           transition-colors hover:bg-hover"
       >
         {id}

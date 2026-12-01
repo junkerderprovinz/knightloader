@@ -29,6 +29,7 @@ import {
 import { useT } from '../i18n/I18nContext';
 import { useAppearance } from '../theme/AppearanceContext';
 import { useMotion } from '../theme/MotionContext';
+import { selection } from '../theme/light';
 import { TYPE } from '../theme/tokens';
 import { GlimButton, NotchCard, WellSelector } from './glim';
 import { Check, Cross } from './IconBadge';
@@ -70,7 +71,7 @@ export function EditBox({
   const { c, corners } = useAppearance();
   return (
     <TextInput
-      style={[styles.input, { backgroundColor: c.surface2, color: c.text, ...corners.control }]}
+      style={[styles.input, { backgroundColor: c.field, boxShadow: c.fieldSink, color: c.text, ...corners.control }]}
       value={value}
       onChangeText={onChange}
       accessibilityLabel={label}
@@ -89,7 +90,8 @@ export function EditBox({
  * folder box. The one the box holds stands a step up, so the eye finds it.
  */
 export function PickChips({ values, chosen, onPick }: { values: string[]; chosen: string; onPick: (v: string) => void }) {
-  const { c, corners } = useAppearance();
+  const { c, corners, accent, light } = useAppearance();
+  const pick = selection(accent, light);
   if (values.length === 0) return null;
   return (
     <View style={styles.chips}>
@@ -99,9 +101,9 @@ export function PickChips({ values, chosen, onPick }: { values: string[]; chosen
           onPress={() => onPick(v)}
           accessibilityRole="button"
           accessibilityState={{ selected: v === chosen }}
-          style={[styles.chip, corners.pill, { backgroundColor: v === chosen ? c.surface3 : c.surface2 }]}
+          style={[styles.chip, corners.pill, v === chosen ? pick.fill : { backgroundColor: c.surface2 }]}
         >
-          <Text style={[styles.chipText, { color: c.text }]} numberOfLines={1}>
+          <Text style={[styles.chipText, { color: v === chosen ? pick.ink : c.text }]} numberOfLines={1}>
             {v}
           </Text>
         </TouchableOpacity>
@@ -219,7 +221,7 @@ export function TaskEdit({
       <NoArrival>
         <View style={[styles.scrim, { backgroundColor: c.scrim }]}>
           <View style={styles.window} accessibilityViewIsModal>
-            <NotchCard title={t('edit.title')} style={styles.flush}>
+            <NotchCard title={t('edit.title')} floating style={styles.flush}>
               <Text style={[styles.subject, { color: c.text }]} numberOfLines={2}>
                 {target.kind === 'link' ? target.task.name || target.task.url : target.name || t('packages.loose')}
               </Text>

@@ -39,7 +39,7 @@ export function StateCard({
       ) : failed ? (
         <ErrorCard nested message={t('settings.health.loadFailed')} />
       ) : (
-        <span className="text-sm text-carbon-textMuted">{t('common.loading')}</span>
+        <span className="text-sm text-stone-textMuted">{t('common.loading')}</span>
       )}
 
       <div className="flex flex-col gap-3">

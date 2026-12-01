@@ -88,7 +88,7 @@ export function HubLabel({ at, children }: { at: { x: number; y: number; width: 
   return (
     <foreignObject {...at}>
       <div className="flex h-full justify-center">
-        <span className="max-w-full truncate rounded-[var(--radius-control)] bg-carbon-surface px-1 text-meta font-semibold leading-[18px] text-carbon-textSub">
+        <span className="max-w-full truncate rounded-[var(--radius-control)] bg-stone-surface px-1 text-meta font-semibold leading-[18px] text-stone-textSub">
           {children}
         </span>
       </div>
@@ -123,11 +123,11 @@ export function SpokeLabel({
       >
         <b
           dir={ltr ? 'ltr' : 'auto'}
-          className={`truncate text-[13px] font-semibold ${faint ? 'text-carbon-textMuted' : 'text-carbon-text'}`}
+          className={`truncate text-[13px] font-semibold ${faint ? 'text-stone-textMuted' : 'text-stone-text'}`}
         >
           {name}
         </b>
-        <span dir="auto" className="truncate text-meta text-carbon-textMuted">
+        <span dir="auto" className="truncate text-meta text-stone-textMuted">
           {sub}
         </span>
       </div>

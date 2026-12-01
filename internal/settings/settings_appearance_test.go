@@ -46,3 +46,30 @@ func TestAShapeNoPickerOffersFallsBackToSoft(t *testing.T) {
 		}
 	}
 }
+
+func TestAStoredLightGlyphStyleAndLayoutAreKept(t *testing.T) {
+	for _, light := range []string{LightOff, LightEdge, LightGlow, LightStone} {
+		if got := loadFrom(t, `{"light":"`+light+`"}`).Light; got != light {
+			t.Errorf("a stored light %q loads as %q", light, got)
+		}
+	}
+	for _, glyphs := range []string{GlyphsFilled, GlyphsLine} {
+		if got := loadFrom(t, `{"glyphs":"`+glyphs+`"}`).Glyphs; got != glyphs {
+			t.Errorf("stored glyphs %q load as %q", glyphs, got)
+		}
+	}
+	for _, layout := range []string{LayoutCards, LayoutFlat} {
+		if got := loadFrom(t, `{"layout":"`+layout+`"}`).Layout; got != layout {
+			t.Errorf("a stored layout %q loads as %q", layout, got)
+		}
+	}
+}
+
+func TestAnUnknownOrMissingLookFallsBackToGlimStonesDefaults(t *testing.T) {
+	for _, doc := range []string{`{}`, `{"light":"","glyphs":"","layout":""}`, `{"light":"neon","glyphs":"outline","layout":"grid"}`} {
+		s := loadFrom(t, doc)
+		if s.Light != LightEdge || s.Glyphs != GlyphsFilled || s.Layout != LayoutCards {
+			t.Errorf("%s loads as light %q, glyphs %q, layout %q, want edge, filled, cards", doc, s.Light, s.Glyphs, s.Layout)
+		}
+	}
+}

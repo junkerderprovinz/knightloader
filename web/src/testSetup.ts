@@ -7,3 +7,9 @@ if (!('ResizeObserver' in globalThis)) {
     disconnect() {}
   };
 }
+
+// Nor getAnimations, which GlimStone's windows ask for the leave animation of
+// the copy they keep while closing.
+if (typeof Element !== 'undefined' && !Element.prototype.getAnimations) {
+  Element.prototype.getAnimations = () => [];
+}

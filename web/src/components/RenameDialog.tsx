@@ -162,7 +162,7 @@ function RenameWindow({
           }}
         />
       </Field>
-      {note && <p className="text-sm text-carbon-textSub">{note}</p>}
+      {note && <p className="text-sm text-stone-textSub">{note}</p>}
     </Modal>
   );
 }

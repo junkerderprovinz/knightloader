@@ -15,13 +15,13 @@ export function SignedIn() {
     document.title = title;
   }, [title]);
   return (
-    <div className="flex min-h-dvh items-center justify-center bg-carbon-background p-6">
+    <div className="flex min-h-dvh items-center justify-center bg-stone-ground p-6">
       <Card className="flex w-full max-w-sm flex-col items-center gap-3 text-center">
         <IconConfirm width={32} height={32} className="text-statusOk" />
-        <h1 className="text-title font-semibold text-carbon-text" dir="auto">
+        <h1 className="text-title font-semibold text-stone-text" dir="auto">
           {title}
         </h1>
-        <p className="text-sm text-carbon-textSub" dir="auto">
+        <p className="text-sm text-stone-textSub" dir="auto">
           {t('signedIn.body')}
         </p>
       </Card>

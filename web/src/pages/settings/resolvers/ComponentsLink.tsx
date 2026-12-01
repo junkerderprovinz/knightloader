@@ -15,7 +15,7 @@ export function ComponentsLink({ hue }: { hue: number }) {
   const { t } = useT();
   return (
     <Card hue={hue}>
-      <p className="flex flex-wrap items-center gap-x-3 gap-y-2 text-sm text-carbon-textSub">
+      <p className="flex flex-wrap items-center gap-x-3 gap-y-2 text-sm text-stone-textSub">
         {t('settings.resolvers.toolsMoved', { page: t('settings.nav.help'), name: t('componentsCard.title') })}
         <PageBadge
           page={YTDLP.page}

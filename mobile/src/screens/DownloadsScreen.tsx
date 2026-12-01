@@ -76,7 +76,7 @@ export default function DownloadsScreen({
   onReached?: () => void;
 }) {
   const { t } = useT();
-  const { c, accent, accentInk, accentContrast, corners } = useAppearance();
+  const { c, card, accent, accentInk, accentContrast, corners } = useAppearance();
   // The watch follows the connection, so a peer's queue shows none of them.
   const { list: captchas } = useCaptchas();
   const waiting = peer ? [] : captchas;
@@ -416,7 +416,7 @@ export default function DownloadsScreen({
                 on a tablet the two stand side by side. The overview's summary
                 card holds both in one box, and this is the same reading of the
                 same instance. */}
-            <Arrive style={[styles.queueCard, { backgroundColor: c.surface, ...corners.card }]}>
+            <Arrive style={[styles.queueCard, { backgroundColor: card.surface, ...corners.card }]}>
               <View style={styles.queueBar}>
                 <Text style={[styles.queueLabel, { color: c.textMuted }]}>
                   {queue ? (queue.halted ? t('downloads.queueHalted') : t('downloads.queueRunning')) : '-'}

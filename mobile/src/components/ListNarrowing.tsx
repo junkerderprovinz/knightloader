@@ -88,7 +88,7 @@ export function ListNarrowing({
   return (
     <View style={styles.wrap}>
       <View style={styles.bar}>
-        <View style={[styles.field, { backgroundColor: c.surface, ...corners.control }]}>
+        <View style={[styles.field, { backgroundColor: c.field, boxShadow: c.fieldSink, ...corners.control }]}>
           <Search color={c.textMuted} />
           <TextInput
             style={[styles.input, { color: c.text }]}

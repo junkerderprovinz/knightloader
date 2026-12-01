@@ -390,13 +390,13 @@ export function SettingsSearch({ pages }: { pages: FeaturePage[] }) {
       {showList && (
         <div className="relative">
           <div
-            className="glim-card glim-fade absolute inset-x-0 top-2 z-30 max-h-[60vh] overflow-y-auto py-1.5"
+            className="glim-card glim-overlay glim-fade absolute inset-x-0 top-2 z-30 max-h-[60vh] overflow-y-auto py-1.5"
             role="listbox"
             id={listId}
             aria-label={t('settings.search.results')}
           >
             {hits.length === 0 && (
-              <p className="px-4 py-6 text-center text-xs text-carbon-textMuted">{t('settings.search.noMatch')}</p>
+              <p className="px-4 py-6 text-center text-xs text-stone-textMuted">{t('settings.search.noMatch')}</p>
             )}
             {groups.map(([page, list]) => (
               // A real group, so a screen reader hears which section each
@@ -427,13 +427,13 @@ export function SettingsSearch({ pages }: { pages: FeaturePage[] }) {
                       }}
                       className={`flex w-full flex-col items-start gap-0.5 px-4 py-2 text-start text-sm
                         transition-colors outline-none ${
-                          isActive ? 'bg-hover text-carbon-text' : 'text-carbon-textSub'
+                          isActive ? 'bg-hover text-stone-text' : 'text-stone-textSub'
                         }`}
                     >
                       <span className="w-full truncate">{item.name}</span>
                       {/* The card and the prose marker as two spans, with no
                           separator glyph to translate or mirror. */}
-                      <span className="flex w-full min-w-0 gap-2 text-meta text-carbon-textMuted">
+                      <span className="flex w-full min-w-0 gap-2 text-meta text-stone-textMuted">
                         {item.tier === 'page' ? (
                           <span className="truncate">{t('settings.search.section')}</span>
                         ) : (

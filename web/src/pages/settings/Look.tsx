@@ -28,10 +28,18 @@ import {
   IconCornerRound,
   IconCornerSoft,
   IconCornerSquare,
+  IconGlyphsFilled,
+  IconGlyphsLine,
   IconLabelGlyph,
   IconLabelReactive,
   IconLabelText,
   IconLabelTextGlyph,
+  IconLayoutCards,
+  IconLayoutFlat,
+  IconLightEdge,
+  IconLightGlow,
+  IconLightOff,
+  IconLightStone,
   IconMoon,
   IconMotionOff,
   IconMotionStorm,
@@ -71,13 +79,22 @@ import { useResource } from '../../lib/useResource';
 import {
   ACCENTS,
   DEFAULT_ACCENT,
+  GLYPH_STYLES,
+  LAYOUTS,
+  LIGHT_LEVELS,
   MOTION_LEVELS,
   RAINBOW,
   SHAPES,
   SHAPES_STORED,
+  type GlyphStyle,
+  type Layout,
+  type Light,
   type Motion,
   type Shape,
   applyAccent,
+  applyGlyphs,
+  applyLayout,
+  applyLight,
   applyMotion,
   applyRainbow,
   applyShape,
@@ -92,6 +109,7 @@ import {
   readCachedDisco,
   readCachedMotionIntensity,
   setFollowsSystemAccent,
+  stoneTap,
   stormTap,
   subscribeSystemAccent,
   systemAccent,
@@ -100,6 +118,7 @@ import { applyDisco, discoTap } from '../../lib/disco';
 import { applySpeedLines, lineColours, linesFromSettings } from '../../lib/speedLines';
 import { useDraft } from './context';
 import { SettingRow, SubHead } from './controls';
+import { TileOrderRow } from './TileOrderRow';
 import { same } from './paths';
 import { NotificationsCard } from './look/Notifications';
 import { BrowserWindowCard, WindowCard } from './appearance/WindowCard';
@@ -144,6 +163,9 @@ const SLOTS_KEY = 'kl-accent-slots';
 const LOOK_KEYS = [
   'shape',
   'accent',
+  'light',
+  'glyphs',
+  'layout',
   'rainbow',
   'rainbowReactive',
   'rainbowRotate',
@@ -174,6 +196,23 @@ const MOTION_GLYPHS: Record<Motion, (p: GlyphProps) => ReactNode> = {
   subtle: IconMotionSubtle,
   wild: IconMotionWild,
   storm: IconMotionStorm,
+};
+
+const LIGHT_GLYPHS: Record<Light, (p: GlyphProps) => ReactNode> = {
+  off: IconLightOff,
+  edge: IconLightEdge,
+  glow: IconLightGlow,
+  stone: IconLightStone,
+};
+
+const GLYPH_STYLE_GLYPHS: Record<GlyphStyle, (p: GlyphProps) => ReactNode> = {
+  filled: IconGlyphsFilled,
+  line: IconGlyphsLine,
+};
+
+const LAYOUT_GLYPHS: Record<Layout, (p: GlyphProps) => ReactNode> = {
+  cards: IconLayoutCards,
+  flat: IconLayoutFlat,
 };
 
 const ROW_GLYPHS: Record<RowHeight, (p: GlyphProps) => ReactNode> = {
@@ -289,7 +328,7 @@ function RingSwatch({
         // `--btn-h`, the app's one square size, shared with the palette row and
         // the reset badges.
         className={`h-[var(--btn-h)] w-[var(--btn-h)] shrink-0 cursor-pointer rounded-[var(--radius-pill)] transition-transform hover:scale-110 ${
-          selected ? 'shadow-[0_0_0_2px_var(--carbon-surface),0_0_0_4px_var(--carbon-text)]' : ''
+          selected ? 'shadow-[0_0_0_2px_var(--stone-surface),0_0_0_4px_var(--stone-text)]' : ''
         } ${dim ? 'opacity-45' : ''}`}
         style={{ backgroundColor: color }}
         {...tipHoverProps}
@@ -331,7 +370,7 @@ function SystemSwatch({
         onClick={onPick}
         // RingSwatch's size and ring, so the wand reads as one of the row.
         className={`inline-flex h-[var(--btn-h)] w-[var(--btn-h)] shrink-0 cursor-pointer items-center justify-center rounded-[var(--radius-pill)] transition-transform hover:scale-110 ${
-          selected ? 'shadow-[0_0_0_2px_var(--carbon-surface),0_0_0_4px_var(--carbon-text)]' : ''
+          selected ? 'shadow-[0_0_0_2px_var(--stone-surface),0_0_0_4px_var(--stone-text)]' : ''
         } ${dim ? 'opacity-45' : ''}`}
         style={{ backgroundColor: color, color: contrastOn(color) }}
         {...tipHoverProps}
@@ -383,7 +422,7 @@ function ResetBadge({ label, dim, onClick }: { label: string; dim?: boolean; onC
         type="button"
         aria-label={label}
         onClick={onClick}
-        className={`inline-flex h-[var(--btn-h)] w-[var(--btn-h)] shrink-0 items-center justify-center rounded-[var(--radius-pill)] bg-carbon-surface2 text-carbon-textSub transition-colors hover:text-carbon-text ${
+        className={`inline-flex h-[var(--btn-h)] w-[var(--btn-h)] shrink-0 items-center justify-center rounded-[var(--radius-pill)] bg-stone-surface2 text-stone-textSub transition-colors hover:text-stone-text ${
           dim ? 'opacity-45' : ''
         }`}
         {...tipHoverProps}
@@ -418,7 +457,7 @@ function LineRow({
   const slot = accentSlot(colour);
   return (
     <div className="flex flex-wrap items-center justify-between gap-3">
-      <span className="flex shrink-0 items-center gap-1.5 text-sm text-carbon-text">
+      <span className="flex shrink-0 items-center gap-1.5 text-sm text-stone-text">
         {label}
         <InfoBubble tip={hint} />
       </span>
@@ -499,6 +538,14 @@ export function Look({ section = 'general' }: { section?: LookSection } = {}) {
   }, [cfg.shape]);
   const leafTaps = useRef({ taps: 0 });
 
+  // The stone, the light's hidden level, is found and offered by the storm's
+  // rule. Like the leaf it arrives with the settings.
+  const [stoneFound, setStoneFound] = useState(false);
+  useEffect(() => {
+    if (cfg.light === 'stone') setStoneFound(true);
+  }, [cfg.light]);
+  const stoneTaps = useRef({ taps: 0 });
+
   // Disco, the colour engine's egg (lib/disco.ts's discoTap), found by
   // turning rainbow mode on five times in quick succession. The switch is
   // stored per browser; having found it is state of this screen, like the
@@ -523,10 +570,16 @@ export function Look({ section = 'general' }: { section?: LookSection } = {}) {
     applyRainbow(rainbow);
     applyDisco(disco);
     applyMotion(motion);
-    cacheAppearance(cfg.shape, cfg.accent, rainbow);
+    applyLight(cfg.light);
+    applyGlyphs(cfg.glyphs);
+    applyLayout(cfg.layout);
+    cacheAppearance(cfg.shape, cfg.accent, rainbow, undefined, cfg.light, cfg.glyphs, cfg.layout);
   }, [
     cfg.shape,
     cfg.accent,
+    cfg.light,
+    cfg.glyphs,
+    cfg.layout,
     cfg.rainbow,
     cfg.rainbowReactive,
     cfg.rainbowRotate,
@@ -555,6 +608,9 @@ export function Look({ section = 'general' }: { section?: LookSection } = {}) {
       patchNow({
         shape: cfg.shape,
         accent: cfg.accent,
+        light: cfg.light,
+        glyphs: cfg.glyphs,
+        layout: cfg.layout,
         rainbow: cfg.rainbow,
         rainbowReactive: cfg.rainbowReactive,
         rainbowRotate: cfg.rainbowRotate,
@@ -574,6 +630,9 @@ export function Look({ section = 'general' }: { section?: LookSection } = {}) {
   }, [
     cfg.shape,
     cfg.accent,
+    cfg.light,
+    cfg.glyphs,
+    cfg.layout,
     cfg.rainbow,
     cfg.rainbowReactive,
     cfg.rainbowRotate,
@@ -664,7 +723,7 @@ export function Look({ section = 'general' }: { section?: LookSection } = {}) {
           <LanguagePicker
             direction="down"
             standalone
-            className="glim-well flex h-[var(--btn-h)] w-fit min-w-[12rem] items-center gap-2.5 px-3 text-sm text-carbon-text"
+            className="glim-well flex h-[var(--btn-h)] w-fit min-w-[12rem] items-center gap-2.5 px-3 text-sm text-stone-text"
           />
         </SettingRow>
         {/* One group, so theme, shape and motion share one dot for what
@@ -759,6 +818,61 @@ export function Look({ section = 'general' }: { section?: LookSection } = {}) {
             />
           </SettingRow>
         </div>
+        <div className="flex flex-col gap-4">
+          <SettingRow label={t('settings.light.title')} hint={t('settings.light.hint')}>
+            <Tabs
+              label={t('settings.light.title')}
+              variant="well"
+              size="sm"
+              inline
+              hug
+              labelled
+              active={cfg.light}
+              onSelect={(id) => {
+                const found = stoneTap(stoneTaps.current, id, cfg.light);
+                if (found) setStoneFound(true);
+                patch({ light: found ?? (id as Light) });
+              }}
+              items={(stoneFound || cfg.light === 'stone' ? [...LIGHT_LEVELS, 'stone' as Light] : LIGHT_LEVELS).map((l) => {
+                const Glyph = LIGHT_GLYPHS[l];
+                return { id: l, label: t(`settings.light.${l}` as TranslationKey), icon: <Glyph width={16} height={16} /> };
+              })}
+            />
+          </SettingRow>
+          <SettingRow label={t('settings.glyphs.title')} hint={t('settings.glyphs.hint')}>
+            <Tabs
+              label={t('settings.glyphs.title')}
+              variant="well"
+              size="sm"
+              inline
+              hug
+              labelled
+              active={cfg.glyphs}
+              onSelect={(id) => patch({ glyphs: id as GlyphStyle })}
+              items={GLYPH_STYLES.map((g) => {
+                const Glyph = GLYPH_STYLE_GLYPHS[g];
+                return { id: g, label: t(`settings.glyphs.${g}` as TranslationKey), icon: <Glyph width={16} height={16} /> };
+              })}
+            />
+          </SettingRow>
+          <SettingRow label={t('settings.layout.title')} hint={t('settings.layout.hint')}>
+            <Tabs
+              label={t('settings.layout.title')}
+              variant="well"
+              size="sm"
+              inline
+              hug
+              labelled
+              active={cfg.layout}
+              onSelect={(id) => patch({ layout: id as Layout })}
+              items={LAYOUTS.map((g) => {
+                const Glyph = LAYOUT_GLYPHS[g];
+                return { id: g, label: t(`settings.layout.${g}` as TranslationKey), icon: <Glyph width={16} height={16} /> };
+              })}
+            />
+          </SettingRow>
+        </div>
+        <TileOrderRow />
         {/* How tall a row of the download and collector lists is, per browser
             like the motion level (lib/rowHeight.ts). */}
         <SettingRow label={t('settings.rowHeight.title')} hint={t('settings.rowHeight.hint')}>
@@ -892,7 +1006,7 @@ export function Look({ section = 'general' }: { section?: LookSection } = {}) {
             sits on the circles so the (i), which then explains who is in
             charge, keeps full strength. */}
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <span className="flex shrink-0 items-center gap-1.5 text-sm text-carbon-text">
+          <span className="flex shrink-0 items-center gap-1.5 text-sm text-stone-text">
             {t('settings.accent')}
             <InfoBubble
               tip={
@@ -956,7 +1070,7 @@ export function Look({ section = 'general' }: { section?: LookSection } = {}) {
           {/* The master switch and its two sub-switches form their own hue
               sequence. */}
           <div className="glim-hue flex items-start justify-between gap-4" style={hueVars(0) as CSSProperties}>
-            <span className="flex items-center gap-1.5 text-sm text-carbon-text">
+            <span className="flex items-center gap-1.5 text-sm text-stone-text">
               {t('settings.rainbow')}
               <InfoBubble tip={t('settings.rainbowHint')} />
             </span>
@@ -982,7 +1096,7 @@ export function Look({ section = 'general' }: { section?: LookSection } = {}) {
           {cfg.rainbow && (
           <div className="flex flex-col gap-3">
             <div className="glim-hue flex items-start justify-between gap-4" style={hueVars(1) as CSSProperties}>
-              <span className="flex items-center gap-1.5 text-sm text-carbon-text">
+              <span className="flex items-center gap-1.5 text-sm text-stone-text">
                 {t('settings.rainbowReactive')}
                 <InfoBubble tip={t('settings.rainbowReactiveHint')} />
               </span>
@@ -994,7 +1108,7 @@ export function Look({ section = 'general' }: { section?: LookSection } = {}) {
               />
             </div>
             <div className="glim-hue flex items-start justify-between gap-4" style={hueVars(2) as CSSProperties}>
-              <span className="flex items-center gap-1.5 text-sm text-carbon-text">
+              <span className="flex items-center gap-1.5 text-sm text-stone-text">
                 {t('settings.rainbowRotate')}
                 <InfoBubble tip={t('settings.rainbowRotateHint')} />
               </span>
@@ -1015,7 +1129,7 @@ export function Look({ section = 'general' }: { section?: LookSection } = {}) {
                 this screen closes with it off. */}
             {(discoFound || disco) && (
               <div className="glim-hue flex items-start justify-between gap-4" style={hueVars(3) as CSSProperties}>
-                <span className="flex items-center gap-1.5 text-sm text-carbon-text">
+                <span className="flex items-center gap-1.5 text-sm text-stone-text">
                   {t('settings.rainbowDisco')}
                   <InfoBubble tip={t('settings.rainbowDiscoGlideHint')} />
                 </span>
@@ -1034,7 +1148,7 @@ export function Look({ section = 'general' }: { section?: LookSection } = {}) {
             {/* Label on the left, eight squares and a reset on the right, like
                 the accent row. */}
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <span className="flex shrink-0 items-center gap-1.5 text-sm text-carbon-text">
+              <span className="flex shrink-0 items-center gap-1.5 text-sm text-stone-text">
                 {t('settings.rainbowPaletteLabel')}
                 <InfoBubble tip={t('settings.rainbowPaletteHint')} />
               </span>
@@ -1188,7 +1302,7 @@ function Lifecycle({ shuttingDown, onShutdown }: { shuttingDown: boolean; onShut
     return (
       <>
         <SectionTitle>{t('settings.system.shuttingDownTitle')}</SectionTitle>
-        <p className="text-sm text-carbon-text">{t('settings.system.shuttingDown')}</p>
+        <p className="text-sm text-stone-text">{t('settings.system.shuttingDown')}</p>
       </>
     );
   }
@@ -1252,7 +1366,7 @@ function Lifecycle({ shuttingDown, onShutdown }: { shuttingDown: boolean; onShut
             </>
           }
         >
-          <p className="text-sm text-carbon-text">{t('settings.system.quitConfirmBody', { note: data.note })}</p>
+          <p className="text-sm text-stone-text">{t('settings.system.quitConfirmBody', { note: data.note })}</p>
         </Modal>
       )}
     </>

@@ -109,7 +109,7 @@ const connectScreen = ({ relayClientFor, clipboard = () => '', connections }) =>
       newConnectionId: () => Math.random().toString(36).slice(2),
       setActiveConnectionId: async () => {},
     },
-    '../theme/AppearanceContext': { useAppearance: () => ({ c: {}, accent: '', corners: {} }) },
+    '../theme/AppearanceContext': { useAppearance: () => ({ c: {}, card: {}, accent: '', corners: {} }) },
     '../theme/MotionContext': { useShake: () => ({ style: {}, shake() {} }) },
     '../theme/tokens': { NUM: {}, TYPE: {} },
     '../i18n/I18nContext': { useT: () => ({ t: (key) => key }) },

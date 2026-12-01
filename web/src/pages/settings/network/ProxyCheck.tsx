@@ -50,7 +50,7 @@ export function ProxyCheckCard({ hue }: { hue: number }) {
 
       {desktop ? (
         // The card stays so the cards below keep their hues on every deployment.
-        <span className="text-sm text-carbon-textMuted">{t('settings.selftest.proxy.desktopSkip')}</span>
+        <span className="text-sm text-stone-textMuted">{t('settings.selftest.proxy.desktopSkip')}</span>
       ) : (
         <div className="flex flex-col">
           {PROXY_CHECKS.map((id) => {

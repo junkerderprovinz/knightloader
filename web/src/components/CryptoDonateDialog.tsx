@@ -58,11 +58,11 @@ export function CryptoDonateDialog({ onClose }: { onClose: () => void }) {
         />
       }
     >
-      <p className="text-sm text-carbon-text">{t('settings.about.donateAppeal')}</p>
-      <div className="flex flex-col items-center gap-3 rounded-[var(--radius-card)] bg-carbon-surface2 p-4">
+      <p className="text-sm text-stone-text">{t('settings.about.donateAppeal')}</p>
+      <div className="flex flex-col items-center gap-3 rounded-[var(--radius-card)] bg-stone-surface2 p-4">
         <QRCode matrix={matrix} label={network.address} size={168} />
         {/* Never shortened: an address is checked by eye before sending. */}
-        <p dir="ltr" className="glim-num w-full break-all text-center font-mono text-xs text-carbon-text">
+        <p dir="ltr" className="glim-num w-full break-all text-center font-mono text-xs text-stone-text">
           {network.address}
         </p>
         {/* Shown even for a single network, since it names the address's chain.
@@ -87,7 +87,7 @@ export function CryptoDonateDialog({ onClose }: { onClose: () => void }) {
               className={`glim-hue rounded-[var(--radius-pill)] px-3 py-1 text-xs font-medium transition-colors ${
                 n.id === network.id
                   ? 'bg-accent text-accentContrast'
-                  : 'bg-carbon-surface3 text-carbon-textSub hover:bg-hover hover:text-carbon-text'
+                  : 'bg-stone-surface3 text-stone-textSub hover:bg-hover hover:text-stone-text'
               }`}
             >
               {n.name}
@@ -185,7 +185,7 @@ function CoinTile({
           px-2 ${showTicker ? 'glim-hue glim-hue-icon' : 'glim-hue'} ${
             selected
               ? 'glim-active bg-accent text-accentContrast transition-colors'
-              : 'glim-brand-tile bg-carbon-surface2 text-carbon-textSub'
+              : 'glim-brand-tile bg-stone-surface2 text-stone-textSub'
           }`}
       >
         {showMark && (

@@ -151,7 +151,7 @@ function Bubble({ text, at, onClose }: { text: string; at: Rect; onClose: () => 
           style={[
             styles.bubble,
             {
-              backgroundColor: c.surface,
+              backgroundColor: c.overlay,
               ...corners.control,
               maxWidth: Math.min(MAX_WIDTH, vw - 2 * MARGIN),
               left: place.left,
@@ -166,8 +166,8 @@ function Bubble({ text, at, onClose }: { text: string; at: Rect; onClose: () => 
               style={[
                 styles.arrow,
                 place.above
-                  ? { bottom: -6, borderTopWidth: 6, borderTopColor: c.surface }
-                  : { top: -6, borderBottomWidth: 6, borderBottomColor: c.surface },
+                  ? { bottom: -6, borderTopWidth: 6, borderTopColor: c.overlay }
+                  : { top: -6, borderBottomWidth: 6, borderBottomColor: c.overlay },
                 { left: place.arrow - 6 },
               ]}
             />

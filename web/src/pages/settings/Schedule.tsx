@@ -1,6 +1,15 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Button, Card, FIELD_TRIGGER, IconBadge, SectionTitle, TextInput, UnitNumberInput } from '../../components/ui';
+import {
+  Button,
+  Card,
+  EmptyState,
+  FIELD_TRIGGER,
+  IconBadge,
+  SectionTitle,
+  TextInput,
+  UnitNumberInput,
+} from '../../components/ui';
 import { Dropdown } from '../../components/Dropdown';
 import { DayCurve, planOf, todayOf } from '../../components/pictures/DayCurve';
 import { WeekBand } from '../../components/pictures/WeekBand';
@@ -496,10 +505,7 @@ export function ScheduleCards({ hue }: { hue: number }) {
         }
       >
         {rows.length === 0 ? (
-          <p className="py-6 text-center text-sm text-carbon-textSub">
-            {t('settings.schedule.empty')}
-            <span className="mt-1 block text-meta text-carbon-textMuted">{t('settings.schedule.emptyHint')}</span>
-          </p>
+          <EmptyState nested icon={<IconSchedules width={26} height={26} />} title={t('settings.schedule.empty')} />
         ) : (
           <>
             {/* The band draws the rows as they stand on screen, so it follows an
@@ -553,7 +559,7 @@ export function ScheduleCards({ hue }: { hue: number }) {
 }
 
 function LoadingState({ label }: { label: string }) {
-  return <div className="glim-card p-10 text-center text-sm text-carbon-textMuted">{label}</div>;
+  return <div className="glim-card p-10 text-center text-sm text-stone-textMuted">{label}</div>;
 }
 
 function ErrorState({ message, retry, retryLabel }: { message: string; retry: () => void; retryLabel: string }) {
@@ -606,12 +612,12 @@ function StateBanner({
       <SectionTitle>{t('settings.schedule.statusTitle')}</SectionTitle>
       <div className="flex min-w-0 items-center gap-3">
         <span
-          className={`h-2 w-2 shrink-0 rounded-[var(--radius-pill)] ${active ? 'bg-accent' : 'bg-carbon-textMuted'}`}
+          className={`h-2 w-2 shrink-0 rounded-[var(--radius-pill)] ${active ? 'bg-accent' : 'bg-stone-textMuted'}`}
           aria-hidden
         />
         <div className="flex min-w-0 flex-col gap-0.5">
-          <span className="text-sm text-carbon-text">{nowText}</span>
-          <span className="text-xs text-carbon-textMuted">{changeText}</span>
+          <span className="text-sm text-stone-text">{nowText}</span>
+          <span className="text-xs text-stone-textMuted">{changeText}</span>
         </div>
       </div>
       <ScheduleSuspendField
@@ -695,7 +701,7 @@ function EntryRow({
   const preset = presetOf(entry.days);
 
   return (
-    <li className={last ? '' : 'border-b border-carbon-border/60'}>
+    <li className={last ? '' : 'border-b border-stone-border/60'}>
       {/* The actions wrap onto a line of their own when the card is too narrow
           for them beside the summary, so a labelled row never squeezes the
           name and its times to nothing. */}
@@ -713,11 +719,11 @@ function EntryRow({
           aria-label={t('settings.schedule.edit')}
           className={`flex min-w-0 flex-1 basis-48 items-center gap-3 text-start ${entry.disabled ? 'opacity-55' : ''}`}
         >
-          <span className="glim-num w-5 shrink-0 text-xs text-carbon-textMuted">{index + 1}</span>
-          <span className="shrink-0 text-carbon-textMuted">{actionIcon(entry.action)}</span>
+          <span className="glim-num w-5 shrink-0 text-xs text-stone-textMuted">{index + 1}</span>
+          <span className="shrink-0 text-stone-textMuted">{actionIcon(entry.action)}</span>
           <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-            <span className="truncate text-sm text-carbon-text">{description}</span>
-            <span className="flex min-w-0 gap-3 text-xs text-carbon-textMuted">
+            <span className="truncate text-sm text-stone-text">{description}</span>
+            <span className="flex min-w-0 gap-3 text-xs text-stone-textMuted">
               <span className="min-w-0 truncate">
                 {preset !== 'custom' ? t(`settings.schedule.preset.${preset}`) : daysSummary(entry.days, labels)}
               </span>
@@ -822,7 +828,7 @@ function EntryRow({
             </SettingRow>
           )}
 
-          {entry.disabled && <p className="text-xs text-carbon-textMuted">{t('settings.schedule.disabledOff')}</p>}
+          {entry.disabled && <p className="text-xs text-stone-textMuted">{t('settings.schedule.disabledOff')}</p>}
         </Sheet>
       )}
     </li>
@@ -986,7 +992,7 @@ function TimePicker({ value, onChange, label }: { value: string; onChange: (v: s
         className={`${FIELD_TRIGGER} glim-num flex w-full items-center gap-2 ps-3 pe-2.5 text-start text-sm`}
       >
         <span className="min-w-0 flex-1">{shown}</span>
-        <IconSchedules width={16} height={16} className="shrink-0 text-carbon-textSub" />
+        <IconSchedules width={16} height={16} className="shrink-0 text-stone-textSub" />
       </button>
       {open &&
         createPortal(
@@ -995,7 +1001,7 @@ function TimePicker({ value, onChange, label }: { value: string; onChange: (v: s
             dir="ltr"
             role="dialog"
             aria-label={label}
-            className="glim-card fixed z-[2147483647] flex gap-1 p-1"
+            className="glim-card glim-overlay fixed z-[2147483647] flex gap-1 p-1"
             style={{
               left: at?.left ?? 0,
               top: at?.top ?? 0,
@@ -1114,7 +1120,7 @@ function TimeColumn({
       role="listbox"
       aria-label={name}
       onKeyDown={onKeyDown}
-      className="glim-num h-44 w-14 overflow-y-auto rounded-[var(--radius-control)] bg-carbon-surface2 p-1"
+      className="glim-num h-44 w-14 overflow-y-auto rounded-[var(--radius-control)] bg-stone-surface2 p-1"
     >
       {values.map((v) => {
         const on = v === value;
@@ -1130,7 +1136,7 @@ function TimeColumn({
             className={`block w-full rounded-[var(--radius-control)] px-1.5 py-1 text-center text-sm transition-colors ${
               on
                 ? 'bg-accent text-accentContrast'
-                : 'text-carbon-textSub hover:bg-hover hover:text-carbon-text'
+                : 'text-stone-textSub hover:bg-hover hover:text-stone-text'
             }`}
           >
             {pad2(v)}

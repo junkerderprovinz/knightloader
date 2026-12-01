@@ -99,12 +99,13 @@ export default function IconBadge({
     <TouchableOpacity
       style={[
         styles.badge,
-        // surface2, the step the web UI's IconBadge and the extension's
-        // .iconBadge both stand on. One value rather than one shade above
-        // whatever is behind it: these badges sit on the page ground in the top
-        // bar and on a card inside a row, and a badge that changed shade
-        // between the two would be two different badges.
-        { ...corners.pill, backgroundColor: c.surface2 },
+        // The quiet step: surface2, which the web UI's IconBadge and the
+        // extension's .iconBadge both stand on. One value rather than one
+        // shade above whatever is behind it: these badges sit on the page
+        // ground in the top bar and on a card inside a row, and a badge that
+        // changed shade between the two would be two different badges. Only a
+        // window or a toast lifts it, where surface2 would vanish.
+        { ...corners.pill, backgroundColor: c.quiet },
         accent && { backgroundColor: accentColor },
         { transform: [{ scale: press.scale }] },
       ]}
@@ -214,6 +215,7 @@ function unit(size: number, natural: number): number {
  * in this language is a filled solid shape.
  */
 export function Back({ color, size = GLYPH_BOX }: { color: string; size?: number }) {
+  if (useLine()) return <Drawn source={LINE['back']} color={color} size={size} />;
   // The triangle stands 11 units tall in its own numbers below.
   const u = unit(size, 11);
   return (
@@ -259,6 +261,7 @@ export function Back({ color, size = GLYPH_BOX }: { color: string; size?: number
  * units of arm against 2.8 of bar reads as a mark.
  */
 export function Plus({ color, size = GLYPH_BOX }: { color: string; size?: number }) {
+  if (useLine()) return <Drawn source={LINE['add']} color={color} size={size} />;
   // The arms span 10 units of this glyph's own grid.
   const u = unit(size, 10);
   // Absolutely placed with no insets, so the parent's centring puts them both
@@ -281,6 +284,7 @@ export function Plus({ color, size = GLYPH_BOX }: { color: string; size?: number
  * and the nudge change sides.
  */
 export function Play({ color, size = GLYPH_BOX }: { color: string; size?: number }) {
+  if (useLine()) return <Drawn source={LINE['play']} color={color} size={size} />;
   // The triangle stands 11 units tall, as Back's does.
   const u = unit(size, 11);
   return (
@@ -323,6 +327,7 @@ export function Play({ color, size = GLYPH_BOX }: { color: string; size?: number
  * against this triangle, rather than this square moved into it.
  */
 export function Stop({ color, size = GLYPH_BOX }: { color: string; size?: number }) {
+  if (useLine()) return <Drawn source={LINE['stop']} color={color} size={size} />;
   // A square is as tall as it is wide, so its own grid is its extent.
   const u = unit(size, 10);
   return (
@@ -335,6 +340,7 @@ export function Stop({ color, size = GLYPH_BOX }: { color: string; size?: number
 /** Paste: a clipboard with its clip. Two filled rectangles and a bar, which is
  *  all a clipboard is at this size. */
 export function Paste({ color, size = GLYPH_BOX }: { color: string; size?: number }) {
+  if (useLine()) return <Drawn source={LINE['paste']} color={color} size={size} />;
   // Clip (2.6) plus board (12) less their overlap (1) = 13.6 units tall.
   const u = unit(size, 13.6);
   return (
@@ -365,6 +371,7 @@ export function Paste({ color, size = GLYPH_BOX }: { color: string; size?: numbe
 /** Connect and pair: GlimStone's IconLink, two chain links, the drawing the
  *  web interface's pairing wears. */
 export function Connect({ color, size = GLYPH_BOX }: { color: string; size?: number }) {
+  if (useLine()) return <Drawn source={LINE['link']} color={color} size={size} />;
   return <Drawn source={require('../../assets/link.png')} color={color} size={size} />;
 }
 
@@ -418,6 +425,7 @@ export function Scan({ color, size = GLYPH_BOX }: { color: string; size?: number
 
 /** A waste bin: handle, lid and a solid body. */
 export function Trash({ color, size = GLYPH_BOX }: { color: string; size?: number }) {
+  if (useLine()) return <Drawn source={LINE['trash']} color={color} size={size} />;
   // Handle (1.5+0.5), lid (1.5), gap (1) and body (9.5) = 14 units tall.
   const u = unit(size, 14);
   return (
@@ -455,6 +463,7 @@ export function Trash({ color, size = GLYPH_BOX }: { color: string; size?: numbe
  * real one rather than a disc painted in whatever colour is behind it.
  */
 export function Gear({ color, size = GLYPH_BOX }: { color: string; size?: number }) {
+  if (useLine()) return <Drawn source={LINE['cog']} color={color} size={size} />;
   return <Drawn source={require('../../assets/cog.png')} color={color} size={size} />;
 }
 
@@ -475,57 +484,119 @@ function Drawn({ source, color, size }: { source: number; color: string; size: n
   );
 }
 
+/**
+ * The line drawings of the glyphs, GlimStone's line set from Lucide under the
+ * ISC licence, rendered as white bitmaps trimmed to their ink like the filled
+ * ones. Brand marks and the app's own speed sign keep their one drawing.
+ */
+const LINE: Record<string, number> = {
+  'accent-system': require('../../assets/line/accent-system.png'),
+  'add': require('../../assets/line/add.png'),
+  'back': require('../../assets/line/back.png'),
+  'check': require('../../assets/line/check.png'),
+  'close': require('../../assets/line/close.png'),
+  'cog': require('../../assets/line/cog.png'),
+  'confirm': require('../../assets/line/confirm.png'),
+  'copy': require('../../assets/line/copy.png'),
+  'corner-leaf': require('../../assets/line/corner-leaf.png'),
+  'corner-round': require('../../assets/line/corner-round.png'),
+  'corner-soft': require('../../assets/line/corner-soft.png'),
+  'corner-square': require('../../assets/line/corner-square.png'),
+  'empty': require('../../assets/line/empty.png'),
+  'filter': require('../../assets/line/filter.png'),
+  'folder': require('../../assets/line/folder.png'),
+  'link': require('../../assets/line/link.png'),
+  'minus': require('../../assets/line/minus.png'),
+  'moon': require('../../assets/line/moon.png'),
+  'more': require('../../assets/line/more.png'),
+  'motion-off': require('../../assets/line/motion-off.png'),
+  'motion-storm': require('../../assets/line/motion-storm.png'),
+  'motion-subtle': require('../../assets/line/motion-subtle.png'),
+  'motion-wild': require('../../assets/line/motion-wild.png'),
+  'paste': require('../../assets/line/paste.png'),
+  'pencil': require('../../assets/line/pencil.png'),
+  'pin': require('../../assets/line/pin.png'),
+  'play': require('../../assets/line/play.png'),
+  'power': require('../../assets/line/power.png'),
+  'restore': require('../../assets/line/restore.png'),
+  'retry': require('../../assets/line/retry.png'),
+  'save': require('../../assets/line/save.png'),
+  'search': require('../../assets/line/search.png'),
+  'stop': require('../../assets/line/stop.png'),
+  'sun': require('../../assets/line/sun.png'),
+  'theme-system': require('../../assets/line/theme-system.png'),
+  'trash': require('../../assets/line/trash.png'),
+  'whats-new': require('../../assets/line/whats-new.png'),
+};
+
+/** Whether the glyph style setting asks for lines. */
+function useLine(): boolean {
+  return useAppearance().glyphs === 'line';
+}
+
 /* The Look settings' glyphs: GlimStone's IconMoon, IconSun, IconThemeSystem
  * and its corner and motion sets, rendered from the web interface's copy of
  * its glyph list (web/scripts/glyphs.json). Curves and carved gaps are more
  * than Views can draw, hence bitmaps. */
 
 export function Moon({ color, size = GLYPH_BOX }: { color: string; size?: number }) {
+  if (useLine()) return <Drawn source={LINE['moon']} color={color} size={size} />;
   return <Drawn source={require('../../assets/moon.png')} color={color} size={size} />;
 }
 
 export function Sun({ color, size = GLYPH_BOX }: { color: string; size?: number }) {
+  if (useLine()) return <Drawn source={LINE['sun']} color={color} size={size} />;
   return <Drawn source={require('../../assets/sun.png')} color={color} size={size} />;
 }
 
 export function ThemeSystem({ color, size = GLYPH_BOX }: { color: string; size?: number }) {
+  if (useLine()) return <Drawn source={LINE['theme-system']} color={color} size={size} />;
   return <Drawn source={require('../../assets/theme-system.png')} color={color} size={size} />;
 }
 
 /** GlimStone's IconAccentSystem, the wand on the system colour's swatch. */
 export function AccentSystem({ color, size = GLYPH_BOX }: { color: string; size?: number }) {
+  if (useLine()) return <Drawn source={LINE['accent-system']} color={color} size={size} />;
   return <Drawn source={require('../../assets/accent-system.png')} color={color} size={size} />;
 }
 
 export function CornerRound({ color, size = GLYPH_BOX }: { color: string; size?: number }) {
+  if (useLine()) return <Drawn source={LINE['corner-round']} color={color} size={size} />;
   return <Drawn source={require('../../assets/corner-round.png')} color={color} size={size} />;
 }
 
 export function CornerSoft({ color, size = GLYPH_BOX }: { color: string; size?: number }) {
+  if (useLine()) return <Drawn source={LINE['corner-soft']} color={color} size={size} />;
   return <Drawn source={require('../../assets/corner-soft.png')} color={color} size={size} />;
 }
 
 export function CornerSquare({ color, size = GLYPH_BOX }: { color: string; size?: number }) {
+  if (useLine()) return <Drawn source={LINE['corner-square']} color={color} size={size} />;
   return <Drawn source={require('../../assets/corner-square.png')} color={color} size={size} />;
 }
 
 export function CornerLeaf({ color, size = GLYPH_BOX }: { color: string; size?: number }) {
+  if (useLine()) return <Drawn source={LINE['corner-leaf']} color={color} size={size} />;
   return <Drawn source={require('../../assets/corner-leaf.png')} color={color} size={size} />;
 }
 
 export function MotionOff({ color, size = GLYPH_BOX }: { color: string; size?: number }) {
+  if (useLine()) return <Drawn source={LINE['motion-off']} color={color} size={size} />;
   return <Drawn source={require('../../assets/motion-off.png')} color={color} size={size} />;
 }
 
 export function MotionSubtle({ color, size = GLYPH_BOX }: { color: string; size?: number }) {
+  if (useLine()) return <Drawn source={LINE['motion-subtle']} color={color} size={size} />;
   return <Drawn source={require('../../assets/motion-subtle.png')} color={color} size={size} />;
 }
 
 export function MotionWild({ color, size = GLYPH_BOX }: { color: string; size?: number }) {
+  if (useLine()) return <Drawn source={LINE['motion-wild']} color={color} size={size} />;
   return <Drawn source={require('../../assets/motion-wild.png')} color={color} size={size} />;
 }
 
 export function MotionStorm({ color, size = GLYPH_BOX }: { color: string; size?: number }) {
+  if (useLine()) return <Drawn source={LINE['motion-storm']} color={color} size={size} />;
   return <Drawn source={require('../../assets/motion-storm.png')} color={color} size={size} />;
 }
 
@@ -534,19 +605,23 @@ export function MotionStorm({ color, size = GLYPH_BOX }: { color: string; size?:
  * refresh or clipboard. */
 
 export function Confirm({ color, size = GLYPH_BOX }: { color: string; size?: number }) {
+  if (useLine()) return <Drawn source={LINE['confirm']} color={color} size={size} />;
   return <Drawn source={require('../../assets/confirm.png')} color={color} size={size} />;
 }
 
 export function Retry({ color, size = GLYPH_BOX }: { color: string; size?: number }) {
+  if (useLine()) return <Drawn source={LINE['retry']} color={color} size={size} />;
   return <Drawn source={require('../../assets/retry.png')} color={color} size={size} />;
 }
 
 export function Copy({ color, size = GLYPH_BOX }: { color: string; size?: number }) {
+  if (useLine()) return <Drawn source={LINE['copy']} color={color} size={size} />;
   return <Drawn source={require('../../assets/copy.png')} color={color} size={size} />;
 }
 
 /** What's new: GlimStone's gift, rendered from web/scripts/glyphs.json like the others. */
 export function WhatsNew({ color, size = GLYPH_BOX }: { color: string; size?: number }) {
+  if (useLine()) return <Drawn source={LINE['whats-new']} color={color} size={size} />;
   return <Drawn source={require('../../assets/whats-new.png')} color={color} size={size} />;
 }
 
@@ -558,6 +633,7 @@ export function SpeedLimit({ color, size = GLYPH_BOX }: { color: string; size?: 
 
 /** Plus without its upright, for a count that steps down. */
 export function Minus({ color, size = GLYPH_BOX }: { color: string; size?: number }) {
+  if (useLine()) return <Drawn source={LINE['minus']} color={color} size={size} />;
   const u = unit(size, 10);
   return (
     <View style={{ width: size, height: size, alignItems: 'center', justifyContent: 'center' }}>
@@ -570,18 +646,22 @@ export function Minus({ color, size = GLYPH_BOX }: { color: string; size?: numbe
  * the web's IconSearch, IconFilter, IconRestore and IconEmpty. */
 
 export function Search({ color, size = GLYPH_BOX }: { color: string; size?: number }) {
+  if (useLine()) return <Drawn source={LINE['search']} color={color} size={size} />;
   return <Drawn source={require('../../assets/search.png')} color={color} size={size} />;
 }
 
 export function Filter({ color, size = GLYPH_BOX }: { color: string; size?: number }) {
+  if (useLine()) return <Drawn source={LINE['filter']} color={color} size={size} />;
   return <Drawn source={require('../../assets/filter.png')} color={color} size={size} />;
 }
 
 export function Restore({ color, size = GLYPH_BOX }: { color: string; size?: number }) {
+  if (useLine()) return <Drawn source={LINE['restore']} color={color} size={size} />;
   return <Drawn source={require('../../assets/restore.png')} color={color} size={size} />;
 }
 
 export function Empty({ color, size = GLYPH_BOX }: { color: string; size?: number }) {
+  if (useLine()) return <Drawn source={LINE['empty']} color={color} size={size} />;
   return <Drawn source={require('../../assets/empty.png')} color={color} size={size} />;
 }
 
@@ -589,14 +669,17 @@ export function Empty({ color, size = GLYPH_BOX }: { color: string; size?: numbe
  * IconPin, IconPencil and IconSave. */
 
 export function Pin({ color, size = GLYPH_BOX }: { color: string; size?: number }) {
+  if (useLine()) return <Drawn source={LINE['pin']} color={color} size={size} />;
   return <Drawn source={require('../../assets/pin.png')} color={color} size={size} />;
 }
 
 export function Pencil({ color, size = GLYPH_BOX }: { color: string; size?: number }) {
+  if (useLine()) return <Drawn source={LINE['pencil']} color={color} size={size} />;
   return <Drawn source={require('../../assets/pencil.png')} color={color} size={size} />;
 }
 
 export function Save({ color, size = GLYPH_BOX }: { color: string; size?: number }) {
+  if (useLine()) return <Drawn source={LINE['save']} color={color} size={size} />;
   return <Drawn source={require('../../assets/save.png')} color={color} size={size} />;
 }
 
@@ -607,6 +690,7 @@ export function Save({ color, size = GLYPH_BOX }: { color: string; size?: number
  * `hole` paints the ring's inside and its opening, for the reason Gear gives.
  */
 export function Power({ color, hole, size = GLYPH_BOX }: { color: string; hole: string; size?: number }) {
+  if (useLine()) return <Drawn source={LINE['power']} color={color} size={size} />;
   const u = unit(size, 15);
   const at = (left: number, top: number, width: number, height: number) => ({
     position: 'absolute' as const,
@@ -636,7 +720,7 @@ const styles = StyleSheet.create({
   },
   // No fontSize here: it comes off BADGE_INK at render time, so the square and
   // the thing inside it cannot change independently.
-  symbol: { fontWeight: '700' },
+  symbol: { fontWeight: '600' },
   fill: { width: '100%', height: '100%' },
   // A size of its own although the insets would give one: a bundled image
   // brings its pixel size as a default, and that wins over the insets.
@@ -781,6 +865,7 @@ export function FirefoxMark() {
  * built the same way from two filled bars, so the two marks match.
  */
 export function Cross({ color, size = GLYPH_BOX }: { color: string; size?: number }) {
+  if (useLine()) return <Drawn source={LINE['close']} color={color} size={size} />;
   // Turned 45 degrees, the 10-unit arms reach about 9 units each way.
   const u = unit(size, 9);
   const bar = { position: 'absolute' as const, backgroundColor: color, borderRadius: 1.4 * u };
@@ -799,6 +884,7 @@ export function Cross({ color, size = GLYPH_BOX }: { color: string; size?: numbe
  * backwards, which is a check with real geometry rather than a thick stroke.
  */
 export function Check({ color, size = GLYPH_BOX }: { color: string; size?: number }) {
+  if (useLine()) return <Drawn source={LINE['check']} color={color} size={size} />;
   // The L is 11 across and 6 up; turned, it spans about 11.8 by 8.2 units, and
   // the width is what fills the box.
   const u = unit(size, 11.8);
@@ -829,6 +915,7 @@ export function Check({ color, size = GLYPH_BOX }: { color: string; size?: numbe
  * would be there, and the words underneath say why it is not.
  */
 export function Folder({ color, size = GLYPH_BOX }: { color: string; size?: number }) {
+  if (useLine()) return <Drawn source={LINE['folder']} color={color} size={size} />;
   // Wider than it is tall (13 across against 2 + 9 less their 0.6 overlap), so
   // the width fills the box.
   const u = unit(size, 13);
@@ -856,6 +943,7 @@ export function Folder({ color, size = GLYPH_BOX }: { color: string; size?: numb
  * no badge for. The web draws the same meaning as IconMore.
  */
 export function More({ color, size = GLYPH_BOX }: { color: string; size?: number }) {
+  if (useLine()) return <Drawn source={LINE['more']} color={color} size={size} />;
   // Three dots of 3 with gaps of 2.5 span 14 units.
   const u = unit(size, 14);
   const dot = { width: 3 * u, height: 3 * u, borderRadius: 1.5 * u, backgroundColor: color };

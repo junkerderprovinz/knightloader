@@ -83,7 +83,7 @@ export function PriorityLadder({
     // names past them without starting the picture over at every step.
     <PriorityFlow backends={resting.map((id) => ({ id, name: labelFor(id) }))} label={title} glyph={glyph}>
       <p data-new="priority-start-names" dir="ltr" style={entryBand(resting.length)} className="flex items-center ps-1.5">
-        <span dir="auto" className="line-clamp-2 break-words text-[13px] leading-[15px] text-carbon-text">
+        <span dir="auto" className="line-clamp-2 break-words text-[13px] leading-[15px] text-stone-text">
           {entry}
         </span>
       </p>
@@ -110,7 +110,7 @@ export function PriorityLadder({
               // A carried row floats over the others, so it takes a ground of
               // its own. select-none keeps a drag from selecting the names.
               className={`flex min-h-0 flex-1 cursor-grab select-none items-center gap-1 rounded-[var(--radius-control)]
-                ps-1.5 pe-1 text-carbon-textSub active:cursor-grabbing ${carried ? 'bg-carbon-surface2' : ''} ${look}`}
+                ps-1.5 pe-1 text-stone-textSub active:cursor-grabbing ${carried ? 'bg-stone-surface2' : ''} ${look}`}
               onPointerDown={(e) => drag.press(e, id)}
             >
               {/* The name comes first, right beside its station, in the type
@@ -119,7 +119,7 @@ export function PriorityLadder({
               <span className="flex min-w-0 flex-1 items-center">
                 <span
                   dir="auto"
-                  className={`line-clamp-2 break-words text-[13px] leading-[15px] text-carbon-text ${trouble ? 'opacity-55' : ''}`}
+                  className={`line-clamp-2 break-words text-[13px] leading-[15px] text-stone-text ${trouble ? 'opacity-55' : ''}`}
                 >
                   {labelFor(id)}
                 </span>
@@ -184,7 +184,7 @@ export function PriorityCard({
       <SectionTitle hint={hint} right={right}>
         {title}
       </SectionTitle>
-      <p className="text-sm text-carbon-textSub">{intro}</p>
+      <p className="text-sm text-stone-textSub">{intro}</p>
       {children}
     </Card>
   );

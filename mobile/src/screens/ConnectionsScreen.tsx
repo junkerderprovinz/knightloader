@@ -15,9 +15,9 @@ import { useAppearance } from '../theme/AppearanceContext';
 import { contentMax, useWide } from '../theme/layout';
 import { TYPE } from '../theme/tokens';
 import { useT } from '../i18n/I18nContext';
-import IconBadge, { Connect, Gear, Plus, boxForInk } from '../components/IconBadge';
+import IconBadge, { Connect, Gear, Plus } from '../components/IconBadge';
 import SpeedGraph from '../components/SpeedGraph';
-import { CardButton, DefaultBadge, GlimButton, StatusBadge, ThisDeviceBadge } from '../components/glim';
+import { CardButton, DefaultBadge, EmptyState, GlimButton, StatusBadge, ThisDeviceBadge } from '../components/glim';
 import { aggregate, fetchInstanceStats, fmtBytes, fmtSpeed, type InstanceStats } from '../api/stats';
 import { Text } from '../components/Text';
 import { Arrive, MovingList } from '../components/Moving';
@@ -131,13 +131,13 @@ function behindKind(t: ReturnType<typeof useT>['t'], d: BehindDevice): string {
 
 /** The card of a phone, an extension or a device left behind. */
 function DeviceCard({ name, hue, badges, line }: { name: string; hue?: string; badges: ReactNode; line: string }) {
-  const { c, corners, rainbow } = useAppearance();
+  const { c, card, corners, rainbow } = useAppearance();
   return (
     <View
       style={[
         styles.row,
-        { backgroundColor: c.surface, ...corners.card },
-        hue && !rainbow.reactive ? { backgroundColor: blend(c.surface, hue, 0.16) } : null,
+        { backgroundColor: card.surface, ...corners.card },
+        hue && !rainbow.reactive ? { backgroundColor: blend(card.surface, hue, 0.16) } : null,
       ]}
     >
       <View style={styles.rowMark}>
@@ -186,7 +186,7 @@ export default function ConnectionsScreen({
   onOpenSettings: () => void;
 }) {
   const { t, lang } = useT();
-  const { c, accent, corners, hueAt, rainbow } = useAppearance();
+  const { c, card, accent, corners, hueAt, rainbow } = useAppearance();
   const wide = useWide();
   const [connections, setConnections] = useState<ServerConnection[]>([]);
   const [loaded, setLoaded] = useState(false);
@@ -441,11 +441,13 @@ export default function ConnectionsScreen({
                   the top line and the graph sits under them inside the same
                   card, so the group's numbers and the group's curve are one
                   object rather than two saying the same thing. */}
-              <Arrive style={[styles.summary, { backgroundColor: c.surface, ...corners.card }]}>
+              <Arrive style={[styles.summary, { backgroundColor: card.surface, ...corners.card }]}>
                 <View style={styles.summaryTop}>
                   <View style={styles.summaryText}>
                     <Text style={[styles.summaryTitle, { color: c.text }]}>{t('overview.title')}</Text>
-                    <FiguresLine style={[styles.summaryLine, { color: c.textMuted }]} speed={gesamt.speed}>
+                    {/* The graph below carries the speed, so the figures may
+                        take a second line and never lose a word. */}
+                    <Text style={[styles.summaryLine, { color: c.textMuted }]} numberOfLines={2}>
                       {[
                         t('overview.connected', { n: gesamt.online, total: gesamt.total }),
                         gesamt.files === 1 ? t('instance.filesOne') : t('instance.files', { n: gesamt.files }),
@@ -453,7 +455,7 @@ export default function ConnectionsScreen({
                       ]
                         .filter(Boolean)
                         .join(' · ')}
-                    </FiguresLine>
+                    </Text>
                   </View>
                   {/* Only offered when at least one instance answered: a start
                       button over a group that is entirely unreachable promises
@@ -557,9 +559,9 @@ export default function ConnectionsScreen({
               <CardButton
                 style={[
                   styles.row,
-                  { backgroundColor: c.surface, ...corners.card },
+                  { backgroundColor: card.surface, ...corners.card },
                   hue && (!rainbow.reactive || laeuft)
-                    ? { backgroundColor: blend(c.surface, hue, laeuft ? 0.22 : 0.16) }
+                    ? { backgroundColor: blend(card.surface, hue, laeuft ? 0.22 : 0.16) }
                     : null,
                 ]}
                 onPress={() => activate(item)}
@@ -621,28 +623,22 @@ export default function ConnectionsScreen({
             </Arrive>
           );
         }}
-        /* The shared empty state: a card, a muted glyph at reduced opacity, a
-           muted line, the one action. Without the card the screen a fresh
-           install shows is text floating on the page ground, while every other
-           surface in the app is built out of cards.
-
-           The glyph's size is the role's own number, 26 points of ink as an
-           empty state takes in the web UI, converted through boxForInk because
-           a drawn glyph fills less than the box it is handed. */
+        /* What a fresh install shows, with the one way on from it. */
         ListEmptyComponent={
           loaded ? (
-            <Arrive style={[styles.empty, { backgroundColor: c.surface, ...corners.card }]}>
-              <View style={styles.emptyIcon}>
-                <Connect color={c.textMuted} size={boxForInk(26)} />
-              </View>
-              <Text style={[styles.emptyText, { color: c.textMuted }]}>{t('connections.empty')}</Text>
-              <GlimButton
-                hue={0}
-                label={t('connections.emptyButton')}
-                icon={(ink) => <Plus color={ink} />}
-                onPress={onAddPress}
-              />
-            </Arrive>
+            <EmptyState
+              glyph={Connect}
+              title={t('connections.empty')}
+              style={styles.empty}
+              action={
+                <GlimButton
+                  hue={0}
+                  label={t('connections.emptyButton')}
+                  icon={(ink) => <Plus color={ink} />}
+                  onPress={onAddPress}
+                />
+              }
+            />
           ) : undefined
         }
       />
@@ -711,7 +707,7 @@ const styles = StyleSheet.create({
   // under it because this top bar also holds the badges. A wordmark stands
   // outside the type scale, and 20 is the size the web interface's rail gives
   // the same name.
-  title: { fontSize: 20, fontWeight: '700', letterSpacing: -0.5 },
+  title: { fontSize: 20, fontWeight: '600', letterSpacing: -0.5 },
   badgeRow: { flexDirection: 'row', gap: 10 },
   list: { ...capped, paddingHorizontal: 16, paddingBottom: 32, gap: 8 },
   // The cell is what two cards on a tablet's line share. The card fills it, so
@@ -727,7 +723,7 @@ const styles = StyleSheet.create({
   },
   columns: { gap: 8 },
   devices: { marginTop: 16 },
-  devicesTitle: { fontSize: TYPE.meta, fontWeight: '600', textTransform: 'uppercase', letterSpacing: 0.5, marginBottom: 8 },
+  devicesTitle: { fontSize: TYPE.section, fontWeight: '600', marginBottom: 8 },
   devicesHead: { flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 8 },
   devicesHeadTitle: { marginBottom: 0 },
   deviceColumn: { gap: 8 },
@@ -754,9 +750,5 @@ const styles = StyleSheet.create({
   figures: { flexDirection: 'row' },
   figuresRest: { flexShrink: 1 },
   figuresSpeed: { flexShrink: 0 },
-  // The empty state's own card. The padding is the card's; the ground and the
-  // radius are applied at the call site from the resolved tokens.
-  empty: { alignItems: 'center', marginTop: 48, gap: 14, paddingVertical: 28, paddingHorizontal: 24 },
-  emptyIcon: { opacity: 0.5 },
-  emptyText: { fontSize: TYPE.body, textAlign: 'center' },
+  empty: { marginTop: 48 },
 });

@@ -152,6 +152,6 @@ const styles = StyleSheet.create({
   card: { marginTop: 24 },
   probing: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 12 },
   probingText: { fontSize: TYPE.subline },
-  label: { fontSize: TYPE.meta, marginTop: 12, marginBottom: 6, letterSpacing: 0.6 },
+  label: { fontSize: TYPE.meta, marginTop: 12, marginBottom: 6 },
   firstLabel: { marginTop: 0 },
 });

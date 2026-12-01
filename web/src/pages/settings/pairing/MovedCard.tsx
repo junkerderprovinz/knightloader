@@ -11,9 +11,9 @@ export function MovedCard({ left, hue }: { left: string[]; hue?: number }) {
     <Card hue={hue} className="flex flex-col gap-4">
       <SectionTitle>{t('pairing.movedTitle')}</SectionTitle>
       <div className="flex flex-col gap-2">
-        <p className="text-sm text-carbon-text">{t('pairing.moved')}</p>
+        <p className="text-sm text-stone-text">{t('pairing.moved')}</p>
         {left.length > 0 && (
-          <p className="text-sm text-carbon-textSub">{t('pairing.oldPhrase', { names: listOf(lang, left) })}</p>
+          <p className="text-sm text-stone-textSub">{t('pairing.oldPhrase', { names: listOf(lang, left) })}</p>
         )}
       </div>
     </Card>

@@ -44,19 +44,19 @@ export function ListKeysCard({ hue }: { hue: number }) {
       <div className="p-5 pb-0">
         <SectionTitle hint={t('settings.shortcuts.listHint')}>{t('settings.shortcuts.listTitle')}</SectionTitle>
       </div>
-      <div className="flex flex-col divide-y divide-carbon-border/60">
+      <div className="flex flex-col divide-y divide-stone-border/60">
         {keyRows(rtl).map((row) => (
           // Too narrow for both, the keys move under the sentence, which is
           // never cut.
           <div key={row.label} className="flex flex-wrap items-center gap-x-3 gap-y-1.5 px-4 py-2.5">
-            <span className="min-w-[min(100%,11rem)] flex-1 text-sm text-carbon-text">{t(row.label)}</span>
+            <span className="min-w-[min(100%,11rem)] flex-1 text-sm text-stone-text">{t(row.label)}</span>
             {/* One keycap per chord, so no separator needs translating. */}
             <div className="ms-auto flex shrink-0 items-center gap-1.5">
               {row.combos.map((combo) => (
                 <kbd
                   key={combo}
-                  className="glim-num rounded-[var(--radius-control)] bg-carbon-surface2 px-2 py-1 text-meta
-                    font-medium text-carbon-textSub"
+                  className="glim-num rounded-[var(--radius-control)] bg-stone-surface2 px-2 py-1 text-meta
+                    font-medium text-stone-textSub"
                 >
                   {formatShortcut(combo, t)}
                 </kbd>

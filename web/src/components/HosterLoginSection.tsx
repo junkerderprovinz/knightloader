@@ -263,7 +263,7 @@ export function HosterLoginSection({
       )}
 
       {unreadable.length > 0 && (
-        <p className="text-xs text-carbon-textMuted">
+        <p className="text-xs text-stone-textMuted">
           {t('siteLogins.unreadable', { browsers: new Intl.ListFormat(lang, { type: 'conjunction' }).format(unreadable) })}
         </p>
       )}
@@ -377,7 +377,7 @@ function ConfirmRemoveLogin({
         </>
       }
     >
-      <p className="text-sm text-carbon-text">{t('accounts.removeConfirm', { name })}</p>
+      <p className="text-sm text-stone-text">{t('accounts.removeConfirm', { name })}</p>
     </Modal>
   );
 }
@@ -770,7 +770,7 @@ function HosterLoginDialog({
               <p
                 id="hoster-code-note"
                 role={codeWrong ? 'alert' : undefined}
-                className={`text-meta ${codeWrong ? 'text-statusFail' : 'text-carbon-textMuted'}`}
+                className={`text-meta ${codeWrong ? 'text-statusFail' : 'text-stone-textMuted'}`}
               >
                 {codeNote}
               </p>
@@ -795,7 +795,7 @@ function HosterLoginDialog({
           )}
           {editing?.signInSite && (
             <div className="flex flex-wrap items-center justify-end gap-x-4 gap-y-2">
-              <p className="min-w-0 flex-[1_1_12.5rem] text-sm text-carbon-textMuted">{t('accounts.hoster.signInHereHint')}</p>
+              <p className="min-w-0 flex-[1_1_12.5rem] text-sm text-stone-textMuted">{t('accounts.hoster.signInHereHint')}</p>
               <SignInHereButton
                 site={signInPageOf(editing)}
                 hue={1}

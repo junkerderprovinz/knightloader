@@ -117,11 +117,11 @@ function useDrawAndStrike(): {
 // filled with the accent. No `gap` here: the centred modes need none, and two
 // gap utilities on one element resolve by stylesheet order.
 export const navBase =
-  'glim-nav-row relative flex items-center rounded-[var(--radius-pill)] px-3 py-2.5 text-body font-medium transition duration-150 select-none';
+  'glim-nav-row relative flex items-center rounded-[var(--radius-pill)] px-3 py-2.5 text-body font-medium transition select-none';
 const navActive = 'glim-active bg-accent text-accentContrast';
 // The 2px nudge toward the content makes hover readable on a quiet rail.
 export const navInactive =
-  'text-[var(--sidebar-text)] hover:bg-hover hover:text-carbon-text motion-safe:hover:translate-x-0.5 motion-safe:hover:rtl:-translate-x-0.5';
+  'text-[var(--sidebar-text)] hover:bg-hover hover:text-stone-text motion-safe:hover:translate-x-0.5 motion-safe:hover:rtl:-translate-x-0.5';
 
 // In rainbow mode the glyph takes the row's hue.
 export const navHued = 'glim-hue glim-hue-icon';
@@ -282,14 +282,13 @@ export function Sidebar() {
   }
 
   return (
-    // A card with the card radius and no shadow (GlimStone 1.8.0), on its own
-    // sidebar surface token. overflow-hidden keeps the logo inside the rounded
+    // GlimStone's rail: the card radius on a stone of its own, with the light
+    // engine's edge and no shadow. overflow-hidden keeps the logo inside the rounded
     // corner, which also makes the rail a scroller: anything that opens beside
     // it must portal to <body> (see EventBell.tsx). The narrow width, 85px, is
     // GlimStone's.
     <aside
-      className={`flex h-full shrink-0 flex-col overflow-hidden rounded-[var(--radius-card)]
-        bg-carbon-sidebar ${narrow ? 'w-[85px]' : 'w-56'}`}
+      className={`glim-sidebar flex h-full shrink-0 flex-col overflow-hidden ${narrow ? 'w-[85px]' : 'w-56'}`}
     >
       {/* The logo above the name; the narrow rail drops the name and shrinks
           the logo to fit. */}
@@ -311,7 +310,7 @@ export function Sidebar() {
           data-egg={egg.state}
           dangerouslySetInnerHTML={{ __html: logoInline }}
         />
-        {!narrow && <span className="text-xl font-bold tracking-tight text-carbon-text">KnightLoader</span>}
+        {!narrow && <span className="text-xl font-bold tracking-tight text-stone-text">KnightLoader</span>}
       </NavLink>
 
       <nav data-nav-rail className={`flex flex-col gap-1 flex-1 ${narrow ? 'p-2' : 'p-3'}`}>
@@ -353,8 +352,8 @@ export function Sidebar() {
 // make the segments equal whatever their words, so the filled one keeps its
 // shape from page to page (GlimStone, "The bottom bar").
 export const barSegment =
-  'relative flex min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-[var(--radius-pill)] text-meta font-medium leading-[14px] transition-colors duration-150 select-none';
-export const barIdle = 'text-[var(--sidebar-text)] hover:bg-hover hover:text-carbon-text';
+  'relative flex min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-[var(--radius-pill)] text-meta font-medium leading-[14px] transition-colors select-none';
+export const barIdle = 'text-[var(--sidebar-text)] hover:bg-hover hover:text-stone-text';
 
 /** The smallest the bar's words go; a word too long even then is cut. */
 const BAR_WORD_FLOOR = 10;
@@ -422,8 +421,8 @@ export function BarBody({
   const count = settled > 0 && (
     <span
       key={settled}
-      className={`kl-count glim-num absolute rounded-[var(--radius-pill)] bg-carbon-textSub px-1 py-px text-meta font-semibold
-        leading-none text-carbon-background [.glim-active_&]:bg-accentContrast [.glim-active_&]:text-accent
+      className={`kl-count glim-num absolute rounded-[var(--radius-pill)] bg-stone-textSub px-1 py-px text-meta font-semibold
+        leading-none text-stone-ground [.glim-active_&]:bg-accentContrast [.glim-active_&]:text-accent
         ${glyph ? '-top-1.5 start-3.5' : 'end-0.5 top-0.5'}`}
     >
       {settled > 99 ? '99+' : settled}
@@ -533,7 +532,7 @@ function BarMore({
 
 /** A row of the More sheet: the entry's glyph tile, its name and its count. */
 const sheetRow =
-  'glim-row flex w-full items-center gap-3 rounded-[var(--radius-control)] px-2 py-2 text-start text-body text-carbon-text hover:bg-hover';
+  'glim-row flex w-full items-center gap-3 rounded-[var(--radius-control)] px-2 py-2 text-start text-body text-stone-text hover:bg-hover';
 
 /**
  * PhoneBar is the rail at phone width: a card along the bottom, where a thumb
@@ -588,7 +587,7 @@ function PhoneBar({
   return (
     // order-last draws it under the page while it stays ahead of the page in
     // the document, where the rail is.
-    <nav ref={bar} data-new="phone-bar" className="relative order-last flex h-12 shrink-0 gap-0.5 rounded-[var(--radius-card)] bg-carbon-sidebar p-1">
+    <nav ref={bar} data-new="phone-bar" className="relative order-last flex h-12 shrink-0 gap-0.5 rounded-[var(--radius-card)] bg-stone-sidebar p-1">
       {showOverview && <BarItem to="/" end hue={overview} mode={mode} label={t('nav.overview')} icon={<IconDashboard />} badge={needs} />}
       <BarItem to="/downloads" hue={downloads} mode={mode} label={t('nav.downloads')} icon={<IconDownloadArrow />} badge={active} />
       <BarItem to="/collector" hue={collector} mode={mode} label={t('nav.collector')} icon={<IconCollector />} badge={collected} />
@@ -626,11 +625,11 @@ function PhoneBar({
                 key={p.to}
                 to={p.to}
                 onClick={() => setSheet(false)}
-                className={({ isActive }) => `${sheetRow} ${isActive ? 'glim-active' : ''}`}
+                className={({ isActive }) => `${sheetRow} ${isActive ? 'glim-active glim-row-current' : ''}`}
               >
                 <IconTile icon={p.icon} hue={p.hue} />
                 <span className="min-w-0 flex-1 truncate">{p.label}</span>
-                <IconForward aria-hidden width={14} height={14} className="shrink-0 text-carbon-textMuted rtl:-scale-x-100" />
+                <IconForward aria-hidden width={14} height={14} className="shrink-0 text-stone-textMuted rtl:-scale-x-100" />
               </NavLink>
             ))}
             <button
@@ -644,11 +643,11 @@ function PhoneBar({
               <IconTile icon={<IconNotifications />} hue={bell} />
               <span className="min-w-0 flex-1 truncate">{t('events.title')}</span>
               {unread > 0 && (
-                <span className="glim-num rounded-[var(--radius-pill)] bg-carbon-surface3 px-1.5 py-0.5 text-meta font-semibold leading-none text-carbon-text">
+                <span className="glim-num rounded-[var(--radius-pill)] bg-stone-surface3 px-1.5 py-0.5 text-meta font-semibold leading-none text-stone-text">
                   {unread > 99 ? '99+' : unread}
                 </span>
               )}
-              <IconForward aria-hidden width={14} height={14} className="shrink-0 text-carbon-textMuted rtl:-scale-x-100" />
+              <IconForward aria-hidden width={14} height={14} className="shrink-0 text-stone-textMuted rtl:-scale-x-100" />
             </button>
           </div>
         </Modal>

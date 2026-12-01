@@ -1,6 +1,7 @@
 import { I18nManager, type TextStyle } from 'react-native';
 import type { Shape } from './appearance';
-import { INK_LIGHTNESS, accentInks, darkenTo, lightenTo, validHex } from './contrast';
+import { INK_LIGHTNESS, accentInks, darkenTo, lightenTo, stoneOf, validHex } from './contrast';
+import { FLAT_SURFACE2, FLOATING_QUIET, HOVER_CHROMA, RAMPS, type Look, type Step } from './stone';
 
 // GlimStone's palette, as this app's tokens.
 //
@@ -10,10 +11,10 @@ import { INK_LIGHTNESS, accentInks, darkenTo, lightenTo, validHex } from './cont
 // language. The token names are the contract; these are the values behind them.
 //
 // React Native has no custom properties and no cascade, so the mechanism
-// differs although the values do not: where the web sets `--carbon-bg` on :root
-// and lets every component read it, this exposes one resolved object through a
-// context (see AppearanceContext). A component asks for a token by name and
-// never learns which theme, accent or rainbow position produced it.
+// differs although the values do not: where the web sets `--stone-ground` on
+// :root and lets every component read it, this exposes one resolved object
+// through a context (see AppearanceContext). A component asks for a token by
+// name and never learns which theme, accent or rainbow position produced it.
 
 export interface Palette {
   bg: string;
@@ -21,57 +22,62 @@ export interface Palette {
   surface: string;
   surface2: string;
   surface3: string;
+  /** What a quiet button and an icon badge rest on: surface2, one step up in
+   *  a window or a toast on the dark ramps. */
+  quiet: string;
   hover: string;
-  /**
-   * Hover for something already filled with surface3, such as the neutral
-   * button or a raised segment.
-   *
-   * One step further from the surface in each theme, lighter on dark and darker
-   * on light, which is why it cannot be a brightness step: one brightness value
-   * moves in one direction only. Nothing on this surface reads it yet, and it is
-   * in the palette because a ramp that stops at surface3 sends every control
-   * sitting on surface3 back down to `hover`, where it dims instead.
-   */
+  /** Hover for something already filled with surface3, such as the neutral
+   *  button or a raised segment: one step further from the surface. */
   hoverRaised: string;
-  /**
-   * The track of a switch that is off. On the light ramp surface3 stands too
-   * close to a card and to the knob to see, so it goes down to 3:1 against both
-   * (GlimStone 4.2.0).
-   */
+  /** The track of a switch that is off, at 3:1 against the card and the knob. */
   toggleOff: string;
+  /** The switch's knob while off. On, it takes the fill's ink. */
+  toggleKnob: string;
+  /** The surface a menu, a list, a sheet or a window floats on, one step off
+   *  the card it opens over, so it needs no frame. */
+  overlay: string;
   border: string;
 
   text: string;
   textSub: string;
   textMuted: string;
-  /** A field's placeholder: muted text falls under 4.5:1 on a raised field, so
-   *  it takes the sub step, the dimmest that reads on every field fill. */
+  /** A field's placeholder: muted text falls under 4.5:1 on a field, so it
+   *  takes the sub step, the dimmest that reads on every field fill. */
   fieldPlaceholder: string;
+  /** A field at rest, a translucent wash that reads on any ground. */
+  field: string;
+  /** A field while it has focus. */
+  fieldFocus: string;
+  /** The faint line under a field's top edge that sinks it into its ground. */
+  fieldSink: string;
+  /** The quiet wash a tile rests on. */
+  tileRest: string;
+  /** A disabled control's faint wash, and its words at 38% of the text colour. */
+  disabledWash: string;
+  disabledText: string;
 
   /**
-   * The five state families, each in all three steps: `text` is the word, `bg`
-   * the ground it sits on, `solid` the filled thing.
-   *
-   * A ground built by appending an alpha pair to a hex string is not a token:
-   * it cannot differ between the two themes, nothing can find it, and changing
-   * its strength becomes a search for a two-character literal.
-   *
-   * `info` is here although nothing on this surface shows an info state yet. A
-   * family missing from the palette is a family the next screen invents a
-   * colour for.
+   * The five state families: `text` is the word, `bg` the ground it sits on,
+   * `solid` the mark, and for the three a button can wear, `wash` that
+   * button's fill under the family's own text.
    */
   statusOkText: string;
   statusOkBg: string;
   statusOkSolid: string;
+  statusOkWash: string;
   statusFailText: string;
   statusFailBg: string;
   statusFailSolid: string;
+  statusFailWash: string;
   statusWarnText: string;
   statusWarnBg: string;
   statusWarnSolid: string;
+  statusWarnWash: string;
   /** The quiet end of the warn family, for a notice that explains rather than
    *  warns: the ground of UnavailableNotice. */
   statusWarnBgSoft: string;
+  /** The opaque warn ground a small chip wears, where the plain one is for panels. */
+  statusWarnBgStrong: string;
   statusInfoText: string;
   statusInfoBg: string;
   statusInfoSolid: string;
@@ -79,24 +85,16 @@ export interface Palette {
   statusNeutralBg: string;
   statusNeutralSolid: string;
 
-  /**
-   * The ground behind a floating window, as a token rather than a value typed
-   * into whichever component floats one (GlimStone 1.11.0). A literal per
-   * component ends as several scrims at several strengths with nothing able to
-   * notice.
-   *
-   * Two values, one per theme, which a single literal cannot express: a light
-   * page reaches the same separation with less ink, so the alpha that stops the
-   * eye reading through on #161616 is heavier than #f4f4f4 needs.
-   */
+  /** The ground behind a floating window. A phone has no backdrop blur, so this
+   *  carries the whole separation. */
   scrim: string;
 
   /**
    * Brand marks at rest, on a neutral button (GlimStone's `--brand-*`). A
-   * published brand colour is drawn for white or for its own fill, so on this
-   * palette's surface2 each fails 3:1 in one of the two themes: the warm ones
-   * are deepened for light and the dark ones lightened for dark. The true
-   * colour is the pressed fill, in BRAND below.
+   * published brand colour is drawn for white or for its own fill, so on
+   * surface2 each fails 3:1 in one of the two themes: the warm ones are
+   * deepened for light and the dark ones lightened for dark. The true colour is
+   * the pressed fill, in BRAND below.
    */
   brandCoffee: string;
   brandBitcoin: string;
@@ -111,129 +109,152 @@ export interface Palette {
   tileEdge?: string;
 }
 
-// Ground and surfaces are IBM Carbon's neutral greys rather than a warm
-// near-black, which reads as brown next to any sibling app on this palette.
-export const DARK: Palette = {
-  bg: '#161616',
-  sidebar: '#262626',
-  surface: '#262626',
-  surface2: '#393939',
-  surface3: '#525252',
-  hover: '#353535',
-  hoverRaised: '#6f6f6f',
-  toggleOff: '#525252',
-  border: '#393939',
+type Scheme = 'dark' | 'light';
 
-  text: '#f4f4f4',
-  textSub: '#c6c6c6',
-  textMuted: '#8d8d8d',
-  fieldPlaceholder: '#c6c6c6',
+/** `color-mix(in srgb, hex share, transparent)` as rgba, since React Native has no color-mix. */
+function share(hex: string, alpha: number): string {
+  const n = parseInt(hex.slice(1), 16);
+  return `rgba(${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255}, ${alpha})`;
+}
 
-  statusOkText: '#6fdc8c',
-  statusOkBg: 'rgba(111, 220, 140, 0.13)',
-  statusOkSolid: '#6fdc8c',
-  statusFailText: '#ff8389',
-  statusFailBg: 'rgba(255, 131, 137, 0.14)',
-  statusFailSolid: '#ff8389',
-  // Orange since GlimStone 3.2.0, so yellow only ever means the accent: a
-  // yellow warning beside a Sunflower button made the two look alike.
-  statusWarnText: '#FF832B',
-  statusWarnBg: 'rgba(255, 131, 43, 0.12)',
-  statusWarnSolid: '#FF832B',
-  statusWarnBgSoft: 'rgba(255, 131, 43, 0.06)',
-  statusInfoText: '#FCC419',
-  statusInfoBg: 'rgba(252, 196, 25, 0.13)',
-  statusInfoSolid: '#FCC419',
-  statusNeutralText: '#a8a8a8',
-  statusNeutralBg: 'rgba(255, 255, 255, 0.05)',
-  statusNeutralSolid: '#8d8d8d',
+// The state hues are tokens.css's OKLCH values in hex. The grounds and washes
+// are the shares it mixes from each solid: a ground of 8 to 14%, a button 17%.
+const OK = { dark: '#78d694', light: '#1a763f' };
+const FAIL = { dark: '#f68482', light: '#be2e31' };
+const WARN = { dark: '#fb9d59', light: '#b2580b' };
 
-  // .72, the value tokens.css carries on a dark ground, where the web adds a
-  // blur beneath it. Without the blur the darkening does that work alone, and
-  // any lighter the eye keeps reading the page behind the panel.
-  scrim: 'rgba(0, 0, 0, 0.72)',
+type Fixed = Omit<Palette, keyof ReturnType<typeof stoneSteps> | 'disabledText' | 'tileEdge'>;
 
-  // On #393939 these measure 8.6, 5.0, 5.1, 11.6 and 4.6 to 1, the
-  // extension's values.
-  brandCoffee: '#ffdd00',
-  brandBitcoin: '#f7931a',
-  brandPaypal: '#4fb5f0',
-  brandGithub: '#ffffff',
-  brandDiscord: '#949cf7',
-  // 3.1 and 3.7 to 1, the web interface's values.
-  brandWindows: '#2b88d8',
-  brandDocker: '#2396ed',
+const FIXED: Record<Scheme, Fixed> = {
+  dark: {
+    field: 'rgba(255, 255, 255, 0.075)',
+    fieldFocus: 'rgba(255, 255, 255, 0.13)',
+    fieldSink: 'inset 0 1px 0 rgba(0, 0, 0, 0.28)',
+    tileRest: 'rgba(255, 255, 255, 0.055)',
+    disabledWash: 'rgba(255, 255, 255, 0.06)',
+
+    statusOkText: OK.dark,
+    statusOkBg: share(OK.dark, 0.13),
+    statusOkSolid: OK.dark,
+    statusOkWash: share(OK.dark, 0.17),
+    statusFailText: '#fb9795',
+    statusFailBg: share(FAIL.dark, 0.14),
+    statusFailSolid: FAIL.dark,
+    statusFailWash: share(FAIL.dark, 0.17),
+    statusWarnText: WARN.dark,
+    statusWarnBg: share(WARN.dark, 0.12),
+    statusWarnSolid: WARN.dark,
+    statusWarnWash: share(WARN.dark, 0.17),
+    statusWarnBgSoft: share(WARN.dark, 0.06),
+    statusWarnBgStrong: '#36231a',
+    statusInfoText: '#FCC419',
+    statusInfoBg: 'rgba(252, 196, 25, 0.13)',
+    statusInfoSolid: '#FCC419',
+    statusNeutralText: '#a8a8a8',
+    statusNeutralBg: 'rgba(255, 255, 255, 0.05)',
+    statusNeutralSolid: '#8d8d8d',
+
+    scrim: 'rgba(0, 0, 0, 0.5)',
+
+    brandCoffee: '#ffdd00',
+    brandBitcoin: '#f7931a',
+    brandPaypal: '#4fb5f0',
+    brandGithub: '#ffffff',
+    brandDiscord: '#949cf7',
+    brandWindows: '#2b88d8',
+    brandDocker: '#2396ed',
+  },
+  light: {
+    field: 'rgba(0, 0, 0, 0.05)',
+    fieldFocus: '#ffffff',
+    fieldSink: 'inset 0 1px 0 rgba(0, 0, 0, 0.05)',
+    tileRest: 'rgba(0, 0, 0, 0.045)',
+    disabledWash: 'rgba(0, 0, 0, 0.05)',
+
+    statusOkText: '#176938',
+    statusOkBg: share(OK.light, 0.11),
+    statusOkSolid: OK.light,
+    statusOkWash: share(OK.light, 0.17),
+    statusFailText: '#a92227',
+    statusFailBg: share(FAIL.light, 0.08),
+    statusFailSolid: FAIL.light,
+    statusFailWash: share(FAIL.light, 0.17),
+    statusWarnText: '#904607',
+    statusWarnBg: share(WARN.light, 0.08),
+    statusWarnSolid: WARN.light,
+    statusWarnWash: share(WARN.light, 0.17),
+    statusWarnBgSoft: share(WARN.light, 0.05),
+    statusWarnBgStrong: '#fff2e8',
+    statusInfoText: '#7c5e07',
+    statusInfoBg: 'rgba(124, 94, 7, 0.12)',
+    statusInfoSolid: '#A87D00',
+    statusNeutralText: '#6f6f6f',
+    statusNeutralBg: 'rgba(0, 0, 0, 0.045)',
+    statusNeutralSolid: '#8d8d8d',
+
+    scrim: 'rgba(0, 0, 0, 0.42)',
+
+    brandCoffee: '#8a6d00',
+    brandBitcoin: '#a85d00',
+    brandPaypal: '#003087',
+    brandGithub: '#181717',
+    brandDiscord: '#5865f2',
+    brandWindows: '#0078d4',
+    brandDocker: '#1d63ed',
+  },
 };
 
-// OLED, the dark palette on true black for OLED and AMOLED screens (GlimStone's
-// rule 43). The surfaces move one Carbon step down and keep their order, so the
-// hover still sits between the card and surface2 and hoverRaised stays the step
-// above surface3. The text, the brand marks, the state colours and the switch
-// track stay as dark has them: the first three were measured on lighter grounds
-// than they get here, and the track would fall to 1.6:1 on the card.
-export const OLED: Palette = {
-  ...DARK,
-  bg: '#000000',
-  sidebar: '#161616',
-  surface: '#161616',
-  surface2: '#262626',
-  surface3: '#393939',
-  hover: '#232323',
-  hoverRaised: '#525252',
-  border: '#262626',
-  tileEdge: 'rgba(255, 255, 255, 0.2)',
-};
+/**
+ * Where a palette is worn: on a card, inside a card without cards, which lies
+ * on the ground, or on what floats over the page, a window or a toast.
+ */
+export type Ground = 'card' | 'flat' | 'floating';
 
-// Carbon's light greys, mirroring the dark ramp step for step.
-export const LIGHT: Palette = {
-  bg: '#f4f4f4',
-  sidebar: '#ffffff',
-  surface: '#ffffff',
-  surface2: '#e8e8e8',
-  surface3: '#d1d1d1',
-  hover: '#e0e0e0',
-  hoverRaised: '#c6c6c6',
-  toggleOff: '#8d8d8d',
-  border: '#d1d1d1',
+/** The steps of one ramp for one accent. */
+function stoneSteps(look: Look, accent: string, ground: Ground) {
+  const ramp = RAMPS[look];
+  const at = (step: Step | string) => (typeof step === 'string' ? step : stoneOf(accent, ...step));
+  const flat = ground === 'flat';
+  const surface2 = at(flat ? FLAT_SURFACE2[look] : ramp.surface2);
+  return {
+    bg: at(ramp.ground),
+    sidebar: at(ramp.sidebar),
+    // What matches its card, such as the gap round a chosen swatch, matches
+    // the page once the card lies on it.
+    surface: at(flat ? ramp.ground : ramp.surface),
+    surface2,
+    surface3: at(ramp.surface3),
+    quiet: ground === 'floating' ? at(FLOATING_QUIET[look]) : surface2,
+    hover: stoneOf(accent, ramp.hover, HOVER_CHROMA, Infinity),
+    hoverRaised: at(ramp.hoverRaised),
+    toggleOff: at(ramp.toggleOff),
+    toggleKnob: at(ramp.toggleKnob),
+    overlay: at(ramp.overlay),
+    border: at(ramp.border),
+    text: at(ramp.text),
+    textSub: at(ramp.textSub),
+    textMuted: at(ramp.textMuted),
+    fieldPlaceholder: at(ramp.textSub),
+  };
+}
 
-  text: '#161616',
-  textSub: '#525252',
-  textMuted: '#6f6f6f',
-  fieldPlaceholder: '#525252',
-
-  statusOkText: '#0e6027',
-  statusOkBg: 'rgba(14, 96, 39, 0.11)',
-  statusOkSolid: '#198038',
-  statusFailText: '#da1e28',
-  statusFailBg: 'rgba(218, 30, 40, 0.10)',
-  statusFailSolid: '#da1e28',
-  statusWarnText: '#ba4e00',
-  statusWarnBg: 'rgba(186, 78, 0, 0.10)',
-  statusWarnSolid: '#ba4e00',
-  statusWarnBgSoft: 'rgba(186, 78, 0, 0.05)',
-  statusInfoText: '#7C5F07',
-  statusInfoBg: 'rgba(124, 95, 7, 0.12)',
-  statusInfoSolid: '#A87D00',
-  statusNeutralText: '#6f6f6f',
-  statusNeutralBg: 'rgba(0, 0, 0, 0.045)',
-  statusNeutralSolid: '#8d8d8d',
-
-  // .62, not the dark theme's .72: black over a near-white page separates at a
-  // lower alpha than black over a near-black one, and the darker value in light
-  // mode looks like a power cut.
-  scrim: 'rgba(0, 0, 0, 0.62)',
-
-  // On #e8e8e8 these measure 4.0, 4.1, 9.7, 14.6 and 3.8 to 1.
-  brandCoffee: '#8a6d00',
-  brandBitcoin: '#a85d00',
-  brandPaypal: '#003087',
-  brandGithub: '#181717',
-  brandDiscord: '#5865f2',
-  // 3.7 and 4.2 to 1. Docker's lighter blue, which the dark theme takes,
-  // measures 2.6 here, so this is the deeper one from its own tile.
-  brandWindows: '#0078d4',
-  brandDocker: '#1d63ed',
-};
+/**
+ * paletteFor is the palette on the stone of `accent`, as the browser draws it
+ * for the same accent. Inside a card without cards the card lies on the
+ * ground, so its surface is the ground and surface2 takes the step that stands
+ * off it. On what floats a quiet button takes FLOATING_QUIET.
+ */
+export function paletteFor(look: Look, accent: string, ground: Ground = 'card'): Palette {
+  const scheme: Scheme = look === 'light' ? 'light' : 'dark';
+  const steps = stoneSteps(look, accent, ground);
+  return {
+    ...FIXED[scheme],
+    ...steps,
+    disabledText: share(steps.text, 0.38),
+    // OLED's black swallows a lit GitHub tile, so only there it gets a ring.
+    ...(look === 'oled' ? { tileEdge: 'rgba(255, 255, 255, 0.2)' } : {}),
+  };
+}
 
 export type Brand =
   | 'coffee'
@@ -304,20 +325,35 @@ export function inkFor(hex: string, dark = false): string {
   return dark ? lightenTo(hex, INK_LIGHTNESS.dark) : darkenTo(hex, INK_LIGHTNESS.light);
 }
 
-// The type scale, GlimStone's five sizes with one role each: a fixed reference
+// The type scale, GlimStone's six sizes with one role each: a fixed reference
 // table rather than an engine, since nobody sets their own type scale. `status`
 // is the status line and on a phone also the screen's own header, which rule
-// 30 lets stay; `title` an emphasised row title; `subline` the text beside or
-// under a name, a hint or a time; `meta` the notch, an uppercase label, the
-// info bubble, a meta line and a count, told apart by treatment rather than
-// size.
+// 30 lets stay; `title` an emphasised row title; `section` the title of a group
+// inside a card; `subline` the text beside or under a name, a hint or a time;
+// `meta` the notch, the info bubble, a meta line and a count, told apart by
+// treatment rather than size.
 export const TYPE = {
   status: 22,
   title: 16,
+  section: 15,
   body: 14,
   subline: 13,
   meta: 12,
 } as const;
+
+/**
+ * The tracking of each size, in em, from tokens.css. Plex runs a touch wide,
+ * so the large sizes close up and the smallest opens a little to stay legible.
+ * Text applies it to any size on the scale that sets no spacing of its own.
+ */
+export const TRACKING: Record<number, number> = {
+  [TYPE.status]: -0.012,
+  [TYPE.title]: -0.01,
+  [TYPE.section]: -0.008,
+  [TYPE.body]: -0.006,
+  [TYPE.subline]: -0.003,
+  [TYPE.meta]: 0.01,
+};
 
 /**
  * Digits that do not jitter while they count.
@@ -366,8 +402,8 @@ export interface Radii {
 // rem values from tokens.css at the usual 16px root. The leaf rounds only two
 // opposite corners, which cornersFor takes care of.
 export const RADII: Record<Shape, Radii> = {
-  round: { card: 20, control: 12, pill: 9999 },
-  soft: { card: 8, control: 5, pill: 5 },
+  round: { card: 24, control: 16, pill: 9999 },
+  soft: { card: 12, control: 6, pill: 6 },
   square: { card: 0, control: 0, pill: 0 },
   leaf: { card: 20, control: 12, pill: 18 },
 };

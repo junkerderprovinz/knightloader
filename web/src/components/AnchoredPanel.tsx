@@ -170,7 +170,7 @@ export function AnchoredPanel({
         }}
         // Wide enough for the longest caption and the widest control on one
         // line, the seven priority rungs included.
-        className={`glim-card fixed flex ${narrow ? 'w-[28rem]' : 'w-[48rem]'} max-w-[calc(100vw-1rem)] flex-col gap-5 p-5 outline-none ${
+        className={`glim-card glim-overlay fixed flex ${narrow ? 'w-[28rem]' : 'w-[48rem]'} max-w-[calc(100vw-1rem)] flex-col gap-5 p-5 outline-none ${
           hue === undefined ? '' : 'glim-hue'
         }`}
       >

@@ -776,6 +776,9 @@ jobs:
       - name: System colour
         run: node check-system-accent.mjs
 
+      - name: The look the instance holds
+        run: node check-follow-look.mjs
+
       - name: Speed graph
         run: node check-speed-graph.mjs
 
@@ -790,6 +793,9 @@ jobs:
 
       - name: A well keeps to one row
         run: node check-well-selector.mjs
+
+      - name: A field's ground
+        run: node check-field-ground.mjs
 
   # Compiles and tests the desktop module on every relevant push, since
   # desktop.yml only runs for releases. Packaging stays in desktop.yml. gtk3 is

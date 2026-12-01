@@ -123,13 +123,13 @@ export function MaintenanceCard({ hue }: { hue: number }) {
             label={t('settings.dbmaint.storeSize')}
             hint={`${t('settings.dbmaint.storeSizeHint')} ${t('settings.dbmaint.inBundle')}`}
           >
-            <span className="glim-num text-sm text-carbon-text">
+            <span className="glim-num text-sm text-stone-text">
               {fmtBytes(storage.storeBytes)}
             </span>
           </FieldGroup>
 
           <FieldGroup label={t('settings.dbmaint.reclaimable')} hint={t('settings.dbmaint.reclaimableHint')}>
-            <span className="glim-num text-sm text-carbon-text">
+            <span className="glim-num text-sm text-stone-text">
               {fmtBytes(storage.storeReclaimableBytes)}
             </span>
           </FieldGroup>
@@ -140,7 +140,7 @@ export function MaintenanceCard({ hue }: { hue: number }) {
             label={t('settings.dbmaint.settingsSize')}
             hint={storage.settingsPresent ? undefined : t('settings.dbmaint.settingsMissingHint')}
           >
-            <span className="glim-num text-sm text-carbon-text">
+            <span className="glim-num text-sm text-stone-text">
               {storage.settingsPresent ? fmtBytes(storage.settingsBytes) : t('settings.dbmaint.settingsMissing')}
             </span>
           </FieldGroup>
@@ -209,7 +209,7 @@ export function MaintenanceCard({ hue }: { hue: number }) {
         )}
 
         {data.nextRunAt && (
-          <span className="text-sm text-carbon-textSub">{t('settings.dbmaint.nextRun', { when: fmtDate(data.nextRunAt) })}</span>
+          <span className="text-sm text-stone-textSub">{t('settings.dbmaint.nextRun', { when: fmtDate(data.nextRunAt) })}</span>
         )}
       </Card>
 
@@ -240,7 +240,7 @@ export function MaintenanceCard({ hue }: { hue: number }) {
             </>
           }
         >
-          <p className="text-sm text-carbon-text">
+          <p className="text-sm text-stone-text">
             {t('settings.dbmaint.confirmBody', { size: fmtBytes(storage.storeBytes) })}
           </p>
         </Modal>
@@ -307,10 +307,10 @@ function Verdict({
 }) {
   const { t } = useT();
 
-  if (!last) return <span className="text-sm text-carbon-textMuted">{t('settings.dbmaint.neverRun')}</span>;
+  if (!last) return <span className="text-sm text-stone-textMuted">{t('settings.dbmaint.neverRun')}</span>;
 
   if (last.skipped) {
-    return <span className="text-sm text-carbon-textSub">{t('settings.dbmaint.skippedBusy')}</span>;
+    return <span className="text-sm text-stone-textSub">{t('settings.dbmaint.skippedBusy')}</span>;
   }
 
   const when = t('settings.dbmaint.lastRun', { when: fmtDate(last.at), seconds: secondsOf(last) });
@@ -327,7 +327,7 @@ function Verdict({
             />
           )}
         </span>
-        <span className="text-meta text-carbon-textMuted">{when}</span>
+        <span className="text-meta text-stone-textMuted">{when}</span>
       </div>
     );
   }
@@ -341,11 +341,11 @@ function Verdict({
         </span>
         <pre
           dir="ltr"
-          className="max-h-96 overflow-auto whitespace-pre-wrap break-all p-4 font-mono text-meta leading-relaxed text-carbon-textSub"
+          className="max-h-96 overflow-auto whitespace-pre-wrap break-all p-4 font-mono text-meta leading-relaxed text-stone-textSub"
         >
           {last.problems.join('\n')}
         </pre>
-        <span className="text-meta text-carbon-textMuted">{when}</span>
+        <span className="text-meta text-stone-textMuted">{when}</span>
       </div>
     );
   }
@@ -368,7 +368,7 @@ function Verdict({
   return (
     <div className="flex flex-col gap-1">
       <span className="text-sm text-statusOk">{line}</span>
-      <span className="text-meta text-carbon-textMuted">{when}</span>
+      <span className="text-meta text-stone-textMuted">{when}</span>
     </div>
   );
 }

@@ -7,9 +7,24 @@
 // useRainbow.ts. The reference copy lives at
 // https://github.com/junkerderprovinz/glimstone/blob/main/reference/appearance.ts
 
+// The modules by name rather than the package's index, which wires up the
+// components' document listeners as it loads.
+import {
+  applyLayout,
+  applyLight,
+  DEFAULT_LAYOUT,
+  DEFAULT_LIGHT,
+  LAYOUTS,
+  LIGHT_STORED,
+  type Layout,
+  type Light,
+} from '@glimstone/core/appearance';
+import { applyGlyphs, DEFAULT_GLYPHS, GLYPH_STYLES, type GlyphStyle } from '@glimstone/core/glyphStyle';
 import { accentHovers, accentInks, contrastOn, inkCss, validHex as valid } from './contrast';
 
 export { contrastOn };
+export { applyGlyphs, applyLayout, applyLight, GLYPH_STYLES, LAYOUTS, type GlyphStyle, type Layout, type Light };
+export { LIGHT_LEVELS, stoneTap } from '@glimstone/core/appearance';
 
 /**
  * The corner shapes. Like the motion levels these strings are a wire format:
@@ -450,11 +465,60 @@ interface Cached {
   shape?: string;
   accent?: string;
   rainbow?: RainbowState;
+  light?: Light;
+  glyphs?: GlyphStyle;
+  layout?: Layout;
 }
 
-export function cacheAppearance(shape: string, accent: string, rainbow?: RainbowState): void {
+/** The cached light, glyph style and layout, painted before the instance answers. */
+interface CachedLook {
+  light: Light;
+  glyphs: GlyphStyle;
+  layout: Layout;
+}
+
+function readCache(): Cached {
   try {
-    localStorage.setItem(CACHE, JSON.stringify({ shape, accent, rainbow } satisfies Cached));
+    return (JSON.parse(localStorage.getItem(CACHE) ?? '{}') as Cached | null) ?? {};
+  } catch {
+    return {};
+  }
+}
+
+/** readCachedLook is the last look the instance sent, each axis falling back to GlimStone's default. */
+function readCachedLook(): CachedLook {
+  const { light, glyphs, layout } = readCache();
+  return {
+    light: light && LIGHT_STORED.includes(light) ? light : DEFAULT_LIGHT,
+    glyphs: glyphs && GLYPH_STYLES.includes(glyphs) ? glyphs : DEFAULT_GLYPHS,
+    layout: layout && LAYOUTS.includes(layout) ? layout : DEFAULT_LAYOUT,
+  };
+}
+
+/**
+ * cacheAppearance takes GlimStone's arguments, with the density this app has
+ * none of. A light, glyph style or layout left out keeps the one cached.
+ */
+export function cacheAppearance(
+  shape: string,
+  accent: string,
+  rainbow?: RainbowState,
+  _density?: undefined,
+  light?: Light,
+  glyphs?: GlyphStyle,
+  layout?: Layout,
+): void {
+  const kept = readCachedLook();
+  const look: Cached = {
+    shape,
+    accent,
+    rainbow,
+    light: light ?? kept.light,
+    glyphs: glyphs ?? kept.glyphs,
+    layout: layout ?? kept.layout,
+  };
+  try {
+    localStorage.setItem(CACHE, JSON.stringify(look));
   } catch {
     // A browser with storage disabled simply pays one flash per load.
   }
@@ -466,6 +530,10 @@ export function cacheAppearance(shape: string, accent: string, rainbow?: Rainbow
  */
 export function applyCachedAppearance(): void {
   applyMotion(readCachedMotionIntensity());
+  const look = readCachedLook();
+  applyLight(look.light);
+  applyGlyphs(look.glyphs);
+  applyLayout(look.layout);
   try {
     followsSystem = localStorage.getItem(SYSTEM_CHOICE) === SYSTEM_ACCENT;
     const colour = localStorage.getItem(SYSTEM_COLOUR) ?? undefined;

@@ -89,7 +89,7 @@ function WordGrid({ phrase, qr, bare = false, t }: { phrase: string; qr: QRMatri
     <div className="flex flex-col gap-2">
       <WordSlots words={phrase.split(/\s+/)} label={t('pairing.wordsLabel')} qr={qr} />
       {(qr || !bare) && (
-        <p className="flex items-center justify-end gap-1.5 text-subline text-carbon-textMuted">
+        <p className="flex items-center justify-end gap-1.5 text-subline text-stone-textMuted">
           {qr && t('pairing.qrCaption')}
           {!bare && <InfoBubble tip={t('pairing.wordsTip')} />}
         </p>
@@ -260,7 +260,7 @@ export function PhraseCard({
 
   const noPasswordNote = !group.passwordSet && !noteGone && (
     <div className="flex flex-wrap items-center gap-3 rounded-[var(--radius-control)] bg-statusWarnBgSoft px-3 py-2.5">
-      <p className="min-w-0 flex-[1_1_18rem] text-subline leading-relaxed text-carbon-text">{t('pairing.noPasswordHint')}</p>
+      <p className="min-w-0 flex-[1_1_18rem] text-subline leading-relaxed text-stone-text">{t('pairing.noPasswordHint')}</p>
       <span className="flex items-center gap-2">
         <Button kind="secondary" icon={<IconKey />} onClick={() => navigate('/settings/access')}>
           {t('settings.setPassword')}
@@ -279,7 +279,7 @@ export function PhraseCard({
 
   const passwordPrompt = (
     <div className="flex flex-col gap-1.5">
-      <span className="flex items-center gap-1.5 text-xs font-semibold text-carbon-textSub">
+      <span className="flex items-center gap-1.5 text-xs font-semibold text-stone-textSub">
         {t('pairing.passwordLabel')}
         <InfoBubble tip={t('pairing.passwordTip')} />
       </span>
@@ -308,7 +308,7 @@ export function PhraseCard({
       <span className="text-statusWarn [&>svg]:h-4.5 [&>svg]:w-4.5">
         <IconWarning />
       </span>
-      <p className="min-w-0 flex-[1_1_18rem] text-subline leading-relaxed text-carbon-text">{t('pairing.wordsNoPassword')}</p>
+      <p className="min-w-0 flex-[1_1_18rem] text-subline leading-relaxed text-stone-text">{t('pairing.wordsNoPassword')}</p>
       <Button kind="secondary" icon={<IconKey />} onClick={() => navigate('/settings/access')}>
         {t('settings.setPassword')}
       </Button>
@@ -366,7 +366,7 @@ export function PhraseCard({
       <span className="text-statusWarn [&>svg]:h-4.5 [&>svg]:w-4.5">
         <IconWarning />
       </span>
-      <span className="font-semibold text-carbon-text">{t('relay.notConnected')}</span>
+      <span className="font-semibold text-stone-text">{t('relay.notConnected')}</span>
       <InfoBubble tip={t('pairing.relayCheckTip')} />
       <span className="ms-auto">
         <Button kind="secondary" icon={<IconRetry />} onClick={onRefresh}>
@@ -376,7 +376,7 @@ export function PhraseCard({
     </div>
   );
 
-  const lead = (text: string) => <p className="text-subline text-carbon-textMuted">{text}</p>;
+  const lead = (text: string) => <p className="text-subline text-stone-textMuted">{text}</p>;
 
   const windows =
     shown === 'words' ? (
@@ -458,7 +458,7 @@ export function PhraseCard({
         <WordGrid phrase={phrase} qr={qr} t={t} />
         <NextStep t={t} />
         <div className="flex flex-wrap items-center justify-end gap-2.5">
-          <span className="min-w-0 flex-[1_1_10rem] text-subline text-carbon-textMuted">{t('pairing.notFirst')}</span>
+          <span className="min-w-0 flex-[1_1_10rem] text-subline text-stone-textMuted">{t('pairing.notFirst')}</span>
           <Button kind="secondary" icon={<IconPencil />} onClick={() => void leave(() => setShown('enter'))} disabled={busy}>
             {t('pairing.enter')}
           </Button>
@@ -488,7 +488,7 @@ export function PhraseCard({
         </div>
         {group.relayMode === 'off' && (
           <SubCard className="gap-2.5" label={t('pairing.otherNetTitle')}>
-            <p className="text-subline text-carbon-textSub">{t('pairing.otherNetBody')}</p>
+            <p className="text-subline text-stone-textSub">{t('pairing.otherNetBody')}</p>
           </SubCard>
         )}
         {relayDown}
@@ -544,14 +544,14 @@ function Choice({
       data-choice
       disabled={disabled}
       onClick={onClick}
-      className="grid grid-cols-[44px_minmax(0,1fr)] items-center gap-3.5 rounded-[var(--radius-control)] bg-carbon-surface2 p-4
-        text-start transition-colors enabled:hover:bg-hover disabled:cursor-not-allowed disabled:opacity-45
+      className="grid grid-cols-[44px_minmax(0,1fr)] items-center gap-3.5 rounded-[var(--radius-control)] bg-stone-surface2 p-4
+        text-start transition-colors enabled:hover:bg-hover disabled:cursor-not-allowed disabled:bg-off disabled:text-off
         focus-visible:shadow-[0_0_0_var(--focus-ring-width)_var(--focus-ring)] focus-visible:outline-none"
     >
       <span className="grid h-11 w-11 place-items-center rounded-[var(--radius-control)] bg-accent text-accentContrast">{glyph}</span>
       <span>
-        <span className="block text-sm font-semibold text-carbon-text">{title}</span>
-        <span className="mt-0.5 block text-subline leading-[1.35] text-carbon-textSub">{sub}</span>
+        <span className="block text-sm font-semibold text-stone-text">{title}</span>
+        <span className="mt-0.5 block text-subline leading-[1.35] text-stone-textSub">{sub}</span>
       </span>
     </button>
   );
@@ -566,16 +566,16 @@ function NextStep({ t }: { t: T }) {
       <span className="row-span-2 grid h-7 w-7 place-items-center rounded-full bg-accent text-accentContrast">
         <PhraseGlyph kind="arrow" size={16} className="rtl:-scale-x-100" />
       </span>
-      <strong className="text-sm font-semibold text-carbon-text">{t('pairing.nextTitle')}</strong>
-      <p className="flex flex-wrap items-center gap-1 text-sm text-carbon-textSub">
+      <strong className="text-sm font-semibold text-stone-text">{t('pairing.nextTitle')}</strong>
+      <p className="flex flex-wrap items-center gap-1 text-sm text-stone-textSub">
         {path.map((step, i) => (
           <span key={i} className="inline-flex items-center gap-1">
             {i > 0 && (
-              <span className="text-carbon-textMuted">
+              <span className="text-stone-textMuted">
                 <PhraseGlyph kind="chevron" size={12} className="rtl:-scale-x-100" />
               </span>
             )}
-            <span className={i === path.length - 1 ? 'font-semibold text-carbon-text' : undefined}>{step}</span>
+            <span className={i === path.length - 1 ? 'font-semibold text-stone-text' : undefined}>{step}</span>
           </span>
         ))}
         <span>{t('pairing.nextTail')}</span>

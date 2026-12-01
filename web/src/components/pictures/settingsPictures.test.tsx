@@ -457,7 +457,7 @@ describe('the pulse of the self-test', () => {
       'var(--status-warn-solid)',
       'var(--status-fail-solid)',
       'var(--status-info-solid)',
-      'var(--carbon-surface2)',
+      'var(--stone-surface2)',
     ]);
     expect(bead(4).querySelector('circle')!.getAttribute('stroke-dasharray')).toBe('3 4');
     expect(row().getAttribute('aria-label')).toBe(

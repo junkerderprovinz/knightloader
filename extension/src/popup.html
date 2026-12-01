@@ -1,8 +1,7 @@
 <!doctype html>
 <!-- lang and dir hold until i18n.js knows the language, which it sets before any
-     label is written. The extension has no motion setting, so the popup runs
-     at GlimStone's default level. -->
-<html lang="en" dir="ltr" data-motion="subtle">
+     label is written. -->
+<html lang="en" dir="ltr">
   <head>
     <meta charset="UTF-8" />
     <title>KnightLoader</title>
@@ -19,8 +18,8 @@
         margin: 0;
         width: 420px;
         padding: 16px;
-        background: var(--carbon-bg);
-        color: var(--carbon-text);
+        background: var(--stone-ground);
+        color: var(--stone-text);
         font-family: var(--font-sans);
         font-size: var(--text-body);
         line-height: 1.4;
@@ -47,9 +46,9 @@
         flex: 1;
         min-width: 0;
         font-size: 1.25rem;
-        font-weight: 700;
-        letter-spacing: -0.025em;
-        color: var(--carbon-text);
+        font-weight: var(--font-weight-strong);
+        letter-spacing: var(--tracking-status);
+        color: var(--stone-text);
       }
       /* The settings badge, the web UI's neutral IconBadge (ui.tsx) in plain
          CSS, at the one badge size of the extension (--btn-h). */
@@ -64,22 +63,21 @@
         margin: 0;
         border: 0;
         border-radius: var(--radius-pill);
-        background: var(--carbon-surface2);
-        color: var(--carbon-text-sub);
+        background: var(--stone-surface2);
+        color: var(--stone-text-sub);
         cursor: pointer;
-        transition: background-color 150ms ease, color 150ms ease;
       }
       /* #target names what is about to be sent; popup.js shows it only for a
          parked send. */
       p {
         margin: 0 0 16px;
-        color: var(--carbon-text-sub);
+        color: var(--stone-text-sub);
         overflow-wrap: anywhere;
       }
       /* A video keeps to one line, and its name gives way before its parts. */
       #target.videoTarget { display: flex; gap: 8px; white-space: nowrap; }
       .videoName { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
-      .videoParts { flex-shrink: 0; color: var(--carbon-text-muted); }
+      .videoParts { flex-shrink: 0; color: var(--stone-text-muted); }
       /* Every button is --btn-h high and carries a glyph beside its label. */
       button {
         display: inline-flex;
@@ -102,18 +100,32 @@
         cursor: pointer;
       }
       button svg { flex-shrink: 0; }
-      .primary { background: var(--accent); color: var(--accent-contrast); }
-      /* The accent kind steps toward the text colour under the pointer
-         (GlimStone 3.3.0); the subtle kind lights in the accent's --hover
-         (.glim-btn-subtle in glimstone.css). */
-      .primary:not(:disabled):hover { background: var(--accent-hover); }
-      .glim-btn-subtle { background: var(--carbon-surface2); color: var(--carbon-text); }
+      /* Glow lights the accent fill from above and lays its halo round it. */
+      .primary {
+        background-color: var(--accent);
+        background-image: var(--light-sheen);
+        color: var(--accent-contrast);
+        box-shadow: var(--elevation-accent), var(--light-halo);
+        transition: background-color var(--motion-control-dur) var(--motion-ease), scale var(--motion-control-dur) var(--motion-spring);
+      }
+      /* The accent kind steps toward the text colour under the pointer; the
+         subtle kind lights in the accent's --hover (.glim-btn-subtle in
+         glimstone.css). */
+      .primary:not(:disabled):hover { background-color: var(--accent-hover); }
+      .glim-btn-subtle { background: var(--stone-surface2); color: var(--stone-text); }
+      button:disabled {
+        background-color: var(--disabled-wash);
+        background-image: none;
+        box-shadow: none;
+        color: var(--disabled-text);
+        cursor: not-allowed;
+      }
       /* 16px, the window's own padding, between every block. An empty status
          line takes no space. */
-      #status { color: var(--carbon-text-muted); font-size: var(--text-subline); margin-top: 16px; }
+      #status { color: var(--stone-text-muted); font-size: var(--text-subline); margin-top: 16px; }
       #status:empty { display: none; }
       #instanceRow { margin-bottom: 16px; }
-      #instanceRow label { display: block; font-size: var(--text-meta); color: var(--carbon-text-muted); margin-bottom: 4px; }
+      #instanceRow label { display: block; font-size: var(--text-meta); color: var(--stone-text-muted); margin-bottom: 4px; }
       /* 16 between cards, as everywhere in the window; the label keeps a tight
          6px. */
       #instanceList { display: flex; flex-direction: column; gap: 16px; margin-top: 6px; }
@@ -133,29 +145,32 @@
       #collector { margin-top: 0; display: flex; flex-direction: column; gap: 8px; }
       #collector .drop { flex: 1; display: flex; }
       #collectorLabel { margin: 0; }
-      /* The field itself is the drop target; a ring in the focus colour shows
-         it while something is dragged over. */
-      .drop { border-radius: var(--radius-control); transition: box-shadow 150ms ease; }
-      .drop.over { box-shadow: 0 0 0 2px var(--focus-ring); }
+      /* The field itself is the drop target. While something is dragged over
+         it the field takes the accent's wash, a fill rather than a ring. */
+      .drop { border-radius: var(--radius-control); }
+      .drop.over #links { background: color-mix(in srgb, var(--accent) 18%, var(--field-focus)); }
       #links {
         display: block;
         width: 100%;
         box-sizing: border-box;
-        padding: 8px 10px;
+        padding: 8px 12px;
         border: 0;
         border-radius: var(--radius-control);
-        background: var(--carbon-surface2);
-        color: var(--carbon-text);
+        background: var(--field-rest);
+        box-shadow: var(--field-sink);
+        caret-color: var(--accent-ink);
+        color: var(--stone-text);
         font: inherit;
         font-size: var(--text-body);
         /* The field grows with the pane. */
         resize: none;
         outline: none;
-        transition: background-color 150ms ease;
+        transition: background-color var(--motion-content-dur) var(--motion-ease);
       }
-      /* A text field shows its focus by stepping its fill up the ramp, with
-         the caret, and without a ring (rule 14, GlimStone 4.2.0). */
-      #links:focus { background: var(--carbon-surface3); }
+      /* A text field shows its focus by lifting its fill to the brightest
+         step, with the caret, and without a ring. */
+      #links:hover:not(:focus) { background: var(--field-hover); }
+      #links:focus { background: var(--field-focus); }
       /* Two buttons sharing a line, split and wrapped as in .sendRow. */
       .collectorRow { display: flex; flex-wrap: wrap; gap: 8px; }
       .collectorRow button { flex: 1 1 0; min-width: max-content; }
@@ -169,20 +184,20 @@
         min-width: 44px;
         padding: 2px 6px;
         border-radius: var(--radius-pill);
-        background: var(--carbon-surface2);
-        color: var(--carbon-text-sub);
+        background: var(--stone-surface2);
+        color: var(--stone-text-sub);
         font-size: var(--text-meta);
         text-align: center;
       }
       .mediaName { flex: 1; min-width: 0; display: flex; flex-direction: column; }
       .mediaName > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-      .mediaHost { color: var(--carbon-text-muted); font-size: var(--text-subline); }
-      .mediaNone { margin: 0; color: var(--carbon-text-muted); font-size: var(--text-subline); }
+      .mediaHost { color: var(--stone-text-muted); font-size: var(--text-subline); }
+      .mediaNone { margin: 0; color: var(--stone-text-muted); font-size: var(--text-subline); }
       #pairHint,
       #cnlAccess,
       #signIns { margin-bottom: 16px; }
       #signIns { display: flex; flex-direction: column; gap: 4px; }
-      .signInLine { margin: 0; color: var(--carbon-text-sub); font-size: var(--text-subline); }
+      .signInLine { margin: 0; color: var(--stone-text-sub); font-size: var(--text-subline); }
       #pairHint button,
       #cnlAccess button,
       #signIns button { margin-top: 10px; }
@@ -195,17 +210,8 @@
       <!-- No title attribute: popup.js sets the translated data-tip and
            aria-label, and a title would show the browser's own balloon beside
            the bubble (GlimStone 1.8.0). The aria-label is the name until
-           popup.js runs. -->
-      <button id="openOptions" class="iconBadge glim-btn-subtle" type="button" aria-label="Settings">
-        <!-- The cog GlimStone gives Settings, Streamline's
-             interface-essential/cog.svg (CC BY 4.0), half the badge's size. -->
-        <svg width="16" height="16" viewBox="0 0 14 14" fill="currentColor" aria-hidden="true">
-          <path
-            fill-rule="evenodd"
-            d="m5.557 0.69 -0.463 1.195 -1.594 0.904 -1.27 -0.194a1.077 1.077 0 0 0 -1.078 0.528l-0.43 0.754a1.077 1.077 0 0 0 0.086 1.217l0.807 1.001v1.81L0.83 8.906a1.077 1.077 0 0 0 -0.086 1.217l0.43 0.754a1.077 1.077 0 0 0 1.078 0.528l1.27 -0.194 1.573 0.904 0.463 1.196a1.076 1.076 0 0 0 1 0.689h0.905a1.076 1.076 0 0 0 1.002 -0.69l0.463 -1.195 1.572 -0.904 1.27 0.194a1.077 1.077 0 0 0 1.078 -0.528l0.43 -0.754a1.077 1.077 0 0 0 -0.086 -1.217l-0.807 -1.001v-1.81l0.786 -1.001a1.077 1.077 0 0 0 0.086 -1.217l-0.43 -0.754a1.076 1.076 0 0 0 -1.078 -0.528l-1.27 0.194 -1.573 -0.904L8.443 0.689A1.077 1.077 0 0 0 7.442 0h-0.884a1.077 1.077 0 0 0 -1.001 0.69ZM7 9.25a2.25 2.25 0 1 0 0 -4.5 2.25 2.25 0 0 0 0 4.5Z"
-          />
-        </svg>
-      </button>
+           popup.js runs, which also draws its cog. -->
+      <button id="openOptions" class="iconBadge glim-btn-subtle" type="button" aria-label="Settings"></button>
     </div>
     <!-- This browser has joined no group, so there is nowhere to send to. The
          button leads to the options page, where the phrase goes. -->

@@ -137,7 +137,7 @@ describe('the line from the hoster to the disk', () => {
     );
     const fill = (kind: string) => wide().querySelector(`[data-kind="${kind}"] circle`)!.getAttribute('fill');
     expect(fill('direct')).toBe('var(--accent)');
-    expect(fill('proxy')).toBe('var(--carbon-surface2)');
+    expect(fill('proxy')).toBe('var(--stone-surface2)');
   });
 
   it('shows the folder as a vessel at the level of its disk', async () => {

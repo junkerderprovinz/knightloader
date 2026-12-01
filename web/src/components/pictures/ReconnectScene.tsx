@@ -143,7 +143,7 @@ export function ReconnectScene({
 function Caption({ x, children }: { x: number; children: string }) {
   return (
     <foreignObject x={x - 50} y={Y + 30} width="100" height="18">
-      <div className="truncate text-center text-meta leading-[18px] text-carbon-textSub">{children}</div>
+      <div className="truncate text-center text-meta leading-[18px] text-stone-textSub">{children}</div>
     </foreignObject>
   );
 }
@@ -157,7 +157,7 @@ function Address({ fresh = false, children }: { fresh?: boolean; children: strin
         <span
           dir="auto"
           className={`glim-num max-w-full truncate rounded-[var(--radius-pill)] border px-2 text-meta leading-[18px] ${
-            fresh ? 'border-accentInk text-carbon-text' : 'border-carbon-textMuted text-carbon-textMuted'
+            fresh ? 'border-accentInk text-stone-text' : 'border-stone-textMuted text-stone-textMuted'
           }`}
         >
           {children}

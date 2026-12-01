@@ -62,8 +62,8 @@ export function About({ hue }: { hue: number }) {
   return (
     <Card hue={hue} className="flex flex-col gap-3">
       <SectionTitle>{t('settings.about.title')}</SectionTitle>
-      <p className="text-sm text-carbon-textSub">{t('settings.about.body')}</p>
-      <p className="text-sm text-carbon-textSub">{t('settings.about.coffee')}</p>
+      <p className="text-sm text-stone-textSub">{t('settings.about.body')}</p>
+      <p className="text-sm text-stone-textSub">{t('settings.about.coffee')}</p>
       {/* The ways to give share one row, a blank line below their sentence: the
           hosted payments first, the wallet last. Each opens its own window in
           the app. Buy Me a Coffee wears its own artwork, whose lettering
@@ -118,7 +118,7 @@ function Report({ hue }: { hue: number }) {
   return (
     <Card hue={hue} className="flex flex-col gap-3">
       <SectionTitle hint={t('settings.info.helpHint')}>{t('settings.info.helpTitle')}</SectionTitle>
-      <p className="text-sm text-carbon-textSub">{t('settings.about.report')}</p>
+      <p className="text-sm text-stone-textSub">{t('settings.about.report')}</p>
       <div className="glim-readme-btn-rows">
         {/* Links, so middle-click and copy-link work. */}
         <ReadmeButton

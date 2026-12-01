@@ -185,10 +185,9 @@ export function McpCard() {
             nested
             icon={<IconLink width={26} height={26} />}
             title={t('settings.access.mcp.empty')}
-            hint={t('settings.access.mcp.emptyHint')}
           />
         ) : (
-          <div className="flex flex-col divide-y divide-carbon-border/40">
+          <div className="flex flex-col divide-y divide-stone-border/40">
             {clients.map((row) => {
               const client = clientById(row.kind);
               return (
@@ -200,8 +199,8 @@ export function McpCard() {
                     <ClientMark client={client} />
                   </span>
                   <div className="min-w-[10rem] flex-1">
-                    <div className="truncate text-sm text-carbon-text">{nameOf(client)}</div>
-                    <div className="text-meta text-carbon-textMuted">
+                    <div className="truncate text-sm text-stone-text">{nameOf(client)}</div>
+                    <div className="text-meta text-stone-textMuted">
                       {row.tokenGone ? '' : `${row.tokenName} · `}
                       {row.lastCall
                         ? t('settings.access.mcp.lastCall', { when: fmtDate(row.lastCall) })
@@ -272,7 +271,7 @@ export function McpCard() {
           }
         >
           <div className="flex flex-col gap-4">
-            <p className="text-sm text-carbon-textSub">
+            <p className="text-sm text-stone-textSub">
               {t(
                 snippetFor(reopened, reopenedInput).includes(TOKEN_PLACEHOLDER)
                   ? 'settings.access.mcp.configHint'
@@ -311,7 +310,7 @@ export function McpCard() {
             </>
           }
         >
-          <p className="text-sm text-carbon-text">
+          <p className="text-sm text-stone-text">
             {t('settings.access.mcp.removeConfirm', { name: nameOf(clientById(removing.kind)) })}
           </p>
         </Modal>
@@ -459,7 +458,7 @@ function AddClientWindow({
 
       {picked && !made && (
         <div className="flex flex-col gap-4">
-          {picked.note && <p className="text-sm text-carbon-textSub">{t(picked.note)}</p>}
+          {picked.note && <p className="text-sm text-stone-textSub">{t(picked.note)}</p>}
           <SettingRow control="long" label={t('settings.access.tokens.name')} hint={t('settings.access.mcp.nameHint')}>
             <TextInput
               autoFocus
@@ -503,13 +502,13 @@ function TokenField({ secret }: { secret: string }) {
   const [copies, setCopies] = useState(0);
   return (
     <div className="flex flex-col gap-1.5">
-      <span className="flex items-center gap-1.5 text-sm text-carbon-text">
+      <span className="flex items-center gap-1.5 text-sm text-stone-text">
         {t('settings.access.mcp.tokenLabel')}
         <InfoBubble tip={t('settings.access.mcp.tokenHint')} />
       </span>
       <div className="flex items-center gap-2">
-        <div className="min-w-0 flex-1 rounded-[var(--radius-control)] bg-carbon-surface2 px-3 py-2">
-          <code className="glim-num block overflow-x-auto whitespace-nowrap text-xs text-carbon-text" dir="ltr">
+        <div className="min-w-0 flex-1 rounded-[var(--radius-control)] bg-stone-surface2 px-3 py-2">
+          <code className="glim-num block overflow-x-auto whitespace-nowrap text-xs text-stone-text" dir="ltr">
             {secret}
           </code>
         </div>
@@ -568,32 +567,32 @@ function ClientSetup({ client, input }: { client: McpClient; input: McpSnippetIn
           />
         }
       />
-      <p className="text-sm text-carbon-textSub">
+      <p className="text-sm text-stone-textSub">
         {intro}
         {client.node && ` ${t('settings.access.mcp.setupNeedsNode', { app })}`}
       </p>
       <pre
         dir="ltr"
-        className="overflow-x-auto whitespace-pre-wrap rounded-[var(--radius-control)] bg-carbon-surface2 px-3 py-2 text-start font-mono text-xs leading-relaxed text-carbon-text [overflow-wrap:anywhere]"
+        className="overflow-x-auto whitespace-pre-wrap rounded-[var(--radius-control)] bg-stone-surface2 px-3 py-2 text-start font-mono text-xs leading-relaxed text-stone-text [overflow-wrap:anywhere]"
       >
         <code>{snippet}</code>
       </pre>
       {setup.kind === 'file' && (
         <div className="flex flex-col gap-1 pt-1">
-          <span className="text-xs text-carbon-textSub">{t('settings.access.mcp.where')}</span>
+          <span className="text-xs text-stone-textSub">{t('settings.access.mcp.where')}</span>
           <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-0.5 text-xs">
             {OS_PATHS.filter(([os]) => setup.paths[os]).map(([os, label]) => (
               <div key={os} className="contents">
-                <dt className="text-carbon-textMuted">{label}</dt>
-                <dd dir="ltr" className="min-w-0 break-all text-start font-mono text-carbon-text">
+                <dt className="text-stone-textMuted">{label}</dt>
+                <dd dir="ltr" className="min-w-0 break-all text-start font-mono text-stone-text">
                   {setup.paths[os]}
                 </dd>
               </div>
             ))}
           </dl>
-          {setup.ui && <p className="text-sm text-carbon-textSub">{t('settings.access.mcp.setupFileUi', { app, ui: setup.ui })}</p>}
+          {setup.ui && <p className="text-sm text-stone-textSub">{t('settings.access.mcp.setupFileUi', { app, ui: setup.ui })}</p>}
           {setup.paste && (
-            <p className="text-sm text-carbon-textSub">{t('settings.access.mcp.setupPaste', { app, ui: setup.paste })}</p>
+            <p className="text-sm text-stone-textSub">{t('settings.access.mcp.setupPaste', { app, ui: setup.paste })}</p>
           )}
         </div>
       )}
@@ -639,7 +638,7 @@ function TokenLine({ client, app }: { client: McpClient; app: string }) {
       line = t('settings.access.mcp.tokenOther');
   }
   return (
-    <p className="pt-1 text-sm text-carbon-textSub">
+    <p className="pt-1 text-sm text-stone-textSub">
       {line}
       {tip && (
         <span className="ms-1 inline-flex align-[-0.125rem]">
@@ -666,11 +665,11 @@ function FirstCall({ client, row }: { client: McpClient; row: McpClientRow | und
     );
   }
   return (
-    <p role="status" className="flex items-start gap-2 text-sm text-carbon-text">
+    <p role="status" className="flex items-start gap-2 text-sm text-stone-text">
       <span className="mt-1.5 inline-block h-2 w-2 shrink-0 rounded-full bg-accent" />
       <span>
         <strong className="font-semibold">{t('settings.access.mcp.waiting')}</strong>{' '}
-        <span className="text-carbon-textSub">{t('settings.access.mcp.waitingHint', { app })}</span>
+        <span className="text-stone-textSub">{t('settings.access.mcp.waitingHint', { app })}</span>
       </span>
     </p>
   );

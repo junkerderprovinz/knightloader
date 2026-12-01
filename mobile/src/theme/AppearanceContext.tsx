@@ -4,9 +4,15 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import {
   ACCENTS,
   DEFAULT_ACCENT,
+  DEFAULT_GLYPHS,
+  DEFAULT_LAYOUT,
+  DEFAULT_LIGHT,
   DEFAULT_SHAPE,
   DISCO_FRAME_MS,
   DISCO_TICK_MS,
+  asGlyphs,
+  asLayout,
+  asLight,
   asShape,
   contrastOn,
   rainbowColor,
@@ -14,7 +20,10 @@ import {
   softOn,
   valid,
   walkedColour,
+  type GlyphStyle,
   type InstanceAppearance,
+  type Layout,
+  type Light,
   type RainbowState,
   type Shape,
 } from './appearance';
@@ -22,7 +31,7 @@ import { SYSTEM_ACCENT, resolveAccent } from './accentSource';
 import { buildLoop } from './discoLoop';
 import { useMotion } from './MotionContext';
 import { useSystemTones, watchSystemAccent } from './systemAccent';
-import { DARK, LIGHT, OLED, TYPE, cornersFor, inkFor, type Corners, type Palette } from './tokens';
+import { TYPE, cornersFor, inkFor, paletteFor, type Corners, type Palette } from './tokens';
 
 // Where the app's look comes from, and in which order.
 //
@@ -36,7 +45,7 @@ import { DARK, LIGHT, OLED, TYPE, cornersFor, inkFor, type Corners, type Palette
 //
 //   1. a local override, where somebody has set one here
 //   2. whatever the active instance reports
-//   3. GlimStone's defaults, Sunflower and soft
+//   3. GlimStone's defaults: Sunflower, soft, edge, filled and cards
 //
 // Light and dark have only layers 1 and 3: an instance carries no theme
 // setting, on the web either, where it follows the device through
@@ -79,9 +88,33 @@ export interface Appearance {
   /** Whether OLED is switched on. It shows whenever dark does. */
   oled: boolean;
   setOled: (on: boolean) => void;
+  /** How light falls on the stone; `stone` stays hidden until found. */
+  light: Light;
+  setLight: (l: Light) => void;
+  /** Whether glyphs are drawn filled or as lines. */
+  glyphs: GlyphStyle;
+  setGlyphs: (g: GlyphStyle) => void;
+  /** Whether a card draws a surface of its own, or its groups lie on the page. */
+  layout: Layout;
+  setLayout: (l: Layout) => void;
+  /** The palette inside a card without cards, which lies on the ground. */
+  flatPalette: Palette;
+  /** The palette on what floats over the page, a window or a toast. */
+  floatingPalette: Palette;
+  /** The palette of a card or a list row the page draws by hand: without
+   *  cards its surface is the ground, so the row rests without a fill. */
+  card: Palette;
 
   /** True when a local override is in force for that axis. */
-  overridden: { accent: boolean; shape: boolean; theme: boolean; rainbow: boolean };
+  overridden: {
+    accent: boolean;
+    shape: boolean;
+    theme: boolean;
+    rainbow: boolean;
+    light: boolean;
+    glyphs: boolean;
+    layout: boolean;
+  };
   setAccent: (hex: string | undefined) => void;
   /** Material You's colour for the theme that shows, or undefined on a phone
    *  without one, where the wand swatch stays away. */
@@ -124,6 +157,9 @@ export interface Appearance {
 interface Override {
   accent?: string;
   shape?: Shape;
+  light?: Light;
+  glyphs?: GlyphStyle;
+  layout?: Layout;
   theme?: 'light' | 'dark';
   rainbow?: boolean;
   /**
@@ -192,6 +228,9 @@ function sanitise(p: Override): Override {
         ? p.accent
         : undefined,
     shape: asShape(p.shape),
+    light: asLight(p.light),
+    glyphs: asGlyphs(p.glyphs),
+    layout: asLayout(p.layout),
     theme: p.theme === 'light' || p.theme === 'dark' ? p.theme : undefined,
     rainbow: typeof p.rainbow === 'boolean' ? p.rainbow : undefined,
     slot: Number.isInteger(p.slot) && p.slot! >= 0 && p.slot! < ACCENTS.length ? p.slot : undefined,
@@ -219,6 +258,9 @@ function followsInstance(o: Override): boolean {
   return (
     o.accent === undefined &&
     o.shape === undefined &&
+    o.light === undefined &&
+    o.glyphs === undefined &&
+    o.layout === undefined &&
     o.rainbow === undefined &&
     o.slot === undefined &&
     o.customs === undefined
@@ -361,16 +403,23 @@ export function AppearanceProvider({ children }: { children: ReactNode }) {
     // light system has made a decision nobody asked for. So this axis has two
     // layers: a local choice, or the system.
     const dark = override.theme ? override.theme === 'dark' : system !== 'light';
-    // OLED counts whenever dark shows, chosen or from the phone, and waits
-    // through light without being switched off.
-    const c = dark ? (oled ? OLED : DARK) : LIGHT;
-
     // The accent is used as given, in both themes. Darkening belongs to the
     // ink rather than to the colour; see accentInk below and tokens.inkFor.
     const systemAccent = tones?.[dark ? 'dark' : 'light'];
     const accent = resolveAccent(override.accent, instance?.accent, systemAccent) ?? DEFAULT_ACCENT;
 
+    // The stone takes a faint share of the accent's hue. OLED counts whenever
+    // dark shows, chosen or from the phone, and waits through light without
+    // being switched off.
+    const look = dark ? (oled ? 'oled' : 'dark') : 'light';
+    const c = paletteFor(look, accent);
+    const flatPalette = paletteFor(look, accent, 'flat');
+    const floatingPalette = paletteFor(look, accent, 'floating');
+
     const shape = override.shape ?? asShape(instance?.shape) ?? DEFAULT_SHAPE;
+    const light = override.light ?? asLight(instance?.light) ?? DEFAULT_LIGHT;
+    const glyphs = override.glyphs ?? asGlyphs(instance?.glyphs) ?? DEFAULT_GLYPHS;
+    const layout = override.layout ?? asLayout(instance?.layout) ?? DEFAULT_LAYOUT;
 
     // What disco draws: each position walked along the loop from the colour it
     // has at rest, rotation included, so switching it on moves nothing until
@@ -396,11 +445,23 @@ export function AppearanceProvider({ children }: { children: ReactNode }) {
       setDisco,
       oled,
       setOled,
+      light,
+      setLight: (l) => persist((p) => ({ ...p, light: l })),
+      glyphs,
+      setGlyphs: (g) => persist((p) => ({ ...p, glyphs: g })),
+      layout,
+      setLayout: (l) => persist((p) => ({ ...p, layout: l })),
+      flatPalette,
+      floatingPalette,
+      card: layout === 'flat' ? flatPalette : c,
       overridden: {
         accent: override.accent !== undefined,
         shape: override.shape !== undefined,
         theme: override.theme !== undefined,
         rainbow: override.rainbow !== undefined,
+        light: override.light !== undefined,
+        glyphs: override.glyphs !== undefined,
+        layout: override.layout !== undefined,
       },
       setAccent: (hex) => persist((p) => ({ ...p, accent: valid(hex) ? hex : undefined })),
       systemAccent,
@@ -452,7 +513,7 @@ export function AppearanceProvider({ children }: { children: ReactNode }) {
         // hands over what is on screen, so turning the switch off changes
         // nothing visible and leaves something to edit from. The theme is not
         // the instance's to give, so it stays as the device has it.
-        persist({ accent, shape, rainbow: rainbow.on, theme: override.theme });
+        persist({ accent, shape, light, glyphs, layout, rainbow: rainbow.on, theme: override.theme });
       },
       setInstanceAppearance: setInstance,
     };
@@ -465,4 +526,26 @@ export function useAppearance(): Appearance {
   const v = useContext(AppearanceCtx);
   if (!v) throw new Error('useAppearance must be used inside AppearanceProvider');
   return v;
+}
+
+/**
+ * The palette inside a card without cards, where the card lies on the ground
+ * and what stood on its surface stands on the page. With cards it hands
+ * the palette on unchanged.
+ */
+export function CardPalette({ children }: { children: ReactNode }) {
+  const a = useAppearance();
+  const value = useMemo(() => (a.layout === 'flat' ? { ...a, c: a.flatPalette, card: a.flatPalette } : a), [a]);
+  return <AppearanceCtx.Provider value={value}>{children}</AppearanceCtx.Provider>;
+}
+
+/**
+ * The palette on what floats over the page, a window or a toast, in either
+ * layout, since a window is never flat. A quiet button there rests on
+ * FLOATING_QUIET.
+ */
+export function FloatingPalette({ children }: { children: ReactNode }) {
+  const a = useAppearance();
+  const value = useMemo(() => ({ ...a, c: a.floatingPalette }), [a]);
+  return <AppearanceCtx.Provider value={value}>{children}</AppearanceCtx.Provider>;
 }

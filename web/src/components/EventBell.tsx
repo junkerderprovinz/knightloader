@@ -93,12 +93,12 @@ function EventRow({ event, onJump }: { event: LoggedEvent; onJump: (target: Even
   const { role: _tipRole, tabIndex: _tipTabIndex, ...tipHoverProps } = tip.triggerProps;
   const body = (
     <>
-      <span className="glim-num shrink-0 text-meta leading-5 text-carbon-textMuted">
+      <span className="glim-num shrink-0 text-meta leading-5 text-stone-textMuted">
         {fmtClock(event.at)}
       </span>
       <span className={`mt-[7px] h-1.5 w-1.5 shrink-0 rounded-[var(--radius-pill)] ${TONE_DOT[event.tone]}`} />
       {/* dir="auto": the message usually carries a file name in any script. */}
-      <span className="min-w-0 flex-1 break-words leading-5 text-carbon-text" dir="auto">
+      <span className="min-w-0 flex-1 break-words leading-5 text-stone-text" dir="auto">
         {event.message}
       </span>
     </>
@@ -322,7 +322,7 @@ export function EventBell({ hue, bar = false }: { hue: number; bar?: false | 'se
               maxHeight: pos?.maxHeight,
               visibility: pos ? undefined : 'hidden',
             }}
-            className="glim-card fixed z-40 flex w-[22rem] max-w-[calc(100vw-1rem)] flex-col gap-3 p-4"
+            className="glim-card glim-overlay fixed z-40 flex w-[22rem] max-w-[calc(100vw-1rem)] flex-col gap-3 p-4"
           >
             {/* The bubble says the list starts over on every page load. */}
             <SectionTitle hint={t('events.titleHint', { max: CAPACITY })}>{name}</SectionTitle>
@@ -339,7 +339,7 @@ export function EventBell({ hue, bar = false }: { hue: number; bar?: false | 'se
                 a focused row. Not virtualised: at most 300 plain rows. */}
             <div ref={scrollRef} tabIndex={-1} className="-mx-1 max-h-[60vh] min-h-0 overflow-y-auto px-1">
               {events.length === 0 ? (
-                <EmptyState nested title={t('events.empty')} hint={t('events.emptyHint')} />
+                <EmptyState nested title={t('events.empty')} />
               ) : shown.length === 0 ? (
                 <EmptyState nested title={t('events.noMatch')} />
               ) : (

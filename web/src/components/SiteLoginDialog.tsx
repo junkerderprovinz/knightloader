@@ -139,13 +139,13 @@ export function SiteLoginDialog({
         <SettingRow label={t('siteLogins.status')} hint={t('siteLogins.statusHint')}>
           <span className="flex flex-col items-end gap-0.5 text-end">
             <SiteState site={site} />
-            {from && <span className="text-meta text-carbon-textMuted">{t(from.key, from.vars)}</span>}
+            {from && <span className="text-meta text-stone-textMuted">{t(from.key, from.vars)}</span>}
           </span>
         </SettingRow>
-        {step && <p className="text-sm text-carbon-textSub">{t(step.key, step.vars)}</p>}
+        {step && <p className="text-sm text-stone-textSub">{t(step.key, step.vars)}</p>}
         {site.expires && (
           <SettingRow label={t('siteLogins.expires')}>
-            <span className="glim-num text-sm text-carbon-textSub">{fmtDate(site.expires)}</span>
+            <span className="glim-num text-sm text-stone-textSub">{fmtDate(site.expires)}</span>
           </SettingRow>
         )}
         {error && (

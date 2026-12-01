@@ -27,7 +27,6 @@ import { openExternal } from '../lib/external';
 import { IconConfirm, IconFleet, IconLink } from '../lib/icons';
 import { PageAction, PageActions } from '../components/PageActions';
 import { fetchFeatures, type Feature } from './settings/features';
-import { ModuleSwitchBadge } from './settings/ModuleToggle';
 import { Button, Card, EmptyState, PageHeader } from '../components/ui';
 import { GroupNet, SELF_KEY, useNetHover, type NetNode, type NetParcel } from '../components/GroupNet';
 import { AppCard, AwayCard, InstanceCard } from '../components/InstanceCard';
@@ -190,7 +189,7 @@ export function Instances({
       {/* Said once after the update, until the owner puts it away. */}
       {(group?.droppedInstances ?? []).length > 0 && (
         <Card hue={firstHue} className="flex flex-wrap items-center gap-3">
-          <p role="status" className="min-w-0 flex-1 text-sm text-carbon-text">
+          <p role="status" className="min-w-0 flex-1 text-sm text-stone-text">
             {t('instances.droppedNote', { names: (group?.droppedInstances ?? []).join(', ') })}
           </p>
           <Button
@@ -207,15 +206,9 @@ export function Instances({
         </Card>
       )}
 
-      {/* Switched off, the page still answers: what is off and where to switch
-          it on (GlimStone, "Navigation and modules"). */}
-      {off && (
-        <EmptyState
-          icon={<IconFleet width={26} height={26} />}
-          title={t('instances.moduleOff')}
-          action={<ModuleSwitchBadge m={off} title={t('settings.nav.instances')} />}
-        />
-      )}
+      {/* Switched off, the page still says what is off. Its switch is in
+          Settings, under Instances. */}
+      {off && <EmptyState icon={<IconFleet width={26} height={26} />} title={t('instances.moduleOff')} />}
 
       <div {...net.scope} className="flex flex-col gap-5">
         {nodes.length > 0 && (

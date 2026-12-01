@@ -164,7 +164,7 @@ export function AfterDownloadRow({ cat, onChange }: { cat: Category; onChange: (
 
 function Empty({ mark = false, children }: { mark?: boolean; children: ReactNode }) {
   return (
-    <span className="flex items-start gap-3 rounded-[var(--radius-control)] bg-carbon-surface2 p-3 text-xs text-carbon-textSub">
+    <span className="flex items-start gap-3 rounded-[var(--radius-control)] bg-stone-surface2 p-3 text-xs text-stone-textSub">
       {mark && <Disc size="sm" />}
       <span className="flex flex-col items-start gap-2">{children}</span>
     </span>
@@ -194,7 +194,7 @@ function Flow({ direction }: { direction: AfterDownloadDirection }) {
       <path d="M2 6h21M18 1.5 23 6l-5 4.5" />
     );
   return (
-    <span role="img" aria-label={t(DIRECTION[direction])} className="inline-flex shrink-0 items-center gap-0.5 text-carbon-textSub">
+    <span role="img" aria-label={t(DIRECTION[direction])} className="inline-flex shrink-0 items-center gap-0.5 text-stone-textSub">
       <IconFolder width={14} height={14} />
       <svg
         viewBox="0 0 26 12"
@@ -215,7 +215,7 @@ function Flow({ direction }: { direction: AfterDownloadDirection }) {
 
 function ModeBadge({ job }: { job: AfterDownloadJob }) {
   const { t } = useT();
-  const look = job.mode === 'move' && !job.paused ? 'bg-arrowloopSoft text-arrowloop ring-1 ring-arrowloopLine' : 'bg-carbon-surface3 text-carbon-text';
+  const look = job.mode === 'move' && !job.paused ? 'bg-arrowloopSoft text-arrowloop ring-1 ring-arrowloopLine' : 'bg-stone-surface3 text-stone-text';
   return (
     <span className={`inline-flex h-5 shrink-0 items-center gap-1 rounded-[var(--radius-pill)] ps-1.5 pe-2 text-xs font-medium ${look}`}>
       <span className="h-3 w-3 [&>svg]:h-3 [&>svg]:w-3">{job.paused ? <IconPause /> : MODE[job.mode].icon}</span>
@@ -231,7 +231,7 @@ function LastRun({ job, dot = false }: { job: AfterDownloadJob; dot?: boolean })
   if (!job.lastRun) {
     const never = t('settings.categories.afterDownloadNever');
     return (
-      <span className="inline-flex shrink-0 items-center gap-1.5 text-xs text-carbon-textSub" title={dot ? never : undefined}>
+      <span className="inline-flex shrink-0 items-center gap-1.5 text-xs text-stone-textSub" title={dot ? never : undefined}>
         <i className="h-2 w-2 rounded-full ring-[1.5px] ring-statusNeutralSolid ring-inset" />
         {!dot && never}
       </span>
@@ -241,7 +241,7 @@ function LastRun({ job, dot = false }: { job: AfterDownloadJob; dot?: boolean })
   const when = fmtDate(job.lastRun.at);
   const said = outcome ? `${t(outcome)} · ${when}` : when;
   return (
-    <span className="inline-flex shrink-0 items-center gap-1.5 text-xs text-carbon-textSub" title={dot ? said : undefined}>
+    <span className="inline-flex shrink-0 items-center gap-1.5 text-xs text-stone-textSub" title={dot ? said : undefined}>
       <i className={`h-2 w-2 rounded-full ${OUTCOME_DOT[job.lastRun.outcome] ?? 'bg-statusNeutralSolid'}`} />
       {!dot && said}
     </span>
@@ -326,7 +326,7 @@ function Picker({
 
   let face: ReactNode;
   if (!pick) {
-    face = <span className="min-w-0 flex-1 truncate text-carbon-textSub">{t('settings.categories.afterDownloadNone')}</span>;
+    face = <span className="min-w-0 flex-1 truncate text-stone-textSub">{t('settings.categories.afterDownloadNone')}</span>;
   } else if (job) {
     face = (
       <>
@@ -366,7 +366,7 @@ function Picker({
         onClick={() => setOpen((o) => !o)}
       >
         {face}
-        <IconExpand width={16} height={16} className="shrink-0 text-carbon-textMuted" />
+        <IconExpand width={16} height={16} className="shrink-0 text-stone-textMuted" />
       </button>
       {open &&
         place &&
@@ -377,7 +377,7 @@ function Picker({
             aria-label={t('settings.categories.afterDownload')}
             onKeyDown={onKey}
             style={{ left: place.left, top: place.top, width: place.width, maxHeight: place.maxHeight }}
-            className="glim-float fixed z-50 flex flex-col gap-1.5 overflow-y-auto rounded-[var(--radius-card)] bg-carbon-surface2 p-1.5"
+            className="glim-float fixed z-50 flex flex-col gap-1.5 overflow-y-auto rounded-[var(--radius-card)] bg-stone-surface2 p-1.5"
           >
             <button
               type="button"
@@ -385,9 +385,9 @@ function Picker({
               data-row
               aria-selected={!pick}
               onClick={() => choose(undefined)}
-              className="flex items-center gap-3 rounded-[var(--radius-control)] px-2.5 py-2 text-start text-sm hover:bg-hover focus-visible:bg-carbon-surface3 focus-visible:outline-none aria-selected:bg-accentSoft"
+              className="flex items-center gap-3 rounded-[var(--radius-control)] px-2.5 py-2 text-start text-sm hover:bg-hover focus-visible:bg-stone-surface3 focus-visible:outline-none aria-selected:bg-accentSoft"
             >
-              <span className="grid h-7 w-7 place-items-center rounded-full bg-carbon-surface3 text-carbon-textSub [&>svg]:h-4 [&>svg]:w-4">
+              <span className="grid h-7 w-7 place-items-center rounded-full bg-stone-surface3 text-stone-textSub [&>svg]:h-4 [&>svg]:w-4">
                 <IconStopMark />
               </span>
               <span className="flex-1 font-medium">{t('settings.categories.afterDownloadNone')}</span>
@@ -410,7 +410,7 @@ function Picker({
                 </span>
                 <span className="flex flex-col">
                   <span className="text-sm font-semibold">{t('settings.categories.afterDownloadNew')}</span>
-                  <span className="text-xs text-carbon-textMuted">{t('settings.categories.afterDownloadNewHint')}</span>
+                  <span className="text-xs text-stone-textMuted">{t('settings.categories.afterDownloadNewHint')}</span>
                 </span>
               </button>
             )}
@@ -433,7 +433,7 @@ function EngineGroup({
   const { t } = useT();
   return (
     <div role="group" aria-label={t('settings.categories.afterDownloadOn', { device: engine.device })} className="flex flex-col gap-1.5">
-      <div className="flex items-center gap-2 px-1.5 pt-2 text-xs text-carbon-textSub">
+      <div className="flex items-center gap-2 px-1.5 pt-2 text-xs text-stone-textSub">
         <ArrowLoopMark className="h-4 w-4" />
         <span>{t('settings.categories.afterDownloadOn', { device: engine.device })}</span>
         {engine.error && (
@@ -444,7 +444,7 @@ function EngineGroup({
         )}
       </div>
       {engine.error ? (
-        <p className="px-1.5 pb-1 text-xs text-carbon-textSub">
+        <p className="px-1.5 pb-1 text-xs text-stone-textSub">
           {t('settings.categories.afterDownloadAwayJobs', { device: engine.device })}
         </p>
       ) : (
@@ -459,8 +459,8 @@ function EngineGroup({
               aria-selected={selected}
               disabled={j.paused}
               onClick={() => onPick({ member: engine.id, device: engine.device, job: j.name })}
-              className={`flex items-center gap-3 rounded-[var(--radius-control)] bg-carbon-surface px-3 py-2.5 text-start ring-inset transition-shadow
-                ${selected ? 'ring-2 ring-accent' : 'ring-1 ring-carbon-border hover:ring-carbon-surface3 focus-visible:ring-carbon-surface3'}
+              className={`flex items-center gap-3 rounded-[var(--radius-control)] bg-stone-surface px-3 py-2.5 text-start ring-inset transition-[box-shadow,background-color]
+                ${selected ? 'ring-2 ring-accent' : 'hover:bg-hover focus-visible:bg-hover'}
                 focus-visible:outline-none disabled:cursor-not-allowed disabled:[&>*]:opacity-50`}
             >
               <Disc />
@@ -537,7 +537,7 @@ const TONE: Record<Tone, string> = {
 
 function Line({ tone, chip, children }: { tone: Tone; chip: string; children: ReactNode }) {
   return (
-    <span className="flex items-start gap-2 text-xs text-carbon-textSub">
+    <span className="flex items-start gap-2 text-xs text-stone-textSub">
       <span className={`shrink-0 rounded-[var(--radius-pill)] px-2 py-0.5 font-medium ${TONE[tone]}`}>{chip}</span>
       <span className="pt-0.5">{children}</span>
     </span>
@@ -648,7 +648,7 @@ function CreateJob({
 
   const picked = targets?.find((d) => d.id === target);
   const radio = (on: boolean) =>
-    `rounded-[var(--radius-control)] ring-inset transition-colors ${on ? 'bg-arrowloopSoft ring-[1.5px] ring-arrowloop' : 'bg-carbon-surface2 ring-1 ring-transparent hover:ring-carbon-surface3'}`;
+    `rounded-[var(--radius-control)] ring-inset transition-colors ${on ? 'bg-arrowloopSoft ring-[1.5px] ring-arrowloop' : 'bg-stone-surface2 ring-1 ring-transparent hover:ring-stone-surface3'}`;
 
   return (
     <Modal
@@ -690,42 +690,42 @@ function CreateJob({
         <div className="flex flex-col gap-1.5">
           <span className="font-medium">{t('settings.categories.afterDownloadNewRoute')}</span>
           <div className="grid grid-cols-[1fr_auto_1fr] items-stretch gap-2">
-            <span className="flex min-w-0 flex-col rounded-[var(--radius-control)] bg-carbon-surface2 px-3 py-2 text-xs text-carbon-textMuted">
+            <span className="flex min-w-0 flex-col rounded-[var(--radius-control)] bg-stone-surface2 px-3 py-2 text-xs text-stone-textMuted">
               {t('settings.categories.afterDownloadNewSource')}
-              <span className="truncate text-sm text-carbon-textSub" dir="ltr">{folder}</span>
+              <span className="truncate text-sm text-stone-textSub" dir="ltr">{folder}</span>
             </span>
             <span className="grid place-items-center">
               <Flow direction={mode === 'sync' ? 'both' : 'leftToRight'} />
             </span>
-            <span className="flex min-w-0 flex-col rounded-[var(--radius-control)] bg-carbon-surface2 px-3 py-2 text-xs text-carbon-textMuted">
+            <span className="flex min-w-0 flex-col rounded-[var(--radius-control)] bg-stone-surface2 px-3 py-2 text-xs text-stone-textMuted">
               {t('settings.categories.afterDownloadNewTarget')}
-              <span className="truncate text-sm text-carbon-text">
+              <span className="truncate text-sm text-stone-text">
                 {picked ? `${picked.name} / ${name.trim() || '…'}` : t('settings.categories.afterDownloadNewTargetNone')}
               </span>
             </span>
           </div>
           {folder === '' && <p className="text-xs text-statusWarn">{t('settings.categories.afterDownloadErrNoFolder')}</p>}
-          <p className="text-xs text-carbon-textMuted">{t('settings.categories.afterDownloadNewIntoFolder')}</p>
+          <p className="text-xs text-stone-textMuted">{t('settings.categories.afterDownloadNewIntoFolder')}</p>
         </div>
 
         <div className="flex flex-col gap-1.5">
           <span className="font-medium">{t('settings.categories.afterDownloadNewTarget')}</span>
           {targets && targets.length === 0 ? (
-            <p className="text-xs text-carbon-textSub">{t('settings.categories.afterDownloadNewNoTargets', { device })}</p>
+            <p className="text-xs text-stone-textSub">{t('settings.categories.afterDownloadNewNoTargets', { device })}</p>
           ) : (
             <div role="radiogroup" aria-label={t('settings.categories.afterDownloadNewTarget')} className="flex flex-col gap-1">
               {(targets ?? []).map((d) => (
                 <button key={d.id} type="button" role="radio" aria-checked={d.id === target} onClick={() => setTarget(d.id)} className={`${radio(d.id === target)} flex items-center gap-2.5 px-3 py-2 text-start`}>
-                  <span className="text-carbon-textSub [&>svg]:h-4 [&>svg]:w-4">{KIND_ICON[d.kind] ?? <IconFolder />}</span>
+                  <span className="text-stone-textSub [&>svg]:h-4 [&>svg]:w-4">{KIND_ICON[d.kind] ?? <IconFolder />}</span>
                   <span className="flex min-w-0 flex-1 flex-col">
                     {d.name}
-                    <span className="truncate text-xs text-carbon-textMuted">{d.where}</span>
+                    <span className="truncate text-xs text-stone-textMuted">{d.where}</span>
                   </span>
                 </button>
               ))}
             </div>
           )}
-          <p className="text-xs text-carbon-textMuted">{t('settings.categories.afterDownloadNewTargetsHint', { device })}</p>
+          <p className="text-xs text-stone-textMuted">{t('settings.categories.afterDownloadNewTargetsHint', { device })}</p>
         </div>
 
         <div className="flex flex-col gap-1.5">
@@ -735,7 +735,7 @@ function CreateJob({
               <button key={m} type="button" role="radio" aria-checked={m === mode} onClick={() => setMode(m)} className={`${radio(m === mode)} flex flex-col items-center gap-1 px-2 py-2 text-center text-xs ${m === mode ? 'text-arrowloop' : ''}`}>
                 <span className="[&>svg]:h-[18px] [&>svg]:w-[18px]">{MODE[m].icon}</span>
                 {t(MODE[m].label)}
-                <span className="text-[11px] text-carbon-textMuted">
+                <span className="text-[11px] text-stone-textMuted">
                   {t(m === 'mirror' ? 'settings.categories.afterDownloadNewMirrorHint' : m === 'sync' ? 'settings.categories.afterDownloadNewSyncHint' : 'settings.categories.afterDownloadNewMoveHint')}
                 </span>
               </button>

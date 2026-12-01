@@ -118,7 +118,7 @@ export function SettingsTransfer({ hue, onShutdown }: { hue: number; onShutdown:
         <span className="text-sm text-statusOk">{t('settings.system.restoreStaged', { status: restoreStatus })}</span>
       )}
       {noPassword && (
-        <span className="text-sm text-carbon-textSub">
+        <span className="text-sm text-stone-textSub">
           {t('settings.transfer.noPasswordNote', { path: passwordPath(t) })}
         </span>
       )}
@@ -153,9 +153,9 @@ export function SettingsTransfer({ hue, onShutdown }: { hue: number; onShutdown:
             </>
           }
         >
-          <p className="text-sm text-carbon-text">{t('settings.system.restoreConfirmBody', { name: pendingFile.name })}</p>
+          <p className="text-sm text-stone-text">{t('settings.system.restoreConfirmBody', { name: pendingFile.name })}</p>
           {report && (
-            <p className={`mt-2 text-sm ${report.login === 'none' ? 'text-statusWarn' : 'text-carbon-text'}`}>
+            <p className={`mt-2 text-sm ${report.login === 'none' ? 'text-statusWarn' : 'text-stone-text'}`}>
               {t(LOGIN_OUTCOME[report.login])}
             </p>
           )}

@@ -16,10 +16,10 @@ import { tags } from '@lezer/highlight';
 const highlightStyle = HighlightStyle.define([
   { tag: [tags.keyword, tags.controlKeyword, tags.operatorKeyword, tags.definitionKeyword, tags.moduleKeyword], fontWeight: '600' },
   { tag: [tags.string, tags.special(tags.string)], color: 'var(--status-ok-text)' },
-  { tag: [tags.comment, tags.lineComment, tags.blockComment], color: 'var(--carbon-textMuted)', fontStyle: 'italic' },
+  { tag: [tags.comment, tags.lineComment, tags.blockComment], color: 'var(--stone-text-muted)', fontStyle: 'italic' },
   { tag: [tags.number, tags.bool, tags.null], color: 'var(--status-info-text)' },
-  { tag: [tags.propertyName, tags.attributeName], color: 'var(--carbon-textSub)' },
-  { tag: [tags.function(tags.variableName), tags.function(tags.propertyName)], color: 'var(--carbon-text)' },
+  { tag: [tags.propertyName, tags.attributeName], color: 'var(--stone-text-sub)' },
+  { tag: [tags.function(tags.variableName), tags.function(tags.propertyName)], color: 'var(--stone-text)' },
   { tag: [tags.invalid], color: 'var(--status-fail-text)', textDecoration: 'underline wavy' },
   { tag: [tags.regexp], color: 'var(--status-warn-text)' },
 ]);
@@ -28,8 +28,8 @@ const highlightStyle = HighlightStyle.define([
 // the app's own controls.
 const chrome = EditorView.theme({
   '&': {
-    backgroundColor: 'var(--carbon-surface2)',
-    color: 'var(--carbon-text)',
+    backgroundColor: 'var(--stone-surface2)',
+    color: 'var(--stone-text)',
     borderRadius: 'var(--radius-control)',
     fontSize: '13px',
   },
@@ -44,14 +44,14 @@ const chrome = EditorView.theme({
     padding: '10px 0',
   },
   '.cm-gutters': {
-    backgroundColor: 'var(--carbon-surface2)',
-    color: 'var(--carbon-textMuted)',
+    backgroundColor: 'var(--stone-surface2)',
+    color: 'var(--stone-text-muted)',
     border: 'none',
     borderTopLeftRadius: 'var(--radius-control)',
     borderBottomLeftRadius: 'var(--radius-control)',
   },
-  '.cm-activeLine': { backgroundColor: 'var(--carbon-hover)' },
-  '.cm-activeLineGutter': { backgroundColor: 'var(--carbon-hover)', color: 'var(--carbon-textSub)' },
+  '.cm-activeLine': { backgroundColor: 'var(--hover)' },
+  '.cm-activeLineGutter': { backgroundColor: 'var(--hover)', color: 'var(--stone-text-sub)' },
   '.cm-selectionBackground, &.cm-focused .cm-selectionBackground': {
     backgroundColor: 'var(--accent-soft) !important',
   },
@@ -61,7 +61,7 @@ const chrome = EditorView.theme({
   },
   '.cm-cursor, .cm-dropCursor': { borderLeftColor: 'var(--accent)' },
   '.cm-scroller': { overflow: 'auto' },
-  '.cm-placeholder': { color: 'var(--carbon-textMuted)' },
+  '.cm-placeholder': { color: 'var(--stone-text-muted)' },
 });
 
 const readOnlyCompartment = new Compartment();

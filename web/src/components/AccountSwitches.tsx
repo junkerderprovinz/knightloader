@@ -82,7 +82,7 @@ export function AccountSwitches({
               <li key={a.key} className="flex items-center justify-between gap-4">
                 <span
                   className={`inline-flex min-w-0 items-center gap-2 text-sm ${
-                    a.enabled ? 'text-carbon-text' : 'text-carbon-textMuted'
+                    a.enabled ? 'text-stone-text' : 'text-stone-textMuted'
                   }`}
                 >
                   <HosterIcon host={a.iconHost} />

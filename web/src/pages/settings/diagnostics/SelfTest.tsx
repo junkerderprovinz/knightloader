@@ -121,7 +121,7 @@ export function SelfTestFold({ test }: { test: SelfTest }) {
       open={test.running || planned.length === 0 || verdict === 'fail' || verdict === 'warn'}
     >
       {planned.length === 0 ? (
-        <span className="text-sm text-carbon-textMuted">{t('settings.selftest.never')}</span>
+        <span className="text-sm text-stone-textMuted">{t('settings.selftest.never')}</span>
       ) : (
         <>
           <Pulse checks={beads} running={test.running} label={t('settings.selftest.title')} />
@@ -163,11 +163,11 @@ export function SelfTestFold({ test }: { test: SelfTest }) {
       )}
 
       {finished && run && (
-        <span className="text-meta text-carbon-textMuted">
+        <span className="text-meta text-stone-textMuted">
           {t('settings.selftest.lastRun', { when: fmtDate(run.finishedAt) })}
         </span>
       )}
-      {error && <span className="text-sm text-carbon-textSub">{t('settings.selftest.startFailed', { error })}</span>}
+      {error && <span className="text-sm text-stone-textSub">{t('settings.selftest.startFailed', { error })}</span>}
     </Fold>
   );
 }

@@ -87,8 +87,8 @@ function NodeLabel({ at: [x, y, w, h, align], name, sub }: { at: Label; name: st
   return (
     <foreignObject x={Math.round(x)} y={Math.round(y)} width={Math.round(w)} height={Math.round(h)}>
       <div className={`kl-net-label flex h-full min-w-0 flex-col ${place} leading-[1.3] ${ALIGN[align]} [overflow-wrap:anywhere]`}>
-        <b className="text-[13px] font-semibold text-carbon-text">{name}</b>
-        <span className="text-meta text-carbon-textMuted">{sub}</span>
+        <b className="text-[13px] font-semibold text-stone-text">{name}</b>
+        <span className="text-meta text-stone-textMuted">{sub}</span>
       </div>
     </foreignObject>
   );

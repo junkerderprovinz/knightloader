@@ -80,3 +80,56 @@ function fitSegments(track) {
   segmentWatches.set(track, watch);
   void document.fonts?.ready.then(measure);
 }
+
+/** The thumb of each well and the observers that keep it in place. */
+const thumbWatches = new WeakMap();
+
+/**
+ * clearSegments takes a well's segments out before they are drawn anew and
+ * leaves its thumb, so the thumb can glide from the old choice to the new one.
+ */
+function clearSegments(track) {
+  for (const seg of track.querySelectorAll(':scope > button')) seg.remove();
+}
+
+/**
+ * watchSegThumb keeps a well's thumb under its chosen segment, ported from
+ * glimstone's watchSelectorThumb. The thumb carries the accent fill, so the
+ * choice glides from one segment to the next. It copies a segment's own
+ * --accent, as a tab under rainbow sets one, and `data-placed` comes a frame
+ * after the first placement, so the thumb lands without gliding in from the
+ * corner. Call it again whenever the segments are drawn anew.
+ */
+function watchSegThumb(track) {
+  let watch = thumbWatches.get(track);
+  if (!watch) {
+    const thumb = document.createElement('span');
+    thumb.className = 'glim-seg-thumb';
+    thumb.setAttribute('aria-hidden', 'true');
+    const place = () => {
+      const seg = track.querySelector(':scope > button[aria-pressed="true"]');
+      if (!seg) {
+        thumb.removeAttribute('data-placed');
+        return;
+      }
+      const box = track.getBoundingClientRect();
+      const r = seg.getBoundingClientRect();
+      if (r.width === 0) return;
+      thumb.style.width = `${r.width}px`;
+      thumb.style.height = `${r.height}px`;
+      thumb.style.translate = `${r.left - box.left - track.clientLeft}px ${r.top - box.top - track.clientTop}px`;
+      const own = getComputedStyle(seg).getPropertyValue('--accent');
+      if (own && own !== getComputedStyle(track).getPropertyValue('--accent')) thumb.style.setProperty('--accent', own);
+      else thumb.style.removeProperty('--accent');
+      if (!thumb.hasAttribute('data-placed')) requestAnimationFrame(() => thumb.setAttribute('data-placed', ''));
+    };
+    const resize = new ResizeObserver(place);
+    resize.observe(track);
+    new MutationObserver(place).observe(track, { childList: true, subtree: true, attributes: true, attributeFilter: ['aria-pressed', 'class'] });
+    watch = { thumb, place, resize };
+    thumbWatches.set(track, watch);
+  }
+  if (watch.thumb.parentNode !== track) track.prepend(watch.thumb);
+  for (const seg of track.querySelectorAll(':scope > button')) watch.resize.observe(seg);
+  watch.place();
+}

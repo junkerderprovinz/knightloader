@@ -11,7 +11,7 @@ const TONE: Record<Tone, string> = {
   warn: 'bg-statusWarnBg text-statusWarn',
   fail: 'bg-statusFailBg text-statusFail',
   // Two tiers up, so it shows on a surface2 tile as well as on a card.
-  neutral: 'bg-carbon-surface3 text-carbon-textSub',
+  neutral: 'bg-stone-surface3 text-stone-textSub',
   run: 'bg-accentSoft text-accentInk',
 };
 
@@ -34,7 +34,7 @@ export function StatePill({ label, tone, tip }: { label: string; tone: Tone; tip
  *  a middle dot between its parts. */
 export function OkState({ parts }: { parts: string[] }) {
   return (
-    <span className="glim-num inline-flex shrink-0 items-center gap-2 whitespace-nowrap text-[13px] text-carbon-textSub">
+    <span className="glim-num inline-flex shrink-0 items-center gap-2 whitespace-nowrap text-[13px] text-stone-textSub">
       <span aria-hidden="true" className="h-[7px] w-[7px] shrink-0 rounded-full bg-statusOkSolid" />
       {parts.map((part, i) => (
         <Fragment key={i}>

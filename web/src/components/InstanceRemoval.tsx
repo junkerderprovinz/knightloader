@@ -68,7 +68,7 @@ export function RemovalWindow({
         </>
       }
     >
-      <p className="text-sm text-carbon-textSub">
+      <p className="text-sm text-stone-textSub">
         {refuse
           ? t('pairing.refuseConfirm', { name: removal.name })
           : removal.kind === 'app'

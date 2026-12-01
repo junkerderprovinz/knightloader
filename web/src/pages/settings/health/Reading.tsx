@@ -16,11 +16,11 @@ export function Reading({
 }) {
   return (
     <div className="flex flex-col gap-1">
-      <span data-glim-label={label} className="flex items-center text-meta text-carbon-textMuted">
+      <span data-glim-label={label} className="flex items-center text-meta text-stone-textMuted">
         {label}
         {hint && <InfoBubble tip={hint} />}
       </span>
-      <span className="glim-num text-sm text-carbon-text" dir="ltr">
+      <span className="glim-num text-sm text-stone-text" dir="ltr">
         {value}
       </span>
     </div>

@@ -16,7 +16,7 @@ function Mark({ on }: { on: boolean }) {
     <span
       aria-hidden
       className={`grid shrink-0 place-items-center rounded-[var(--radius-control)] transition-colors ${
-        on ? 'bg-accent text-accentContrast' : 'bg-carbon-surface3/60 text-transparent'
+        on ? 'bg-accent text-accentContrast' : 'bg-stone-surface3/60 text-transparent'
       }`}
       style={{ height: '1.125rem', width: '1.125rem' }}
     >
@@ -82,9 +82,9 @@ export function ColumnMenu({
       role="menu"
       aria-label={t('columns.menuTitle')}
       style={{ top: pos.top, left: pos.left }}
-      className="glim-card glim-fade fixed z-50 min-w-[15rem] max-w-[20rem] p-1.5"
+      className="glim-card glim-overlay glim-fade fixed z-50 min-w-[15rem] max-w-[20rem] p-1.5"
     >
-      <div className="flex items-center px-2 py-1.5 text-meta font-semibold text-carbon-textSub">
+      <div className="flex items-center px-2 py-1.5 text-meta font-semibold text-stone-textSub">
         {t('columns.menuTitle')}
         <InfoBubble tip={t('columns.headerHint')} />
       </div>
@@ -106,8 +106,8 @@ export function ColumnMenu({
               className={`flex min-w-0 flex-1 items-center gap-2.5 rounded-[var(--radius-control)] px-2 py-1.5 text-start text-[12px]
                 transition-colors ${
                   disabled
-                    ? 'cursor-not-allowed text-carbon-textMuted'
-                    : 'text-carbon-text hover:bg-hover'
+                    ? 'cursor-not-allowed text-stone-textMuted'
+                    : 'text-stone-text hover:bg-hover'
                 }`}
             >
               <Mark on={shown} />
@@ -118,12 +118,12 @@ export function ColumnMenu({
         );
       })}
 
-      <div className="my-1 h-px bg-carbon-border/60" />
+      <div className="my-1 h-px bg-stone-border/60" />
       <button
         role="menuitem"
         onClick={onReset}
         className="flex w-full items-center rounded-[var(--radius-control)] px-2 py-1.5 text-start text-[12px]
-          text-carbon-textSub transition-colors hover:bg-hover hover:text-carbon-text"
+          text-stone-textSub transition-colors hover:bg-hover hover:text-stone-text"
       >
         {t('columns.reset')}
       </button>

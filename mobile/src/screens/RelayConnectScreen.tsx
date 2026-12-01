@@ -14,8 +14,8 @@ import { useAppearance } from '../theme/AppearanceContext';
 import { useShake } from '../theme/MotionContext';
 import { NUM, TYPE } from '../theme/tokens';
 import { useT } from '../i18n/I18nContext';
-import { GlimButton } from '../components/glim';
-import IconBadge, { Back, Connect, Paste, Plus, Scan, boxForInk } from '../components/IconBadge';
+import { EmptyState, GlimButton } from '../components/glim';
+import IconBadge, { Back, Connect, Paste, Plus, Scan } from '../components/IconBadge';
 import { InfoTip } from '../components/InfoTip';
 import { MovingScroll } from '../components/Moving';
 import * as Clipboard from 'expo-clipboard';
@@ -51,7 +51,7 @@ export default function RelayConnectScreen({
   onBack: () => void;
 }) {
   const { t } = useT();
-  const { c, accent, corners } = useAppearance();
+  const { c, card, accent, corners } = useAppearance();
   const [phrase, setPhrase] = useState('');
   // The relay field as typed, or as the last scanned code filled it. Empty is
   // the project relay, as in the browser extension.
@@ -222,10 +222,11 @@ export default function RelayConnectScreen({
   }
   if (!problem && check.words.length > WORD_COUNT) problem = t('phrase.errWordCount', { count: check.words.length });
 
-  // Filled and borderless, as every field in the family is: a surface is told
-  // apart by its shade, never by a drawn line.
+  // Filled and frameless, as every field in the family is: a translucent wash
+  // that reads on any ground, never a drawn line.
   const inputStyle = {
-    backgroundColor: c.surface,
+    backgroundColor: c.field,
+    boxShadow: c.fieldSink,
     color: c.text,
     ...corners.control,
   };
@@ -375,7 +376,7 @@ export default function RelayConnectScreen({
         <>
           <Text style={[styles.sectionTitle, { color: c.textMuted }]}>{t('relay.instancesTitle')}</Text>
           {sibs.map((item) => (
-            <View key={item.instanceId} style={[styles.row, { backgroundColor: c.surface, ...corners.card }]}>
+            <View key={item.instanceId} style={[styles.row, { backgroundColor: card.surface, ...corners.card }]}>
               <View style={styles.rowText}>
                 <Text style={[styles.rowName, { color: c.text }]}>{item.name || item.instanceId}</Text>
                 <Text style={[styles.rowSub, { color: c.textMuted }]} numberOfLines={1}>
@@ -384,22 +385,8 @@ export default function RelayConnectScreen({
               </View>
             </View>
           ))}
-          {/* The same empty state every other list in the app draws: a card, a
-             muted glyph at reduced opacity, a muted line. A bare sentence on
-             the page ground would be a third shape for one situation, and a
-             list with nothing in it is the moment the page should still look
-             like the page.
-
-             The glyph's size is the role's own number, 26 points of ink as an
-             empty state takes in the web UI, converted through boxForInk
-             because a drawn glyph fills less than the box it is handed. */}
           {sibs.length === 0 && !searching && (
-            <View style={[styles.empty, { backgroundColor: c.surface, ...corners.card }]}>
-              <View style={styles.emptyIcon}>
-                <Connect color={c.textMuted} size={boxForInk(26)} />
-              </View>
-              <Text style={[styles.emptyText, { color: c.textMuted }]}>{t('relay.noInstances')}</Text>
-            </View>
+            <EmptyState glyph={Connect} title={t('relay.noInstances')} style={styles.empty} />
           )}
           {sibs.length > 0 && (
             <GlimButton
@@ -480,7 +467,7 @@ const styles = StyleSheet.create({
   // and never by a line.
   buttonStack: { gap: 12, marginTop: 16 },
   error: { marginTop: 12, fontSize: TYPE.body },
-  sectionTitle: { fontSize: TYPE.meta, fontWeight: '600', textTransform: 'uppercase', letterSpacing: 0.5, marginTop: 20, marginBottom: 8 },
+  sectionTitle: { fontSize: TYPE.section, fontWeight: '600', marginTop: 20, marginBottom: 8 },
   row: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -491,8 +478,5 @@ const styles = StyleSheet.create({
   rowText: { flex: 1, minWidth: 0 },
   rowName: { fontSize: TYPE.body, fontWeight: '600' },
   rowSub: { fontSize: TYPE.subline, marginTop: 2 },
-  // The empty state's own card rather than a loose line of text.
-  empty: { alignItems: 'center', gap: 10, paddingVertical: 24, paddingHorizontal: 24, marginTop: 8 },
-  emptyIcon: { opacity: 0.5 },
-  emptyText: { fontSize: TYPE.body, textAlign: 'center' },
+  empty: { marginTop: 8 },
 });

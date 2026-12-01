@@ -92,7 +92,7 @@ function ReleaseCard({
           {version}
         </span>
       </SectionTitle>
-      {notes ? <ReleaseNotes text={notes} /> : <p className="text-sm text-carbon-textSub">{t('whatsnew.notesMissing')}</p>}
+      {notes ? <ReleaseNotes text={notes} /> : <p className="text-sm text-stone-textSub">{t('whatsnew.notesMissing')}</p>}
       {byPage(changes).map((page) => (
         <div key={page.route ?? ''} className="flex flex-col gap-1.5">
           <h3 className="glim-eyebrow">{page.route === null ? t('whatsnew.background') : pageName(t, page.route)}</h3>
@@ -103,11 +103,11 @@ function ReleaseCard({
                 <li
                   key={change.id}
                   data-seen={seen}
-                  className={`flex flex-wrap items-center gap-x-3 gap-y-2 rounded-[var(--radius-control)] bg-carbon-surface px-3 py-2.5 text-sm text-carbon-text ${seen ? 'opacity-50' : ''}`}
+                  className={`flex flex-wrap items-center gap-x-3 gap-y-2 rounded-[var(--radius-control)] bg-stone-surface px-3 py-2.5 text-sm text-stone-text ${seen ? 'opacity-50' : ''}`}
                 >
                   <span
                     aria-hidden
-                    className={`h-2 w-2 shrink-0 rounded-[var(--radius-pill)] ${seen ? 'bg-carbon-textMuted' : 'bg-statusOkSolid'}`}
+                    className={`h-2 w-2 shrink-0 rounded-[var(--radius-pill)] ${seen ? 'bg-stone-textMuted' : 'bg-statusOkSolid'}`}
                   />
                   <span className="min-w-0 flex-[1_1_9rem]">{sentenceOf(t, change)}</span>
                   {placed(change) && (
@@ -186,7 +186,7 @@ export function WhatsNewWindow({ news, onClose }: { news: WhatsNew; onClose: () 
         {news.releases.length > 0 ? (
           news.releases.map((version, i) => <ReleaseCard key={version} news={news} version={version} hue={i} onGo={go} />)
         ) : (
-          <p className="text-sm text-carbon-textSub">{t('whatsnew.notesMissing')}</p>
+          <p className="text-sm text-stone-textSub">{t('whatsnew.notesMissing')}</p>
         )}
       </div>
     </Modal>

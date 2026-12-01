@@ -62,12 +62,12 @@ export function VolumeUsageRow() {
       />
       <div className="flex min-w-0 flex-1 flex-col gap-2">
         <div className="flex items-center gap-2">
-          <span className="text-meta text-carbon-textMuted">{t('settings.volume.used')}</span>
+          <span className="text-meta text-stone-textMuted">{t('settings.volume.used')}</span>
           <InfoBubble tip={t('volume.meterHint')} />
           <span className="flex-1" />
           <span
             className={`glim-num text-[12px] font-semibold leading-none ${
-              usage.reached ? 'text-statusFail' : 'text-carbon-text'
+              usage.reached ? 'text-statusFail' : 'text-stone-text'
             }`}
           >
             {capped
@@ -78,11 +78,11 @@ export function VolumeUsageRow() {
 
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-meta">
           {/* periodEnd is an instant, not a calendar bucket, so fmtDate fits. */}
-          <span className="text-carbon-textMuted">
+          <span className="text-stone-textMuted">
             {t('settings.volume.resetsOn', { date: fmtDate(usage.periodEnd) })}
           </span>
           {usage.reached && <span className="text-statusFail">{t('settings.volume.reached')}</span>}
-          {!capped && <span className="text-carbon-textMuted">{t('settings.volume.noCap')}</span>}
+          {!capped && <span className="text-stone-textMuted">{t('settings.volume.noCap')}</span>}
         </div>
       </div>
     </div>
@@ -104,9 +104,9 @@ export function VolumeMeter() {
   return (
     // w-full to share both edges with the row of buttons above it.
     <span className="flex w-full flex-col gap-1">
-      <span className="flex items-center gap-1.5 text-meta text-carbon-textMuted">
+      <span className="flex items-center gap-1.5 text-meta text-stone-textMuted">
         <span
-          className={`glim-num min-w-0 flex-1 truncate ${usage.reached ? 'text-statusFail' : 'text-carbon-text'}`}
+          className={`glim-num min-w-0 flex-1 truncate ${usage.reached ? 'text-statusFail' : 'text-stone-text'}`}
         >
           {t('settings.volume.usedOf', { used: fmtGB(usage.used), cap: fmtGB(usage.cap) })}
         </span>
@@ -114,7 +114,7 @@ export function VolumeMeter() {
       </span>
       {/* A thin track of its own; ProgressBar's h-5 would outweigh the controls above. */}
       <span
-        className="block h-1 w-full overflow-hidden rounded-[var(--radius-pill)] bg-carbon-surface3/70 glim-meter"
+        className="block h-1 w-full overflow-hidden rounded-[var(--radius-pill)] bg-stone-surface3/70 glim-meter"
         role="progressbar"
         aria-valuemin={0}
         aria-valuemax={100}

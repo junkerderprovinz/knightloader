@@ -224,7 +224,7 @@ export function TransferFlow({ flow, title, cfg }: { flow: Flow; title: string; 
     <div data-new="transfer-flow" className="@container flex flex-col gap-2">
       <Stage arrangement={WIDE} flow={flow} label={label} cfg={cfg} />
       <Stage arrangement={NARROW} flow={flow} label={label} cfg={cfg} />
-      {flow.sources.length === 0 && <p className="text-center text-sm text-carbon-textMuted">{t('picture.flow.idle')}</p>}
+      {flow.sources.length === 0 && <p className="text-center text-sm text-stone-textMuted">{t('picture.flow.idle')}</p>}
     </div>
   );
 }
@@ -421,10 +421,10 @@ function SourceFigure({ source, x, y, caption }: { source: FlowSource; x: number
       )}
       <Caption x={x} y={y + SOURCE.half + 5} width={caption}>
         {/* dir="auto": a host name stays left to right in every language. */}
-        <span dir="auto" className="max-w-full truncate text-carbon-text">
+        <span dir="auto" className="max-w-full truncate text-stone-text">
           {source.name}
         </span>
-        <span className="glim-num text-carbon-textMuted">
+        <span className="glim-num text-stone-textMuted">
           {source.speed > 0 ? fmtRate(source.speed) : t('picture.flow.still')}
         </span>
       </Caption>
@@ -443,11 +443,11 @@ function RouteFigure({ route, x, y, caption }: { route: FlowRoute; x: number; y:
         <Mark x={x - 9} y={y - 9} width={18} height={18} />
       </g>
       <Caption x={x} y={y + ROUTE.half + 5} width={caption}>
-        <span dir="auto" className="max-w-full truncate text-carbon-text">
+        <span dir="auto" className="max-w-full truncate text-stone-text">
           {route.name}
         </span>
         {route.via && (
-          <span dir="ltr" className="max-w-full truncate text-carbon-textMuted">
+          <span dir="ltr" className="max-w-full truncate text-stone-textMuted">
             {route.via}
           </span>
         )}
@@ -483,11 +483,11 @@ function FolderFigure({
       </foreignObject>
       <Caption x={x} y={y + FOLDER.half + 5} width={caption}>
         {/* dir="auto": a path can be in a right-to-left script. */}
-        <span dir="auto" className="max-w-full truncate text-carbon-text">
+        <span dir="auto" className="max-w-full truncate text-stone-text">
           {folder.name}
         </span>
         {measured && (
-          <span className="glim-num max-w-full truncate text-carbon-textMuted">
+          <span className="glim-num max-w-full truncate text-stone-textMuted">
             {t('disk.free')} {fmtTotal(v.free)}
           </span>
         )}

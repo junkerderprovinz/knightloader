@@ -147,7 +147,7 @@ export function ScriptsCard({ hue }: { hue: number }) {
       }
     >
       {rows.length === 0 ? (
-        <EmptyState nested icon={<IconCode width={26} height={26} />} title={t('settings.scripts.empty')} hint={t('settings.scripts.emptyHint')} />
+        <EmptyState nested icon={<IconCode width={26} height={26} />} title={t('settings.scripts.empty')} />
       ) : (
         <ul className="flex flex-col">
           {rows.map((row, i) => (
@@ -285,7 +285,7 @@ function ScriptRow({
   const runHint = !row.saved ? t('settings.scripts.runNeedsSaveHint') : dirty ? t('settings.scripts.runDirtyHint') : undefined;
 
   return (
-    <li className={last ? '' : 'border-b border-carbon-border/60'}>
+    <li className={last ? '' : 'border-b border-stone-border/60'}>
       <div className="grid grid-cols-[auto_1fr_auto] items-center gap-3 py-2.5">
         <NeutralSwitch
           on={draft.enabled}
@@ -296,14 +296,14 @@ function ScriptRow({
         <button type="button" onClick={onToggle} aria-haspopup="dialog" className="flex min-w-0 items-center gap-3 text-start">
           <span className="min-w-0 flex-1">
             <span className="flex items-center gap-2">
-              <span className="truncate text-sm text-carbon-text">{title}</span>
+              <span className="truncate text-sm text-stone-text">{title}</span>
               {dirty && (
                 <span className="shrink-0 rounded-[var(--radius-pill)] bg-statusInfoBg px-1.5 py-0.5 text-meta text-statusInfo">
                   {t('settings.scripts.unsaved')}
                 </span>
               )}
             </span>
-            <span className="block truncate text-meta text-carbon-textMuted">
+            <span className="block truncate text-meta text-stone-textMuted">
               {triggerLabel(draft.trigger)}
               {/* No "last run" line: internal/script keeps no run history. */}
             </span>
@@ -353,7 +353,7 @@ function ScriptRow({
                   max={30000}
                   step={100}
                 />
-                <span className="glim-num shrink-0 text-xs text-carbon-textMuted">{t('settings.scripts.timeoutUnit')}</span>
+                <span className="glim-num shrink-0 text-xs text-stone-textMuted">{t('settings.scripts.timeoutUnit')}</span>
               </div>
             </SettingRow>
           </div>
@@ -372,7 +372,7 @@ function ScriptRow({
               holds the answer. */}
           {runResult && (
             <div className="glim-well flex flex-col gap-1.5 p-3 text-xs">
-              <p className="text-carbon-textSub">
+              <p className="text-stone-textSub">
                 {runResult.ok
                   ? t('settings.scripts.ranIn', { duration: fmtUnit(runResult.durationMs, 'ms') })
                   : runResult.timedOut
@@ -381,8 +381,8 @@ function ScriptRow({
               </p>
               {runResult.output && runResult.output.length > 0 && (
                 <>
-                  <span className="text-meta text-carbon-textMuted">{t('settings.scripts.output')}</span>
-                  <pre dir="ltr" className="overflow-x-auto whitespace-pre-wrap text-meta text-carbon-textSub">
+                  <span className="text-meta text-stone-textMuted">{t('settings.scripts.output')}</span>
+                  <pre dir="ltr" className="overflow-x-auto whitespace-pre-wrap text-meta text-stone-textSub">
                     {runResult.output.join('\n')}
                   </pre>
                 </>

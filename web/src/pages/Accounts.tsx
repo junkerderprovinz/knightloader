@@ -61,7 +61,6 @@ import {
   BrandPicker,
   PickerSearch,
   brandMatches,
-  siteOf,
   type Brand,
 } from '../components/BrandPicker';
 import { PriorityCard, PriorityLadder } from '../components/PriorityLadder';
@@ -292,7 +291,6 @@ export function Accounts() {
             nested
             icon={<IconAccounts width={26} height={26} />}
             title={t('accounts.debrid.empty')}
-            hint={t('accounts.debrid.emptyHint')}
           />
         )}
       </Card>
@@ -335,7 +333,6 @@ export function Accounts() {
               nested
               icon={<IconFleet width={26} height={26} />}
               title={t('accounts.server.empty')}
-              hint={t('accounts.server.emptyHint')}
             />
           )}
         </Card>
@@ -361,7 +358,6 @@ export function Accounts() {
             nested
             icon={<IconCaptcha width={26} height={26} />}
             title={t('accounts.captcha.empty')}
-            hint={t('accounts.captcha.emptyHint', { order: captchaOrder })}
           />
         )}
       </Card>
@@ -431,7 +427,7 @@ export function Accounts() {
             </>
           }
         >
-          <p className="text-sm text-carbon-text">
+          <p className="text-sm text-stone-text">
             {/* The account id tells two rows of one service apart. */}
             {t('accounts.removeConfirm', {
               name: confirming.account ? `${labelOf(confirming)} · ${confirming.account}` : labelOf(confirming),
@@ -748,14 +744,13 @@ function CredentialDialog({
       ? t('accounts.editCredentialTitle', { service: picked.label })
       : t('accounts.addAccountTitle', { service: picked.label });
 
-  // A tile's second line says where the brand lives, or that it has a key
-  // already, which stays in view. GlimStone's catalog names the services and
-  // gives their marks; a service it does not know wears the picture bundled
-  // for its site, or the catalog's glyph.
-  const where = (s: CatalogueService): Partial<Brand> => {
-    const connected = hasDefault(s.id);
-    return { sub: connected ? t('accounts.connected') : siteOf(s.whereUrl), held: connected };
-  };
+  // A tile's second line says only that it has a key already, and stays in
+  // view; a tile without one shows its name alone, also under the pointer.
+  // GlimStone's catalog names the services and gives their marks; a service
+  // it does not know wears the picture bundled for its site, or the catalog's
+  // glyph.
+  const where = (s: CatalogueService): Partial<Brand> =>
+    hasDefault(s.id) ? { sub: t('accounts.connected'), held: true } : { sub: undefined, held: false };
   const byService = new Map(services.map((s) => [s.id, s]));
   const catalog: Catalog<string, string> = solver ? CAPTCHA_PROVIDERS : DOWNLOAD_PROVIDERS;
   const known = new Set(catalog.entries.map((e) => e.id));
@@ -864,7 +859,7 @@ function CredentialDialog({
       ) : (
         <div data-new="picker-form" className="flex flex-col gap-4">
           {fromEnv ? (
-            <p className="text-sm text-carbon-textSub">{t('accounts.credentialFromEnv', { env: editingRow?.envVar ?? '' })}</p>
+            <p className="text-sm text-stone-textSub">{t('accounts.credentialFromEnv', { env: editingRow?.envVar ?? '' })}</p>
           ) : (
             <>
               {!editing && hasDefault(picked.id) && (
@@ -1085,7 +1080,7 @@ ${t('accounts.routing.orderHintTorrents')}`}
         intro={t('accounts.routing.priorityIntro')}
       >
         {ids === null ? (
-          <p className="text-sm text-carbon-textMuted">{t('common.loading')}</p>
+          <p className="text-sm text-stone-textMuted">{t('common.loading')}</p>
         ) : (
           <div data-new="priority-accounts" className="flex flex-col gap-3">
             {ids.every((id) => BUILT_IN.includes(id)) ? (

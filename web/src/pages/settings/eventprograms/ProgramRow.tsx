@@ -82,21 +82,21 @@ export function ProgramRow({
   const programName = programStored ? t('settings.downloads.idleCommandStoredShort') : command.program;
 
   return (
-    <li className={last ? '' : 'border-b border-carbon-border/60'}>
+    <li className={last ? '' : 'border-b border-stone-border/60'}>
       <div className="grid grid-cols-[1fr_auto] items-center gap-3 py-2.5">
         <button type="button" onClick={onToggle} aria-haspopup="dialog" className="flex min-w-0 items-center gap-3 text-start">
-          <span className="glim-num w-5 shrink-0 text-xs text-carbon-textMuted">{index + 1}</span>
+          <span className="glim-num w-5 shrink-0 text-xs text-stone-textMuted">{index + 1}</span>
           <span className="min-w-0 flex-1">
-            <span className="block truncate text-sm text-carbon-text">
-              {row.name.trim() || <span className="text-carbon-textMuted">{t('settings.eventPrograms.name')}</span>}
+            <span className="block truncate text-sm text-stone-text">
+              {row.name.trim() || <span className="text-stone-textMuted">{t('settings.eventPrograms.name')}</span>}
             </span>
-            <span className="block truncate text-meta text-carbon-textMuted">
+            <span className="block truncate text-meta text-stone-textMuted">
               {picked.length > 0 ? picked.map(triggerLabel).join(', ') : t('settings.eventPrograms.eventsNone')}
             </span>
           </span>
           {/* Only the off state is marked. */}
           {!row.enabled && (
-            <span className="hidden shrink-0 text-meta uppercase tracking-wider text-carbon-textMuted sm:block">
+            <span className="hidden shrink-0 text-meta uppercase tracking-wider text-stone-textMuted sm:block">
               {t('settings.modules.off')}
             </span>
           )}
@@ -165,7 +165,7 @@ export function ProgramRow({
                 <code
                   key={name}
                   dir="ltr"
-                  className="rounded-[var(--radius-pill)] bg-carbon-surface2 px-1.5 py-0.5 text-meta text-carbon-textSub"
+                  className="rounded-[var(--radius-pill)] bg-stone-surface2 px-1.5 py-0.5 text-meta text-stone-textSub"
                 >
                   {name}
                 </code>

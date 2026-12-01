@@ -381,16 +381,16 @@ function ConfirmRemove({
         </>
       }
     >
-      <div className="flex flex-col gap-2 text-sm text-carbon-textSub">
+      <div className="flex flex-col gap-2 text-sm text-stone-textSub">
         {what && <p>{what}</p>}
         {/* Above the count it qualifies. */}
         {reach && (
           <SelectionReach mode="removal" total={weight.count} hidden={reach.hidden} onReduce={reach.onReduce} />
         )}
-        <p className="glim-num text-carbon-text">{t('remove.count', { n: weight.count })}</p>
+        <p className="glim-num text-stone-text">{t('remove.count', { n: weight.count })}</p>
         {weight.files === 0 && <p>{t('remove.noFiles')}</p>}
         {files && <ToggleRow hue={1} label={t('remove.alsoFiles')} checked={withFiles} onChange={setWithFiles} />}
-        {note && <p className="text-carbon-textMuted">{note}</p>}
+        {note && <p className="text-stone-textMuted">{note}</p>}
       </div>
     </Modal>
   );

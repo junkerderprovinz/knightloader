@@ -4,68 +4,23 @@
  * picked again, so the colours match every other app of the family.
  */
 
-:root {
-  /* --radius-card is for cards, windows and menus, --radius-control for
-     fields, panels and tiles, and --radius-pill for everything somebody
-     presses: buttons, tabs, badges, selector segments and switches. Only round
-     tells the last two apart, and there the pressable things are true pills
-     while a text field keeps a corner a paragraph can sit in. */
-  --radius-card: 1.25rem;
-  --radius-control: 0.75rem;
-  --radius-pill: 9999px;
-
-  /* The fixed type scale, five sizes with one role each (GlimStone 3.3.0).
-     --text-meta serves a card's notch, the eyebrow label, the bubble, a muted
-     meta line and a count; the treatment tells them apart. Hero figures and
-     wordmarks are outside the scale (docs/design-language.md, "The type
-     scale"). */
-  --text-status: 1.375rem;   /* 22px, a status head and a tile's one figure */
-  --text-title: 1rem;        /* 16px, an emphasised row title, a window's title */
-  --text-body: 0.875rem;     /* 14px */
-  --text-subline: 0.8125rem; /* 13px, the text beside or under a name, a hint */
-  --text-meta: 0.75rem;      /* 12px */
-
-  /* The four-step names the reference's older copies read. */
-  --text-heading: var(--text-status);
-  --text-dense: var(--text-meta);
-  --text-caption: var(--text-meta);
-
-  /* The two button heights (rule 19). --btn-h is a text field's height, so a
-     button in a row of fields matches it, and square icon badges and swatches
-     take it too; --btn-h-key is the one step up for a surface's main
-     control. */
-  --btn-h: 2rem;      /* 32px */
-  --btn-h-key: 2.5rem; /* 40px */
-}
-
-/* The house font, Noto Sans, shipped in fonts/ for Latin, Cyrillic, Greek,
-   Vietnamese and Devanagari, with Noto's own cuts for Arabic, Hebrew and Thai.
-   Chinese, Japanese and Korean are too heavy to ship, so their Noto cut is used
-   where the system has it, picked by the page's lang, and the system font
-   where it does not. */
-:root {
-  --font-cjk: "Noto Sans CJK SC", "Noto Sans SC";
-  --font-sans: "Noto Sans Variable", "Noto Sans", "Noto Sans Arabic Variable", "Noto Sans Arabic",
-    "Noto Sans Hebrew Variable", "Noto Sans Hebrew", "Noto Sans Thai Variable", "Noto Sans Thai",
-    var(--font-cjk), system-ui, -apple-system, sans-serif;
-}
-:lang(ja) { --font-cjk: "Noto Sans CJK JP", "Noto Sans JP"; }
-:lang(ko) { --font-cjk: "Noto Sans CJK KR", "Noto Sans KR"; }
-:lang(zh-TW), :lang(zh-Hant) { --font-cjk: "Noto Sans CJK TC", "Noto Sans TC"; }
-
-/* The reference body's rendering and tracking, so the font sets as it does in
-   the web UI. The tighter spacing suits Latin and crowds CJK, which is set in
-   full-width cells. */
-body {
-  -webkit-font-smoothing: antialiased;
-  letter-spacing: -0.008em;
-}
-:lang(ja), :lang(zh), :lang(ko) { letter-spacing: normal; }
-
+/* --radius-card is for cards, windows and menus, --radius-control for fields,
+   panels and tiles, and --radius-pill for everything somebody presses: buttons,
+   tabs, badges, selector segments and switches. Only round tells the last two
+   apart, and there the pressable things are true pills while a text field keeps
+   a corner a paragraph can sit in. A page that sets no shape gets soft, the
+   default appearance.js hands out. */
+:root,
 :root[data-shape="soft"] {
-  --radius-card: 0.5rem;
-  --radius-control: 0.3125rem;
-  --radius-pill: 0.3125rem;
+  --radius-card: 0.75rem;
+  --radius-control: 0.375rem;
+  --radius-pill: 0.375rem;
+}
+
+:root[data-shape="round"] {
+  --radius-card: 1.5rem;
+  --radius-control: 1rem;
+  --radius-pill: 9999px;
 }
 
 :root[data-shape="square"] {
@@ -92,9 +47,100 @@ body {
   border-bottom-left-radius: 0 !important;
 }
 
+:root {
+  /* The corner of a well inside a card: the card's own less the gap between
+     them, so the two curves run side by side. */
+  --radius-nested: max(0px, calc(var(--radius-card) - var(--space-3)));
+
+  /* The type scale, six sizes with one role each. --text-meta serves a card's
+     notch, the eyebrow label, the bubble, a muted meta line and a count; the
+     treatment tells them apart. Hero figures and wordmarks are outside the
+     scale. */
+  --text-status: 1.375rem;   /* 22px, a status head and a tile's one figure */
+  --text-title: 1rem;        /* 16px, an emphasised row title, a window's title */
+  --text-section: 0.9375rem; /* 15px, the title of a group inside a card */
+  --text-body: 0.875rem;     /* 14px */
+  --text-subline: 0.8125rem; /* 13px, the text beside or under a name, a hint */
+  --text-meta: 0.75rem;      /* 12px */
+
+  /* The three glyph sizes. */
+  --glyph-s: 14px; /* beside 12 and 13px text */
+  --glyph-m: 16px; /* beside 14 and 16px text */
+  --glyph-l: 20px; /* in an empty state and on a key */
+
+  /* The two button heights. --btn-h is a text field's height, so a button in
+     a row of fields matches it, and square icon badges and swatches take it
+     too; --btn-h-key is the one step up for a surface's main control. */
+  --btn-h: 2rem;       /* 32px */
+  --btn-h-key: 2.5rem; /* 40px */
+
+  /* The spacing scale: 2px apart up to 16px, where a step still shows, then
+     wider. */
+  --space-1: 0.125rem;
+  --space-2: 0.25rem;
+  --space-3: 0.375rem;
+  --space-4: 0.5rem;
+  --space-5: 0.625rem;
+  --space-6: 0.75rem;
+  --space-7: 0.875rem;
+  --space-8: 1rem;
+  --space-9: 1.25rem;
+  --space-10: 1.5rem;
+  --space-11: 1.75rem;
+  --space-12: 2rem;
+  --space-13: 2.5rem;
+
+  --z-raised: 1;
+  --z-raised-top: 2;
+  --z-docked: 10;
+  --z-window: 50;
+  --z-menu: 60;
+  --z-bubble: 2147483647;
+}
+
+/* The house font is IBM Plex Sans, shipped in fonts/ for Latin, Cyrillic, Greek
+   and Vietnamese. Noto Sans stands behind it for the scripts Plex does not
+   draw: Devanagari from Noto Sans itself, Arabic, Hebrew and Thai from Noto's
+   own cuts. Chinese, Japanese and Korean are too heavy to ship, so their Noto
+   cut is used where the system has it, picked by the page's lang, and the
+   system font where it does not. */
+:root {
+  --font-cjk: "Noto Sans CJK SC", "Noto Sans SC";
+  --font-sans: "IBM Plex Sans Variable", "IBM Plex Sans", "Noto Sans Variable", "Noto Sans",
+    "Noto Sans Arabic Variable", "Noto Sans Arabic", "Noto Sans Hebrew Variable", "Noto Sans Hebrew",
+    "Noto Sans Thai Variable", "Noto Sans Thai", var(--font-cjk), system-ui, -apple-system, sans-serif;
+
+  /* Three weights and no more: running text, a name or a label that stands
+     out a little, and a heading or a figure. */
+  --font-weight-regular: 400;
+  --font-weight-medium: 500;
+  --font-weight-strong: 600;
+
+  /* Plex runs a touch wide, so the large sizes close up and the smallest opens
+     a little to stay legible. */
+  --tracking-status: -0.012em;
+  --tracking-title: -0.01em;
+  --tracking-section: -0.008em;
+  --tracking-body: -0.006em;
+  --tracking-subline: -0.003em;
+  --tracking-meta: 0.01em;
+}
+:lang(ja) { --font-cjk: "Noto Sans CJK JP", "Noto Sans JP"; }
+:lang(ko) { --font-cjk: "Noto Sans CJK KR", "Noto Sans KR"; }
+:lang(zh-TW), :lang(zh-Hant) { --font-cjk: "Noto Sans CJK TC", "Noto Sans TC"; }
+
+/* The tracking suits Latin and crowds CJK, which is set in full-width cells. */
+body {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  letter-spacing: var(--tracking-body);
+}
+:lang(ja), :lang(zh), :lang(ko) { letter-spacing: normal; }
+:is(h1, h2, h3) { text-wrap: balance; }
+:is(b, strong) { font-weight: var(--font-weight-strong); }
+
 /* The inline direction as a sign, for transforms and keyframes, which take no
-   logical properties. Multiplying one distance beats a [dir="rtl"] copy of
-   each; the web UI has the same token. i18n.js sets `dir` on <html>. */
+   logical properties. i18n.js sets `dir` on <html>. */
 :root {
   --dir-sign: 1;
 }
@@ -102,392 +148,313 @@ body {
   --dir-sign: -1;
 }
 
-:root,
-[data-theme="dark"] {
-  color-scheme: dark;
+/* The theme is the color-scheme, and every colour that differs between the
+   ramps is one light-dark() with the light value first. The scheme follows the
+   system unless data-theme pins it (applyTheme in appearance.js). A custom
+   property resolves its light-dark() where it is declared, so the tokens are
+   declared again wherever a theme is set. */
+:root { color-scheme: dark light; }
+[data-theme="dark"] { color-scheme: dark; }
+[data-theme="light"] { color-scheme: light; }
 
-  /* Ground and surfaces: IBM Carbon's neutral greys, shared by every app of
-     the family. */
-  --carbon-bg:         #161616;
-  --carbon-sidebar:    #262626;
-  --carbon-surface:    #262626;
-  --carbon-surface2:   #393939;
-  --carbon-surface3:   #525252;
-  --carbon-hover:      #353535;
-  /* The step above surface3, lighter here and darker in the light ramp, as
-     the web UI keeps it for a field's focus. A hover takes --hover instead. */
-  --carbon-hover-raised: #6f6f6f;
-  --carbon-border:     #393939;
-  /* The track of a switch that is off. OLED leaves it here, where surface3
-     would fall to 1.6:1 on its card. */
-  --toggle-off:        #525252;
-
-  /* The About card's marks at rest. The published colours fail 3:1 on one of
-     the two button grounds, so the warm ones are deepened for light and the
-     dark ones lightened for dark; the true colour is the lit button's fill
-     (.glim-tile-<brand>). On #393939 they measure 8.6, 5.0, 5.1, 11.6 and 4.6 to 1.
-     The App tab's marks ship too, not only the ones these pages draw. */
-  --brand-coffee:  #ffdd00;
-  --brand-bitcoin: #f7931a;
-  --brand-paypal:  #4fb5f0;
-  --brand-github:  #ffffff;
-  --brand-discord: #949cf7;
-  --brand-android:     #32de84;
-  --brand-docker:      #2396ed;
-  --brand-unraid-from: #e32929;
-  --brand-unraid-to:   #ff8d30;
-  --brand-mos:         #26a269;
-  --brand-umbrel:      #7d7bf6;
-  --brand-windows:     #2b88d8;
-  --brand-flatpak:     #4a90d9;
-
-  /* Text ramp in three steps, the last still legible at 11px. */
-  --carbon-text:       #f4f4f4;
-  --carbon-text-sub:   #c6c6c6;
-  --carbon-text-muted: #8d8d8d;
-  --sidebar-text:      #e0e0e0;
-
-  /* The accent marks activity; its default is the family's shared one. */
-  --accent:            #FCC419;
-  --accent-contrast:   #161616;
-  --accent-soft:       rgba(252, 196, 25, 0.14);
-
-  /* The state colours of rule 4, Carbon's dark support tones: the accent for
-     running, green for done, orange (below) for partial or a warning, red for
-     an error. Paused uses neutral; its label and resume control tell it
-     apart. */
-  --status-info-text:    #FCC419;
-  --status-info-bg:      rgba(252, 196, 25, 0.13);
-  --status-info-solid:   #FCC419;
-
-  --status-ok-text:      #6fdc8c;
-  --status-ok-bg:        rgba(111, 220, 140, 0.13);
-  --status-ok-solid:     #6fdc8c;
-
-  --status-fail-text:    #ff8389;
-  --status-fail-bg:      rgba(255, 131, 137, 0.14);
-  --status-fail-solid:   #ff8389;
-
-  /* Orange (GlimStone 3.2.0), so yellow only means "act here" or "chosen". */
-  --status-warn-text:    #FF832B;
-  --status-warn-bg:      rgba(255, 131, 43, 0.12);
-  --status-warn-solid:   #FF832B;
-  /* The quiet end of the warn family (GlimStone 1.15.0), for a notice that
-     explains rather than warns. */
-  --status-warn-bg-soft: rgba(255, 131, 43, 0.06);
-
-  --status-neutral-text: #a8a8a8;
-  --status-neutral-bg:   rgba(255, 255, 255, 0.05);
-  --status-neutral-solid: #8d8d8d;
-
-  /* One elevation and one hairline, in neutral black so the shadow casts no
-     colour. */
-  --elevation: 0 1px 2px rgba(0, 0, 0, .40), 0 18px 40px -24px rgba(0, 0, 0, .85);
-  /* The ground behind a floating window, and the blur that takes the page's
-     detail away beneath it (GlimStone 2.11.0). */
-  --glim-scrim: rgba(0, 0, 0, .72);
-  --glim-scrim-blur: 6px;
-  --hairline: inset 0 1px 0 rgba(255, 255, 255, .045);
-  /* A field's placeholder, the dimmest step that reads at 4.5:1 on every
-     field fill. */
-  --field-placeholder: #c6c6c6;
-}
-
-[data-theme="light"] {
-  color-scheme: light;
-
-  /* Carbon's light greys, mirroring the dark ramp step for step. */
-  --carbon-bg:         #f4f4f4;
-  --carbon-sidebar:    #ffffff;
-  --carbon-surface:    #ffffff;
-  --carbon-surface2:   #e8e8e8;
-  --carbon-surface3:   #d1d1d1;
-  --carbon-hover:      #e0e0e0;
-  /* One step further from the surface, which is darker here. */
-  --carbon-hover-raised: #c6c6c6;
-  --carbon-border:     #d1d1d1;
-  /* surface3 stands too close to a card and to the knob to see, so the track
-     goes down to 3:1 against both (GlimStone 4.2.0). */
-  --toggle-off:        #8d8d8d;
-
-  /* On #e8e8e8 these measure 4.0, 4.1, 9.7, 14.6 and 3.8 to 1. */
-  --brand-coffee:  #8a6d00;
-  --brand-bitcoin: #a85d00;
-  --brand-paypal:  #003087;
-  --brand-github:  #181717;
-  --brand-discord: #5865f2;
-  --brand-android:     #32de84;
-  --brand-docker:      #2396ed;
-  --brand-unraid-from: #e32929;
-  --brand-unraid-to:   #ff8d30;
-  --brand-mos:         #26a269;
-  --brand-umbrel:      #5351f3;
-  --brand-windows:     #0078d4;
-  --brand-flatpak:     #4a90d9;
-
-  --carbon-text:       #161616;
-  --carbon-text-sub:   #525252;
-  --carbon-text-muted: #6f6f6f;
-  --sidebar-text:      #393939;
-
-  /* The fill keeps the accent in both themes; only its use as text is
-     darkened, by the ink step below the theme blocks. */
-  --accent:            #FCC419;
-  --accent-contrast:   #161616;
-  --accent-soft:       rgba(252, 196, 25, 0.14);
-
-  --status-info-text:    #7C5F07;
-  --status-info-bg:      rgba(124, 95, 7, 0.12);
-  --status-info-solid:   #A87D00;
-
-  --status-ok-text:      #0e6027;
-  --status-ok-bg:        rgba(14, 96, 39, 0.11);
-  --status-ok-solid:     #198038;
-
-  --status-fail-text:    #da1e28;
-  --status-fail-bg:      rgba(218, 30, 40, 0.10);
-  --status-fail-solid:   #da1e28;
-
-  --status-warn-text:    #ba4e00;
-  --status-warn-bg:      rgba(186, 78, 0, 0.10);
-  --status-warn-solid:   #ba4e00;
-  --status-warn-bg-soft: rgba(186, 78, 0, 0.05);
-
-  --status-neutral-text: #6f6f6f;
-  --status-neutral-bg:   rgba(0, 0, 0, 0.045);
-  --status-neutral-solid: #8d8d8d;
-
-  --elevation: 0 1px 2px rgba(0, 0, 0, .06), 0 16px 36px -26px rgba(0, 0, 0, .35);
-  /* A light page separates with less. */
-  --glim-scrim: rgba(0, 0, 0, .62);
-  --hairline: inset 0 0 0 1px rgba(0, 0, 0, .05);
-  --field-placeholder: #525252;
-}
-
-.glim-card {
-  background-color: var(--carbon-surface);
-  border-radius: var(--radius-card);
-  box-shadow: var(--elevation), var(--hairline);
-}
-
-.glim-well {
-  background-color: var(--carbon-surface2);
-  border-radius: var(--radius-control);
-}
-
-.glim-eyebrow {
-  font-size: var(--text-meta);
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--carbon-text-muted);
-}
-
-.glim-num {
-  font-variant-numeric: tabular-nums lining-nums;
-  font-feature-settings: "tnum" 1, "zero" 1;
-}
-
-:focus-visible {
-  opacity: 1;
-  outline: var(--focus-ring-width) solid var(--focus-ring);
-  outline-offset: 2px;
-}
-
-/* Placeholders take the theme's own step, which reads at 4.5:1 on every field
-   fill. Firefox would dim it once more on its own. */
-::placeholder {
-  color: var(--field-placeholder);
-  opacity: 1;
-}
-
-@media (prefers-color-scheme: light) {
-  :root:not([data-theme="dark"]) {
-    color-scheme: light;
-
-    --carbon-bg:         #f4f4f4;
-    --carbon-sidebar:    #ffffff;
-    --carbon-surface:    #ffffff;
-    --carbon-surface2:   #e8e8e8;
-    --carbon-surface3:   #d1d1d1;
-    --carbon-hover:      #e0e0e0;
-    --carbon-hover-raised: #c6c6c6;
-    --carbon-border:     #d1d1d1;
-    --toggle-off:        #8d8d8d;
-
-    /* Kept in step with the [data-theme="light"] block. */
-    --brand-coffee:  #8a6d00;
-    --brand-bitcoin: #a85d00;
-    --brand-paypal:  #003087;
-    --brand-github:  #181717;
-    --brand-discord: #5865f2;
-    --brand-android:     #32de84;
-    --brand-docker:      #2396ed;
-    --brand-unraid-from: #e32929;
-    --brand-unraid-to:   #ff8d30;
-    --brand-mos:         #26a269;
-    --brand-umbrel:      #5351f3;
-    --brand-windows:     #0078d4;
-    --brand-flatpak:     #4a90d9;
-
-    --carbon-text:       #161616;
-    --carbon-text-sub:   #525252;
-    --carbon-text-muted: #6f6f6f;
-    --sidebar-text:      #393939;
-
-    /* Same values as the [data-theme="light"] block. */
-    --accent:            #FCC419;
-    --accent-contrast:   #161616;
-    --accent-soft:       rgba(252, 196, 25, 0.14);
-
-    --status-info-text:    #7C5F07;
-    --status-info-bg:      rgba(124, 95, 7, 0.12);
-    --status-info-solid:   #A87D00;
-
-    --status-ok-text:      #0e6027;
-    --status-ok-bg:        rgba(14, 96, 39, 0.11);
-    --status-ok-solid:     #198038;
-
-    --status-fail-text:    #da1e28;
-    --status-fail-bg:      rgba(218, 30, 40, 0.10);
-    --status-fail-solid:   #da1e28;
-
-    --status-warn-text:    #ba4e00;
-    --status-warn-bg:      rgba(186, 78, 0, 0.10);
-    --status-warn-solid:   #ba4e00;
-    --status-warn-bg-soft: rgba(186, 78, 0, 0.05);
-
-    --status-neutral-text: #6f6f6f;
-    --status-neutral-bg:   rgba(0, 0, 0, 0.045);
-    --status-neutral-solid: #8d8d8d;
-
-    --elevation: 0 1px 2px rgba(0, 0, 0, .06), 0 16px 36px -26px rgba(0, 0, 0, .35);
-    --glim-scrim: rgba(0, 0, 0, .62);
-    --hairline: inset 0 0 0 1px rgba(0, 0, 0, .05);
-    --field-placeholder: #525252;
-  }
-}
-
-/* OLED, the dark theme on true black for OLED and AMOLED screens (GlimStone's
-   rule 43), the web UI's values. data-oled on <html> asks for it and counts
-   only while dark shows, chosen or from the device, so the two selectors
-   below follow the two ways a page goes dark. The surfaces move one Carbon
-   step down and keep their order. The shadow stays dark's: lost on black, it
-   still lifts a bubble or a menu off a card. --tile-edge rings a lit brand
-   tile that would vanish into the card. */
-[data-theme="dark"][data-oled] {
-  --carbon-bg:         #000000;
-  --carbon-sidebar:    #161616;
-  --carbon-surface:    #161616;
-  --carbon-surface2:   #262626;
-  --carbon-surface3:   #393939;
-  --carbon-hover:      #232323;
-  --carbon-hover-raised: #525252;
-  --carbon-border:     #262626;
-  --tile-edge: rgba(255, 255, 255, .2);
-}
-
-/* The same values for the device's dark, with no theme chosen. */
-@media not all and (prefers-color-scheme: light) {
-  :root[data-oled]:not([data-theme="light"]) {
-    --carbon-bg:         #000000;
-    --carbon-sidebar:    #161616;
-    --carbon-surface:    #161616;
-    --carbon-surface2:   #262626;
-    --carbon-surface3:   #393939;
-    --carbon-hover:      #232323;
-    --carbon-hover-raised: #525252;
-    --carbon-border:     #262626;
-      --tile-edge: rgba(255, 255, 255, .2);
-  }
-}
-
-/* The accent used as ink: text or a line-drawn glyph on the page's own ground.
-   It is the accent moved in OKLab onto a lightness step, keeping its hue: down
-   to --ink-l-light on the light theme, up to --ink-l-dark on the dark ones, so
-   every preset reads at nearly the same contrast. applyAccent sets
-   --accent-ink-light or --accent-ink-dark only where a picked colour would
-   still miss 4.5:1 on a theme's card. light-dark() picks the side by the
-   color-scheme the theme blocks set. */
+/* The light engine (data-light, applyLight in appearance.js): how light falls
+   on the stone. Edge, the look without a setting, draws a light top edge on
+   every raised surface and on the lit controls. Glow brightens that edge, lets
+   light fall in from the top of every surface, and lets the accent fill, the
+   selection and an on switch catch light and glow softly; stone, the hidden
+   level, is glow with a grain over the page. Off leaves the plain shadows. */
 :root,
 [data-theme] {
+  --light-edge: inset 0 1px 0 0 light-dark(rgb(255 255 255 / 0.9), rgb(255 255 255 / 0.1));
+
+  /* The raised step: the edge, a faint contact line that keeps a white card
+     off a white page, and a short shadow under it, neutral black since a
+     tinted one under the stone reads as a colour cast. */
+  --elevation-raised: var(--light-edge), 0 0 0 1px light-dark(rgb(0 0 0 / 0.045), rgb(0 0 0 / 0.35)), 0 1px 2px light-dark(rgb(0 0 0 / 0.05), rgb(0 0 0 / 0.4)), 0 6px 20px -8px light-dark(rgb(0 0 0 / 0.12), rgb(0 0 0 / 0.7));
+
+  /* A lit control: the quiet button takes the edge and a short shadow. */
+  --elevation-control: inset 0 1px 0 0 light-dark(rgb(255 255 255 / 0.7), rgb(255 255 255 / 0.1)), 0 1px 2px light-dark(rgb(0 0 0 / 0.08), rgb(0 0 0 / 0.3));
+
+  /* A tile at rest: the edge and a faint contact line round its wash. */
+  --elevation-tile: inset 0 1px 0 0 light-dark(rgba(255, 255, 255, 0.7), rgba(255, 255, 255, 0.06)), 0 0 0 1px light-dark(rgba(0, 0, 0, 0.05), rgba(0, 0, 0, 0.25));
+
+  --light-sheen: none;
+  --light-sheen-on: none;
+  --elevation-accent: 0 0 0 0 transparent;
+  --light-halo: 0 0 0 0 transparent;
+}
+
+:root[data-light="off"],
+:root[data-light="off"] [data-theme] {
+  --light-edge: inset 0 0 0 0 transparent;
+  --elevation-raised: 0 1px 2px light-dark(rgba(0, 0, 0, .06), rgba(0, 0, 0, .40)), 0 18px 40px -24px light-dark(rgba(0, 0, 0, .35), rgba(0, 0, 0, .85));
+  --elevation-control: 0 0 0 0 transparent;
+  --elevation-tile: 0 0 0 1px light-dark(rgba(0, 0, 0, 0.05), rgba(0, 0, 0, 0.25));
+}
+
+:root:is([data-light="glow"], [data-light="stone"]),
+:root:is([data-light="glow"], [data-light="stone"]) [data-theme] {
+  --light-edge: inset 0 1px 0 0 light-dark(rgb(255 255 255 / 1), rgb(255 255 255 / 0.16)), inset 0 18px 28px -22px light-dark(rgb(255 255 255 / 0.9), rgb(255 255 255 / 0.08));
+  --elevation-control: inset 0 1px 0 0 light-dark(rgb(255 255 255 / 0.85), rgb(255 255 255 / 0.16)), 0 1px 2px light-dark(rgb(0 0 0 / 0.08), rgb(0 0 0 / 0.3));
+  --light-sheen: linear-gradient(to bottom, rgb(255 255 255 / 0.28), rgb(255 255 255 / 0.04) 55%, rgb(0 0 0 / 0.08));
+  --light-sheen-on: linear-gradient(to bottom, rgb(255 255 255 / 0.26), rgb(255 255 255 / 0) 65%);
+  --elevation-accent: inset 0 1px 0 0 rgb(255 255 255 / 0.45), inset 0 0 0 1px rgb(0 0 0 / 0.12), 0 1px 2px rgb(0 0 0 / 0.25);
+  --light-halo: 0 0 16px -3px color-mix(in oklab, var(--accent) 70%, transparent);
+}
+
+/* Elevation in fixed steps on top of the raised one: float is what opens over
+   a card, such as a menu, a list or a bubble, and modal is a window over the
+   scrim. */
+:root,
+[data-theme] {
+  --elevation-float: 0 4px 8px -2px light-dark(rgb(0 0 0 / 0.08), rgb(0 0 0 / 0.45)), 0 16px 32px -12px light-dark(rgb(0 0 0 / 0.18), rgb(0 0 0 / 0.75)), var(--elevation-raised);
+  --elevation-modal: 0 8px 16px -4px light-dark(rgb(0 0 0 / 0.1), rgb(0 0 0 / 0.5)), 0 32px 64px -16px light-dark(rgb(0 0 0 / 0.28), rgb(0 0 0 / 0.85)), var(--elevation-raised);
+  --elevation: var(--elevation-raised);
+  /* A heading notch lies flat on its card, which carries the lift. */
+  --elevation-notch: 0 1px 2px rgba(0, 0, 0, 0.3);
+}
+
+:root[data-light="off"],
+:root[data-light="off"] [data-theme] {
+  --elevation-float: 0 10px 22px -8px rgba(0, 0, 0, .45), var(--elevation-raised);
+  --elevation-modal: 0 24px 48px -12px rgba(0, 0, 0, .5), var(--elevation-raised);
+}
+
+:root,
+[data-theme] {
+  /* Ground and surfaces: the stone ramp, OKLCH lightness steps tinted toward
+     the accent's hue by a share of its chroma that stops at 0.011 on the dark
+     ramp and 0.006 on the light one, so a saturated accent warms or cools the
+     stone and a grey one leaves it grey. */
+  --stone-ground: light-dark(oklch(from var(--accent) 0.975 min(calc(c * 0.03), 0.005) h), oklch(from var(--accent) 0.175 min(calc(c * 0.07), 0.011) h));
+  --stone-sidebar: light-dark(oklch(from var(--accent) 0.995 min(calc(c * 0.015), 0.003) h), oklch(from var(--accent) 0.215 min(calc(c * 0.07), 0.011) h));
+  --stone-surface: light-dark(oklch(from var(--accent) 0.997 min(calc(c * 0.01), 0.002) h), oklch(from var(--accent) 0.235 min(calc(c * 0.07), 0.011) h));
+  --stone-surface2: light-dark(oklch(from var(--accent) 0.955 min(calc(c * 0.03), 0.005) h), oklch(from var(--accent) 0.29 min(calc(c * 0.07), 0.011) h));
+  --stone-surface3: light-dark(oklch(from var(--accent) 0.905 min(calc(c * 0.035), 0.006) h), oklch(from var(--accent) 0.36 min(calc(c * 0.07), 0.011) h));
+  --stone-hover-raised: light-dark(oklch(from var(--accent) 0.86 min(calc(c * 0.05), 0.009) h), oklch(from var(--accent) 0.44 min(calc(c * 0.07), 0.011) h));
+
+  /* Whatever floats over the page: one stone step above the card on the dark
+     ramps, so it stands off the card without a frame, and white on the light
+     one, where its shadow lifts it. */
+  --surface-overlay: light-dark(#ffffff, oklch(from var(--accent) 0.275 min(calc(c * 0.07), 0.011) h));
+
+  /* A switch that is off: 3:1 against the card and against the knob. */
+  --toggle-off: light-dark(oklch(from var(--accent) 0.64 min(calc(c * 0.05), 0.009) h), oklch(from var(--accent) 0.54 min(calc(c * 0.07), 0.011) h));
+  /* The knob, white on the light ramp and a dark stone on the dark one, where
+     a white knob would glare. */
+  --toggle-knob: light-dark(#ffffff, oklch(from var(--accent) 0.2 min(calc(c * 0.07), 0.011) h));
+  --toggle-knob-shadow: 0 1px 2px light-dark(rgba(0, 0, 0, 0.3), rgba(0, 0, 0, 0.5));
+  --stone-border: light-dark(oklch(from var(--accent) 0.905 min(calc(c * 0.035), 0.006) h), oklch(from var(--accent) 0.3 min(calc(c * 0.07), 0.011) h));
+
+  /* The About card's marks at rest. The published colours fail 3:1 on the
+     neutral button's ground in one theme, so the warm ones are deepened for
+     light and the dark ones lightened for dark; the true colour is the lit
+     button's fill (.glim-tile-<brand>). The App tab's marks ship too, not only
+     the ones these pages draw. */
+  --brand-coffee: light-dark(#8a6d00, #ffdd00);
+  --brand-bitcoin: light-dark(#a85d00, #f7931a);
+  --brand-paypal: light-dark(#003087, #4fb5f0);
+  --brand-discord: light-dark(#5865f2, #949cf7);
+  --brand-android: #32de84;
+  --brand-docker: #2396ed;
+  --brand-unraid-from: #e32929;
+  --brand-unraid-to: #ff8d30;
+  --brand-mos: #26a269;
+  --brand-umbrel: light-dark(#5351f3, #7d7bf6);
+  --brand-windows: light-dark(#0078d4, #2b88d8);
+  --brand-flatpak: #4a90d9;
+  --brand-github: light-dark(#181717, #ffffff);
+
+  /* Text ramp in three steps, the last still legible at 12px. */
+  --stone-text: light-dark(oklch(from var(--accent) 0.2 min(calc(c * 0.05), 0.009) h), oklch(from var(--accent) 0.95 min(calc(c * 0.03), 0.005) h));
+  --stone-text-sub: light-dark(oklch(from var(--accent) 0.43 min(calc(c * 0.07), 0.011) h), oklch(from var(--accent) 0.8 min(calc(c * 0.05), 0.009) h));
+  --stone-text-muted: light-dark(oklch(from var(--accent) 0.52 min(calc(c * 0.07), 0.011) h), oklch(from var(--accent) 0.67 min(calc(c * 0.07), 0.011) h));
+  --sidebar-text: light-dark(oklch(from var(--accent) 0.32 min(calc(c * 0.07), 0.011) h), oklch(from var(--accent) 0.88 min(calc(c * 0.05), 0.009) h));
+
+  /* A field's placeholder takes the sub step, the dimmest that reads at 4.5:1
+     on every field fill. */
+  --field-placeholder: light-dark(oklch(from var(--accent) 0.43 min(calc(c * 0.07), 0.011) h), oklch(from var(--accent) 0.8 min(calc(c * 0.05), 0.009) h));
+
+  /* The accent marks activity; its default is the family's shared one. */
+  --accent: #FCC419;
+  --accent-contrast: #161616;
+  --accent-soft: rgba(252, 196, 25, 0.14);
+
+  /* The accent used as ink: text or a line-drawn glyph on the page's own
+     ground. It is the accent moved in OKLab onto a lightness step, keeping its
+     hue: down to --ink-l-light on the light ramp, up to --ink-l-dark on the
+     dark ones, so every preset reads at nearly the same contrast. applyAccent
+     sets --accent-ink-light or --accent-ink-dark only where a picked colour
+     would still miss 4.5:1 on a ramp's card. */
   --ink-l-light: 0.5;
   --ink-l-dark: 0.74;
   --accent-ink: light-dark(var(--accent-ink-light, oklab(from var(--accent) min(l, var(--ink-l-light)) calc(a * min(1, var(--ink-l-light) / l)) calc(b * min(1, var(--ink-l-light) / l)))), var(--accent-ink-dark, oklab(from var(--accent) max(l, var(--ink-l-dark)) calc(a * min(1, (1 - var(--ink-l-dark)) / (1 - l))) calc(b * min(1, (1 - var(--ink-l-dark)) / (1 - l))))));
   /* The same ink for a line-drawn glyph. Rainbow never colours text, so a hued
      subtree redefines this one and leaves --accent-ink on the single accent. */
   --accent-glyph: var(--accent-ink);
+
+  /* The state colours: four soft hues on one band of lightness per theme. A
+     hue's text stands a step further from the ground than its solid, so it
+     reads at 4.5:1 on the hue's own wash. Paused uses neutral; its label and
+     resume control tell it apart. */
+  --status-info-text: light-dark(oklch(0.5 0.1 86.7), #FCC419);
+  --status-info-bg: light-dark(oklch(0.5 0.1 86.7 / 0.12), rgba(252, 196, 25, 0.13));
+  --status-info-solid: light-dark(#A87D00, #FCC419);
+  --status-ok-text: light-dark(oklch(0.46 0.11 152), oklch(0.8 0.13 152));
+  --status-ok-bg: light-dark(color-mix(in srgb, var(--status-ok-solid) 11%, transparent), color-mix(in srgb, var(--status-ok-solid) 13%, transparent));
+  --status-ok-solid: light-dark(oklch(0.5 0.12 152), oklch(0.8 0.13 152));
+  /* A state button is a soft wash of its hue under the hue's own text, a
+     little deeper under the pointer. */
+  --status-ok-wash: color-mix(in srgb, var(--status-ok-solid) 17%, transparent);
+  --status-ok-wash-hover: color-mix(in srgb, var(--status-ok-solid) 26%, transparent);
+  --status-fail-text: light-dark(oklch(0.48 0.17 25), oklch(0.78 0.12 22));
+  --status-fail-bg: light-dark(color-mix(in srgb, var(--status-fail-solid) 8%, transparent), color-mix(in srgb, var(--status-fail-solid) 14%, transparent));
+  --status-fail-solid: light-dark(oklch(0.53 0.18 25), oklch(0.74 0.14 22));
+  --status-fail-wash: color-mix(in srgb, var(--status-fail-solid) 17%, transparent);
+  --status-fail-wash-hover: color-mix(in srgb, var(--status-fail-solid) 26%, transparent);
+  --status-warn-text: light-dark(oklch(0.48 0.12 52), oklch(0.78 0.14 55));
+  --status-warn-bg: light-dark(color-mix(in srgb, var(--status-warn-solid) 8%, transparent), color-mix(in srgb, var(--status-warn-solid) 12%, transparent));
+  /* Opaque, for a chip on a row that already carries a fill. */
+  --status-warn-bg-strong: light-dark(#fff2e8, #36231a);
+  /* The quiet end of the warn family, for a notice that explains rather than
+     warns. */
+  --status-warn-bg-soft: light-dark(color-mix(in srgb, var(--status-warn-solid) 5%, transparent), color-mix(in srgb, var(--status-warn-solid) 6%, transparent));
+  --status-warn-solid: light-dark(oklch(0.56 0.14 52), oklch(0.78 0.14 55));
+  --status-warn-wash: color-mix(in srgb, var(--status-warn-solid) 17%, transparent);
+  --status-warn-wash-hover: color-mix(in srgb, var(--status-warn-solid) 26%, transparent);
+  --status-neutral-text: light-dark(#6f6f6f, #a8a8a8);
+  --status-neutral-bg: light-dark(rgba(0, 0, 0, 0.045), rgba(255, 255, 255, 0.05));
+  --status-neutral-solid: #8d8d8d;
+
+  /* The ground behind a floating window, light enough that the page still
+     shows where the window came from, and the blur that takes the page's
+     detail away beneath it. */
+  --glim-scrim: light-dark(rgba(0, 0, 0, 0.42), rgba(0, 0, 0, 0.5));
+  --glim-scrim-blur: 8px;
+
+  /* A surface draws no line of its own; the contrast step rings it. */
+  --hairline: inset 0 0 0 0 transparent;
+
   /* The ring is the accent ink, opaque, which leaves at least 3:1 on every
      ground a ring stands on. */
   --focus-ring: var(--accent-ink);
   --focus-ring-width: 2px;
+
+  /* A tile at rest: a quiet wash of the theme's ink. */
+  --tile-rest: light-dark(rgba(0, 0, 0, 0.045), rgba(255, 255, 255, 0.055));
+  --scrollbar-thumb: light-dark(rgba(0, 0, 0, 0.25), rgba(255, 255, 255, 0.2));
+  /* Selected text: a wash of the accent under the text's own colour. */
+  --selection: color-mix(in srgb, var(--accent) 22%, transparent);
+
+  /* Disabled is one look for every control: a faint wash or none and the
+     words at 38% of the text colour, never see-through. */
+  --disabled-wash: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.06));
+  --disabled-text: color-mix(in oklab, var(--stone-text) 38%, transparent);
 }
 
-/* The hover step of a filled tone that has no surface ramp of its own
-   (GlimStone 3.3.0, rule 21): the fill mixed 15% toward the theme's text
-   colour, lighter on dark and darker on light, the way the ramp moves.
-   Declared wherever a theme is set, so --carbon-text is that theme's. On a
-   mid-tone picked accent that step would take the ink under 4.5:1, and
-   applyAccent sets the theme's hover as --accent-hover-light or
-   --accent-hover-dark, a step away from the ink instead. */
+/* OLED, the dark ramp on true black for OLED and AMOLED screens. data-oled on
+   <html> asks for it and counts only while the dark ramp shows, chosen or from
+   the system, so each value keeps the light ramp's own as its first half. The
+   surfaces move a little down and keep their order. A lit brand tile in a
+   near-black colour would vanish into the card, so --tile-edge rings every
+   lit tile. */
+[data-oled] {
+  --stone-ground: light-dark(oklch(from var(--accent) 0.975 min(calc(c * 0.03), 0.005) h), #000000);
+  --stone-sidebar: light-dark(oklch(from var(--accent) 0.995 min(calc(c * 0.015), 0.003) h), oklch(from var(--accent) 0.22 min(calc(c * 0.07), 0.011) h));
+  --stone-surface: light-dark(oklch(from var(--accent) 0.997 min(calc(c * 0.01), 0.002) h), oklch(from var(--accent) 0.22 min(calc(c * 0.07), 0.011) h));
+  --stone-surface2: light-dark(oklch(from var(--accent) 0.955 min(calc(c * 0.03), 0.005) h), oklch(from var(--accent) 0.28 min(calc(c * 0.07), 0.011) h));
+  --stone-surface3: light-dark(oklch(from var(--accent) 0.905 min(calc(c * 0.035), 0.006) h), oklch(from var(--accent) 0.335 min(calc(c * 0.07), 0.011) h));
+  --stone-hover-raised: light-dark(oklch(from var(--accent) 0.86 min(calc(c * 0.05), 0.009) h), oklch(from var(--accent) 0.405 min(calc(c * 0.07), 0.011) h));
+  --surface-overlay: light-dark(#ffffff, oklch(from var(--accent) 0.28 min(calc(c * 0.07), 0.011) h));
+  --stone-border: light-dark(oklch(from var(--accent) 0.905 min(calc(c * 0.035), 0.006) h), oklch(from var(--accent) 0.28 min(calc(c * 0.07), 0.011) h));
+  --tile-edge: light-dark(transparent, rgba(255, 255, 255, .2));
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  :root { --glim-scrim-blur: 0px; }
+}
+
+/* The field steps: a text field, a select and a listbox trigger sit a little
+   into the surface they stand on. They are translucent, so the same steps read
+   on a card, in a well and on the page, and the field carries no line or ring.
+   Rest and hover are a faint wash of the theme's ink, focus lifts the field to
+   its brightest, and a wrong value turns the wash red. */
 :root,
 [data-theme] {
-  --accent-hover:      light-dark(var(--accent-hover-light, color-mix(in srgb, var(--accent) 85%, var(--carbon-text))), var(--accent-hover-dark, color-mix(in srgb, var(--accent) 85%, var(--carbon-text))));
-  --status-ok-hover:   color-mix(in srgb, var(--status-ok-solid) 85%, var(--carbon-text));
-  --status-fail-hover: color-mix(in srgb, var(--status-fail-solid) 85%, var(--carbon-text));
-  --status-warn-hover: color-mix(in srgb, var(--status-warn-solid) 85%, var(--carbon-text));
+  --field-rest: light-dark(rgba(0, 0, 0, 0.05), rgba(255, 255, 255, 0.075));
+  --field-hover: light-dark(rgba(0, 0, 0, 0.07), rgba(255, 255, 255, 0.095));
+  --field-focus: light-dark(#ffffff, rgba(255, 255, 255, 0.13));
+  --field-invalid: color-mix(in srgb, var(--status-fail-solid) 14%, transparent);
+  --field-invalid-focus: color-mix(in srgb, var(--status-fail-solid) 20%, transparent);
+  --field-sink: inset 0 1px 0 light-dark(rgba(0, 0, 0, 0.05), rgba(0, 0, 0, 0.28));
 }
 
-/* The ground of whatever the pointer is over, the web UI's --hover: surface3's
-   OKLab lightness in the accent's hue, one colour for a button, a row, a menu
-   entry and a tile, with the text on it at 4.5:1 for any picked colour. The
-   dark side sits 0.007 below surface3, where a saturated green would take the
-   secondary text under 4.5:1. Declared again inside a rainbow position, so
-   the hover takes the position's hue there. */
-:root,
-[data-theme],
-[data-rainbow] .glim-hue {
-  --hover-chroma: 0.3;
-  --hover: light-dark(oklab(from var(--accent) 0.861 calc(a * var(--hover-chroma)) calc(b * var(--hover-chroma))), oklab(from var(--accent) 0.432 calc(a * var(--hover-chroma)) calc(b * var(--hover-chroma))));
+/* A well is a step off the card, and without cards a card's fields stand on
+   the ground, where the plain wash reads fainter, so both take deeper steps. */
+.glim-well,
+:where(:root[data-layout="flat"]) .glim-card {
+  --field-rest: light-dark(rgba(0, 0, 0, 0.06), rgba(255, 255, 255, 0.09));
+  --field-hover: light-dark(rgba(0, 0, 0, 0.08), rgba(255, 255, 255, 0.11));
 }
 
-/* OLED moves surface3 one Carbon step down, and the hover with it. data-oled
-   counts only while dark shows, and the light half is the one above. */
-[data-oled],
-[data-oled][data-rainbow] .glim-hue {
-  --hover: light-dark(oklab(from var(--accent) 0.861 calc(a * var(--hover-chroma)) calc(b * var(--hover-chroma))), oklab(from var(--accent) 0.338 calc(a * var(--hover-chroma)) calc(b * var(--hover-chroma))));
-}
-
-/* The contrast step, for anyone whose system asks for more contrast, the web
-   UI's values. The palette stays and only moves: the accent's ink takes a
-   second lightness step, the sub and muted text each move a step toward the
-   text colour, borders darken to where they read as lines, a card's hairline
-   becomes a ring and the focus ring thickens. The selectors are those of every
-   theme block above, so the step wins over each by coming later. */
+/* The contrast step, for anyone whose system asks for more contrast. The
+   palette stays and only moves: the accent's ink takes a second lightness
+   step, the sub and muted text each move a step toward the text colour,
+   borders darken to where they read as lines, a card's hairline becomes a ring
+   and the focus ring thickens. */
 @media (prefers-contrast: more) {
   :root,
-  [data-theme],
-  :root:not([data-theme="dark"]),
-  [data-theme="dark"][data-oled],
-  :root[data-oled]:not([data-theme="light"]) {
+  [data-theme] {
     --focus-ring-width: 3px;
-    --carbon-border: light-dark(#6f6f6f, #8d8d8d);
-    --carbon-text-sub: light-dark(#393939, #e0e0e0);
-    --carbon-text-muted: light-dark(#525252, #c6c6c6);
-    --sidebar-text: light-dark(#161616, #f4f4f4);
-    --field-placeholder: light-dark(#393939, #e0e0e0);
+    --stone-border: light-dark(oklch(from var(--accent) 0.54 min(calc(c * 0.07), 0.011) h), oklch(from var(--accent) 0.64 min(calc(c * 0.07), 0.011) h));
+    --stone-text-sub: light-dark(oklch(from var(--accent) 0.32 min(calc(c * 0.07), 0.011) h), oklch(from var(--accent) 0.88 min(calc(c * 0.05), 0.009) h));
+    --stone-text-muted: light-dark(oklch(from var(--accent) 0.43 min(calc(c * 0.07), 0.011) h), oklch(from var(--accent) 0.8 min(calc(c * 0.05), 0.009) h));
+    --sidebar-text: light-dark(oklch(from var(--accent) 0.2 min(calc(c * 0.05), 0.009) h), oklch(from var(--accent) 0.95 min(calc(c * 0.03), 0.005) h));
+    --field-placeholder: light-dark(oklch(from var(--accent) 0.32 min(calc(c * 0.07), 0.011) h), oklch(from var(--accent) 0.88 min(calc(c * 0.05), 0.009) h));
     --ink-l-light: 0.40;
     --ink-l-dark: 0.84;
     --status-neutral-text: light-dark(#525252, #c6c6c6);
-    --hairline: inset 0 0 0 1px var(--carbon-border);
+    --hairline: inset 0 0 0 1px var(--stone-border);
   }
 
   /* Every field and pressable control draws its edge, which the calm look
      leaves to the fill alone. The ring takes its place under keyboard focus. */
   :is(input:not([type="checkbox"], [type="radio"], [type="range"]), select, textarea,
     .glim-btn-subtle, .glim-btn-neutral, .glim-listbox-trigger, .glim-switch-track):not(:focus-visible) {
-    outline: 1px solid var(--carbon-border);
+    outline: 1px solid var(--stone-border);
     outline-offset: -1px;
   }
+}
+
+/* The hover step of a filled tone that has no surface ramp of its own: the
+   fill mixed 15% toward the theme's text colour. Where that would take the ink
+   under 4.5:1 or barely move the fill, as the default gold does on the dark
+   ramp, applyAccent sets the ramp's own as --accent-hover-light or
+   --accent-hover-dark. */
+:root,
+[data-theme] {
+  --accent-hover: light-dark(var(--accent-hover-light, color-mix(in srgb, var(--accent) 85%, var(--stone-text))), var(--accent-hover-dark, color-mix(in srgb, var(--accent) 85%, var(--stone-text))));
+}
+
+/* The ground of whatever the pointer is over, in the accent's hue: one colour
+   for a button, a row, a menu entry and a tile, a small step darker than
+   surface3, with the text and the secondary text on it at 4.5:1. Declared
+   again inside a rainbow position, so the hover takes the position's hue
+   there. --hover-raised is the same for a control that rests on surface3,
+   where --hover would sit within a hair of the fill. */
+:root,
+[data-theme],
+[data-rainbow] .glim-hue {
+  --hover-chroma: 0.22;
+  --hover: light-dark(oklab(from var(--accent) 0.885 calc(a * var(--hover-chroma)) calc(b * var(--hover-chroma))), oklab(from var(--accent) 0.345 calc(a * var(--hover-chroma)) calc(b * var(--hover-chroma))));
+  --hover-raised: light-dark(oklab(from var(--accent) 0.86 calc(a * var(--hover-chroma)) calc(b * var(--hover-chroma))), oklab(from var(--accent) 0.41 calc(a * var(--hover-chroma)) calc(b * var(--hover-chroma))));
+}
+
+/* OLED moves surface3 a little down, and the hover with it. */
+[data-oled],
+[data-oled][data-rainbow] .glim-hue {
+  --hover: light-dark(oklab(from var(--accent) 0.885 calc(a * var(--hover-chroma)) calc(b * var(--hover-chroma))), oklab(from var(--accent) 0.315 calc(a * var(--hover-chroma)) calc(b * var(--hover-chroma))));
+  --hover-raised: light-dark(oklab(from var(--accent) 0.86 calc(a * var(--hover-chroma)) calc(b * var(--hover-chroma))), oklab(from var(--accent) 0.405 calc(a * var(--hover-chroma)) calc(b * var(--hover-chroma))));
 }
 
 /* Windows' contrast themes swap every colour for a system one and drop every
@@ -495,7 +462,7 @@ body {
    an edge in the system's text colour, and a chosen or switched-on state takes
    the system's selection colours. */
 @media (forced-colors: active) {
-  :is(.glim-card, .glim-well, .glim-modal-card, .glim-bubble, .glim-menu, .glim-listbox) {
+  :is(.glim-card, .glim-well, .glim-modal-card, .glim-bubble, .glim-menu, .glim-listbox-menu) {
     outline: 1px solid CanvasText;
     outline-offset: -1px;
   }
@@ -504,10 +471,14 @@ body {
     outline: 1px solid ButtonText;
     outline-offset: -1px;
   }
-  .glim-seg button[aria-pressed="true"] {
+  :is(.glim-seg button[aria-pressed="true"], .glim-instance[aria-checked="true"], .glim-listbox-option[aria-selected="true"]) {
     forced-color-adjust: none;
     background-color: Highlight;
     color: HighlightText;
+  }
+  .glim-seg-thumb {
+    forced-color-adjust: none;
+    background: Highlight;
   }
   .glim-switch-track {
     forced-color-adjust: none;
@@ -525,95 +496,186 @@ body {
   .glim-switch[aria-checked='true'] .glim-switch-knob { background-color: HighlightText; }
 }
 
-/* Card, section badge, well selector and swatches, ported from the web UI's
- * Tailwind utilities as plain classes, since the extension has no build step.
- */
+/* The glyph engine (data-glyphs, glimGlyph in glyphs.js): a glyph with a line
+   drawing carries it beside the filled one, and the root picks which shows. A
+   brand mark has no line drawing and stays filled in both. */
+.glim-glyph-line { display: none; }
+:root[data-glyphs="line"] .glim-glyph-filled { display: none; }
+:root[data-glyphs="line"] .glim-glyph-line { display: inline; }
 
+/* The stone, the light engine's hidden level: a fine grain over the whole
+   page, above everything and out of the pointer's way. */
+:root[data-light="stone"] body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-bubble);
+  pointer-events: none;
+  opacity: 0.1;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='1.6 0 0 0 -.3 1.6 0 0 0 -.3 1.6 0 0 0 -.3 0 0 0 0 1'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* Where the browser can draw it, a soft or square corner is a squircle, which
+   eases into the edge instead of meeting it at a kink. */
+@supports (corner-shape: superellipse(1.6)) {
+  :root:not([data-shape="round"]) :is(.glim-card, .glim-well, .glim-modal-card, .glim-menu, .glim-listbox-menu, .glim-instance) {
+    corner-shape: superellipse(1.6);
+  }
+}
+
+/* The one raised surface. Never nested. */
 .glim-card {
   position: relative;
   padding: 26px 20px 20px;
+  background-color: var(--stone-surface);
+  border-radius: var(--radius-card);
+  box-shadow: var(--elevation-raised), var(--hairline);
 }
 
-/* The section badge sits half outside the card's top edge, so it reads as a
- * label attached to the card; .glim-card is its positioning context.
- */
+/* Without cards no card draws a surface: it lies on the ground with no fill,
+   no lift and no light edge, and its notch and its room mark the section. A
+   window, a menu and a bubble keep theirs, since they float over the page. The
+   light ramp's ground sits within a hair of surface2, so inside such a card
+   surface2 moves one step down there. */
+:where(:root[data-layout="flat"]) .glim-card {
+  background-color: transparent;
+  box-shadow: none;
+  --stone-surface2: light-dark(oklch(from var(--accent) 0.94 min(calc(c * 0.03), 0.005) h), oklch(from var(--accent) 0.29 min(calc(c * 0.07), 0.011) h));
+}
+:where(:root[data-layout="flat"][data-oled]) .glim-card {
+  --stone-surface2: light-dark(oklch(from var(--accent) 0.94 min(calc(c * 0.03), 0.005) h), oklch(from var(--accent) 0.28 min(calc(c * 0.07), 0.011) h));
+}
+
+.glim-well {
+  background-color: var(--stone-surface2);
+  border-radius: var(--radius-nested);
+}
+
+/* Small, quiet and in sentence case: it labels, it never announces. */
+.glim-eyebrow {
+  font-size: var(--text-meta);
+  font-weight: var(--font-weight-medium);
+  letter-spacing: var(--tracking-meta);
+  color: var(--stone-text-muted);
+}
+
+.glim-num {
+  font-variant-numeric: tabular-nums lining-nums;
+  font-feature-settings: "tnum" 1, "zero" 1;
+}
+
+:focus-visible {
+  outline: var(--focus-ring-width) solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+::selection {
+  background-color: var(--selection);
+  color: inherit;
+}
+
+/* Firefox would dim the placeholder once more on its own. */
+::placeholder {
+  color: var(--field-placeholder);
+  opacity: 1;
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--scrollbar-thumb) transparent;
+}
+*::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+*::-webkit-scrollbar-thumb {
+  background: var(--scrollbar-thumb);
+  border-radius: var(--radius-pill);
+  border: 3px solid transparent;
+  background-clip: content-box;
+}
+
+/* The heading notch sits half outside the card's top edge, so it reads as a
+   label attached to the card; .glim-card is its positioning context. A
+   self-relative translate centres it on the edge at any height, and without a
+   start offset it keeps its static position, which mirrors in right-to-left
+   languages. It lies flat on the card with only a contact shadow. A fixed
+   height rather than a minimum, so the info icon cannot grow it, and
+   border-box, which an <h2> is not by default. */
 .glim-section-badge {
   position: absolute;
-  /* A self-relative translate centres it on the edge whatever its height. */
   top: 0;
-  transform: translateY(-50%);
-  /* No horizontal offset: the box keeps its static position, the card's
-     content edge, which also mirrors in right-to-left languages. */
-  z-index: 1;
+  translate: 0 -50%;
+  z-index: var(--z-docked);
   display: inline-flex;
   align-items: center;
-  gap: 4px;
-  /* The same notch as BombVault's: 22px tall, 12px text, weight 500, 1.2px
-     tracking, 2px/12px padding. A fixed height rather than a minimum, so the
-     info icon cannot grow it, and border-box, which an <h2> is not by
-     default. */
+  gap: var(--space-2);
   box-sizing: border-box;
   height: 22px;
-  padding: 2px 12px;
+  padding: 0 var(--space-6);
   border-radius: var(--radius-pill);
   background: var(--accent);
   color: var(--accent-contrast);
   font-size: var(--text-meta);
-  line-height: 15px;
-  font-weight: 500;
+  line-height: 1;
+  font-weight: var(--font-weight-medium);
   text-transform: uppercase;
-  letter-spacing: 1.2px;
+  letter-spacing: 0.1em;
   white-space: nowrap;
-  box-shadow: var(--elevation);
+  box-shadow: var(--elevation-notch);
 }
-/* The icon fits inside the fixed box instead of stretching it. */
-.glim-section-badge .glim-info-icon { flex: 0 0 auto; width: 14px; height: 14px; }
-.glim-section-badge .glim-info-icon svg { width: 14px; height: 14px; display: block; }
+.glim-section-badge .glim-info-icon { flex: 0 0 auto; width: var(--glyph-s); height: var(--glyph-s); }
+.glim-section-badge .glim-info-icon svg { width: var(--glyph-s); height: var(--glyph-s); display: block; }
+/* The notch speaks louder on a window than on a card. */
+.glim-modal-card > .glim-section-badge {
+  height: 28px;
+  padding-inline: var(--space-7);
+  font-size: var(--text-subline);
+}
 
-/* The "well" variant of the web UI's Tabs: one padded track across the whole
- * width of its box, as the popup's tab strip, since a track that stops short
- * reads as a control that ran out of options. It keeps to one row
- * (selectorFit.js): the segments share that width equally while every label
- * fits on one line, a label that needs more keeps its line and the others
- * share the rest, and where that does not fit either the glyphs stand alone.
- * A row that does not fit gives way inside its box, so its labels must not
- * widen the box around it.
- */
+/* The well selector: one track across the whole width of its box, since a
+   track that stops short reads as a control that ran out of options. It keeps
+   to one row (selectorFit.js): the segments share that width equally while
+   every label fits on one line, a label that needs more keeps its line and the
+   others share the rest, and where that does not fit either the glyphs stand
+   alone. A row that does not fit gives way inside its box, so its labels must
+   not widen the box around it. The groove is surface3, one step off both a
+   card and a well. */
 .glim-seg {
   display: flex;
   flex-wrap: nowrap;
   contain: inline-size;
-  gap: 2px;
-  padding: 3px;
-  background: var(--carbon-surface2);
+  gap: var(--space-2);
+  padding: var(--space-2);
+  background: var(--stone-surface3);
   border-radius: var(--radius-pill);
 }
 
-/* The segments take the track's radius, so in round the track is a pill with a
-   pill inside it. Its 3px padding is far too little to keep a square corner
-   inside a pill's arc. */
 .glim-seg button {
   flex: 1 1 0;
   min-width: 0;
-  padding: 6px 14px;
+  padding: var(--space-3) var(--space-7);
   border: 0;
   border-radius: var(--radius-pill);
   background: transparent;
-  color: var(--carbon-text-sub);
+  box-shadow: none;
+  color: var(--stone-text-sub);
   font: inherit;
   font-size: var(--text-meta);
-  font-weight: 500;
+  font-weight: var(--font-weight-medium);
+  line-height: 1rem;
   cursor: pointer;
-  transition: background-color .12s ease, color .12s ease;
+  transition: background-color var(--motion-control-dur) var(--motion-ease), color var(--motion-control-dur) var(--motion-ease);
 }
 
-/* A segment with a glyph keeps it centred beside its words. */
 .glim-seg button:has(> svg) {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
+  gap: var(--space-3);
 }
+.glim-seg button > svg { flex: none; }
 
 /* A label never takes a second line. */
 .glim-seg button > span {
@@ -639,34 +701,84 @@ body {
 }
 
 /* The small size, for a selector at the end of a settings row: the same well
- * with the width binding off. Each segment hugs its own label, and
- * selectorFit.js gives the track its width, the segments side by side or the
- * whole box once they do not fit. */
+   with the width binding off. Each segment hugs its own label, and
+   selectorFit.js gives the track its width. */
 .glim-seg--hug { max-width: 100%; }
 .glim-seg--hug button { flex: 1 0 auto; }
 .glim-seg--hug.glim-seg--squeezed button { flex: 1 1 0; }
 
-.glim-seg button:hover { background: var(--hover); color: var(--carbon-text); }
+/* An idle segment's glyph rests grey and takes its colour when reached, so the
+   colour belongs to the one segment that is chosen. */
+.glim-seg button[aria-pressed="false"] > svg { color: var(--stone-text-muted); }
+.glim-seg button[aria-pressed="false"]:not(:disabled):is(:hover, :focus-visible) > svg { color: var(--accent-glyph); }
+.glim-seg button[aria-pressed="false"]:not(:disabled):hover { background: var(--hover-raised); color: var(--stone-text); }
 
+/* The chosen segment is filled with the accent, its words and glyph in the
+   fill's ink, and under the pointer it takes the accent button's step. Glow
+   lights it as it lights the accent button. */
 .glim-seg button[aria-pressed="true"] {
-  background: var(--accent);
+  background-color: var(--accent);
+  background-image: var(--light-sheen);
   color: var(--accent-contrast);
+  font-weight: var(--font-weight-strong);
+  box-shadow: var(--elevation-accent), var(--light-halo);
+}
+.glim-seg button[aria-pressed="true"]:not(:disabled):hover { background-color: var(--accent-hover); }
+
+/* The well is one track, and its fill sits on a thumb under the segments that
+   glides from the old choice to the new one (watchSegThumb in selectorFit.js).
+   Until the thumb is placed the chosen segment keeps its own fill, so nothing
+   flashes empty. */
+.glim-seg {
+  position: relative;
+  isolation: isolate;
+}
+.glim-seg > button {
+  position: relative;
+  z-index: var(--z-raised-top);
+}
+.glim-seg-thumb {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: var(--z-raised);
+  border-radius: var(--radius-pill);
+  background-color: var(--accent);
+  background-image: var(--light-sheen);
+  box-shadow: var(--elevation-accent), var(--light-halo);
+  pointer-events: none;
+}
+.glim-seg-thumb:not([data-placed]) { display: none; }
+.glim-seg:has(> .glim-seg-thumb[data-placed]) > button[aria-pressed="true"] {
+  background-color: transparent;
+  background-image: none;
+  box-shadow: none;
+}
+.glim-seg:has(> button[aria-pressed="true"]:not(:disabled):hover) > .glim-seg-thumb { background-color: var(--accent-hover); }
+.glim-seg:has(> button[aria-pressed="true"]:disabled) > .glim-seg-thumb {
+  background-color: var(--disabled-wash);
+  background-image: none;
+  box-shadow: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .glim-seg-thumb[data-placed] {
+    transition: translate var(--motion-page-dur) var(--motion-spring), width var(--motion-page-dur) var(--motion-spring), height var(--motion-page-dur) var(--motion-spring), background-color var(--motion-control-dur) var(--motion-ease);
+  }
 }
 
 /* A ring marks the current colour; a tick would need its own ink on every
- * colour.
- */
-.glim-swatches { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+   colour, and a fill is what the swatch already is. */
+.glim-swatches { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-4); }
 
-/* Swatches follow the page's one badge size. */
 .glim-swatch {
   width: var(--btn-h);
   height: var(--btn-h);
   padding: 0;
   border: 0;
   border-radius: var(--radius-pill);
+  background-image: none;
   cursor: pointer;
-  box-shadow: var(--hairline);
+  box-shadow: inset 0 0 0 1px light-dark(rgb(0 0 0 / 0.08), rgb(255 255 255 / 0.08));
 }
 
 /* The system colour's swatch carries the wand. */
@@ -677,10 +789,10 @@ body {
 }
 
 .glim-swatch[aria-pressed="true"] {
-  box-shadow: 0 0 0 2px var(--carbon-surface), 0 0 0 4px var(--carbon-text);
+  box-shadow: 0 0 0 2px var(--stone-surface), 0 0 0 4px var(--stone-text);
 }
 
-/* The reset badge at the end of a swatch row, at the page's one badge size. */
+/* The reset badge at the end of a swatch row, a neutral button. */
 .glim-reset {
   display: inline-flex;
   align-items: center;
@@ -690,70 +802,79 @@ body {
   padding: 0;
   border: 0;
   border-radius: var(--radius-pill);
-  background: var(--carbon-surface3);
-  color: var(--carbon-text-sub);
+  background: var(--stone-surface3);
+  color: var(--stone-text-sub);
+  box-shadow: var(--elevation-control);
   cursor: pointer;
-  transition: color 150ms ease, background-color 150ms ease;
+  transition: color var(--motion-control-dur) var(--motion-ease), background-color var(--motion-control-dur) var(--motion-ease);
 }
-/* Already on surface3, so it wears .glim-btn-neutral and hovers to the
-   accent's --hover (rules 21 and 40). */
 .glim-reset svg { display: block; }
 
-.glim-axis { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
-/* Styled like .glim-row-label, with the "(i)" spaced the same way. */
+.glim-axis { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-5); }
 .glim-axis > .glim-axis-label {
   flex: 0 0 auto;
   min-width: 96px;
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: var(--space-3);
 }
 /* The label holds the leading edge and the swatches the trailing one, like
- * every switch; an inline auto margin keeps it mirrored in right-to-left
- * languages. */
+   every switch. */
 .glim-axis--colours > .glim-axis-label { margin-inline-end: auto; }
-.glim-axis--colours { row-gap: 12px; }
+.glim-axis--colours { row-gap: var(--space-6); }
 
-/* A refused control uses its own `disabled` (GlimStone 1.16.0), which screen
-   readers read and the keyboard cannot fire, unlike pointer-events on a
-   wrapper. */
-.glim-swatch:disabled,
-.glim-reset:disabled,
-.glim-seg button:disabled,
-.glim-switch:disabled {
-  opacity: .5;
-  cursor: default;
+/* A refused control uses its own `disabled`, which screen readers read and the
+   keyboard cannot fire. Disabled keeps a faint wash with its words at 38% of
+   the text colour, never see-through. A swatch is its colour, so it steps back
+   by losing most of it. */
+:is(.glim-reset, .glim-square):disabled {
+  background-color: var(--disabled-wash);
+  box-shadow: none;
+  color: var(--disabled-text);
+  cursor: not-allowed;
 }
-/* No hover on a disabled control. The segment rule names aria-pressed="false"
-   because a :not(:disabled) on the hover would outrank the pressed rule it
-   currently ties with; every segment carries the attribute. */
-.glim-seg button[aria-pressed="false"]:disabled:hover { background: transparent; color: var(--carbon-text-sub); }
+.glim-seg button:disabled {
+  color: var(--disabled-text);
+  cursor: not-allowed;
+}
+.glim-seg button[aria-pressed="true"]:disabled {
+  background-color: var(--disabled-wash);
+  background-image: none;
+  box-shadow: none;
+}
+.glim-swatch:disabled {
+  filter: saturate(0.25);
+  cursor: not-allowed;
+}
+.glim-switch:disabled { cursor: not-allowed; }
 
-/* The notice that stands in for a control the environment does not permit
-   (GlimStone 1.15.0, packages/react/src/UnavailableNotice.tsx). It is a
-   paragraph rather than a bubble because there is no control to hang a bubble
-   on. */
+/* A setting that is overridden elsewhere but still in force: its words step
+   back to the muted text, and its "(i)" keeps full strength (setDimmed). */
+.glim-dim { color: var(--stone-text-muted); }
+
+/* The notice that stands in for a control the environment does not permit. It
+   is a paragraph rather than a bubble because there is no control to hang a
+   bubble on. */
 .glim-unavailable {
   border-radius: var(--radius-card);
   background: var(--status-warn-bg-soft);
-  padding: 12px 16px;
+  padding: var(--space-6) var(--space-8);
 }
 .glim-unavailable-title {
   display: block;
   font-size: var(--text-body);
-  font-weight: 500;
-  color: var(--carbon-text);
+  font-weight: var(--font-weight-medium);
+  color: var(--stone-text);
 }
 .glim-unavailable-reason {
   display: block;
-  margin-top: 4px;
+  margin-top: var(--space-2);
   font-size: var(--text-subline);
   line-height: 1.5;
-  color: var(--carbon-text-sub);
+  color: var(--stone-text-sub);
 }
 
-/* The colour picker (see colorpicker.js), ported from the reference except
-   that the SV square has no hairline. */
+/* The colour picker (see colorpicker.js). */
 .glim-picker { width: 100%; min-width: 0; }
 .glim-picker-sv {
   position: relative;
@@ -777,17 +898,16 @@ body {
 .glim-picker-hue {
   position: relative;
   height: .875rem;
-  margin-top: .5rem;
+  margin-top: var(--space-4);
   border-radius: var(--radius-pill);
   background: linear-gradient(to right, #f00, #ff0, #0f0, #0ff, #00f, #f0f, #f00);
   cursor: pointer;
 }
 /* A drag on the square or the bar is the picker's, never a scroll of the
-   page, and the handle shows the colour it stands on (GlimStone 4.1.0). */
+   page, and the handle shows the colour it stands on. */
 .glim-picker-sv,
 .glim-picker-hue { touch-action: none; }
 .glim-picker-dot { background-color: var(--glim-picker-colour, transparent); }
-/* Physical like the dot, and so is the gradient's `to right`. */
 .glim-picker-hdot {
   position: absolute;
   top: -.125rem;
@@ -801,49 +921,54 @@ body {
 }
 .glim-picker-popover {
   position: fixed;
-  z-index: 2147483647;
+  z-index: var(--z-bubble);
   display: flex;
   flex-direction: column;
-  gap: .5rem;
-  padding: .75rem;
-  background-color: var(--carbon-surface);
+  gap: var(--space-4);
+  padding: var(--space-6);
+  background-color: var(--surface-overlay);
   border-radius: var(--radius-card);
-  box-shadow: var(--elevation);
+  box-shadow: var(--elevation-float), var(--hairline);
 }
 .glim-picker-popover .glim-picker { width: 13.75rem; }
+/* Monospace so the digits line up, and uppercase by style rather than by
+   changing the stored value. */
 .glim-picker-hex {
   appearance: none;
   width: 100%;
   box-sizing: border-box;
-  padding: .4rem .6rem;
+  padding: var(--space-3) var(--space-5);
   border: none;
   border-radius: var(--radius-control);
-  background-color: var(--carbon-surface2);
-  color: var(--carbon-text);
+  background-color: var(--field-rest);
+  box-shadow: var(--field-sink);
+  caret-color: var(--accent-ink);
+  color: var(--stone-text);
   font-family: ui-monospace, "Cascadia Code", Menlo, Consolas, monospace;
   font-size: var(--text-meta);
   letter-spacing: .02em;
   text-transform: uppercase;
 }
-/* Rule 14 lets a form field show focus with a brightness step, up the ramp. */
-.glim-picker-hex:focus { outline: none; background-color: var(--carbon-surface3); }
+.glim-picker-hex:focus { outline: none; background-color: var(--field-focus); }
+@media (hover: hover) {
+  .glim-picker-hex:hover:not(:focus) { background-color: var(--field-hover); }
+}
 
 /* The reveal eye sits inside the masked field, so the field stays one
    object. */
 .glim-secret { position: relative; display: block; }
-/* The line under a field whose value cannot be taken, led by the fault mark
-   GlimStone draws on a failed toast. The mark is a mask, so it takes the
-   line's colour. */
+/* The line under a field whose value cannot be taken, led by the fault mark.
+   The mark is a mask, so it takes the line's colour. */
 .glim-field-error:not([hidden]) {
   display: flex;
   align-items: center;
-  gap: 0.35rem;
+  gap: var(--space-3);
 }
 .glim-field-error::before {
   content: '';
   flex: none;
-  width: 0.875rem;
-  height: 0.875rem;
+  width: var(--glyph-s);
+  height: var(--glyph-s);
   background-color: currentColor;
   mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill-rule='evenodd' d='M8 1.6a6.4 6.4 0 1 0 0 12.8A6.4 6.4 0 1 0 8 1.6ZM7.3 5.3a.7.7 0 0 1 1.4 0v2.6a.7.7 0 0 1-1.4 0ZM8 10.05a.85.85 0 1 0 0 1.7.85.85 0 1 0 0-1.7Z'/%3E%3C/svg%3E") center / contain no-repeat;
 }
@@ -863,48 +988,45 @@ body {
   height: 28px;
   padding: 0;
   border: 0;
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-control);
   background: none;
-  color: var(--carbon-text-muted);
+  box-shadow: none;
+  color: var(--stone-text-muted);
   cursor: pointer;
-  transition: color 150ms ease, background-color 150ms ease;
+  transition: color var(--motion-control-dur) var(--motion-ease);
 }
 .glim-eye svg { display: block; }
 /* After .glim-eye, which carries the same weight, so this inset wins over its
    own and the two controls stand side by side. */
 .glim-eye--second { inset-inline-end: 38px; }
 
-/* The info bubble and the switch, ported from glimstone's
-   packages/core/tokens.css and packages/core/src/tooltip.ts so they match the
-   web UI's. */
-
+/* The tooltip and the info bubble (tooltip.js), placed at body level so no
+   card clips it. A bubble floats over the page, so it stands on
+   --surface-overlay with the float elevation. */
 .glim-bubble {
   position: fixed;
-  z-index: 2147483647;
+  z-index: var(--z-bubble);
   transform: translateX(-50%);
   width: max-content;          /* a fixed box with only `left` set would size
                                   itself from `left` and invalidate the
                                   measurement it was placed by */
   max-width: 280px;
   pointer-events: none;
-  background-color: var(--carbon-surface);
-  color: var(--carbon-text);
+  background-color: var(--surface-overlay);
+  color: var(--stone-text);
   border: none;
   border-radius: var(--radius-control);
-  box-shadow: var(--elevation), var(--hairline);
+  box-shadow: var(--elevation-float), var(--hairline);
   padding: 7px 10px;
   font-size: var(--text-meta);
   line-height: 1.45;
   letter-spacing: normal;
   text-transform: none;
-  font-weight: 400;
+  font-weight: var(--font-weight-regular);
   text-align: start;
   white-space: normal;
-  /* The 110ms the tooltip rule names, not a motion dial: the pointer is
-     already waiting for the bubble. */
-  animation: glim-fade-in 110ms ease-out;
+  animation: glim-fade-in var(--motion-fade-dur) var(--motion-ease);
 }
-@keyframes glim-fade-in { from { opacity: 0; } to { opacity: 1; } }
 
 /* The arrow's `left` is physical because tooltip.js passes --glim-tip-ax as a
    distance from the left edge in any writing direction. */
@@ -917,13 +1039,32 @@ body {
   width: 0; height: 0;
   border-style: solid;
   border-width: 0 6px 6px 6px;
-  border-color: transparent transparent var(--carbon-surface) transparent;
+  border-color: transparent transparent var(--surface-overlay) transparent;
 }
 .glim-bubble--above::before {
   top: auto;
   bottom: -6px;
   border-width: 6px 6px 0 6px;
-  border-color: var(--carbon-surface) transparent transparent transparent;
+  border-color: var(--surface-overlay) transparent transparent transparent;
+}
+/* A tooltip names a control, so it is small and inverted with only a contact
+   shadow. An info bubble explains, so it gets room to read. */
+.glim-bubble--tip {
+  max-width: 15rem;
+  padding: var(--space-2) var(--space-4);
+  border-radius: max(0.25rem, calc(var(--radius-control) - var(--space-1)));
+  background-color: var(--stone-text);
+  color: var(--stone-ground);
+  box-shadow: var(--elevation-notch);
+  font-weight: var(--font-weight-medium);
+  line-height: 1rem;
+}
+.glim-bubble--tip::before { display: none; }
+.glim-bubble--info {
+  max-width: 18rem;
+  padding: var(--space-5) var(--space-6);
+  font-size: var(--text-subline);
+  line-height: 1.25rem;
 }
 
 /* The "(i)" trigger is a bare stroked glyph, since a fill would read as a
@@ -933,17 +1074,18 @@ body {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 15px; height: 15px;
+  width: var(--glyph-s); height: var(--glyph-s);
   flex-shrink: 0;
   border-radius: var(--radius-pill);
-  color: var(--carbon-text-muted);
+  color: var(--stone-text-muted);
   opacity: .8;
   cursor: help;
   background: none;
   border: none;
+  box-shadow: none;
   padding: 0;
 }
-.glim-info-icon svg { width: 15px; height: 15px; display: block; }
+.glim-info-icon svg { width: var(--glyph-s); height: var(--glyph-s); display: block; }
 .glim-info-icon:hover { opacity: 1; }
 .glim-info-icon:focus-visible {
   opacity: 1;
@@ -951,90 +1093,109 @@ body {
   outline-offset: 2px;
 }
 
-/* The switch, with the geometry of the web UI's Toggle (ui.tsx): 36x20 track,
-   16x16 knob, 2px inset off and 16px on. Off, the knob takes the page
-   background, here --carbon-bg (the web UI calls it --carbon-background). On
-   the accent it takes the fill's ink, or the light ramp's pale ground would
-   vanish into a yellow or a green. */
+/* The switch: a 36x20 track whose 14px knob keeps 3px of track on every side,
+   off, on and while pressed, when it stretches toward the other end. Off, the
+   knob is white on light and stone on dark; on the accent it takes the fill's
+   ink, or white or stone alone would drop under 3:1 on a light accent. */
 .glim-switch {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: var(--space-6);
   width: 100%;
   background: none;
   border: none;
+  box-shadow: none;
   padding: 0;
   font: inherit;
-  color: var(--carbon-text);
+  color: var(--stone-text);
   text-align: start;
   cursor: pointer;
   user-select: none;
 }
 .glim-switch-track {
+  --knob: 0.875rem;
+  --knob-inset: 3px;
   position: relative;
   flex: 0 0 auto;
   order: 2;                    /* the switch ends the row, caption first; both
                                   this and the margin follow the inline axis */
   margin-inline-start: auto;
-  width: 36px; height: 20px;
+  width: 2.25rem; height: 1.25rem;
   border-radius: var(--radius-pill);
   background-color: var(--toggle-off);
-  transition: background-color 150ms ease;
+  transition: background-color var(--motion-control-dur) var(--motion-ease);
 }
-.glim-switch[aria-checked='true'] .glim-switch-track { background-color: var(--accent); }
-/* A switch that refuses for now keeps its focus and its bubble, so only the track dims. */
-.glim-switch[aria-disabled='true'] .glim-switch-track { opacity: .5; }
+.glim-switch[aria-checked='true'] .glim-switch-track {
+  background-color: var(--accent);
+  background-image: var(--light-sheen-on);
+  box-shadow: var(--light-halo);
+}
+.glim-switch:not(:disabled, [aria-disabled='true']):active .glim-switch-track { --knob: 1.125rem; }
+/* A refused switch keeps its focus, so its fill steps back rather than the
+   whole button, whose focus ring has to stay at full strength. */
+:is(.glim-switch:disabled, .glim-switch[aria-disabled='true']) .glim-switch-track {
+  background-color: color-mix(in srgb, var(--toggle-off) 50%, transparent);
+  background-image: none;
+  box-shadow: none;
+}
+:is(.glim-switch:disabled, .glim-switch[aria-disabled='true'])[aria-checked='true'] .glim-switch-track {
+  background-color: color-mix(in srgb, var(--accent) 50%, transparent);
+}
 /* The knob moves from the track's start to its end in either direction: the
    anchor is logical, and the translate, which has no logical form, is
    multiplied by --dir-sign. */
 .glim-switch-knob {
   position: absolute;
-  inset-inline-start: 0; top: 2px;
-  width: 16px; height: 16px;
+  inset-inline-start: 0;
+  top: var(--knob-inset);
+  width: var(--knob);
+  height: 0.875rem;
   border-radius: var(--radius-pill);
-  background-color: var(--carbon-bg);
-  box-shadow: 0 1px 2px rgba(0, 0, 0, .2);
-  translate: calc(var(--dir-sign) * 2px) 0;
-  transition: translate 150ms ease;
+  background-color: var(--toggle-knob);
+  box-shadow: var(--toggle-knob-shadow);
+  translate: calc(var(--dir-sign) * var(--knob-inset)) 0;
+  transition: translate var(--motion-shape-dur) var(--motion-spring), width var(--motion-shape-dur) var(--motion-spring), background-color var(--motion-control-dur) var(--motion-ease);
 }
 .glim-switch[aria-checked='true'] .glim-switch-knob {
   background-color: var(--accent-contrast);
-  translate: calc(var(--dir-sign) * 16px) 0;
+  translate: calc(var(--dir-sign) * (2.25rem - var(--knob) - var(--knob-inset))) 0;
 }
 .glim-switch-label { order: 1; }
-.glim-switch:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring); outline-offset: 3px; }
+.glim-switch:focus-visible { outline: none; }
+.glim-switch:focus-visible .glim-switch-track {
+  outline: var(--focus-ring-width) solid var(--focus-ring);
+  outline-offset: 2px;
+}
 
-/* A switch with its caption outside it, the web UI's ToggleRow, for captions
- * with an "(i)": a focusable icon inside a button is invalid, and clicking it
- * would flip the switch. The row holds the rainbow position. */
-.glim-row { display: flex; align-items: center; gap: 12px; width: 100%; }
+/* A switch with its caption outside it, for captions with an "(i)": a
+   focusable icon inside a button is invalid, and clicking it would flip the
+   switch. The row holds the rainbow position. */
+.glim-row { display: flex; align-items: center; gap: var(--space-6); width: 100%; }
 .glim-row-label {
   flex: 1 1 auto;
   min-width: 0;
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: var(--space-3);
 }
 /* The words of a label in a box of their own, so dimming them leaves the "(i)"
-   readable (GlimStone 1.9.0). */
+   readable. */
 .glim-label-words { min-width: 0; }
 .glim-row > .glim-switch { flex: 0 0 auto; width: auto; }
 
-/* The rainbow, the web UI's mechanism rule for rule: an element with a palette
-   position sets --item-hue* and wears .glim-hue (setHue() in appearance.js),
-   and these rules decide whether the colour shows at rest or on hover. */
+/* The rainbow: an element with a palette position sets --item-hue* and wears
+   .glim-hue (setHue() in appearance.js), and these rules decide whether the
+   colour shows at rest or on hover. Rainbow never colours text: a var() in a
+   custom property resolves where it is declared, so the --accent-ink from
+   :root arrives here on the single accent, while a line-drawn glyph reads
+   --accent-glyph, which is restated. So is --accent-hover, so a filled button
+   steps from its own hue. */
 [data-rainbow] .glim-hue {
   --accent: var(--item-hue);
   --accent-contrast: var(--item-hue-ink);
   --accent-soft: var(--item-hue-soft);
-  /* Rainbow never colours text (GlimStone 3.3.0). A var() in a custom
-     property resolves where it is declared, so the --accent-ink from :root
-     arrives here on the single accent and stays there, while a line-drawn
-     glyph reads --accent-glyph, which is restated. So is --accent-hover, so a
-     filled button steps from its own hue. */
   --accent-glyph: var(--item-hue-glyph);
-  --accent-hover: color-mix(in srgb, var(--item-hue) 85%, var(--carbon-text));
-  /* The focus ring takes the position's colour too. */
+  --accent-hover: color-mix(in srgb, var(--item-hue) 85%, var(--stone-text));
   --focus-ring: var(--item-hue-ring);
 }
 /* A glyph takes its element's hue as ink, since it sits on the card's
@@ -1044,10 +1205,10 @@ body {
 /* Reactive: everything rests neutral and only what is hovered, focused or
    active takes its colour, so colour still marks activity. */
 [data-rainbow='reactive'] .glim-hue {
-  --accent: var(--carbon-text-muted);
-  --accent-contrast: var(--carbon-bg);
+  --accent: var(--stone-text-muted);
+  --accent-contrast: var(--stone-ground);
   --accent-soft: transparent;
-  --accent-glyph: var(--carbon-text-muted);
+  --accent-glyph: var(--stone-text-muted);
 }
 [data-rainbow='reactive'] .glim-hue:hover,
 [data-rainbow='reactive'] .glim-hue:focus-within,
@@ -1055,8 +1216,7 @@ body {
   --accent: var(--item-hue);
   --accent-contrast: var(--item-hue-ink);
   --accent-soft: var(--item-hue-soft);
-  /* Restated because the resting rule above muted the glyph and comes later
-     at the same specificity. */
+  /* Restated because the resting rule above muted the glyph too. */
   --accent-glyph: var(--item-hue-glyph);
 }
 [data-rainbow='reactive'] .glim-hue-icon:not(.glim-active) svg { color: inherit; }
@@ -1064,9 +1224,8 @@ body {
 [data-rainbow='reactive'] .glim-hue-icon:focus-within svg,
 [data-rainbow='reactive'] .glim-hue-icon.glim-active svg { color: var(--accent-glyph); }
 
-/* The instance card, the same wherever the group is drawn, after the web UI's
-   InstanceCard: the mark along the leading edge, the name, what it is, and a
-   badge in the corner. */
+/* The instance card, the same wherever the group is drawn: the mark along the
+   leading edge, the name, what it is, and a badge in the corner. */
 .glim-instance {
   display: flex;
   align-items: stretch;
@@ -1075,71 +1234,101 @@ body {
   border: 0;
   overflow: hidden;
   border-radius: var(--radius-control);
-  background: var(--carbon-surface2);
-  color: var(--carbon-text);
+  background: var(--stone-surface2);
+  color: var(--stone-text);
   font: inherit;
   text-align: start;
   position: relative;
-  transition: background-color 150ms ease;
+  transition: background-color var(--motion-control-dur) var(--motion-ease), color var(--motion-control-dur) var(--motion-ease);
 }
 /* Only a pickable card looks pressable. */
 .glim-instance[role='radio'] { cursor: pointer; }
-/* Lit in the accent's --hover under the pointer (rule 21). */
 .glim-instance[role='radio']:hover { background: var(--hover); }
-/* The chosen card gets a ring like a selected swatch: a gap in the page
-   colour, then the accent. */
+/* The chosen card is filled with the accent and sets its words in the fill's
+   ink, as a chosen segment does. What it carries reads on that fill: the
+   quiet lines are the ink a step back, a state badge a wash of the ink, and
+   the default badge the ink itself. */
 .glim-instance[aria-checked='true'] {
-  box-shadow: 0 0 0 2px var(--carbon-bg), 0 0 0 4px var(--accent);
+  background-color: var(--accent);
+  background-image: var(--light-sheen);
+  color: var(--accent-contrast);
+  box-shadow: var(--elevation-accent), var(--light-halo);
+}
+.glim-instance[aria-checked='true']:hover { background-color: var(--accent-hover); }
+.glim-instance[aria-checked='true'] :is(.glim-instance-what, .glim-instance-stats, .glim-instance-stats--off) {
+  color: color-mix(in oklab, var(--accent-contrast) 78%, transparent);
+}
+.glim-instance[aria-checked='true'] .glim-status {
+  --status-dot: currentColor;
+  background: color-mix(in oklab, var(--accent-contrast) 12%, transparent);
+  color: var(--accent-contrast);
+}
+.glim-instance[aria-checked='true'] .glim-instance-badge {
+  background: var(--accent-contrast);
+  color: var(--accent);
 }
 .glim-instance-mark {
   flex: 0 0 auto;
   display: flex;
   align-items: center;
-  padding-inline-start: 12px;
+  padding-inline-start: var(--space-6);
 }
 .glim-instance-mark img { height: 48px; width: auto; display: block; }
 .glim-instance-body {
   flex: 1;
   min-width: 0;
-  padding: 12px 14px;
+  padding: var(--space-6) var(--space-7);
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: var(--space-1);
 }
-.glim-instance-name { font-weight: 500; }
-.glim-instance-what { color: var(--carbon-text-muted); font-size: var(--text-meta); }
+.glim-instance-name { font-weight: var(--font-weight-medium); }
+.glim-instance-what { color: var(--stone-text-muted); font-size: var(--text-meta); }
 /* One line, ellipsised, so the card keeps its height as downloads come and
    go. */
 .glim-instance-stats {
-  margin-top: 2px;
-  color: var(--carbon-text-sub);
+  margin-top: var(--space-1);
+  color: var(--stone-text-sub);
   font-size: var(--text-meta);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.glim-instance-stats--off { color: var(--carbon-text-muted); font-style: italic; }
+.glim-instance-stats--off { color: var(--stone-text-muted); font-style: italic; }
 
-/* The status badge shows the word, not just a colour, as on the app's card.
- * The ground is the status colour at low opacity with the solid as ink, since
- * a filled fail badge would read as an alarm. */
+/* The status badge shows the word, not just a colour: a wash of the state, its
+   ink and a 6px dot before the words, so a fail badge never reads as an
+   alarm. */
 .glim-status {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
   flex-shrink: 0;
-  padding: 1px 7px;
+  height: 1.25rem;
+  padding-inline: var(--space-4);
   border-radius: var(--radius-pill);
   font-size: var(--text-meta);
-  font-weight: 600;
-  letter-spacing: .2px;
-  line-height: 1.5;
+  font-weight: var(--font-weight-medium);
+  letter-spacing: var(--tracking-meta);
+  line-height: 1;
   white-space: nowrap;
 }
-.glim-status--on   { color: var(--status-ok-solid);   background: color-mix(in srgb, var(--status-ok-solid) 15%, transparent); }
-.glim-status--off  { color: var(--status-fail-solid); background: color-mix(in srgb, var(--status-fail-solid) 15%, transparent); }
-.glim-status--wait { color: var(--status-warn-solid); background: color-mix(in srgb, var(--status-warn-solid) 15%, transparent); }
-.glim-status--idle { color: var(--status-neutral-text); background: color-mix(in srgb, var(--status-neutral-solid) 15%, transparent); }
+.glim-status::before {
+  content: "";
+  flex: none;
+  width: 6px;
+  height: 6px;
+  margin-inline-end: var(--space-1);
+  border-radius: 50%;
+  background-color: var(--status-dot);
+}
+.glim-status--on   { --status-dot: var(--status-ok-solid);      background: var(--status-ok-bg);         color: var(--status-ok-text); }
+.glim-status--off  { --status-dot: var(--status-fail-solid);    background: var(--status-fail-bg);       color: var(--status-fail-text); }
+.glim-status--wait { --status-dot: var(--status-warn-solid);    background: var(--status-warn-bg-strong); color: var(--status-warn-text); }
+.glim-status--idle { --status-dot: var(--status-neutral-solid); background: var(--status-neutral-bg);    color: var(--status-neutral-text); }
 
 /* The name and its badge share a line. */
-.glim-instance-top { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.glim-instance-top { display: flex; align-items: center; gap: var(--space-4); min-width: 0; }
 
 /* The actions sit at the bottom of the trailing edge, clear of the default
    badge in the corner above. */
@@ -1147,12 +1336,12 @@ body {
   flex: 0 0 auto;
   display: flex;
   align-items: flex-end;
-  gap: 6px;
-  padding-block: 0 12px;
-  padding-inline: 0 12px;
+  gap: var(--space-3);
+  padding-block: 0 var(--space-6);
+  padding-inline: 0 var(--space-6);
 }
 /* The square icon badge, at the one size every square on these pages takes.
-   It sits on surface3, so it wears .glim-btn-neutral (rule 40). */
+   It sits on surface3, so it wears .glim-btn-neutral. */
 .glim-square {
   display: inline-flex;
   align-items: center;
@@ -1162,87 +1351,96 @@ body {
   padding: 0;
   border: 0;
   border-radius: var(--radius-pill);
-  background: var(--carbon-surface3);
-  color: var(--carbon-text);
+  background: var(--stone-surface3);
+  color: var(--stone-text);
+  box-shadow: var(--elevation-control);
   cursor: pointer;
-  transition: background-color 150ms ease, color 150ms ease;
+  transition: background-color var(--motion-control-dur) var(--motion-ease), color var(--motion-control-dur) var(--motion-ease);
 }
-.glim-square:disabled { opacity: .4; cursor: default; }
 .glim-square svg { display: block; }
 /* The default badge in the corner. */
 .glim-instance-badge {
   position: absolute;
-  inset-inline-end: 8px;
-  top: 8px;
+  inset-inline-end: var(--space-4);
+  top: var(--space-4);
+  display: inline-flex;
+  align-items: center;
+  height: 1.25rem;
+  padding-inline: var(--space-4);
   font-size: var(--text-meta);
-  text-transform: uppercase;
-  letter-spacing: .04em;
-  font-weight: 600;
+  font-weight: var(--font-weight-medium);
+  letter-spacing: var(--tracking-meta);
+  line-height: 1;
   color: var(--accent-contrast);
   background: var(--accent);
   border-radius: var(--radius-pill);
-  padding: 2px 7px;
 }
 
-/* The right-click menu that changes the default. */
+/* The right-click menu that changes the default. It floats on its own surface
+   with no frame, and every entry is drawn alike. */
 .glim-menu {
   position: fixed;
-  z-index: 2147483646;
+  z-index: var(--z-menu);
   min-width: 180px;
-  padding: 4px;
-  border-radius: var(--radius-control);
-  background: var(--carbon-surface);
-  box-shadow: var(--elevation), var(--hairline);
+  padding: var(--space-3);
+  border-radius: var(--radius-card);
+  background: var(--surface-overlay);
+  box-shadow: var(--elevation-float), var(--hairline);
 }
 .glim-menu button {
-  display: block;
+  display: flex;
+  align-items: center;
   width: 100%;
-  padding: 8px 10px;
-  border-radius: calc(var(--radius-control) - 2px);
+  height: 2rem;
+  padding: 0 var(--space-5);
+  border: 0;
+  border-radius: var(--radius-control);
   background: transparent;
-  color: var(--carbon-text);
+  box-shadow: none;
+  color: var(--stone-text);
   font: inherit;
-  font-weight: 400;
+  font-weight: var(--font-weight-regular);
   text-align: start;
+  white-space: nowrap;
   cursor: pointer;
 }
 .glim-menu button:hover { background: var(--hover); }
-.glim-menu button:disabled { opacity: .5; cursor: default; background: transparent; }
+.glim-menu button:disabled { color: var(--disabled-text); cursor: default; background: transparent; }
 
-/* The language listbox, the web UI's pattern of a field-shaped button that
-   opens a list, since a native select cannot show flags. The trigger is a
-   field, so it has a field's height; the list may be roomier. */
+/* The language list, a field-shaped button that opens a list, since a native
+   select cannot show flags. The trigger is a field, so it has a field's
+   height and steps; the list may be roomier. */
 .glim-listbox { position: relative; max-width: 320px; }
 .glim-listbox-trigger {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: var(--space-5);
   box-sizing: border-box;
   width: 100%;
   height: var(--btn-h);
-  padding: 0 10px;
+  padding: 0 var(--space-6);
   border: 0;
   border-radius: var(--radius-control);
-  background: var(--carbon-surface2);
-  color: var(--carbon-text);
+  background: var(--field-rest);
+  box-shadow: var(--field-sink);
+  color: var(--stone-text);
   font: inherit;
-  font-weight: 400;
+  font-weight: var(--font-weight-regular);
   text-align: start;
   cursor: pointer;
-  transition: background-color 150ms ease;
+  transition: background-color var(--motion-content-dur) var(--motion-ease);
 }
-/* A trigger opens something rather than taking text, so it answers the
-   pointer with the accent's --hover (rule 21) and keeps its ring on focus,
-   since it has no caret to show where the keys go (rule 14). */
-.glim-listbox-trigger:hover { background: var(--hover); }
-.glim-listbox-trigger:focus-visible { outline: 0; box-shadow: 0 0 0 var(--focus-ring-width) var(--focus-ring); }
-.glim-listbox-caret { margin-inline-start: auto; opacity: .7; }
+@media (hover: hover) {
+  .glim-listbox-trigger:hover:not(:focus-visible, [aria-expanded='true']) { background: var(--field-hover); }
+}
+/* A field, so the focus is the field's brightest step rather than a ring. */
+.glim-listbox-trigger:is(:focus-visible, [aria-expanded='true']) { outline: none; background: var(--field-focus); }
+.glim-listbox-caret { margin-inline-start: auto; color: var(--stone-text-sub); }
 /* The open list starts where the trigger's text starts, ends with the trigger
-   or past it, and stays between 13rem and 22rem wide, scrolling from 24rem
-   (GlimStone 3.8.0, "The dropdown"). */
+   or past it, and stays between 13rem and 22rem wide, scrolling from 24rem. */
 .glim-listbox-menu {
   position: absolute;
-  z-index: 40;
+  z-index: var(--z-menu);
   inset-inline-start: 0;
   top: calc(100% + 6px);
   box-sizing: border-box;
@@ -1250,93 +1448,110 @@ body {
   max-width: 22rem;
   max-height: 24rem;
   overflow-y: auto;
-  padding: 4px;
-  border-radius: var(--radius-control);
-  background: var(--carbon-surface);
-  box-shadow: var(--elevation), var(--hairline);
+  padding: var(--space-2);
+  border-radius: var(--radius-card);
+  background: var(--surface-overlay);
+  box-shadow: var(--elevation-float), var(--hairline);
 }
+@media (prefers-reduced-motion: no-preference) {
+  .glim-listbox-menu:not([hidden]) { animation: glim-list-grow var(--motion-check-dur) var(--motion-spring); }
+}
+@keyframes glim-list-grow { from { opacity: 0; scale: 0.96; } }
 .glim-listbox-option {
   display: flex;
   align-items: center;
   justify-content: flex-start;
-  gap: 10px;
+  gap: var(--space-5);
   width: 100%;
-  padding: 8px 10px;
+  padding: var(--space-4) var(--space-6);
   border: 0;
-  border-radius: calc(var(--radius-control) - 2px);
+  border-radius: var(--radius-control);
   background: transparent;
-  color: var(--carbon-text);
+  box-shadow: none;
+  color: var(--stone-text);
   font: inherit;
-  font-weight: 400;
+  font-weight: var(--font-weight-regular);
   text-align: start;
   cursor: pointer;
 }
 .glim-listbox-option:hover { background: var(--hover); }
-.glim-listbox-option[aria-selected='true'] { background: var(--accent); color: var(--accent-contrast); }
+.glim-listbox-option[aria-selected='true'] {
+  background-color: var(--accent);
+  background-image: var(--light-sheen);
+  color: var(--accent-contrast);
+  font-weight: var(--font-weight-strong);
+}
+.glim-listbox-option[aria-selected='true']:hover { background-color: var(--accent-hover); }
 /* The flag: a fixed box so every label starts at the same x, whatever the
    flag's own aspect ratio. */
 .glim-listbox .fi { width: 20px; height: 15px; flex: 0 0 auto; border-radius: 2px; }
 
-/* The confirmation window (GlimStone 1.12.0): an irreversible action asks
-   first, stating what is at stake. It reuses .glim-card as the window and
-   .glim-section-badge as the title (rule 15). No divider lines (1.8.0) and no
-   corner X; the backdrop and Escape cancel. */
+/* The confirmation window: an irreversible action asks first, stating what is
+   at stake. It reuses .glim-card as the window and .glim-section-badge as the
+   title, on the floating surface. No divider lines and no corner X; the
+   backdrop and Escape cancel. */
 .glim-modal-backdrop {
   position: fixed;
   inset: 0;
-  z-index: 60;
+  z-index: var(--z-window);
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 24px;
+  padding: var(--space-10);
   background: var(--glim-scrim);
   -webkit-backdrop-filter: blur(var(--glim-scrim-blur));
   backdrop-filter: blur(var(--glim-scrim-blur));
 }
-@media (prefers-reduced-transparency: reduce) {
-  :root { --glim-scrim-blur: 0px; }
-}
 .glim-modal-card {
   box-sizing: border-box;
   width: 100%;
-  max-width: 420px;
+  max-width: 28rem;
   max-height: 85vh;
   display: flex;
   flex-direction: column;
+  padding-top: var(--space-11);
+  background-color: var(--surface-overlay);
+  box-shadow: var(--elevation-modal), var(--hairline);
   /* The title badge hangs over the top edge and must not be clipped. */
   overflow: visible;
 }
+/* A window is never flat: it floats over the page. */
+:where(:root[data-layout="flat"]) .glim-modal-card {
+  background-color: var(--surface-overlay);
+  box-shadow: var(--elevation-modal), var(--hairline);
+}
 /* The question, and the dialog's accessible description. Only this region
-   scrolls, so title and buttons stay in place (rule 15); min-height: 0 lets a
-   flex child shrink below its content. */
+   scrolls, so title and buttons stay in place; min-height: 0 lets a flex
+   child shrink below its content. */
 .glim-modal-message {
   margin: 0;
   flex: 1 1 auto;
   min-height: 0;
   overflow-y: auto;
   font-size: var(--text-body);
-  color: var(--carbon-text-sub);
+  line-height: 1.625;
+  color: var(--stone-text-sub);
   overflow-wrap: anywhere;
 }
-/* The buttons gather at the end of the line, with the committing one last
-   (GlimStone 1.14.0) in either writing direction. A foot without room for
-   all of them wraps rather than cutting their words (4.2.0). */
+/* The buttons gather at the end of the line, with the committing one last in
+   either writing direction. A foot without room for all of them wraps rather
+   than cutting their words. */
 .glim-modal-actions {
   display: flex;
   justify-content: flex-end;
   flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 20px;
+  gap: var(--space-6);
+  margin-top: var(--space-9);
 }
 
-/* The coffee window (GlimStone "The coffee and PayPal windows"), as tall as
-   the screen allows less a margin, since BMAC's payment step runs to about
-   1200px. White behind the frame, so its first paint is not a dark hole on
-   the dark theme; BMAC's page is light either way. */
+/* The coffee window, as tall as the screen allows less a margin, since BMAC's
+   payment step runs to about 1200px. White behind the frame, so its first
+   paint is not a dark hole on the dark theme; BMAC's page is light either
+   way. */
 .glim-donate-appeal {
-  margin: 0 0 16px;
+  margin: 0 0 var(--space-8);
   font-size: var(--text-body);
-  color: var(--carbon-text);
+  color: var(--stone-text);
   overflow-wrap: anywhere;
 }
 .glim-coffee {
@@ -1348,9 +1563,9 @@ body {
   flex: 1 1 auto;
   min-height: 0;
   display: flex;
-  padding: 8px;
-  border-radius: var(--radius-card);
-  background: var(--carbon-surface2);
+  padding: var(--space-4);
+  border-radius: var(--radius-nested);
+  background: var(--stone-surface2);
 }
 .glim-coffee-frame iframe {
   flex: 1 1 auto;
@@ -1361,11 +1576,10 @@ body {
   background: #ffffff;
 }
 
-/* The crypto window (GlimStone "The crypto window"), on the confirmation
-   window's frame. Only the body between the title and the bottom row scrolls,
-   so both stay in place (rule 15). The tiles and chips are buttons, and each
-   rule below names its container, so the page's own button rules do not reach
-   them. */
+/* The crypto window, on the confirmation window's frame. Only the body between
+   the title and the bottom row scrolls, so both stay in place. The tiles and
+   chips are buttons, and each rule below names its container, so the page's
+   own button rules do not reach them. */
 .glim-crypto { max-width: 480px; }
 .glim-crypto-body {
   flex: 1 1 auto;
@@ -1373,23 +1587,23 @@ body {
   overflow-y: auto;
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: var(--space-8);
 }
 .glim-crypto-code {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 12px;
-  padding: 16px;
-  border-radius: var(--radius-card);
-  background: var(--carbon-surface2);
+  gap: var(--space-6);
+  padding: var(--space-8);
+  border-radius: var(--radius-nested);
+  background: var(--stone-surface2);
 }
 /* Black on white in both themes: an inverted code is outside the standard, and
    the scanners that refuse it are the wallet apps a donor holds. The plate
    takes the card radius, which is safe because the outer four modules are the
    quiet zone. */
 .glim-crypto-qr {
-  padding: 12px;
+  padding: var(--space-6);
   border-radius: var(--radius-card);
   background: #ffffff;
   line-height: 0;
@@ -1401,48 +1615,56 @@ body {
   width: 100%;
   font-family: ui-monospace, "Cascadia Code", Menlo, Consolas, monospace;
   font-size: var(--text-meta);
-  color: var(--carbon-text);
+  color: var(--stone-text);
   text-align: center;
   word-break: break-all;
 }
-.glim-crypto-chains { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.glim-crypto-chains { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-4); }
 .glim-crypto-chains .glim-crypto-chip {
   height: auto;
-  padding: 4px 12px;
+  padding: var(--space-2) var(--space-6);
   border-radius: var(--radius-pill);
-  background: var(--carbon-surface3);
-  color: var(--carbon-text-sub);
+  background: var(--stone-surface3);
+  box-shadow: none;
+  color: var(--stone-text-sub);
   font-size: var(--text-meta);
-  font-weight: 500;
-  transition: background-color 150ms ease, color 150ms ease;
+  font-weight: var(--font-weight-medium);
+  transition: background-color var(--motion-control-dur) var(--motion-ease), color var(--motion-control-dur) var(--motion-ease);
 }
-.glim-crypto-chains .glim-crypto-chip:hover { background: var(--hover); color: var(--carbon-text); }
-.glim-crypto-chains .glim-crypto-chip[aria-selected='true'] { background: var(--accent); color: var(--accent-contrast); }
+.glim-crypto-chains .glim-crypto-chip:hover { background: var(--hover-raised); color: var(--stone-text); }
+.glim-crypto-chains .glim-crypto-chip[aria-selected='true'] {
+  background-color: var(--accent);
+  background-image: var(--light-sheen);
+  color: var(--accent-contrast);
+  font-weight: var(--font-weight-strong);
+  box-shadow: var(--elevation-accent), var(--light-halo);
+}
 /* What a donor on this chain has to know, where they would look for it. */
 .glim-crypto-note { margin: 0; font-size: var(--text-meta); color: var(--status-warn-text); text-align: center; }
 
-.glim-crypto-coins { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.glim-crypto-coins { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-4); }
 /* Square, whatever the label shows, with the mark at half the tile. */
 .glim-crypto-coins .glim-crypto-tile {
   height: auto;
   aspect-ratio: 1;
-  padding: 0 8px;
+  padding: 0 var(--space-4);
   flex-direction: column;
-  gap: 4px;
+  gap: var(--space-2);
   border-radius: var(--radius-control);
-  background: var(--carbon-surface2);
-  color: var(--carbon-text-sub);
+  background: var(--tile-rest);
+  box-shadow: var(--elevation-tile);
+  color: var(--stone-text-sub);
   font-size: var(--text-meta);
-  font-weight: 500;
+  font-weight: var(--font-weight-medium);
 }
 .glim-crypto-coins .glim-crypto-tile svg { width: auto; height: 40%; }
-/* A coin tile is a brand tile (GlimStone's "Brand tiles"): under the pointer
-   it fills with the coin's own colour, which options.js sets as --tile, and its
-   ticker and disc take that colour's ink. The disc paints through --mark-ink,
-   which wins over the .glim-hue-icon colour, and the symbol is a hole in it,
-   so it shows the tile colour as a cut-out. The tile has no transition, so
-   the mark cannot trail it, and it lights only under a real pointer, since a
-   tap on a touch screen would leave a resting tile lit. */
+/* A coin tile is a brand tile: under the pointer it fills with the coin's own
+   colour, which options.js sets as --tile, and its ticker and disc take that
+   colour's ink. The disc paints through --mark-ink, which wins over the
+   .glim-hue-icon colour, and the symbol is a hole in it, so it shows the tile
+   colour as a cut-out. The tile has no transition, so the mark cannot trail
+   it, and it lights only under a real pointer, since a tap on a touch screen
+   would leave a resting tile lit. */
 @media (hover: hover) {
   .glim-crypto-coins .glim-crypto-tile:hover:not([aria-selected='true']) {
     background: var(--tile);
@@ -1453,23 +1675,42 @@ body {
 }
 /* A tile filled with a colour the engine chose paints its mark in that fill's
    ink, never in a colour of its own that nobody can predict the contrast of. */
-.glim-crypto-coins .glim-crypto-tile[aria-selected='true'] { background: var(--accent); color: var(--accent-contrast); }
+.glim-crypto-coins .glim-crypto-tile[aria-selected='true'] {
+  background-color: var(--accent);
+  background-image: var(--light-sheen);
+  color: var(--accent-contrast);
+  box-shadow: var(--elevation-accent), var(--light-halo);
+}
 .glim-crypto-coins .glim-crypto-tile[aria-selected='true'] svg { color: var(--accent-contrast); }
 
-/* Rule 40: every button takes the accent when the pointer or the keyboard
-   reaches it. A surface-filled button hovers to --hover, the colour a row and
-   a menu entry take, and turns its glyph to the tint, while its words keep the
-   text colour. A bare glyph button has no ground to light, so only its glyph
-   turns. Under rainbow takePageHue() in appearance.js sets the
-   tint inline to the button's place on the page. The extension's glyphs stand
-   bare in their buttons, where the reference wraps them in .glim-btn-glyph. */
+/* Every button takes the accent when the pointer or the keyboard reaches it.
+   A surface-filled button hovers to --hover, the colour a row and a menu entry
+   take, and turns its glyph to the tint, while its words keep the text colour;
+   what rests on surface3 lights one step further, or the hover would barely
+   show. A bare glyph button has no ground to light, so only its glyph turns.
+   Under rainbow takePageHue() in appearance.js sets the tint inline to the
+   button's place on the page. */
 .glim-btn-neutral,
 .glim-btn-subtle,
 .glim-btn-bare {
   --btn-tint: var(--accent-glyph);
 }
+.glim-btn-neutral { box-shadow: var(--elevation-control); }
 :is(.glim-btn-neutral, .glim-btn-subtle):not(:disabled):is(:hover, :focus-visible) {
   background-color: var(--hover);
+}
+.glim-btn-neutral:not(:disabled):is(:hover, :focus-visible) {
+  background-color: var(--hover-raised);
+}
+/* On the dark ramps a window stands within a hair of surface2, and under OLED
+   exactly on it, so a quiet button there rests one step up on surface3 and
+   lights one step further. The light ramp's white window already stands off
+   surface2. */
+.glim-modal-card .glim-btn-subtle:not(:disabled) {
+  background-color: light-dark(var(--stone-surface2), var(--stone-surface3));
+}
+.glim-modal-card .glim-btn-subtle:not(:disabled):is(:hover, :focus-visible) {
+  background-color: light-dark(var(--hover), var(--hover-raised));
 }
 :is(.glim-btn-neutral, .glim-btn-subtle):not(:disabled):is(:hover, :focus-visible) > svg,
 .glim-btn-bare:not(:disabled):is(:hover, :focus-visible) {
@@ -1479,13 +1720,14 @@ body {
   background-color: transparent;
 }
 
-/* Every button gives way on press (GlimStone 3.2.0). A switch, a menu row and
-   a README button keep still: the first slides its knob, and the others are
-   rows and tiles rather than buttons. */
-@media (prefers-reduced-motion: no-preference) {
-  button:not(:disabled, [role='switch'], .glim-menu button, .glim-listbox-option, .glim-readme-btn):active {
-    scale: .97;
-  }
+/* Every button gives way on press, on the control's time and the spring. A
+   switch, a menu row and a README button keep still: the first slides its
+   knob, and the others are rows and tiles rather than buttons. */
+:is(.glim-btn-neutral, .glim-btn-subtle, .glim-btn-bare) {
+  transition: background-color var(--motion-control-dur) var(--motion-ease), color var(--motion-control-dur) var(--motion-ease), scale var(--motion-control-dur) var(--motion-spring);
+}
+button:not(:disabled, [role='switch'], .glim-menu button, .glim-listbox-option, .glim-readme-btn):active {
+  scale: var(--motion-press-scale, 1);
 }
 
 /* The single-colour marks at rest, painted through `color` on the mark's box
@@ -1504,9 +1746,9 @@ body {
 .glim-discord-mark { color: var(--brand-discord); }
 .glim-house-mark { color: var(--accent-glyph); }
 
-/* A tile carrying a brand mark ("Brand tiles"): under the pointer it fills with
-   the brand's own colour (--tile), the same on both themes, and its name and
-   mark take that colour's ink (--tile-ink). A mark paints each part with
+/* A tile carrying a brand mark: under the pointer it fills with the brand's
+   own colour (--tile), the same on both themes, and its name and mark take
+   that colour's ink (--tile-ink). A mark paints each part with
    var(--mark-ink, <own colour>), or var(--mark-cut, <own colour>) where the
    part lies on another part of the mark, so it keeps its own colours at rest
    and turns ink with its cut-outs in the tile colour under the pointer. No
@@ -1536,7 +1778,7 @@ body {
    hover, as the mail button's open envelope. */
 .glim-mark-hover { display: none; }
 /* The house mark opens on the focus as well, and under a finger, where
-   nothing hovers (GlimStone 3.5.0). */
+   nothing hovers. */
 .glim-brand-tile:focus-visible .glim-house-mark .glim-mark-rest { display: none; }
 .glim-brand-tile:focus-visible .glim-house-mark .glim-mark-hover { display: block; }
 @media (hover: none) {
@@ -1545,8 +1787,7 @@ body {
 }
 
 /* The brands' tile colours: the true colour and the ink that holds on it, white
-   wherever white reaches 2:1 and near-black below that. The ratios for PayPal
-   and Buy Me a Coffee are measured here; the reference gives 13.4 and 13.8. */
+   wherever white reaches 2:1 and near-black below that. */
 .glim-tile-windows { --tile: #0078d4; --tile-ink: #ffffff; } /* 4.5:1 */
 .glim-tile-apple   { --tile: #6e6e73; --tile-ink: #ffffff; } /* 5.1:1 */
 .glim-tile-linux   { --tile: #fcc624; --tile-ink: #161616; } /* 11.4:1 */
@@ -1563,9 +1804,9 @@ body {
 .glim-tile-zip     { --tile: #4d5562; --tile-ink: #ffffff; } /* 7.5:1 */
 .glim-tile-github  { --tile: #181717; --tile-ink: #ffffff; } /* 17.9:1 */
 .glim-tile-discord { --tile: #5865f2; --tile-ink: #ffffff; } /* 4.6:1 */
-.glim-tile-paypal  { --tile: #003087; --tile-ink: #ffffff; } /* 11.8:1 */
+.glim-tile-paypal  { --tile: #003087; --tile-ink: #ffffff; } /* 13.4:1 */
 .glim-tile-bitcoin { --tile: #f7931a; --tile-ink: #161616; } /* 7.9:1 */
-/* Buy Me a Coffee's own near-black, the ink of their button. 14.3:1. */
+/* Buy Me a Coffee's own near-black, the ink of their button. 13.8:1. */
 .glim-tile-coffee  { --tile: #ffdd00; --tile-ink: #0d0c22; }
 /* The button that reaches the app's own authors follows the colour engine. */
 .glim-tile-house   { --tile: var(--accent); --tile-ink: var(--accent-contrast); }
@@ -1580,7 +1821,7 @@ body {
 .glim-readme-btn-rows {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.8125rem;
+  gap: var(--space-6);
 }
 
 .glim-readme-btn-unit {
@@ -1599,8 +1840,10 @@ body {
   padding: 0;
   border: 0;
   border-radius: 0;
-  background-color: var(--carbon-surface2);
-  color: var(--carbon-text);
+  background-color: var(--stone-surface2);
+  background-image: none;
+  box-shadow: none;
+  color: var(--stone-text);
   font: inherit;
   text-align: start;
   text-decoration: none;
@@ -1628,7 +1871,7 @@ body {
 /* The height is the README's mark, and the box is wider than tall, so a wide
    mark such as Unraid's or Docker's is not shrunk to a sliver. The mark
    starts 0.875rem from the edge and the text at 3.3125rem, where the README's
-   own buttons put them (GlimStone 3.5.0). */
+   own buttons put them. */
 .glim-readme-btn-mark {
   position: absolute;
   top: 50%;
@@ -1704,7 +1947,7 @@ body {
 
 .glim-readme-btn-name {
   font-size: var(--text-body);
-  font-weight: 700;
+  font-weight: var(--font-weight-strong);
   transition: translate calc(var(--motion-page-dur, 0ms) / 2) var(--motion-page-ease, ease);
 }
 
@@ -1718,7 +1961,7 @@ body {
   opacity: 0;
   translate: 0 0.25rem;
   transition:
-    opacity calc(var(--motion-page-dur, 0ms) / 2) ease,
+    opacity calc(var(--motion-page-dur, 0ms) / 2) var(--motion-ease),
     translate calc(var(--motion-page-dur, 0ms) / 2) var(--motion-page-ease, ease);
 }
 
@@ -1734,12 +1977,12 @@ body {
 }
 
 .glim-readme-btn-soon .glim-readme-btn {
-  color: var(--carbon-text-muted);
+  color: var(--stone-text-muted);
   cursor: default;
 }
 
 .glim-readme-btn-soon .glim-readme-btn-mark {
-  opacity: 0.45;
+  filter: saturate(0.25);
 }
 
 /* Without a pointer there is no hover to bring the second line in. */
@@ -1759,6 +2002,7 @@ body {
   inset-inline-end: 0.625rem;
   z-index: 2;
   translate: 0 -50%;
+  color: var(--stone-text-sub);
 }
 
 /* The README's sheen, here once per visit of the pointer and across the whole
@@ -1798,19 +2042,19 @@ body {
 }
 
 /* The About card's give buttons stand a blank line of the card's text apart
-   from the sentences above and below them ("The About card"). */
+   from the sentences above and below them. */
 .glim-about-give {
   margin-block: calc(var(--text-body) * 1.5);
 }
 
 /* The motion engine, with the level blocks of the reference's tokens.css. A
    level is a set of numbers read by the same keyframes, so every level declares
-   every dial and none borrows the lively one (check-motion.mjs holds that), and
-   a selector names the quiet levels, never the lively one.
-
-   The extension has no motion setting, so options.html and popup.html carry
-   data-motion="subtle", the language's default level. Without it the bare
-   :root, which is the lively level, would apply. */
+   every dial (check-motion.mjs holds that). The bare :root is subtle, the
+   language's default and the one these pages run at; off and storm are named.
+   The offered levels live inside no-preference, so a system that asked for
+   less motion never evaluates their selectors and keeps the reduce block's
+   values. Storm's numbers are the exception, below the gate. */
+@keyframes glim-fade-in { from { opacity: 0; } to { opacity: 1; } }
 @keyframes glim-pulse {
   0%, 100% { opacity: 1; }
   50%      { opacity: .45; }
@@ -1830,104 +2074,35 @@ body {
   50%      { opacity: .5; }
 }
 
+/* Outside any level, so a page under reduced motion still has a curve and a
+   time of nothing to read. */
+:root {
+  --motion-ease: cubic-bezier(0.4, 0, 0.2, 1);
+}
+
 @media (prefers-reduced-motion: no-preference) {
-  /* The offered levels live inside no-preference, so a system that asked for
-     less motion never evaluates their selectors and keeps the reduce block's
-     values. Storm's numbers are the exception, below the gate. */
   :root {
-    --motion-page-dur: 420ms;
-    --motion-toast-dur: 300ms;
-    --motion-pulse-dur: 2s;
-    --motion-fade-dur: 140ms;
-    --motion-shake-dur: 360ms;
-    /* Distance and curve set the levels apart along with duration: 18px
-       against subtle's 6px, and a spring instead of an ease. */
-    --motion-page-travel: 18px;
-    /* The fourth control point past 1 makes the curve spring. The toast has
-       its own curve: it slides in from the screen edge, and a spring would
-       carry it back past that edge, which reads as a glitch. Storm springs
-       both. */
-    --motion-page-ease: cubic-bezier(.34, 1.56, .64, 1);
-    --motion-toast-ease: cubic-bezier(.2, .6, .2, 1);
-    /* Every toast distance needs its RTL twin, since the keyframe cannot be
-       mirrored by a class. */
-    --glim-toast-slide: 24px;
-  }
-  :root[dir="rtl"] { --glim-toast-slide: -24px; }
-  :root[data-motion='subtle'] {
-    --motion-page-dur: 140ms;
-    --motion-toast-dur: 120ms;
+    /* The curve of everything that moves: a spring that settles just past its
+       mark and back. A fade or a change of colour takes --motion-ease, since a
+       spring overshoots and opacity would clamp at 1 and sit flat. */
+    --motion-spring: linear(0, 0.06 2.5%, 0.22 6%, 0.45 11%, 0.67 17%, 0.83 24%, 0.93 32%, 0.985 42%, 1.006 53%, 1.008 64%, 1.002 80%, 1);
+    --motion-ease: cubic-bezier(0.4, 0, 0.2, 1);
+    --motion-page-dur: 220ms;
     --motion-pulse-dur: 3.2s;
     --motion-fade-dur: 70ms;
     --motion-shake-dur: 220ms;
-    /* Less travel and a curve that only eases, not a faster bounce. */
-    --motion-page-travel: 6px;
-    --motion-page-ease: cubic-bezier(.2, .6, .2, 1);
-    --motion-toast-ease: cubic-bezier(.2, .6, .2, 1);
-    --glim-toast-slide: 12px;
-  }
-  :root[data-motion='subtle'][dir="rtl"] { --glim-toast-slide: -12px; }
-  :root[data-motion='off'] {
-    --motion-page-dur: 0s;
-    --motion-toast-dur: 0s;
-    --motion-fade-dur: 0s;
-    --motion-shake-dur: 0s;
-    --motion-page-travel: 0px;
-    --motion-page-ease: linear;
-    --motion-toast-ease: ease;
-    --glim-toast-slide: 0px;
-    /* Declared so this level does not inherit the lively number, but never
-       read: `.glim-live` says something is in progress, so here it stops
-       fully opaque instead (below). */
-    --motion-pulse-dur: 3.2s;
-  }
-
-  .glim-live { animation: glim-pulse var(--motion-pulse-dur) ease-in-out infinite; }
-  .glim-shake { animation: glim-shake var(--motion-shake-dur) ease-in-out; }
-
-  :root[data-motion='off'] .glim-live { animation: none; opacity: 1; }
-
-  /* Every transition reads one number, so the setting reaches all of them.
-     The other dials here: a window's entrance, the reactive label's reveal,
-     the sheen that crosses a README button once under the pointer, and the
-     round-two animations described where their keyframes are. */
-  :root {
-    --motion-control-dur: 150ms;
-    --motion-modal-dur: 260ms;
-    --motion-modal-travel: 10px;
-    --motion-label-dur: 320ms;
-    --motion-label-ease: cubic-bezier(0.34, 1.56, 0.64, 1);
-    --motion-label-shift: -0.4rem;
-    --motion-label-squash: 0.82;
-    --motion-button-sheen-dur: 800ms;
-    --motion-shape-dur: 260ms;
-    --motion-shape-ease: cubic-bezier(.2, .6, .2, 1);
-    --motion-confirm-dur: 420ms;
-    --motion-confirm-scale: 1;
-    --motion-stagger-step: 30ms;
-    --motion-stagger-cap: 480ms;
-    --motion-stagger-dur: 240ms;
-    --motion-wipe-dur: 320ms;
-    --motion-check-dur: 360ms;
-    --motion-content-dur: 220ms;
-    --motion-tab-dur: 220ms;
-    --motion-tab-travel: 18px;
-    --motion-wiggle-dur: 280ms;
-    --motion-wiggle-angle: .6deg;
-  }
-  :root[data-motion='subtle'] {
+    --motion-page-travel: 8px;
+    --motion-page-ease: var(--motion-spring);
     --motion-control-dur: 80ms;
-    --motion-modal-dur: 150ms;
+    --motion-modal-dur: 200ms;
     --motion-modal-travel: 0px;
-    --motion-label-dur: 160ms;
-    --motion-label-ease: cubic-bezier(0.22, 0.61, 0.36, 1);
-    --motion-label-shift: 0rem;
-    --motion-label-squash: 1;
     --motion-button-sheen-dur: 1100ms;
     --motion-shape-dur: 140ms;
-    --motion-shape-ease: cubic-bezier(.2, .6, .2, 1);
+    --motion-shape-ease: var(--motion-spring);
     --motion-confirm-dur: 260ms;
     --motion-confirm-scale: .5;
+    /* How far a button gives under the press. */
+    --motion-press-scale: .97;
     --motion-stagger-step: 15ms;
     --motion-stagger-cap: 200ms;
     --motion-stagger-dur: 140ms;
@@ -1936,22 +2111,28 @@ body {
     --motion-content-dur: 120ms;
     --motion-tab-dur: 130ms;
     --motion-tab-travel: 10px;
-    --motion-wiggle-dur: 360ms;
-    --motion-wiggle-angle: .3deg;
   }
   :root[data-motion='off'] {
+    --motion-spring: linear;
+    --motion-ease: linear;
+    --motion-page-dur: 0s;
+    /* Declared so this level does not inherit the default number, but never
+       read: `.glim-live` says something is in progress, so here it stops
+       fully opaque instead (below). */
+    --motion-pulse-dur: 3.2s;
+    --motion-fade-dur: 0s;
+    --motion-shake-dur: 0s;
+    --motion-page-travel: 0px;
+    --motion-page-ease: linear;
     --motion-control-dur: 0s;
     --motion-modal-dur: 0s;
     --motion-modal-travel: 0px;
-    --motion-label-dur: 0s;
-    --motion-label-ease: linear;
-    --motion-label-shift: 0rem;
-    --motion-label-squash: 1;
     --motion-button-sheen-dur: 0s;
     --motion-shape-dur: 0s;
     --motion-shape-ease: linear;
     --motion-confirm-dur: 0s;
     --motion-confirm-scale: 0;
+    --motion-press-scale: 1;
     --motion-stagger-step: 0s;
     --motion-stagger-cap: 0s;
     --motion-stagger-dur: 0s;
@@ -1960,41 +2141,36 @@ body {
     --motion-content-dur: 0s;
     --motion-tab-dur: 0s;
     --motion-tab-travel: 0px;
-    /* A long period rather than none, with no angle, so nothing moves. */
-    --motion-wiggle-dur: 400ms;
-    --motion-wiggle-angle: 0deg;
   }
+
+  .glim-live { animation: glim-pulse var(--motion-pulse-dur) ease-in-out infinite; }
+  .glim-shake { animation: glim-shake var(--motion-shake-dur) ease-in-out; }
+
+  :root[data-motion='off'] .glim-live { animation: none; opacity: 1; }
   :root[data-motion='off'] * { transition-duration: 0s !important; }
 }
 /* Storm, the hidden fourth level: the same keyframes with a spring that swings
    further and settles later. Its numbers sit outside the no-preference gate:
    storm is the one level that still animates under reduced motion, and the
-   reduce block restores its animations from these tokens, which it could not
-   read inside the gate. */
+   reduce block restores its animations from these tokens. */
 :root[data-motion='storm'] {
+  --motion-spring: cubic-bezier(.22, 1.94, .45, 1);
+  --motion-ease: cubic-bezier(0.4, 0, 0.2, 1);
   --motion-page-dur: 760ms;
-  --motion-toast-dur: 420ms;
   --motion-pulse-dur: 1.4s;
   --motion-fade-dur: 200ms;
   --motion-shake-dur: 520ms;
   --motion-page-travel: 34px;
-  /* Further past 1 than wild's curve and slower to settle. */
   --motion-page-ease: cubic-bezier(.22, 1.94, .45, 1);
-  /* The only level where the toast springs past the screen edge. */
-  --motion-toast-ease: cubic-bezier(.22, 1.94, .45, 1);
-  --glim-toast-slide: 44px;
   --motion-control-dur: 300ms;
   --motion-modal-dur: 420ms;
   --motion-modal-travel: 18px;
-  --motion-label-dur: 480ms;
-  --motion-label-ease: cubic-bezier(.22, 1.94, .45, 1);
-  --motion-label-shift: -0.6rem;
-  --motion-label-squash: 0.7;
   --motion-button-sheen-dur: 550ms;
   --motion-shape-dur: 460ms;
   --motion-shape-ease: cubic-bezier(.22, 1.94, .45, 1);
   --motion-confirm-dur: 700ms;
   --motion-confirm-scale: 1.9;
+  --motion-press-scale: .97;
   --motion-stagger-step: 55ms;
   /* At 55ms a step a long list would stagger for seconds without the cap. */
   --motion-stagger-cap: 700ms;
@@ -2004,15 +2180,10 @@ body {
   --motion-content-dur: 380ms;
   --motion-tab-dur: 380ms;
   --motion-tab-travel: 34px;
-  --motion-wiggle-dur: 220ms;
-  --motion-wiggle-angle: 1deg;
 }
-:root[data-motion='storm'][dir="rtl"] { --glim-toast-slide: -44px; }
 
 /* Storm is exempt from reduced motion: five taps on a chosen option are a
-   deliberate request, which the OS setting did not make. The substitute below
-   excludes storm, and storm's full animation is restored after it, since
-   exempting without restoring would leave it with none. An infinite animation
+   deliberate request, which the OS setting did not make. An infinite animation
    stops outright at every level, fully opaque, so "this is live" reads from
    colour and position. */
 @media (prefers-reduced-motion: reduce) {
@@ -2023,26 +2194,26 @@ body {
 
 /* A window's entrance: the backdrop fades and the card rises a short way and
    settles; at subtle it only fades, since its travel is nothing. No scale: a
-   scaled ancestor makes every animated child inside it resample. */
+   scaled ancestor makes every animated child inside it resample. Leaving takes
+   two thirds of the time coming took, on a curve that speeds up. */
 @keyframes glim-modal-in {
   from { opacity: 0; transform: translateY(var(--motion-modal-travel, 10px)); }
   to   { opacity: 1; transform: none; }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .glim-modal-backdrop { animation: glim-fade-in var(--motion-modal-dur) ease both; }
-  .glim-modal-card { animation: glim-modal-in var(--motion-modal-dur) cubic-bezier(.2, .6, .2, 1) both; }
+  .glim-modal-backdrop { animation: glim-fade-in var(--motion-modal-dur) var(--motion-ease) both; }
+  .glim-modal-card { animation: glim-modal-in var(--motion-modal-dur) var(--motion-spring) both; }
 }
 
-/* The round-two animations of "The motion engine". Each reads its own dials,
+/* The round-two animations of the motion engine. Each reads its own dials,
    declared at every level above, and plays only inside the no-preference gate.
    A class that has to play again, such as the pulse on a second success, is
    taken off and put back after forcing a style pass (replay() in shared.js). */
 
 /* The shape morph. Registering the radius tokens as lengths lets them
    transition on the root, so every corner that reads them follows without a
-   transition of its own; per-element transitions would fight each element's
-   other transitions for the shorthand. options.js arms it two frames after the
-   first paint, so the first radii never animate. */
+   transition of its own. options.js arms it two frames after the first paint,
+   so the first radii never animate. */
 @property --radius-card { syntax: '<length>'; inherits: true; initial-value: 0px; }
 @property --radius-control { syntax: '<length>'; inherits: true; initial-value: 0px; }
 @property --radius-pill { syntax: '<length>'; inherits: true; initial-value: 0px; }
@@ -2067,14 +2238,8 @@ body {
   to { stroke-dashoffset: 0; }
 }
 
-@keyframes glim-content-fade-in {
-  from { opacity: 0; }
-  to   { opacity: 1; }
-}
-
 /* A tab change. The strip sets --tab-dir to 1 toward a later tab and -1 toward
-   an earlier one; --dir-sign, the reference's --tab-dir-sign, flips the side
-   under a right-to-left script. */
+   an earlier one; --dir-sign flips the side under a right-to-left script. */
 @keyframes glim-tab-slide {
   from { transform: translateX(calc(var(--tab-dir, 1) * var(--dir-sign, 1) * var(--motion-tab-travel, 18px))); }
   to   { transform: none; }
@@ -2103,31 +2268,31 @@ body {
   }
 
   /* The colour wipe. options.js puts .glim-colour-wipe on the root for
-     --motion-wipe-dur whenever the rainbow changes, so ordinary hovers never
-     get this transition. The doubled class wins a tie with a component's own
+     --motion-wipe-dur whenever the look changes, so ordinary hovers never get
+     this transition. The doubled class wins a tie with a component's own
      transition shorthand. */
   .glim-colour-wipe,
   .glim-colour-wipe.glim-colour-wipe * {
     transition:
-      background-color var(--motion-wipe-dur) ease,
-      color var(--motion-wipe-dur) ease,
-      border-color var(--motion-wipe-dur) ease,
-      box-shadow var(--motion-wipe-dur) ease,
-      fill var(--motion-wipe-dur) ease,
-      stroke var(--motion-wipe-dur) ease;
+      background-color var(--motion-wipe-dur) var(--motion-ease),
+      color var(--motion-wipe-dur) var(--motion-ease),
+      border-color var(--motion-wipe-dur) var(--motion-ease),
+      box-shadow var(--motion-wipe-dur) var(--motion-ease),
+      fill var(--motion-wipe-dur) var(--motion-ease),
+      stroke var(--motion-wipe-dur) var(--motion-ease);
   }
   /* The wipe starts with a click on a rainbow switch, whose knob would
      otherwise lose its slide to the list above. */
   .glim-colour-wipe.glim-colour-wipe .glim-switch-knob {
-    transition: translate 150ms ease, background-color var(--motion-wipe-dur) ease;
+    transition: translate var(--motion-shape-dur) var(--motion-spring), background-color var(--motion-wipe-dur) var(--motion-ease);
   }
 
   .glim-check-draw {
     stroke-dashoffset: 1;
-    animation: glim-check-draw var(--motion-check-dur) ease forwards;
+    animation: glim-check-draw var(--motion-check-dur) var(--motion-ease) forwards;
   }
 
-  .glim-content-fade { animation: glim-content-fade-in var(--motion-content-dur) ease both; }
+  .glim-content-fade { animation: glim-fade-in var(--motion-content-dur) var(--motion-ease) both; }
 
   .glim-tab-slide {
     animation:
@@ -2136,40 +2301,42 @@ body {
   }
 }
 
-
-/* The Version and Components cards (GlimStone's tokens.css): a number reads
-   as plain text that opens its release, and the Version card ends in one row,
-   where the updates stand at its start and the buttons at its end. */
+/* The Version and Components cards: a number reads as plain text that opens
+   its release, and the Version card ends in one row, where the updates stand
+   at its start and the buttons at its end. */
 .glim-version-rows {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: var(--space-6);
   margin: 0;
   padding: 0;
   list-style: none;
 }
 .glim-version-row {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
+  gap: var(--space-2) var(--space-8);
 }
 .glim-version-name {
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: var(--space-2);
   min-width: 0;
 }
 .glim-version-part {
   font-size: var(--text-body);
+  font-weight: var(--font-weight-medium);
   line-height: 1.25rem;
-  color: var(--carbon-text);
+  color: var(--stone-text);
 }
 .glim-version-number {
   flex-shrink: 0;
+  margin-inline-start: auto;
   font-size: var(--text-body);
   line-height: 1.25rem;
-  color: var(--carbon-text-sub);
+  color: var(--stone-text-sub);
   text-decoration: none;
 }
 /* No frame, no fill and no underline, so it never reads as a button. */
@@ -2188,44 +2355,43 @@ a.glim-version-number {
   flex-wrap: wrap;
   align-items: baseline;
   justify-content: space-between;
-  gap: 4px 16px;
+  gap: var(--space-2) var(--space-8);
 }
 .glim-version-app {
   min-width: 0;
   font-size: var(--text-body);
-  font-weight: 600;
-  color: var(--carbon-text);
+  font-weight: var(--font-weight-strong);
+  color: var(--stone-text);
 }
 .glim-version-head .glim-version-number {
   min-width: 0;
-  margin-inline-start: auto;
   overflow-wrap: anywhere;
-  color: var(--carbon-text);
+  color: var(--stone-text);
 }
 .glim-version-foot {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 12px 16px;
-  margin-top: 16px;
+  gap: var(--space-6) var(--space-8);
+  margin-top: var(--space-8);
 }
 .glim-version-state {
   display: flex;
   flex: 1 1 8rem;
   flex-wrap: wrap;
   align-items: baseline;
-  gap: 4px 12px;
+  gap: var(--space-2) var(--space-6);
   min-width: 0;
   margin: 0;
   font-size: var(--text-body);
   line-height: 1.25rem;
-  color: var(--carbon-text-sub);
+  color: var(--stone-text-sub);
 }
 .glim-version-actions {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: flex-end;
-  gap: 12px;
+  gap: var(--space-6);
   margin-inline-start: auto;
 }

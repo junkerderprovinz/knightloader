@@ -72,7 +72,7 @@ export function VolumeGraph({
   return (
     <div className="flex flex-col gap-3">
       {/* The top of the scale; the foot is zero. Printed in every state. */}
-      <span className="glim-num self-end text-meta leading-none text-carbon-textMuted">
+      <span className="glim-num self-end text-meta leading-none text-stone-textMuted">
         {fmtGB(peak)}
       </span>
       <svg
@@ -87,7 +87,7 @@ export function VolumeGraph({
           y1={y(0)}
           x2={W - PAD_R}
           y2={y(0)}
-          stroke="var(--carbon-border)"
+          stroke="var(--stone-border)"
           strokeWidth="1"
           vectorEffect="non-scaling-stroke"
         />
@@ -124,19 +124,19 @@ export function VolumeGraph({
 
         {/* Only the two ends; each bar's tooltip names its own date. */}
         {n > 0 && (
-          <text x={PAD_L} y={H - 7} textAnchor="start" fontSize="11" fill="var(--carbon-text-muted)">
+          <text x={PAD_L} y={H - 7} textAnchor="start" fontSize="11" fill="var(--stone-text-muted)">
             {labels[0]}
           </text>
         )}
         {n > 1 && (
-          <text x={W - PAD_R} y={H - 7} textAnchor="end" fontSize="11" fill="var(--carbon-text-muted)">
+          <text x={W - PAD_R} y={H - 7} textAnchor="end" fontSize="11" fill="var(--stone-text-muted)">
             {labels[n - 1]}
           </text>
         )}
       </svg>
 
       {multi && (
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-meta text-carbon-textMuted">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-meta text-stone-textMuted">
           {series.map((s, si) => (
             <span key={s.id} className="flex min-w-0 items-center gap-1.5">
               <span

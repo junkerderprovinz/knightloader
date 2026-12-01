@@ -1,13 +1,16 @@
-import { useState, type ReactNode } from 'react';
+import { ListRow, type ListRowMenu } from '@glimstone/react/ListRow';
+import { StatusSummary, type StatusNeed } from '@glimstone/react/StatusSummary';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ok, restartTasks, type HosterLogin, type Task } from '../lib/api';
 import { adviceFor } from '../lib/failureAdvice';
 import { openExternal } from '../lib/external';
-import { fmtDate, fmtGB, fmtTotal } from '../lib/format';
+import { fmtDate, fmtGB, fmtRate, fmtTotal, fmtUptime } from '../lib/format';
 import { useT, type TranslationKey } from '../lib/i18n';
 import {
   IconAccounts,
   IconCaptcha,
+  IconClose,
   IconConfirm,
   IconExternalLink,
   IconEye,
@@ -19,7 +22,7 @@ import {
 } from '../lib/icons';
 import { message } from '../lib/intake';
 import { en } from '../lib/locales/en';
-import type { Need } from '../lib/needs';
+import { headState, needGroups, queueFigures, type Need, type NeedGroup, type NeedGroupId } from '../lib/needs';
 import { requestReveal } from '../lib/reveal';
 import { explainFailure } from '../lib/taskError';
 import { taskRefusal } from '../lib/taskRefusal';
@@ -31,7 +34,7 @@ import { requestJump } from '../pages/settings/jump';
 import { showCaptcha } from './CaptchaModal';
 import { failureFallback, reasonKey } from './columns';
 import { FailureAdvice } from './FailureAdvice';
-import { Button, Card, SectionTitle } from './ui';
+import { Button, Modal } from './ui';
 
 type Translate = ReturnType<typeof useT>['t'];
 
@@ -39,8 +42,6 @@ interface Act {
   label: string;
   icon: ReactNode;
   run: () => void;
-  /** Keeps the glyph alone whatever the label setting says, for a name too long for a row. */
-  glyphOnly?: boolean;
 }
 
 /** What one need shows: its two lines, where a click on it leads and what it offers. */
@@ -63,16 +64,73 @@ function loginDetail(t: Translate, login: HosterLogin): string {
 const titleOf = (tasks: Task[]): string => tasks[0].package || tasks[0].name || tasks[0].url;
 
 /**
- * NeedsCard lists what waits for the person, one row each, with the step that
- * settles it on the row. It draws nothing while nothing waits.
+ * OverviewSummary opens the overview (GlimStone's status summary): one
+ * sentence and the live figures under it, and below them only the counts that
+ * want something. A count opens a window with each of its needs and the step
+ * that settles it. The captchas are solved straight from theirs.
  */
-export function NeedsCard({ feed, hue }: { feed: NeedsFeed; hue?: number }) {
+export function OverviewSummary({ tasks, feed }: { tasks: Task[]; feed: NeedsFeed }) {
+  const { t } = useT();
+  const figures = useMemo(() => queueFigures(tasks, Date.now()), [tasks]);
+  const groups = useMemo(() => needGroups(feed.needs), [feed.needs]);
+  const [open, setOpen] = useState<NeedGroupId | null>(null);
+  const shown = groups.find((g) => g.id === open);
+  // The window closes once the last of its needs is settled, so a count that
+  // comes back later does not open it again by itself.
+  useEffect(() => {
+    if (open && !shown) setOpen(null);
+  }, [open, shown]);
+
+  const n = feed.needs.length;
+  const state = headState(n, figures);
+  const count = (one: TranslationKey, many: TranslationKey, of: number) => (of === 1 ? t(one) : t(many, { n: of }));
+  const title =
+    state === 'needs'
+      ? count('overview.hero.needsOne', 'overview.hero.needs', n)
+      : state === 'running'
+        ? count('overview.hero.runningOne', 'overview.hero.running', figures.running)
+        : state === 'waiting'
+          ? count('overview.hero.waitingOne', 'overview.hero.waiting', figures.waiting)
+          : state === 'empty'
+            ? t('overview.noDownloads')
+            : t('overview.hero.allDone');
+
+  const line: string[] = [
+    figures.running > 0 ? fmtRate(figures.speed) : t(figures.halted ? 'task.waiting.halted' : 'tray.idle'),
+  ];
+  if (figures.eta !== null) line.push(t('overview.hero.timeLeft', { time: fmtUptime(figures.eta) }));
+  // The sentence above already counts them in the waiting state.
+  if (figures.waiting > 0 && state !== 'waiting') line.push(t('overview.hero.inQueue', { n: figures.waiting }));
+
+  const stepOf = (group: NeedGroup) => {
+    const first = group.needs[0];
+    if (first.kind === 'captcha') {
+      return { label: t('overview.needs.solve'), glyph: <IconCaptcha />, onClick: () => showCaptcha(first.challenge.id) };
+    }
+    return { label: t('common.show'), glyph: <IconEye />, onClick: () => setOpen(group.id) };
+  };
+  const counted: StatusNeed[] = groups.map((group) => ({
+    count: group.count,
+    label: t(`overview.summary.${group.id}`, { n: group.count }),
+    tone: group.tone,
+    action: { labelKey: null, ...stepOf(group) },
+  }));
+  const tone = counted.some((x) => x.tone === 'fail') ? 'fail' : counted.length > 0 ? 'warn' : 'ok';
+
+  return (
+    <div data-new="overview-head" className="px-1 pt-1.5">
+      <StatusSummary tone={tone} title={title} detail={line.join(' · ')} needs={counted} />
+      {shown && <NeedsWindow needs={shown.needs} feed={feed} onClose={() => setOpen(null)} />}
+    </div>
+  );
+}
+
+/** NeedsWindow lists the needs behind one count, a row each with the step that settles it. */
+function NeedsWindow({ needs, feed, onClose }: { needs: Need[]; feed: NeedsFeed; onClose: () => void }) {
   const { t } = useT();
   const { toast } = useToast();
   const navigate = useNavigate();
   const [advised, setAdvised] = useState<Task | null>(null);
-
-  if (feed.needs.length === 0) return null;
 
   const reveal = (task: Task) => {
     navigate('/downloads');
@@ -85,8 +143,8 @@ export function NeedsCard({ feed, hue }: { feed: NeedsFeed; hue?: number }) {
       toast(taskRefusal(e, t) ?? t('list.failed', { error: message(e) }), 'fail');
     }
   };
-  const settings = (page: string, title?: TranslationKey) => () => {
-    if (title) requestJump({ page, title });
+  const settings = (page: string, title: TranslationKey) => () => {
+    requestJump({ page, title });
     navigate(`/settings/${page}`);
   };
   const accounts = () => navigate('/accounts');
@@ -114,7 +172,7 @@ export function NeedsCard({ feed, hue }: { feed: NeedsFeed; hue?: number }) {
           main: { label: t('common.retry'), icon: <IconRetry />, run: () => void retry(need.tasks) },
           side:
             reason && adviceFor(first.reason)
-              ? { label: t('failure.open'), icon: <IconHelp />, run: () => setAdvised(first), glyphOnly: true }
+              ? { label: t('failure.open'), icon: <IconHelp />, run: () => setAdvised(first) }
               : undefined,
         };
       }
@@ -208,74 +266,41 @@ export function NeedsCard({ feed, hue }: { feed: NeedsFeed; hue?: number }) {
     });
   };
 
+  function menuOf(need: Need, row: Row): ListRowMenu | undefined {
+    const items = [
+      ...(row.side ? [{ label: row.side.label, glyph: row.side.icon, onSelect: row.side.run }] : []),
+      ...(need.covers.length > 0
+        ? [{ label: t('overview.needs.done'), glyph: <IconConfirm />, onSelect: () => setAside(need) }]
+        : []),
+    ];
+    return items.length > 0 ? { label: t('menu.more'), items } : undefined;
+  }
+
   return (
-    <Card hue={hue} className="flex flex-col gap-3">
-      <SectionTitle>{t('overview.needs.title')}</SectionTitle>
-      {/* The rows scroll here rather than the card, which would cut its badge. */}
-      <div
-        data-new="overview-needs"
-        className="-mx-2 flex max-h-[28rem] flex-col divide-y divide-carbon-border/60 overflow-y-auto"
+    <>
+      <Modal
+        title={t('overview.needs.title')}
+        onClose={onClose}
+        footer={<Button kind="primary" labelled icon={<IconClose />} title={t('common.close')} onClick={onClose} />}
       >
-        {feed.needs.map((need) => {
-          const row = rowOf(need);
-          return (
-            <div
-              key={need.key}
-              data-need={need.kind}
-              className="relative flex flex-wrap items-center gap-x-3.5 gap-y-2 rounded-[var(--radius-control)] px-2 py-3
-                hover:bg-hover md:flex-nowrap"
-            >
-              <span
-                aria-hidden
-                className={`h-2 w-2 shrink-0 rounded-[var(--radius-pill)] ${
-                  need.tone === 'fail' ? 'bg-statusFailSolid' : 'bg-statusWarnSolid'
-                }`}
+        <div className="-mx-2 flex flex-col">
+          {needs.map((need) => {
+            const row = rowOf(need);
+            return (
+              <ListRow
+                key={need.key}
+                data-need={need.kind}
+                dir="auto"
+                name={row.name}
+                meta={row.sub}
+                onClick={row.open}
+                action={{ label: row.main.label, labelKey: null, glyph: row.main.icon, onClick: row.main.run }}
+                menu={menuOf(need, row)}
               />
-              <div className="min-w-0 flex-1 basis-40">
-                {/* The name is the row's link: its ::after covers the row, and
-                    the buttons stand above it. */}
-                <button
-                  type="button"
-                  dir="auto"
-                  onClick={row.open}
-                  className="block max-w-full truncate text-start text-sm font-semibold text-carbon-text
-                    after:absolute after:inset-0 after:rounded-[var(--radius-control)] after:content-['']
-                    focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:-outline-offset-2
-                    focus-visible:after:outline-accent"
-                >
-                  {row.name}
-                </button>
-                <p dir="auto" className="mt-0.5 break-words text-[13px] text-carbon-textMuted">
-                  {row.sub}
-                </p>
-              </div>
-              <div className="relative flex w-full shrink-0 items-center justify-end gap-2 ps-[22px] md:w-auto md:ps-0">
-                {row.side && (
-                  <Button
-                    kind="secondary"
-                    labelled={!row.side.glyphOnly}
-                    icon={row.side.icon}
-                    title={row.side.label}
-                    onClick={row.side.run}
-                  />
-                )}
-                {need.covers.length > 0 && (
-                  <Button
-                    kind="secondary"
-                    labelled
-                    icon={<IconConfirm />}
-                    title={t('overview.needs.done')}
-                    onClick={() => setAside(need)}
-                  />
-                )}
-                <Button kind="secondary" className="max-md:flex-1" icon={row.main.icon} onClick={row.main.run}>
-                  {row.main.label}
-                </Button>
-              </div>
-            </div>
-          );
-        })}
-      </div>
+            );
+          })}
+        </div>
+      </Modal>
       {advised?.reason && reasonKey[advised.reason] && (
         <FailureAdvice
           task={advised}
@@ -284,6 +309,6 @@ export function NeedsCard({ feed, hue }: { feed: NeedsFeed; hue?: number }) {
           onClose={() => setAdvised(null)}
         />
       )}
-    </Card>
+    </>
   );
 }

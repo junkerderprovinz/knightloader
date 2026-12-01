@@ -146,7 +146,7 @@ export function OnboardingWizard() {
             <span
               key={s}
               className={`h-1.5 w-1.5 rounded-[var(--radius-pill)] transition-colors ${
-                i === stepIndex ? 'bg-accent' : 'bg-carbon-surface2'
+                i === stepIndex ? 'bg-accent' : 'bg-stone-surface2'
               }`}
             />
           ))}
@@ -154,11 +154,11 @@ export function OnboardingWizard() {
 
         {step === 'welcome' && (
           <div className="flex flex-col gap-4">
-            <p className="text-sm text-carbon-textSub">{t('onboarding.welcome.body')}</p>
+            <p className="text-sm text-stone-textSub">{t('onboarding.welcome.body')}</p>
             <SettingRow label={t('onboarding.welcome.langLabel')}>
               <LanguagePicker
                 standalone
-                className="glim-well flex h-[var(--btn-h)] w-fit min-w-[12rem] items-center gap-2.5 px-3 text-sm text-carbon-text"
+                className="glim-well flex h-[var(--btn-h)] w-fit min-w-[12rem] items-center gap-2.5 px-3 text-sm text-stone-text"
               />
             </SettingRow>
           </div>
@@ -187,7 +187,7 @@ export function OnboardingWizard() {
           </Button>
         )}
 
-        {step === 'finished' && <p className="text-sm text-carbon-textSub">{t('onboarding.finished.body')}</p>}
+        {step === 'finished' && <p className="text-sm text-stone-textSub">{t('onboarding.finished.body')}</p>}
       </div>
     </Modal>
   );

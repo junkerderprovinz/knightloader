@@ -94,9 +94,9 @@ function hostOf(url: string): string {
 
 function AddressAfter({ address, t }: { address: string; t: T }) {
   return (
-    <p className="mt-auto pt-0.5 text-xs text-carbon-textMuted">
+    <p className="mt-auto pt-0.5 text-xs text-stone-textMuted">
       {t('relay.addressAfter')}
-      <span dir="ltr" className="block break-all font-mono text-carbon-textSub">
+      <span dir="ltr" className="block break-all font-mono text-stone-textSub">
         {address}
       </span>
     </p>
@@ -108,7 +108,7 @@ function CommandLine({ t }: { t: T }) {
   return (
     <div className="flex items-start gap-2">
       <code
-        className="glim-num min-w-0 flex-1 overflow-x-auto rounded-[var(--radius-control)] bg-carbon-surface px-3 py-2 text-xs leading-relaxed text-carbon-text"
+        className="glim-num min-w-0 flex-1 overflow-x-auto rounded-[var(--radius-control)] bg-stone-surface px-3 py-2 text-xs leading-relaxed text-stone-text"
         dir="ltr"
       >
         {RELAY_RUN_COMMAND}
@@ -281,7 +281,7 @@ export function RelayCard({
               </SetRow>
               {urlError && <p className="text-sm text-statusFail">{urlError}</p>}
               {!urlError && PLAINTEXT_RELAY.test(url.trim()) && (
-                <p className="rounded-[var(--radius-control)] bg-statusWarnBgSoft px-3 py-2.5 text-subline leading-relaxed text-carbon-text">
+                <p className="rounded-[var(--radius-control)] bg-statusWarnBgSoft px-3 py-2.5 text-subline leading-relaxed text-stone-text">
                   {t('relay.plaintextWarning')}
                 </p>
               )}
@@ -302,15 +302,15 @@ export function RelayCard({
           </Fact>
           {unreachable && (
             <SubCard className="gap-2.5" label={t('pairing.relayCheckOpen')} hint={t('pairing.relayCheckTip')}>
-              <p className="text-subline text-carbon-textMuted">{t('pairing.relayCheckLead')}</p>
-              <ul className="flex list-disc flex-col gap-1 ps-5 text-subline text-carbon-textSub">
+              <p className="text-subline text-stone-textMuted">{t('pairing.relayCheckLead')}</p>
+              <ul className="flex list-disc flex-col gap-1 ps-5 text-subline text-stone-textSub">
                 <li>
                   {mode === 'own' ? (
                     t('pairing.relayCheckOwn')
                   ) : (
                     <>
                       {before}
-                      <span dir="ltr" className="font-mono text-[0.92em] text-carbon-text">
+                      <span dir="ltr" className="font-mono text-[0.92em] text-stone-text">
                         {hostOf(group.projectRelayUrl)}
                       </span>
                       {after}
@@ -347,14 +347,14 @@ export function RelayCard({
           <span className="glim-eyebrow">{t('relay.sourcesTitle')}</span>
           <div className="grid grid-cols-1 gap-3 min-[861px]:grid-cols-2">
             <SubCard className="gap-2.5" label={t('relay.containerName')}>
-              <p className="text-subline text-carbon-textMuted">{t('relay.containerSub')}</p>
+              <p className="text-subline text-stone-textMuted">{t('relay.containerSub')}</p>
               <Fact glyph={<FactGlyph kind="search" />}>{t('relay.containerFind', { name: t('relay.containerName') })}</Fact>
               <CommandLine t={t} />
               <Fact glyph={<FactGlyph kind="shield" />}>{t('relay.containerCert')}</Fact>
               <AddressAfter address="https://relay.example.org" t={t} />
             </SubCard>
             <SubCard className="gap-2.5" label={t('relay.instanceName')}>
-              <p className="text-subline text-carbon-textMuted">{t('relay.instanceSub')}</p>
+              <p className="text-subline text-stone-textMuted">{t('relay.instanceSub')}</p>
               <Fact glyph={<FactGlyph kind="shield" />}>
                 {t('relay.instanceCert')} <InfoBubble tip={t('relay.instanceCertTip')} />
               </Fact>
@@ -379,7 +379,7 @@ export function RelayCard({
           {route !== 'off' && (
             <div className="flex flex-col gap-2">
               <Fact glyph={<FactGlyph kind="hidden" />} label={t('relay.notSeesLabel')} />
-              <ul className="flex list-disc flex-col gap-1 ps-7 text-sm text-carbon-textSub">
+              <ul className="flex list-disc flex-col gap-1 ps-7 text-sm text-stone-textSub">
                 <li>{t('relay.notSeesContent')}</li>
                 <li>{t('relay.notSeesFiles')}</li>
               </ul>

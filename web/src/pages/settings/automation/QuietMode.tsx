@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import {
   Button,
   Card,
+  EmptyState,
   IconBadge,
   Modal,
   NumberInput,
@@ -14,7 +15,16 @@ import {
 import { BrandPicker, type Brand } from '../../../components/BrandPicker';
 import { Logo, Monogram } from '../../../components/HosterIcon';
 import { TestButton } from '../../../components/TestButton';
-import { IconAdd, IconBack, IconCheck, IconClose, IconPower, IconSave, IconTrash } from '../../../lib/icons';
+import {
+  IconAdd,
+  IconBack,
+  IconCheck,
+  IconClose,
+  IconPower,
+  IconSave,
+  IconSchedules,
+  IconTrash,
+} from '../../../lib/icons';
 import { withBase } from '../../../lib/basePath';
 import { MEDIA_SERVERS } from '../../../lib/mediaServers';
 import { RATE_UNITS } from '../../../lib/format';
@@ -265,7 +275,7 @@ function PlaybackPanel({
     <div className="flex flex-col gap-5">
       <div className="flex flex-col gap-2">
         <div data-new="quiet-waive" className="flex items-center gap-3">
-          <p dir="auto" className="min-w-0 flex-1 text-sm text-carbon-textSub">
+          <p dir="auto" className="min-w-0 flex-1 text-sm text-stone-textSub">
             {!active
               ? t('settings.playback.statusIdle')
               : waived
@@ -309,16 +319,13 @@ function PlaybackPanel({
           </Button>
         </SettingRow>
         {servers.length === 0 ? (
-          <p className="py-4 text-center text-sm text-carbon-textSub">
-            {t('settings.playback.empty')}
-            <span className="mt-1 block text-meta text-carbon-textMuted">{t('settings.playback.emptyHint')}</span>
-          </p>
+          <EmptyState nested icon={<IconSchedules width={26} height={26} />} title={t('settings.playback.empty')} />
         ) : (
           <ul className="flex flex-col">
             {servers.map((s, i) => (
               <li
                 key={s.id}
-                className={`flex flex-col gap-1 py-2.5 ${i === servers.length - 1 ? '' : 'border-b border-carbon-border/60'}`}
+                className={`flex flex-col gap-1 py-2.5 ${i === servers.length - 1 ? '' : 'border-b border-stone-border/60'}`}
               >
                 <div className="flex items-center gap-3">
                   <button
@@ -331,11 +338,11 @@ function PlaybackPanel({
                     }}
                   >
                     <MediaMark kind={s.kind} size={20} />
-                    <span className="shrink-0 text-sm text-carbon-text">{s.name || KIND_NAMES[s.kind]}</span>
-                    <span dir="ltr" className="min-w-0 flex-1 truncate text-xs text-carbon-textSub">
+                    <span className="shrink-0 text-sm text-stone-text">{s.name || KIND_NAMES[s.kind]}</span>
+                    <span dir="ltr" className="min-w-0 flex-1 truncate text-xs text-stone-textSub">
                       {s.host}
                     </span>
-                    <span className="shrink-0 text-meta text-carbon-textMuted">{KIND_NAMES[s.kind]}</span>
+                    <span className="shrink-0 text-meta text-stone-textMuted">{KIND_NAMES[s.kind]}</span>
                   </button>
                   <TestButton
                     icon={<IconCheck />}
@@ -355,7 +362,7 @@ function PlaybackPanel({
                     onClick={() => setConfirming(s)}
                   />
                 </div>
-                <p dir="auto" className="text-meta text-carbon-textMuted">
+                <p dir="auto" className="text-meta text-stone-textMuted">
                   {stateLine(s)}
                 </p>
               </li>
@@ -443,7 +450,7 @@ function PlaybackPanel({
             </>
           }
         >
-          <p className="text-sm text-carbon-textSub">
+          <p className="text-sm text-stone-textSub">
             {t('settings.playback.deleteConfirm', { name: confirming.name || KIND_NAMES[confirming.kind] })}
           </p>
         </Modal>
@@ -461,16 +468,16 @@ function StreamRow({ stream, last }: { stream: PlaybackStream; last: boolean }) 
       ? t('settings.playback.paused')
       : '';
   return (
-    <li className={`flex items-center gap-3 py-2 ${last ? '' : 'border-b border-carbon-border/60'}`}>
-      <span dir="auto" className="min-w-0 flex-1 truncate text-sm text-carbon-text">
+    <li className={`flex items-center gap-3 py-2 ${last ? '' : 'border-b border-stone-border/60'}`}>
+      <span dir="auto" className="min-w-0 flex-1 truncate text-sm text-stone-text">
         {stream.series ? `${stream.series}: ${stream.title}` : stream.title}
       </span>
       {who !== '' && (
-        <span dir="auto" className="min-w-0 truncate text-xs text-carbon-textSub">
+        <span dir="auto" className="min-w-0 truncate text-xs text-stone-textSub">
           {who}
         </span>
       )}
-      {note !== '' && <span className="shrink-0 text-meta text-carbon-textMuted">{note}</span>}
+      {note !== '' && <span className="shrink-0 text-meta text-stone-textMuted">{note}</span>}
     </li>
   );
 }
@@ -576,7 +583,7 @@ function ServerWindow({
       <div data-new="picker-form" className="flex flex-col gap-4">
         <div className="flex items-center gap-3">
           <MediaMark kind={kind} size={36} />
-          <p className="text-sm text-carbon-textSub">{t(TOKEN_HINTS[kind])}</p>
+          <p className="text-sm text-stone-textSub">{t(TOKEN_HINTS[kind])}</p>
         </div>
         <SettingRow control="long" label={t('settings.playback.name')} hint={t('settings.playback.nameHint')}>
           <TextInput

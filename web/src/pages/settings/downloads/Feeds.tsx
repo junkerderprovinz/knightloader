@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import {
   Button,
+  EmptyState,
   FieldError,
   FieldGroup,
   IconBadge,
@@ -17,6 +18,7 @@ import {
   IconAdd,
   IconBook,
   IconCheck,
+  IconDownloadArrow,
   IconFileAudio,
   IconFilePlaylist,
   IconFileVideo,
@@ -281,11 +283,7 @@ export function FeedsCard({ hue }: { hue: number }) {
       }
     >
       {rowCount === 0 ? (
-        // Inside the card rather than an EmptyState, which would hide Add.
-        <p className="py-6 text-center text-sm text-carbon-textSub">
-          {t('settings.feeds.empty')}
-          <span className="mt-1 block text-meta text-carbon-textMuted">{t('settings.feeds.emptyHint')}</span>
-        </p>
+        <EmptyState nested icon={<IconDownloadArrow width={26} height={26} />} title={t('settings.feeds.empty')} />
       ) : (
         <ul className="flex flex-col">
           {/* One list, so a row that gets stored keeps its place among the
@@ -494,7 +492,7 @@ function FeedRow({
   const { role: _ivRole, tabIndex: _ivTabIndex, ...intervalTipProps } = intervalTip.triggerProps;
 
   return (
-    <li className={last ? '' : 'border-b border-carbon-border/60'}>
+    <li className={last ? '' : 'border-b border-stone-border/60'}>
       <div className="grid grid-cols-[1fr_auto] items-center gap-3 py-2.5">
         <button
           type="button"
@@ -502,10 +500,10 @@ function FeedRow({
           aria-haspopup="dialog"
           className="flex min-w-0 items-center gap-3 text-start"
         >
-          <span className="glim-num w-5 shrink-0 text-xs text-carbon-textMuted">{index + 1}</span>
+          <span className="glim-num w-5 shrink-0 text-xs text-stone-textMuted">{index + 1}</span>
           {/* Truncated, with the whole address in the tooltip. */}
-          <span dir={row.title ? 'auto' : 'ltr'} {...urlTipProps} className="min-w-0 flex-1 truncate text-sm text-carbon-text">
-            {name || <span className="text-carbon-textMuted">{t(words.url)}</span>}
+          <span dir={row.title ? 'auto' : 'ltr'} {...urlTipProps} className="min-w-0 flex-1 truncate text-sm text-stone-text">
+            {name || <span className="text-stone-textMuted">{t(words.url)}</span>}
           </span>
           {rowMarks(row, t).map((m) => (
             <Marker key={m.title} icon={m.icon} title={m.title} />
@@ -513,7 +511,7 @@ function FeedRow({
           <span
             {...intervalTipProps}
             className={`glim-num hidden w-12 shrink-0 text-end text-xs sm:block ${
-              derived ? 'text-carbon-textMuted' : 'text-carbon-textSub'
+              derived ? 'text-stone-textMuted' : 'text-stone-textSub'
             }`}
           >
             {effective}
@@ -543,7 +541,7 @@ function FeedRow({
                 identity; a different one is a new subscription. */}
             <SettingRow label={t('settings.feeds.kind')} hint={t('settings.feeds.kindHint')}>
               {stored ? (
-                <span className="text-sm text-carbon-textSub">{t(words.kind)}</span>
+                <span className="text-sm text-stone-textSub">{t(words.kind)}</span>
               ) : (
                 <Tabs
                   variant="well"
@@ -607,7 +605,7 @@ function FeedRow({
                 <FieldError id={urlReasonId}>
                   {urlReason}
                   {urlDetail && (
-                    <span data-detail dir="auto" className="mt-0.5 block text-meta text-carbon-textMuted">
+                    <span data-detail dir="auto" className="mt-0.5 block text-meta text-stone-textMuted">
                       {urlDetail}
                     </span>
                   )}
@@ -777,7 +775,7 @@ function FoundOffer({ found, onTake }: { found: FeedResolved; onTake: (row: Part
   const { channel, ...feed } = found;
   return (
     <div className="glim-well flex flex-col gap-3 p-3 text-sm">
-      <p dir="auto" className="text-carbon-textSub">
+      <p dir="auto" className="text-stone-textSub">
         {found.kind === 'mediathek'
           ? t('settings.feeds.foundSearch', { title: found.title || found.url || '' })
           : t('settings.feeds.foundChannel', { title: found.title || found.url || '' })}
@@ -816,14 +814,14 @@ function FeedHealth({ status }: { status?: FeedStatus }) {
   return (
     <FieldGroup label={t('settings.feeds.status')} hint={t('settings.feeds.lastPolledHint')}>
       <div className="flex flex-col gap-1.5 text-xs">
-        <span className="text-carbon-textSub">
+        <span className="text-stone-textSub">
           {!status
             ? t('settings.feeds.statusUnknown')
             : status.polling
               ? t('settings.feeds.statusPolling')
               : t('settings.feeds.statusNotPolling')}
         </span>
-        <span className="text-carbon-textMuted">
+        <span className="text-stone-textMuted">
           {known ? `${t('settings.feeds.lastPolled')}: ${fmtWhen(status.lastPolledAt)}` : t('settings.feeds.lastPolledNever')}
         </span>
         {/* A row the server refuses to poll and a failed last look get
@@ -835,10 +833,10 @@ function FeedHealth({ status }: { status?: FeedStatus }) {
         )}
         {known && status && (
           <>
-            <span className="text-carbon-textMuted">
+            <span className="text-stone-textMuted">
               {status.seeded ? t('settings.feeds.seededYes') : t('settings.feeds.seededNo')}
             </span>
-            <span className="text-carbon-textMuted">
+            <span className="text-stone-textMuted">
               {t('settings.feeds.remembered', { n: status.remembered })}
             </span>
           </>
@@ -896,7 +894,7 @@ function FeedProbe({ row }: { row: FeedSubscription }) {
     <FieldGroup label={t('settings.feeds.testResult')} hint={t('settings.feeds.testHint')}>
       <div className="flex flex-col gap-2">
         {/* Why the row could not be read at all, above the button until the next try. */}
-        {refused && <p dir="auto" className="text-xs text-carbon-textSub">{refused}</p>}
+        {refused && <p dir="auto" className="text-xs text-stone-textSub">{refused}</p>}
 
         <div className="flex">
           <TestButton
@@ -918,15 +916,15 @@ function FeedProbe({ row }: { row: FeedSubscription }) {
               </p>
             ) : (
               <>
-                <p className="text-carbon-textSub">
+                <p className="text-stone-textSub">
                   {t('settings.feeds.testFeedName')}:{' '}
-                  {result.title || <span className="text-carbon-textMuted">{t('settings.feeds.testNoName')}</span>}
+                  {result.title || <span className="text-stone-textMuted">{t('settings.feeds.testNoName')}</span>}
                 </p>
                 {result.total === 0 ? (
                   <p className="text-statusWarn">{t('settings.feeds.testEmpty')}</p>
                 ) : (
                   <>
-                    <p className="text-carbon-textMuted">
+                    <p className="text-stone-textMuted">
                       {!filtered
                         ? t('settings.feeds.testNoFilter', { total: result.total })
                         : titleOnly
@@ -943,7 +941,7 @@ function FeedProbe({ row }: { row: FeedSubscription }) {
                         <li key={e.link || e.title} className="flex items-baseline gap-2">
                           <span
                             className={`shrink-0 text-meta uppercase tracking-wider ${
-                              e.matches ? 'text-carbon-textSub' : 'text-carbon-textMuted'
+                              e.matches ? 'text-stone-textSub' : 'text-stone-textMuted'
                             }`}
                           >
                             {e.matches
@@ -952,18 +950,18 @@ function FeedProbe({ row }: { row: FeedSubscription }) {
                                 ? t(REASON_WORDS[e.reason])
                                 : t('settings.feeds.testMatchNo')}
                           </span>
-                          <span className={`min-w-0 flex-1 truncate ${e.matches ? 'text-carbon-text' : 'text-carbon-textMuted'}`}>
+                          <span className={`min-w-0 flex-1 truncate ${e.matches ? 'text-stone-text' : 'text-stone-textMuted'}`}>
                             {e.title}
                           </span>
                           {/* 0 means the feed did not say. */}
                           {!!e.duration && (
-                            <span className="glim-num shrink-0 text-carbon-textMuted">{fmtPlaytime(e.duration)}</span>
+                            <span className="glim-num shrink-0 text-stone-textMuted">{fmtPlaytime(e.duration)}</span>
                           )}
                         </li>
                       ))}
                     </ul>
                     {result.total > result.entries.length && (
-                      <p className="text-carbon-textMuted">
+                      <p className="text-stone-textMuted">
                         {t('settings.feeds.testShowing', { n: result.entries.length })}
                       </p>
                     )}
@@ -986,7 +984,7 @@ function Marker({ icon, title }: { icon: ReactNode; title: string }) {
   const { role: _tipRole, tabIndex: _tipTabIndex, ...tipHoverProps } = tip.triggerProps;
   return (
     <>
-      <span role="img" aria-label={title} {...tipHoverProps} className="hidden shrink-0 text-carbon-textMuted sm:block">
+      <span role="img" aria-label={title} {...tipHoverProps} className="hidden shrink-0 text-stone-textMuted sm:block">
         {icon}
       </span>
       {tip.node}

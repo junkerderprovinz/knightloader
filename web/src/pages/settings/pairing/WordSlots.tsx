@@ -30,10 +30,10 @@ export function WordSlots({
     const w = words[i];
     const tone =
       w === undefined
-        ? 'ring-1 ring-inset ring-carbon-border text-carbon-textMuted'
+        ? 'ring-1 ring-inset ring-stone-border text-stone-textMuted'
         : bad.has(i)
           ? 'bg-statusFailBg text-statusFail'
-          : 'bg-carbon-surface2 text-carbon-text';
+          : 'bg-stone-surface2 text-stone-text';
     slots.push(
       <li
         key={i}
@@ -41,7 +41,7 @@ export function WordSlots({
         data-unknown={bad.has(i) ? '' : undefined}
         className={`flex items-center gap-2 rounded-[var(--radius-control)] px-3 py-1.5 text-sm ${tone}`}
       >
-        <span className={`glim-num w-4.5 shrink-0 text-end text-xs ${bad.has(i) ? '' : 'text-carbon-textMuted'}`}>{i + 1}</span>
+        <span className={`glim-num w-4.5 shrink-0 text-end text-xs ${bad.has(i) ? '' : 'text-stone-textMuted'}`}>{i + 1}</span>
         <span dir="ltr" className="whitespace-nowrap font-mono">
           {w ?? '·'}
         </span>

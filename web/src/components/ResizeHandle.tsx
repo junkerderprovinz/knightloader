@@ -69,7 +69,7 @@ export function ResizeHandle({
         <span
           aria-hidden
           className={`pointer-events-none absolute inset-y-1 w-px bg-transparent transition-colors
-            group-hover/header:bg-carbon-border ${at === 'end' ? 'end-[3px]' : 'start-[3px]'}`}
+            group-hover/header:bg-stone-border ${at === 'end' ? 'end-[3px]' : 'start-[3px]'}`}
         />
       </span>
       {tip.node}

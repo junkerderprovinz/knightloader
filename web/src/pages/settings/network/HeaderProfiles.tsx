@@ -1,6 +1,15 @@
 import { useEffect, useState } from 'react';
-import { Button, Card, IconBadge, Modal, SectionTitle, TextInput, useTooltip } from '../../../components/ui';
-import { IconAdd, IconClose, IconSave, IconTrash } from '../../../lib/icons';
+import {
+  Button,
+  Card,
+  EmptyState,
+  IconBadge,
+  Modal,
+  SectionTitle,
+  TextInput,
+  useTooltip,
+} from '../../../components/ui';
+import { IconAdd, IconClose, IconNetwork, IconSave, IconTrash } from '../../../lib/icons';
 import { useT, type TranslationKey } from '../../../lib/i18n';
 import {
   ApiError,
@@ -129,20 +138,14 @@ export function HeaderProfilesCard({ hue }: { hue: number }) {
       </SectionTitle>
 
       {profiles.length === 0 ? (
-        // Inside the card rather than an EmptyState, which would hide Add.
-        <p className="py-6 text-center text-sm text-carbon-textSub">
-          {t('settings.headerProfiles.empty')}
-          <span className="mt-1 block text-meta text-carbon-textMuted">
-            {t('settings.headerProfiles.emptyHint')}
-          </span>
-        </p>
+        <EmptyState nested icon={<IconNetwork width={26} height={26} />} title={t('settings.headerProfiles.empty')} />
       ) : (
         <ul className="flex flex-col">
           {profiles.map((p, i) => (
             <li
               key={p.id}
               className={`flex items-center gap-3 py-2.5 ${
-                i === profiles.length - 1 ? '' : 'border-b border-carbon-border/60'
+                i === profiles.length - 1 ? '' : 'border-b border-stone-border/60'
               }`}
             >
               <button
@@ -154,9 +157,9 @@ export function HeaderProfilesCard({ hue }: { hue: number }) {
                   setDraft(draftFor(p));
                 }}
               >
-                <span className="shrink-0 text-sm text-carbon-text">{p.id}</span>
+                <span className="shrink-0 text-sm text-stone-text">{p.id}</span>
                 <OriginLine origin={p.origin} />
-                <span className="shrink-0 text-meta text-carbon-textMuted">
+                <span className="shrink-0 text-meta text-stone-textMuted">
                   {t('settings.headerProfiles.count', { n: p.headers.length })}
                 </span>
               </button>
@@ -331,7 +334,7 @@ export function HeaderProfilesCard({ hue }: { hue: number }) {
             </>
           }
         >
-          <p className="text-sm text-carbon-textSub">
+          <p className="text-sm text-stone-textSub">
             {t('settings.headerProfiles.deleteConfirm', { id: confirming.id, origin: confirming.origin })}
           </p>
         </Modal>
@@ -348,7 +351,7 @@ function OriginLine({ origin }: { origin: string }) {
   const { role: _tipRole, tabIndex: _tipTabIndex, ...tipHoverProps } = tip.triggerProps;
   return (
     <>
-      <span dir="ltr" {...tipHoverProps} className="min-w-0 flex-1 truncate text-xs text-carbon-textSub">
+      <span dir="ltr" {...tipHoverProps} className="min-w-0 flex-1 truncate text-xs text-stone-textSub">
         {origin}
       </span>
       {tip.node}

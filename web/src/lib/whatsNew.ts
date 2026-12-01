@@ -568,7 +568,6 @@ export const RELEASES: Release[] = [
       { id: 'overview-head', to: ['/'], text: 'whatsnew.change.overviewHead', names: { name: 'nav.overview' } },
       {
         id: 'overview-needs',
-        to: ['/'],
         text: 'whatsnew.change.overviewNeeds',
         names: { name: 'overview.needs.title' },
       },

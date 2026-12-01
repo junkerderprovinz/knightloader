@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -24,6 +24,10 @@ function curve() {
     trimmed: false,
   };
 }
+
+// The first import of the card transforms most of the app and can outlast a
+// hook's timeout on a busy machine; later imports after resetModules are quick.
+beforeAll(() => import('./VolumeCard'), 30000);
 
 beforeEach(async () => {
   vi.resetModules();

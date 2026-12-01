@@ -61,7 +61,7 @@ export function TargetEvents({
         ))}
 
         {picked.length === 0 && (
-          <p className={`text-xs ${noneQuiet ? 'text-carbon-textMuted' : 'text-statusWarn'}`}>
+          <p className={`text-xs ${noneQuiet ? 'text-stone-textMuted' : 'text-statusWarn'}`}>
             {noneText}
           </p>
         )}

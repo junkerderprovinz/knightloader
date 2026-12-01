@@ -245,7 +245,7 @@ export const HOSTER_LOGOS: ReadonlyMap<string, LogoTile> = new Map<string, LogoT
   ['mofos.com', { tile: '#c73946', ink: '#ffffff', lit: true }],
   ['mp4upload.com', { tile: '#7728e2', ink: '#ffffff', rest: 'lift' }],
   ['mulherespeladasvip.com', { tile: '#668728', ink: '#ffffff' }],
-  ['multiup.io', { tile: '#0389cd', ink: '#ffffff', lit: true }],
+  ['multiup.io', { tile: '#0088cc', ink: '#ffffff', rest: 'lift' }],
   ['mygf.com', { tile: '#69a879', ink: '#ffffff', lit: true }],
   ['mypervyfamily.com', { tile: '#005958', ink: '#ffffff', lit: true }],
   ['myqloud.org', { tile: '#49b6c0', ink: '#ffffff', lit: true }],

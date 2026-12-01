@@ -3,8 +3,9 @@ import { useNavigate } from 'react-router-dom';
 import { fetchTorrentOverview, type Settings, type TorrentOverview } from '../lib/api';
 import { fmtBytes, fmtRate, fmtUptime } from '../lib/format';
 import { useT } from '../lib/i18n';
+import { IconUpload } from '../lib/icons';
 import { SeedGauge, SeedRing } from './pictures/SeedRing';
-import { Card, SectionTitle } from './ui';
+import { Card, EmptyState, SectionTitle } from './ui';
 
 // The seeding figures move every few seconds, and the engine reads a torrent
 // about that often, so a faster poll would only redraw the same numbers.
@@ -18,8 +19,8 @@ function Figure({ label, value, sub }: { label: string; value: string; sub?: str
   return (
     <div className="min-w-0">
       <div className="glim-eyebrow truncate">{label}</div>
-      <div className="glim-num mt-1 truncate text-title font-semibold text-carbon-text">{value}</div>
-      {sub && <div className="glim-num truncate text-xs text-carbon-textMuted">{sub}</div>}
+      <div className="glim-num mt-1 truncate text-title font-semibold text-stone-text">{value}</div>
+      {sub && <div className="glim-num truncate text-xs text-stone-textMuted">{sub}</div>}
     </div>
   );
 }
@@ -71,7 +72,7 @@ export function TorrentCard({ settings, hue }: { settings: Settings | null; hue?
         type="button"
         onClick={() => navigate('/downloads?card=torrents')}
         aria-label={t('overview.torrents.open')}
-        className="grid grid-cols-1 gap-5 rounded-[var(--radius-control)] bg-carbon-surface2 p-4 text-start
+        className="grid grid-cols-1 gap-5 rounded-[var(--radius-control)] bg-stone-surface2 p-4 text-start
           transition-colors hover:bg-hover lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]"
       >
         <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
@@ -97,17 +98,19 @@ export function TorrentCard({ settings, hue }: { settings: Settings | null; hue?
         <div className="min-w-0">
           <div className="glim-eyebrow">{t('overview.torrents.top')}</div>
           {top.length === 0 ? (
-            <p className="mt-2 text-sm text-carbon-textMuted">{t('overview.torrents.noneUploading')}</p>
+            <div className="mt-2">
+              <EmptyState nested icon={<IconUpload width={26} height={26} />} title={t('overview.torrents.noneUploading')} />
+            </div>
           ) : (
             <ol className="mt-2 flex flex-col gap-2">
               {top.map((x) => (
                 <li key={x.id} className="flex min-w-0 items-center gap-2.5">
                   <SeedRing ratio={x.ratio} target={target} label={t('columns.ratio')} size={22} />
                   <div className="min-w-0">
-                    <div dir="ltr" className="truncate text-start text-sm text-carbon-text">
+                    <div dir="ltr" className="truncate text-start text-sm text-stone-text">
                       {x.name}
                     </div>
-                    <div className="glim-num truncate text-xs text-carbon-textMuted">
+                    <div className="glim-num truncate text-xs text-stone-textMuted">
                       {[
                         fmtRate(x.uploadSpeed),
                         `${t('columns.ratio')} ${fmtRatio(x.ratio)}`,
