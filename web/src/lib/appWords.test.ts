@@ -15,40 +15,40 @@ interface NodeFs {
 // catalogue would be compiled against the app's own tsconfig.
 const fs = (globalThis as unknown as { process: { getBuiltinModule(id: 'node:fs'): NodeFs } }).process.getBuiltinModule('node:fs');
 
-/** The raw literal a catalogue gives a key, as written in its source. */
-function literal(file: string, key: string): string | undefined {
-  const line = fs
-    .readFileSync(file, 'utf8')
-    .split('\n')
-    .find((l) => l.startsWith(`  '${key}': `));
-  return line?.slice(key.length + 6, -1);
-}
-
-/** Every language where a web key reads differently from its app key. */
-function differences(pairs: [web: string, app: string][]): string[] {
-  const differ: string[] = [];
-  for (const lang of AVAILABLE) {
-    for (const [webKey, appKey] of pairs) {
-      const ours = literal(`src/lib/locales/${lang}.ts`, webKey);
-      const theirs = literal(`../mobile/src/i18n/${lang}.ts`, appKey);
-      if (ours === undefined || ours !== theirs) differ.push(`${lang} ${webKey}: web ${ours}, app ${theirs}`);
-    }
+/** The raw literals a catalogue gives its keys, as written in its source. */
+function literals(file: string): Map<string, string> {
+  const out = new Map<string, string>();
+  for (const line of fs.readFileSync(file, 'utf8').split('\n')) {
+    const m = /^  '([^']+)': (.*)$/.exec(line);
+    if (m) out.set(m[1]!, m[2]!.slice(0, -1));
   }
-  return differ;
+  return out;
 }
 
-it('names every SponsorBlock category as the phone app does, in every language', () => {
-  const camel = (cat: string) => cat.replace(/_(\w)/g, (_, c: string) => c.toUpperCase());
+/** Every key where `lang`'s web catalogue reads differently from its app one. */
+function differences(lang: string, pairs: [web: string, app: string][]): string[] {
+  const ours = literals(`src/lib/locales/${lang}.ts`);
+  const theirs = literals(`../mobile/src/i18n/${lang}.ts`);
+  return pairs
+    .filter(([webKey, appKey]) => ours.get(webKey) === undefined || ours.get(webKey) !== theirs.get(appKey))
+    .map(([webKey, appKey]) => `${webKey}: web ${ours.get(webKey)}, app ${theirs.get(appKey)}`);
+}
+
+const camel = (cat: string) => cat.replace(/_(\w)/g, (_, c: string) => c.toUpperCase());
+
+// One test per language, each reading its two catalogues once: every language
+// in one test outlasts the time limit on a busy machine.
+it.each(AVAILABLE)('names every SponsorBlock category as the phone app does in %s', (lang) => {
   const pairs = SPONSORBLOCK_CATEGORIES.map((cat): [string, string] => [
     `settings.resolvers.sponsorBlock.${camel(cat)}`,
     `subs.sb.${cat}`,
   ]);
-  expect(differences(pairs)).toEqual([]);
+  expect(differences(lang, pairs)).toEqual([]);
 });
 
-it('names subscriptions as the phone app does, in every language', () => {
+it.each(AVAILABLE)('names subscriptions as the phone app does in %s', (lang) => {
   expect(
-    differences([
+    differences(lang, [
       ['settings.module.feeds', 'subs.title'],
       ['health.part.feeds', 'subs.title'],
       ['settings.feeds.notFound', 'subs.notFound'],
