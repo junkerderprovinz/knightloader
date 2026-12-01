@@ -90,36 +90,6 @@ function glyph(d, size, box = '0 0 16 16', fill = 'currentColor') {
   svg.appendChild(path);
   return svg;
 }
-/**
- * The web UI's IconInstances (web/src/lib/icons.tsx), copied shape for shape so
- * "instances" looks the same everywhere. Used for the empty group list.
- */
-function instancesGlyph(size) {
-  const svg = document.createElementNS(NS, 'svg');
-  svg.setAttribute('viewBox', '0 0 20 20');
-  svg.setAttribute('width', String(size));
-  svg.setAttribute('height', String(size));
-  svg.setAttribute('fill', 'currentColor');
-  svg.setAttribute('aria-hidden', 'true');
-  for (const [x, y, o] of [[2.5, 3, '.55'], [2.5, 12, '.55']]) {
-    const r = document.createElementNS(NS, 'rect');
-    r.setAttribute('x', String(x));
-    r.setAttribute('y', String(y));
-    r.setAttribute('width', '15');
-    r.setAttribute('height', '5');
-    r.setAttribute('rx', '1.5');
-    r.setAttribute('opacity', o);
-    svg.appendChild(r);
-  }
-  for (const cy of ['5.5', '14.5']) {
-    const c = document.createElementNS(NS, 'circle');
-    c.setAttribute('cx', '5.5');
-    c.setAttribute('cy', cy);
-    c.setAttribute('r', '1');
-    svg.appendChild(c);
-  }
-  return svg;
-}
 
 // PayPal from Simple Icons, CC0 1.0, on a 24-unit grid, the mark the web UI's
 // About card draws (web/src/components/donateMarks.tsx).
@@ -584,10 +554,10 @@ async function renderGroup({ quiet = false } = {}) {
     // and without an action button, since connect and refresh sit right above.
     const empty = document.createElement('div');
     empty.className = 'emptyState glim-content-fade';
-    const well = document.createElement('span');
-    well.className = 'emptyGlyph';
-    well.appendChild(instancesGlyph(20));
-    empty.appendChild(well);
+    const glyph = document.createElement('span');
+    glyph.className = 'emptyGlyph';
+    glyph.appendChild(glimGlyph('IconFleet', 20));
+    empty.appendChild(glyph);
     const title = document.createElement('span');
     title.textContent = t('options.groupEmpty');
     empty.appendChild(title);

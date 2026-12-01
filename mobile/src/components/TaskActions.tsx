@@ -27,7 +27,7 @@ import {
 import { fetchPriorities, sendCall, type BulkResult } from '../api/taskCalls';
 import type { ServerConnection, Task } from '../api/types';
 import { useT } from '../i18n/I18nContext';
-import { useAppearance } from '../theme/AppearanceContext';
+import { FloatingPalette, useAppearance } from '../theme/AppearanceContext';
 import { useMotion } from '../theme/MotionContext';
 import { selection } from '../theme/light';
 import { TYPE } from '../theme/tokens';
@@ -152,7 +152,8 @@ export function ActionSheet({
 /**
  * The line a removal leaves at the foot of the screen, with the undo while
  * the instance still holds the rows, the web's toast in the place a phone
- * keeps one. It says its line to TalkBack once it arrives.
+ * keeps one, floating over the list like a toast. It says its line to
+ * TalkBack once it arrives.
  */
 function Notice({ line, onUndo, onClose }: { line: string; onUndo?: () => void; onClose: () => void }) {
   const { t } = useT();
@@ -174,13 +175,15 @@ function Notice({ line, onUndo, onClose }: { line: string; onUndo?: () => void; 
         { opacity: v, transform: [{ translateY: v.interpolate({ inputRange: [0, 1], outputRange: [n.travel, 0] }) }] },
       ]}
     >
-      <View style={[styles.notice, { backgroundColor: c.surface, ...corners.card }]}>
-        <View style={[styles.mark, { backgroundColor: c.statusOkSolid, ...corners.pill }]} />
-        <Text style={[styles.noticeLine, { color: c.text }]} numberOfLines={2}>
-          {line}
-        </Text>
-        {onUndo && <GlimButton tone="quiet" label={t('actions.undo')} onPress={onUndo} />}
-        <IconBadge icon={<Cross color={c.textSub} />} onPress={onClose} accessibilityLabel={t('actions.close')} />
+      <View style={[styles.notice, { backgroundColor: c.overlay, ...corners.card }]}>
+        <FloatingPalette>
+          <View style={[styles.mark, { backgroundColor: c.statusOkSolid, ...corners.pill }]} />
+          <Text style={[styles.noticeLine, { color: c.text }]} numberOfLines={2}>
+            {line}
+          </Text>
+          {onUndo && <GlimButton tone="quiet" label={t('actions.undo')} onPress={onUndo} />}
+          <IconBadge icon={<Cross color={c.textSub} />} onPress={onClose} accessibilityLabel={t('actions.close')} />
+        </FloatingPalette>
       </View>
     </Animated.View>
   );

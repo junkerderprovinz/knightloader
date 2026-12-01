@@ -4,8 +4,9 @@
 // runs a sweep of colours through both copies of contrast.ts and measures the
 // result on every stone ground accent text sits on, which that colour tints.
 // The stone ramps keep their own promises too: the text steps read on every
-// surface, a switch's track stands off the card and the knob, and under OLED a
-// card stays a visible step off the black.
+// surface, a switch's track stands off the card and the knob, under OLED a
+// card stays a visible step off the black, and a quiet button stands off a
+// window.
 //
 // The files import nothing at run time, so node strips their types and these
 // checks call the real functions.
@@ -17,7 +18,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 const here = dirname(fileURLToPath(import.meta.url));
 const load = (...p) => import(pathToFileURL(join(here, ...p)).href);
 const phone = await load('src', 'theme', 'contrast.ts');
-const { RAMPS } = await load('src', 'theme', 'stone.ts');
+const { FLOATING_QUIET, RAMPS } = await load('src', 'theme', 'stone.ts');
 const web = await load('..', 'web', 'src', 'lib', 'contrast.ts');
 
 const problems = [];
@@ -79,6 +80,16 @@ for (const hex of [...PRESETS, '#777777']) {
   }
   const card = on(hex, RAMPS.oled.surface);
   check(`under OLED the card for ${hex} stands 1.2:1 off the black`, phone.contrastRatio(card, '#000000') >= 1.2);
+
+  // GlimStone's visible step, the 1.08:1 a hover has to move by, between a
+  // window and the quiet button on it, and the button's words on it.
+  for (const [look, ramp] of Object.entries(RAMPS)) {
+    const quiet = on(hex, FLOATING_QUIET[look]);
+    const off = phone.contrastRatio(quiet, on(hex, ramp.overlay));
+    check(`${look} quiet button stands 1.08:1 off a window for ${hex}, not ${off.toFixed(2)}`, off >= 1.08);
+    const words = phone.contrastRatio(on(hex, ramp.text), quiet);
+    check(`${look} text on a quiet button in a window for ${hex} reads at 4.5:1, not ${words.toFixed(2)}`, words >= 4.5);
+  }
 }
 
 if (problems.length) {

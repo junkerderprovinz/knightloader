@@ -308,7 +308,7 @@ export default function TaskRow({
           be parked on its own. */}
       {onSwitch && (
         <IconBadge
-          icon={<Power color={c.textSub} hole={c.surface2} />}
+          icon={<Power color={c.textSub} hole={c.quiet} />}
           onPress={onSwitch}
           accessibilityLabel={t(task.enabled ? 'task.disable' : 'task.enable')}
         />

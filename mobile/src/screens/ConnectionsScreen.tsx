@@ -15,9 +15,9 @@ import { useAppearance } from '../theme/AppearanceContext';
 import { contentMax, useWide } from '../theme/layout';
 import { TYPE } from '../theme/tokens';
 import { useT } from '../i18n/I18nContext';
-import IconBadge, { Connect, Gear, Plus, boxForInk } from '../components/IconBadge';
+import IconBadge, { Connect, Gear, Plus } from '../components/IconBadge';
 import SpeedGraph from '../components/SpeedGraph';
-import { CardButton, DefaultBadge, GlimButton, StatusBadge, ThisDeviceBadge } from '../components/glim';
+import { CardButton, DefaultBadge, EmptyState, GlimButton, StatusBadge, ThisDeviceBadge } from '../components/glim';
 import { aggregate, fetchInstanceStats, fmtBytes, fmtSpeed, type InstanceStats } from '../api/stats';
 import { Text } from '../components/Text';
 import { Arrive, MovingList } from '../components/Moving';
@@ -623,28 +623,22 @@ export default function ConnectionsScreen({
             </Arrive>
           );
         }}
-        /* The shared empty state: a card, a muted glyph at reduced opacity, a
-           muted line, the one action. Without the card the screen a fresh
-           install shows is text floating on the page ground, while every other
-           surface in the app is built out of cards.
-
-           The glyph's size is the role's own number, 26 points of ink as an
-           empty state takes in the web UI, converted through boxForInk because
-           a drawn glyph fills less than the box it is handed. */
+        /* What a fresh install shows, with the one way on from it. */
         ListEmptyComponent={
           loaded ? (
-            <Arrive style={[styles.empty, { backgroundColor: card.surface, ...corners.card }]}>
-              <View style={styles.emptyIcon}>
-                <Connect color={c.textMuted} size={boxForInk(26)} />
-              </View>
-              <Text style={[styles.emptyText, { color: c.textMuted }]}>{t('connections.empty')}</Text>
-              <GlimButton
-                hue={0}
-                label={t('connections.emptyButton')}
-                icon={(ink) => <Plus color={ink} />}
-                onPress={onAddPress}
-              />
-            </Arrive>
+            <EmptyState
+              glyph={Connect}
+              title={t('connections.empty')}
+              style={styles.empty}
+              action={
+                <GlimButton
+                  hue={0}
+                  label={t('connections.emptyButton')}
+                  icon={(ink) => <Plus color={ink} />}
+                  onPress={onAddPress}
+                />
+              }
+            />
           ) : undefined
         }
       />
@@ -756,9 +750,5 @@ const styles = StyleSheet.create({
   figures: { flexDirection: 'row' },
   figuresRest: { flexShrink: 1 },
   figuresSpeed: { flexShrink: 0 },
-  // The empty state's own card. The padding is the card's; the ground and the
-  // radius are applied at the call site from the resolved tokens.
-  empty: { alignItems: 'center', marginTop: 48, gap: 14, paddingVertical: 28, paddingHorizontal: 24 },
-  emptyIcon: { opacity: 0.5 },
-  emptyText: { fontSize: TYPE.body, textAlign: 'center' },
+  empty: { marginTop: 48 },
 });

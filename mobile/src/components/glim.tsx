@@ -11,7 +11,7 @@ import {
   type StyleProp,
   type ViewStyle,
 } from 'react-native';
-import { CardPalette, useAppearance } from '../theme/AppearanceContext';
+import { CardPalette, FloatingPalette, useAppearance } from '../theme/AppearanceContext';
 import { settle, useMotion, usePress } from '../theme/MotionContext';
 import { accentLight, controlShadow, raisedShadow } from '../theme/light';
 import { BRAND, BTN_H_KEY, TYPE, inkFor, type Brand } from '../theme/tokens';
@@ -79,7 +79,7 @@ export function NotchCard({
   return (
     <Arrive style={[styles.cardWrap, style]}>
       <View style={[styles.card, corners.card, surface]}>
-        {floating ? children : <CardPalette>{children}</CardPalette>}
+        {floating ? <FloatingPalette>{children}</FloatingPalette> : <CardPalette>{children}</CardPalette>}
       </View>
       <View style={[styles.notch, { backgroundColor: fill, ...corners.pill }]}>
         <Text style={[styles.notchText, { color: ink }]} numberOfLines={1}>
@@ -110,6 +110,50 @@ export function NotchLabel({ title, hue }: { title: string; hue?: number }) {
       </Text>
     </View>
   );
+}
+
+/** The empty state's glyph, at the 15 points of ink the web's 20-point glyph box draws. */
+const EMPTY_GLYPH = boxForInk(15);
+
+/**
+ * What a list or a card shows when it holds nothing, GlimStone's EmptyState:
+ * the list's glyph over one line, with an optional hint and action. The glyph
+ * stands bare and takes the muted ink with the line, since a tile behind it
+ * would make the card look as if it held something and a fade would take it
+ * under the contrast a mark needs. A screen of empty cards stays quiet.
+ *
+ * On its own it is a card, for a list with nothing in it: one sentence on the
+ * page ground reads as a screen that failed to load. `nested` stands it inside
+ * a card that is already there, compact and of one height.
+ */
+export function EmptyState({
+  glyph,
+  title,
+  hint,
+  action,
+  nested,
+  style,
+}: {
+  glyph?: (p: { color: string; size?: number }) => ReactNode;
+  title: string;
+  hint?: string;
+  action?: ReactNode;
+  nested?: boolean;
+  /** Where it stands in its list, such as the gap under the list's header. */
+  style?: StyleProp<ViewStyle>;
+}) {
+  const { c, card, corners } = useAppearance();
+  const parts = (
+    <>
+      {glyph?.({ color: c.textMuted, size: EMPTY_GLYPH })}
+      <Text style={[styles.emptyTitle, { color: c.textMuted }]}>{title}</Text>
+      {hint ? <Text style={[styles.emptyHint, { color: c.textMuted }]}>{hint}</Text> : null}
+      {action}
+    </>
+  );
+  // Nested, it arrives with the card it stands in.
+  if (nested) return <View style={[styles.emptyNested, style]}>{parts}</View>;
+  return <Arrive style={[styles.empty, { backgroundColor: card.surface, ...corners.card }, style]}>{parts}</Arrive>;
 }
 
 const SEGMENT_GLYPH = boxForInk(TYPE.meta);
@@ -672,6 +716,12 @@ const styles = StyleSheet.create({
     borderLeftColor: 'transparent',
     borderRightColor: 'transparent',
   },
+  // GlimStone's numbers: 24 round an empty state that is a card of its own and
+  // 12 between its parts, and inside a card 6 between them in a block 80 tall.
+  empty: { alignItems: 'center', gap: 12, padding: 24 },
+  emptyNested: { alignItems: 'center', justifyContent: 'center', gap: 6, minHeight: 80, paddingVertical: 6 },
+  emptyTitle: { fontSize: TYPE.body, lineHeight: 20, textAlign: 'center' },
+  emptyHint: { fontSize: TYPE.subline, lineHeight: 20, textAlign: 'center' },
 });
 
 /**
@@ -761,10 +811,10 @@ export function ThisDeviceBadge() {
  *
  * `tone`:
  *   - "solid" (the default) fills with the hue and takes contrasting ink.
- *   - "quiet" keeps the neutral surface and takes ordinary text ink, without
- *     putting the hue in the ink. A coloured word on a grey ground reads as a
- *     link rather than a button, and the colour engine is about the pressable
- *     thing carrying the colour.
+ *   - "quiet" rests on the palette's quiet step and takes ordinary text ink,
+ *     without putting the hue in the ink. A coloured word on a grey ground
+ *     reads as a link rather than a button, and the colour engine is about the
+ *     pressable thing carrying the colour.
  *
  * There is no "danger" tone, and its absence is the guard. GlimStone 1.12.0
  * gives a destructive button the colour its siblings take, because what warns
@@ -821,7 +871,7 @@ export function GlimButton({
   // the text colour, never see-through, so an accent button does not turn
   // mustard on the dark ground.
   const off = disabled || busy;
-  const ground = off ? c.disabledWash : tone === 'solid' ? fill : c.surface2;
+  const ground = off ? c.disabledWash : tone === 'solid' ? fill : c.quiet;
   // Two tones, two answers, and no third branch for a destructive one: a quiet
   // button takes the page's own ink whatever it is about to do.
   const ink = off ? c.disabledText : tone === 'solid' ? filledInk : c.text;

@@ -10,7 +10,7 @@ import {
 import { byDeadline, noticeFor, widgetReport, type CaptchaNotice } from '../api/captcha';
 import type { CaptchaChallenge, ServerConnection } from '../api/types';
 import { useT, type TranslationKey } from '../i18n/I18nContext';
-import { useAppearance } from '../theme/AppearanceContext';
+import { FloatingPalette, useAppearance } from '../theme/AppearanceContext';
 import { useMotion } from '../theme/MotionContext';
 import { TYPE } from '../theme/tokens';
 import { CardButton } from './glim';
@@ -281,19 +281,21 @@ function Banner({
           could not be reached on its own. The card's padding belongs to the
           pressable part, so a tap anywhere but on the badge opens the list
           instead of landing on a margin and leaving the banner to time out. */}
-      <View style={[styles.banner, { backgroundColor: c.surface, ...corners.card }]}>
-        {onOpen ? (
-          <CardButton style={styles.open} onPress={onOpen} accessibilityLabel={line}>
-            <BannerText line={line} instance={instance} bar={bar} />
-          </CardButton>
-        ) : (
-          <View style={styles.open}>
-            <BannerText line={line} instance={instance} bar={bar} />
+      <View style={[styles.banner, { backgroundColor: c.overlay, ...corners.card }]}>
+        <FloatingPalette>
+          {onOpen ? (
+            <CardButton style={styles.open} onPress={onOpen} accessibilityLabel={line}>
+              <BannerText line={line} instance={instance} bar={bar} />
+            </CardButton>
+          ) : (
+            <View style={styles.open}>
+              <BannerText line={line} instance={instance} bar={bar} />
+            </View>
+          )}
+          <View style={styles.close}>
+            <IconBadge icon={<Cross color={c.textSub} />} onPress={onClose} accessibilityLabel={t('captcha.close')} />
           </View>
-        )}
-        <View style={styles.close}>
-          <IconBadge icon={<Cross color={c.textSub} />} onPress={onClose} accessibilityLabel={t('captcha.close')} />
-        </View>
+        </FloatingPalette>
       </View>
     </Animated.View>
   );

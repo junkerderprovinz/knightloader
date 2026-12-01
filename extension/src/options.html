@@ -113,9 +113,10 @@
       /* 16 between cards and 16 to the button below, as in the popup. */
       #list { display: flex; flex-direction: column; gap: 16px; }
       .empty { color: var(--stone-text-muted); font-size: var(--text-body); padding: 8px 0; }
-      /* The shared empty state: the glyph in a well of its own over one title,
-         compact inside a card. `.empty` above is for loading and relay
-         failures. */
+      /* The shared empty state, compact inside a card: the glyph bare over one
+         title, both in the muted ink. A tile behind the glyph would make the
+         card look as if it held something, and a page of empty cards should
+         stay quiet. `.empty` above is for loading and relay failures. */
       .emptyState {
         display: flex;
         flex-direction: column;
@@ -124,19 +125,12 @@
         gap: 6px;
         min-height: 5rem;
         padding: 6px 0;
-        color: var(--stone-text-sub);
+        color: var(--stone-text-muted);
         font-size: var(--text-body);
         line-height: 1.25rem;
         text-align: center;
       }
-      .emptyGlyph {
-        display: inline-grid;
-        place-items: center;
-        width: var(--space-13);
-        height: var(--space-13);
-        border-radius: var(--radius-control);
-        background-color: var(--stone-surface2);
-      }
+      .emptyGlyph { display: inline-flex; }
       .emptyGlyph svg { width: var(--glyph-l); height: var(--glyph-l); }
       .fields { display: flex; gap: 8px; }
       /* Twelve words need the phrase field on its own line. */
