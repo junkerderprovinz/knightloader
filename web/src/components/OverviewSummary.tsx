@@ -314,9 +314,8 @@ function NeedsWindow({ needs, feed, onClose }: { needs: Need[]; feed: NeedsFeed;
 
 /**
  * NeedSteps is a need's step and its More button, as GlimStone's neutral
- * buttons. ListRow draws its own on surface2 and bare, which on a window's
- * overlay surface stands next to no step off the ground and hardly reads as a
- * button.
+ * buttons. ListRow's own sit on surface2 or on nothing, which a window's
+ * overlay surface barely sets apart, so they hardly read as buttons.
  */
 function NeedSteps({ main, menu }: { main: Act; menu?: ListRowMenu }) {
   const more = useRef<HTMLButtonElement>(null);
