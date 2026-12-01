@@ -322,8 +322,9 @@ func (e *Engine) keepMend(taskID string) {
 // takeUpMend carries on taskID's failed mend from j's link, and reports
 // whether the start is over: carried on, failed with the mend kept for the
 // next start, or ended by a pause or a removal meanwhile. Otherwise the mend is
-// gone with its file, when its link no longer sends that file in parts or j
-// writes elsewhere, and the start begins afresh.
+// gone, with its file if that was still whole, when the file was deleted or
+// replaced by hand, its link does not send that file in parts or j writes
+// elsewhere, and the start begins afresh.
 func (e *Engine) takeUpMend(j Job, s *start) bool {
 	e.mu.Lock()
 	m := e.mends[j.TaskID]
@@ -334,8 +335,10 @@ func (e *Engine) takeUpMend(j Job, s *start) bool {
 	}
 	t := e.d.GetTask(gid)
 	// The file must still be the whole preallocated one, as heldFile asks of
-	// a kept transfer: a half file deleted or cut by hand starts over.
-	if t != nil && resumable(t) && wholeFile(m.file, m.size) &&
+	// a kept transfer: a half file deleted or cut by hand starts over, and one
+	// put there by hand is somebody's own and stays.
+	ours := wholeFile(m.file, m.size)
+	if t != nil && resumable(t) && ours &&
 		filepath.Clean(filepath.Dir(m.file)) == filepath.Clean(j.writeDir()) {
 		err := e.servesRest(&j, t)
 		var other otherFile
@@ -369,7 +372,7 @@ func (e *Engine) takeUpMend(j Job, s *start) bool {
 	delete(e.toKL, gid)
 	e.mu.Unlock()
 	if gid != "" {
-		_ = e.d.Delete(&download.TaskFilter{IDs: []string{gid}}, true)
+		_ = e.d.Delete(&download.TaskFilter{IDs: []string{gid}}, ours)
 	}
 	return false
 }

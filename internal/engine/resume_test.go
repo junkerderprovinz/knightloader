@@ -15,6 +15,7 @@ import (
 	"time"
 
 	"github.com/GopeedLab/gopeed/pkg/download"
+	"github.com/junkerderprovinz/knightloader/internal/collide"
 	"github.com/junkerderprovinz/knightloader/internal/core"
 )
 
@@ -589,6 +590,29 @@ func TestACutOffDownloadWhoseFileWasDeletedStartsOver(t *testing.T) {
 	}
 	if !bytes.Equal(got, o.data) {
 		t.Errorf("the finished file (%d bytes) is not what the origin served (%d bytes)", len(got), len(o.data))
+	}
+}
+
+// A half file replaced by hand is somebody's own file: the next start leaves
+// it where it is and downloads beside it.
+func TestACutOffDownloadLeavesAFileReplacedByHandAlone(t *testing.T) {
+	t.Parallel()
+	o, e, u, j, file, _, _ := failedPartWay(t)
+	t.Cleanup(func() { e.Close() })
+	own := []byte("a file somebody put here by hand")
+	if err := os.WriteFile(file, own, 0o644); err != nil {
+		t.Fatal(err)
+	}
+	o.status.Store(0)
+	j.Collision = collide.Rename
+	before := u.count()
+	e.Start(j)
+	waitUntil(t, "the download settling", func() bool { return settledSince(u, before) })
+	if last := u.last(); last.Status != core.StatusDone {
+		t.Fatalf("settled as %s (%s), want done", last.Status, last.Err)
+	}
+	if got, err := os.ReadFile(file); err != nil || !bytes.Equal(got, own) {
+		t.Errorf("the file put there by hand is gone or changed (%v)", err)
 	}
 }
 
