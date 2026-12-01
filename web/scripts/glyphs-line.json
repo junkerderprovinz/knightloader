@@ -37,7 +37,7 @@
  {
   "name": "IconExport",
   "source": "Lucide file-output",
-  "svg": "<path d=\"M4.226 20.925A2 2 0 0 0 6 22h12a2 2 0 0 0 2-2V8a2.4 2.4 0 0 0-.706-1.706l-3.588-3.588A2.4 2.4 0 0 0 14 2H6a2 2 0 0 0-2 2v3.127\" /><path d=\"M14 2v5a1 1 0 0 0 1 1h5\" /><path d=\"m5 11-3 3\" /><path d=\"m5 17-3-3h10\" />"
+  "svg": "<path d=\"M14 2v5a1 1 0 001 1h5\" /><path d=\"M4 9.344V4a2 2 0 012-2h8a2.4 2.4 0 011.706.706l3.588 3.588A2.4 2.4 0 0120 8v12a2 2 0 01-2 2H6a2 2 0 01-1.821-1.172\" /><path d=\"m7 12-3 3\" /><path d=\"m7 18-3-3h8\" />"
  },
  {
   "name": "IconSearch",
@@ -597,7 +597,7 @@
  {
   "name": "IconPhone",
   "source": "Lucide smartphone",
-  "svg": "<rect width=\"14\" height=\"20\" x=\"5\" y=\"2\" rx=\"2\" ry=\"2\" /><path d=\"M12 18h.01\" />"
+  "svg": "<rect x=\"6\" y=\"2\" width=\"12\" height=\"20\" rx=\"2\" ry=\"2\" /><path d=\"M12 18h.01\" />"
  },
  {
   "name": "IconServer",
@@ -647,12 +647,12 @@
  {
   "name": "IconReceiver",
   "source": "Lucide cloud-download",
-  "svg": "<path d=\"M12 13v8l-4-4\" /><path d=\"m12 21 4-4\" /><path d=\"M4.393 15.269A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.436 8.284\" />"
+  "svg": "<path d=\"M12 21v-8\" /><path d=\"M5 16.748A7 7 0 1115.71 9h1.79a4.5 4.5 0 011.5 8.742\" /><path d=\"m9 18 3 3 3-3\" />"
  },
  {
   "name": "IconBackupNow",
   "source": "Lucide hard-drive-upload",
-  "svg": "<path d=\"m16 6-4-4-4 4\" /><path d=\"M12 2v8\" /><rect width=\"20\" height=\"8\" x=\"2\" y=\"14\" rx=\"2\" /><path d=\"M6 18h.01\" /><path d=\"M10 18h.01\" />"
+  "svg": "<path d=\"M10 18h.01\" /><path d=\"M12 2v8\" /><rect x=\"2\" y=\"14\" width=\"20\" height=\"8\" rx=\"2\" /><path d=\"M6 18h.01\" /><path d=\"m15 5-3-3-3 3\" />"
  },
  {
   "name": "IconRestore",
@@ -742,7 +742,7 @@
  {
   "name": "IconTabApp",
   "source": "Lucide smartphone",
-  "svg": "<rect width=\"14\" height=\"20\" x=\"5\" y=\"2\" rx=\"2\" ry=\"2\" /><path d=\"M12 18h.01\" />"
+  "svg": "<rect x=\"6\" y=\"2\" width=\"12\" height=\"20\" rx=\"2\" ry=\"2\" /><path d=\"M12 18h.01\" />"
  },
  {
   "name": "IconTabApps",
@@ -777,7 +777,7 @@
  {
   "name": "IconTabOffsite",
   "source": "Lucide cloud-upload",
-  "svg": "<path d=\"M12 13v8\" /><path d=\"M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242\" /><path d=\"m8 17 4-4 4 4\" />"
+  "svg": "<path d=\"M12 13v8\" /><path d=\"M5 16.75A7 7 0 1115.71 9h1.79a4.5 4.5 0 011.5 8.742\" /><path d=\"m9 16 3-3 3 3\" />"
  },
  {
   "name": "IconSchedules",
@@ -807,7 +807,7 @@
  {
   "name": "IconPaste",
   "source": "Lucide clipboard-paste",
-  "svg": "<path d=\"M11 14h10\" /><path d=\"M16 4h2a2 2 0 0 1 2 2v1.344\" /><path d=\"m17 18 4-4-4-4\" /><path d=\"M8 4H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 1.793-1.113\" /><rect x=\"8\" y=\"2\" width=\"8\" height=\"4\" rx=\"1\" />"
+  "svg": "<path d=\"M12 14h8\" /><path d=\"M16 4h2a2 2 0 012 2v2.37\" /><path d=\"m17 17 3-3-3-3\" /><path d=\"M8 4H6a2 2 0 00-2 2v14a2 2 0 002 2h12a2 2 0 002-2v-.37\" /><rect x=\"8\" y=\"2\" width=\"8\" height=\"4\" rx=\"1\" />"
  },
  {
   "name": "IconSort",
