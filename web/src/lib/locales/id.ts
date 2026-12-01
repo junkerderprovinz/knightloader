@@ -2991,6 +2991,8 @@ export const id: Dict = {
   'settings.module.playback': 'Mode senyap saat pemutaran',
   'archive.held': 'Menunggu pemutaran selesai',
   'settings.schedule.action.quiet': 'Mode senyap',
+  'settings.schedule.action.confirm': 'Mulai pengumpul tautan',
+  'settings.schedule.confirmHint': 'Pada jam ini semua yang ada di pengumpul tautan pindah ke unduhan, seperti menekan "Mulai semua".',
   'settings.quietmode.title': 'Mode senyap',
   'settings.quietmode.hint': 'Seperangkat batas kedua yang dipakai antrean selama mode senyap menyala. Jendela senyap di jadwal di atas menyalakannya, begitu juga panggilan ke API atau server MCP, dan begitu juga stream di server mediamu setelah kamu menyalakannya di bawah. Kolom yang dibiarkan 0 mempertahankan batas biasa, jadi misalnya kamu bisa menurunkan jumlah unduhan saja pada malam hari. Unduhan yang sudah berjalan tetap lanjut: angka yang lebih rendah berlaku untuk yang mulai berikutnya, kecepatan langsung berlaku.',
   'settings.quietmode.speedLimit': 'Batas kecepatan',

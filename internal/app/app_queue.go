@@ -1347,14 +1347,33 @@ func (a *App) applySchedule(st schedule.State) {
 type ScheduleState struct {
 	Entries []schedule.Entry `json:"entries"`
 	State   schedule.State   `json:"state"`
-	// Next is when the answer changes, so a UI can say "throttled until
-	// 06:00"; nil when it never changes, as with an empty timetable.
+	// Next is when the answer changes or a confirm row starts the collector,
+	// so a UI can say "throttled until 06:00"; nil when nothing ever happens,
+	// as with an empty timetable.
 	Next *time.Time `json:"next"`
 	// Suspended says the timetable is set aside (SuspendSchedule), and
 	// SuspendedUntil when it applies again by itself; nil while it waits to be
 	// lifted by hand.
 	Suspended      bool       `json:"suspended"`
 	SuspendedUntil *time.Time `json:"suspendedUntil,omitempty"`
+}
+
+// nextConfirm is the first moment after now at which a confirm row fires
+// with the suspension leaving the timetable in force.
+func nextConfirm(s schedule.Schedule, sp schedule.Suspension, now time.Time) (time.Time, bool) {
+	for t := now; ; {
+		c, ok := s.NextConfirm(t)
+		if !ok {
+			return time.Time{}, false
+		}
+		if !sp.Covers(c) {
+			return c, true
+		}
+		if sp.Until.IsZero() {
+			return time.Time{}, false
+		}
+		t = c
+	}
 }
 
 // ScheduleState reports the timetable and the state it currently implies. The
@@ -1369,6 +1388,11 @@ func (a *App) ScheduleState() ScheduleState {
 	out := ScheduleState{Entries: entries, State: sp.At(s, now, base)}
 	if n, ok := sp.Next(s, now, base); ok {
 		out.Next = &n
+	}
+	// Starting the collector changes the queue as much as a window edge does,
+	// so a timetable of confirm rows alone still has a next change to show.
+	if c, ok := nextConfirm(s, sp, now); ok && (out.Next == nil || c.Before(*out.Next)) {
+		out.Next = &c
 	}
 	if sp.Covers(now) {
 		out.Suspended = true

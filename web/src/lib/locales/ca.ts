@@ -2977,6 +2977,8 @@ export const ca: Dict = {
   'settings.module.playback': 'Mode silenciós durant la reproducció',
   'archive.held': 'Esperant que acabi la reproducció',
   'settings.schedule.action.quiet': 'Mode silenciós',
+  'settings.schedule.action.confirm': 'Inicia el recol·lector d’enllaços',
+  'settings.schedule.confirmHint': 'A aquesta hora tot el que hi ha al recol·lector d’enllaços passa a les baixades, com amb «Inicia-ho tot».',
   'settings.quietmode.title': 'Mode silenciós',
   'settings.quietmode.hint': 'Un segon joc de límits que fa servir la cua mentre el mode silenciós és actiu. L’activa una franja silenciosa de l’horari de dalt, també una crida a l’API o al servidor MCP, i també un stream al teu servidor multimèdia un cop activis aquesta opció a sota. Un camp que deixis a 0 manté el límit de sempre, així que pots, per exemple, reduir només el nombre de baixades a la nit. Les baixades que ja estan en marxa continuen: les xifres més baixes valen per al que comenci després, la velocitat s’aplica de seguida.',
   'settings.quietmode.speedLimit': 'Límit de velocitat',

@@ -412,7 +412,7 @@ func options() map[string]any {
 		"ytdlpAudioFormats":  ytdlp.AudioFormats(),
 		"ytdlpAudioBitrates": ytdlp.AudioBitrates(),
 		// The rule vocabulary comes from GET /api/rules/grammar.
-		"scheduleActions": []schedule.Action{schedule.ActionPause, schedule.ActionResume, schedule.ActionLimit},
+		"scheduleActions": schedule.Actions(),
 		"cleanupClasses":  app.CleanupClasses(),
 	}
 }

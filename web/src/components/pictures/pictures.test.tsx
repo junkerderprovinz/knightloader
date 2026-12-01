@@ -410,6 +410,10 @@ describe('the week band', () => {
     ]);
   });
 
+  it('draws no stretch for a row that starts the link collector at a moment', () => {
+    expect(stretches([{ days: [1], start: '02:00', end: '06:00', action: 'confirm' }])).toEqual([]);
+  });
+
   it('keeps two schedules that overlap on lines of their own', () => {
     const both = stretches([
       { days: [1], start: '08:00', end: '12:00', action: 'pause' },

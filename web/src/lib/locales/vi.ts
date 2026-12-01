@@ -2991,6 +2991,8 @@ export const vi: Dict = {
   'settings.module.playback': 'Chế độ yên lặng khi đang phát',
   'archive.held': 'Chờ phát xong',
   'settings.schedule.action.quiet': 'Chế độ yên lặng',
+  'settings.schedule.action.confirm': 'Khởi động bộ thu liên kết',
+  'settings.schedule.confirmHint': 'Vào giờ này mọi thứ trong bộ thu liên kết chuyển sang danh sách tải xuống, giống như khi bấm "Bắt đầu tất cả".',
   'settings.quietmode.title': 'Chế độ yên lặng',
   'settings.quietmode.hint': 'Một bộ giới hạn thứ hai mà hàng đợi dùng trong lúc chế độ yên lặng đang bật. Một khung giờ yên lặng trong lịch ở trên sẽ bật nó, một lời gọi tới API hoặc máy chủ MCP cũng vậy, và một luồng phát trên máy chủ media của bạn cũng vậy khi bạn bật tùy chọn đó bên dưới. Ô nào để ở 0 thì giữ giới hạn thường lệ, nên ví dụ ban đêm bạn có thể chỉ giảm số lượt tải xuống. Các lượt tải đang chạy vẫn tiếp tục: các con số thấp hơn áp dụng cho những gì bắt đầu tiếp theo, còn tốc độ áp dụng ngay.',
   'settings.quietmode.speedLimit': 'Giới hạn tốc độ',

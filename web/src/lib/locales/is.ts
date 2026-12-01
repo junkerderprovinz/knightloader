@@ -2987,6 +2987,8 @@ export const is: Dict = {
   'settings.module.playback': 'Hljóðlát stilling á meðan spilun stendur',
   'archive.held': 'Bíður þess að spilun ljúki',
   'settings.schedule.action.quiet': 'Hljóðlát stilling',
+  'settings.schedule.action.confirm': 'Ræsa tenglasafnarann',
+  'settings.schedule.confirmHint': 'Á þessum tíma fer allt úr tenglasafnaranum í niðurhal, eins og með „Ræsa allt“.',
   'settings.quietmode.title': 'Hljóðlát stilling',
   'settings.quietmode.hint': 'Annað sett af mörkum sem biðröðin notar á meðan kveikt er á hljóðlátri stillingu. Hljóðlátur gluggi í tímaáætluninni hér fyrir ofan kveikir á henni, kall í API eða MCP-þjóninn gerir það líka, og sömuleiðis streymi á miðlaþjóninum þínum þegar þú hefur kveikt á því hér fyrir neðan. Reitur sem er látinn standa á 0 heldur venjulegu mörkunum, svo þú getur til dæmis lækkað aðeins fjölda niðurhala á nóttunni. Niðurhal sem er þegar í gangi heldur áfram: lægri tölurnar gilda um það sem byrjar næst, hraðinn gildir strax.',
   'settings.quietmode.speedLimit': 'Hraðatakmörk',

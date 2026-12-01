@@ -36,6 +36,21 @@ release is a fixed download. Once a release is out and is the newest one,
 `stores.yml` sends the extension to the Chrome Web Store, Edge Add-ons and
 Firefox Add-ons and the app to Google Play, each only when it changed.
 
+## [Unreleased]
+
+### Added
+
+- **The timetable can start the link collector.** The new action "Start the
+  link collector" moves everything waiting in the collector to the downloads
+  at a set time, as if you had pressed Start all. Links you gather during the
+  day can then download together at night. Asked for by @Donimax in #342.
+
+### Fixed
+
+- **Quiet mode can be picked in the timetable.** The action menu on the
+  Schedules page took its choices from a server list that left quiet mode out,
+  so a quiet window could not be set up there.
+
 ## [2.9.10] - 2026-11-29
 
 ### Improved

@@ -2990,6 +2990,8 @@ export const sl: Dict = {
   'settings.module.playback': 'Tihi način med predvajanjem',
   'archive.held': 'Čaka na konec predvajanja',
   'settings.schedule.action.quiet': 'Tihi način',
+  'settings.schedule.action.confirm': 'Zaženi zbiralnik povezav',
+  'settings.schedule.confirmHint': 'Ob tej uri gre vse iz zbiralnika povezav med prenose, kot z gumbom »Zaženi vse«.',
   'settings.quietmode.title': 'Tihi način',
   'settings.quietmode.hint': 'Drug nabor omejitev, ki ga čakalna vrsta uporablja, dokler je tihi način vklopljen. Vklopi ga tiho okno v urniku zgoraj, prav tako klic prek API-ja ali strežnika MCP, in prav tako pretok na tvojem medijskem strežniku, ko to spodaj vklopiš. Polje, ki ostane na 0, obdrži običajno omejitev, tako da lahko ponoči na primer zmanjšaš samo število prenosov. Prenosi, ki že tečejo, tečejo naprej: nižja števila veljajo za to, kar se zažene naslednje, hitrost velja takoj.',
   'settings.quietmode.speedLimit': 'Omejitev hitrosti',

@@ -2999,6 +2999,8 @@ export const ro: Dict = {
   'settings.module.playback': 'Mod silențios în timpul redării',
   'archive.held': 'Așteaptă terminarea redării',
   'settings.schedule.action.quiet': 'Mod silențios',
+  'settings.schedule.action.confirm': 'Pornește colectorul de linkuri',
+  'settings.schedule.confirmHint': 'La această oră tot ce se află în colectorul de linkuri trece la descărcări, ca la „Pornește tot”.',
   'settings.quietmode.title': 'Mod silențios',
   'settings.quietmode.hint': 'Un al doilea set de limite pe care coada îl folosește cât timp modul silențios este pornit. Îl pornește un interval silențios din programul de mai sus, la fel un apel prin API sau prin serverul MCP și la fel un stream pe serverul tău media, după ce pornești asta mai jos. Un câmp lăsat pe 0 păstrează limita obișnuită, așa că poți, de exemplu, să reduci noaptea doar numărul de descărcări. Descărcările care rulează deja continuă: numerele mai mici se aplică la ce pornește în continuare, viteza se aplică imediat.',
   'settings.quietmode.speedLimit': 'Limită de viteză',

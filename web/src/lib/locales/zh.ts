@@ -2978,6 +2978,8 @@ export const zh: Dict = {
   'settings.module.playback': '播放时的静默模式',
   'archive.held': '等待播放结束',
   'settings.schedule.action.quiet': '静默模式',
+  'settings.schedule.action.confirm': '启动链接收集器',
+  'settings.schedule.confirmHint': '到这个时间，链接收集器里的所有链接都会转入下载，和点击“全部启动”一样。',
   'settings.quietmode.title': '静默模式',
   'settings.quietmode.hint': '静默模式开启时队列使用的另一组限制。上面计划里的静默时间段会开启它，对 API 或 MCP 服务器的调用也会，在下面打开相应开关后，媒体服务器上的串流同样会。留在 0 的字段保持平常的限制，比如你可以只在夜里减少下载数量。已经在运行的下载会继续：较小的数字对接下来开始的下载生效，速度则立即生效。',
   'settings.quietmode.speedLimit': '速度限制',

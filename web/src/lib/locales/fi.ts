@@ -2992,6 +2992,8 @@ export const fi: Dict = {
   'settings.module.playback': 'Hiljainen tila toiston aikana',
   'archive.held': 'Odottaa toiston päättymistä',
   'settings.schedule.action.quiet': 'Hiljainen tila',
+  'settings.schedule.action.confirm': 'Käynnistä linkkikerääjä',
+  'settings.schedule.confirmHint': 'Tähän aikaan kaikki linkkikerääjässä oleva siirtyy latauksiin, kuten painikkeella ”Käynnistä kaikki”.',
   'settings.quietmode.title': 'Hiljainen tila',
   'settings.quietmode.hint': 'Toinen joukko rajoja, joita jono käyttää, kun hiljainen tila on päällä. Sen kytkee päälle hiljainen ikkuna yllä olevassa aikataulussa, samoin kutsu API:in tai MCP-palvelimeen, ja samoin striimi mediapalvelimellasi, kun olet kytkenyt sen päälle alempana. Kenttä, joka jätetään arvoon 0, pitää tavallisen rajan, joten voit esimerkiksi vähentää öisin vain latausten määrää. Jo käynnissä olevat lataukset jatkuvat: pienemmät luvut koskevat sitä, mikä käynnistyy seuraavaksi, nopeus pätee heti.',
   'settings.quietmode.speedLimit': 'Nopeusrajoitus',

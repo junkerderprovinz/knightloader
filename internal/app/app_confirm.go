@@ -69,6 +69,12 @@ func (a *App) ConfirmTasks(ids []string, batch confirm.Config, trigger confirm.T
 	return result
 }
 
+// confirmScheduled is what a timetable row set to confirm does when it comes
+// due: everything in the collector is confirmed as if nobody were watching.
+func (a *App) confirmScheduled() {
+	a.ConfirmTasks(nil, confirm.Config{}, confirm.TriggerSchedule)
+}
+
 // confirmableLocked lists the tasks a confirm of ids acts on: those still in
 // the collector, with neither the link filter holding them nor a preset
 // setting them aside. An empty ids means every such task. Caller holds a.mu.

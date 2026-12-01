@@ -16,6 +16,7 @@ import { WeekBand } from '../../components/pictures/WeekBand';
 import { Tabs } from '../../components/Tabs';
 import {
   IconAdd,
+  IconCollector,
   IconMoveDown,
   IconMoveUp,
   IconPause,
@@ -52,9 +53,9 @@ import { ModuleCard } from './ModuleToggle';
 
 // Mirrors schedule.Action, left open so an unknown value from a newer server
 // still renders as its raw string.
-type ScheduleAction = 'pause' | 'resume' | 'limit' | (string & {});
+type ScheduleAction = 'pause' | 'resume' | 'limit' | 'quiet' | 'confirm' | (string & {});
 
-const KNOWN_ACTIONS: ScheduleAction[] = ['pause', 'resume', 'limit', 'quiet'];
+const KNOWN_ACTIONS: ScheduleAction[] = ['pause', 'resume', 'limit', 'quiet', 'confirm'];
 
 /** Mirrors schedule.Entry. Days are 0 = Sunday .. 6 = Saturday, as in both time.Weekday and Date.getDay(). */
 interface ScheduleEntry {
@@ -183,7 +184,8 @@ function parseClock(s: string): { h: number; m: number } | null {
 
 /** isActiveNow mirrors rule.covers in schedule.go, in the reader's local time, as a hint. */
 function isActiveNow(entry: ScheduleEntry, now: Date): boolean {
-  if (entry.disabled) return false;
+  // A confirm row is a moment and is never in force.
+  if (entry.disabled || entry.action === 'confirm') return false;
   const days = entry.days;
   const start = parseClock(entry.start);
   const end = parseClock(entry.end);
@@ -641,6 +643,7 @@ function actionIcon(action: ScheduleAction) {
   if (action === 'resume') return <IconPlay width={16} height={16} />;
   if (action === 'limit') return <IconSliders width={16} height={16} />;
   if (action === 'quiet') return <IconSleep width={16} height={16} />;
+  if (action === 'confirm') return <IconCollector width={16} height={16} />;
   return <IconSchedules width={16} height={16} />;
 }
 
@@ -697,7 +700,9 @@ function EntryRow({
         ? t('settings.schedule.next', { when: fmtWhen(next, locale) })
         : t('settings.schedule.never');
 
-  const description = entry.name?.trim() || `${actionLabel(entry.action)} · ${entry.start}-${entry.end}`;
+  const moment = entry.action === 'confirm';
+  const description =
+    entry.name?.trim() || `${actionLabel(entry.action)} · ${moment ? entry.start : `${entry.start}-${entry.end}`}`;
   const preset = presetOf(entry.days);
 
   return (
@@ -806,20 +811,26 @@ function EntryRow({
           <DayPicker days={entry.days} labels={labels} onChange={(days) => onChange({ days })} />
 
           <div className="flex flex-col gap-4">
-            <SettingRow control="short" label={t('settings.schedule.start')}>
+            <SettingRow
+              control="short"
+              label={t('settings.schedule.start')}
+              hint={moment ? t('settings.schedule.confirmHint') : undefined}
+            >
               <TimePicker
                 label={t('settings.schedule.start')}
                 value={entry.start}
                 onChange={(start) => onChange({ start })}
               />
             </SettingRow>
-            <SettingRow control="short" label={t('settings.schedule.end')} hint={t('settings.schedule.endHint')}>
-              <TimePicker
-                label={t('settings.schedule.end')}
-                value={entry.end}
-                onChange={(end) => onChange({ end })}
-              />
-            </SettingRow>
+            {!moment && (
+              <SettingRow control="short" label={t('settings.schedule.end')} hint={t('settings.schedule.endHint')}>
+                <TimePicker
+                  label={t('settings.schedule.end')}
+                  value={entry.end}
+                  onChange={(end) => onChange({ end })}
+                />
+              </SettingRow>
+            )}
           </div>
 
           {entry.action === 'limit' && (

@@ -76,6 +76,9 @@ const (
 	TriggerWatch Trigger = "watch"
 	// TriggerCnL is a Click'n'Load submission from a browser.
 	TriggerCnL Trigger = "cnl"
+	// TriggerSchedule is a timetable row that confirms the collector at a set
+	// time.
+	TriggerSchedule Trigger = "schedule"
 )
 
 // Interactive reports whether a person is there to answer a prompt. Only

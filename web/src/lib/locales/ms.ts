@@ -2990,6 +2990,8 @@ export const ms: Dict = {
   'settings.module.playback': 'Mod senyap semasa main balik',
   'archive.held': 'Menunggu main balik tamat',
   'settings.schedule.action.quiet': 'Mod senyap',
+  'settings.schedule.action.confirm': 'Mulakan pengumpul pautan',
+  'settings.schedule.confirmHint': 'Pada waktu ini semua dalam pengumpul pautan berpindah ke muat turun, sama seperti menekan "Mulakan semua".',
   'settings.quietmode.title': 'Mod senyap',
   'settings.quietmode.hint': 'Set had kedua yang digunakan baris gilir selagi mod senyap hidup. Tetingkap senyap dalam jadual masa di atas menghidupkannya, begitu juga panggilan ke API atau pelayan MCP, dan begitu juga strim pada pelayan media anda sebaik sahaja anda menghidupkannya di bawah. Medan yang dibiarkan pada 0 mengekalkan had biasa, jadi anda boleh, contohnya, mengurangkan bilangan muat turun sahaja pada waktu malam. Muat turun yang sudah berjalan diteruskan: nombor yang lebih rendah terpakai pada apa yang bermula seterusnya, kelajuan terpakai serta-merta.',
   'settings.quietmode.speedLimit': 'Had kelajuan',

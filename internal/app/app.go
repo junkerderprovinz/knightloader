@@ -706,6 +706,7 @@ func NewWithKey(dataDir string, key *appkey.Key) (*App, error) {
 		Entries:    s.Schedule,
 		Base:       a.scheduleBase,
 		Apply:      a.applySchedule,
+		Confirm:    a.confirmScheduled,
 		Suspension: a.storedSuspension(time.Now()),
 	})
 	if err != nil {

@@ -3005,6 +3005,8 @@ export const hr: Dict = {
   'settings.module.playback': 'Tihi način tijekom reprodukcije',
   'archive.held': 'Čeka kraj reprodukcije',
   'settings.schedule.action.quiet': 'Tihi način',
+  'settings.schedule.action.confirm': 'Pokreni sakupljač poveznica',
+  'settings.schedule.confirmHint': 'U ovo vrijeme sve iz sakupljača poveznica prelazi u preuzimanja, kao gumbom „Pokreni sve”.',
   'settings.quietmode.title': 'Tihi način',
   'settings.quietmode.hint': 'Drugi skup ograničenja koji red koristi dok je tihi način uključen. Uključuje ga tihi prozor u rasporedu iznad, isto tako poziv preko API-ja ili MCP poslužitelja, i isto tako stream na tvom medijskom poslužitelju kad to uključiš ispod. Polje ostavljeno na 0 zadržava uobičajeno ograničenje, pa noću možeš, na primjer, smanjiti samo broj preuzimanja. Preuzimanja koja već traju nastavljaju: manji brojevi vrijede za ono što se pokrene sljedeće, brzina vrijedi odmah.',
   'settings.quietmode.speedLimit': 'Ograničenje brzine',

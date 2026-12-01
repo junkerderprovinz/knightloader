@@ -2992,6 +2992,8 @@ export const lt: Dict = {
   'settings.module.playback': 'Tylusis režimas leidžiant',
   'archive.held': 'Laukia, kol baigsis leidimas',
   'settings.schedule.action.quiet': 'Tylusis režimas',
+  'settings.schedule.action.confirm': 'Paleisti nuorodų rinkiklį',
+  'settings.schedule.confirmHint': 'Šiuo metu viskas iš nuorodų rinkiklio pereina į atsisiuntimus, kaip paspaudus „Paleisti visus“.',
   'settings.quietmode.title': 'Tylusis režimas',
   'settings.quietmode.hint': 'Antras ribų rinkinys, kurį eilė naudoja, kol įjungtas tylusis režimas. Jį įjungia tylusis langas aukščiau esančiame tvarkaraštyje, taip pat iškvietimas per API ar MCP serverį, o taip pat srautas tavo medijos serveryje, kai tai įjungsi žemiau. Laukas, paliktas ties 0, išlaiko įprastą ribą, todėl gali, pavyzdžiui, naktį sumažinti tik atsisiuntimų skaičių. Jau vykstantys atsisiuntimai tęsiasi: mažesni skaičiai galioja tam, kas pasileis kitas, greitis galioja iš karto.',
   'settings.quietmode.speedLimit': 'Greičio riba',

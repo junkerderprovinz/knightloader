@@ -2974,6 +2974,8 @@ export const nl: Dict = {
   'settings.module.playback': 'Stille modus tijdens afspelen',
   'archive.held': 'Wacht tot het afspelen voorbij is',
   'settings.schedule.action.quiet': 'Stille modus',
+  'settings.schedule.action.confirm': 'Linkverzamelaar starten',
+  'settings.schedule.confirmHint': 'Op dit tijdstip gaat alles uit de linkverzamelaar naar de downloads, zoals met ‘Alles starten’.',
   'settings.quietmode.title': 'Stille modus',
   'settings.quietmode.hint': "Een tweede set limieten die de wachtrij gebruikt zolang de stille modus aan staat. Een stil tijdvak in het tijdschema hierboven zet hem aan, net als een aanroep via de API of de MCP-server, en een stream op je mediaserver zodra je dat hieronder aanzet. Een veld dat op 0 blijft, houdt de gewone limiet, zodat je 's nachts bijvoorbeeld alleen het aantal downloads kunt verlagen. Downloads die al lopen, gaan door: de lagere aantallen gelden voor wat daarna start, de snelheid geldt meteen.",
   'settings.quietmode.speedLimit': 'Snelheidslimiet',

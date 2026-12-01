@@ -2985,6 +2985,8 @@ export const es: Dict = {
   'settings.module.playback': 'Modo silencioso durante la reproducción',
   'archive.held': 'Esperando a que acabe la reproducción',
   'settings.schedule.action.quiet': 'Modo silencioso',
+  'settings.schedule.action.confirm': 'Iniciar el colector de enlaces',
+  'settings.schedule.confirmHint': 'A esta hora todo lo que haya en el colector de enlaces pasa a las descargas, como con «Iniciar todo».',
   'settings.quietmode.title': 'Modo silencioso',
   'settings.quietmode.hint': 'Un segundo juego de límites que usa la cola mientras el modo silencioso está activo. Lo activa una franja silenciosa del horario de arriba, también una llamada a la API o al servidor MCP, y también un stream en tu servidor multimedia en cuanto actives esa opción abajo. Un campo que dejes en 0 mantiene el límite de siempre, así que puedes, por ejemplo, reducir solo el número de descargas por la noche. Las descargas que ya están en marcha siguen: las cifras más bajas valen para lo que empiece después, la velocidad se aplica al momento.',
   'settings.quietmode.speedLimit': 'Límite de velocidad',

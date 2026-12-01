@@ -2982,6 +2982,8 @@ export const ko: Dict = {
   'settings.module.playback': '재생 중 조용한 모드',
   'archive.held': '재생이 끝나기를 기다리는 중',
   'settings.schedule.action.quiet': '조용한 모드',
+  'settings.schedule.action.confirm': '링크 수집기 시작',
+  'settings.schedule.confirmHint': '이 시각에 링크 수집기의 모든 항목이 다운로드로 넘어갑니다. "전체 시작"을 누른 것과 같습니다.',
   'settings.quietmode.title': '조용한 모드',
   'settings.quietmode.hint': '조용한 모드가 켜져 있는 동안 대기열이 쓰는 두 번째 제한 묶음입니다. 위 일정의 조용한 시간대가 이 모드를 켜고, API나 MCP 서버 호출도 켜며, 아래에서 켜 두면 미디어 서버의 스트림도 켭니다. 0으로 둔 칸은 평소 제한을 그대로 두므로, 예를 들어 밤에는 다운로드 개수만 줄일 수 있습니다. 이미 진행 중인 다운로드는 계속됩니다. 낮춘 숫자는 다음에 시작하는 것부터 적용되고, 속도는 바로 적용됩니다.',
   'settings.quietmode.speedLimit': '속도 제한',
