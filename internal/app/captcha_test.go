@@ -134,6 +134,24 @@ func TestSettleCaptchaClearsReasonOnlyWhenStillCaptcha(t *testing.T) {
 	}
 }
 
+// A download that failed because nobody answered its captcha keeps that as its
+// reason when the captcha leaves the list after the failure.
+func TestSettleCaptchaLeavesAFailureOnTheCaptchaAlone(t *testing.T) {
+	a := newCaptchaTestApp(t)
+	a.mu.Lock()
+	a.tasks["unanswered"] = &core.Task{ID: "unanswered", Status: core.StatusError, Reason: core.ReasonCaptcha}
+	a.mu.Unlock()
+
+	a.settleCaptcha(captcha.Challenge{ID: "c1", Host: "h", TaskID: "unanswered"}, "timedOut")
+
+	a.mu.Lock()
+	got := a.tasks["unanswered"].Reason
+	a.mu.Unlock()
+	if got != core.ReasonCaptcha {
+		t.Errorf("Reason = %q after settling, want the failure's %q kept", got, core.ReasonCaptcha)
+	}
+}
+
 // A challenge whose task was deleted meanwhile must not panic.
 func TestSettleCaptchaIsSafeWithNoMatchingTask(t *testing.T) {
 	a := newCaptchaTestApp(t)

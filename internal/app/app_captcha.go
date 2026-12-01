@@ -210,8 +210,9 @@ func (a *App) endCaptcha(c captcha.Challenge, end CaptchaResolution) {
 	a.mu.Lock()
 	var pub *taskCopy
 	if c.TaskID != "" {
-		// Any other reason set meanwhile is the newer fact and is kept.
-		if t := a.tasks[c.TaskID]; t != nil && t.Reason == core.ReasonCaptcha {
+		// Any other reason set meanwhile is the newer fact and is kept, and so
+		// is a failure on this very captcha, which can land just before it.
+		if t := a.tasks[c.TaskID]; t != nil && t.Reason == core.ReasonCaptcha && t.Status != core.StatusError {
 			t.Reason = core.ReasonUnknown
 			cp := a.copyLocked(t)
 			pub = &cp
