@@ -3,6 +3,8 @@ package app
 import (
 	"bytes"
 	"context"
+	"errors"
+	"io"
 	"log"
 	"net/http"
 	"net/http/httptest"
@@ -715,6 +717,21 @@ func TestADebridDownloadLandsInTheFolderTheListShows(t *testing.T) {
 	}
 }
 
+// expiringBody reads like its Reader up to cut and fails from there, the way
+// a link that expires mid-transfer stops sending.
+type expiringBody struct {
+	*bytes.Reader
+	cut int64
+}
+
+func (b expiringBody) Read(p []byte) (int, error) {
+	left := b.cut - (b.Size() - int64(b.Len()))
+	if left <= 0 {
+		return 0, errors.New("the link has expired")
+	}
+	return b.Reader.Read(p[:min(int64(len(p)), left)])
+}
+
 // A debrid link that stops answering part way through: the part it refused is
 // fetched from a fresh unlock, and only then is the download done.
 func TestADebridDownloadWhoseLinkExpiresIsFinishedFromAFreshUnlock(t *testing.T) {
@@ -726,27 +743,32 @@ func TestADebridDownloadWhoseLinkExpiresIsFinishedFromAFreshUnlock(t *testing.T)
 	for i := range body {
 		body[i] = byte(i * 7)
 	}
+	half := len(body) / 2
 	var refused atomic.Int32
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		// The first link refuses the second half of the file, as an expired
-		// one does part way through.
+		var content io.ReadSeeker = bytes.NewReader(body)
+		// The first link expires half way through the file: its answers stop
+		// there, and a range that starts after it is refused. The library
+		// reads ahead from the answer to its first request, so that answer
+		// has to stop too, or on a fast line it carries the whole file.
 		if r.URL.Path == "/old/set.part3.rar" {
 			if rg, ok := strings.CutPrefix(r.Header.Get("Range"), "bytes="); ok {
 				start, _, _ := strings.Cut(rg, "-")
-				if n, _ := strconv.Atoi(start); n >= len(body)/2 {
+				if n, _ := strconv.Atoi(start); n >= half {
 					refused.Add(1)
 					w.WriteHeader(http.StatusForbidden)
 					return
 				}
 			}
+			content = expiringBody{bytes.NewReader(body), int64(half)}
 		}
-		http.ServeContent(w, r, "set.part3.rar", time.Time{}, bytes.NewReader(body))
+		http.ServeContent(w, r, "set.part3.rar", time.Time{}, content)
 	}))
 	defer srv.Close()
 	svc := fakeDebrid{url: srv.URL + "/old/set.part3.rar", fresh: srv.URL + "/fresh/set.part3.rar", size: int64(len(body)), unlocks: new(atomic.Int32)}
 	wireDebrid(a, svc)
 
-	// Two connections, so the refused range is the second one's.
+	// Two connections, so the hole can span both of their ranges.
 	live := debridTask(t, a, core.Task{Name: "set.part3.rar", Size: int64(len(body)), Chunks: 2})
 
 	if live.Status != core.StatusDone {
