@@ -107,6 +107,7 @@ func main() {
 	a.StartYtdlpAutoUpdate()
 	// A site signed in to in a browser here is signed in to in the app.
 	a.StartBrowserSessions()
+	a.StartXFSLogins()
 	// A JD named in KL_JD is kept current here too; without one the daily run
 	// has nothing to ask.
 	a.StartJDAutoUpdate()

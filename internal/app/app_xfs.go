@@ -58,8 +58,7 @@ func xfsSiteFor(host string) *xfs.Site {
 	return nil
 }
 
-// xfsBackend returns the app's backend for site, made on first use, which
-// also starts the first look at a stored login.
+// xfsBackend returns the app's backend for site, made on first use.
 func (a *App) xfsBackend(site *xfs.Site, eng xfs.Downloader) *xfs.Backend {
 	a.bmu.Lock()
 	defer a.bmu.Unlock()
@@ -72,9 +71,6 @@ func (a *App) xfsBackend(site *xfs.Site, eng xfs.Downloader) *xfs.Backend {
 		a.xfsBackends = map[string]*xfs.Backend{}
 	}
 	a.xfsBackends[site.ID] = b
-	if site.OwnLogin {
-		a.spawn(func() { a.checkXFSLogin(site, true) })
-	}
 	return b
 }
 
@@ -144,6 +140,18 @@ func (a *App) checkXFSLogin(site *xfs.Site, signIn bool) {
 		return
 	}
 	b.CheckLogin(a.ctx, signIn)
+}
+
+// StartXFSLogins has every site KnightLoader signs in to itself look at its
+// stored login once, signing in if it has to. It is called from the binaries
+// rather than New, because tests build Apps with New and a sign-in is a real
+// request to the hoster.
+func (a *App) StartXFSLogins() {
+	for _, site := range xfsSites {
+		if site.OwnLogin {
+			a.spawn(func() { a.checkXFSLogin(site, true) })
+		}
+	}
 }
 
 // watchXFSLogins looks at every login again each loginCheckInterval until the

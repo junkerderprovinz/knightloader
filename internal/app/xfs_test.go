@@ -436,3 +436,39 @@ func TestAKatFileSessionFromTheSitesOwnPageThatEndedAcrossARestartAsksForASignIn
 		t.Errorf("the password went to KatFile %d times, want never", n)
 	}
 }
+
+func TestTheFirstLookAtTheXFSLoginsWaitsForTheBinaryToStartIt(t *testing.T) {
+	dir := t.TempDir()
+	st, err := accounts.Open(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	// With no login stored, the first look forgets this session.
+	if err := st.SetCredential(hosterSessionService, katfile.Site.Host, accounts.Credential{Username: sitePageMark, APIKey: "xfss=kept"}); err != nil {
+		t.Fatal(err)
+	}
+	kept := func(a *App) bool {
+		cred, _ := a.Accounts.GetCredential(hosterSessionService, katfile.Site.Host)
+		return !cred.IsZero()
+	}
+
+	a, err := New(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	// Close waits for whatever the app left running.
+	a.Close()
+	if !kept(a) {
+		t.Fatal("New looked at KatFile's login and forgot the session kept for it")
+	}
+
+	a, err = New(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	a.StartXFSLogins()
+	a.Close()
+	if kept(a) {
+		t.Error("the look StartXFSLogins starts kept the session of a login that is gone")
+	}
+}

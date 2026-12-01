@@ -159,10 +159,12 @@ func main() {
 	defer func() { _ = logring.CloseFile() }()
 
 	// Hoster logins are pushed into the JD sidecar on a loop, so a recreated JD
-	// container gets them back without a restart. This, the account health
-	// sweep and the daily yt-dlp and JD updates belong to the binaries rather
-	// than app.New, which every test calls.
+	// container gets them back without a restart. This, the first look at the
+	// XFileSharing logins, the account health sweep and the daily yt-dlp and JD
+	// updates belong to the binaries rather than app.New, which every test
+	// calls.
 	a.StartHosterAuth()
+	a.StartXFSLogins()
 	a.StartAccountHealthNow()
 	a.StartYtdlpAutoUpdate()
 	a.StartJDAutoUpdate()
