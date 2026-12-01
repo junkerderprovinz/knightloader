@@ -154,7 +154,7 @@ async function openPopup({ phrase, siblings = [] }) {
       document: doc, console, setTimeout, clearTimeout,
       pairNoticeEl: el('pairNotice'), pairNoticeOpenEl: el('pairNoticeOpen'), phraseInput: el('phrase'),
       leaveBtn: el('leave'), refreshBtn: el('refreshGroup'), joinBtn: el('join'), list: el('list'), ownKeyEl: el('ownKey'), status: el('status'),
-      t: (key) => key, glimGlyph: () => new El(), say() {}, recheckGroup() {}, showOwnKey: async () => {}, instancesGlyph: () => new El(),
+      t: (key) => key, glimGlyph: () => new El(), say() {}, recheckGroup() {}, showOwnKey: async () => {},
       phraseMovedEl: el('phraseMoved'), followedIntoFortress: async () => false,
       relayAddressEl: el('relayAddress'), readRelayAddress: async () => relay,
       readPhrase: async () => phrase, readDefaultTarget: async () => '', groupView: async () => ({ instances: [], apps: [], away: [] }),
