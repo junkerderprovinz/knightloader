@@ -347,10 +347,16 @@ func (in *Instance) evict(ctx context.Context, login Login) {
 		return
 	}
 	call, cancel := context.WithTimeout(ctx, 5*time.Second)
-	defer cancel()
-	if c.Login(call) != nil || c.Shutdown(call) != nil {
+	err = c.Login(call)
+	cancel()
+	if err != nil {
 		return
 	}
+	// The answer can be lost while it quits, or come after the call gave up,
+	// so the port is waited for whatever the shutdown answered.
+	call, cancel = context.WithTimeout(ctx, 5*time.Second)
+	_ = c.Shutdown(call)
+	cancel()
 	in.logf("qBittorrent: asked the one left from the last run to quit")
 	deadline := time.Now().Add(stopGrace)
 	for !portFree(login.Port) && time.Now().Before(deadline) && ctx.Err() == nil {

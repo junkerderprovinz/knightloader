@@ -247,6 +247,23 @@ func endFormerGroup(a *app.App, behind int) {
 	log.Printf("fortress: every member of the old group is in the fortress, the old phrase is gone")
 }
 
+// leaveFortressWhenTakenOut forgets the fortress once another member took
+// this instance out of it, and keeps that it did. Close waits for it, since
+// both write the accounts file.
+func leaveFortressWhenTakenOut(a *app.App) func() {
+	return func() {
+		log.Printf("fortress: another member took this instance out of the fortress")
+		a.Go(func() {
+			if err := regroup(a, func() error { return forgetFortress(a) }); err != nil {
+				log.Printf("fortress: forget the fortress: %v", err)
+			}
+			if err := a.Accounts.Set(federation.FortressRemovedHereAccount, "1"); err != nil {
+				log.Printf("fortress: keep that another member took this instance out: %v", err)
+			}
+		})
+	}
+}
+
 // openFortress opens the fortress of secret with the pairing in it, and the
 // group on the old phrase beside it while this instance still has one.
 func openFortress(a *app.App, secret []byte) (federation.GroupView, error) {
@@ -277,17 +294,7 @@ func openFortress(a *app.App, secret []byte) (federation.GroupView, error) {
 		Import:              a.FortressImport,
 		MaxAnswerBytes:      maxAnswer,
 		MaxRelayAnswerBytes: maxRelayAnswer,
-		OnRemoved: func() {
-			log.Printf("fortress: another member took this instance out of the fortress")
-			go func() {
-				if err := regroup(a, func() error { return forgetFortress(a) }); err != nil {
-					log.Printf("fortress: forget the fortress: %v", err)
-				}
-				if err := a.Accounts.Set(federation.FortressRemovedHereAccount, "1"); err != nil {
-					log.Printf("fortress: keep that another member took this instance out: %v", err)
-				}
-			}()
-		},
+		OnRemoved:           leaveFortressWhenTakenOut(a),
 	}
 	var l *lan.Service
 	if fortressLAN {

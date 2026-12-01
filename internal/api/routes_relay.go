@@ -358,16 +358,7 @@ func openPhraseGroup(a *app.App, network *lan.Service) (*group.Group, error) {
 		cfg.Previous, _ = previousPhrase(a)
 		cfg.OnNewPhrase = takeNewPhrase(a)
 	}
-	// The owner of an instance that was taken out leaves only the group it
-	// was taken out of: a reset in between put it in a group of its own,
-	// which nobody else may make it leave.
-	cfg.OnRemoved = func() {
-		err := whileStill(a, func() bool { return subtle.ConstantTimeCompare(groupSecret(a), secret) == 1 },
-			func() error { return enterGroup(a, nil) })
-		if err != nil {
-			log.Printf("connect: did not leave the group after an instance of it took this one out: %v", err)
-		}
-	}
+	cfg.OnRemoved = leaveWhenTakenOut(a, secret)
 	g, err := group.Open(cfg, members)
 	if err != nil {
 		return nil, err
@@ -380,6 +371,22 @@ func openPhraseGroup(a *app.App, network *lan.Service) (*group.Group, error) {
 		}
 	}
 	return g, nil
+}
+
+// leaveWhenTakenOut leaves the group on secret once another instance took
+// this one out of it. A reset in between put the instance in a group of its
+// own, which nobody else may make it leave. Close waits for the leave, since
+// it writes the phrase, the member key and the group file.
+func leaveWhenTakenOut(a *app.App, secret []byte) func() {
+	return func() {
+		a.Go(func() {
+			err := whileStill(a, func() bool { return subtle.ConstantTimeCompare(groupSecret(a), secret) == 1 },
+				func() error { return enterGroup(a, nil) })
+			if err != nil {
+				log.Printf("connect: did not leave the group after an instance of it took this one out: %v", err)
+			}
+		})
+	}
 }
 
 // pairingConfig is how KnightLoader pairs its own instances, phones and

@@ -14,6 +14,7 @@ import (
 	"github.com/junkerderprovinz/knightloader/internal/afterdownload"
 	"github.com/junkerderprovinz/knightloader/internal/apitoken"
 	"github.com/junkerderprovinz/knightloader/internal/app"
+	"github.com/junkerderprovinz/knightloader/internal/federation"
 )
 
 type removedAnswer struct {
@@ -179,6 +180,38 @@ func TestAnInstanceTakenOutSaysSoUntilItJoinsAgain(t *testing.T) {
 	_ = json.Unmarshal(raw, &joined)
 	if code != http.StatusOK || !joined.Joined || joined.RemovedHere {
 		t.Fatalf("joining again answered %d %s", code, raw)
+	}
+}
+
+// TestClosingWaitsForTheLeaveOfAnInstanceTakenOutOfTheFortress holds the
+// leave back behind another change of the group while the app shuts down.
+// Close waits for it, since the leave still forgets the fortress and keeps
+// that another member took the instance out.
+func TestClosingWaitsForTheLeaveOfAnInstanceTakenOutOfTheFortress(t *testing.T) {
+	t.Parallel()
+	a := testApp(t)
+	holding, release := make(chan struct{}), make(chan struct{})
+	go a.Federation.Reopen(func() (federation.GroupView, error) {
+		close(holding)
+		<-release
+		return nil, nil
+	})
+	<-holding
+	leaveFortressWhenTakenOut(a)()
+	closed := make(chan struct{})
+	go func() {
+		a.Close()
+		close(closed)
+	}()
+	select {
+	case <-closed:
+		t.Error("Close returned while the leave was still waiting")
+	case <-time.After(200 * time.Millisecond):
+	}
+	close(release)
+	<-closed
+	if got, _ := a.Accounts.Get(federation.FortressRemovedHereAccount); got != "1" {
+		t.Error("Close returned before the instance had kept that it was taken out")
 	}
 }
 

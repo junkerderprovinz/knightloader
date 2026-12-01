@@ -296,8 +296,13 @@ type AutoBackupState struct {
 type autoBackupRunner struct {
 	mu      sync.Mutex
 	running bool
+	// ended counts the runs that have finished, so a reader of the folder
+	// can tell whether one finished while it read.
+	ended   int
 	last    *AutoBackupRun
 	retryAt time.Time
+	// list stands in for backup.ListAuto in AutoBackupState in tests.
+	list func(dir string) ([]backup.AutoFile, error)
 }
 
 // AutoBackupDir is the folder automatic backups are written to:
@@ -314,16 +319,30 @@ func (a *App) AutoBackupDir() string {
 func (a *App) AutoBackupState() AutoBackupState {
 	cfg := a.Settings.Get()
 	dir := a.AutoBackupDir()
-	// A folder that cannot be read is the failure the run itself records, and
+	r := &a.autoBackup
+	list := r.list
+	if list == nil {
+		list = backup.ListAuto
+	}
+	r.mu.Lock()
+	ended := r.ended
+	r.mu.Unlock()
+	// The folder is read without the lock, which a slow share would otherwise
+	// keep from the run and the health row for as long as the read takes. A
+	// folder that cannot be read is the failure the run itself records, and
 	// the card has to show that failure rather than none at all.
-	files, _ := backup.ListAuto(dir)
+	files, _ := list(dir)
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	if r.ended != ended {
+		// The run that finished may have written and pruned after the read,
+		// and none can finish while the lock is held.
+		files, _ = list(dir)
+	}
 	out := AutoBackupState{Dir: dir, DefaultDir: filepath.Join(a.DataDir, backup.AutoDirName), Files: files}
 	if out.Files == nil {
 		out.Files = []backup.AutoFile{}
 	}
-	r := &a.autoBackup
-	r.mu.Lock()
-	defer r.mu.Unlock()
 	out.Running = r.running
 	if r.last != nil {
 		last := *r.last
@@ -412,6 +431,7 @@ func (a *App) finishAutoBackup(run AutoBackupRun) {
 	r.mu.Lock()
 	defer r.mu.Unlock()
 	r.running = false
+	r.ended++
 	r.last = &run
 	r.retryAt = time.Time{}
 	if run.Error != "" {
