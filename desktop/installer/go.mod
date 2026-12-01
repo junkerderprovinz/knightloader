@@ -8,7 +8,7 @@ toolchain go1.27.4
 
 require (
 	github.com/junkerderprovinz/knightloader v0.0.0
-	github.com/junkerderprovinz/pommelporter v1.2.8
+	github.com/junkerderprovinz/pommelporter v1.2.9
 )
 
 require (
@@ -29,7 +29,7 @@ require (
 	github.com/pierrec/lz4/v4 v4.1.27 // indirect
 	github.com/spf13/afero v1.15.0 // indirect
 	github.com/stangelandcl/ppmd v0.1.1 // indirect
-	github.com/ulikunitz/xz v0.5.17 // indirect
+	github.com/ulikunitz/xz v0.5.18 // indirect
 	github.com/wailsapp/wails/v3 v3.1.0 // indirect
 	go4.org v0.0.0-20260112195520-a5071408f32f // indirect
 	golang.org/x/crypto v0.59.0 // indirect
