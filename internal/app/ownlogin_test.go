@@ -121,7 +121,7 @@ func TestAKeep2ShareLoginDownloadsNativelyWhereItsJDLoginSat(t *testing.T) {
 	if _, err := a.SaveResolverOrder([]string{"jd", "alldebrid"}); err != nil {
 		t.Fatal(err)
 	}
-	if ids := priorityIDs(a); slices.Contains(ids, keep2share.Keep2Share.ID) || slices.Index(ids, loginRowID("k2s.cc")) != slices.Index(ids, "jd")-1 {
+	if ids := cardIDs(a.ResolverPriority("")); slices.Contains(ids, keep2share.Keep2Share.ID) || slices.Index(ids, loginRowID("k2s.cc")) != slices.Index(ids, "jd")-1 {
 		t.Errorf("the card shows %v, want the login's row right above JD, where its links go, and no row for the client", ids)
 	}
 

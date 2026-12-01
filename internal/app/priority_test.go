@@ -203,10 +203,14 @@ func TestResolverPriorityReportsWhatDispatchWalks(t *testing.T) {
 	}
 }
 
+// cardIDs are the rows as the card shows them, without the own hoster clients
+// it hides.
 func cardIDs(rows []resolver.Info) []string {
-	ids := make([]string, len(rows))
-	for i, r := range rows {
-		ids[i] = r.ID
+	var ids []string
+	for _, r := range rows {
+		if !r.OwnHoster {
+			ids = append(ids, r.ID)
+		}
 	}
 	return ids
 }

@@ -141,6 +141,44 @@ func TestADdownloadLinkGoesFreeBelowDebridAndOnAPremiumLoginAboveIt(t *testing.T
 	}
 }
 
+// The priority card shows no row for a free hoster client, so a saved order
+// never placed it on purpose: it either predates the client or holds the place
+// the card kept for it. Either way JD's free mode, which shows nobody its
+// captchas, must not get the link first.
+func TestADdownloadLinkReachesItsOwnClientBeforeJDUnderASavedOrder(t *testing.T) {
+	for _, tc := range []struct {
+		name  string
+		order []string
+	}{
+		{"an order saved before the client existed", []string{"zevera", "direct", "jd"}},
+		{"an order that kept the client below JD", []string{"zevera", "direct", "jd", ddownload.Site.ID}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			srv := ddltest.New(t)
+			a := newCrawlApp(t, false)
+			useDdownload(a, srv)
+			a.Registry.Register(jd.Resolver{})
+			a.Registry.Register(debrid.Resolver{ServiceID: "zevera", Prio: 43, Hosts: map[string]bool{"ddownload.com": true}})
+			jd.SetKnownHosts([]string{"ddownload.com"})
+			t.Cleanup(func() { jd.SetKnownHosts(nil) })
+			if _, err := a.SaveResolverOrder(tc.order); err != nil {
+				t.Fatal(err)
+			}
+
+			const link = "https://ddownload.com/k3m9x2p7q1ab"
+			if got := chainIDs(a, link); !slices.Equal(got[:3], []string{"zevera", ddownload.Site.ID, "jd"}) {
+				t.Errorf("chain = %v, want the debrid service, then the ddownload client, then JD", got)
+			}
+			rows := a.ResolverPriority("")
+			own := slices.IndexFunc(rows, func(r resolver.Info) bool { return r.ID == ddownload.Site.ID })
+			jdRow := slices.IndexFunc(rows, func(r resolver.Info) bool { return r.ID == "jd" })
+			if own < 0 || own > jdRow {
+				t.Errorf("the card's rows = %v, want the hidden ddownload row above JD, where a save keeps it", rows)
+			}
+		})
+	}
+}
+
 func TestADdownloadFileIsNamedInTheCollectorAndDownloadedForFree(t *testing.T) {
 	if raceEnabled {
 		t.Skip("gopeed v1.9.3 races on a task's status when a real transfer starts")
