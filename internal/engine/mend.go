@@ -61,8 +61,11 @@ type mend struct {
 	file string
 	size int64
 	// modified is the Last-Modified the transfer's own resolve was answered
-	// with, zero when there was none.
+	// with, zero when there was none, and origin the link the transfer ran
+	// on. Only origin is held to modified: a start that carries the mend on
+	// gives it a fresh link from a server with dates of its own.
 	modified time.Time
+	origin   string
 	// gaps is what is still missing, in file order. It shrinks under e.mu as
 	// bytes land, so a pause keeps what was fetched.
 	gaps []span
@@ -235,7 +238,7 @@ func (e *Engine) startMend(taskID string, t *download.Task, file string, gaps []
 		return
 	}
 	j := e.jobs[taskID]
-	m := &mend{job: j, url: j.URL, file: file, size: size, gaps: gaps}
+	m := &mend{job: j, url: j.URL, origin: j.URL, file: file, size: size, gaps: gaps}
 	if fs := t.Meta.Res.Files; len(fs) > 0 && fs[0] != nil && fs[0].Ctime != nil {
 		m.modified = *fs[0].Ctime
 	}
@@ -480,7 +483,7 @@ func (e *Engine) fetch(ctx context.Context, client *http.Client, f *os.File, url
 	}
 	// Another link may come from another server with its own dates, so only
 	// the URL the transfer was resolved from is held to its date.
-	if url == m.job.URL && !m.modified.IsZero() {
+	if url == m.origin && !m.modified.IsZero() {
 		if lm, err := http.ParseTime(resp.Header.Get("Last-Modified")); err == nil && !lm.Equal(m.modified) {
 			return otherFile("the file on the server has changed since this download began")
 		}

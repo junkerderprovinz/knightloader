@@ -371,10 +371,17 @@ func TestATransferOfATaskNoLongerListedIsDroppedAtBoot(t *testing.T) {
 // part again fails too.
 func failedPartWay(t *testing.T) (o *slowOrigin, e *Engine, u *updates, j Job, file, dir, state string) {
 	t.Helper()
+	o = newSlowOrigin(t, 16<<20)
+	e, u, j, file, dir, state = failedPartWayOn(t, o)
+	return o, e, u, j, file, dir, state
+}
+
+// failedPartWayOn is failedPartWay on an origin the test has set up first.
+func failedPartWayOn(t *testing.T, o *slowOrigin) (e *Engine, u *updates, j Job, file, dir, state string) {
+	t.Helper()
 	if raceEnabled {
 		t.Skip("gopeed v1.9.3 has internal data races in every real HTTP transfer; see startSlow")
 	}
-	o = newSlowOrigin(t, 16<<20)
 	dir, state = t.TempDir(), t.TempDir()
 	j = Job{TaskID: "t1", URL: o.srv.URL + "/big.bin?link=1", Conns: 4}
 	u = &updates{}
@@ -391,7 +398,7 @@ func failedPartWay(t *testing.T) (o *slowOrigin, e *Engine, u *updates, j Job, f
 	if file == "" {
 		t.Fatal("the failure named no file")
 	}
-	return o, e, u, j, file, dir, state
+	return e, u, j, file, dir, state
 }
 
 // settledSince reports whether a done or an error came after the first before
@@ -472,6 +479,17 @@ func TestADownloadCutOffPartWayCarriesOnAfterARestart(t *testing.T) {
 	if !e.Resumes(j.TaskID, file) {
 		t.Fatal("the restarted engine does not carry on with the cut-off download's file")
 	}
+	carriedOnFrom(t, o, e, u, j, file)
+}
+
+// A fresh link from another server answers with a Last-Modified of its own,
+// which says nothing about the file, so a cut-off download carries on from it.
+func TestACutOffDownloadCarriesOnFromAFreshLinkWithADateOfItsOwn(t *testing.T) {
+	t.Parallel()
+	o := newSlowOrigin(t, 16<<20)
+	o.dated.Store(true)
+	e, u, j, file, _, _ := failedPartWayOn(t, o)
+	t.Cleanup(func() { e.Close() })
 	carriedOnFrom(t, o, e, u, j, file)
 }
 

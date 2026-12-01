@@ -33,6 +33,9 @@ type slowOrigin struct {
 	// total, when set, is the file size Content-Range claims, as a server
 	// whose file has changed answers.
 	total atomic.Int64
+	// dated has it answer each link with a Last-Modified of its own, as the
+	// servers behind a hoster's fresh links do.
+	dated atomic.Bool
 
 	mu     sync.Mutex
 	ranges []string
@@ -78,6 +81,10 @@ func newSlowOrigin(t *testing.T, size int) *slowOrigin {
 		}
 		if ranged {
 			w.Header().Set("Accept-Ranges", "bytes")
+		}
+		if o.dated.Load() {
+			link, _ := strconv.Atoi(r.URL.Query().Get("link"))
+			w.Header().Set("Last-Modified", time.Date(2026, 1, 1+link, 0, 0, 0, 0, time.UTC).Format(http.TimeFormat))
 		}
 		w.Header().Set("Content-Length", strconv.Itoa(hi-lo+1))
 		if r.Header.Get("Range") != "" && ranged {
