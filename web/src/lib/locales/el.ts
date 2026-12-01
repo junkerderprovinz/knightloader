@@ -4766,7 +4766,7 @@ export const el: Dict = {
   'collector.filtered.reason.downloadedIn': 'κατέβηκε ήδη ως «{name}» στον φάκελο {folder} στις {finished}',
   'collector.filtered.downloadAnyway': 'Λήψη παρ’ όλα αυτά',
   'collector.filtered.origin.feed': 'από συνδρομή',
-  'task.waiting.quota': 'Not enough traffic left',
-  'overview.needs.diskFull': '{folder} is full',
-  'overview.needs.diskWaitHint': '{free} free. Downloads stopped for lack of space: {n}. Free up space there or choose another download folder.',
+  'task.waiting.quota': 'Δεν απομένει αρκετή κίνηση',
+  'overview.needs.diskFull': 'Ο φάκελος {folder} είναι γεμάτος',
+  'overview.needs.diskWaitHint': 'Ελεύθερα {free}. Λήψεις που σταμάτησαν λόγω έλλειψης χώρου: {n}. Ελευθέρωσε χώρο εκεί ή διάλεξε άλλο φάκελο λήψεων.',
 };

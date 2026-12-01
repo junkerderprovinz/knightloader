@@ -4775,7 +4775,7 @@ export const cs: Dict = {
   'collector.filtered.reason.downloadedIn': 'už staženo jako „{name}“ do složky {folder} dne {finished}',
   'collector.filtered.downloadAnyway': 'Přesto stáhnout',
   'collector.filtered.origin.feed': 'odběr',
-  'task.waiting.quota': 'Not enough traffic left',
-  'overview.needs.diskFull': '{folder} is full',
-  'overview.needs.diskWaitHint': '{free} free. Downloads stopped for lack of space: {n}. Free up space there or choose another download folder.',
+  'task.waiting.quota': 'Nezbývá dost přenosu',
+  'overview.needs.diskFull': 'Složka {folder} je plná',
+  'overview.needs.diskWaitHint': 'Volných {free}. Stahování zastavená kvůli nedostatku místa: {n}. Uvolni tam místo nebo vyber jinou složku pro stahování.',
 };

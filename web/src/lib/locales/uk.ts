@@ -4766,7 +4766,7 @@ export const uk: Dict = {
   'collector.filtered.reason.downloadedIn': 'уже завантажено як «{name}» у {folder} {finished}',
   'collector.filtered.downloadAnyway': 'Усе одно завантажити',
   'collector.filtered.origin.feed': 'з підписки',
-  'task.waiting.quota': 'Not enough traffic left',
-  'overview.needs.diskFull': '{folder} is full',
-  'overview.needs.diskWaitHint': '{free} free. Downloads stopped for lack of space: {n}. Free up space there or choose another download folder.',
+  'task.waiting.quota': 'Недостатньо залишку трафіку',
+  'overview.needs.diskFull': 'Тека {folder} заповнена',
+  'overview.needs.diskWaitHint': 'Вільно {free}. Зупинено завантажень через брак місця: {n}. Звільніть там місце або виберіть іншу теку завантажень.',
 };

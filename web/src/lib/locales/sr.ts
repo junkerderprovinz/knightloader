@@ -4779,7 +4779,7 @@ export const sr: Dict = {
   'collector.filtered.reason.downloadedIn': 'већ преузето {finished} као „{name}“ у {folder}',
   'collector.filtered.downloadAnyway': 'Ипак преузми',
   'collector.filtered.origin.feed': 'претплата',
-  'task.waiting.quota': 'Not enough traffic left',
-  'overview.needs.diskFull': '{folder} is full',
-  'overview.needs.diskWaitHint': '{free} free. Downloads stopped for lack of space: {n}. Free up space there or choose another download folder.',
+  'task.waiting.quota': 'Нема довољно преосталог саобраћаја',
+  'overview.needs.diskFull': 'Фасцикла {folder} је пуна',
+  'overview.needs.diskWaitHint': 'Слободно {free}. Преузимања заустављена због недостатка простора: {n}. Ослободи тамо простор или изабери другу фасциклу за преузимања.',
 };

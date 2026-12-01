@@ -4754,7 +4754,7 @@ export const fa: Dict = {
   'collector.filtered.reason.downloadedIn': 'پیش‌تر در {finished} با نام «{name}» در {folder} دانلود شده',
   'collector.filtered.downloadAnyway': 'دانلود در هر صورت',
   'collector.filtered.origin.feed': 'اشتراک',
-  'task.waiting.quota': 'Not enough traffic left',
-  'overview.needs.diskFull': '{folder} is full',
-  'overview.needs.diskWaitHint': '{free} free. Downloads stopped for lack of space: {n}. Free up space there or choose another download folder.',
+  'task.waiting.quota': 'ترافیک باقی‌مانده کافی نیست',
+  'overview.needs.diskFull': '{folder} پر است',
+  'overview.needs.diskWaitHint': '{free} آزاد. دانلودهایی که به خاطر کمبود جا متوقف شده‌اند: {n}. آنجا جا باز کن یا پوشه دانلود دیگری انتخاب کن.',
 };

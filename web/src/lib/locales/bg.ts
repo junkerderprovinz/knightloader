@@ -4766,7 +4766,7 @@ export const bg: Dict = {
   'collector.filtered.reason.downloadedIn': 'вече изтеглено като „{name}“ в {folder} на {finished}',
   'collector.filtered.downloadAnyway': 'Изтегли въпреки това',
   'collector.filtered.origin.feed': 'абонамент',
-  'task.waiting.quota': 'Not enough traffic left',
-  'overview.needs.diskFull': '{folder} is full',
-  'overview.needs.diskWaitHint': '{free} free. Downloads stopped for lack of space: {n}. Free up space there or choose another download folder.',
+  'task.waiting.quota': 'Няма достатъчно оставащ трафик',
+  'overview.needs.diskFull': 'Папката {folder} е пълна',
+  'overview.needs.diskWaitHint': 'Свободни {free}. Изтегляния, спрени поради липса на място: {n}. Освободи място там или избери друга папка за изтегляния.',
 };

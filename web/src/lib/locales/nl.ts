@@ -4748,7 +4748,7 @@ export const nl: Dict = {
   'collector.filtered.reason.downloadedIn': 'al gedownload als “{name}” naar {folder} op {finished}',
   'collector.filtered.downloadAnyway': 'Toch downloaden',
   'collector.filtered.origin.feed': 'abonnement',
-  'task.waiting.quota': 'Not enough traffic left',
-  'overview.needs.diskFull': '{folder} is full',
-  'overview.needs.diskWaitHint': '{free} free. Downloads stopped for lack of space: {n}. Free up space there or choose another download folder.',
+  'task.waiting.quota': 'Niet genoeg verkeer over',
+  'overview.needs.diskFull': '{folder} is vol',
+  'overview.needs.diskWaitHint': 'Nog {free} vrij. Downloads gestopt door ruimtegebrek: {n}. Maak daar ruimte vrij of kies een andere downloadmap.',
 };

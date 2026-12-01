@@ -4755,7 +4755,7 @@ export const pt: Dict = {
   'collector.filtered.reason.downloadedIn': 'já transferido como «{name}» para {folder} em {finished}',
   'collector.filtered.downloadAnyway': 'Transferir mesmo assim',
   'collector.filtered.origin.feed': 'subscrição',
-  'task.waiting.quota': 'Not enough traffic left',
-  'overview.needs.diskFull': '{folder} is full',
-  'overview.needs.diskWaitHint': '{free} free. Downloads stopped for lack of space: {n}. Free up space there or choose another download folder.',
+  'task.waiting.quota': 'Não resta tráfego suficiente',
+  'overview.needs.diskFull': 'A pasta {folder} está cheia',
+  'overview.needs.diskWaitHint': 'Restam {free} livres. Transferências paradas por falta de espaço: {n}. Liberta espaço aí ou escolhe outra pasta de transferências.',
 };

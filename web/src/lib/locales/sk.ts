@@ -4775,7 +4775,7 @@ export const sk: Dict = {
   'collector.filtered.reason.downloadedIn': 'už stiahnuté {finished} ako „{name}“ do priečinka {folder}',
   'collector.filtered.downloadAnyway': 'Napriek tomu stiahnuť',
   'collector.filtered.origin.feed': 'odber',
-  'task.waiting.quota': 'Not enough traffic left',
-  'overview.needs.diskFull': '{folder} is full',
-  'overview.needs.diskWaitHint': '{free} free. Downloads stopped for lack of space: {n}. Free up space there or choose another download folder.',
+  'task.waiting.quota': 'Nezostáva dosť prenosu',
+  'overview.needs.diskFull': 'Priečinok {folder} je plný',
+  'overview.needs.diskWaitHint': 'Voľných {free}. Sťahovania zastavené pre nedostatok miesta: {n}. Uvoľni tam miesto alebo vyber iný priečinok na sťahovanie.',
 };

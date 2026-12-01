@@ -4765,7 +4765,7 @@ export const ms: Dict = {
   'collector.filtered.reason.downloadedIn': 'sudah dimuat turun sebagai “{name}” ke {folder} pada {finished}',
   'collector.filtered.downloadAnyway': 'Muat turun juga',
   'collector.filtered.origin.feed': 'langganan',
-  'task.waiting.quota': 'Not enough traffic left',
-  'overview.needs.diskFull': '{folder} is full',
-  'overview.needs.diskWaitHint': '{free} free. Downloads stopped for lack of space: {n}. Free up space there or choose another download folder.',
+  'task.waiting.quota': 'Baki trafik tidak mencukupi',
+  'overview.needs.diskFull': '{folder} penuh',
+  'overview.needs.diskWaitHint': 'Tinggal {free} kosong. Muat turun yang terhenti kerana kekurangan ruang: {n}. Kosongkan ruang di sana atau pilih folder muat turun lain.',
 };

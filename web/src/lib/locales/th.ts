@@ -4764,7 +4764,7 @@ export const th: Dict = {
   'collector.filtered.reason.downloadedIn': 'ดาวน์โหลดแล้วในชื่อ “{name}” ไปที่ {folder} เมื่อ {finished}',
   'collector.filtered.downloadAnyway': 'ดาวน์โหลดอยู่ดี',
   'collector.filtered.origin.feed': 'การติดตาม',
-  'task.waiting.quota': 'Not enough traffic left',
-  'overview.needs.diskFull': '{folder} is full',
-  'overview.needs.diskWaitHint': '{free} free. Downloads stopped for lack of space: {n}. Free up space there or choose another download folder.',
+  'task.waiting.quota': 'ปริมาณที่เหลือไม่พอ',
+  'overview.needs.diskFull': '{folder} เต็มแล้ว',
+  'overview.needs.diskWaitHint': 'ว่าง {free} ดาวน์โหลดที่หยุดเพราะพื้นที่ไม่พอ: {n} เพิ่มพื้นที่ว่างที่นั่นหรือเลือกโฟลเดอร์ดาวน์โหลดอื่น',
 };

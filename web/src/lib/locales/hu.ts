@@ -4766,7 +4766,7 @@ export const hu: Dict = {
   'collector.filtered.reason.downloadedIn': 'már letöltve „{name}” néven ide: {folder} ({finished})',
   'collector.filtered.downloadAnyway': 'Letöltés mégis',
   'collector.filtered.origin.feed': 'feliratkozásból',
-  'task.waiting.quota': 'Not enough traffic left',
-  'overview.needs.diskFull': '{folder} is full',
-  'overview.needs.diskWaitHint': '{free} free. Downloads stopped for lack of space: {n}. Free up space there or choose another download folder.',
+  'task.waiting.quota': 'Nem maradt elég forgalom',
+  'overview.needs.diskFull': '{folder} megtelt',
+  'overview.needs.diskWaitHint': '{free} szabad. Helyhiány miatt leállt letöltések: {n}. Szabadíts fel ott helyet, vagy válassz másik letöltési mappát.',
 };

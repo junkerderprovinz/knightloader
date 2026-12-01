@@ -4749,7 +4749,7 @@ export const it: Dict = {
   'collector.filtered.reason.downloadedIn': 'già scaricato come «{name}» in {folder} il {finished}',
   'collector.filtered.downloadAnyway': 'Scarica comunque',
   'collector.filtered.origin.feed': 'abbonamento',
-  'task.waiting.quota': 'Not enough traffic left',
-  'overview.needs.diskFull': '{folder} is full',
-  'overview.needs.diskWaitHint': '{free} free. Downloads stopped for lack of space: {n}. Free up space there or choose another download folder.',
+  'task.waiting.quota': 'Non resta abbastanza traffico',
+  'overview.needs.diskFull': 'La cartella {folder} è piena',
+  'overview.needs.diskWaitHint': 'Restano {free} liberi. Download fermati per mancanza di spazio: {n}. Libera spazio lì o scegli un’altra cartella di download.',
 };

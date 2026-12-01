@@ -4762,7 +4762,7 @@ export const gl: Dict = {
   'collector.filtered.reason.downloadedIn': 'xa descargada como «{name}» en {folder} o {finished}',
   'collector.filtered.downloadAnyway': 'Descargar igualmente',
   'collector.filtered.origin.feed': 'subscrición',
-  'task.waiting.quota': 'Not enough traffic left',
-  'overview.needs.diskFull': '{folder} is full',
-  'overview.needs.diskWaitHint': '{free} free. Downloads stopped for lack of space: {n}. Free up space there or choose another download folder.',
+  'task.waiting.quota': 'Non queda tráfico abondo',
+  'overview.needs.diskFull': 'O cartafol {folder} está cheo',
+  'overview.needs.diskWaitHint': 'Quedan {free} libres. Descargas detidas por falta de espazo: {n}. Libera espazo aí ou escolle outro cartafol de descargas.',
 };

@@ -4753,7 +4753,7 @@ export const ko: Dict = {
   'collector.filtered.reason.downloadedIn': '이미 {finished}에 “{name}” 이름으로 {folder}에 다운로드됨',
   'collector.filtered.downloadAnyway': '그래도 다운로드',
   'collector.filtered.origin.feed': '구독',
-  'task.waiting.quota': 'Not enough traffic left',
-  'overview.needs.diskFull': '{folder} is full',
-  'overview.needs.diskWaitHint': '{free} free. Downloads stopped for lack of space: {n}. Free up space there or choose another download folder.',
+  'task.waiting.quota': '남은 트래픽 부족',
+  'overview.needs.diskFull': '{folder}이(가) 가득 찼습니다',
+  'overview.needs.diskWaitHint': '여유 {free}. 공간이 부족해 멈춘 다운로드: {n}. 그곳에 공간을 확보하거나 다른 저장 폴더를 선택하세요.',
 };

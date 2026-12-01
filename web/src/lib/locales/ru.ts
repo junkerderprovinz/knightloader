@@ -4745,7 +4745,7 @@ export const ru: Dict = {
   'collector.filtered.reason.downloadedIn': 'уже загружено как «{name}» в {folder} {finished}',
   'collector.filtered.downloadAnyway': 'Всё равно скачать',
   'collector.filtered.origin.feed': 'подписка',
-  'task.waiting.quota': 'Not enough traffic left',
-  'overview.needs.diskFull': '{folder} is full',
-  'overview.needs.diskWaitHint': '{free} free. Downloads stopped for lack of space: {n}. Free up space there or choose another download folder.',
+  'task.waiting.quota': 'Недостаточно оставшегося трафика',
+  'overview.needs.diskFull': 'Папка {folder} заполнена',
+  'overview.needs.diskWaitHint': 'Свободно {free}. Остановлено загрузок из-за нехватки места: {n}. Освободите там место или выберите другую папку загрузок.',
 };

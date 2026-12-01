@@ -4767,7 +4767,7 @@ export const lt: Dict = {
   'collector.filtered.reason.downloadedIn': 'jau atsisiųsta {finished} kaip „{name}“ į aplanką {folder}',
   'collector.filtered.downloadAnyway': 'Vis tiek atsisiųsti',
   'collector.filtered.origin.feed': 'prenumerata',
-  'task.waiting.quota': 'Not enough traffic left',
-  'overview.needs.diskFull': '{folder} is full',
-  'overview.needs.diskWaitHint': '{free} free. Downloads stopped for lack of space: {n}. Free up space there or choose another download folder.',
+  'task.waiting.quota': 'Liko per mažai srauto',
+  'overview.needs.diskFull': 'Aplankas {folder} pilnas',
+  'overview.needs.diskWaitHint': 'Laisva {free}. Dėl vietos trūkumo sustabdyti atsisiuntimai: {n}. Atlaisvink ten vietos arba pasirink kitą atsisiuntimų aplanką.',
 };

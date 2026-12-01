@@ -4764,7 +4764,7 @@ export const tr: Dict = {
   'collector.filtered.reason.downloadedIn': '{finished} tarihinde “{name}” olarak {folder} klasörüne zaten indirildi',
   'collector.filtered.downloadAnyway': 'Yine de indir',
   'collector.filtered.origin.feed': 'abonelikten',
-  'task.waiting.quota': 'Not enough traffic left',
-  'overview.needs.diskFull': '{folder} is full',
-  'overview.needs.diskWaitHint': '{free} free. Downloads stopped for lack of space: {n}. Free up space there or choose another download folder.',
+  'task.waiting.quota': 'Yeterli trafik kalmadı',
+  'overview.needs.diskFull': '{folder} dolu',
+  'overview.needs.diskWaitHint': '{free} boş. Yer kalmadığı için duran indirmeler: {n}. Orada yer aç ya da başka bir indirme klasörü seç.',
 };

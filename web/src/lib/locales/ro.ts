@@ -4774,7 +4774,7 @@ export const ro: Dict = {
   'collector.filtered.reason.downloadedIn': 'deja descărcat ca „{name}” în {folder} pe {finished}',
   'collector.filtered.downloadAnyway': 'Descarcă oricum',
   'collector.filtered.origin.feed': 'abonament',
-  'task.waiting.quota': 'Not enough traffic left',
-  'overview.needs.diskFull': '{folder} is full',
-  'overview.needs.diskWaitHint': '{free} free. Downloads stopped for lack of space: {n}. Free up space there or choose another download folder.',
+  'task.waiting.quota': 'Nu a mai rămas destul trafic',
+  'overview.needs.diskFull': 'Dosarul {folder} este plin',
+  'overview.needs.diskWaitHint': '{free} liberi. Descărcări oprite din lipsă de spațiu: {n}. Eliberează spațiu acolo sau alege alt dosar de descărcare.',
 };

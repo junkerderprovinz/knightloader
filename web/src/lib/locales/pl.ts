@@ -4750,7 +4750,7 @@ export const pl: Dict = {
   'collector.filtered.reason.downloadedIn': 'już pobrany jako „{name}” do folderu {folder} dnia {finished}',
   'collector.filtered.downloadAnyway': 'Pobierz mimo to',
   'collector.filtered.origin.feed': 'subskrypcja',
-  'task.waiting.quota': 'Not enough traffic left',
-  'overview.needs.diskFull': '{folder} is full',
-  'overview.needs.diskWaitHint': '{free} free. Downloads stopped for lack of space: {n}. Free up space there or choose another download folder.',
+  'task.waiting.quota': 'Za mało pozostałego transferu',
+  'overview.needs.diskFull': 'Folder {folder} jest pełny',
+  'overview.needs.diskWaitHint': 'Wolne: {free}. Pobierania zatrzymane z braku miejsca: {n}. Zwolnij tam miejsce albo wybierz inny folder pobierania.',
 };

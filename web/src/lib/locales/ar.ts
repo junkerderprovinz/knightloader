@@ -4763,7 +4763,7 @@ export const ar: Dict = {
   'collector.filtered.reason.downloadedIn': 'نُزِّل من قبل باسم «{name}» إلى {folder} في {finished}',
   'collector.filtered.downloadAnyway': 'تنزيل رغم ذلك',
   'collector.filtered.origin.feed': 'اشتراك',
-  'task.waiting.quota': 'Not enough traffic left',
-  'overview.needs.diskFull': '{folder} is full',
-  'overview.needs.diskWaitHint': '{free} free. Downloads stopped for lack of space: {n}. Free up space there or choose another download folder.',
+  'task.waiting.quota': 'الرصيد المتبقي غير كافٍ',
+  'overview.needs.diskFull': '{folder} ممتلئ',
+  'overview.needs.diskWaitHint': 'المتاح {free}. التنزيلات المتوقفة لنقص المساحة: {n}. أفرغ مساحة هناك أو اختر مجلد تنزيل آخر.',
 };

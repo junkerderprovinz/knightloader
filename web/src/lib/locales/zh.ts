@@ -4749,7 +4749,7 @@ export const zh: Dict = {
   'collector.filtered.reason.downloadedIn': '已于 {finished} 以“{name}”下载到 {folder}',
   'collector.filtered.downloadAnyway': '仍然下载',
   'collector.filtered.origin.feed': '订阅',
-  'task.waiting.quota': 'Not enough traffic left',
-  'overview.needs.diskFull': '{folder} is full',
-  'overview.needs.diskWaitHint': '{free} free. Downloads stopped for lack of space: {n}. Free up space there or choose another download folder.',
+  'task.waiting.quota': '剩余流量不足',
+  'overview.needs.diskFull': '{folder} 已满',
+  'overview.needs.diskWaitHint': '剩余 {free}。因空间不足而停止的下载：{n}。请在那里腾出空间，或选择其他下载文件夹。',
 };

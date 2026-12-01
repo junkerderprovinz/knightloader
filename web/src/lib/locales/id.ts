@@ -4765,7 +4765,7 @@ export const id: Dict = {
   'collector.filtered.reason.downloadedIn': 'sudah diunduh sebagai “{name}” ke {folder} pada {finished}',
   'collector.filtered.downloadAnyway': 'Tetap unduh',
   'collector.filtered.origin.feed': 'langganan',
-  'task.waiting.quota': 'Not enough traffic left',
-  'overview.needs.diskFull': '{folder} is full',
-  'overview.needs.diskWaitHint': '{free} free. Downloads stopped for lack of space: {n}. Free up space there or choose another download folder.',
+  'task.waiting.quota': 'Sisa trafik tidak cukup',
+  'overview.needs.diskFull': '{folder} penuh',
+  'overview.needs.diskWaitHint': 'Tersisa {free}. Unduhan yang berhenti karena kekurangan ruang: {n}. Kosongkan ruang di sana atau pilih folder unduhan lain.',
 };

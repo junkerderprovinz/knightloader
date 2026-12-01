@@ -4765,7 +4765,7 @@ export const sv: Dict = {
   'collector.filtered.reason.downloadedIn': 'redan nedladdad som ”{name}” till {folder} den {finished}',
   'collector.filtered.downloadAnyway': 'Ladda ned ändå',
   'collector.filtered.origin.feed': 'prenumeration',
-  'task.waiting.quota': 'Not enough traffic left',
-  'overview.needs.diskFull': '{folder} is full',
-  'overview.needs.diskWaitHint': '{free} free. Downloads stopped for lack of space: {n}. Free up space there or choose another download folder.',
+  'task.waiting.quota': 'Inte tillräckligt med trafik kvar',
+  'overview.needs.diskFull': '{folder} är full',
+  'overview.needs.diskWaitHint': '{free} ledigt. Nedladdningar stoppade på grund av platsbrist: {n}. Frigör utrymme där eller välj en annan nedladdningsmapp.',
 };

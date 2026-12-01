@@ -4751,7 +4751,7 @@ export const da: Dict = {
   'collector.filtered.reason.downloadedIn': 'allerede downloadet som „{name}“ til {folder} den {finished}',
   'collector.filtered.downloadAnyway': 'Download alligevel',
   'collector.filtered.origin.feed': 'abonnement',
-  'task.waiting.quota': 'Not enough traffic left',
-  'overview.needs.diskFull': '{folder} is full',
-  'overview.needs.diskWaitHint': '{free} free. Downloads stopped for lack of space: {n}. Free up space there or choose another download folder.',
+  'task.waiting.quota': 'Ikke nok trafik tilbage',
+  'overview.needs.diskFull': '{folder} er fuld',
+  'overview.needs.diskWaitHint': '{free} ledig. Downloads stoppet på grund af pladsmangel: {n}. Frigør plads der eller vælg en anden downloadmappe.',
 };
