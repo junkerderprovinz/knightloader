@@ -1320,6 +1320,7 @@ export const cs: Dict = {
   'accounts.col.traffic': 'Zbývající přenos',
   'accounts.tier.premium': 'Premium',
   'accounts.tier.free': 'Zdarma',
+  'accounts.trafficLeft': 'Zbývá {left}',
   'accounts.trafficLeftOf': 'Zbývá {left} z {total}',
   'accounts.trafficLeftPercent': 'Zbývá {n} %',
   'accounts.trafficUsedTotal': 'staženo {used}',

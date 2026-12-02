@@ -1320,6 +1320,7 @@ export const is: Dict = {
   'accounts.col.traffic': 'Gagnamagn eftir',
   'accounts.tier.premium': 'Premium',
   'accounts.tier.free': 'Ókeypis',
+  'accounts.trafficLeft': '{left} eftir',
   'accounts.trafficLeftOf': '{left} af {total} eftir',
   'accounts.trafficLeftPercent': '{n} % eftir',
   'accounts.trafficUsedTotal': '{used} sótt',

@@ -1320,6 +1320,7 @@ export const zh: Dict = {
   'accounts.col.traffic': '剩余流量',
   'accounts.tier.premium': '高级',
   'accounts.tier.free': '免费',
+  'accounts.trafficLeft': '剩余 {left}',
   'accounts.trafficLeftOf': '剩余 {left} / {total}',
   'accounts.trafficLeftPercent': '剩余 {n}%',
   'accounts.trafficUsedTotal': '已下载 {used}',

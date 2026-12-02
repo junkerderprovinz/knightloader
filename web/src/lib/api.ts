@@ -3152,6 +3152,10 @@ export interface HosterLogin {
   expiry?: string;
   trafficLeft?: number;
   trafficMax?: number;
+  /** The hoster stated a remainder, including zero. Absent means it said nothing. */
+  trafficKnown?: boolean;
+  /** RFC3339, when a daily allowance comes back. */
+  quotaReset?: string;
   /** A login KnightLoader signs in with itself whose client could not use it,
    *  so JDownloader has it and `status` is what JD thinks. */
   handedOver?: boolean;

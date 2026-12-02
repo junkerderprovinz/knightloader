@@ -1320,6 +1320,7 @@ export const sv: Dict = {
   'accounts.col.traffic': 'Trafik kvar',
   'accounts.tier.premium': 'Premium',
   'accounts.tier.free': 'Gratis',
+  'accounts.trafficLeft': '{left} kvar',
   'accounts.trafficLeftOf': '{left} av {total} kvar',
   'accounts.trafficLeftPercent': '{n} % kvar',
   'accounts.trafficUsedTotal': '{used} nedladdat',

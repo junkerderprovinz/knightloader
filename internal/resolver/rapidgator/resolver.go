@@ -37,8 +37,10 @@ const prio = 60
 const maxConns = 5
 
 // filePath is a file page: a 32-digit hex id or an older numeric one,
-// optionally followed by the file's name.
-var filePath = regexp.MustCompile(`^/file/([0-9a-fA-F]{32}|\d+)(?:/[^/]*)?$`)
+// optionally followed by the file's name. Some link lists append their own
+// path after the name, such as /tag/example.org, so anything after the id
+// is accepted: it names the file, not the download.
+var filePath = regexp.MustCompile(`^/file/([0-9a-fA-F]{32}|\d+)(?:/.*)?$`)
 
 // Normalize writes a Rapidgator file link of any domain as
 // https://rapidgator.net/file/ID. It reports false for anything else, a

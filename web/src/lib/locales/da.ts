@@ -1320,6 +1320,7 @@ export const da: Dict = {
   'accounts.col.traffic': 'Resterende trafik',
   'accounts.tier.premium': 'Premium',
   'accounts.tier.free': 'Gratis',
+  'accounts.trafficLeft': '{left} tilbage',
   'accounts.trafficLeftOf': '{left} af {total} tilbage',
   'accounts.trafficLeftPercent': '{n} % tilbage',
   'accounts.trafficUsedTotal': '{used} hentet',

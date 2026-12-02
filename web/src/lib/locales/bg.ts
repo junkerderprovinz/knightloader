@@ -1321,6 +1321,7 @@ export const bg: Dict = {
   'accounts.col.traffic': 'Оставащ трафик',
   'accounts.tier.premium': 'Премиум',
   'accounts.tier.free': 'Безплатен',
+  'accounts.trafficLeft': 'Остават {left}',
   'accounts.trafficLeftOf': 'Остават {left} от {total}',
   'accounts.trafficLeftPercent': 'Остават {n}%',
   'accounts.trafficUsedTotal': 'изтеглени {used}',

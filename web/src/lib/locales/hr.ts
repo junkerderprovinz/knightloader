@@ -1320,6 +1320,7 @@ export const hr: Dict = {
   'accounts.col.traffic': 'Preostali promet',
   'accounts.tier.premium': 'Premium',
   'accounts.tier.free': 'Besplatno',
+  'accounts.trafficLeft': 'Preostalo {left}',
   'accounts.trafficLeftOf': 'Preostalo {left} od {total}',
   'accounts.trafficLeftPercent': 'Preostalo {n} %',
   'accounts.trafficUsedTotal': 'preuzeto {used}',

@@ -72,7 +72,7 @@ func (a *App) accountRoutableLocked(resolverID string) bool {
 // usable, and the service must not have switched off the link's site. Caller
 // holds a.mu.
 func (a *App) routableForLocked(resolverID, url string) bool {
-	return a.accountRoutableLocked(resolverID) && !a.siteBenchedLocked(resolverID, url)
+	return a.accountRoutableLocked(resolverID) && !a.siteBenchedLocked(resolverID, url) && !a.quotaBlocksLocked(resolverID, url)
 }
 
 // hasUnroutableMatchLocked reports whether the task's link matches at least

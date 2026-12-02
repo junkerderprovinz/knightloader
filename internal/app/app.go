@@ -516,6 +516,15 @@ type App struct {
 	// said it has switched that site off or used up its volume for it (see
 	// benchSiteLocked). Under mu.
 	siteBench map[serviceSite]siteBan
+	// quotaHold is a host whose own daily allowance is spent, keyed by its
+	// canonical site. Its own client and JDownloader wait until the time;
+	// other hosts are not in the map. Under mu.
+	quotaHold map[string]ownQuota
+	// quotaResumed is a host whose downloads were put back once this process
+	// saw traffic, so a later reading does not start them all again. Under mu.
+	quotaResumed map[string]bool
+	// quotaTimer is the armed release of each held host. Under mu.
+	quotaTimer map[string]*time.Timer
 	// stamps hands out the CreatedAt of every link that enters the list. It
 	// has its own lock.
 	stamps stagedAt
@@ -607,27 +616,30 @@ func NewWithKey(dataDir string, key *appkey.Key) (*App, error) {
 		return nil, err
 	}
 	a := &App{
-		Store:      st,
-		Hub:        hub.New(),
-		Registry:   resolver.NewRegistry(),
-		Settings:   cfg,
-		Federation: fed,
-		ClipWatch:  clipwatch.Open(filepath.Join(dataDir, "clipwatch.json"), time.Now()),
-		DataDir:    dataDir,
-		AppKey:     key,
-		dlDir:      filepath.Join(dataDir, settings.DownloadsDirName),
-		Throttle:   throttle.New(),
-		tasks:      map[string]*core.Task{},
-		saved:      map[string]uint64{},
-		shown:      map[string]uint64{},
-		active:     map[string]bool{},
-		started:    map[string]bool{},
-		rerouting:  map[string]bool{},
-		fellBack:   map[string]map[string]bool{},
-		moving:     map[string]bool{},
-		startNow:   map[string]bool{},
-		siteBench:  map[serviceSite]siteBan{},
-		debrid:     map[string]backend{},
+		Store:        st,
+		Hub:          hub.New(),
+		Registry:     resolver.NewRegistry(),
+		Settings:     cfg,
+		Federation:   fed,
+		ClipWatch:    clipwatch.Open(filepath.Join(dataDir, "clipwatch.json"), time.Now()),
+		DataDir:      dataDir,
+		AppKey:       key,
+		dlDir:        filepath.Join(dataDir, settings.DownloadsDirName),
+		Throttle:     throttle.New(),
+		tasks:        map[string]*core.Task{},
+		saved:        map[string]uint64{},
+		shown:        map[string]uint64{},
+		active:       map[string]bool{},
+		started:      map[string]bool{},
+		rerouting:    map[string]bool{},
+		fellBack:     map[string]map[string]bool{},
+		moving:       map[string]bool{},
+		startNow:     map[string]bool{},
+		siteBench:    map[serviceSite]siteBan{},
+		quotaHold:    map[string]ownQuota{},
+		quotaResumed: map[string]bool{},
+		quotaTimer:   map[string]*time.Timer{},
+		debrid:       map[string]backend{},
 	}
 	a.usenetDial = &usenetDialer{a}
 	a.latestYtdlp = mediatools.CheckLatest
@@ -808,8 +820,10 @@ func NewWithKey(dataDir string, key *appkey.Key) (*App, error) {
 		return nil, err
 	}
 	// Checked before any row is rewritten: whether the last process was
-	// downloading decides the resume policy.
-	queueWasLive := false
+	// downloading decides the resume policy. A queue whose downloads waited
+	// only on a spent daily allowance was playing too.
+	holds := a.readQuotaHolds()
+	queueWasLive := slices.ContainsFunc(holds, func(r quotaHoldRecord) bool { return r.Waited })
 	for _, t := range existing {
 		if t.Status == core.StatusRunning {
 			queueWasLive = true
@@ -823,6 +837,15 @@ func NewWithKey(dataDir string, key *appkey.Key) (*App, error) {
 	for _, t := range existing {
 		named := cutStoredName(t)
 		changed, enqueue := a.reviveOnBoot(t, resume, queueWasLive)
+		// A row a container or a watched list named before Filename existed
+		// keeps that name explicitly from here on, so the engine writes it from
+		// the start instead of the hoster's shorter answer. Finished rows are
+		// left alone; renaming those is not what a boot should do.
+		if t.Filename == "" && t.Status != core.StatusDone && t.Status != core.StatusError &&
+			arrivedNameIsFinal(t) && t.Name != "" && t.Name != t.URL {
+			t.Filename = t.Name
+			changed = true
+		}
 		// A host saved under one of a hoster's other domains shows under its
 		// main one, as a link added now does.
 		if h := hostalias.Canonical(t.Host); h != t.Host {
@@ -836,7 +859,13 @@ func NewWithKey(dataDir string, key *appkey.Key) (*App, error) {
 			requeue = append(requeue, t.ID)
 		}
 		countTorrentFiles(t)
+		// An account check started by the rewire above can already be running,
+		// and its pass over the list (refreshPremiumHolds) walks this map. The
+		// lock keeps that walk from meeting a write, which the runtime treats
+		// as fatal.
+		a.mu.Lock()
 		a.tasks[t.ID] = t
+		a.mu.Unlock()
 		a.restoreServiceJob(t)
 		// Only live tasks are filed: pasting a finished or failed download again
 		// is a second attempt, not a duplicate.
@@ -874,6 +903,13 @@ func NewWithKey(dataDir string, key *appkey.Key) (*App, error) {
 		a.manualHalt = true
 	}
 	a.mu.Unlock()
+	// A spent daily allowance outlives the process that noticed it. The holds
+	// are read back before the scheduler's first pass, so the queue does not
+	// start on a hoster whose allowance is still gone.
+	a.restoreQuotaHolds(holds)
+	// After the list is whole, so an account check that already saw traffic
+	// can put back the downloads it had nothing to put back earlier.
+	a.resumeHeldQuotas()
 	// Everything below starts only now that the task list is whole.
 	//
 	// The schedule's first pass halts or throttles at once, and it is also what
@@ -1083,6 +1119,9 @@ func (a *App) Close() error {
 	if a.cancel != nil {
 		a.cancel()
 	}
+	a.stopQuotaReleases()
+	// After the releases stop, or one could write the holds back unmarked.
+	a.markQuotaWaits()
 	// Leave the group and stop announcing on the network.
 	if a.Federation != nil {
 		a.Federation.SetGroup(nil)

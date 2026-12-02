@@ -20,8 +20,13 @@ type Account struct {
 	Premium bool
 	Expiry  time.Time
 	// TrafficLeft and TrafficMax are bytes. TrafficMax is 0 where the hoster
-	// names no total.
+	// names no total. TrafficKnown is set when the hoster stated a remainder,
+	// including zero, so a missing figure stays distinct from none left.
 	TrafficLeft, TrafficMax int64
+	TrafficKnown            bool
+	// QuotaReset is when a used-up daily allowance comes back, or zero when
+	// the hoster does not say.
+	QuotaReset time.Time
 }
 
 // Status is what the hoster made of the stored login the last time it was
@@ -50,6 +55,10 @@ type Status struct {
 	Expiry  time.Time
 	// TrafficLeft and TrafficMax are bytes, as in Account.
 	TrafficLeft, TrafficMax int64
+	TrafficKnown            bool
+	// QuotaReset is when a used-up daily allowance comes back, or zero when
+	// the hoster does not say.
+	QuotaReset time.Time
 }
 
 // CodeAsk is why a login waits for the one-time code of a second factor.
@@ -325,8 +334,15 @@ func (l *Login) record(user, pass string, s Session, err error, coded bool) {
 		l.asked = nil
 		l.current = s
 		a := s.Account
+		reset := a.QuotaReset
+		// A download that already hit the limit named a reset the account
+		// reading does not repeat. Keep it until the hoster names its own.
+		if reset.IsZero() {
+			reset = l.status.QuotaReset
+		}
 		l.status = Status{Checked: true, Premium: a.Premium, Expiry: a.Expiry,
-			TrafficLeft: a.TrafficLeft, TrafficMax: a.TrafficMax}
+			TrafficLeft: a.TrafficLeft, TrafficMax: a.TrafficMax,
+			TrafficKnown: a.TrafficKnown, QuotaReset: reset}
 	}
 	changed := before.Checked != l.status.Checked || before.Refused != l.status.Refused || before.Premium != l.status.Premium ||
 		before.Code != l.status.Code
@@ -352,6 +368,20 @@ func (l *Login) RestoreSession(token string) {
 	}
 	l.current = Session{Token: token, User: l.user, Password: l.pass, at: time.Now()}
 	l.coded, l.asked = true, nil
+}
+
+// NoteReset remembers when the daily allowance comes back, so the accounts
+// page can say so before the next account reading. The allowance is spent,
+// so what the last reading listed is no longer there to download.
+func (l *Login) NoteReset(reset time.Time) {
+	if !reset.After(time.Now()) {
+		return
+	}
+	l.mu.Lock()
+	l.status.QuotaReset = reset
+	l.status.TrafficLeft = 0
+	l.status.TrafficKnown = true
+	l.mu.Unlock()
 }
 
 // Bench takes the login out of routing for d, so the next links go another

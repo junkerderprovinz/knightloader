@@ -1320,6 +1320,7 @@ export const ca: Dict = {
   'accounts.col.traffic': 'Trànsit restant',
   'accounts.tier.premium': 'Premium',
   'accounts.tier.free': 'Gratuït',
+  'accounts.trafficLeft': 'Queden {left}',
   'accounts.trafficLeftOf': 'Queden {left} de {total}',
   'accounts.trafficLeftPercent': 'Queda el {n}%',
   'accounts.trafficUsedTotal': '{used} baixats',

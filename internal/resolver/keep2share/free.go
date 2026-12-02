@@ -196,6 +196,11 @@ func (e apiError) free() error {
 // FreeResolver claims every file link of its site for a free download.
 type FreeResolver struct {
 	Host Host
+	// Skip reports that the premium login is waiting for its daily allowance.
+	// The free client would ask for a captcha for the same files, so it
+	// claims nothing until the allowance is back. Nil when there is no
+	// premium login to wait for.
+	Skip func() bool
 }
 
 var _ resolver.Resolver = FreeResolver{}
@@ -205,6 +210,9 @@ func (r FreeResolver) Info() resolver.Info {
 }
 
 func (r FreeResolver) Match(raw string) bool {
+	if r.Skip != nil && r.Skip() {
+		return false
+	}
 	_, ok := r.Host.Normalize(raw)
 	return ok
 }

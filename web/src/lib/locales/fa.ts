@@ -1320,6 +1320,7 @@ export const fa: Dict = {
   'accounts.col.traffic': 'ترافیک باقی‌مانده',
   'accounts.tier.premium': 'پریمیوم',
   'accounts.tier.free': 'رایگان',
+  'accounts.trafficLeft': '{left} باقی مانده',
   'accounts.trafficLeftOf': '{left} از {total} باقی مانده',
   'accounts.trafficLeftPercent': '{n}٪ باقی مانده',
   'accounts.trafficUsedTotal': '{used} دانلود شده',

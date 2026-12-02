@@ -1320,6 +1320,7 @@ export const sr: Dict = {
   'accounts.col.traffic': 'Преостали саобраћај',
   'accounts.tier.premium': 'Премијум',
   'accounts.tier.free': 'Бесплатно',
+  'accounts.trafficLeft': 'Преостало {left}',
   'accounts.trafficLeftOf': 'Преостало {left} од {total}',
   'accounts.trafficLeftPercent': 'Преостало {n} %',
   'accounts.trafficUsedTotal': 'преузето {used}',

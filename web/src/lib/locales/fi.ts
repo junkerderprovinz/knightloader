@@ -1320,6 +1320,7 @@ export const fi: Dict = {
   'accounts.col.traffic': 'Liikennettä jäljellä',
   'accounts.tier.premium': 'Premium',
   'accounts.tier.free': 'Ilmainen',
+  'accounts.trafficLeft': 'Jäljellä {left}',
   'accounts.trafficLeftOf': 'Jäljellä {left} / {total}',
   'accounts.trafficLeftPercent': 'Jäljellä {n} %',
   'accounts.trafficUsedTotal': 'ladattu {used}',

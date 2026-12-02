@@ -1320,6 +1320,7 @@ export const ms: Dict = {
   'accounts.col.traffic': 'Trafik berbaki',
   'accounts.tier.premium': 'Premium',
   'accounts.tier.free': 'Percuma',
+  'accounts.trafficLeft': 'Baki {left}',
   'accounts.trafficLeftOf': 'Baki {left} daripada {total}',
   'accounts.trafficLeftPercent': 'Baki {n}%',
   'accounts.trafficUsedTotal': '{used} dimuat turun',

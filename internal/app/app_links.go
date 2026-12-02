@@ -118,6 +118,11 @@ type intake struct {
 	// LinkBatchOptions.File).
 	file bool
 
+	// nameFinal says the name the link came with is the file's name, not a
+	// placeholder the hoster may replace. Containers, Click'n'Load handovers
+	// and a watched file's list bring names of their own.
+	nameFinal bool
+
 	// choice is the batch's own choice for a yt-dlp link's rows (see
 	// LinkBatchOptions.Choice), and preset the one it stages with in place of
 	// the host's (LinkBatchOptions.Preset).
@@ -182,6 +187,9 @@ func (a *App) stageResolvedLinks(links []resolver.Result, in intake) []*core.Tas
 	var verdicts []verdict
 	var probes sync.WaitGroup
 	in.sizeProbes = &probes
+	// A resolved source already knows the file's name; it is not a placeholder
+	// for the hoster's answer.
+	in.nameFinal = true
 	seen := map[string]bool{}
 	b := &bucket{}
 	for _, l := range links {
@@ -833,6 +841,19 @@ func namedTakeover(t *core.Task) bool {
 	return t.BrowserFile && filename(t) != ""
 }
 
+// arrivedNameIsFinal reports whether t's name came from a source that supplies
+// the file's own name, such as a container or a list dropped in the watched
+// folder, rather than from a hoster's answer that may be shorter. Names from
+// these entrances are stored as Filename while staging, so the engine writes
+// them from the start.
+func arrivedNameIsFinal(t *core.Task) bool {
+	switch t.Origin {
+	case OriginContainer, OriginCnL, OriginWatch:
+		return true
+	}
+	return false
+}
+
 // stagedAt hands out the moments links enter the list, each one later than
 // the last. Dispatch starts links in CreatedAt order, and on Windows time.Now
 // moves in steps of about half a millisecond, so a batch staged within one
@@ -958,6 +979,12 @@ func (a *App) stage(u, name string, sizeHint int64, in intake) *core.Task {
 		t.Name = cand.Filename
 	}
 	t.BrowserFile = in.file
+	// A name a resolved source brought is the file's name from the start. The
+	// hoster's answer is often shorter, and a watcher that files the finished
+	// download would take the short one before a rename could fix it.
+	if in.nameFinal && cand.Filename != "" && cand.Filename != u {
+		t.Filename = cand.Filename
+	}
 	t.ResolverPin = in.pin
 	if sizeHint > 0 {
 		t.Size = sizeHint

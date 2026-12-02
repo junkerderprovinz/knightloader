@@ -1320,6 +1320,7 @@ export const ko: Dict = {
   'accounts.col.traffic': '남은 트래픽',
   'accounts.tier.premium': '프리미엄',
   'accounts.tier.free': '무료',
+  'accounts.trafficLeft': '{left} 남음',
   'accounts.trafficLeftOf': '{total} 중 {left} 남음',
   'accounts.trafficLeftPercent': '{n}% 남음',
   'accounts.trafficUsedTotal': '{used} 내려받음',

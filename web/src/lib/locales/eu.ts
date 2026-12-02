@@ -1321,6 +1321,7 @@ export const eu: Dict = {
   'accounts.col.traffic': 'Gainerako trafikoa',
   'accounts.tier.premium': 'Premium',
   'accounts.tier.free': 'Doakoa',
+  'accounts.trafficLeft': '{left} geratzen da',
   'accounts.trafficLeftOf': '{total}(e)tik {left} geratzen da',
   'accounts.trafficLeftPercent': '%{n} geratzen da',
   'accounts.trafficUsedTotal': '{used} deskargatuta',

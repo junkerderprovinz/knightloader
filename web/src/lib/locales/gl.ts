@@ -1320,6 +1320,7 @@ export const gl: Dict = {
   'accounts.col.traffic': 'Tráfico restante',
   'accounts.tier.premium': 'Premium',
   'accounts.tier.free': 'Gratuíto',
+  'accounts.trafficLeft': 'Quedan {left}',
   'accounts.trafficLeftOf': 'Quedan {left} de {total}',
   'accounts.trafficLeftPercent': 'Queda o {n}%',
   'accounts.trafficUsedTotal': '{used} descargados',

@@ -1322,6 +1322,7 @@ export const ro: Dict = {
   'accounts.col.traffic': 'Trafic rămas',
   'accounts.tier.premium': 'Premium',
   'accounts.tier.free': 'Gratuit',
+  'accounts.trafficLeft': 'Au rămas {left}',
   'accounts.trafficLeftOf': 'Au rămas {left} din {total}',
   'accounts.trafficLeftPercent': 'Au rămas {n}%',
   'accounts.trafficUsedTotal': '{used} descărcați',

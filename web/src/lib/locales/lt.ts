@@ -1321,6 +1321,7 @@ export const lt: Dict = {
   'accounts.col.traffic': 'Likęs srautas',
   'accounts.tier.premium': 'Premium',
   'accounts.tier.free': 'Nemokamas',
+  'accounts.trafficLeft': 'Liko {left}',
   'accounts.trafficLeftOf': 'Liko {left} iš {total}',
   'accounts.trafficLeftPercent': 'Liko {n} %',
   'accounts.trafficUsedTotal': 'atsisiųsta {used}',

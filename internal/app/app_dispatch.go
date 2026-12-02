@@ -1163,7 +1163,15 @@ func (a *App) engineJobLocked(t *core.Task, cfg settings.Settings, url string, h
 		RefusePages:     t.Resolver == "http",
 		Sources:         a.sourcesLocked(t, cfg, conns),
 	}
-	if namedTakeover(t) {
+	// A name the caller asked for is the file name, and it goes on the job so
+	// the bytes are written under it from the start. Renaming after the
+	// download is too late for a watcher that files the finished file first.
+	// A name a resolved source brought is stored the same way at staging (see
+	// intake.nameFinal), so this one test covers both. Everything else leaves
+	// the name to the direct link, whose answer is the file the hoster serves.
+	if want := strings.TrimSpace(t.Filename); want != "" {
+		job.Name = want
+	} else if namedTakeover(t) {
 		job.Name = t.Name
 	}
 	return job

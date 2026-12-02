@@ -1321,6 +1321,7 @@ export const el: Dict = {
   'accounts.col.traffic': 'Απομένουσα κίνηση',
   'accounts.tier.premium': 'Premium',
   'accounts.tier.free': 'Δωρεάν',
+  'accounts.trafficLeft': 'Απομένουν {left}',
   'accounts.trafficLeftOf': 'Απομένουν {left} από {total}',
   'accounts.trafficLeftPercent': 'Απομένει {n}%',
   'accounts.trafficUsedTotal': '{used} έχουν ληφθεί',

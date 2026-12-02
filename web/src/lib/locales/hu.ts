@@ -1321,6 +1321,7 @@ export const hu: Dict = {
   'accounts.col.traffic': 'Hátralévő forgalom',
   'accounts.tier.premium': 'Prémium',
   'accounts.tier.free': 'Ingyenes',
+  'accounts.trafficLeft': '{left} maradt',
   'accounts.trafficLeftOf': '{total} keretből {left} maradt',
   'accounts.trafficLeftPercent': '{n}% maradt',
   'accounts.trafficUsedTotal': '{used} letöltve',

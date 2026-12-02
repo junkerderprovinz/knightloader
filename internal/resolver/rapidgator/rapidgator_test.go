@@ -35,6 +35,11 @@ func TestEveryDomainAndLinkFormIsClaimedAndWrittenTheSameWay(t *testing.T) {
 		{"https://rapidgator.asia/file/" + fileID, "https://rapidgator.net/file/" + fileID},
 		{"https://rapidgator.net/file/0001234422B3E37D648EA406D833C1D6", "https://rapidgator.net/file/" + fileID},
 		{"http://rapidgator.net/file/10126555/ElBatallon.avi.html", "https://rapidgator.net/file/10126555"},
+		// Link lists append their own path after the file name; the id still
+		// names the same file, so the premium login can fetch it.
+		{"https://rapidgator.net/file/" + fileID + "/x.html/tag/example.org", "https://rapidgator.net/file/" + fileID},
+		{"https://rapidgator.net/file/" + fileID + "/tag/example.org", "https://rapidgator.net/file/" + fileID},
+		{"https://rapidgator.net/file/" + fileID + "/x.html?site=example.org", "https://rapidgator.net/file/" + fileID},
 
 		// A folder, the start page and the download servers are no file pages.
 		{"https://rapidgator.net/folder/7114133/Season1.html", ""},

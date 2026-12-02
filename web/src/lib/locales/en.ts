@@ -1637,6 +1637,7 @@ export const en = {
   'accounts.col.traffic': 'Traffic left',
   'accounts.tier.premium': 'Premium',
   'accounts.tier.free': 'Free',
+  'accounts.trafficLeft': '{left} left',
   'accounts.trafficLeftOf': '{left} of {total} left',
   'accounts.trafficLeftPercent': '{n}% left',
   'accounts.trafficUsedTotal': '{used} downloaded',

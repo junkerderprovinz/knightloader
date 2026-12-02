@@ -290,3 +290,47 @@ func TestDecodeLoose(t *testing.T) {
 		}
 	}
 }
+
+// TestDLCContentsKeepsEachFilesNameAndSize: a file's <filename> and <size>
+// reach the link they belong to, base64 as JDownloader writes them, and a
+// file that carries neither leaves both empty instead of borrowing another's.
+func TestDLCContentsKeepsEachFilesNameAndSize(t *testing.T) {
+	doc := `<dlc><header><generator><app>` + b64("JDownloader") + `</app></generator></header><content>` +
+		`<package name="` + b64("My Package") + `">` +
+		`<file><url>` + b64("https://k2s.cc/file/abc123/") + `</url>` +
+		`<filename>` + b64("[Tag] some_file.part1.rar") + `</filename><size>` + b64("1073741824") + `</size></file>` +
+		`<file><url>` + b64("https://rapidgator.net/file/def456") + `</url></file>` +
+		`</package></content></dlc>`
+
+	got, err := dlcContents([]byte(doc))
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := DLCContents{
+		Package: "My Package",
+		Files: []DLCFile{
+			{URL: "https://k2s.cc/file/abc123/", Name: "[Tag] some_file.part1.rar", Size: 1073741824},
+			{URL: "https://rapidgator.net/file/def456"},
+		},
+	}
+	if got.Package != want.Package || !slices.Equal(got.Files, want.Files) {
+		t.Errorf("dlcContents = %+v, want %+v", got, want)
+	}
+}
+
+// TestDLCContentsReadsAPlainOldDLC: the first DLCs wrote their values as plain
+// text with no <dlc> root, and JDownloader's "n.A." is no package name.
+func TestDLCContentsReadsAPlainOldDLC(t *testing.T) {
+	doc := `<header></header><content><package name="n.A.">` +
+		`<file><url>https://k2s.cc/file/old999/</url><filename>old file.mkv</filename><size>2048</size></file>` +
+		`</package></content>`
+
+	got, err := dlcContents([]byte(doc))
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := []DLCFile{{URL: "https://k2s.cc/file/old999/", Name: "old file.mkv", Size: 2048}}
+	if got.Package != "" || !slices.Equal(got.Files, want) {
+		t.Errorf("dlcContents = %+v, want no package and %+v", got, want)
+	}
+}

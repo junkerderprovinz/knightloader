@@ -1320,6 +1320,7 @@ export const th: Dict = {
   'accounts.col.traffic': 'ปริมาณที่เหลือ',
   'accounts.tier.premium': 'พรีเมียม',
   'accounts.tier.free': 'ฟรี',
+  'accounts.trafficLeft': 'เหลือ {left}',
   'accounts.trafficLeftOf': 'เหลือ {left} จาก {total}',
   'accounts.trafficLeftPercent': 'เหลือ {n}%',
   'accounts.trafficUsedTotal': 'ดาวน์โหลดแล้ว {used}',

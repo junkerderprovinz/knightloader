@@ -1320,6 +1320,7 @@ export const ja: Dict = {
   'accounts.col.traffic': '残りトラフィック',
   'accounts.tier.premium': 'プレミアム',
   'accounts.tier.free': '無料',
+  'accounts.trafficLeft': '残り {left}',
   'accounts.trafficLeftOf': '{total} 中 {left} 残り',
   'accounts.trafficLeftPercent': '残り {n}%',
   'accounts.trafficUsedTotal': '{used} 取得済み',

@@ -1323,6 +1323,7 @@ export const no: Dict = {
   'accounts.col.traffic': 'Gjenstående trafikk',
   'accounts.tier.premium': 'Premium',
   'accounts.tier.free': 'Gratis',
+  'accounts.trafficLeft': '{left} igjen',
   'accounts.trafficLeftOf': '{left} av {total} igjen',
   'accounts.trafficLeftPercent': '{n} % igjen',
   'accounts.trafficUsedTotal': '{used} lastet ned',

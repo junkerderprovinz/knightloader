@@ -1312,6 +1312,7 @@ export const nl: Dict = {
   'accounts.col.traffic': 'Resterend verkeer',
   'accounts.tier.premium': 'Premium',
   'accounts.tier.free': 'Gratis',
+  'accounts.trafficLeft': 'Nog {left}',
   'accounts.trafficLeftOf': 'Nog {left} van {total}',
   'accounts.trafficLeftPercent': 'Nog {n}%',
   'accounts.trafficUsedTotal': '{used} gedownload',

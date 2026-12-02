@@ -4,12 +4,13 @@
 // switch that every stored account has beside Test, Edit and Remove.
 import { useState, type ComponentProps, type ReactNode } from 'react';
 import type { TileMark } from '../lib/catalogs/catalog';
-import { fmtDate, fmtGB } from '../lib/format';
+import { fmtBytes, fmtClock, fmtDate, fmtDateFull, fmtGB, fmtTotal } from '../lib/format';
 import { useT } from '../lib/i18n';
 import { IconPower } from '../lib/icons';
 import { ConnectionRow, type ConnectionAction } from './ConnectionRow';
 import { HosterIcon, hostPaint, type Paint } from './HosterIcon';
 import { ProgressBar } from './ProgressBar';
+import { useTooltip } from './ui';
 
 type Translate = ReturnType<typeof useT>['t'];
 
@@ -26,6 +27,12 @@ export interface AccountTraffic {
   /** A percentage of an allowance the service does not express in bytes. */
   usedPercent?: number;
   percentKnown?: boolean;
+  /** Bytes still available when the service names no total. */
+  left?: number;
+  /** The service stated `left`, including zero. */
+  leftKnown?: boolean;
+  /** RFC3339, when the allowance comes back. */
+  resetsAt?: string;
 }
 
 /**
@@ -104,7 +111,21 @@ export function TrafficLine({ traffic }: { traffic?: AccountTraffic }) {
   const limit = traffic.limit ?? 0;
   if (limit > 0) {
     const used = Math.min(traffic.used ?? 0, limit);
-    return <Allowance percent={(used / limit) * 100} words={t('accounts.trafficLeftOf', { left: fmtGB(limit - used), total: fmtGB(limit) })} />;
+    return (
+      <>
+        <Allowance percent={(used / limit) * 100} words={trafficCaption(limit - used, limit, t)} />
+        <QuotaReset at={traffic.resetsAt} />
+      </>
+    );
+  }
+  if (traffic.leftKnown) {
+    // No total, so no bar: the remainder alone, with when it refills.
+    return (
+      <>
+        <span className="glim-num">{t('accounts.trafficLeft', { left: fmtTotal(traffic.left ?? 0) })}</span>
+        <QuotaReset at={traffic.resetsAt} />
+      </>
+    );
   }
   if (traffic.percentKnown) {
     const usedPct = Math.max(0, Math.min(100, traffic.usedPercent ?? 0));
@@ -121,5 +142,41 @@ function Allowance({ percent, words }: { percent: number; words: string }) {
       </span>
       <span className="glim-num min-w-0">{words}</span>
     </span>
+  );
+}
+
+/** trafficCaption is what is left beside the bar, in the app's translated
+ *  "left of total" words. A plan sold in GB keeps that unit; a plan below a
+ *  gigabyte, or a remainder of a few megabytes, uses fmtTotal so it does not
+ *  collapse to "< 0.1 GB". */
+function trafficCaption(left: number, limit: number, t: Translate): string {
+  if (limit < 1e9) return t('accounts.trafficLeftOf', { left: fmtTotal(left), total: fmtBytes(limit) });
+  const remain = left < 1e8 ? fmtTotal(left) : fmtGB(left);
+  return t('accounts.trafficLeftOf', { left: remain, total: fmtGB(limit) });
+}
+
+/** fmtReset is the clock time the allowance comes back, in the app's locale,
+ *  with the date as well when that is not today. */
+function fmtReset(iso: string): string {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return '';
+  if (d.toDateString() !== new Date().toDateString()) return fmtDate(iso);
+  return fmtClock(d.getTime());
+}
+
+/** QuotaReset is when the allowance comes back. The full sentence is the
+ *  tooltip; the line itself keeps the clock time. */
+function QuotaReset({ at }: { at?: string }) {
+  const { t } = useT();
+  const when = at ? fmtReset(at) : '';
+  const tip = useTooltip<HTMLSpanElement>(at ? t('failure.quotaUsed.nextReset', { resetsAt: fmtDateFull(at) }) : '');
+  if (!when) return null;
+  return (
+    <>
+      <span className="glim-num text-carbon-textSub" {...tip.triggerProps}>
+        {when}
+      </span>
+      {tip.node}
+    </>
   );
 }

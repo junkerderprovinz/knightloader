@@ -1320,6 +1320,7 @@ export const vi: Dict = {
   'accounts.col.traffic': 'Lưu lượng còn lại',
   'accounts.tier.premium': 'Premium',
   'accounts.tier.free': 'Miễn phí',
+  'accounts.trafficLeft': 'Còn {left}',
   'accounts.trafficLeftOf': 'Còn {left} trong {total}',
   'accounts.trafficLeftPercent': 'Còn {n}%',
   'accounts.trafficUsedTotal': 'đã tải {used}',

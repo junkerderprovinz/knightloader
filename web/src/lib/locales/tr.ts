@@ -1320,6 +1320,7 @@ export const tr: Dict = {
   'accounts.col.traffic': 'Kalan trafik',
   'accounts.tier.premium': 'Premium',
   'accounts.tier.free': 'Ücretsiz',
+  'accounts.trafficLeft': '{left} kaldı',
   'accounts.trafficLeftOf': '{total} içinden {left} kaldı',
   'accounts.trafficLeftPercent': '%{n} kaldı',
   'accounts.trafficUsedTotal': '{used} indirildi',

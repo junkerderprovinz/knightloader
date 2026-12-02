@@ -1320,6 +1320,7 @@ export const id: Dict = {
   'accounts.col.traffic': 'Sisa trafik',
   'accounts.tier.premium': 'Premium',
   'accounts.tier.free': 'Gratis',
+  'accounts.trafficLeft': 'Sisa {left}',
   'accounts.trafficLeftOf': 'Sisa {left} dari {total}',
   'accounts.trafficLeftPercent': 'Sisa {n}%',
   'accounts.trafficUsedTotal': '{used} diunduh',

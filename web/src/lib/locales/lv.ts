@@ -1321,6 +1321,7 @@ export const lv: Dict = {
   'accounts.col.traffic': 'Atlikušais trafiks',
   'accounts.tier.premium': 'Premium',
   'accounts.tier.free': 'Bezmaksas',
+  'accounts.trafficLeft': 'Atlicis {left}',
   'accounts.trafficLeftOf': 'Atlicis {left} no {total}',
   'accounts.trafficLeftPercent': 'Atlicis {n} %',
   'accounts.trafficUsedTotal': 'lejupielādēti {used}',

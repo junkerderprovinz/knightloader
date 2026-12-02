@@ -1448,7 +1448,7 @@ func (a *App) renameFinishedLocked(t *core.Task) error {
 	want := strings.TrimSpace(t.Filename)
 	// A task whose name is still its URL has not been resolved, so there is no
 	// file under the old name to move.
-	if want == "" || want == t.Name || t.Name == "" || t.Name == t.URL || !filesAreLocal(t) {
+	if want == "" || t.Name == "" || t.Name == t.URL || !filesAreLocal(t) {
 		return nil
 	}
 	refuse := func(err error) error {
@@ -1474,8 +1474,24 @@ func (a *App) renameFinishedLocked(t *core.Task) error {
 			dir = a.dirFor(t)
 		}
 		from = filepath.Join(dir, diskName(t.Name))
+		// The engine writes the requested name from the start, so the file can
+		// be under it while the row's name is still the hoster's.
+		if diskName(t.Name) != want {
+			if _, err := os.Lstat(from); err != nil {
+				if _, err := os.Lstat(filepath.Join(dir, want)); err == nil {
+					from = filepath.Join(dir, want)
+				}
+			}
+		}
 	}
 	to := filepath.Join(filepath.Dir(from), want)
+	// A finished download is often already where the rename would put it,
+	// since the engine wrote the requested name from the start. Comparing the
+	// file itself rather than t.Name keeps a name learned from the server
+	// from looking like a rename that is still owed.
+	if filepath.Base(from) == want {
+		return nil
+	}
 	if a.barFile(to) != nil {
 		return refuse(refuseDataFolder(want, filepath.Dir(to)))
 	}

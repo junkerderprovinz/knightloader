@@ -32,7 +32,7 @@ import { fmtDate } from '../lib/format';
 import { type SignInWays, nextStep, siteForHost, signedIn, sourceNote, stateNote, readsBrowsers, unreadableBrowsers } from '../lib/siteLogins';
 import { useToast } from '../lib/toast';
 import { Button, EmptyState, LabelBadge, Modal, TextInput } from './ui';
-import { ConnectionList, ServiceConnection, TrafficLine, planLine, switchAction } from './AccountConnection';
+import { type AccountTraffic, ConnectionList, ServiceConnection, TrafficLine, planLine, switchAction } from './AccountConnection';
 import { IconAccounts, IconBack, IconCheck, IconClose, IconSave, IconSignIn, IconTrash } from '../lib/icons';
 import { BrandPicker, PickerSearch, brandMatches, type Brand } from './BrandPicker';
 import { catalogBrands } from './CatalogTiles';
@@ -182,6 +182,23 @@ function signInPageOf(login: HosterLogin): SiteLogin {
     unreadable: [],
     readsBrowsers: false,
     listed: true,
+  };
+}
+
+/** hosterTraffic is the allowance line for one login. A stated remainder
+ *  with no total is still shown, as Keep2Share's daily traffic is; only a
+ *  login the hoster said nothing about shows none. */
+function hosterTraffic(row: HosterLogin): AccountTraffic | undefined {
+  const max = row.trafficMax ?? 0;
+  const left = row.trafficLeft ?? 0;
+  const known = row.trafficKnown || left > 0 || max > 0;
+  if (!known) return undefined;
+  return {
+    used: max > 0 ? Math.max(0, max - left) : 0,
+    limit: max,
+    left,
+    leftKnown: max <= 0,
+    resetsAt: row.quotaReset,
   };
 }
 
@@ -493,10 +510,9 @@ function HosterConnection({
       onEdit={onEdit}
       onRemove={onRemove}
     >
-      {/* JD reports bytes left and max; without a max there is no allowance to show. */}
-      {!!login.trafficMax && (
-        <TrafficLine traffic={{ used: Math.max(0, login.trafficMax - (login.trafficLeft ?? 0)), limit: login.trafficMax }} />
-      )}
+      {/* JD reports bytes left and max. A hoster that names only the remainder,
+          Keep2Share's daily traffic, still shows that figure and when it refills. */}
+      <TrafficLine traffic={hosterTraffic(login)} />
       {/* Why JD has a login KnightLoader signs in with itself. */}
       {login.handedOver && <span>{t('accounts.hoster.handedOver', { host: login.host })}</span>}
     </ServiceConnection>

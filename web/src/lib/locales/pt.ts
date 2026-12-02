@@ -1312,6 +1312,7 @@ export const pt: Dict = {
   'accounts.col.traffic': 'Tráfego restante',
   'accounts.tier.premium': 'Premium',
   'accounts.tier.free': 'Gratuito',
+  'accounts.trafficLeft': 'Restam {left}',
   'accounts.trafficLeftOf': 'Restam {left} de {total}',
   'accounts.trafficLeftPercent': 'Restam {n}%',
   'accounts.trafficUsedTotal': '{used} transferidos',

@@ -140,18 +140,120 @@ func (c *Client) Login(ctx context.Context, user, password string, ask func(host
 }
 
 // Account reads the account behind token, which also proves the token still
-// works.
+// works. The daily remainder is available_traffic. When the allowance comes
+// back is quota_reset_at, quota_reset_at_ts or quota_reset_in, the same
+// fields JDownloader's plugin reads.
 func (c *Client) Account(ctx context.Context, token string) (Account, error) {
-	var out struct {
-		Traffic int64  `json:"available_traffic"`
-		Expires expiry `json:"account_expires"`
-	}
-	if err := c.call(ctx, "accountInfo", map[string]any{"auth_token": token}, &out); err != nil {
+	var raw map[string]json.RawMessage
+	if err := c.call(ctx, "accountInfo", map[string]any{"auth_token": token}, &raw); err != nil {
 		return Account{}, err
 	}
-	end := time.Time(out.Expires)
-	// An account whose premium ran out keeps its old date.
-	return Account{Premium: end.After(time.Now()), Expiry: end, TrafficLeft: out.Traffic}, nil
+	return accountFrom(raw, time.Now()), nil
+}
+
+// accountFrom reads one accountInfo answer. now decides whether premium is
+// still running.
+func accountFrom(raw map[string]json.RawMessage, now time.Time) Account {
+	var end expiry
+	if b, ok := raw["account_expires"]; ok {
+		_ = end.UnmarshalJSON(b)
+	}
+	left, known := jsonInt(raw["available_traffic"])
+	acct := Account{
+		Premium:      time.Time(end).After(now),
+		Expiry:       time.Time(end),
+		TrafficLeft:  left,
+		TrafficMax:   quotaMax(raw, left),
+		TrafficKnown: known,
+		QuotaReset:   quotaReset(raw, now),
+	}
+	return acct
+}
+
+// quotaMax is the daily allowance when the answer names one, in bytes.
+func quotaMax(raw map[string]json.RawMessage, left int64) int64 {
+	for _, key := range []string{"traffic_limit", "traffic_max", "max_traffic", "daily_traffic"} {
+		n, ok := jsonInt(raw[key])
+		if ok && n > left {
+			return n
+		}
+	}
+	return 0
+}
+
+// quotaReset is when the daily allowance comes back, or zero when the answer
+// does not say. A count of seconds is measured from now.
+func quotaReset(raw map[string]json.RawMessage, now time.Time) time.Time {
+	for _, key := range []string{"quota_reset_at_ts", "quota_reset_at", "account_quota_reset_at_ts"} {
+		if t, ok := jsonTime(raw[key]); ok {
+			return t
+		}
+	}
+	if n, ok := jsonInt(raw["quota_reset_in"]); ok && n > 0 {
+		return now.Add(time.Duration(n) * time.Second).UTC()
+	}
+	if b, ok := raw["quota_reset_in"]; ok {
+		var s string
+		if json.Unmarshal(b, &s) == nil {
+			if secs, err := strconv.ParseFloat(s, 64); err == nil && secs > 0 {
+				return now.Add(time.Duration(secs * float64(time.Second))).UTC()
+			}
+			if t, ok := jsonTime(b); ok {
+				return t
+			}
+		}
+	}
+	return time.Time{}
+}
+
+// jsonInt reads a JSON number or a numeric string. ok is false when the
+// field is missing.
+func jsonInt(b json.RawMessage) (int64, bool) {
+	if len(b) == 0 || string(b) == "null" {
+		return 0, false
+	}
+	var n int64
+	if json.Unmarshal(b, &n) == nil {
+		return n, true
+	}
+	var f float64
+	if json.Unmarshal(b, &f) == nil {
+		return int64(f), true
+	}
+	var s string
+	if json.Unmarshal(b, &s) == nil {
+		if i, err := strconv.ParseInt(s, 10, 64); err == nil {
+			return i, true
+		}
+		if f, err := strconv.ParseFloat(s, 64); err == nil {
+			return int64(f), true
+		}
+	}
+	return 0, false
+}
+
+// jsonTime reads a Unix timestamp, in seconds or milliseconds, or a date.
+func jsonTime(b json.RawMessage) (time.Time, bool) {
+	n, ok := jsonInt(b)
+	if ok {
+		if n > 1e12 {
+			return time.UnixMilli(n).UTC(), true
+		}
+		if n > 1e9 {
+			return time.Unix(n, 0).UTC(), true
+		}
+		return time.Time{}, false
+	}
+	var s string
+	if json.Unmarshal(b, &s) != nil || s == "" {
+		return time.Time{}, false
+	}
+	for _, layout := range []string{time.RFC3339, "2006-01-02 15:04:05", "2006-01-02T15:04:05"} {
+		if t, err := time.Parse(layout, s); err == nil {
+			return t.UTC(), true
+		}
+	}
+	return time.Time{}, false
 }
 
 // Files reads what the API knows about up to maxBatch ids, which needs no

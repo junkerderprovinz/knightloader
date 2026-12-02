@@ -1320,6 +1320,7 @@ export const sk: Dict = {
   'accounts.col.traffic': 'Zostávajúci prenos',
   'accounts.tier.premium': 'Premium',
   'accounts.tier.free': 'Zadarmo',
+  'accounts.trafficLeft': 'Zostáva {left}',
   'accounts.trafficLeftOf': 'Zostáva {left} z {total}',
   'accounts.trafficLeftPercent': 'Zostáva {n} %',
   'accounts.trafficUsedTotal': 'stiahnuté {used}',

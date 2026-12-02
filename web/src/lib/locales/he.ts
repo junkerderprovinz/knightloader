@@ -1322,6 +1322,7 @@ export const he: Dict = {
   'accounts.col.traffic': 'תעבורה שנותרה',
   'accounts.tier.premium': 'פרימיום',
   'accounts.tier.free': 'חינם',
+  'accounts.trafficLeft': 'נותרו {left}',
   'accounts.trafficLeftOf': 'נותרו {left} מתוך {total}',
   'accounts.trafficLeftPercent': 'נותרו {n}%',
   'accounts.trafficUsedTotal': '{used} הורדו',

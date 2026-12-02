@@ -115,6 +115,11 @@ type LoginState struct {
 	// TrafficLeft and TrafficMax are bytes, 0 when JD states neither.
 	TrafficLeft int64 `json:"trafficLeft,omitempty"`
 	TrafficMax  int64 `json:"trafficMax,omitempty"`
+	// TrafficKnown is a remainder the hoster stated, including zero. Without
+	// it a missing trafficLeft is "nothing said", not "none left".
+	TrafficKnown bool `json:"trafficKnown,omitempty"`
+	// QuotaReset is RFC3339, when a daily allowance comes back.
+	QuotaReset string `json:"quotaReset,omitempty"`
 }
 
 // DesiredLogin is one row Store wants JD to have. The password travels only as
@@ -631,6 +636,9 @@ type OwnState struct {
 	Expiry  time.Time
 	// TrafficLeft and TrafficMax are bytes, 0 when the plan has no quota.
 	TrafficLeft, TrafficMax int64
+	TrafficKnown            bool
+	// QuotaReset is when a daily allowance comes back.
+	QuotaReset time.Time
 }
 
 // row is the accounts page's row for an enabled login in state o.
@@ -666,6 +674,10 @@ func (o OwnState) row(host, username string) LoginState {
 			st.Expiry = o.Expiry.UTC().Format(time.RFC3339)
 		}
 		st.TrafficLeft, st.TrafficMax = o.TrafficLeft, o.TrafficMax
+		st.TrafficKnown = o.TrafficKnown
+		if o.QuotaReset.After(time.Now()) {
+			st.QuotaReset = o.QuotaReset.UTC().Format(time.RFC3339)
+		}
 	}
 	return st
 }

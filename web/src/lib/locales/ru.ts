@@ -1313,6 +1313,7 @@ export const ru: Dict = {
   'accounts.col.traffic': 'Остаток трафика',
   'accounts.tier.premium': 'Премиум',
   'accounts.tier.free': 'Бесплатный',
+  'accounts.trafficLeft': 'Осталось {left}',
   'accounts.trafficLeftOf': 'Осталось {left} из {total}',
   'accounts.trafficLeftPercent': 'Осталось {n} %',
   'accounts.trafficUsedTotal': 'загружено {used}',

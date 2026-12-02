@@ -167,3 +167,39 @@ func TestARefusalWaitingForAMailedLinkKeepsWhichOneInTheStatus(t *testing.T) {
 		}
 	}
 }
+
+// A download refused for the daily limit spent what the last reading listed.
+// The row says none is left until the next reading names a figure of its own.
+func TestANotedResetShowsNoneLeftUntilTheNextReading(t *testing.T) {
+	left := int64(50 << 30)
+	l := NewLogin(Signer{
+		Login: func(context.Context, string, string, string) (string, Account, error) {
+			return "token", Account{Premium: true, TrafficLeft: left, TrafficKnown: true}, nil
+		},
+		Account: func(context.Context, string) (Account, error) {
+			return Account{Premium: true, TrafficLeft: left, TrafficKnown: true}, nil
+		},
+		Reason:  func(error) core.Reason { return core.ReasonAuth },
+		Expired: func(error) bool { return false },
+		None:    errors.New("no login"),
+	})
+	l.SetLogin("user", "pass")
+	if st := l.Check(context.Background()); st.TrafficLeft != left {
+		t.Fatalf("the reading left %d bytes, want %d", st.TrafficLeft, left)
+	}
+
+	reset := time.Now().Add(8 * time.Hour)
+	l.NoteReset(reset)
+
+	st := l.Status()
+	if !st.QuotaReset.Equal(reset) || !st.TrafficKnown || st.TrafficLeft != 0 {
+		t.Errorf("after the refusal the status reads %d bytes left, known %v, reset %s; want none left until %s",
+			st.TrafficLeft, st.TrafficKnown, st.QuotaReset, reset)
+	}
+
+	left = 80 << 20
+	st = l.Check(context.Background())
+	if st.TrafficLeft != left || !st.QuotaReset.Equal(reset) {
+		t.Errorf("the next reading shows %d bytes until %s, want its own %d bytes until %s", st.TrafficLeft, st.QuotaReset, left, reset)
+	}
+}

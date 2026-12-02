@@ -12,8 +12,10 @@ import (
 	"net/http"
 	"net/url"
 	"regexp"
+	"strconv"
 	"strings"
 	"time"
+	"unicode/utf8"
 )
 
 // dlcKey and dlcIV are KnightLoader's own application key for the DLC
@@ -70,31 +72,47 @@ func Open(ctx context.Context, name string, data []byte) ([]string, error) {
 // OpenDLC returns the links in a DLC, at the cost of one request to the DLC
 // service.
 func OpenDLC(ctx context.Context, data []byte) ([]string, error) {
-	if err := ValidateDLC(data); err != nil {
+	contents, err := OpenDLCContents(ctx, data)
+	if err != nil {
 		return nil, err
 	}
+	links := make([]string, 0, len(contents.Files))
+	for _, f := range contents.Files {
+		if f.URL != "" {
+			links = append(links, f.URL)
+		}
+	}
+	return links, nil
+}
+
+// OpenDLCContents is OpenDLC with the file name and size each entry carries,
+// and the package name. A DLC that opens but holds no link is the same error
+// OpenDLC returns.
+func OpenDLCContents(ctx context.Context, data []byte) (DLCContents, error) {
+	if err := ValidateDLC(data); err != nil {
+		return DLCContents{}, err
+	}
 	if !CanOpenDLC() {
-		return nil, errNoDLCKey
+		return DLCContents{}, errNoDLCKey
 	}
 	body := strings.NewReplacer("\r", "", "\n", "").Replace(strings.TrimSpace(string(data)))
 	keyBlock, payload := body[len(body)-dlcKeyLen:], body[:len(body)-dlcKeyLen]
-
 	rc, err := fetchDLCKey(ctx, keyBlock)
 	if err != nil {
-		return nil, err
+		return DLCContents{}, err
 	}
 	plain, err := decryptDLC(rc, payload)
 	if err != nil {
-		return nil, err
+		return DLCContents{}, err
 	}
-	links, err := dlcLinks(plain)
+	contents, err := dlcContents(plain)
 	if err != nil {
-		return nil, err
+		return DLCContents{}, err
 	}
-	if len(links) == 0 {
-		return nil, errors.New("the DLC opens, but none of its entries is a link")
+	if len(contents.Files) == 0 {
+		return DLCContents{}, errors.New("the DLC opens, but none of its entries is a link")
 	}
-	return links, nil
+	return contents, nil
 }
 
 // fetchDLCKey asks the service for the encrypted key of one DLC and returns
@@ -193,18 +211,36 @@ func decodeLoose(s string) ([]byte, error) {
 	return base64.RawStdEncoding.DecodeString(clean)
 }
 
+// DLCFile is one link from a DLC, with the name and size the container
+// recorded. Name is empty when the file did not carry one.
+type DLCFile struct {
+	URL  string
+	Name string
+	Size int64
+}
+
+// DLCContents is what a DLC opens into. Package is the container's own
+// package name, empty when it did not name one.
+type DLCContents struct {
+	Package string
+	Files   []DLCFile
+}
+
 // dlcXML is the part of a DLC's XML that holds links. Since 2008 every value
 // is base64; the first DLCs wrote them as plain text.
 type dlcXML struct {
 	Packages []struct {
+		Name  string `xml:"name,attr"`
 		Files []struct {
-			URLs []string `xml:"url"`
+			URLs     []string `xml:"url"`
+			Filename string   `xml:"filename"`
+			Size     string   `xml:"size"`
 		} `xml:"file"`
 	} `xml:"content>package"`
 }
 
-// dlcLinks reads the links out of a decrypted DLC.
-func dlcLinks(plain []byte) ([]string, error) {
+// dlcContents reads the links, names and sizes out of a decrypted DLC.
+func dlcContents(plain []byte) (DLCContents, error) {
 	s := strings.TrimSpace(string(plain))
 	// The oldest DLCs are a bare <header> and <content> with no root.
 	if i := strings.Index(s, "<dlc"); i >= 0 {
@@ -217,17 +253,57 @@ func dlcLinks(plain []byte) ([]string, error) {
 	}
 	var doc dlcXML
 	if err := xml.Unmarshal([]byte(s), &doc); err != nil {
-		return nil, fmt.Errorf("the DLC opens, but its content is not readable: %w", err)
+		return DLCContents{}, fmt.Errorf("the DLC opens, but its content is not readable: %w", err)
 	}
-	var links []string
+	var out DLCContents
 	for _, p := range doc.Packages {
+		if out.Package == "" {
+			if name := dlcPlain(p.Name); name != "" && name != "n.A." {
+				out.Package = name
+			}
+		}
 		for _, f := range p.Files {
+			name := dlcPlain(f.Filename)
+			var size int64
+			if n, err := strconv.ParseInt(dlcPlain(f.Size), 10, 64); err == nil && n > 0 {
+				size = n
+			}
 			for _, u := range f.URLs {
-				links = append(links, dlcURL(u)...)
+				for _, link := range dlcURL(u) {
+					out.Files = append(out.Files, DLCFile{URL: link, Name: name, Size: size})
+				}
 			}
 		}
 	}
-	return links, nil
+	return out, nil
+}
+
+// dlcPlain reads one base64 text value, such as a file name or a size. A
+// value that is not base64 is returned as written. Decoding stops once the
+// text is a name rather than another encoded blob.
+func dlcPlain(v string) string {
+	v = strings.TrimSpace(v)
+	if v == "" {
+		return ""
+	}
+	for range 3 {
+		raw, err := decodeLoose(v)
+		if err != nil || len(raw) == 0 || !utf8.Valid(raw) {
+			return v
+		}
+		next := strings.TrimSpace(string(raw))
+		if next == "" || next == v || strings.ContainsAny(next, "\x00\r\n") {
+			return v
+		}
+		if _, err := strconv.ParseInt(next, 10, 64); err == nil {
+			return next
+		}
+		if strings.ContainsAny(next, " \t[](){}'\"") || strings.Contains(next, ".") {
+			return next
+		}
+		v = next
+	}
+	return v
 }
 
 // dlcURL reads one <url>. It is base64 in every DLC since 2008, plain in the

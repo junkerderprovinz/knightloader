@@ -1321,6 +1321,7 @@ export const uk: Dict = {
   'accounts.col.traffic': 'Залишок трафіку',
   'accounts.tier.premium': 'Преміум',
   'accounts.tier.free': 'Безкоштовний',
+  'accounts.trafficLeft': 'Залишилось {left}',
   'accounts.trafficLeftOf': 'Залишилось {left} з {total}',
   'accounts.trafficLeftPercent': 'Залишилось {n} %',
   'accounts.trafficUsedTotal': 'завантажено {used}',

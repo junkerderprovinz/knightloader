@@ -20,7 +20,10 @@ const (
 	ResumeNever = "never"
 	// ResumeRunning starts again what was actually running, and only if
 	// something was: a queue that was already idle or halted stays that way.
-	// This is JDownloader's default and the option most people mean.
+	// Downloads that waited only for a hoster's daily allowance count as
+	// running, since the queue was playing and would have started them at
+	// the reset. This is JDownloader's default and the option most people
+	// mean.
 	ResumeRunning = "running"
 	// ResumeAll starts everything that had not finished, whether it was running
 	// or still waiting for a slot.

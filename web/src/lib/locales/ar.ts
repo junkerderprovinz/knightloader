@@ -1322,6 +1322,7 @@ export const ar: Dict = {
   'accounts.col.traffic': 'الرصيد المتبقي',
   'accounts.tier.premium': 'بريميوم',
   'accounts.tier.free': 'مجاني',
+  'accounts.trafficLeft': 'متبقٍ {left}',
   'accounts.trafficLeftOf': 'متبقٍ {left} من {total}',
   'accounts.trafficLeftPercent': 'متبقٍ {n}٪',
   'accounts.trafficUsedTotal': 'تم تنزيل {used}',

@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"net/http"
+	"sync/atomic"
 	"time"
 
 	"github.com/junkerderprovinz/knightloader/internal/core"
@@ -23,9 +24,6 @@ const (
 	// loginWait is how long a download waits when the site counted too many
 	// sign-ins, as long as JDownloader's plugin waits.
 	loginWait = 31 * time.Minute
-	// spentBench keeps a login without traffic out of routing, so the next
-	// links go another way, until it is tried again.
-	spentBench = time.Hour
 )
 
 // Backend downloads the files of one site on the stored premium login: it
@@ -46,6 +44,20 @@ type Backend struct {
 	// inspectPause spaces the questions of one Inspect, as JDownloader's
 	// plugin spaces its calls to the API.
 	inspectPause time.Duration
+
+	// OnQuota is told when this login's daily allowance is spent, as the
+	// time it comes back, and told again with the zero time once a reading
+	// shows traffic. Nil in tests.
+	OnQuota func(until time.Time)
+	// quotaUntil is that time in Unix nanoseconds, 0 when downloads may run.
+	quotaUntil atomic.Int64
+	// forced is a getUrl that already refused for the daily limit. The
+	// account can still list a remainder too small for the file, and that
+	// reading must not start the downloads again before the reset.
+	forced atomic.Bool
+	// resumed is set once a reading with traffic has been reported, so later
+	// downloads do not report it again.
+	resumed atomic.Bool
 }
 
 func NewBackend(h Host, c *Client, eng Downloader, onUpdate func(taskID string, u core.Update)) *Backend {
@@ -54,10 +66,16 @@ func NewBackend(h Host, c *Client, eng Downloader, onUpdate func(taskID string, 
 		// The API has no second factor to send a code with.
 		Login: func(ctx context.Context, user, password, _ string) (string, Account, error) {
 			token, acct, err := c.Login(ctx, user, password, b.ask(ctx))
+			if err == nil {
+				b.noteAccount(acct)
+			}
 			return token, acct, b.named(err)
 		},
 		Account: func(ctx context.Context, token string) (Account, error) {
 			acct, err := c.Account(ctx, token)
+			if err == nil {
+				b.noteAccount(acct)
+			}
 			return acct, b.named(err)
 		},
 		Reason:  reason,
@@ -90,10 +108,89 @@ func (b *Backend) ask(ctx context.Context) func(hoster.Captcha) (string, error) 
 	return func(c hoster.Captcha) (string, error) { return hoster.AskAlone(ctx, b.Solve, c) }
 }
 
+// QuotaHeld reports whether this login is waiting for its daily allowance.
+func (b *Backend) QuotaHeld() bool {
+	n := b.quotaUntil.Load()
+	return n > time.Now().UnixNano()
+}
+
+// noteAccount holds every download of this host while the reading shows no
+// traffic left, and lets them go again once the site shows traffic, unless
+// a download was already refused for the limit and the reset is still ahead.
+func (b *Backend) noteAccount(acct Account) {
+	if b.forced.Load() && b.QuotaHeld() {
+		if acct.QuotaReset.After(time.Unix(0, b.quotaUntil.Load())) {
+			b.arm(acct.QuotaReset, true)
+		}
+		return
+	}
+	if acct.Premium && acct.TrafficKnown && acct.TrafficLeft <= 0 {
+		b.arm(acct.QuotaReset, false)
+		return
+	}
+	b.forced.Store(false)
+	if b.quotaUntil.Load() != 0 {
+		b.clearQuota()
+		return
+	}
+	// Traffic is available and nothing is held. Reported once, so the app
+	// can resume downloads that stopped for the quota before this process
+	// started. Later readings stay quiet.
+	if b.resumed.CompareAndSwap(false, true) {
+		b.tellQuota(time.Time{})
+	}
+}
+
+// quotaProbe is how long a spent allowance is waited when the site did not
+// name when it comes back. A short probe is cheaper than assuming a boundary:
+// midnight UTC is right only for some accounts, and a wrong guess means a day
+// without downloads. A var so tests need not wait it out.
+var quotaProbe = 15 * time.Minute
+
+// arm holds downloads until reset. forced keeps a later reading that still
+// lists a remainder from starting them again.
+func (b *Backend) arm(reset time.Time, forced bool) {
+	b.resumed.Store(false)
+	probe := false
+	if !reset.After(time.Now()) {
+		// The site named no reset, or one already past. Ask again soon instead
+		// of skipping to a boundary that may be hours off.
+		reset = time.Now().Add(quotaProbe)
+		probe = true
+	}
+	b.quotaUntil.Store(reset.UnixNano())
+	if forced {
+		b.forced.Store(true)
+	}
+	if b.Login != nil && !probe {
+		b.Login.NoteReset(reset)
+	}
+	b.tellQuota(reset)
+}
+
+// clearQuota lets downloads of this host run again.
+func (b *Backend) clearQuota() {
+	b.quotaUntil.Store(0)
+	b.forced.Store(false)
+	b.tellQuota(time.Time{})
+}
+
+// tellQuota reports the hold away from the sign-in lock, so pausing a
+// download cannot wait on the session that noticed the allowance.
+func (b *Backend) tellQuota(until time.Time) {
+	if b.OnQuota == nil {
+		return
+	}
+	go b.OnQuota(until)
+}
+
 // unlock asks the API for the file's download link. The traffic left is not
 // held against the file's size: the site counts a file once a day, so one
 // that went out before goes out again on less, and getUrl knows.
 func (b *Backend) unlock(ctx context.Context, taskID, link string, _ func(time.Duration) error) (string, int64, error) {
+	if b.QuotaHeld() {
+		return "", 0, b.named(ErrQuota)
+	}
 	norm, ok := b.host.Normalize(link)
 	if !ok {
 		return "", 0, fmt.Errorf("%s: %s is not a link to a file", b.host.Name, link)
@@ -121,7 +218,9 @@ func (b *Backend) unlock(ctx context.Context, taskID, link string, _ func(time.D
 			continue
 		}
 		if errors.Is(err, ErrTraffic) || errors.Is(err, ErrQuota) {
-			b.Bench(spentBench)
+			// Stay on this login until the allowance comes back. The free
+			// client would ask for a captcha for the same file.
+			b.arm(b.Status().QuotaReset, true)
 		}
 		return direct, f.Size, b.named(err)
 	}

@@ -1313,6 +1313,7 @@ export const pl: Dict = {
   'accounts.col.traffic': 'Pozostały transfer',
   'accounts.tier.premium': 'Premium',
   'accounts.tier.free': 'Darmowy',
+  'accounts.trafficLeft': 'Pozostało {left}',
   'accounts.trafficLeftOf': 'Pozostało {left} z {total}',
   'accounts.trafficLeftPercent': 'Pozostało {n}%',
   'accounts.trafficUsedTotal': 'pobrano {used}',

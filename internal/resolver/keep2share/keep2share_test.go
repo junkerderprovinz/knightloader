@@ -330,7 +330,7 @@ func TestTheAccountIsReportedAsKeep2ShareDescribesIt(t *testing.T) {
 
 	st := b.Check(context.Background())
 
-	want := Status{Checked: true, Premium: true, Expiry: time.Date(2030, 3, 1, 0, 0, 0, 0, time.UTC), TrafficLeft: 50 << 30}
+	want := Status{Checked: true, Premium: true, Expiry: time.Date(2030, 3, 1, 0, 0, 0, 0, time.UTC), TrafficLeft: 50 << 30, TrafficKnown: true}
 	if st != want || b.Status() != want {
 		t.Errorf("checked as %+v, want %+v", st, want)
 	}
@@ -430,7 +430,7 @@ func TestADeletedOrBlockedFileFailsAsGone(t *testing.T) {
 	}
 }
 
-func TestSpentTrafficFailsAsALimitAndBenchesTheLogin(t *testing.T) {
+func TestSpentTrafficFailsAsALimitAndHoldsTheLogin(t *testing.T) {
 	acct := premium()
 	acct.Traffic = 1000
 	srv := newServer(t, acct)
@@ -444,8 +444,11 @@ func TestSpentTrafficFailsAsALimitAndBenchesTheLogin(t *testing.T) {
 	if u.Status != core.StatusError || u.Reason != core.ReasonLimit || !strings.Contains(u.Err, "traffic") {
 		t.Errorf("settled as %+v, want a traffic limit", u)
 	}
-	if b.Ready() {
-		t.Error("a login without traffic still claims links")
+	if !b.QuotaHeld() {
+		t.Error("a spent allowance did not hold the login's downloads")
+	}
+	if !b.Ready() {
+		t.Error("a spent allowance dropped the login, so the links would go to a free download")
 	}
 }
 

@@ -1320,6 +1320,7 @@ export const et: Dict = {
   'accounts.col.traffic': 'Järelejäänud maht',
   'accounts.tier.premium': 'Premium',
   'accounts.tier.free': 'Tasuta',
+  'accounts.trafficLeft': 'Alles {left}',
   'accounts.trafficLeftOf': 'Alles {left} / {total}',
   'accounts.trafficLeftPercent': 'Alles {n}%',
   'accounts.trafficUsedTotal': 'alla laaditud {used}',

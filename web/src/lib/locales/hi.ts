@@ -1321,6 +1321,7 @@ export const hi: Dict = {
   'accounts.col.traffic': 'शेष ट्रैफ़िक',
   'accounts.tier.premium': 'प्रीमियम',
   'accounts.tier.free': 'निःशुल्क',
+  'accounts.trafficLeft': '{left} शेष',
   'accounts.trafficLeftOf': '{total} में से {left} शेष',
   'accounts.trafficLeftPercent': '{n}% शेष',
   'accounts.trafficUsedTotal': '{used} डाउनलोड',

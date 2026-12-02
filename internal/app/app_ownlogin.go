@@ -12,7 +12,13 @@ import (
 	"context"
 	"crypto/sha256"
 	"encoding/hex"
+	"encoding/json"
 	"log"
+	"os"
+	"path/filepath"
+	"sort"
+	"strings"
+	"time"
 
 	"github.com/junkerderprovinz/knightloader/internal/accounts"
 	"github.com/junkerderprovinz/knightloader/internal/core"
@@ -158,9 +164,12 @@ func (a *App) ownHosters(eng ownlogin.Downloader) []*ownHoster {
 		b := keep2share.NewBackend(h, keep2share.NewClient(h.API, hc), eng, a.onUpdate)
 		b.Checked, b.Moved, b.Saved = a.refreshPremiumHolds, a.ownLoginMoved, a.keepOwnSession(h.Site)
 		b.Solve = a.solveFor(h.Site)
+		site := h.Site
+		id := h.ID
+		b.OnQuota = func(until time.Time) { a.holdOwnQuota(id, site, until) }
 		fb := keep2share.NewFreeBackend(h, keep2share.NewClient(h.API, hc), eng, a.onUpdate)
 		a.own = append(a.own, &ownHoster{id: h.ID, site: h.Site, normalize: h.Normalize, be: b, res: keep2share.Resolver{Backend: b},
-			free: a.newOwnFree(h.ID+"-free", h.Site, keep2share.FreeResolver{Host: h}, fb.Free, fb, b.Handed)})
+			free: a.newOwnFree(h.ID+"-free", h.Site, keep2share.FreeResolver{Host: h, Skip: b.QuotaHeld}, fb.Free, fb, b.Handed)})
 	}
 	nf := nitroflare.NewBackend(nitroflare.NewClient(nitroflare.DefaultSite, hc), eng, a.onUpdate)
 	nf.Checked, nf.Moved, nf.Saved = a.refreshPremiumHolds, a.ownLoginMoved, a.keepOwnSession(nitroflare.Site)
@@ -320,6 +329,7 @@ func (a *App) ownLoginState(host string) (hosterauth.OwnState, bool) {
 				Activate: st.Activate, NewAddress: st.NewAddress, CodeMayHelp: st.CodeMayHelp,
 				Handed: st.Handed, Premium: st.Premium,
 				Expiry: st.Expiry, TrafficLeft: st.TrafficLeft, TrafficMax: st.TrafficMax,
+				TrafficKnown: st.TrafficKnown, QuotaReset: st.QuotaReset,
 			}, true
 		}
 	}
@@ -356,6 +366,352 @@ func (a *App) inspectOwnHosterLinks(ids []string) []string {
 			a.inspectOwnLinks(h.id, targets, urls, h.res.Inspect)
 		}
 		ids = rest
+	}
+	return ids
+}
+
+// ownQuota is one host waiting for its own daily download allowance.
+type ownQuota struct {
+	until    time.Time
+	resolver string
+	// waited is set at close when the playing queue's downloads wait on this
+	// hold, which ResumeRunning counts as running.
+	waited bool
+}
+
+// quotaHoldsFile is where the waits for a daily allowance outlive the process
+// that armed them. JDownloader keeps such a download waiting across a restart
+// until the reset, and so does KnightLoader.
+const quotaHoldsFile = "quota-holds.json"
+
+// quotaHoldRecord is one hold as it is written to disk.
+type quotaHoldRecord struct {
+	Site     string    `json:"site"`
+	Resolver string    `json:"resolver"`
+	Until    time.Time `json:"until"`
+	Waited   bool      `json:"waited,omitempty"`
+}
+
+// saveQuotaHoldsLocked writes the holds so a restart in the middle of a wait
+// keeps the host out of routing until the reset. Caller holds a.mu.
+func (a *App) saveQuotaHoldsLocked() {
+	if a.DataDir == "" {
+		return
+	}
+	recs := make([]quotaHoldRecord, 0, len(a.quotaHold))
+	for site, h := range a.quotaHold {
+		recs = append(recs, quotaHoldRecord{Site: site, Resolver: h.resolver, Until: h.until, Waited: h.waited})
+	}
+	sort.Slice(recs, func(i, j int) bool { return recs[i].Site < recs[j].Site })
+	data, err := json.MarshalIndent(recs, "", "  ")
+	if err != nil {
+		log.Printf("could not write the daily allowance holds: %v", err)
+		return
+	}
+	path := filepath.Join(a.DataDir, quotaHoldsFile)
+	tmp := path + ".tmp"
+	if err := os.WriteFile(tmp, data, 0o600); err != nil {
+		log.Printf("could not write the daily allowance holds: %v", err)
+		return
+	}
+	if err := os.Rename(tmp, path); err != nil {
+		log.Printf("could not write the daily allowance holds: %v", err)
+	}
+}
+
+// readQuotaHolds returns the holds a previous process left.
+func (a *App) readQuotaHolds() []quotaHoldRecord {
+	if a.DataDir == "" {
+		return nil
+	}
+	data, err := os.ReadFile(filepath.Join(a.DataDir, quotaHoldsFile))
+	if err != nil {
+		if !os.IsNotExist(err) {
+			log.Printf("could not read the daily allowance holds: %v", err)
+		}
+		return nil
+	}
+	var recs []quotaHoldRecord
+	if err := json.Unmarshal(data, &recs); err != nil {
+		log.Printf("could not read the daily allowance holds: %v", err)
+		return nil
+	}
+	return recs
+}
+
+// restoreQuotaHolds puts back the holds a previous process left and arms
+// their release. A hold whose reset passed while the app was down is released at
+// once. Only the held host waits: whether the queue runs is the resume
+// policy's call, and a halt it set is lifted by the user alone. It runs once
+// the task list is whole.
+func (a *App) restoreQuotaHolds(recs []quotaHoldRecord) {
+	a.mu.Lock()
+	waited := false
+	for _, r := range recs {
+		waited = waited || r.Waited
+		if r.Site == "" || r.Until.IsZero() {
+			continue
+		}
+		a.quotaHold[r.Site] = ownQuota{until: r.Until, resolver: r.Resolver}
+		a.armQuotaReleaseLocked(r.Site, r.Until)
+	}
+	// The marks count for this start only. Left on disk, they would bring
+	// back a queue the user halts before a crash.
+	if waited {
+		a.saveQuotaHoldsLocked()
+	}
+	a.mu.Unlock()
+	for _, r := range recs {
+		if r.Site != "" && r.Until.After(time.Now()) {
+			log.Printf("%s has no daily traffic left until %s; its downloads wait", r.Resolver, r.Until.Format(time.RFC3339))
+		}
+	}
+}
+
+// markQuotaWaits marks the holds that queued downloads wait on while the
+// queue plays, so the next start under ResumeRunning brings it back playing.
+// The file is written only when there is something to mark.
+func (a *App) markQuotaWaits() {
+	a.mu.Lock()
+	defer a.mu.Unlock()
+	if a.manualHalt {
+		return
+	}
+	marked := false
+	for _, t := range a.tasks {
+		if t.Status != core.StatusQueued || !t.Enabled {
+			continue
+		}
+		site := siteOf(t.URL)
+		h, ok := a.quotaHold[site]
+		if !ok || h.waited || !time.Now().Before(h.until) {
+			continue
+		}
+		h.waited = true
+		a.quotaHold[site] = h
+		marked = true
+	}
+	if marked {
+		a.saveQuotaHoldsLocked()
+	}
+}
+
+// armQuotaReleaseLocked releases site's hold once due has passed, replacing
+// a release armed earlier for the same site. The release runs as tracked
+// work, so one that comes due while the app closes is refused or waited for.
+// Caller holds a.mu.
+func (a *App) armQuotaReleaseLocked(site string, due time.Time) {
+	if t := a.quotaTimer[site]; t != nil {
+		t.Stop()
+	}
+	a.quotaTimer[site] = time.AfterFunc(time.Until(due)+time.Second, func() {
+		if !a.track() {
+			return
+		}
+		defer a.wg.Done()
+		a.releaseOwnQuota(site, due)
+	})
+}
+
+// stopQuotaReleases stops every armed release, so a reset that falls after
+// Close writes nothing.
+func (a *App) stopQuotaReleases() {
+	a.mu.Lock()
+	defer a.mu.Unlock()
+	for site, t := range a.quotaTimer {
+		t.Stop()
+		delete(a.quotaTimer, site)
+	}
+}
+
+// quotaBlocksLocked reports whether resolverID must not fetch url because
+// that host's daily allowance is spent. The host's own client, its free
+// client and JDownloader wait. A debrid service is left alone, and every
+// other host keeps downloading. Caller holds a.mu.
+func (a *App) quotaBlocksLocked(resolverID, url string) bool {
+	h, ok := a.quotaHold[siteOf(url)]
+	if !ok || !time.Now().Before(h.until) {
+		return false
+	}
+	return resolverID == h.resolver || resolverID == h.resolver+"-free" || resolverID == "jd"
+}
+
+// holdOwnQuota makes resolverID's host wait until until, or lets it run when
+// until is zero. Links already on the free client, or sitting on a captcha
+// or a limit error, go back to the queue so they start on the premium login
+// once the allowance returns.
+func (a *App) holdOwnQuota(resolverID, site string, until time.Time) {
+	site = hostalias.Canonical(site)
+	a.mu.Lock()
+	cur, ok := a.quotaHold[site]
+	holding := ok && time.Now().Before(cur.until)
+	if until.After(time.Now()) {
+		if holding && cur.resolver == resolverID && cur.until.Sub(until).Abs() < time.Minute {
+			a.mu.Unlock()
+			return
+		}
+		a.quotaHold[site] = ownQuota{until: until, resolver: resolverID}
+		a.armQuotaReleaseLocked(site, until)
+		a.saveQuotaHoldsLocked()
+		running, failed := a.quotaTaskIDsLocked(site)
+		a.mu.Unlock()
+		log.Printf("%s has no daily traffic left until %s; its downloads wait and other hosts continue", resolverID, until.Format(time.RFC3339))
+		for _, id := range running {
+			a.stop(id, true)
+		}
+		a.mu.Lock()
+		for _, id := range running {
+			if t := a.tasks[id]; t != nil && t.Status == core.StatusQueued {
+				t.Resolver = ""
+				t.Mode = core.ModeUnknown
+			}
+		}
+		a.mu.Unlock()
+		if len(failed) > 0 {
+			a.RestartTasks(failed)
+		} else if len(running) == 0 {
+			a.mu.Lock()
+			a.dispatchLocked()
+			a.mu.Unlock()
+		}
+		return
+	}
+	if !holding {
+		// The first reading that shows traffic puts back downloads a captcha
+		// or a spent allowance stopped before this process started. Later
+		// readings leave them alone.
+		if a.quotaResumed[site] {
+			a.mu.Unlock()
+			return
+		}
+		// The account can be read before the task list is loaded. Leave this
+		// for the pass that runs once the list is whole.
+		if len(a.tasks) == 0 {
+			a.mu.Unlock()
+			return
+		}
+		a.quotaResumed[site] = true
+		freeRunning := a.quotaFreeRunningLocked(site)
+		failed := a.quotaFailedLocked(site)
+		a.mu.Unlock()
+		if len(freeRunning) == 0 && len(failed) == 0 {
+			return
+		}
+		log.Printf("%s has daily traffic; resuming downloads that stopped for the quota", resolverID)
+		for _, id := range freeRunning {
+			a.stop(id, true)
+		}
+		a.mu.Lock()
+		for _, id := range freeRunning {
+			if t := a.tasks[id]; t != nil && t.Status == core.StatusQueued {
+				t.Resolver = ""
+				t.Mode = core.ModeUnknown
+			}
+		}
+		a.mu.Unlock()
+		if len(failed) > 0 {
+			a.RestartTasks(failed)
+		} else if len(freeRunning) > 0 {
+			a.mu.Lock()
+			a.dispatchLocked()
+			a.mu.Unlock()
+		}
+		return
+	}
+	a.quotaResumed[site] = true
+	delete(a.quotaHold, site)
+	a.saveQuotaHoldsLocked()
+	failed := a.quotaFailedLocked(site)
+	a.mu.Unlock()
+	log.Printf("%s has daily traffic again", resolverID)
+	if len(failed) > 0 {
+		a.RestartTasks(failed)
+		return
+	}
+	a.mu.Lock()
+	a.dispatchLocked()
+	a.mu.Unlock()
+}
+
+// releaseOwnQuota lets the host run when the reset this hold was armed for
+// arrives, and leaves a newer hold in place.
+func (a *App) releaseOwnQuota(site string, due time.Time) {
+	a.mu.Lock()
+	cur, ok := a.quotaHold[site]
+	if !ok || !cur.until.Equal(due) {
+		a.mu.Unlock()
+		return
+	}
+	delete(a.quotaHold, site)
+	a.saveQuotaHoldsLocked()
+	failed := a.quotaFailedLocked(site)
+	a.mu.Unlock()
+	log.Printf("%s daily traffic is due; its downloads continue", cur.resolver)
+	if len(failed) > 0 {
+		a.RestartTasks(failed)
+		return
+	}
+	a.mu.Lock()
+	a.dispatchLocked()
+	a.mu.Unlock()
+}
+
+// quotaTaskIDsLocked lists this site's running downloads and the ones a
+// captcha or a spent allowance already stopped. Caller holds a.mu.
+func (a *App) quotaTaskIDsLocked(site string) (running, failed []string) {
+	for id, t := range a.tasks {
+		if t == nil || siteOf(t.URL) != site {
+			continue
+		}
+		if a.active[id] || t.Status == core.StatusRunning {
+			running = append(running, id)
+		}
+		if t.Status == core.StatusError && (t.Reason == core.ReasonCaptcha || t.Reason == core.ReasonLimit) {
+			failed = append(failed, id)
+		}
+	}
+	return running, failed
+}
+
+func (a *App) quotaFailedLocked(site string) []string {
+	_, failed := a.quotaTaskIDsLocked(site)
+	return failed
+}
+
+// resumeHeldQuotas puts back downloads a captcha or a spent allowance stopped,
+// for every Keep2Share login this process has already read as having traffic.
+// It runs once the task list is loaded; an account check that finished earlier
+// found no tasks to put back.
+func (a *App) resumeHeldQuotas() {
+	a.bmu.RLock()
+	own := append([]*ownHoster(nil), a.own...)
+	a.bmu.RUnlock()
+	for _, h := range own {
+		kb, ok := h.be.(*keep2share.Backend)
+		if !ok || kb.QuotaHeld() {
+			continue
+		}
+		st := kb.Status()
+		if st.Checked && st.Premium && st.TrafficKnown && st.TrafficLeft > 0 {
+			a.holdOwnQuota(h.id, h.site, time.Time{})
+		}
+	}
+}
+
+// quotaFreeRunningLocked lists this site's downloads that are on the free
+// client, which is what asks for a captcha. Caller holds a.mu.
+func (a *App) quotaFreeRunningLocked(site string) []string {
+	var ids []string
+	for id, t := range a.tasks {
+		if t == nil || siteOf(t.URL) != site {
+			continue
+		}
+		if !(a.active[id] || t.Status == core.StatusRunning) {
+			continue
+		}
+		if strings.HasSuffix(t.Resolver, "-free") || t.Reason == core.ReasonCaptcha {
+			ids = append(ids, id)
+		}
 	}
 	return ids
 }

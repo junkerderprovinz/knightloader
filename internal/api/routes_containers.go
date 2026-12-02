@@ -34,6 +34,7 @@ import (
 	"github.com/junkerderprovinz/knightloader/internal/buildinfo"
 	"github.com/junkerderprovinz/knightloader/internal/container"
 	"github.com/junkerderprovinz/knightloader/internal/core"
+	"github.com/junkerderprovinz/knightloader/internal/resolver"
 	"github.com/junkerderprovinz/knightloader/internal/usenet"
 )
 
@@ -266,8 +267,37 @@ func takeContainer(w http.ResponseWriter, r *http.Request, a *app.App, relay *co
 		sendNZB(w, a, name, data, pkg)
 		return
 	}
-	links, err := container.Open(r.Context(), name, data)
 	kind := container.Detect(name, data)
+	// A DLC that carries a file name is staged with that name. Opening
+	// it in JDownloader instead takes minutes and drops the name the
+	// container recorded.
+	if kind == container.KindDLC && container.CanOpenDLC() && container.ValidateDLC(data) == nil {
+		opened, err := container.OpenDLCContents(r.Context(), data)
+		if err == nil {
+			if pkg == "" {
+				pkg = opened.Package
+			}
+			links := make([]resolver.Result, 0, len(opened.Files))
+			for _, f := range opened.Files {
+				links = append(links, resolver.Result{DirectURL: f.URL, Name: f.Name, Size: f.Size})
+			}
+			created := a.AddResolvedLinksFrom(links, pkg, app.OriginContainer)
+			if created == nil {
+				created = []*core.Task{}
+			}
+			log.Printf("container %q: opened here as dlc, %d links, %d staged", name, len(links), len(created))
+			writeJSON(w, map[string]any{
+				"kind":    kind,
+				"links":   len(links),
+				"created": created,
+			})
+			return
+		}
+		log.Printf("container %q: handing dlc to JDownloader: %v", name, err)
+		handToJD(w, r, a, relay, name, data, pkg)
+		return
+	}
+	links, err := container.Open(r.Context(), name, data)
 	switch {
 	case err == nil:
 		if kind != container.KindText {
