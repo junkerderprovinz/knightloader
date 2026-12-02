@@ -16,7 +16,7 @@ import { MOVED_PATH, askDue, currentConnection, parseMoved, rememberMove } from 
 import { fromHex } from './sha256';
 import type { InstanceAppearance } from '../theme/appearance';
 import type { CardSwitches } from './taskState';
-import type { OfflineChoice } from './startOffline';
+import type { StartChoice } from './startQuestion';
 import { memberOptions, resetRelayIdentity } from '../storage/relayIdentity';
 import { followConnections, removeGroupConnections } from '../storage/connections';
 import { deviceName } from './deviceName';
@@ -246,11 +246,11 @@ export async function startTasks(
   conn: ServerConnection,
   ids: string[],
   base = '/api',
-  offline?: OfflineChoice,
+  choice?: StartChoice,
 ): Promise<StartResult> {
   const r = await request<StartResult | undefined>(conn, base, '/tasks/start', {
     method: 'POST',
-    body: JSON.stringify({ ids, ...offline }),
+    body: JSON.stringify({ ids, ...choice }),
   });
   // An instance too old for this answer replies 204 with no body, which request
   // turns into undefined. Read as "it started something and had nothing to
@@ -273,13 +273,17 @@ export interface StartResult {
   released: boolean;
   /** A schedule window is holding the queue; the tasks are queued and waiting. */
   blocked: boolean;
-  /** Offline links waiting on an answer, in which case nothing moved, and how
-   *  many links start whatever the answer is (startOffline.ts). */
-  ask?: number;
+  /** Offline links and links already in the list waiting on an answer, in
+   *  which case nothing moved, and how many links start whatever the answers
+   *  are (startQuestion.ts). */
+  askOffline?: number;
+  askDupes?: number;
   others?: number;
-  /** Offline links left in the link collector, and taken out of the list. */
+  /** Links kept in the link collector, and taken out of the list, by kind. */
   offlineLeft?: number;
   offlineRemoved?: number;
+  dupesLeft?: number;
+  dupesRemoved?: number;
 }
 
 /**
