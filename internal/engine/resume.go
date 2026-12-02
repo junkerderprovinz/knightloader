@@ -1,14 +1,20 @@
 package engine
 
-// Carrying a paused HTTP transfer on after a restart. The library keeps its
-// tasks in memory, so a download paused before a restart would start over and
-// write its file again from the first byte. Every pause of a single-file
-// transfer fetched in ranges is written to a file of its own in the engine's
-// state folder: the library's task and the connection layout it saves, which
-// is what the library's own restore reads. At boot they go back into the
-// library, which holds them as paused tasks, and the next Start of the same
-// task carries on with the bytes on disk once the server is seen to still send
-// that file in ranges.
+// Carrying a paused HTTP transfer on after a restart, and a failed one on at
+// its next start. The library keeps its tasks in memory, so a download paused
+// before a restart would start over and write its file again from the first
+// byte. Every pause of a single-file transfer fetched in ranges is written to a
+// file of its own in the engine's state folder: the library's task and the
+// connection layout it saves, which is what the library's own restore reads.
+// At boot they go back into the library, which holds them as paused tasks, and
+// the next Start of the same task carries on with the bytes on disk once the
+// server is seen to still send that file in ranges.
+//
+// A transfer that fails part way, when a hoster's daily traffic runs out or
+// the disk fills up, is held the same way: its bytes stay, its record is
+// written as a pause, and the next Start carries it on from the link it is
+// given, which for a hoster is a fresh one for the same file. Only the rest is
+// fetched, so a day's traffic is not spent twice on one file.
 
 import (
 	"context"
@@ -130,9 +136,10 @@ func (k *keptTransfers) put(bucket, gid string, v any) {
 
 // note brings the record of library task gid in step with t as the library
 // saves it. The library saves under the task's lock, so t holds still. A pause
-// is written; a finished transfer, or one that cannot carry on, loses its
-// record. Anything else keeps the record of its last pause, which claims no
-// byte that is not on disk.
+// is written, and so is a failure, which the library saves only when
+// keepFailed asks it to; a finished transfer, or one that cannot carry on,
+// loses its record. Anything else keeps the record of its last pause, which
+// claims no byte that is not on disk.
 func (k *keptTransfers) note(gid string, t *download.Task) {
 	id := taskOf(t)
 	if id == "" {
@@ -150,23 +157,26 @@ func (k *keptTransfers) note(gid string, t *download.Task) {
 	switch {
 	case !resumable(t) || t.Status == base.DownloadStatusDone:
 		k.dropLocked(gid)
-	case t.Status == base.DownloadStatusPause:
+	case t.Status == base.DownloadStatusPause || t.Status == base.DownloadStatusError:
 		if err := k.writeLocked(gid, id, t); err != nil {
 			log.Printf("could not keep the paused download for after a restart: %v (task %s)", err, id)
 		}
 	}
 }
 
-// writeLocked writes t with its last saved connection layout. The headers, the
-// proxy and the further sources stay out of it: they can hold a login, or work
-// for anybody who has them, and the start that carries the transfer on sets
-// the headers and the proxy again. Caller holds k.mu.
+// writeLocked writes t with its last saved connection layout, as a pause: the
+// library hands a failed task back as failed, and a paused one is what the
+// next start carries on. The headers, the proxy and the further sources stay
+// out of it: they can hold a login, or work for anybody who has them, and the
+// start that carries the transfer on sets the headers and the proxy again.
+// Caller holds k.mu.
 func (k *keptTransfers) writeLocked(gid, id string, t *download.Task) error {
 	save, err := json.Marshal(k.saves[gid])
 	if err != nil {
 		return err
 	}
 	bare := *t
+	bare.Status = base.DownloadStatusPause
 	meta := *t.Meta
 	meta.Req = &base.Request{URL: t.Meta.Req.URL, Labels: t.Meta.Req.Labels}
 	meta.Opts = ownShare(t.Meta.Req, t.Meta.Opts)
@@ -244,6 +254,33 @@ func ownShare(req *base.Request, opts *base.Options) *base.Options {
 	extra.Connections = max(1, (ox.Connections+n-1)/n)
 	own.Extra = &extra
 	return &own
+}
+
+// keep writes the record of library task gid from t, as note does for a
+// pause, for a transfer the library calls finished whose missing part could
+// not be fetched (see Engine.keepMend).
+func (k *keptTransfers) keep(gid string, t *download.Task) {
+	id := taskOf(t)
+	if id == "" {
+		return
+	}
+	k.mu.Lock()
+	defer k.mu.Unlock()
+	if k.closed || k.removed[gid] {
+		return
+	}
+	if err := k.writeLocked(gid, id, t); err != nil {
+		log.Printf("could not keep the unfinished download for after a restart: %v (task %s)", err, id)
+	}
+}
+
+// forget deletes the record of the task's transfer, once it is whole.
+func (k *keptTransfers) forget(taskID string) {
+	k.mu.Lock()
+	defer k.mu.Unlock()
+	if gid := k.byTask[taskID]; gid != "" {
+		k.dropLocked(gid)
+	}
 }
 
 // dropLocked deletes the record of library task gid. Caller holds k.mu.
@@ -338,25 +375,36 @@ func resumable(t *download.Task) bool {
 	return res != nil && res.Name == "" && len(res.Files) == 1 && res.Range && res.Size > 0
 }
 
-// heldFile is the file of a transfer handed back at boot, while it is still
-// the whole preallocated file the transfer was writing.
+// heldFile is the file of a transfer handed back at boot or kept after a
+// failure, while it is still the whole preallocated file the transfer was
+// writing.
 func heldFile(t *download.Task) (string, bool) {
-	if t == nil || t.Status != base.DownloadStatusPause || !resumable(t) {
+	if t == nil || (t.Status != base.DownloadStatusPause && t.Status != base.DownloadStatusError) || !resumable(t) {
 		return "", false
 	}
 	file := settledFile(t)
-	fi, err := os.Lstat(file)
-	return file, err == nil && fi.Mode().IsRegular() && fi.Size() == t.Meta.Res.Size
+	return file, wholeFile(file, t.Meta.Res.Size)
+}
+
+// wholeFile reports whether path is a regular file of size bytes, the whole
+// preallocated file a transfer writes into.
+func wholeFile(path string, size int64) bool {
+	fi, err := os.Lstat(path)
+	return err == nil && fi.Mode().IsRegular() && fi.Size() == size
 }
 
 // Resumes reports whether the next Start of the task carries on writing file,
-// with a transfer of it from before a restart. The caller leaves the file where
+// with a transfer of it from before a restart or a failure. The caller leaves the file where
 // it is then; if the server does not send it in ranges, the start deletes
 // it before it begins again.
 func (e *Engine) Resumes(taskID, file string) bool {
 	e.mu.Lock()
 	gid := e.restored[taskID]
+	m := e.mends[taskID]
 	e.mu.Unlock()
+	if m != nil && m.failed && file != "" {
+		return filepath.Clean(m.file) == filepath.Clean(file) && wholeFile(m.file, m.size)
+	}
 	if gid == "" || file == "" {
 		return false
 	}
@@ -364,13 +412,14 @@ func (e *Engine) Resumes(taskID, file string) bool {
 	return ok && filepath.Clean(held) == filepath.Clean(file)
 }
 
-// Holds reports whether the task has a transfer from before a restart that its
-// next Start carries on with. A retry then goes through Start again, rather
+// Holds reports whether the task has a transfer from before a restart or a
+// failure that its next Start carries on with. A retry then goes through Start again, rather
 // than through Remove, which deletes the bytes.
 func (e *Engine) Holds(taskID string) bool {
 	e.mu.Lock()
 	defer e.mu.Unlock()
-	return e.restored[taskID] != ""
+	m := e.mends[taskID]
+	return e.restored[taskID] != "" || m != nil && m.failed
 }
 
 // PruneRestored lets go of every transfer handed back at boot whose task known
@@ -390,12 +439,16 @@ func (e *Engine) PruneRestored(known func(taskID string) bool) {
 	}
 }
 
-// takeUp carries on with the transfer of j's task from before the restart, and
+// takeUp carries on with the transfer of j's task from before the restart or
+// the failure, and
 // reports whether the start is over: carried on, failed with the transfer kept
 // for the next start, or ended by a pause or a removal meanwhile. Otherwise the
 // old transfer is gone, with its file if that was still the transfer's, and the
 // start begins afresh.
 func (e *Engine) takeUp(j Job, s *start) bool {
+	if e.takeUpMend(j, s) {
+		return true
+	}
 	e.mu.Lock()
 	gid := e.restored[j.TaskID]
 	e.mu.Unlock()
@@ -433,6 +486,37 @@ func (e *Engine) takeUp(j Job, s *start) bool {
 	e.mu.Unlock()
 	_ = e.d.Delete(&download.TaskFilter{IDs: []string{gid}}, ours)
 	return false
+}
+
+// keepFailed holds the transfer gid of the task that has just failed for the
+// task's next Start, as a pause from before a restart is held, when it was
+// fetched in ranges, got some way, and its whole preallocated file is still
+// there. Any other failure starts over at the next attempt.
+//
+// It runs in the library's error event, before the app is told: the transfer
+// has ended, so its layout holds still, and no new start can race it.
+func (e *Engine) keepFailed(taskID string, t *download.Task) {
+	if _, ok := heldFile(t); !ok || t.Progress == nil || t.Progress.Downloaded <= 0 {
+		return
+	}
+	gid := t.ID
+	e.mu.Lock()
+	if e.closed || e.toGopeed[taskID] != gid {
+		e.mu.Unlock()
+		return
+	}
+	// Unmapped first, so the progress the save below reports is not passed on
+	// as the task running again.
+	delete(e.toGopeed, taskID)
+	delete(e.toKL, gid)
+	e.restored[taskID] = gid
+	e.mu.Unlock()
+	// A patch that changes nothing makes the library save the layout, and the
+	// task with it, which writes the record a restart carries on from (see
+	// note). Without the record the transfer still carries on in this process.
+	if err := e.d.Patch(gid, &base.Request{}, nil); err != nil {
+		log.Printf("could not keep the failed download for after a restart: %v (task %s)", err, taskID)
+	}
 }
 
 // carryOn points the library task gid at j's link and lets it go on.

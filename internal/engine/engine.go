@@ -56,9 +56,10 @@ type Engine struct {
 	jobs    map[string]Job
 	mends   map[string]*mend
 	layouts *layoutStore
-	// restored is the library id of every paused transfer handed back at
-	// boot, by KL task id, until a Start carries it on or a Remove drops it
-	// (see resume.go).
+	// restored is the library id of every transfer the next Start of its task
+	// carries on, by KL task id: a paused one handed back at boot, or one that
+	// failed part way (see keepFailed). It holds it until a Start carries it on
+	// or a Remove drops it (see resume.go).
 	restored map[string]string
 	// bt is the torrent client, runs every torrent handed to it by KL task id
 	// (see torrent.go), targets the seeding targets they stop at and prefs
@@ -1109,6 +1110,9 @@ func (e *Engine) onEvent(ev *download.Event) {
 		if ev.Err != nil {
 			msg = e.failure(job, ev.Err.Error())
 		}
+		// Before the app hears of the failure, which may start the task
+		// again at once.
+		e.keepFailed(taskID, ev.Task)
 		// With the file, so a restart before the next attempt still knows
 		// which leftover is this task's.
 		e.emit(taskID, core.Update{Status: core.StatusError, Err: msg, File: file})

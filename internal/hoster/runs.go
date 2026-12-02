@@ -157,6 +157,9 @@ func (r *Runs) Resume(taskID string) {
 }
 
 func (r *Runs) Remove(taskID string, deleteFiles bool) {
+	// A carried retry that failed before handing its link on, as when the
+	// hoster had no traffic left, still has the engine's kept transfer.
+	held := r.Holds(taskID)
 	r.mu.Lock()
 	if cancel := r.cancel[taskID]; cancel != nil {
 		cancel()
@@ -167,9 +170,18 @@ func (r *Runs) Remove(taskID string, deleteFiles bool) {
 	delete(r.conns, taskID)
 	delete(r.handed, taskID)
 	r.mu.Unlock()
-	if handed {
+	if handed || held {
 		r.eng.Remove(taskID, deleteFiles)
 	}
+}
+
+// Holds reports whether the engine keeps a transfer of the task that its next
+// start carries on with, the bytes of a download that failed part way. A retry
+// then leaves the task on this backend, which asks the hoster for a fresh link
+// to the same file, rather than removing it with its file.
+func (r *Runs) Holds(taskID string) bool {
+	h, ok := r.eng.(interface{ Holds(string) bool })
+	return ok && h.Holds(taskID)
 }
 
 // PassOnBrowserCheck hands the task to the next backend when err is the

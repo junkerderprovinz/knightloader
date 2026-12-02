@@ -30,10 +30,16 @@ type slowOrigin struct {
 	// answers every request with that code instead of the file.
 	picky  atomic.Bool
 	status atomic.Int32
+	// total, when set, is the file size Content-Range claims, as a server
+	// whose file has changed answers.
+	total atomic.Int64
 
 	mu     sync.Mutex
 	ranges []string
 	agents []string
+	// gate, when set, holds every request for the first byte alone, the
+	// probe a carried-on start sends, until it is closed.
+	gate chan struct{}
 }
 
 func newSlowOrigin(t *testing.T, size int) *slowOrigin {
@@ -44,7 +50,11 @@ func newSlowOrigin(t *testing.T, size int) *slowOrigin {
 		o.mu.Lock()
 		o.ranges = append(o.ranges, r.Header.Get("Range"))
 		o.agents = append(o.agents, r.UserAgent())
+		gate := o.gate
 		o.mu.Unlock()
+		if gate != nil && r.Header.Get("Range") == "bytes=0-0" {
+			<-gate
+		}
 		if o.picky.Load() && !strings.HasPrefix(r.UserAgent(), "KnightLoader/") {
 			panic(http.ErrAbortHandler)
 		}
@@ -60,7 +70,11 @@ func newSlowOrigin(t *testing.T, size int) *slowOrigin {
 			if to != "" {
 				hi, _ = strconv.Atoi(to)
 			}
-			w.Header().Set("Content-Range", fmt.Sprintf("bytes %d-%d/%d", lo, hi, len(o.data)))
+			total := int64(len(o.data))
+			if n := o.total.Load(); n != 0 {
+				total = n
+			}
+			w.Header().Set("Content-Range", fmt.Sprintf("bytes %d-%d/%d", lo, hi, total))
 		}
 		if ranged {
 			w.Header().Set("Accept-Ranges", "bytes")
