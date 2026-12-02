@@ -80,11 +80,6 @@ export const RELEASES: Release[] = [
         names: { page: 'nav.overview', notice: 'notice.appUpdate.title' },
       },
       { id: 'captcha-keys-jd', text: 'whatsnew.change.captchaKeysJD' },
-    ],
-  },
-  {
-    version: '2.9.9',
-    changes: [
       { id: 'channel-subscriptions', text: 'whatsnew.change.channelSubscriptions', names: { downloads: 'settings.nav.downloads' } },
       { id: 'mediathek-subscriptions', text: 'whatsnew.change.mediathekSubscriptions', names: { search: 'settings.feeds.subscribeSearch' } },
       { id: 'subscription-downloads', text: 'whatsnew.change.subscriptionDownloads', names: { start: 'settings.feeds.autoStart' } },
@@ -97,11 +92,6 @@ export const RELEASES: Release[] = [
       },
       { id: 'media-repeats', text: 'whatsnew.change.mediaRepeats', names: { anyway: 'collector.filtered.downloadAnyway' } },
       { id: 'app-subscriptions', text: 'whatsnew.change.appSubscriptions' },
-    ],
-  },
-  {
-    version: '2.9.8',
-    changes: [
       { id: 'extension-relay', text: 'whatsnew.change.extensionRelay', names: { relay: 'relay.title' } },
       { id: 'app-relay', text: 'whatsnew.change.appRelay', names: { relay: 'relay.title' } },
       { id: 'app-actions', text: 'whatsnew.change.appActions', names: { more: 'menu.more' } },
@@ -114,11 +104,6 @@ export const RELEASES: Release[] = [
       { id: 'app-video-format', text: 'whatsnew.change.appVideoFormat' },
       { id: 'app-notifications', text: 'whatsnew.change.appNotifications' },
       { id: 'app-routes', text: 'whatsnew.change.appRoutes' },
-    ],
-  },
-  {
-    version: '2.9.6',
-    changes: [
       { id: 'signin-service', text: 'whatsnew.change.signInService', names: { page: 'settings.nav.access' } },
       { id: 'account-ends', text: 'whatsnew.change.accountEnds' },
       { id: 'phrase-rotates', text: 'whatsnew.change.phraseRotates' },
@@ -136,15 +121,7 @@ export const RELEASES: Release[] = [
       { id: 'backup-app', text: 'whatsnew.change.backupApp' },
       { id: 'dashboards', text: 'whatsnew.change.dashboards' },
       { id: 'more-event-targets', text: 'whatsnew.change.moreEventTargets' },
-    ],
-  },
-  {
-    version: '2.9.5',
-    changes: [{ id: 'version-card', text: 'whatsnew.change.versionCard', names: { name: 'versionCard.title' } }],
-  },
-  {
-    version: '2.9.3',
-    changes: [
+      { id: 'version-card', text: 'whatsnew.change.versionCard', names: { name: 'versionCard.title' } },
       { id: 'appimage', to: ['/settings/browsertools'], text: 'whatsnew.change.appImage' },
       {
         id: 'connection-rows',
@@ -152,20 +129,10 @@ export const RELEASES: Release[] = [
         names: { signIn: 'signInBrowser.signInHere', test: 'siteLogins.test', edit: 'siteLogins.edit', remove: 'accounts.remove' },
       },
       { id: 'parked-band', text: 'whatsnew.change.parkedBand' },
-    ],
-  },
-  {
-    version: '2.9.2',
-    changes: [
       // Drawn in the VPN and MCP client windows.
       { id: 'picker-look', to: INTEGRATIONS, text: 'whatsnew.change.pickerLook' },
       // Drawn in the folder window, on a share the container cannot follow.
       { id: 'exclusive-shares', to: ['/settings/look'], text: 'whatsnew.change.exclusiveShares' },
-    ],
-  },
-  {
-    version: '2.9.1',
-    changes: [
       {
         id: 'qbittorrent',
         to: ['/settings/help'],

@@ -1,1 +1,0 @@
-The app stays as it was. The server now keeps its API tokens, accounts and settings whole through a crash or power cut, and the copy buttons in the web interface work over plain http.

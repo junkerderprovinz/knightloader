@@ -81,69 +81,9 @@
   <releases>
     <release version="3.0.0" date="2026-12-01">
       <description>
-        <p>A new look on GlimStone 5 with your choice of lighting, icons and layout, an overview that opens with a summary of what needs you, a question before offline links or links you already have start, DLC files opened by KnightLoader itself and the daily traffic of Keep2Share accounts.</p>
+        <p>A new look on GlimStone 5 with your choice of lighting, icons and layout, an overview that opens with a summary of what needs you, a question before offline links or links you already have start, qBittorrent with cross-seeding for torrents, sign-in services, YouTube and Mediathek subscriptions, an AppImage for Linux, DLC files opened by KnightLoader itself and the daily traffic of Keep2Share accounts.</p>
       </description>
       <url type="details">https://github.com/junkerderprovinz/knightloader/releases/tag/v3.0.0</url>
-    </release>
-    <release version="2.9.10" date="2026-11-29">
-      <description>
-        <p>API tokens, accounts and settings stay whole through a crash or power cut, and the copy buttons work over plain http.</p>
-      </description>
-      <url type="details">https://github.com/junkerderprovinz/knightloader/releases/tag/v2.9.10</url>
-    </release>
-    <release version="2.9.9" date="2026-11-27">
-      <description>
-        <p>Subscribe to YouTube channels, playlists and Mediathek shows with their own download choices, SponsorBlock and a series layout for Jellyfin and Plex. A video downloaded before is not downloaded twice, and arte.tv videos download again.</p>
-      </description>
-      <url type="details">https://github.com/junkerderprovinz/knightloader/releases/tag/v2.9.9</url>
-    </release>
-    <release version="2.9.8" date="2026-11-26">
-      <description>
-        <p>The browser extension pairs on your own relay and works with an instance that serves it, the Android app catches up with the web interface, and calls reach an instance while it reconnects.</p>
-      </description>
-      <url type="details">https://github.com/junkerderprovinz/knightloader/releases/tag/v2.9.8</url>
-    </release>
-    <release version="2.9.7" date="2026-11-25">
-      <description>
-        <p>The Security tile takes GlimStone 4.9.2, KnightLoader starts on a fresh Proxmox mount point, and a fetched yt-dlp that no longer starts gets replaced.</p>
-      </description>
-      <url type="details">https://github.com/junkerderprovinz/knightloader/releases/tag/v2.9.7</url>
-    </release>
-    <release version="2.9.6" date="2026-11-24">
-      <description>
-        <p>Sign in through Pocket ID, authentik, Keycloak or any other OpenID Connect service, join your fortress and open your other apps from anywhere. When you block an account, your group gets a new phrase by itself.</p>
-      </description>
-      <url type="details">https://github.com/junkerderprovinz/knightloader/releases/tag/v2.9.6</url>
-    </release>
-    <release version="2.9.5" date="2026-11-22">
-      <description>
-        <p>The Version card shows where updates stand and restarts the desktop app into a downloaded update, the Components card says what each program does, and every yt-dlp update is checked against its signature.</p>
-      </description>
-      <url type="details">https://github.com/junkerderprovinz/knightloader/releases/tag/v2.9.5</url>
-    </release>
-    <release version="2.9.4" date="2026-11-20">
-      <description>
-        <p>Every connected service on the Accounts page stands as a connection row with its own logo, a new password is asked for twice, the app key is called the encryption key, and all 42 languages use the same words for shared things.</p>
-      </description>
-      <url type="details">https://github.com/junkerderprovinz/knightloader/releases/tag/v2.9.4</url>
-    </release>
-    <release version="2.9.3" date="2026-11-19">
-      <description>
-        <p>Linux gets an AppImage, sign-ins stand as compact connection rows, a disabled download sits on a darker band, and a free Rapidgator download with a Turnstile captcha starts after its countdown.</p>
-      </description>
-      <url type="details">https://github.com/junkerderprovinz/knightloader/releases/tag/v2.9.3</url>
-    </release>
-    <release version="2.9.2" date="2026-11-19">
-      <description>
-        <p>The pickers for VPNs, MCP clients, debrid and captcha services, hoster logins and event targets take their tiles from GlimStone's catalogs, and deleting a download with its files takes along the empty folders its name made.</p>
-      </description>
-      <url type="details">https://github.com/junkerderprovinz/knightloader/releases/tag/v2.9.2</url>
-    </release>
-    <release version="2.9.1" date="2026-11-18">
-      <description>
-        <p>Every torrent runs in qBittorrent, which KnightLoader brings along and runs in the background, and finished torrents are seeded on your other trackers as well.</p>
-      </description>
-      <url type="details">https://github.com/junkerderprovinz/knightloader/releases/tag/v2.9.1</url>
     </release>
     <release version="2.9.0" date="2026-11-17">
       <description>

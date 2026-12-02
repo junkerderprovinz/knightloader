@@ -1,1 +1,0 @@
-Die App bleibt, wie sie war. Der Server verliert seine API-Tokens, Konten und Einstellungen jetzt auch bei einem Absturz oder Stromausfall nicht mehr, und die Kopierknöpfe der Weboberfläche funktionieren auch über einfaches http.
