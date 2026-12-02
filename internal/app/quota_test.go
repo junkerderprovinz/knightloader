@@ -88,8 +88,8 @@ func TestACaptchaWithNoSpentAccountBehindItStaysACaptcha(t *testing.T) {
 
 	got := failCaptchaOnJD(a, "c1")
 
-	if got.Reason != core.ReasonCaptcha || got.ErrorCode != core.CodeCaptcha {
-		t.Fatalf("Reason, ErrorCode = %q, %q; want a captcha", got.Reason, got.ErrorCode)
+	if got.Reason != core.ReasonCaptcha || got.ErrorCode != core.CodeJDCaptcha {
+		t.Fatalf("Reason, ErrorCode = %q, %q; want a captcha JDownloader kept to itself", got.Reason, got.ErrorCode)
 	}
 	if !got.GaveUp {
 		t.Error("a captcha was set to retry, and time does not answer one")
@@ -139,8 +139,8 @@ func TestACaptchaBehindASpentHosterLoginNamesTheLogin(t *testing.T) {
 			got := failCaptchaOnJD(a, "h1")
 
 			if !c.wantQuota {
-				if got.ErrorCode != core.CodeCaptcha {
-					t.Errorf("ErrorCode = %q, want a captcha while the login has traffic", got.ErrorCode)
+				if got.ErrorCode != core.CodeJDCaptcha {
+					t.Errorf("ErrorCode = %q, want JDownloader's captcha while the login has traffic", got.ErrorCode)
 				}
 				return
 			}

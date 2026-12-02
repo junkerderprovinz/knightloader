@@ -123,6 +123,12 @@ type groupApp struct {
 	Approved bool `json:"approved"`
 	// LastSeen is Unix seconds.
 	LastSeen int64 `json:"lastSeen"`
+	// Version is what a phone said it runs on its last call, "" for one too
+	// old to say or not heard from since this server started.
+	Version string `json:"version,omitempty"`
+	// Update is the version a phone heard from has to update to, "" for one
+	// that needs no update.
+	Update string `json:"update,omitempty"`
 }
 
 type awayMember struct {
@@ -168,8 +174,12 @@ func viewOf(a *app.App) groupView {
 		switch {
 		case behind[m.ID]:
 		case m.Kind == member.KindMobile || m.Kind == member.KindExtension:
-			v.apps = append(v.apps, groupApp{ID: m.ID, Name: m.Name, Deployment: string(m.Kind), Connected: m.Online(),
-				Approved: m.State == group.StateApproved, LastSeen: m.LastSeen.Unix()})
+			row := groupApp{ID: m.ID, Name: m.Name, Deployment: string(m.Kind), Connected: m.Online(),
+				Approved: m.State == group.StateApproved, LastSeen: m.LastSeen.Unix()}
+			if seen, ok := a.AppSeen(m.ID); ok && m.Kind == member.KindMobile {
+				row.Version, row.Update = seen.Version, app.AppUpdate(seen.Version)
+			}
+			v.apps = append(v.apps, row)
 		case m.Kind == member.KindInstance && m.State == group.StateApproved && !m.Online():
 			v.away = append(v.away, awayMember{ID: m.ID, Name: m.Name, Deployment: m.Deployment, LastSeen: m.LastSeen.Unix()})
 		}

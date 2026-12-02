@@ -95,7 +95,7 @@ func TestARapidgatorLoginDownloadsNativelyWhereItsJDLoginSat(t *testing.T) {
 	if got := chainIDs(a, link); got[0] != rapidgator.ResolverID || got[1] != "jd" {
 		t.Errorf("chain = %v, want a login the order does not name just above JD", got)
 	}
-	if ids := priorityIDs(a); slices.Index(ids, loginRowID("rg.to")) != slices.Index(ids, "jd")-1 {
+	if ids := cardIDs(a.ResolverPriority("")); slices.Index(ids, loginRowID("rg.to")) != slices.Index(ids, "jd")-1 {
 		t.Errorf("the card shows %v, want the login right above JD, where its links go", ids)
 	}
 

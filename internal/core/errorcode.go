@@ -80,6 +80,15 @@ const (
 	CodeDebridImport ErrorCode = "debridImport"
 	CodeCaptcha      ErrorCode = "captcha"   // ReasonCaptcha
 	CodeCancelled    ErrorCode = "cancelled" // ReasonCancelled
+	// CodeCaptchaPhone is a Cloudflare Turnstile one of KnightLoader's own
+	// clients asked for and nobody answered in time. Only the phone app and
+	// the captcha accounts can answer one. ReasonCaptcha.
+	CodeCaptchaPhone ErrorCode = "captchaPhone"
+	// CodeJDCaptcha is a captcha JDownloader asked for and gave up on. The
+	// headless JDownloader KnightLoader starts passes its captchas on to
+	// nobody, so no person and no captcha account could have answered it.
+	// ReasonCaptcha.
+	CodeJDCaptcha ErrorCode = "jdCaptcha"
 
 	// The causes a backend names itself, one code each, as their Reasons.
 	CodeBotCheck          ErrorCode = "botCheck"

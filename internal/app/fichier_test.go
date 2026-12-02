@@ -60,6 +60,30 @@ func TestA1fichierLinkGoesToTheOwnClientBelowDebridAndAboveJDsFreeMode(t *testin
 	}
 }
 
+// A saved order that names JD keeps the free 1fichier client ahead of JD's free
+// mode, and behind JD once JD downloads on a 1fichier login.
+func TestA1fichierLinkUnderASavedOrderGoesToJDOnlyWithALogin(t *testing.T) {
+	a := newCrawlApp(t, false)
+	a.Registry.Register(jd.Resolver{})
+	a.Registry.Register(debrid.Resolver{ServiceID: "zevera", Prio: 43, Hosts: map[string]bool{"1fichier.com": true}})
+	jd.SetKnownHosts([]string{"1fichier.com"})
+	t.Cleanup(func() { jd.SetKnownHosts(nil) })
+	if _, err := a.SaveResolverOrder([]string{"zevera", "jd"}); err != nil {
+		t.Fatal(err)
+	}
+	const link = "https://1fichier.com/?k3m9x2p7q1"
+
+	if got := chainIDs(a, link); !slices.Equal(got[:3], []string{"zevera", onefichier.ResolverID, "jd"}) {
+		t.Errorf("chain = %v, want the debrid service, then the 1fichier client, then JD", got)
+	}
+
+	jd.SetHostActive("1fichier.com", true)
+	t.Cleanup(func() { jd.SetHostActive("1fichier.com", false) })
+	if got := chainIDs(a, link); !slices.Equal(got[:3], []string{"zevera", "jd", onefichier.ResolverID}) {
+		t.Errorf("chain = %v, want JD on the 1fichier login before the free client", got)
+	}
+}
+
 func TestA1fichierFileIsNamedInTheCollectorAndDownloaded(t *testing.T) {
 	if raceEnabled {
 		t.Skip("gopeed v1.9.3 races on a task's status when a real transfer starts")

@@ -83,6 +83,7 @@ import {
   type PickerProps,
   type PresetMenus,
 } from './VariantPicker';
+import { usePhoneCaptchas } from './CaptchaModal';
 import { ColumnMenu } from './ColumnMenu';
 import { dropColumn, useColumnDrag, withVisible, type ColumnDrag } from './columnDrag';
 import { ContextMenu, type MenuGroup } from './ContextMenu';
@@ -2173,9 +2174,10 @@ export function TaskListCard({
   // The columns as drawn, in the live order while one is carried.
   const shown = withVisible(layout, columnDrag.order);
   const folded = fold?.folded === true;
+  const phoneCaptchas = usePhoneCaptchas();
   const ctx = useMemo<CellContext>(
-    () => ({ t, base, profile, onRemovePackage, extractions, stopMark }),
-    [t, base, profile, onRemovePackage, extractions, stopMark],
+    () => ({ t, base, profile, onRemovePackage, extractions, stopMark, phoneCaptchas }),
+    [t, base, profile, onRemovePackage, extractions, stopMark, phoneCaptchas],
   );
 
   // A sort on a column that is currently hidden is ignored rather than cleared,

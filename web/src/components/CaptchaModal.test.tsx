@@ -5,7 +5,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { CaptchaChallenge, CaptchaSolverReport } from '../lib/api';
 import { I18nProvider, useT } from '../lib/i18n';
-import { CaptchaModal, SolverStatus, testResultText } from './CaptchaModal';
+import { en } from '../lib/locales/en';
+import { CaptchaModal, SolverStatus, testResultText, usePhoneCaptchas } from './CaptchaModal';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -135,10 +136,13 @@ describe('CaptchaModal', () => {
   let calls: string[];
   /** What the instance lists as pending. */
   let pending: CaptchaChallenge[];
+  /** Whether a phone that shows a Turnstile checked in lately. */
+  let phoneAbout: boolean;
 
   beforeEach(() => {
     calls = [];
     pending = [widget];
+    phoneAbout = true;
     vi.stubGlobal('WebSocket', QuietSocket);
     vi.stubGlobal(
       'fetch',
@@ -147,6 +151,9 @@ describe('CaptchaModal', () => {
         const method = init?.method ?? 'GET';
         if (method !== 'GET') calls.push(`${method} ${path}`);
         if (method !== 'GET' && path !== '/api/captcha/refresh') return new Response(null, { status: 204 });
+        if (path === '/api/captcha/phone') {
+          return new Response(JSON.stringify({ turnstile: phoneAbout }), { status: 200, headers: { 'Content-Type': 'application/json' } });
+        }
         return new Response(JSON.stringify(pending), { status: 200, headers: { 'Content-Type': 'application/json' } });
       }),
     );
@@ -204,6 +211,52 @@ describe('CaptchaModal', () => {
       'POST /api/captcha/refresh',
       'DELETE /api/captcha/w1/unanswerable',
     ]);
+  });
+
+  const turnstile: CaptchaChallenge = {
+    ...widget,
+    id: 't1',
+    taskId: 'dl1',
+    payload: { vendor: 'turnstile', siteKey: '0x4AAA-key', siteUrl: 'https://ddownload.com/k3m9x2p7q1ab', contextUrl: '' },
+  };
+
+  it('sends a Turnstile to the phone app instead of loading it here', async () => {
+    pending = [turnstile];
+    await open();
+    expect(document.querySelector('iframe')).toBeNull();
+    expect(document.body.textContent).toContain(en['captcha.phoneOnly']);
+  });
+
+  it('says when no phone app that shows a Turnstile checked in lately', async () => {
+    pending = [turnstile];
+    phoneAbout = false;
+    await open();
+    expect(document.body.textContent).toContain(en['captcha.noPhone']);
+  });
+
+  it('says nothing more while such a phone app is about', async () => {
+    pending = [turnstile];
+    await open();
+    expect(document.body.textContent).not.toContain(en['captcha.noPhone']);
+  });
+
+  it('tells the download list which downloads wait for the phone app', async () => {
+    pending = [turnstile, { ...widget, taskId: 'dl2' }];
+    let seen: ReadonlySet<string> = new Set();
+    function Rows() {
+      seen = usePhoneCaptchas();
+      return null;
+    }
+    await act(async () =>
+      root.render(
+        <I18nProvider>
+          <CaptchaModal />
+          <Rows />
+        </I18nProvider>,
+      ),
+    );
+    await act(async () => {});
+    expect([...seen]).toEqual(['dl1']);
   });
 
   it('does not report the next widget for the one before it that would not load', async () => {

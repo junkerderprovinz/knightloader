@@ -101,7 +101,32 @@ func (a *App) modeForLocked(t *core.Task, resolverID string) core.DownloadMode {
 // An order entry names a service and moves all of its account slots, so a
 // second key is not left behind at its automatic priority. An entry naming a
 // full slot id is honoured as written.
+//
+// One of KnightLoader's own clients that downloads for free never ranks below
+// JD's free mode, which fetches the same link but shows nobody its captchas.
+// The card has no row for such a client, so wherever an order puts it, nobody
+// placed it there.
 func dynamicPrio(res resolver.Resolver, url string, order []string) int {
+	prio := orderedPrio(res, url, order)
+	if freeOwnClient(res) && jd.LoginHost(url) == "" {
+		// On a tie the registry puts the client, with its higher priority,
+		// ahead of JD.
+		return max(prio, orderedPrio(jd.Resolver{}, url, order))
+	}
+	return prio
+}
+
+// freeOwnClient reports whether res is one of KnightLoader's own hoster
+// clients and is not downloading on a login.
+func freeOwnClient(res resolver.Resolver) bool {
+	if l, ok := res.(resolver.LoginHoster); ok && l.LoginHost() != "" {
+		return false
+	}
+	return ownHosterID(res.Info().ID)
+}
+
+// orderedPrio is dynamicPrio before it keeps a free own client above JD.
+func orderedPrio(res resolver.Resolver, url string, order []string) int {
 	id := res.Info().ID
 	switch id {
 	case hostheaders.ResolverID, remotefs.ResolverID:

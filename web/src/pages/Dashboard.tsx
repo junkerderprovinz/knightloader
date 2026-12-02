@@ -38,6 +38,7 @@ import { StatusPill, rowState } from '../components/StatusPill';
 import { InstanceRow } from '../components/InstanceCard';
 import { TorrentCard } from '../components/TorrentCard';
 import { OverviewSummary } from '../components/OverviewSummary';
+import { AppUpdateNotice } from '../components/AppUpdateNotice';
 import { TransferFlow } from '../components/pictures/TransferFlow';
 import { PageAction, PageActions } from '../components/PageActions';
 import { Tabs } from '../components/Tabs';
@@ -287,6 +288,7 @@ export function Dashboard() {
       <PageHeader title={t('overview.title')} />
 
       <OverviewSummary tasks={list} feed={feed} />
+      <AppUpdateNotice />
 
       {editing && (
         <div className="flex flex-wrap items-center justify-end gap-3">
