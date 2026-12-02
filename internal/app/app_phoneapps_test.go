@@ -37,6 +37,17 @@ func TestEveryCallKeepsWhatTheAppLastSaid(t *testing.T) {
 	}
 }
 
+// An app older than 3.0.0 says it shows a Turnstile only when it reads the
+// captcha list, and its other calls do not take that back.
+func TestAnAppThatShowedItRunsTurnstileKeepsSaying(t *testing.T) {
+	a := newQueueApp(t)
+	a.NoteAppCall("phone", "", true)
+	a.NoteAppCall("phone", "", false)
+	if got, _ := a.AppSeen("phone"); !got.Turnstile {
+		t.Errorf("AppSeen = %+v, want the Turnstile kept", got)
+	}
+}
+
 func TestOnlyARecentAppThatRunsTurnstileCounts(t *testing.T) {
 	a := newQueueApp(t)
 	if a.TurnstileAppSeen(15 * time.Minute) {

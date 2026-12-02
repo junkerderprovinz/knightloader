@@ -57,13 +57,16 @@ func olderVersion(a, b string) bool {
 	return false
 }
 
-// NoteAppCall keeps what app id said about itself on a call.
+// NoteAppCall keeps what app id said about itself on a call. An app that
+// once showed it runs a Turnstile keeps doing so: one from before 3.0.0 says
+// it only when it reads the captcha list.
 func (a *App) NoteAppCall(id, version string, turnstile bool) {
 	appCallMu.Lock()
 	defer appCallMu.Unlock()
 	if appCallReg[a] == nil {
 		appCallReg[a] = map[string]AppSeenCall{}
 	}
+	turnstile = turnstile || appCallReg[a][id].Turnstile
 	appCallReg[a][id] = AppSeenCall{Version: version, Turnstile: turnstile, At: time.Now()}
 }
 
