@@ -114,6 +114,8 @@ export const en = {
   'overview.needs.diskLow': '{folder} is below its disk limit',
   'overview.needs.diskLowHint': '{free} free. Nothing new starts there until there is room again.',
   'overview.needs.diskStopHint': '{free} free. Downloads into it were stopped and wait until there is room again.',
+  'overview.needs.diskFull': '{folder} is full',
+  'overview.needs.diskWaitHint': '{free} free. Downloads stopped for lack of space: {n}. Free up space there or choose another download folder.',
   'overview.customize': 'Customize',
   'overview.customize.hint': 'Drag a card by its bar to another place, set its width, or hide what you do not need.',
   'overview.customize.hidden': 'Hidden cards',

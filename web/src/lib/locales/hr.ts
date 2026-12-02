@@ -4760,4 +4760,6 @@ export const hr: Dict = {
   'collector.filtered.downloadAnyway': 'Ipak preuzmi',
   'collector.filtered.origin.feed': 'pretplata',
   'task.waiting.quota': 'Not enough traffic left',
+  'overview.needs.diskFull': '{folder} is full',
+  'overview.needs.diskWaitHint': '{free} free. Downloads stopped for lack of space: {n}. Free up space there or choose another download folder.',
 };

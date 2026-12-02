@@ -4742,4 +4742,6 @@ export const is: Dict = {
   'collector.filtered.downloadAnyway': 'Sækja samt',
   'collector.filtered.origin.feed': 'áskrift',
   'task.waiting.quota': 'Not enough traffic left',
+  'overview.needs.diskFull': '{folder} is full',
+  'overview.needs.diskWaitHint': '{free} free. Downloads stopped for lack of space: {n}. Free up space there or choose another download folder.',
 };

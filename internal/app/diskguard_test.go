@@ -278,3 +278,48 @@ func TestAStoppedTransferIsNotRestartedIntoTheSameFullVolume(t *testing.T) {
 		t.Fatal("the transfer was stopped and immediately started again; a pause mark above the start floor must raise the start floor")
 	}
 }
+
+// Freeing space sends no event, so the watcher's pass is what starts a
+// download the reserve held back. Without it the row says it waits for disk
+// long after the disk has room.
+func TestADownloadHeldForRoomStartsOnceSpaceIsFreed(t *testing.T) {
+	vol := installVolume(t, 1*gib, true)
+	a, _ := diskApp(t, func(s *settings.Settings) { s.DiskReserve = 500 * mib })
+	queueSized(a, "d1", 2*gib)
+
+	running, waiting := dispatchNow(a)
+	if running["d1"] || waiting["d1"] != core.WaitingDisk {
+		t.Fatalf("d1 running %v, waiting %q; want it held for disk", running["d1"], waiting["d1"])
+	}
+
+	vol.set(15*gib, true)
+	a.retryDiskWaits()
+
+	a.mu.Lock()
+	started := a.active["d1"]
+	still := a.tasks["d1"].Waiting
+	a.mu.Unlock()
+	if !started {
+		t.Errorf("d1 did not start after space was freed; it still waits with %q", still)
+	}
+}
+
+// With nothing waiting for room the watcher leaves the queue alone.
+func TestRetryDiskWaitsIgnoresOtherWaits(t *testing.T) {
+	installVolume(t, 15*gib, true)
+	a, _ := diskApp(t, func(s *settings.Settings) {})
+	queueSized(a, "d1", 1*gib)
+	a.mu.Lock()
+	a.tasks["d1"].Waiting = core.WaitingHalted
+	a.halted = true
+	a.mu.Unlock()
+
+	a.retryDiskWaits()
+
+	a.mu.Lock()
+	started := a.active["d1"]
+	a.mu.Unlock()
+	if started {
+		t.Error("a halted queue started a download")
+	}
+}

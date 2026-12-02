@@ -162,11 +162,15 @@ export function NeedsCard({ feed, hue }: { feed: NeedsFeed; hue?: number }) {
       }
       case 'disk': {
         const limits = settings('downloads', 'settings.downloads.diskTitle');
+        const folder = folderName(need.volume.dir);
+        const free = fmtTotal(need.volume.free);
         return {
-          name: t('overview.needs.diskLow', { folder: folderName(need.volume.dir) }),
-          sub: t(need.stopped ? 'overview.needs.diskStopHint' : 'overview.needs.diskLowHint', {
-            free: fmtTotal(need.volume.free),
-          }),
+          name: need.waiting
+            ? t('overview.needs.diskFull', { folder })
+            : t('overview.needs.diskLow', { folder }),
+          sub: need.waiting
+            ? t('overview.needs.diskWaitHint', { free, n: need.waiting })
+            : t(need.stopped ? 'overview.needs.diskStopHint' : 'overview.needs.diskLowHint', { free }),
           open: limits,
           main: { label: t('disk.limits'), icon: <IconSliders />, run: limits },
         };

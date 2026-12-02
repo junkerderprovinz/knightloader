@@ -37,7 +37,9 @@ export type Need = NeedBase &
     | { kind: 'account'; name: string; detail: string }
     | { kind: 'login'; login: HosterLogin }
     | { kind: 'expiry'; name: string; expiry: string; renewUrl?: string }
-    | { kind: 'disk'; volume: DiskVolume; stopped: boolean }
+    /** A folder under a configured floor, or, with `waiting`, one too full
+     *  for the downloads aimed at it (the default reserve, no floor set). */
+    | { kind: 'disk'; volume: DiskVolume; stopped: boolean; waiting?: number }
     | { kind: 'volumeCap'; usage: VolumeUsage }
     | { kind: 'health'; part: HealthSubsystem }
   );
@@ -53,6 +55,8 @@ export interface NeedSources {
   /** settings.diskLowSpace and settings.diskCriticalSpace, 0 for unset. */
   diskLow: number;
   diskStop: number;
+  /** settings.diskReserve, 0 for off: below it a folder is still short of room. */
+  diskReserve: number;
   /** What the person marked as done, by the keys in Need.covers. */
   done: ReadonlySet<string>;
   now: number;
@@ -196,6 +200,30 @@ function diskNeeds(src: NeedSources): Need[] {
     if (src.done.has(key)) continue;
     out.push({ kind: 'disk', key, covers: [key], tone: stopped ? 'fail' : 'warn', volume: v, stopped });
   }
+  if (out.length > 0) return out;
+  // The floors are off by default, but the reserve is not: a download that
+  // would not fit waits (core.WaitingDisk), and one that ran out of room fails
+  // with reason diskFull, with nothing above the rows saying why. The tasks do
+  // not name their volume, so the fullest folder downloads are aimed at stands
+  // for them.
+  const held = src.tasks.filter((t) => t.status === 'queued' && t.waiting === 'disk').length;
+  const failed = src.tasks.filter(
+    (t) => t.status === 'error' && t.enabled !== false && t.reason === 'diskFull',
+  ).length;
+  if (held === 0 && failed === 0) return out;
+  const known = (src.health?.volumes ?? []).filter((v) => v.known);
+  const aimed = known.filter((v) => v.tasks > 0);
+  const pool = aimed.length > 0 ? aimed : known.filter((v) => v.role === 'downloads');
+  const v = pool.reduce<DiskVolume | undefined>((min, x) => (!min || x.free < min.free ? x : min), undefined);
+  if (!v) return out;
+  // A failed download is not retried by itself, so it outlives a freed disk.
+  // It counts only while the folder is still short of room: below the reserve.
+  const short = src.diskReserve > 0 && v.free < src.diskReserve;
+  const waiting = held + (short ? failed : 0);
+  if (waiting === 0) return out;
+  const key = `disk:wait:${v.dir}`;
+  if (src.done.has(key)) return out;
+  out.push({ kind: 'disk', key, covers: [key], tone: 'fail', volume: v, stopped: false, waiting });
   return out;
 }
 

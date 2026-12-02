@@ -79,6 +79,22 @@ func (a *App) diskWatchLoop() {
 			return
 		case <-tick.C:
 			a.diskPass()
+			a.retryDiskWaits()
+		}
+	}
+}
+
+// retryDiskWaits runs the dispatcher again while downloads wait for room.
+// Freeing space produces no event of its own, so without it a queue held by
+// the reserve stays held, its rows still saying they wait for disk, until
+// some unrelated download ends or a link is added.
+func (a *App) retryDiskWaits() {
+	a.mu.Lock()
+	defer a.mu.Unlock()
+	for _, t := range a.tasks {
+		if t != nil && t.Status == core.StatusQueued && t.Waiting == core.WaitingDisk {
+			a.dispatchLocked()
+			return
 		}
 	}
 }

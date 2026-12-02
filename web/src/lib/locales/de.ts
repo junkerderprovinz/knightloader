@@ -104,6 +104,8 @@ export const de: Dict = {
   'overview.needs.diskLow': '{folder} liegt unter der Plattengrenze',
   'overview.needs.diskLowHint': 'Noch {free} frei. Dort startet nichts Neues, bis wieder Platz ist.',
   'overview.needs.diskStopHint': 'Noch {free} frei. Downloads dorthin wurden gestoppt und warten, bis wieder Platz ist.',
+  'overview.needs.diskFull': '{folder} ist voll',
+  'overview.needs.diskWaitHint': 'Noch {free} frei. Wegen Platzmangel angehaltene Downloads: {n}. Schaff dort Platz oder wähl einen anderen Download-Ordner.',
   'overview.customize': 'Anpassen',
   'overview.customize.hint': 'Zieh eine Karte an ihrer Leiste an einen anderen Platz, stell ihre Breite ein oder blende aus, was du nicht brauchst.',
   'overview.customize.hidden': 'Ausgeblendete Karten',

@@ -4726,4 +4726,6 @@ export const ru: Dict = {
   'collector.filtered.downloadAnyway': 'Всё равно скачать',
   'collector.filtered.origin.feed': 'подписка',
   'task.waiting.quota': 'Not enough traffic left',
+  'overview.needs.diskFull': '{folder} is full',
+  'overview.needs.diskWaitHint': '{free} free. Downloads stopped for lack of space: {n}. Free up space there or choose another download folder.',
 };

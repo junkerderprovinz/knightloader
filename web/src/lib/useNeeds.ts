@@ -39,7 +39,7 @@ interface Ambient {
   logins: HosterLogin[] | null;
   health: HealthReport | null;
   volume: VolumeUsage | null;
-  floors: { low: number; stop: number } | null;
+  floors: { low: number; stop: number; reserve: number } | null;
 }
 
 let ambient: Ambient = {
@@ -75,7 +75,7 @@ function start(): () => void {
   const readCaptchas = () => take(fetchCaptchas(), (captchas) => put({ captchas }));
   const readHealth = () => take(fetchHealthReport(), (health) => put({ health }));
   const readFloors = () =>
-    take(fetchSettings(), (s) => put({ floors: { low: s.diskLowSpace, stop: s.diskCriticalSpace } }));
+    take(fetchSettings(), (s) => put({ floors: { low: s.diskLowSpace, stop: s.diskCriticalSpace, reserve: s.diskReserve } }));
   const readAccounts = () => {
     take(fetchAccounts(), (accounts) => put({ accounts }));
     take(fetchHosterLogins(), (logins) => put({ logins }));
@@ -199,6 +199,7 @@ export function useNeeds(tasks: Record<string, Task>): NeedsFeed {
       volume: a.volume,
       diskLow: a.floors?.low ?? 0,
       diskStop: a.floors?.stop ?? 0,
+      diskReserve: a.floors?.reserve ?? 0,
       done: NOTHING_DONE,
       now: Date.now(),
     };

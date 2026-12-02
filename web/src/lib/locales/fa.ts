@@ -4735,4 +4735,6 @@ export const fa: Dict = {
   'collector.filtered.downloadAnyway': 'دانلود در هر صورت',
   'collector.filtered.origin.feed': 'اشتراک',
   'task.waiting.quota': 'Not enough traffic left',
+  'overview.needs.diskFull': '{folder} is full',
+  'overview.needs.diskWaitHint': '{free} free. Downloads stopped for lack of space: {n}. Free up space there or choose another download folder.',
 };
