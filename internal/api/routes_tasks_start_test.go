@@ -1,7 +1,8 @@
 package api
 
-// The start call carries the answer about offline links, so the web page, the
-// phone and a script all get the same question and the same result.
+// The start call carries the answers about offline links and links already in
+// the list, so the web page, the phone and a script all get the same questions
+// and the same result.
 
 import (
 	"encoding/json"
@@ -27,6 +28,7 @@ func collectorWithAnOfflineLink(t *testing.T, policy confirm.Policy) (a *app.App
 	s.DownloadDir = t.TempDir()
 	s.Crawl = false
 	s.OfflineOnStart = string(policy)
+	s.DupesOnStart = string(policy)
 	if _, err := a.ApplySettings(s); err != nil {
 		t.Fatal(err)
 	}
@@ -94,12 +96,12 @@ func stillCollected(a *app.App, id string) bool {
 func TestTheStartCallAsksWhenTheCallerCanAnswer(t *testing.T) {
 	a, url, dead, live := collectorWithAnOfflineLink(t, confirm.Ask)
 
-	code, res := startCall(t, url, map[string]any{"offline": "ask"})
+	code, res := startCall(t, url, map[string]any{"offline": "ask", "dupes": "ask"})
 
 	if code != http.StatusOK {
 		t.Fatalf("status %d", code)
 	}
-	if res.Ask != 1 || res.Others != 1 || res.Started != 0 {
+	if res.AskOffline != 1 || res.Others != 1 || res.Started != 0 {
 		t.Errorf("answer %+v, want one link to ask about, one other, nothing started", res)
 	}
 	if !stillCollected(a, dead) || !stillCollected(a, live) {
@@ -115,7 +117,7 @@ func TestTheStartCallWithoutAnAnswerFollowsTheSetting(t *testing.T) {
 	if code != http.StatusOK {
 		t.Fatalf("status %d", code)
 	}
-	if res.Ask != 0 || res.Started != 1 || res.OfflineLeft != 1 {
+	if res.AskOffline != 0 || res.Started != 1 || res.OfflineLeft != 1 {
 		t.Errorf("answer %+v, want the live link started and the offline one left", res)
 	}
 	if !stillCollected(a, dead) || stillCollected(a, live) {
@@ -126,7 +128,7 @@ func TestTheStartCallWithoutAnAnswerFollowsTheSetting(t *testing.T) {
 func TestARememberedAnswerBecomesTheSetting(t *testing.T) {
 	a, url, dead, _ := collectorWithAnOfflineLink(t, confirm.Ask)
 
-	code, res := startCall(t, url, map[string]any{"offline": "include", "remember": true})
+	code, res := startCall(t, url, map[string]any{"offline": "include", "dupes": "exclude", "remember": true})
 
 	if code != http.StatusOK {
 		t.Fatalf("status %d", code)
@@ -134,8 +136,9 @@ func TestARememberedAnswerBecomesTheSetting(t *testing.T) {
 	if res.Started != 2 || stillCollected(a, dead) {
 		t.Errorf("answer %+v, want both links started", res)
 	}
-	if got := a.Settings.Get().OfflineOnStart; got != string(confirm.Include) {
-		t.Errorf("OfflineOnStart = %q, want the remembered include", got)
+	got := a.Settings.Get()
+	if got.OfflineOnStart != string(confirm.Include) || got.DupesOnStart != string(confirm.Exclude) {
+		t.Errorf("OfflineOnStart = %q, DupesOnStart = %q, want the remembered include and exclude", got.OfflineOnStart, got.DupesOnStart)
 	}
 }
 
@@ -146,6 +149,8 @@ func TestTheStartCallRefusesWhatItCannotDo(t *testing.T) {
 		body map[string]any
 	}{
 		{"an answer it does not know", map[string]any{"offline": "maybe"}},
+		{"a duplicates answer it does not know", map[string]any{"dupes": "maybe"}},
+		{"remembering a duplicates question", map[string]any{"offline": "include", "dupes": "ask", "remember": true}},
 		{"remembering a question", map[string]any{"offline": "ask", "remember": true}},
 		{"remembering without an answer", map[string]any{"remember": true}},
 		{"remembering a deletion", map[string]any{"offline": "exclude-and-remove", "remember": true}},

@@ -31,10 +31,10 @@ const (
 	UseGlobal Policy = "use-global"
 )
 
-// DefaultPolicy is where OnDupes starts, what a value nobody can read folds to,
-// and what Ask settles on when nobody is there to answer. The offline policy
-// starts at Ask instead, see settings.Defaults. It must not become ExcludeAndRemove:
-// nothing may delete a link for a user who never chose that.
+// DefaultPolicy is what a value nobody can read folds to and what Ask settles
+// on when nobody is there to answer. Both instance policies start at Ask, see
+// settings.Defaults. It must not become ExcludeAndRemove: nothing may delete a
+// link for a user who never chose that.
 const DefaultPolicy = Exclude
 
 // Policies lists every value once, in menu order. It returns a fresh slice on

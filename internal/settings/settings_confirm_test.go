@@ -106,60 +106,63 @@ func TestAutoStartMigrationIsStableAcrossASave(t *testing.T) {
 	}
 }
 
-func TestOnDupesDefaultsToExclude(t *testing.T) {
-	got := loadFrom(t, `{}`)
-	if got.OnDupes != string(confirm.Exclude) {
-		t.Errorf("OnDupes = %q, want %q", got.OnDupes, confirm.Exclude)
-	}
-}
-
-// Somebody pressing Start is asked about the offline links among what they
-// start, until they answer once for good.
-func TestOfflineLinksAreAskedAboutOnAFreshInstall(t *testing.T) {
+// Somebody pressing Start is asked about the offline links and the links they
+// already have among what they start, until they answer once for good.
+func TestBothStartQuestionsAreAskedOnAFreshInstall(t *testing.T) {
 	got := loadFrom(t, `{}`)
 	if got.OfflineOnStart != string(confirm.Ask) {
 		t.Errorf("OfflineOnStart = %q, want %q", got.OfflineOnStart, confirm.Ask)
+	}
+	if got.DupesOnStart != string(confirm.Ask) {
+		t.Errorf("DupesOnStart = %q, want %q", got.DupesOnStart, confirm.Ask)
 	}
 }
 
 // An older build's exclude is the default nobody chose, and ask leaves the link
 // in the collector for every start nobody watches just as exclude did, so it
 // becomes ask. The values somebody can only have chosen carry over.
-func TestAnOlderOfflinePolicyCarriesOverWithItsDefaultBecomingAsk(t *testing.T) {
+func TestAnOlderPolicyCarriesOverWithItsDefaultBecomingAsk(t *testing.T) {
 	for _, c := range []struct {
-		doc  string
+		old  string
 		want confirm.Policy
 	}{
-		{`{"onOffline":"exclude"}`, confirm.Ask},
-		{`{"onOffline":"include"}`, confirm.Include},
-		{`{"onOffline":"exclude-and-remove"}`, confirm.ExcludeAndRemove},
-		{`{"onOffline":"ask"}`, confirm.Ask},
-		{`{"onOffline":"not-a-real-policy"}`, confirm.Ask},
+		{`"exclude"`, confirm.Ask},
+		{`"include"`, confirm.Include},
+		{`"exclude-and-remove"`, confirm.ExcludeAndRemove},
+		{`"ask"`, confirm.Ask},
+		{`"not-a-real-policy"`, confirm.Ask},
 	} {
-		if got := loadFrom(t, c.doc).OfflineOnStart; got != string(c.want) {
-			t.Errorf("%s -> OfflineOnStart = %q, want %q", c.doc, got, c.want)
+		got := loadFrom(t, `{"onOffline":`+c.old+`,"onDupes":`+c.old+`}`)
+		if got.OfflineOnStart != string(c.want) {
+			t.Errorf("onOffline %s -> OfflineOnStart = %q, want %q", c.old, got.OfflineOnStart, c.want)
+		}
+		if got.DupesOnStart != string(c.want) {
+			t.Errorf("onDupes %s -> DupesOnStart = %q, want %q", c.old, got.DupesOnStart, c.want)
 		}
 	}
 }
 
-// A document that already carries offlineOnStart was written by this build, so
+// A document that already carries the new keys was written by this build, so
 // its exclude is a choice somebody made, whatever an older key beside it says.
-func TestAStoredOfflineOnStartIsNotTouchedByTheMigration(t *testing.T) {
-	got := loadFrom(t, `{"offlineOnStart":"exclude","onOffline":"include"}`)
+func TestStoredStartPoliciesAreNotTouchedByTheMigration(t *testing.T) {
+	got := loadFrom(t, `{"offlineOnStart":"exclude","onOffline":"include","dupesOnStart":"exclude","onDupes":"include"}`)
 	if got.OfflineOnStart != string(confirm.Exclude) {
 		t.Errorf("OfflineOnStart = %q, want the stored exclude", got.OfflineOnStart)
+	}
+	if got.DupesOnStart != string(confirm.Exclude) {
+		t.Errorf("DupesOnStart = %q, want the stored exclude", got.DupesOnStart)
 	}
 }
 
 // Nothing may be deleted by a default nobody touched, so a settings file this
 // build cannot make sense of must never read as permission to delete.
 func TestConfirmPoliciesNeverFoldToExcludeAndRemove(t *testing.T) {
-	got := loadFrom(t, `{"onDupes":"","offlineOnStart":"not-a-real-policy"}`)
-	if got.OnDupes == string(confirm.ExcludeAndRemove) || got.OfflineOnStart == string(confirm.ExcludeAndRemove) {
-		t.Fatalf("garbled input folded to exclude-and-remove: onDupes=%q offlineOnStart=%q", got.OnDupes, got.OfflineOnStart)
+	got := loadFrom(t, `{"dupesOnStart":"","offlineOnStart":"not-a-real-policy"}`)
+	if got.DupesOnStart == string(confirm.ExcludeAndRemove) || got.OfflineOnStart == string(confirm.ExcludeAndRemove) {
+		t.Fatalf("garbled input folded to exclude-and-remove: dupesOnStart=%q offlineOnStart=%q", got.DupesOnStart, got.OfflineOnStart)
 	}
-	if got.OnDupes != string(confirm.Exclude) || got.OfflineOnStart != string(confirm.Exclude) {
-		t.Errorf("onDupes=%q offlineOnStart=%q, want both folded to exclude", got.OnDupes, got.OfflineOnStart)
+	if got.DupesOnStart != string(confirm.Exclude) || got.OfflineOnStart != string(confirm.Exclude) {
+		t.Errorf("dupesOnStart=%q offlineOnStart=%q, want both folded to exclude", got.DupesOnStart, got.OfflineOnStart)
 	}
 }
 
@@ -167,15 +170,15 @@ func TestConfirmPoliciesNeverFoldToExcludeAndRemove(t *testing.T) {
 // stored value, so somebody who set it on purpose sees it saved.
 func TestConfirmPoliciesHonourADeliberateChoice(t *testing.T) {
 	doc, err := json.Marshal(map[string]string{
-		"onDupes":        string(confirm.ExcludeAndRemove),
+		"dupesOnStart":   string(confirm.ExcludeAndRemove),
 		"offlineOnStart": string(confirm.Include),
 	})
 	if err != nil {
 		t.Fatal(err)
 	}
 	got := loadFrom(t, string(doc))
-	if got.OnDupes != string(confirm.ExcludeAndRemove) {
-		t.Errorf("OnDupes = %q, want the deliberately stored exclude-and-remove", got.OnDupes)
+	if got.DupesOnStart != string(confirm.ExcludeAndRemove) {
+		t.Errorf("DupesOnStart = %q, want the deliberately stored exclude-and-remove", got.DupesOnStart)
 	}
 	if got.OfflineOnStart != string(confirm.Include) {
 		t.Errorf("OfflineOnStart = %q, want the deliberately stored include", got.OfflineOnStart)
@@ -185,10 +188,10 @@ func TestConfirmPoliciesHonourADeliberateChoice(t *testing.T) {
 // An instance-level default cannot defer to itself, so a document saying
 // use-global, hand-edited or written by a build that let the per-batch value
 // leak into the global field, folds to the package default.
-func TestOnDupesNeverAcceptsUseGlobal(t *testing.T) {
-	got := loadFrom(t, `{"onDupes":"use-global"}`)
-	if got.OnDupes != string(confirm.DefaultPolicy) {
-		t.Errorf("OnDupes = %q, want the global default to fall back to %q rather than use-global", got.OnDupes, confirm.DefaultPolicy)
+func TestStartPoliciesNeverAcceptUseGlobal(t *testing.T) {
+	got := loadFrom(t, `{"dupesOnStart":"use-global"}`)
+	if got.DupesOnStart != string(confirm.DefaultPolicy) {
+		t.Errorf("DupesOnStart = %q, want the global default to fall back to %q rather than use-global", got.DupesOnStart, confirm.DefaultPolicy)
 	}
 }
 

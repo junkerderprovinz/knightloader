@@ -261,8 +261,8 @@ func TestEveryToolRefusesATokenWithoutItsRight(t *testing.T) {
 	}
 }
 
-// An agent's start has nobody to put the question to, so it follows the
-// setting and leaves offline links in the collector where the setting says ask.
+// An agent's start has nobody to put the questions to, so it follows the
+// settings and leaves offline links in the collector where they say ask.
 func TestTheMCPStartFollowsTheOfflineSetting(t *testing.T) {
 	a, _, dead, _ := collectorWithAnOfflineLink(t, confirm.Ask)
 	s := mcpSession(t, a, mcpClientToken(t, a, apitoken.ScopeControl))

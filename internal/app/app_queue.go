@@ -43,59 +43,63 @@ type StartResult struct {
 	// are queued and wait for the window to end. It is a separate flag because
 	// the interface says a different sentence for it.
 	Blocked bool `json:"blocked"`
-	// Ask is how many offline links wait on a person's answer. When it is set
-	// nothing has moved, and Others is how many links start whatever the
-	// answer is.
-	Ask    int `json:"ask"`
-	Others int `json:"others"`
-	// OfflineLeft is how many offline links stayed in the collector and
-	// OfflineRemoved how many were taken out of the list, as the answer or the
-	// setting said.
+	// AskOffline and AskDupes are how many offline links and links already in
+	// the list wait on a person's answer. When either is set nothing has moved,
+	// and Others is how many links start whatever the answers are.
+	AskOffline int `json:"askOffline"`
+	AskDupes   int `json:"askDupes"`
+	Others     int `json:"others"`
+	// The links that stayed in the collector, and those taken out of the list,
+	// as the answers or the settings said. A link that is both offline and a
+	// duplicate counts as offline.
 	OfflineLeft    int `json:"offlineLeft"`
 	OfflineRemoved int `json:"offlineRemoved"`
+	DupesLeft      int `json:"dupesLeft"`
+	DupesRemoved   int `json:"dupesRemoved"`
 }
 
 // StartTasks moves collected tasks into the download queue and dispatches them.
-// An empty id list starts every collected task, offline links included.
+// An empty id list starts every collected task, offline links and duplicates
+// included.
 //
 // This is the entrance for automation (auto-confirm, a watch folder, a forced
 // selection), and it never touches the master switch; otherwise a link arriving
 // from the browser extension would restart a stopped queue.
 // StartTasksByHand is the one that releases a halt.
 func (a *App) StartTasks(ids []string) StartResult {
-	return a.startTasks(ids, false, confirm.Include)
+	return a.startTasks(ids, false, confirm.Config{OnDupes: confirm.Include, OnOffline: confirm.Include})
 }
 
 // StartTasksByHand is StartTasks for a start somebody pressed: it also releases
 // a halt they set by hand, since pressing start on a queue they stopped asks
 // for exactly that. A schedule window is never overridden, only reported.
 //
-// offline is their answer about the offline links among the start. With
-// confirm.Ask the setting decides and, where it says Ask, nothing moves and the
-// result counts the links to ask about. confirm.UseGlobal follows the setting
-// for a caller with nobody to ask.
-func (a *App) StartTasksByHand(ids []string, offline confirm.Policy) StartResult {
-	return a.startTasks(ids, true, offline)
+// answer is their answer about the duplicates and the offline links among the
+// start. A field set to confirm.Ask lets the setting decide and, where it says
+// Ask, nothing moves and the result counts the links to ask about. An empty
+// field follows the setting for a caller with nobody to ask.
+func (a *App) StartTasksByHand(ids []string, answer confirm.Config) StartResult {
+	return a.startTasks(ids, true, answer)
 }
 
 // StartTasksUnattended is StartTasks for a caller that has not weighed the
-// offline links itself, such as an agent's tool call: they go as the setting
-// says, and its Ask leaves them in the collector.
+// duplicates and offline links itself, such as an agent's tool call: they go as
+// the settings say, and their Ask leaves them in the collector.
 func (a *App) StartTasksUnattended(ids []string) StartResult {
-	return a.startTasks(ids, false, confirm.UseGlobal)
+	return a.startTasks(ids, false, confirm.Config{})
 }
 
-// offlinePolicy settles what a start does with its offline links. Only an
-// answer of Ask can bring a question back, and only when the setting is Ask
-// too. Every other start has nobody to put it to.
-func offlinePolicy(answer, setting confirm.Policy) confirm.Policy {
+// startPolicy settles what a start does with one kind of link. Only an answer
+// of Ask can bring a question back, and only when the setting is Ask too.
+// Every other start has nobody to put it to.
+func startPolicy(answer, setting confirm.Policy) confirm.Policy {
 	if answer == confirm.Ask {
 		return confirm.Resolve(confirm.UseGlobal, setting, true)
 	}
 	return confirm.Resolve(answer, setting, false)
 }
 
-func (a *App) startTasks(ids []string, byHand bool, answer confirm.Policy) StartResult {
+func (a *App) startTasks(ids []string, byHand bool, answer confirm.Config) StartResult {
 	want := map[string]bool{}
 	for _, id := range ids {
 		want[id] = true
@@ -105,15 +109,16 @@ func (a *App) startTasks(ids []string, byHand bool, answer confirm.Policy) Start
 	// about a.tasks.
 	cfg := a.Settings.Get()
 	addAtTop := cfg.AddAtTop
-	offline := offlinePolicy(answer, confirm.Policy(cfg.OfflineOnStart))
+	policy := confirm.Config{
+		OnDupes:   startPolicy(answer.OnDupes, confirm.Policy(cfg.DupesOnStart)),
+		OnOffline: startPolicy(answer.OnOffline, confirm.Policy(cfg.OfflineOnStart)),
+	}
 	// The timetable's answer without the manual switch, which tells a halt the
 	// user set from a configured window.
 	scheduledPause := a.sched.Suspension().At(schedule.Compile(cfg.Schedule), time.Now(), schedule.State{Limit: cfg.SpeedLimit}).Paused
 	var out StartResult
 	a.mu.Lock()
 	var toStart []*core.Task
-	// The offline links that stay behind, for the answer or the setting.
-	var gone []string
 	for id, t := range a.tasks {
 		if t.Status != core.StatusCollected || !(all || want[id]) {
 			continue
@@ -135,15 +140,12 @@ func (a *App) startTasks(ids []string, byHand bool, answer confirm.Policy) Start
 			out.Disabled++
 			continue
 		}
-		if t.Online == core.AvailOffline && offline != confirm.Include {
-			gone = append(gone, id)
-			continue
-		}
 		toStart = append(toStart, t)
 	}
-	if offline == confirm.Ask && len(gone) > 0 {
+	toStart, held := a.weighLocked(toStart, policy)
+	if held.askOffline+held.askDupes > 0 {
 		a.mu.Unlock()
-		return StartResult{Ask: len(gone), Others: len(toStart)}
+		return StartResult{AskOffline: held.askOffline, AskDupes: held.askDupes, Others: len(toStart)}
 	}
 	// toStart was filled from a map, so equal stamps need a tiebreak that
 	// does not change from one run to the next.
@@ -220,11 +222,9 @@ func (a *App) startTasks(ids []string, byHand bool, answer confirm.Policy) Start
 	for _, id := range stranded {
 		a.removeTask(id, false)
 	}
-	if offline == confirm.ExcludeAndRemove {
-		out.OfflineRemoved = len(a.RemoveTasks(gone, false))
-	} else {
-		out.OfflineLeft = len(gone)
-	}
+	out.OfflineLeft, out.DupesLeft = len(held.offlineLeft), len(held.dupesLeft)
+	out.OfflineRemoved = len(a.RemoveTasks(held.offlineRemoved, false))
+	out.DupesRemoved = len(a.RemoveTasks(held.dupesRemoved, false))
 	if len(toStart) > 0 {
 		// Links left the collector, which may be all a countdown was waiting
 		// for.
@@ -237,6 +237,56 @@ func (a *App) startTasks(ids []string, byHand bool, answer confirm.Policy) Start
 		a.Hub.Broadcast("queue", a.Queue())
 	}
 	return out
+}
+
+// heldBack is what a start's policies kept from a start, by kind of link.
+type heldBack struct {
+	askOffline, askDupes         int
+	offlineLeft, dupesLeft       []string
+	offlineRemoved, dupesRemoved []string
+}
+
+// weighLocked applies a start's duplicate and offline policies to the tasks it
+// would start, through confirm.Evaluate, so a link that is both is settled once
+// under the stricter answer. It returns the tasks that start and what was held
+// back. Caller holds a.mu.
+func (a *App) weighLocked(tasks []*core.Task, policy confirm.Config) ([]*core.Task, heldBack) {
+	var held heldBack
+	if policy.OnDupes == confirm.Include && policy.OnOffline == confirm.Include {
+		return tasks, held
+	}
+	byID := make(map[string]*core.Task, len(tasks))
+	for _, t := range tasks {
+		byID[t.ID] = t
+	}
+	var start []*core.Task
+	for _, o := range confirm.Evaluate(a.confirmItemsLocked(tasks), policy).Outcomes {
+		offline := slices.Contains(o.Reasons, confirm.ReasonOffline)
+		switch o.Verdict {
+		case confirm.Include:
+			start = append(start, byID[o.ID])
+		case confirm.Ask:
+			if offline {
+				held.askOffline++
+			}
+			if slices.Contains(o.Reasons, confirm.ReasonDuplicate) {
+				held.askDupes++
+			}
+		case confirm.Exclude:
+			if offline {
+				held.offlineLeft = append(held.offlineLeft, o.ID)
+			} else {
+				held.dupesLeft = append(held.dupesLeft, o.ID)
+			}
+		case confirm.ExcludeAndRemove:
+			if offline {
+				held.offlineRemoved = append(held.offlineRemoved, o.ID)
+			} else {
+				held.dupesRemoved = append(held.dupesRemoved, o.ID)
+			}
+		}
+	}
+	return start, held
 }
 
 // RestartTasks re-runs finished or errored tasks from scratch: backend state

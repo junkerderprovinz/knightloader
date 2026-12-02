@@ -6,11 +6,11 @@ import (
 	"github.com/junkerderprovinz/knightloader/internal/settings"
 )
 
-// globalConfirmConfig returns the instance's own OnDupes/OfflineOnStart pair, which
+// globalConfirmConfig returns the instance's own DupesOnStart/OfflineOnStart pair, which
 // settings has already sanitized.
 func globalConfirmConfig(s settings.Settings) confirm.Config {
 	return confirm.Config{
-		OnDupes:   confirm.Policy(s.OnDupes),
+		OnDupes:   confirm.Policy(s.DupesOnStart),
 		OnOffline: confirm.Policy(s.OfflineOnStart),
 	}
 }

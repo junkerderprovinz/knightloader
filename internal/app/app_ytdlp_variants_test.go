@@ -271,7 +271,7 @@ func TestAVideoSentToStartAgainIsAlreadyThere(t *testing.T) {
 		{"include", core.StatusDone, true},
 	} {
 		name := c.policy + " with the first " + string(c.first)
-		a, base := wiredYtdlpApp(t, func(s *settings.Settings, _ string) { s.AutoConfirm, s.OnDupes = false, c.policy })
+		a, base := wiredYtdlpApp(t, func(s *settings.Settings, _ string) { s.AutoConfirm, s.DupesOnStart = false, c.policy })
 		a.SetHalted(true)
 		const url = "https://www.youtube.com/watch?v=jNQXAC9IVRw"
 		send := func() LinkBatch {
@@ -324,7 +324,7 @@ func TestAVideoSentToStartAgainIsAlreadyThere(t *testing.T) {
 // A video sent to start again with the same pick is the same download, also
 // once the probe has turned the first row's pick into the source's own track.
 func TestAVideoSentAgainAfterItsPickWasResolvedIsAlreadyThere(t *testing.T) {
-	a, _ := newRuleApp(t, func(s *settings.Settings, _ string) { s.AutoConfirm, s.OnDupes = false, "exclude" })
+	a, _ := newRuleApp(t, func(s *settings.Settings, _ string) { s.AutoConfirm, s.DupesOnStart = false, "exclude" })
 	fake, _ := newFakeYtdlp()
 	fake.title = "Some Video"
 	wireYtdlp(a, fake)

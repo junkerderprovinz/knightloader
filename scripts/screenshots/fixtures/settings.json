@@ -10,7 +10,7 @@
   "autoConfirm": false,
   "autoConfirmDelay": 0,
   "autoStart": true,
-  "onDupes": "exclude",
+  "dupesOnStart": "ask",
   "offlineOnStart": "ask",
   "addAtTop": false,
   "downloadDir": "/data/downloads",

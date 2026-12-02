@@ -27,31 +27,29 @@ func registerTasks(reg *Registry, a *app.App) {
 		})
 	reg.Add(http.MethodGet, "/api/tasks/watch", "what a background watch compares between two looks: each task's state without its progress, or only the tag when ?tag= names the list as it still is",
 		serveTaskWatch(a.Tasks))
-	reg.Add(http.MethodPost, "/api/tasks/start", "move collected tasks into the download queue (no ids = all collected); offline answers for the offline links among them (ask, include, exclude or exclude-and-remove, none follows the setting), and remember keeps an include or exclude as the setting",
+	reg.Add(http.MethodPost, "/api/tasks/start", "move collected tasks into the download queue (no ids = all collected); offline and dupes answer for the offline links and the links already in the list among them (ask, include, exclude or exclude-and-remove, none follows the setting), and remember keeps each include or exclude as its setting",
 		func(w http.ResponseWriter, r *http.Request) {
 			var body struct {
 				Ids      []string `json:"ids"`
 				Offline  string   `json:"offline"`
+				Dupes    string   `json:"dupes"`
 				Remember bool     `json:"remember"`
 			}
 			_ = decodeBody(r, &body) // empty/absent = start all collected
-			offline := confirm.UseGlobal
-			if body.Offline != "" {
-				offline = confirm.Policy(body.Offline)
-			}
-			if !offline.Valid() {
-				http.Error(w, "offline is one of ask, include, exclude and exclude-and-remove", http.StatusBadRequest)
-				return
-			}
-			// The two answers the question offers, and neither deletes
-			// anything, so a token that may start links may keep one.
-			if body.Remember {
-				if offline != confirm.Include && offline != confirm.Exclude {
-					http.Error(w, "only include or exclude can be remembered", http.StatusBadRequest)
+			answer := confirm.Config{OnOffline: confirm.Policy(body.Offline), OnDupes: confirm.Policy(body.Dupes)}
+			for _, p := range []confirm.Policy{answer.OnOffline, answer.OnDupes} {
+				if p != "" && !p.Valid() {
+					http.Error(w, "offline and dupes are each one of ask, include, exclude and exclude-and-remove", http.StatusBadRequest)
 					return
 				}
-				value, _ := json.Marshal(offline)
-				if _, err := a.PatchSettings(map[string]json.RawMessage{"offlineOnStart": value}); err != nil {
+			}
+			if body.Remember {
+				patch, err := rememberedAnswers(answer)
+				if err != nil {
+					http.Error(w, err.Error(), http.StatusBadRequest)
+					return
+				}
+				if _, err := a.PatchSettings(patch); err != nil {
 					http.Error(w, err.Error(), http.StatusInternalServerError)
 					return
 				}
@@ -63,7 +61,7 @@ func registerTasks(reg *Registry, a *app.App) {
 			// ByHand, because this route is the button and the only entry that
 			// releases a halt somebody set themselves. The automatic callers
 			// go through StartTasks and leave the switch where it was.
-			writeJSON(w, a.StartTasksByHand(body.Ids, offline))
+			writeJSON(w, a.StartTasksByHand(body.Ids, answer))
 		})
 	reg.Add(http.MethodPost, "/api/tasks/package", "move tasks into a package (an empty name ungroups them)",
 		func(w http.ResponseWriter, r *http.Request) {
@@ -283,4 +281,24 @@ func writeTaskRefusal(w http.ResponseWriter, err error) {
 		return
 	}
 	http.Error(w, err.Error(), http.StatusBadRequest)
+}
+
+// rememberedAnswers is the settings patch that keeps a start's answers. Only
+// the two answers the question offers can be kept, and neither deletes
+// anything, so a token that may start links may keep them.
+func rememberedAnswers(answer confirm.Config) (map[string]json.RawMessage, error) {
+	patch := map[string]json.RawMessage{}
+	for key, p := range map[string]confirm.Policy{"offlineOnStart": answer.OnOffline, "dupesOnStart": answer.OnDupes} {
+		switch p {
+		case "":
+		case confirm.Include, confirm.Exclude:
+			patch[key], _ = json.Marshal(p)
+		default:
+			return nil, errors.New("only include or exclude can be remembered")
+		}
+	}
+	if len(patch) == 0 {
+		return nil, errors.New("remember needs an answer to keep")
+	}
+	return patch, nil
 }
