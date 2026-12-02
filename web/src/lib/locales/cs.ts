@@ -1353,6 +1353,7 @@ export const cs: Dict = {
   'accounts.trafficUnknown': 'Tato služba žádný objem nehlásí.',
   'accounts.credentialFromEnv': 'Nastaveno proměnnou prostředí kontejneru {env}. Odeberte ji tam, chcete-li to změnit.',
   'accounts.captcha.title': 'Účty captchy',
+  'accounts.captcha.jd': 'JDownloader dostává klíče pro 2Captcha, Anti-Captcha, CapMonster Cloud, DeathByCaptcha a 9kw.eu také a řeší jimi captchy, na které narazí. Když účet vypneš nebo odebereš, JDownloader tu službu přestane používat. CapSolver a Solvecha fungují jen v KnightLoaderu.',
   'accounts.captcha.hint': 'Účet captchy je tvůj klíč pro placenou službu, která captchu vyřeší dřív, než budeš dotázán. Každá služba potřebuje vlastní klíč a žádný z těchto klíčů neodemyká stahování. V jakém pořadí a kdy se zkoušejí, nastavíš v „{order}“.',
   'accounts.captcha.empty': 'Zatím žádné účty captchy',
   'accounts.captcha.pick': 'Vybrat účet captchy',

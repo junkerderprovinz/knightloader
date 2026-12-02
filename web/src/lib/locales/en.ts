@@ -1671,6 +1671,8 @@ export const en = {
   'accounts.credentialFromEnv':
     'Set by the container’s {env} environment variable. Remove it there to change this.',
   'accounts.captcha.title': 'Captcha accounts',
+  'accounts.captcha.jd':
+    'JDownloader gets the keys for 2Captcha, Anti-Captcha, CapMonster Cloud, DeathByCaptcha and 9kw.eu too and solves the captchas it meets with them. Switch an account off or remove it, and JDownloader stops using that service. CapSolver and Solvecha work in KnightLoader only.',
   'accounts.captcha.hint': 'A captcha account is your key for a paid service that answers a captcha before you are asked. Each service needs its own key, and none of these keys unlocks a download. In what order and when they are tried is set in "{order}".',
   'accounts.captcha.empty': 'No captcha accounts yet',
   'accounts.captcha.pick': 'Choose a captcha account',

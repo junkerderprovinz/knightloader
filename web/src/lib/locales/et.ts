@@ -1353,6 +1353,7 @@ export const et: Dict = {
   'accounts.trafficUnknown': 'See teenus ei teata mahtu.',
   'accounts.credentialFromEnv': 'Määratud konteineri keskkonnamuutujaga {env}. Eemalda see sealt, et seda muuta.',
   'accounts.captcha.title': 'Captcha kontod',
+  'accounts.captcha.jd': 'JDownloader saab ka 2Captcha, Anti-Captcha, CapMonster Cloudi, DeathByCaptcha ja 9kw.eu võtmed ning lahendab nendega captchad, mis talle ette tulevad. Kui lülitad konto välja või eemaldad selle, lõpetab JDownloader selle teenuse kasutamise. CapSolver ja Solvecha töötavad ainult KnightLoaderis.',
   'accounts.captcha.hint': 'Captcha konto on sinu võti tasulisele teenusele, mis vastab captchale enne, kui sinult küsitakse. Iga teenus vajab oma võtit ja ükski neist võtmetest ei ava allalaadimist. Mis järjekorras ja millal neid proovitakse, määrad jaotises „{order}“.',
   'accounts.captcha.empty': 'Captcha kontosid pole veel',
   'accounts.captcha.pick': 'Vali captcha konto',

@@ -5,6 +5,7 @@ import { MemoryRouter } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { I18nProvider } from '../lib/i18n';
+import { en } from '../lib/locales/en';
 import { ToastProvider } from '../lib/toast';
 import { Accounts } from './Accounts';
 
@@ -435,6 +436,14 @@ it('puts the hoster accounts right under the debrid ones, each card at the next 
     expect.stringMatching(/^Captcha accounts/),
   ]);
   expect(cards.map((c) => c.style.getPropertyValue('--item-hue'))).toEqual([0, 1, 2, 3, 4].map((n) => `var(--rb-${n})`));
+});
+
+it('says on the captcha accounts card that JDownloader answers its own captchas with them too', async () => {
+  stubCatalogue(services);
+  await act(async () => root.render(page));
+
+  const card = [...host.querySelectorAll<HTMLElement>('.glim-card')].find((c) => c.querySelector('h2')?.textContent?.startsWith('Captcha accounts'));
+  expect(card?.querySelector('[role="note"]')?.getAttribute('aria-label')).toContain(en['accounts.captcha.jd']);
 });
 
 it('offers no seedbox card where the instance has no such service', async () => {

@@ -1353,6 +1353,7 @@ export const vi: Dict = {
   'accounts.trafficUnknown': 'Dịch vụ này không báo dung lượng.',
   'accounts.credentialFromEnv': 'Được đặt bởi biến môi trường {env} của container. Gỡ nó ở đó để thay đổi điều này.',
   'accounts.captcha.title': 'Tài khoản captcha',
+  'accounts.captcha.jd': 'JDownloader cũng nhận khóa của 2Captcha, Anti-Captcha, CapMonster Cloud, DeathByCaptcha và 9kw.eu và dùng chúng để giải các captcha nó gặp. Nếu bạn tắt hoặc xóa một tài khoản, JDownloader sẽ thôi dùng dịch vụ đó. CapSolver và Solvecha chỉ hoạt động trong KnightLoader.',
   'accounts.captcha.hint': 'Tài khoản captcha là khóa của bạn cho một dịch vụ trả phí trả lời captcha trước khi bạn bị hỏi. Mỗi dịch vụ cần khóa riêng, và không khóa nào trong số này mở khóa một lượt tải. Thứ tự và thời điểm thử chúng được đặt trong “{order}”.',
   'accounts.captcha.empty': 'Chưa có tài khoản captcha nào',
   'accounts.captcha.pick': 'Chọn tài khoản captcha',

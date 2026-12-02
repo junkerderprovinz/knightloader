@@ -1355,6 +1355,7 @@ export const ro: Dict = {
   'accounts.trafficUnknown': 'Acest serviciu nu raportează niciun volum.',
   'accounts.credentialFromEnv': 'Setat de variabila de mediu {env} a containerului. Elimin-o de acolo pentru a schimba asta.',
   'accounts.captcha.title': 'Conturi de captcha',
+  'accounts.captcha.jd': 'JDownloader primește și cheile pentru 2Captcha, Anti-Captcha, CapMonster Cloud, DeathByCaptcha și 9kw.eu și rezolvă cu ele captcha-urile peste care dă. Dacă dezactivezi sau elimini un cont, JDownloader nu mai folosește acel serviciu. CapSolver și Solvecha funcționează doar în KnightLoader.',
   'accounts.captcha.hint': 'Un cont de captcha este cheia ta pentru un serviciu plătit care răspunde la un captcha înainte să fii întrebat. Fiecare serviciu are nevoie de propria cheie, și niciuna dintre aceste chei nu deblochează o descărcare. În ce ordine și când sunt încercate se setează în „{order}”.',
   'accounts.captcha.empty': 'Încă niciun cont de captcha',
   'accounts.captcha.pick': 'Alege un cont de captcha',

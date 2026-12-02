@@ -1354,6 +1354,7 @@ export const hu: Dict = {
   'accounts.trafficUnknown': 'Ez a szolgáltatás nem közöl keretet.',
   'accounts.credentialFromEnv': 'A konténer {env} környezeti változója állítja be. Ott távolítsd el, hogy ezt megváltoztasd.',
   'accounts.captcha.title': 'Captcha-fiókok',
+  'accounts.captcha.jd': 'A JDownloader is megkapja a 2Captcha, az Anti-Captcha, a CapMonster Cloud, a DeathByCaptcha és a 9kw.eu kulcsait, és ezekkel oldja meg az útjába kerülő captchákat. Ha kikapcsolsz vagy eltávolítasz egy fiókot, a JDownloader nem használja tovább azt a szolgáltatást. A CapSolver és a Solvecha csak a KnightLoaderben működik.',
   'accounts.captcha.hint': 'A captcha-fiók a kulcsod egy fizetős szolgáltatáshoz, amely megválaszolja a captchát, mielőtt megkérdeznének. Minden szolgáltatáshoz saját kulcs kell, és egyik kulcs sem old fel letöltést. Hogy milyen sorrendben és mikor próbálja ki őket, azt a(z) „{order}” kártyán állíthatod be.',
   'accounts.captcha.empty': 'Még nincs captcha-fiók',
   'accounts.captcha.pick': 'Captcha-fiók kiválasztása',

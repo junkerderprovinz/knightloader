@@ -1346,6 +1346,7 @@ export const pl: Dict = {
   'accounts.trafficUnknown': 'Ta usługa nie podaje żadnego limitu.',
   'accounts.credentialFromEnv': 'Ustawione przez zmienną środowiskową {env} kontenera. Usuń ją tam, aby to zmienić.',
   'accounts.captcha.title': 'Konta captcha',
+  'accounts.captcha.jd': 'JDownloader też dostaje klucze do 2Captcha, Anti-Captcha, CapMonster Cloud, DeathByCaptcha i 9kw.eu i rozwiązuje nimi captche, na które trafi. Gdy wyłączysz lub usuniesz konto, JDownloader przestaje używać tej usługi. CapSolver i Solvecha działają tylko w KnightLoaderze.',
   'accounts.captcha.hint': 'Konto captcha to twój klucz do płatnej usługi, która odpowiada na captchę, zanim zostaniesz zapytany. Każda usługa potrzebuje własnego klucza, a żaden z tych kluczy nie odblokowuje pobierania. W jakiej kolejności i kiedy są próbowane, ustawiasz w „{order}”.',
   'accounts.captcha.empty': 'Brak jeszcze kont captcha',
   'accounts.captcha.pick': 'Wybierz konto captcha',

@@ -1353,6 +1353,7 @@ export const ja: Dict = {
   'accounts.trafficUnknown': 'このサービスは容量を報告しません。',
   'accounts.credentialFromEnv': 'コンテナの環境変数 {env} によって設定されています。これを変更するにはそちらで削除してください。',
   'accounts.captcha.title': 'キャプチャアカウント',
+  'accounts.captcha.jd': 'JDownloader にも 2Captcha、Anti-Captcha、CapMonster Cloud、DeathByCaptcha、9kw.eu のキーが渡り、出会ったキャプチャをそれで解きます。アカウントをオフにするか削除すると、JDownloader はそのサービスを使わなくなります。CapSolver と Solvecha は KnightLoader でしか使えません。',
   'accounts.captcha.hint': 'キャプチャアカウントは、あなたが聞かれる前にキャプチャに答える有料サービスのためのキーです。サービスごとに専用のキーが必要で、これらのキーでダウンロードが解除されることはありません。どの順番でいつ試すかは「{order}」で設定します。',
   'accounts.captcha.empty': 'キャプチャアカウントはまだありません',
   'accounts.captcha.pick': 'キャプチャアカウントを選択',

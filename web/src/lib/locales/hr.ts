@@ -1353,6 +1353,7 @@ export const hr: Dict = {
   'accounts.trafficUnknown': 'Ova usluga ne prijavljuje nikakav volumen.',
   'accounts.credentialFromEnv': 'Postavljeno varijablom okruženja spremnika {env}. Ukloni je ondje da to promijeniš.',
   'accounts.captcha.title': 'Računi captche',
+  'accounts.captcha.jd': 'JDownloader također dobiva ključeve za 2Captcha, Anti-Captcha, CapMonster Cloud, DeathByCaptcha i 9kw.eu i njima rješava captche na koje naiđe. Ako račun isključiš ili ukloniš, JDownloader prestaje koristiti tu uslugu. CapSolver i Solvecha rade samo u KnightLoaderu.',
   'accounts.captcha.hint': 'Račun captche je tvoj ključ za plaćenu uslugu koja odgovori na captchu prije nego što budeš upitan. Svaka usluga treba vlastiti ključ i nijedan od tih ključeva ne otključava preuzimanje. Kojim se redoslijedom i kada isprobavaju, postavljaš u „{order}”.',
   'accounts.captcha.empty': 'Još nema računa captche',
   'accounts.captcha.pick': 'Odaberi račun captche',

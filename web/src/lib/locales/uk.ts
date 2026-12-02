@@ -1354,6 +1354,7 @@ export const uk: Dict = {
   'accounts.trafficUnknown': 'Ця служба не повідомляє обсяг.',
   'accounts.credentialFromEnv': 'Задано змінною середовища контейнера {env}. Приберіть її там, щоб змінити це.',
   'accounts.captcha.title': 'Облікові записи капчі',
+  'accounts.captcha.jd': 'JDownloader теж отримує ключі 2Captcha, Anti-Captcha, CapMonster Cloud, DeathByCaptcha і 9kw.eu та розв’язує ними капчі, які трапляються. Якщо вимкнути або видалити обліковий запис, JDownloader перестає користуватися цим сервісом. CapSolver і Solvecha працюють лише в KnightLoader.',
   'accounts.captcha.hint': 'Обліковий запис капчі є вашим ключем до платного сервісу, який відповідає на капчу раніше, ніж вас запитають. Кожному сервісу потрібен власний ключ, і жоден із цих ключів не відкриває завантаження. У якому порядку та коли вони пробуються, задається в «{order}».',
   'accounts.captcha.empty': 'Поки що немає облікових записів капчі',
   'accounts.captcha.pick': 'Вибрати обліковий запис капчі',

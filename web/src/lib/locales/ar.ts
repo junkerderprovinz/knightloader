@@ -1355,6 +1355,7 @@ export const ar: Dict = {
   'accounts.trafficUnknown': 'هذه الخدمة لا تبلّغ عن أي حجم.',
   'accounts.credentialFromEnv': 'مضبوط عبر متغيّر البيئة {env} في الحاوية. أزله هناك لتغيير هذا.',
   'accounts.captcha.title': 'حسابات الكابتشا',
+  'accounts.captcha.jd': 'يحصل JDownloader أيضًا على مفاتيح 2Captcha وAnti-Captcha وCapMonster Cloud وDeathByCaptcha و9kw.eu ويحل بها الكابتشا التي تعترضه. إن عطّلت حسابًا أو أزلته يتوقف JDownloader عن استخدام تلك الخدمة. يعمل CapSolver وSolvecha في KnightLoader فقط.',
   'accounts.captcha.hint': 'حساب الكابتشا هو مفتاحك لخدمة مدفوعة تجيب عن الكابتشا قبل أن تُسأل. تحتاج كل خدمة إلى مفتاحها الخاص، ولا يفتح أي من هذه المفاتيح تنزيلًا. بأي ترتيب ومتى تُجرَّب، يُضبط في «{order}».',
   'accounts.captcha.empty': 'لا توجد حسابات كابتشا بعد',
   'accounts.captcha.pick': 'اختيار حساب كابتشا',

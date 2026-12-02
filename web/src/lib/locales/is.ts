@@ -1353,6 +1353,7 @@ export const is: Dict = {
   'accounts.trafficUnknown': 'Þessi þjónusta gefur ekkert magn upp.',
   'accounts.credentialFromEnv': 'Stillt af umhverfisbreytu gámsins {env}. Fjarlægðu hana þar til að breyta þessu.',
   'accounts.captcha.title': 'Captcha-aðgangar',
+  'accounts.captcha.jd': 'JDownloader fær líka lyklana að 2Captcha, Anti-Captcha, CapMonster Cloud, DeathByCaptcha og 9kw.eu og leysir með þeim þau captcha sem hann rekst á. Ef þú slekkur á aðgangi eða fjarlægir hann hættir JDownloader að nota þá þjónustu. CapSolver og Solvecha virka aðeins í KnightLoader.',
   'accounts.captcha.hint': 'Captcha-aðgangur er lykillinn þinn að greiddri þjónustu sem svarar captcha áður en þú ert spurð(ur). Hver þjónusta þarf eigin lykil, og enginn þessara lykla opnar niðurhal. Í hvaða röð og hvenær þeir eru reyndir er stillt í „{order}“.',
   'accounts.captcha.empty': 'Engir captcha-aðgangar ennþá',
   'accounts.captcha.pick': 'Veldu captcha-aðgang',

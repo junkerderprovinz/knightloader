@@ -1354,6 +1354,7 @@ export const lt: Dict = {
   'accounts.trafficUnknown': 'Ši paslauga nepraneša jokio kiekio.',
   'accounts.credentialFromEnv': 'Nustatyta konteinerio aplinkos kintamuoju {env}. Pašalink jį ten, kad tai pakeistum.',
   'accounts.captcha.title': 'Captcha paskyros',
+  'accounts.captcha.jd': 'JDownloader taip pat gauna 2Captcha, Anti-Captcha, CapMonster Cloud, DeathByCaptcha ir 9kw.eu raktus ir jais sprendžia pasitaikančias captcha. Jei paskyrą išjungsi ar pašalinsi, JDownloader nustos naudotis ta paslauga. CapSolver ir Solvecha veikia tik KnightLoader.',
   'accounts.captcha.hint': 'Captcha paskyra yra tavo raktas į mokamą paslaugą, kuri atsako į captcha dar prieš tavęs paklausiant. Kiekvienai paslaugai reikia savo rakto, ir nė vienas iš šių raktų neatrakina atsisiuntimo. Kokia tvarka ir kada jos bandomos, nustatoma skiltyje „{order}“.',
   'accounts.captcha.empty': 'Kol kas nėra captcha paskyrų',
   'accounts.captcha.pick': 'Pasirink captcha paskyrą',

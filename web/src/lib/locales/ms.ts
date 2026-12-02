@@ -1353,6 +1353,7 @@ export const ms: Dict = {
   'accounts.trafficUnknown': 'Perkhidmatan ini tidak melaporkan sebarang volum.',
   'accounts.credentialFromEnv': 'Ditetapkan oleh pemboleh ubah persekitaran {env} kontena. Buang di sana untuk mengubah ini.',
   'accounts.captcha.title': 'Akaun captcha',
+  'accounts.captcha.jd': 'JDownloader turut menerima kunci 2Captcha, Anti-Captcha, CapMonster Cloud, DeathByCaptcha dan 9kw.eu, lalu menggunakannya untuk menyelesaikan captcha yang ditemuinya. Jika anda mematikan atau membuang akaun, JDownloader berhenti menggunakan perkhidmatan itu. CapSolver dan Solvecha hanya berfungsi dalam KnightLoader.',
   'accounts.captcha.hint': 'Akaun captcha ialah kunci anda untuk perkhidmatan berbayar yang menjawab captcha sebelum anda ditanya. Setiap perkhidmatan memerlukan kuncinya sendiri, dan tiada satu pun kunci ini membuka kunci muat turun. Susunan dan masa ia dicuba ditetapkan dalam “{order}”.',
   'accounts.captcha.empty': 'Belum ada akaun captcha',
   'accounts.captcha.pick': 'Pilih akaun captcha',

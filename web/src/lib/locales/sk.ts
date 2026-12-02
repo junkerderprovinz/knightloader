@@ -1353,6 +1353,7 @@ export const sk: Dict = {
   'accounts.trafficUnknown': 'Táto služba žiadny objem nehlási.',
   'accounts.credentialFromEnv': 'Nastavené premennou prostredia kontajnera {env}. Ak to chceš zmeniť, odstráň ju tam.',
   'accounts.captcha.title': 'Účty captchy',
+  'accounts.captcha.jd': 'JDownloader dostáva kľúče pre 2Captcha, Anti-Captcha, CapMonster Cloud, DeathByCaptcha a 9kw.eu tiež a rieši nimi captchy, na ktoré narazí. Keď účet vypneš alebo odstrániš, JDownloader tú službu prestane používať. CapSolver a Solvecha fungujú len v KnightLoaderi.',
   'accounts.captcha.hint': 'Účet captchy je tvoj kľúč pre platenú službu, ktorá odpovie na captchu skôr, než budeš opýtaný. Každá služba potrebuje vlastný kľúč a žiadny z týchto kľúčov neodomyká sťahovanie. V akom poradí a kedy sa skúšajú, nastavíš v „{order}“.',
   'accounts.captcha.empty': 'Zatiaľ žiadne účty captchy',
   'accounts.captcha.pick': 'Vybrať účet captchy',

@@ -1354,6 +1354,7 @@ export const bg: Dict = {
   'accounts.trafficUnknown': 'Тази услуга не съобщава обем.',
   'accounts.credentialFromEnv': 'Зададено чрез променливата на средата {env} на контейнера. Премахни я там, за да промениш това.',
   'accounts.captcha.title': 'Captcha акаунти',
+  'accounts.captcha.jd': 'JDownloader също получава ключовете за 2Captcha, Anti-Captcha, CapMonster Cloud, DeathByCaptcha и 9kw.eu и решава с тях captcha-тата, на които попадне. Ако изключиш или премахнеш акаунт, JDownloader спира да ползва тази услуга. CapSolver и Solvecha работят само в KnightLoader.',
   'accounts.captcha.hint': 'Captcha акаунтът е твоят ключ за платена услуга, която отговаря на captcha, преди да бъдеш попитан. Всяка услуга има нужда от собствен ключ и нито един от тези ключове не отключва изтегляне. В какъв ред и кога се пробват, се задава в „{order}“.',
   'accounts.captcha.empty': 'Все още няма captcha акаунти',
   'accounts.captcha.pick': 'Избери captcha акаунт',

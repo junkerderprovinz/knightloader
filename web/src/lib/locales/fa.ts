@@ -1353,6 +1353,7 @@ export const fa: Dict = {
   'accounts.trafficUnknown': 'این سرویس هیچ حجمی گزارش نمی‌کند.',
   'accounts.credentialFromEnv': 'با متغیر محیطی {env} کانتینر تنظیم شده است. برای تغییر آن، همان‌جا حذفش کنید.',
   'accounts.captcha.title': 'حساب‌های کپچا',
+  'accounts.captcha.jd': 'JDownloader هم کلیدهای 2Captcha، Anti-Captcha، CapMonster Cloud، DeathByCaptcha و 9kw.eu را می‌گیرد و با آن‌ها کپچاهایی را که به آن‌ها برمی‌خورد حل می‌کند. اگر حسابی را خاموش کنی یا برداری، JDownloader دیگر از آن سرویس استفاده نمی‌کند. CapSolver و Solvecha فقط در KnightLoader کار می‌کنند.',
   'accounts.captcha.hint': 'حساب کپچا کلید تو برای یک سرویس پولی است که پیش از آنکه از تو پرسیده شود، به کپچا پاسخ می‌دهد. هر سرویس کلید خودش را لازم دارد و هیچ‌کدام از این کلیدها قفل دانلودی را باز نمی‌کند. اینکه به چه ترتیبی و چه زمانی امتحان شوند، در «{order}» تعیین می‌شود.',
   'accounts.captcha.empty': 'هنوز حساب کپچایی وجود ندارد',
   'accounts.captcha.pick': 'انتخاب حساب کپچا',

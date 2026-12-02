@@ -1355,6 +1355,7 @@ export const he: Dict = {
   'accounts.trafficUnknown': 'השירות הזה אינו מדווח על נפח.',
   'accounts.credentialFromEnv': 'מוגדר על ידי משתנה הסביבה {env} של הקונטיינר. הסר אותו שם כדי לשנות זאת.',
   'accounts.captcha.title': 'חשבונות קאפצ׳ה',
+  'accounts.captcha.jd': 'גם JDownloader מקבל את המפתחות של 2Captcha, Anti-Captcha, CapMonster Cloud, DeathByCaptcha ו־9kw.eu ופותר בעזרתם את הקאפצ׳ות שהוא נתקל בהן. אם תכבה חשבון או תסיר אותו, JDownloader יפסיק להשתמש בשירות הזה. CapSolver ו־Solvecha עובדים רק ב־KnightLoader.',
   'accounts.captcha.hint': 'חשבון קאפצ׳ה הוא המפתח שלך לשירות בתשלום שעונה על קאפצ׳ה לפני שאתה נשאל. כל שירות צריך מפתח משלו, ואף אחד מהמפתחות האלה לא פותח הורדה. באיזה סדר ומתי הם ינוסו נקבע ב„{order}”.',
   'accounts.captcha.empty': 'אין עדיין חשבונות קאפצ׳ה',
   'accounts.captcha.pick': 'בחירת חשבון קאפצ׳ה',

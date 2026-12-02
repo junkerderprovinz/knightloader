@@ -1353,6 +1353,7 @@ export const tr: Dict = {
   'accounts.trafficUnknown': 'Bu hizmet herhangi bir hacim bildirmiyor.',
   'accounts.credentialFromEnv': 'Konteynerin {env} ortam değişkeni tarafından ayarlandı. Bunu değiştirmek için orada kaldırın.',
   'accounts.captcha.title': 'Captcha hesapları',
+  'accounts.captcha.jd': 'JDownloader da 2Captcha, Anti-Captcha, CapMonster Cloud, DeathByCaptcha ve 9kw.eu anahtarlarını alır ve karşılaştığı captchaları onlarla çözer. Bir hesabı kapatır ya da kaldırırsan JDownloader o hizmeti kullanmayı bırakır. CapSolver ve Solvecha yalnızca KnightLoader\'da çalışır.',
   'accounts.captcha.hint': 'Captcha hesabı, sana sorulmadan önce bir captchayı yanıtlayan ücretli bir hizmet için anahtarındır. Her hizmetin kendi anahtarı gerekir ve bu anahtarların hiçbiri bir indirmenin kilidini açmaz. Hangi sırayla ve ne zaman deneneceklerini “{order}” içinde belirlersin.',
   'accounts.captcha.empty': 'Henüz captcha hesabı yok',
   'accounts.captcha.pick': 'Bir captcha hesabı seç',

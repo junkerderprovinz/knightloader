@@ -64,6 +64,7 @@ import (
 // second key of a service before moving on to the next service.
 func (a *App) rewireBackends() {
 	eng := engineHandoff{a.Engine, a}
+	a.spawn(a.syncJDSolvers)
 
 	// The first routed TorBox key is used to ask which hosts TorBox supports.
 	// The list is the same for every key, so it is fetched once.

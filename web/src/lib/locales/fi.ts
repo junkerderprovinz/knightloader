@@ -1353,6 +1353,7 @@ export const fi: Dict = {
   'accounts.trafficUnknown': 'Tämä palvelu ei ilmoita kiintiötä.',
   'accounts.credentialFromEnv': 'Asetettu kontin ympäristömuuttujalla {env}. Poista se sieltä muuttaaksesi tätä.',
   'accounts.captcha.title': 'Captcha-tilit',
+  'accounts.captcha.jd': 'JDownloader saa myös 2Captchan, Anti-Captchan, CapMonster Cloudin, DeathByCaptchan ja 9kw.eu:n avaimet ja ratkaisee niillä vastaan tulevat captchat. Kun poistat tilin käytöstä tai poistat sen, JDownloader lakkaa käyttämästä palvelua. CapSolver ja Solvecha toimivat vain KnightLoaderissa.',
   'accounts.captcha.hint': 'Captcha-tili on avaimesi maksulliseen palveluun, joka vastaa captchaan ennen kuin sinulta kysytään. Jokainen palvelu tarvitsee oman avaimensa, eikä mikään näistä avaimista avaa latausta. Missä järjestyksessä ja milloin niitä kokeillaan, asetetaan kohdassa ”{order}”.',
   'accounts.captcha.empty': 'Ei vielä captcha-tilejä',
   'accounts.captcha.pick': 'Valitse captcha-tili',

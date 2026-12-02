@@ -1353,6 +1353,7 @@ export const th: Dict = {
   'accounts.trafficUnknown': 'บริการนี้ไม่รายงานปริมาณ',
   'accounts.credentialFromEnv': 'กำหนดโดยตัวแปรสภาพแวดล้อม {env} ของคอนเทนเนอร์ ลบตัวแปรนั้นที่นั่นเพื่อเปลี่ยนค่านี้',
   'accounts.captcha.title': 'บัญชีแคปช่า',
+  'accounts.captcha.jd': 'JDownloader ได้รับคีย์ของ 2Captcha, Anti-Captcha, CapMonster Cloud, DeathByCaptcha และ 9kw.eu ด้วย และใช้คีย์เหล่านั้นแก้แคปช่าที่เจอ ถ้าคุณปิดหรือลบบัญชี JDownloader จะเลิกใช้บริการนั้น CapSolver และ Solvecha ใช้ได้ใน KnightLoader เท่านั้น',
   'accounts.captcha.hint': 'บัญชีแคปช่าคือคีย์ของคุณสำหรับบริการแบบเสียเงินที่ตอบแคปช่าก่อนที่คุณจะถูกถาม แต่ละบริการต้องใช้คีย์ของตัวเอง และไม่มีคีย์ใดในนี้ที่ปลดล็อกการดาวน์โหลดได้ ลำดับและเวลาที่จะลองตั้งได้ใน “{order}”',
   'accounts.captcha.empty': 'ยังไม่มีบัญชีแคปช่า',
   'accounts.captcha.pick': 'เลือกบัญชีแคปช่า',

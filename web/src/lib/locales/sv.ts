@@ -1353,6 +1353,7 @@ export const sv: Dict = {
   'accounts.trafficUnknown': 'Den här tjänsten uppger ingen mängd.',
   'accounts.credentialFromEnv': 'Anges av containerns miljövariabel {env}. Ta bort den där för att ändra detta.',
   'accounts.captcha.title': 'Captcha-konton',
+  'accounts.captcha.jd': 'JDownloader får också nycklarna till 2Captcha, Anti-Captcha, CapMonster Cloud, DeathByCaptcha och 9kw.eu och löser de captchor den stöter på med dem. Stänger du av eller tar bort ett konto slutar JDownloader använda den tjänsten. CapSolver och Solvecha fungerar bara i KnightLoader.',
   'accounts.captcha.hint': 'Ett captcha-konto är din nyckel till en betaltjänst som besvarar en captcha innan du blir tillfrågad. Varje tjänst behöver en egen nyckel, och ingen av de här nycklarna låser upp en nedladdning. I vilken ordning och när de provas ställer du in i ”{order}”.',
   'accounts.captcha.empty': 'Inga captcha-konton än',
   'accounts.captcha.pick': 'Välj ett captcha-konto',

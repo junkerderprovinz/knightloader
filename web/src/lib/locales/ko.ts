@@ -1353,6 +1353,7 @@ export const ko: Dict = {
   'accounts.trafficUnknown': '이 서비스는 용량을 알려주지 않습니다.',
   'accounts.credentialFromEnv': '컨테이너의 {env} 환경 변수로 설정되어 있습니다. 변경하려면 거기서 제거하세요.',
   'accounts.captcha.title': '캡차 계정',
+  'accounts.captcha.jd': 'JDownloader도 2Captcha, Anti-Captcha, CapMonster Cloud, DeathByCaptcha, 9kw.eu 키를 받아, 마주치는 캡차를 그 키로 풉니다. 계정을 끄거나 삭제하면 JDownloader는 그 서비스를 더 이상 쓰지 않습니다. CapSolver와 Solvecha는 KnightLoader에서만 작동합니다.',
   'accounts.captcha.hint': '캡차 계정은 사용자에게 묻기 전에 캡차에 답하는 유료 서비스를 위한 키입니다. 각 서비스에는 자체 키가 필요하며, 이 키로 다운로드가 잠금 해제되지는 않습니다. 어떤 순서로 언제 시도할지는 “{order}”에서 정합니다.',
   'accounts.captcha.empty': '아직 캡차 계정이 없습니다',
   'accounts.captcha.pick': '캡차 계정 선택',

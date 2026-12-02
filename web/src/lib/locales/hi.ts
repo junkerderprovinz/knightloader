@@ -1354,6 +1354,7 @@ export const hi: Dict = {
   'accounts.trafficUnknown': 'यह सेवा कोई वॉल्यूम नहीं बताती।',
   'accounts.credentialFromEnv': 'कंटेनर के {env} एनवायरनमेंट वेरिएबल द्वारा सेट किया गया है। इसे बदलने के लिए वहाँ से हटाएँ।',
   'accounts.captcha.title': 'कैप्चा खाते',
+  'accounts.captcha.jd': 'JDownloader को भी 2Captcha, Anti-Captcha, CapMonster Cloud, DeathByCaptcha और 9kw.eu की कुंजियाँ मिलती हैं, और वह उनसे सामने आने वाले कैप्चा हल करता है। कोई खाता बंद करने या हटाने पर JDownloader उस सेवा का इस्तेमाल बंद कर देता है। CapSolver और Solvecha सिर्फ़ KnightLoader में काम करते हैं।',
   'accounts.captcha.hint': 'कैप्चा खाता किसी सशुल्क सेवा के लिए आपकी कुंजी है, जो आपसे पूछे जाने से पहले ही कैप्चा का जवाब दे देती है। हर सेवा को अपनी कुंजी चाहिए, और इनमें से कोई भी कुंजी किसी डाउनलोड को अनलॉक नहीं करती। इन्हें किस क्रम में और कब आज़माया जाए, यह “{order}” में तय होता है।',
   'accounts.captcha.empty': 'अभी तक कोई कैप्चा खाता नहीं',
   'accounts.captcha.pick': 'कैप्चा खाता चुनें',

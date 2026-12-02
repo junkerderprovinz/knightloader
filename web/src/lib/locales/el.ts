@@ -1354,6 +1354,7 @@ export const el: Dict = {
   'accounts.trafficUnknown': 'Αυτή η υπηρεσία δεν αναφέρει όγκο.',
   'accounts.credentialFromEnv': 'Ορίζεται από τη μεταβλητή περιβάλλοντος {env} του container. Αφαιρέστε τη εκεί για να το αλλάξετε.',
   'accounts.captcha.title': 'Λογαριασμοί captcha',
+  'accounts.captcha.jd': 'Το JDownloader παίρνει επίσης τα κλειδιά για 2Captcha, Anti-Captcha, CapMonster Cloud, DeathByCaptcha και 9kw.eu και λύνει με αυτά τα captcha που συναντά. Αν απενεργοποιήσεις ή αφαιρέσεις έναν λογαριασμό, το JDownloader σταματά να χρησιμοποιεί αυτή την υπηρεσία. Τα CapSolver και Solvecha λειτουργούν μόνο στο KnightLoader.',
   'accounts.captcha.hint': 'Ο λογαριασμός captcha είναι το κλειδί σου για μια επί πληρωμή υπηρεσία που απαντά σε ένα captcha πριν σε ρωτήσουν. Κάθε υπηρεσία χρειάζεται το δικό της κλειδί, και κανένα από αυτά τα κλειδιά δεν ξεκλειδώνει μια λήψη. Με ποια σειρά και πότε δοκιμάζονται, ορίζεται στο «{order}».',
   'accounts.captcha.empty': 'Δεν υπάρχουν ακόμη λογαριασμοί captcha',
   'accounts.captcha.pick': 'Επιλογή λογαριασμού captcha',

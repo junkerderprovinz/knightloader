@@ -1354,6 +1354,7 @@ export const eu: Dict = {
   'accounts.trafficUnknown': 'Zerbitzu honek ez du bolumenik jakinarazten.',
   'accounts.credentialFromEnv': 'Edukiontziaren {env} ingurune-aldagaiak ezartzen du. Kendu hura hor hau aldatzeko.',
   'accounts.captcha.title': 'Captcha kontuak',
+  'accounts.captcha.jd': 'JDownloaderrek ere jasotzen ditu 2Captcha, Anti-Captcha, CapMonster Cloud, DeathByCaptcha eta 9kw.eu-ren gakoak, eta haiekin ebazten ditu aurkitzen dituen captchak. Kontu bat desaktibatu edo kentzen baduzu, JDownloaderrek zerbitzu hori erabiltzeari uzten dio. CapSolver eta Solvecha KnightLoaderren bakarrik dabiltza.',
   'accounts.captcha.hint': 'Captcha kontua zure gakoa da captcha bati zuri galdetu aurretik erantzuten dion ordainpeko zerbitzu baterako. Zerbitzu bakoitzak bere gakoa behar du, eta gako horietako batek ere ez du deskargarik desblokeatzen. Zein ordenatan eta noiz probatzen diren «{order}» atalean ezartzen da.',
   'accounts.captcha.empty': 'Oraindik ez dago captcha konturik',
   'accounts.captcha.pick': 'Aukeratu captcha kontu bat',

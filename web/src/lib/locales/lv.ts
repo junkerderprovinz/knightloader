@@ -1354,6 +1354,7 @@ export const lv: Dict = {
   'accounts.trafficUnknown': 'Šis pakalpojums neziņo par apjomu.',
   'accounts.credentialFromEnv': 'Iestatīts ar konteinera vides mainīgo {env}. Noņem to tur, lai to mainītu.',
   'accounts.captcha.title': 'Captcha konti',
+  'accounts.captcha.jd': 'JDownloader arī saņem 2Captcha, Anti-Captcha, CapMonster Cloud, DeathByCaptcha un 9kw.eu atslēgas un ar tām risina captcha, uz kurām uzduras. Ja kontu izslēdz vai noņem, JDownloader pārstāj lietot šo pakalpojumu. CapSolver un Solvecha darbojas tikai KnightLoader.',
   'accounts.captcha.hint': 'Captcha konts ir tava atslēga uz maksas pakalpojumu, kas atbild uz captcha, pirms tev jautā. Katram pakalpojumam vajadzīga sava atslēga, un neviena no šīm atslēgām neatbloķē lejupielādi. Kādā secībā un kad tos izmēģina, iestata sadaļā „{order}“.',
   'accounts.captcha.empty': 'Vēl nav captcha kontu',
   'accounts.captcha.pick': 'Izvēlies captcha kontu',

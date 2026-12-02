@@ -343,7 +343,7 @@ export function Accounts() {
           priority card below. */}
       <Card hue={4} className="flex flex-col gap-3">
         <SectionTitle
-          hint={t('accounts.captcha.hint', { order: captchaOrder })}
+          hint={`${t('accounts.captcha.hint', { order: captchaOrder })} ${t('accounts.captcha.jd')}`}
           right={heading(
             switches(4, solverRows),
             add(t('accounts.newAccount'), () => setDialog({ mode: 'new', group: 'captchaSolver' })),
@@ -785,7 +785,7 @@ function CredentialDialog({
       hint={
         mode === 'new'
           ? solver
-            ? t('accounts.captcha.hint', { order: t('settings.captcha.orderTitle') })
+            ? `${t('accounts.captcha.hint', { order: t('settings.captcha.orderTitle') })} ${t('accounts.captcha.jd')}`
             : t('accounts.debrid.hint')
           : undefined
       }

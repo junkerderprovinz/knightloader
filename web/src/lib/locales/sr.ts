@@ -1353,6 +1353,7 @@ export const sr: Dict = {
   'accounts.trafficUnknown': 'Ова услуга не пријављује никакав обим.',
   'accounts.credentialFromEnv': 'Постављено променљивом окружења контејнера {env}. Уклони је тамо да ово промениш.',
   'accounts.captcha.title': 'Captcha налози',
+  'accounts.captcha.jd': 'JDownloader такође добија кључеве за 2Captcha, Anti-Captcha, CapMonster Cloud, DeathByCaptcha и 9kw.eu и њима решава captcha на које наиђе. Ако искључиш или уклониш налог, JDownloader престаје да користи ту услугу. CapSolver и Solvecha раде само у KnightLoader-у.',
   'accounts.captcha.hint': 'Captcha налог је твој кључ за плаћену услугу која одговори на captcha пре него што будеш питан. Свакој треба сопствени кључ и ниједан од тих кључева не откључава преузимање. Којим редоследом и када се пробају, подешаваш у „{order}“.',
   'accounts.captcha.empty': 'Још нема captcha налога',
   'accounts.captcha.pick': 'Изабери captcha налог',

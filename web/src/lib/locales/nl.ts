@@ -1345,6 +1345,7 @@ export const nl: Dict = {
   'accounts.trafficUnknown': 'Deze dienst meldt geen volume.',
   'accounts.credentialFromEnv': 'Ingesteld via de omgevingsvariabele {env} van de container. Verwijder die daar om dit te wijzigen.',
   'accounts.captcha.title': 'Captcha-accounts',
+  'accounts.captcha.jd': 'JDownloader krijgt ook de sleutels voor 2Captcha, Anti-Captcha, CapMonster Cloud, DeathByCaptcha en 9kw.eu en lost er de captcha’s mee op die hij tegenkomt. Zet je een account uit of verwijder je het, dan stopt JDownloader met die dienst. CapSolver en Solvecha werken alleen in KnightLoader.',
   'accounts.captcha.hint': 'Een captcha-account is jouw sleutel voor een betaalde dienst die een captcha beantwoordt voordat jou iets wordt gevraagd. Elke dienst heeft een eigen sleutel nodig, en geen van deze sleutels ontgrendelt een download. In welke volgorde en wanneer ze worden geprobeerd, stel je in bij “{order}”.',
   'accounts.captcha.empty': 'Nog geen captcha-accounts',
   'accounts.captcha.pick': 'Captcha-account kiezen',

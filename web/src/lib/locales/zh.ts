@@ -1353,6 +1353,7 @@ export const zh: Dict = {
   'accounts.trafficUnknown': '该服务不报告流量额度。',
   'accounts.credentialFromEnv': '由容器的环境变量 {env} 设置。要更改此项，请在那里移除它。',
   'accounts.captcha.title': '验证码账户',
+  'accounts.captcha.jd': 'JDownloader 也会拿到 2Captcha、Anti-Captcha、CapMonster Cloud、DeathByCaptcha 和 9kw.eu 的密钥，用它们解自己遇到的验证码。关闭或删除一个账户后，JDownloader 就不再使用这项服务。CapSolver 和 Solvecha 只在 KnightLoader 里可用。',
   'accounts.captcha.hint': '验证码账户是你用于某个付费服务的密钥，这项服务会在你被问到之前先回答验证码。每个服务都需要自己的密钥，这些密钥都不能解锁下载。按什么顺序、何时尝试，在“{order}”里设定。',
   'accounts.captcha.empty': '还没有验证码账户',
   'accounts.captcha.pick': '选择验证码账户',
