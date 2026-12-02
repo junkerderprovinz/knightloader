@@ -59,6 +59,22 @@ Firefox Add-ons and the app to Google Play, each only when it changed.
   draws what is left as a bar. Thanks to @faritvidal for
   [#340](https://github.com/junkerderprovinz/knightloader/pull/340) and
   [#348](https://github.com/junkerderprovinz/knightloader/pull/348).
+- **Starting links asks about offline links and links you already have.** When
+  a start would move links a check found offline, or links already in your
+  list, a window asks whether they go to the downloads too or stay in the link
+  collector. Tick "Do not ask again" and your answer is kept under Settings >
+  Link collector, where such links can also be thrown away. A start nobody
+  watches, such as a schedule's, never asks. The phone app asks the same when
+  you start a package.
+- **The overview names phone apps that need an update.** A phone app older than
+  3.0.0 cannot show every captcha the server asks for, such as a Cloudflare
+  Turnstile. The overview lists each such phone with the version it runs and
+  the version to update to.
+- **JDownloader solves captchas with your captcha accounts too.** JDownloader
+  shows its captchas to nobody, so it now gets the keys for 2Captcha,
+  Anti-Captcha, CapMonster Cloud, DeathByCaptcha and 9kw.eu and solves them
+  with its own solvers. Switch an account off and JDownloader stops using that
+  service. CapSolver and Solvecha work in KnightLoader only.
 
 ### Design
 
@@ -92,6 +108,9 @@ Firefox Add-ons and the app to Google Play, each only when it changed.
   logos keep their parts apart when a tile lights up.
 - **On the phone, a download's state is a coloured dot beside plain words,** and
   package headers and rows lie flat on the page when cards are off.
+- **The folder window's drives sit in a GlimStone selector.** The chosen drive
+  is filled with your accent colour, arrow keys move the focus, and Space,
+  Enter or a click opens the drive.
 
 ### Improved
 
@@ -152,6 +171,22 @@ Firefox Add-ons and the app to Google Play, each only when it changed.
   switch the theme. It used to slip to the field's edge.
 - **On the phone, a page you scroll no longer runs under the status bar** with
   the clock.
+- **A ddownload captcha reaches you.** A saved hoster order could put
+  KnightLoader's own free download for a host behind JDownloader's free mode,
+  and JDownloader shows its captchas to nobody, so the download ended on a
+  captcha nobody saw. KnightLoader's own free clients now come first, unless
+  JDownloader downloads that host with a login. This applies to every host
+  KnightLoader downloads for free itself.
+- **A Cloudflare Turnstile says where to answer it.** The captcha window and the
+  download row tell you to answer it in the KnightLoader app on your phone, and
+  the window says when no app that can show it has checked in during the last
+  15 minutes. A download whose Turnstile nobody answered names the phone app
+  and a captcha account as the way out.
+- **A captcha JDownloader gave up on fails with an honest reason.** The download
+  says that JDownloader gave up on it and that a debrid service or a premium
+  account gets the file without a captcha. It used to promise a prompt that
+  never came. A captcha failure also keeps its reason when the captcha leaves
+  the list, so it no longer turns into an unknown error that is tried again.
 
 ### Translations
 
