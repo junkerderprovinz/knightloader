@@ -3,12 +3,12 @@ import { fortressText } from '@glimstone/core';
 
 import { load, AVAILABLE } from './locales';
 
+// One test per language: a catalogue is half a megabyte to compile on first
+// load, and all of them in one test outlast its time on a busy machine.
 describe('instances.notReachable', () => {
-  it('says what GlimStone says of a fortress member that is away, in every language', async () => {
-    for (const lang of AVAILABLE) {
-      const dict = await load(lang);
-      expect([lang, dict['instances.notReachable']]).toEqual([lang, fortressText(lang).away]);
-      expect([lang, 'instances.notConnected' in dict]).toEqual([lang, false]);
-    }
+  it.each(AVAILABLE)('says what GlimStone says of a fortress member that is away in %s', async (lang) => {
+    const dict = await load(lang);
+    expect(dict['instances.notReachable']).toBe(fortressText(lang).away);
+    expect('instances.notConnected' in dict).toBe(false);
   });
 });

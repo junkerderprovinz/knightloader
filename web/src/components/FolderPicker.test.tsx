@@ -11,6 +11,7 @@ import { FolderPicker } from './FolderPicker';
 let root: Root;
 let host: HTMLDivElement;
 let asked: string[];
+let roots: string[];
 
 const shares = {
   path: '/mnt/user',
@@ -43,7 +44,7 @@ function serve() {
       asked.push(path);
       const body = path === '/mnt/user/appdata' ? appdata : shares;
       return Promise.resolve(
-        new Response(JSON.stringify(body), { status: 200, headers: { 'Content-Type': 'application/json' } }),
+        new Response(JSON.stringify({ ...body, roots }), { status: 200, headers: { 'Content-Type': 'application/json' } }),
       );
     }),
   );
@@ -64,6 +65,7 @@ const button = (label: string) =>
   [...document.querySelectorAll('button')].find((b) => b.textContent?.includes(label));
 
 beforeEach(() => {
+  roots = ['/'];
   serve();
   host = document.createElement('div');
   document.body.append(host);
@@ -108,4 +110,25 @@ it('lists a share behind such a link with where it leads, and opens the explanat
   await act(async () => entry!.click());
   expect(asked[asked.length - 1]).toBe('/mnt/user/appdata');
   expect(text()).toContain('KnightLoader cannot see');
+});
+
+it('picks a root from GlimStone’s selector, where the arrow keys move only the focus', async () => {
+  roots = ['/mnt', '/srv'];
+  await open('/mnt/user');
+  const strip = document.querySelector<HTMLElement>('[data-glim="Selector"]');
+  expect(strip?.getAttribute('role')).toBe('radiogroup');
+  expect(strip?.getAttribute('aria-label')).toBe('Roots');
+  const radios = [...strip!.querySelectorAll<HTMLButtonElement>('[role="radio"]')];
+  expect(radios.map((r) => [r.textContent, r.getAttribute('aria-checked')])).toEqual([
+    ['/mnt', 'true'],
+    ['/srv', 'false'],
+  ]);
+
+  radios[0]!.focus();
+  await act(async () => radios[0]!.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true })));
+  expect(document.activeElement).toBe(radios[1]);
+  expect(asked).not.toContain('/srv');
+
+  await act(async () => radios[1]!.click());
+  expect(asked[asked.length - 1]).toBe('/srv');
 });
