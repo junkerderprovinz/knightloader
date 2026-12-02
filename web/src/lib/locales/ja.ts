@@ -4246,6 +4246,8 @@ export const ja: Dict = {
   'whatsnew.change.mediaRepeats': '以前ダウンロードした動画は、どのリンク、プレイリスト、購読から来ても KnightLoader が見分けます。その動画は、前回のダウンロードの日付とフォルダーを添えて拒否されたリンクで待機し、「{anyway}」でもう一度取得できます。',
   'whatsnew.change.appSubscriptions': 'Android アプリでも購読を管理できます。リンクを貼り付けて追加し、そのままアプリで編集やテストもできます。',
   'whatsnew.change.startQuestions': '開始するリンクにオフラインのものや、すでにリストにあるものがあると、KnightLoader はそれも一緒にダウンロードへ移動するか、コレクターに残すかを尋ねます。答えを覚えておきたいときは、「{page}」ページの「{offline}」と「{dupes}」に残せます。スケジュールによる開始のように、誰も見ていないところで開始されるときは尋ねません。',
+  'whatsnew.change.phoneAppUpdate': 'スマートフォンアプリが古く、このサーバーが求めるキャプチャ（Cloudflare Turnstile など）をすべては表示できないときは、更新先のバージョンと一緒に「{page}」ページの「{notice}」に表示されます。',
+  'whatsnew.change.captchaKeysJD': 'JDownloader にも 2Captcha、Anti-Captcha、CapMonster Cloud、DeathByCaptcha、9kw.eu のキーが渡り、出会ったキャプチャをそれで解きます。',
   'whatsnew.change.extensionRelay': 'ブラウザー拡張機能も自分のリレーでペアリングできます。フレーズの下の「{relay}」欄に https:// または wss:// のアドレスを入力し、空欄のままならプロジェクトのリレーを使います。',
   'whatsnew.change.appRelay': 'Android アプリにも同じ「{relay}」欄があります。QR コードを読み取ると入力され、手入力した単語もこのリレーでペアリングします。',
   'whatsnew.change.appActions': 'Android アプリでリンクやパッケージの「{more}」メニューを開くと、一時停止、再開、再試行、再チェック、すぐに開始、先頭か末尾への移動、優先度の設定、削除ができ、削除は元に戻せます。失敗したダウンロードをまとめてリセットするボタンもあります。',

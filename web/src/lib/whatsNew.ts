@@ -74,6 +74,12 @@ export const RELEASES: Release[] = [
           page: 'settings.nav.collector',
         },
       },
+      {
+        id: 'phone-app-update',
+        text: 'whatsnew.change.phoneAppUpdate',
+        names: { page: 'nav.overview', notice: 'notice.appUpdate.title' },
+      },
+      { id: 'captcha-keys-jd', text: 'whatsnew.change.captchaKeysJD' },
     ],
   },
   {

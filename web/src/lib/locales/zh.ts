@@ -4233,6 +4233,8 @@ export const zh: Dict = {
   'whatsnew.change.mediaRepeats': '你以前下载过的视频，不管通过哪个链接、播放列表或订阅再来，KnightLoader 都认得出来。它会带着上次下载的日期和文件夹待在被拒绝的链接里，点“{anyway}”就能再下载一次。',
   'whatsnew.change.appSubscriptions': 'Android 应用也能管理订阅了。粘贴一个链接就能添加，之后还可以在应用里编辑和测试。',
   'whatsnew.change.startQuestions': '你启动的链接里有离线的或列表里已经有的时，KnightLoader 会问它们是也移到下载里，还是留在收集器里。想让它记住你的答案，可以用“{page}”页上的“{offline}”和“{dupes}”。没人看着的启动，比如计划任务触发的，从不询问。',
+  'whatsnew.change.phoneAppUpdate': '手机应用太旧、无法显示这台服务器要求的所有验证码（比如 Cloudflare Turnstile）时，会和应更新到的版本一起列在“{page}”页的“{notice}”里。',
+  'whatsnew.change.captchaKeysJD': 'JDownloader 也会拿到 2Captcha、Anti-Captcha、CapMonster Cloud、DeathByCaptcha 和 9kw.eu 的密钥，用它们解自己遇到的验证码。',
   'whatsnew.change.extensionRelay': '浏览器扩展也能通过你自己的中继配对。在口令下方的“{relay}”栏中填入它的 https:// 或 wss:// 地址，留空则使用项目中继。',
   'whatsnew.change.appRelay': 'Android 应用有同样的“{relay}”栏。扫描二维码会自动填好，手动输入的单词也通过它配对。',
   'whatsnew.change.appActions': '在 Android 应用里，链接或包的“{more}”菜单可以暂停、继续、重试、重新检查、立即开始、移到最前或最后、设置优先级或移除，移除还可以撤销。一个按钮就能重置所有失败的下载。',

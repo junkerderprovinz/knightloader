@@ -4266,6 +4266,8 @@ export const he: Dict = {
   'whatsnew.change.mediaRepeats': 'KnightLoader מזהה סרטון שכבר הורדת, לא משנה איזה קישור, רשימת השמעה או מינוי מביאים אותו. הוא ממתין בקישורים שנדחו עם התאריך והתיקייה של ההורדה הקודמת, ו„{anyway}” מוריד אותו פעם נוספת.',
   'whatsnew.change.appSubscriptions': 'גם אפליקציית Android מנהלת מינויים. הדבק קישור כדי להוסיף מינוי, ואז ערוך ובדוק אותו שם.',
   'whatsnew.change.startQuestions': 'כשחלק מהקישורים שאתה מפעיל לא זמינים או כבר ברשימה שלך, KnightLoader שואל אם גם הם יעברו להורדות או יישארו באוסף. „{offline}” ו„{dupes}” בעמוד „{page}” שומרים את התשובות שלך אם תרצה. הפעלה שאף אחד לא צופה בה, כמו של תזמון, אף פעם לא שואלת.',
+  'whatsnew.change.phoneAppUpdate': 'אפליקציית טלפון ישנה מכדי להציג כל קאפצ׳ה שהשרת הזה מבקש, למשל Cloudflare Turnstile, מופיעה תחת „{notice}” בעמוד „{page}”, יחד עם הגרסה שאליה צריך לעדכן אותה.',
+  'whatsnew.change.captchaKeysJD': 'גם JDownloader מקבל את המפתחות של 2Captcha, Anti-Captcha, CapMonster Cloud, DeathByCaptcha ו־9kw.eu ופותר בעזרתם את הקאפצ׳ות שהוא נתקל בהן.',
   'whatsnew.change.extensionRelay': 'תוסף הדפדפן מצטמד גם דרך ממסר משלך. הזן את הכתובת שלו, https:// או wss://, בשדה „{relay}” מתחת לביטוי, או השאר את השדה ריק בשביל ממסר הפרויקט.',
   'whatsnew.change.appRelay': 'לאפליקציית Android יש אותו שדה „{relay}”. סריקת קוד ה־QR ממלאת אותו, וגם מילים שאתה מקליד מצטמדות דרכו.',
   'whatsnew.change.appActions': 'התפריט „{more}” של קישור או חבילה באפליקציית Android משהה, ממשיך, מנסה שוב או בודק שוב, מתחיל מיד, מזיז לראש או לסוף, קובע עדיפות או מסיר, ואפשר לבטל הסרה. כפתור אחד מאפס כל הורדה שנכשלה.',

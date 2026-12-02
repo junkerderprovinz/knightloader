@@ -4237,6 +4237,8 @@ export const ko: Dict = {
   'whatsnew.change.mediaRepeats': 'KnightLoader는 전에 다운로드한 동영상을 어떤 링크, 재생목록, 구독으로 들어오든 알아봅니다. 그 동영상은 이전 다운로드의 날짜와 폴더와 함께 거부된 링크에서 기다리고, “{anyway}” 버튼으로 한 번 더 받을 수 있습니다.',
   'whatsnew.change.appSubscriptions': 'Android 앱에서도 구독을 관리합니다. 링크를 붙여 넣어 구독을 추가하고, 앱에서 바로 수정하고 테스트하세요.',
   'whatsnew.change.startQuestions': '시작하는 링크 중 일부가 오프라인이거나 이미 목록에 있으면, KnightLoader가 그 링크도 다운로드로 옮길지 수집함에 남길지 묻습니다. 원하면 “{page}” 페이지의 “{offline}”와 “{dupes}”에 답을 기억해 둘 수 있습니다. 일정처럼 아무도 지켜보지 않는 시작에서는 묻지 않습니다.',
+  'whatsnew.change.phoneAppUpdate': '휴대폰 앱이 너무 오래되어 이 서버가 요청하는 캡차(예: Cloudflare Turnstile)를 모두 보여 주지 못하면, 업데이트할 버전과 함께 “{page}” 페이지의 “{notice}”에 표시됩니다.',
+  'whatsnew.change.captchaKeysJD': 'JDownloader도 2Captcha, Anti-Captcha, CapMonster Cloud, DeathByCaptcha, 9kw.eu 키를 받아, 마주치는 캡차를 그 키로 풉니다.',
   'whatsnew.change.extensionRelay': '브라우저 확장 프로그램도 직접 운영하는 릴레이로 페어링합니다. 문구 아래 “{relay}” 칸에 https:// 또는 wss:// 주소를 입력하거나, 비워 두면 프로젝트 릴레이를 씁니다.',
   'whatsnew.change.appRelay': 'Android 앱에도 같은 “{relay}” 칸이 있습니다. QR 코드를 스캔하면 채워지고, 직접 입력한 단어도 이 릴레이로 페어링합니다.',
   'whatsnew.change.appActions': 'Android 앱에서 링크나 패키지의 “{more}” 메뉴로 일시 중지, 재개, 다시 시도, 다시 확인, 바로 시작, 맨 위나 맨 아래로 이동, 우선순위 설정, 제거를 할 수 있고, 제거는 되돌릴 수 있습니다. 버튼 하나로 실패한 다운로드를 모두 초기화합니다.',
