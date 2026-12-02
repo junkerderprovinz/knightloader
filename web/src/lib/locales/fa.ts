@@ -1478,6 +1478,7 @@ export const fa: Dict = {
   'captcha.unsupported': 'KnightLoader نمی‌تواند این نوع چالش را نشان دهد (با نام {vendor} گزارش شده).',
   'captcha.unsolvable': 'KnightLoader نمی‌تواند این کپچا را حل کند.',
   'captcha.phoneOnly': 'به این کپچا در برنامهٔ KnightLoader روی گوشی‌تان پاسخ دهید.',
+  'captcha.noPhone': 'در ۱۵ دقیقهٔ گذشته هیچ برنامهٔ KnightLoader که بتواند آن را نشان دهد خبری نداده است. برنامه را روی گوشی‌تان باز کنید.',
   'captcha.unsolvableVendor': 'JDownloader نگفت این کپچا از کدام سرویس است، و KnightLoader حدس نمی‌زند. «انصراف» از این کپچا می‌گذرد.',
   'captcha.unsolvableAction': 'این یک بررسی reCAPTCHA v3 است، و JDownloader کنشی را که میزبان می‌خواهد نفرستاد. پاسخی بدون آن رد می‌شد. «انصراف» از این کپچا می‌گذرد.',
   'captcha.unsupportedHint': 'از انصراف در پایین استفاده کنید، یا کپچاهای این هاستر را برای این نشست مسدود کنید.',
@@ -2121,6 +2122,10 @@ export const fa: Dict = {
   'notice.dontShowAgain': 'دیگر نشان نده',
   'notice.skippedName': 'پیوندهای افزوده‌نشده',
   'notice.filteredName': 'پیوندهای ردشده',
+  'notice.appUpdate.title': 'برنامه‌های گوشی که باید به‌روز شوند',
+  'notice.appUpdate.info': 'برنامهٔ گوشی‌ای که قدیمی‌تر از نیاز این سرور است هر کپچایی را که سرور می‌خواهد نشان نمی‌دهد، مثلاً Cloudflare Turnstile. آن را از همان‌جایی که نصبش کردی به‌روز کن.',
+  'notice.appUpdate.row': 'با نسخهٔ {version} کار می‌کند. آن را به {update} یا جدیدتر به‌روز کن.',
+  'notice.appUpdate.rowOld': 'با نسخه‌ای قدیمی‌تر از {update} کار می‌کند. آن را به {update} یا جدیدتر به‌روز کن.',
   'settings.dialogs.title': 'پرسش‌ها و اعلان‌های خاموش‌شده',
   'settings.dialogs.hint': 'تأییدها و اعلان‌هایی که خاموش کرده‌ای. هر کدام را دوباره روشن کنی، باز نشان داده می‌شود.',
 

@@ -731,6 +731,9 @@ jobs:
       - name: Failure wording
         run: node check-failures.mjs
 
+      - name: Every call names the app
+        run: node check-app-calls.mjs
+
       - name: Row and package words
         run: node check-task-state.mjs
 

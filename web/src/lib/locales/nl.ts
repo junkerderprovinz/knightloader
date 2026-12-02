@@ -1470,6 +1470,7 @@ export const nl: Dict = {
   'captcha.unsupported': 'KnightLoader kan dit soort uitdaging niet tonen (gemeld als {vendor}).',
   'captcha.unsolvable': 'KnightLoader kan deze captcha niet oplossen.',
   'captcha.phoneOnly': 'Beantwoord deze captcha in de KnightLoader-app op je telefoon.',
+  'captcha.noPhone': 'Geen KnightLoader-app die hem kan tonen heeft zich in de afgelopen 15 minuten gemeld. Open de app op je telefoon.',
   'captcha.unsolvableVendor': 'JDownloader heeft niet gezegd van welke captchadienst deze is, en KnightLoader gaat niet gokken. Annuleren slaat deze captcha over.',
   'captcha.unsolvableAction': 'Dit is een reCAPTCHA v3-controle, en JDownloader heeft de actie die de hoster vraagt niet doorgegeven. Een antwoord zonder die actie zou worden geweigerd. Annuleren slaat deze captcha over.',
   'captcha.unsupportedHint': 'Gebruik Annuleren hieronder, of blokkeer de captcha’s van deze hoster voor deze sessie.',
@@ -2114,6 +2115,10 @@ export const nl: Dict = {
   'notice.dontShowAgain': 'Niet meer tonen',
   'notice.skippedName': 'Niet toegevoegde links',
   'notice.filteredName': 'Geweigerde links',
+  'notice.appUpdate.title': 'Telefoonapps om bij te werken',
+  'notice.appUpdate.info': 'Een telefoonapp die ouder is dan deze server nodig heeft, toont niet elke captcha die de server vraagt, zoals een Cloudflare Turnstile. Werk hem bij waar je hem hebt geïnstalleerd.',
+  'notice.appUpdate.row': 'Draait {version}. Werk hem bij naar {update} of nieuwer.',
+  'notice.appUpdate.rowOld': 'Draait een versie van voor {update}. Werk hem bij naar {update} of nieuwer.',
   'settings.dialogs.title': 'Uitgeschakelde vragen en meldingen',
   'settings.dialogs.hint': 'Bevestigingen en meldingen die je hebt uitgeschakeld. Zet er een weer aan en hij verschijnt opnieuw.',
 

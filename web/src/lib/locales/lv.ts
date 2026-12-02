@@ -1479,6 +1479,7 @@ export const lv: Dict = {
   'captcha.unsupported': 'KnightLoader nevar parādīt šāda veida uzdevumu (norādīts kā {vendor}).',
   'captcha.unsolvable': 'KnightLoader nevar atrisināt šo captcha.',
   'captcha.phoneOnly': 'Atbildi uz šo captcha KnightLoader lietotnē savā tālrunī.',
+  'captcha.noPhone': 'Pēdējās 15 minūtēs nav pieteikusies neviena KnightLoader lietotne, kas to var parādīt. Atver lietotni savā tālrunī.',
   'captcha.unsolvableVendor': 'JDownloader nepateica, kurš captcha pakalpojums tas ir, un KnightLoader neminē. Atcelt izlaiž šo captcha.',
   'captcha.unsolvableAction': 'Šī ir reCAPTCHA v3 pārbaude, un JDownloader nenodeva darbību, ko prasa hosteris. Atbilde bez tās tiktu noraidīta. Atcelt izlaiž šo captcha.',
   'captcha.unsupportedHint': 'Izmanto Atcelt zemāk vai bloķē šī hostera captcha šai sesijai.',
@@ -2122,6 +2123,10 @@ export const lv: Dict = {
   'notice.dontShowAgain': 'Vairs nerādīt',
   'notice.skippedName': 'Nepievienotās saites',
   'notice.filteredName': 'Noraidītās saites',
+  'notice.appUpdate.title': 'Atjaunināmās tālruņa lietotnes',
+  'notice.appUpdate.info': 'Tālruņa lietotne, kas ir vecāka, nekā vajag šim serverim, nerāda visas captcha, ko serveris prasa, piemēram, Cloudflare Turnstile. Atjaunini to tur, no kurienes to instalēji.',
+  'notice.appUpdate.row': 'Darbojas ar {version}. Atjaunini to uz {update} vai jaunāku.',
+  'notice.appUpdate.rowOld': 'Darbojas ar versiju pirms {update}. Atjaunini to uz {update} vai jaunāku.',
   'settings.dialogs.title': 'Izslēgtie jautājumi un paziņojumi',
   'settings.dialogs.hint': 'Apstiprinājumi un paziņojumi, ko esi izslēdzis. Ieslēdz kādu atkal, un tas atkal tiks rādīts.',
 

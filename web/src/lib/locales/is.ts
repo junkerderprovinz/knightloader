@@ -1478,6 +1478,7 @@ export const is: Dict = {
   'captcha.unsupported': 'KnightLoader getur ekki sýnt þessa tegund af þraut (tilkynnt sem {vendor}).',
   'captcha.unsolvable': 'KnightLoader getur ekki leyst þetta captcha.',
   'captcha.phoneOnly': 'Svaraðu þessu captcha í KnightLoader-forritinu í símanum þínum.',
+  'captcha.noPhone': 'Ekkert KnightLoader-forrit sem getur sýnt það hefur látið vita af sér síðustu 15 mínútur. Opnaðu forritið í símanum þínum.',
   'captcha.unsolvableVendor': 'JDownloader sagði ekki frá hvaða captcha-þjónustu þetta er, og KnightLoader giskar ekki. Hætta við sleppir þessu captcha.',
   'captcha.unsolvableAction': 'Þetta er reCAPTCHA v3-athugun, og JDownloader skilaði ekki áfram aðgerðinni sem hýsingaraðilinn biður um. Svari án hennar yrði hafnað. Hætta við sleppir þessu captcha.',
   'captcha.unsupportedHint': 'Notaðu Hætta við hér fyrir neðan, eða loka á captcha frá þessum hýsingaraðila fyrir þessa setu.',
@@ -2121,6 +2122,10 @@ export const is: Dict = {
   'notice.dontShowAgain': 'Ekki sýna aftur',
   'notice.skippedName': 'Tenglar sem var ekki bætt við',
   'notice.filteredName': 'Hafnaðir tenglar',
+  'notice.appUpdate.title': 'Símaforrit sem þarf að uppfæra',
+  'notice.appUpdate.info': 'Símaforrit sem er eldra en þessi þjónn þarf sýnir ekki öll captcha sem þjónninn biður um, til dæmis Cloudflare Turnstile. Uppfærðu það þar sem þú settir það upp.',
+  'notice.appUpdate.row': 'Keyrir {version}. Uppfærðu það í {update} eða nýrra.',
+  'notice.appUpdate.rowOld': 'Keyrir útgáfu frá því fyrir {update}. Uppfærðu það í {update} eða nýrra.',
   'settings.dialogs.title': 'Þaggaðar spurningar og tilkynningar',
   'settings.dialogs.hint': 'Staðfestingar og tilkynningar sem þú hefur slökkt á. Kveiktu aftur á einni og hún birtist aftur.',
 

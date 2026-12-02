@@ -1478,6 +1478,7 @@ export const sr: Dict = {
   'captcha.unsupported': 'KnightLoader не може да прикаже ову врсту изазова (пријављено као {vendor}).',
   'captcha.unsolvable': 'KnightLoader не може да реши ову captcha.',
   'captcha.phoneOnly': 'Одговори на ову captcha у апликацији KnightLoader на свом телефону.',
+  'captcha.noPhone': 'У последњих 15 минута се није јавила ниједна апликација KnightLoader која може да је прикаже. Отвори апликацију на телефону.',
   'captcha.unsolvableVendor': 'JDownloader није рекао која је ово captcha услуга, а KnightLoader не погађа. „Откажи“ прескаче ову captcha.',
   'captcha.unsolvableAction': 'Ово је reCAPTCHA v3 провера, а JDownloader није проследио радњу коју хостер тражи. Одговор без ње био би одбијен. „Откажи“ прескаче ову captcha.',
   'captcha.unsupportedHint': 'Користи Откажи испод, или блокирај captcha овог хостера за ову сесију.',
@@ -2122,6 +2123,10 @@ export const sr: Dict = {
   'notice.dontShowAgain': 'Не приказуј више',
   'notice.skippedName': 'Везе које нису додате',
   'notice.filteredName': 'Одбијене везе',
+  'notice.appUpdate.title': 'Апликације за телефон за ажурирање',
+  'notice.appUpdate.info': 'Апликација за телефон старија него што овом серверу треба не приказује сваку captcha коју сервер тражи, на пример Cloudflare Turnstile. Ажурирај је тамо одакле си је инсталирао.',
+  'notice.appUpdate.row': 'Ради на {version}. Ажурирај је на {update} или новију.',
+  'notice.appUpdate.rowOld': 'Ради на верзији пре {update}. Ажурирај је на {update} или новију.',
   'settings.dialogs.title': 'Искључена питања и обавештења',
   'settings.dialogs.hint': 'Потврде и обавештења која си искључио. Поново укључи неко и опет ће се приказивати.',
 

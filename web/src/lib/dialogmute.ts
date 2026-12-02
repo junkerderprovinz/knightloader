@@ -21,9 +21,10 @@ export const MUTABLE_DIALOGS: { id: DialogId; label: TranslationKey }[] = [
   { id: 'hardStop', label: 'queue.hardStopConfirmTitle' },
   { id: 'skipped', label: 'notice.skippedName' },
   { id: 'filtered', label: 'notice.filteredName' },
+  { id: 'appUpdate', label: 'notice.appUpdate.title' },
 ];
 
-export type DialogId = 'remove' | 'cleanup' | 'hardStop' | 'skipped' | 'filtered';
+export type DialogId = 'remove' | 'cleanup' | 'hardStop' | 'skipped' | 'filtered' | 'appUpdate';
 
 export function useDialogMute() {
   const [muted, setMuted] = useUIState<string[]>(FIELD, NONE);

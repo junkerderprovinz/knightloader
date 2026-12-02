@@ -1478,6 +1478,7 @@ export const tr: Dict = {
   'captcha.unsupported': 'KnightLoader bu tür bir bulmacayı gösteremiyor ({vendor} olarak bildirildi).',
   'captcha.unsolvable': 'KnightLoader bu captchayı çözemez.',
   'captcha.phoneOnly': 'Bu captchayı telefonunuzdaki KnightLoader uygulamasında yanıtlayın.',
+  'captcha.noPhone': 'Son 15 dakikada bunu gösterebilen hiçbir KnightLoader uygulaması bağlanmadı. Telefonunuzdaki uygulamayı açın.',
   'captcha.unsolvableVendor': 'JDownloader bunun hangi captcha hizmeti olduğunu söylemedi ve KnightLoader tahmin yürütmez. Vazgeç bu captchayı atlar.',
   'captcha.unsolvableAction': 'Bu bir reCAPTCHA v3 denetimi ve JDownloader, hoster’ın istediği eylemi iletmedi. Onsuz bir yanıt reddedilirdi. Vazgeç bu captchayı atlar.',
   'captcha.unsupportedHint': 'Aşağıdaki Vazgeç’i kullanın veya bu oturum için bu hosterin captchalarını engelleyin.',
@@ -2121,6 +2122,10 @@ export const tr: Dict = {
   'notice.dontShowAgain': 'Bir daha gösterme',
   'notice.skippedName': 'Eklenmeyen bağlantılar',
   'notice.filteredName': 'Reddedilen bağlantılar',
+  'notice.appUpdate.title': 'Güncellenecek telefon uygulamaları',
+  'notice.appUpdate.info': 'Bu sunucunun ihtiyacından eski bir telefon uygulaması, sunucunun istediği her captchayı göstermez, örneğin bir Cloudflare Turnstile. Onu kurduğun yerden güncelle.',
+  'notice.appUpdate.row': '{version} sürümünde çalışıyor. {update} ya da daha yenisine güncelle.',
+  'notice.appUpdate.rowOld': '{update} öncesi bir sürümde çalışıyor. {update} ya da daha yenisine güncelle.',
   'settings.dialogs.title': 'Kapatılan sorular ve bildirimler',
   'settings.dialogs.hint': 'Kapattığın onaylar ve bildirimler. Birini yeniden aç, tekrar görünsün.',
 

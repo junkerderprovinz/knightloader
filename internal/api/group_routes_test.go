@@ -979,6 +979,49 @@ func TestAMemberListsThePhonesAndBrowsersOfTheGroup(t *testing.T) {
 	}
 }
 
+// A phone names its version and whether it shows a Turnstile on every call,
+// and its row says what to update to while it is older than the server needs.
+func TestAPhoneRowNamesTheVersionToUpdateTo(t *testing.T) {
+	t.Parallel()
+	a, _, _, _, _ := groupServer(t)
+	caller := idAs("phone-member", member.KindMobile)
+	a.Federation.SetGroup(listedGroup{
+		{ID: caller, Kind: member.KindMobile, Name: "Pixel 8", State: group.StateApproved, Relay: true},
+	})
+	// Read as the owner's page reads it, since a read as the phone is a call
+	// of its own.
+	row := func() map[string]any {
+		w := httptest.NewRecorder()
+		a.SelfServeHandler().ServeHTTP(w, httptest.NewRequest(http.MethodGet, "/api/group/apps", nil))
+		var got struct {
+			Apps []map[string]any `json:"apps"`
+		}
+		if err := json.Unmarshal(w.Body.Bytes(), &got); err != nil || len(got.Apps) != 1 {
+			t.Fatalf("GET /api/group/apps answered %d %s", w.Code, w.Body.Bytes())
+		}
+		return got.Apps[0]
+	}
+
+	var tasks any
+	readAsPhone(t, a, "/api/tasks?appVersion=2.9.10", &tasks)
+	if r := row(); r["version"] != "2.9.10" || r["update"] != app.MinPhoneApp {
+		t.Errorf("the row of a 2.9.10 phone = %v, want its version and %s to update to", r, app.MinPhoneApp)
+	}
+
+	readAsPhone(t, a, "/api/tasks?appVersion="+app.MinPhoneApp+"&appCan=turnstile", &tasks)
+	if r := row(); r["version"] != app.MinPhoneApp || r["update"] != nil {
+		t.Errorf("the row of a current phone = %v, want no update", r)
+	}
+	if seen, ok := a.AppSeen(caller); !ok || !seen.Turnstile {
+		t.Errorf("the phone's Turnstile was not kept: %+v", seen)
+	}
+
+	readAsPhone(t, a, "/api/tasks", &tasks)
+	if r := row(); r["version"] != nil || r["update"] != app.MinPhoneApp {
+		t.Errorf("the row of a phone that names no version = %v, want %s to update to", r, app.MinPhoneApp)
+	}
+}
+
 // rosterOf is what GET /api/group/apps tells a member about the instances of
 // the group.
 type rosterOf struct {

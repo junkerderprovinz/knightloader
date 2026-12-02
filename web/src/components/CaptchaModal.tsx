@@ -3,6 +3,7 @@ import {
   answerCaptcha,
   captchaWidgetUrl,
   connectWS,
+  fetchCaptchaPhone,
   fetchCaptchas,
   phoneOnly,
   refreshCaptchas,
@@ -111,6 +112,9 @@ function onPhoneTasks(l: () => void): () => void {
 export function usePhoneCaptchas(): ReadonlySet<string> {
   return useSyncExternalStore(onPhoneTasks, () => phoneTasks, () => phoneTasks);
 }
+
+// How often the window asks again whether a phone for a Turnstile is about.
+const PHONE_POLL_MS = 30_000;
 
 // The widget page's error details that mean the vendor was never reached, as
 // opposed to a code the vendor sent back.
@@ -246,6 +250,26 @@ export function CaptchaModal() {
     [challenges, front],
   );
   const moreWaiting = Math.max(0, Object.keys(challenges).length - (current ? 1 : 0));
+
+  // A Turnstile waits for a phone, so the window says when none that shows one
+  // has called lately. Asked again now and then, since a phone may turn up.
+  const waitsForPhone = current !== undefined && phoneOnly(current);
+  const [phoneAbout, setPhoneAbout] = useState(true);
+  useEffect(() => {
+    if (!waitsForPhone) return;
+    let live = true;
+    const read = () =>
+      fetchCaptchaPhone().then(
+        (r) => live && setPhoneAbout(r.turnstile === true),
+        () => {},
+      );
+    read();
+    const timer = setInterval(read, PHONE_POLL_MS);
+    return () => {
+      live = false;
+      clearInterval(timer);
+    };
+  }, [waitsForPhone]);
 
   // "snapshot" arrives on every reconnect without a subscription (Hub.SendTo),
   // and refetching then drops challenges resolved while the socket was down.
@@ -625,6 +649,7 @@ export function CaptchaModal() {
           {why && <InfoBubble tip={t(why)} />}
         </p>
       )}
+      {turnstile && !phoneAbout && <p className="text-sm text-statusFail">{t('captcha.noPhone')}</p>}
 
       {current.kind === 'unsupported' && (
         <p className="text-sm text-stone-text">

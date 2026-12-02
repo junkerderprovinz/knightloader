@@ -80,6 +80,21 @@ func addsAsAdmin(a *app.App, r *http.Request) bool {
 	return ok && (tok == nil || tok.Has(apitoken.ScopeAdmin))
 }
 
+// noteAppCall keeps what a phone said about itself on r: the version it runs
+// and whether it shows a Cloudflare Turnstile. The relay carries no headers,
+// so a phone puts both on the query. One that lists the Turnstile among the
+// captchas it watches can show one too.
+func noteAppCall(a *app.App, r *http.Request) {
+	c, ok := memberOf(r)
+	if !ok || c.Kind != member.KindMobile {
+		return
+	}
+	q := r.URL.Query()
+	turnstile := slices.Contains(strings.Split(q.Get("appCan"), ","), "turnstile") ||
+		r.URL.Path == "/api/captcha" && slices.Contains(strings.Split(q.Get("watch"), ","), "turnstile")
+	a.NoteAppCall(c.ID, q.Get("appVersion"), turnstile)
+}
+
 // bearerToken reads the RFC 6750 Authorization header, which is how scripts,
 // extension background pages and phone apps authenticate without a session
 // cookie. The scheme is matched case-insensitively, as the RFC requires.
@@ -128,6 +143,7 @@ func guard(a *app.App, reg *Registry, next http.Handler) http.Handler {
 		// Before the open routes, which a member reaches only when they are
 		// on its list too.
 		if fromGroup(r) {
+			noteAppCall(a, r)
 			if reg.admitGroup(a, w, r) {
 				next.ServeHTTP(w, r)
 			}

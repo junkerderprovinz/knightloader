@@ -1479,6 +1479,7 @@ export const uk: Dict = {
   'captcha.unsupported': 'KnightLoader не може показати цей тип завдання (вказано як {vendor}).',
   'captcha.unsolvable': 'KnightLoader не може розв’язати цю капчу.',
   'captcha.phoneOnly': 'Дайте відповідь на цю капчу в застосунку KnightLoader на телефоні.',
+  'captcha.noPhone': 'За останні 15 хвилин не озвався жоден застосунок KnightLoader, що може її показати. Відкрийте застосунок на телефоні.',
   'captcha.unsolvableVendor': 'JDownloader не сказав, який це сервіс капчі, а KnightLoader не вгадує. «Скасувати» пропускає цю капчу.',
   'captcha.unsolvableAction': 'Це перевірка reCAPTCHA v3, а JDownloader не передав дію, якої вимагає хостер. Відповідь без неї відхилили б. «Скасувати» пропускає цю капчу.',
   'captcha.unsupportedHint': 'Натисніть «Скасувати» нижче або заблокуйте капчі цього хостера на цю сесію.',
@@ -2123,6 +2124,10 @@ export const uk: Dict = {
   'notice.dontShowAgain': 'Більше не показувати',
   'notice.skippedName': 'Недодані посилання',
   'notice.filteredName': 'Відхилені посилання',
+  'notice.appUpdate.title': 'Застосунки для телефона, які треба оновити',
+  'notice.appUpdate.info': 'Застосунок для телефона, старіший, ніж потрібно цьому серверу, показує не кожну капчу, яку просить сервер, наприклад Cloudflare Turnstile. Оновіть його там, звідки встановлювали.',
+  'notice.appUpdate.row': 'Працює на {version}. Оновіть його до {update} або новішої.',
+  'notice.appUpdate.rowOld': 'Працює на версії, старішій за {update}. Оновіть його до {update} або новішої.',
   'settings.dialogs.title': 'Вимкнені запитання та повідомлення',
   'settings.dialogs.hint': 'Підтвердження та повідомлення, які ви вимкнули. Увімкніть одне знову, і воно знову показуватиметься.',
 

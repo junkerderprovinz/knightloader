@@ -1478,6 +1478,7 @@ export const sk: Dict = {
   'captcha.unsupported': 'KnightLoader nevie zobraziť tento typ výzvy (nahlásené ako {vendor}).',
   'captcha.unsolvable': 'KnightLoader túto captchu vyriešiť nevie.',
   'captcha.phoneOnly': 'Odpovedz na túto captchu v aplikácii KnightLoader vo svojom telefóne.',
+  'captcha.noPhone': 'Za posledných 15 minút sa neozvala žiadna aplikácia KnightLoader, ktorá ju vie zobraziť. Otvor aplikáciu v telefóne.',
   'captcha.unsolvableVendor': 'JDownloader nepovedal, o ktorú captcha službu ide, a KnightLoader nehádá. Zrušiť túto captchu preskočí.',
   'captcha.unsolvableAction': 'Toto je kontrola reCAPTCHA v3 a JDownloader neodovzdal akciu, ktorú hoster vyžaduje. Odpoveď bez nej by bola odmietnutá. Zrušiť túto captchu preskočí.',
   'captcha.unsupportedHint': 'Použi tlačidlo Zrušiť nižšie, alebo pre túto reláciu zablokuj captchy tohto hostera.',
@@ -2122,6 +2123,10 @@ export const sk: Dict = {
   'notice.dontShowAgain': 'Už nezobrazovať',
   'notice.skippedName': 'Nepridané odkazy',
   'notice.filteredName': 'Odmietnuté odkazy',
+  'notice.appUpdate.title': 'Aplikácie v telefóne na aktualizáciu',
+  'notice.appUpdate.info': 'Aplikácia v telefóne staršia, než tento server potrebuje, nezobrazí každú captchu, ktorú server žiada, napríklad Cloudflare Turnstile. Aktualizuj ju tam, odkiaľ si ju nainštaloval.',
+  'notice.appUpdate.row': 'Beží na {version}. Aktualizuj ju na {update} alebo novšiu.',
+  'notice.appUpdate.rowOld': 'Beží na verzii staršej ako {update}. Aktualizuj ju na {update} alebo novšiu.',
   'settings.dialogs.title': 'Vypnuté otázky a oznámenia',
   'settings.dialogs.hint': 'Potvrdenia a oznámenia, ktoré si vypol. Zapni niektoré znova a zase sa zobrazí.',
 

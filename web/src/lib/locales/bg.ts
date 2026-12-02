@@ -1479,6 +1479,7 @@ export const bg: Dict = {
   'captcha.unsupported': 'KnightLoader не може да покаже този вид предизвикателство (отчетено като {vendor}).',
   'captcha.unsolvable': 'KnightLoader не може да реши тази captcha.',
   'captcha.phoneOnly': 'Отговори на тази captcha в приложението KnightLoader на телефона си.',
+  'captcha.noPhone': 'През последните 15 минути не се е обадило нито едно приложение KnightLoader, което може да я покаже. Отвори приложението на телефона си.',
   'captcha.unsolvableVendor': 'JDownloader не каза коя услуга за captcha е това, а KnightLoader не гадае. „Отказ“ пропуска тази captcha.',
   'captcha.unsolvableAction': 'Това е проверка reCAPTCHA v3, а JDownloader не предаде действието, което хостърът изисква. Отговор без него би бил отхвърлен. „Отказ“ пропуска тази captcha.',
   'captcha.unsupportedHint': 'Използвай Отказ по-долу или блокирай captcha-та на този хостър за тази сесия.',
@@ -2123,6 +2124,10 @@ export const bg: Dict = {
   'notice.dontShowAgain': 'Да не се показва повече',
   'notice.skippedName': 'Недобавени връзки',
   'notice.filteredName': 'Отхвърлени връзки',
+  'notice.appUpdate.title': 'Приложения за телефон за обновяване',
+  'notice.appUpdate.info': 'Приложение за телефон, по-старо от нужното на този сървър, не показва всяка captcha, която сървърът иска, например Cloudflare Turnstile. Обнови го оттам, откъдето си го инсталирал.',
+  'notice.appUpdate.row': 'Работи с {version}. Обнови го до {update} или по-нова.',
+  'notice.appUpdate.rowOld': 'Работи с версия отпреди {update}. Обнови го до {update} или по-нова.',
   'settings.dialogs.title': 'Изключени въпроси и съобщения',
   'settings.dialogs.hint': 'Потвърждения и съобщения, които си изключил. Включи някое отново и то пак ще се показва.',
 

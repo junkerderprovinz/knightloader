@@ -1479,6 +1479,7 @@ export const hu: Dict = {
   'captcha.unsupported': 'A KnightLoader nem tudja megjeleníteni ezt a fajta kihívást ({vendor} néven jelentve).',
   'captcha.unsolvable': 'A KnightLoader nem tudja megoldani ezt a captchát.',
   'captcha.phoneOnly': 'Erre a captchára a telefonodon, a KnightLoader alkalmazásban válaszolj.',
+  'captcha.noPhone': 'Az utolsó 15 percben egyetlen olyan KnightLoader alkalmazás sem jelentkezett, amely meg tudná jeleníteni. Nyisd meg az alkalmazást a telefonodon.',
   'captcha.unsolvableVendor': 'A JDownloader nem árulta el, melyik captcha-szolgáltatásról van szó, a KnightLoader pedig nem találgat. A Mégse kihagyja ezt a captchát.',
   'captcha.unsolvableAction': 'Ez egy reCAPTCHA v3 ellenőrzés, és a JDownloader nem adta tovább a műveletet, amelyet a tárhely kér. Nélküle a választ elutasítanák. A Mégse kihagyja ezt a captchát.',
   'captcha.unsupportedHint': 'Használd a Mégse gombot alább, vagy tiltsd le ennek a hosternek a captcháit erre a munkamenetre.',
@@ -2122,6 +2123,10 @@ export const hu: Dict = {
   'notice.dontShowAgain': 'Ne jelenjen meg többé',
   'notice.skippedName': 'Hozzá nem adott linkek',
   'notice.filteredName': 'Elutasított linkek',
+  'notice.appUpdate.title': 'Frissítendő telefonos alkalmazások',
+  'notice.appUpdate.info': 'A szerver igényeinél régebbi telefonos alkalmazás nem jelenít meg minden captchát, amelyet a szerver kér, például egy Cloudflare Turnstile-t. Frissítsd ott, ahonnan telepítetted.',
+  'notice.appUpdate.row': 'A(z) {version} verziót futtatja. Frissítsd a(z) {update} vagy újabb verzióra.',
+  'notice.appUpdate.rowOld': 'A(z) {update} előtti verziót futtat. Frissítsd a(z) {update} vagy újabb verzióra.',
   'settings.dialogs.title': 'Kikapcsolt kérdések és értesítések',
   'settings.dialogs.hint': 'Megerősítések és értesítések, amelyeket kikapcsoltál. Kapcsolj vissza egyet, és újra megjelenik.',
 

@@ -1470,6 +1470,7 @@ export const pt: Dict = {
   'captcha.unsupported': 'O KnightLoader não consegue mostrar este tipo de desafio (comunicado como {vendor}).',
   'captcha.unsolvable': 'O KnightLoader não consegue resolver este captcha.',
   'captcha.phoneOnly': 'Responda a este captcha na aplicação KnightLoader do seu telemóvel.',
+  'captcha.noPhone': 'Nenhuma aplicação KnightLoader capaz de o mostrar deu sinal nos últimos 15 minutos. Abra a aplicação no seu telemóvel.',
   'captcha.unsolvableVendor': 'O JDownloader não disse de que serviço de captcha se trata, e o KnightLoader não adivinha. Cancelar salta este captcha.',
   'captcha.unsolvableAction': 'É uma verificação reCAPTCHA v3, e o JDownloader não passou a ação que o hoster pede. Uma resposta sem ela seria recusada. Cancelar salta este captcha.',
   'captcha.unsupportedHint': 'Utilize Cancelar abaixo, ou bloqueie os captchas deste hoster nesta sessão.',
@@ -2114,6 +2115,10 @@ export const pt: Dict = {
   'notice.dontShowAgain': 'Não mostrar mais',
   'notice.skippedName': 'Links que não foram adicionados',
   'notice.filteredName': 'Links recusados',
+  'notice.appUpdate.title': 'Aplicações do telemóvel por atualizar',
+  'notice.appUpdate.info': 'Uma aplicação do telemóvel mais antiga do que este servidor precisa não mostra todos os captchas que o servidor pede, como um Cloudflare Turnstile. Atualiza-a a partir de onde a instalaste.',
+  'notice.appUpdate.row': 'Usa a {version}. Atualiza-a para a {update} ou mais recente.',
+  'notice.appUpdate.rowOld': 'Usa uma versão anterior à {update}. Atualiza-a para a {update} ou mais recente.',
   'settings.dialogs.title': 'Perguntas e avisos desativados',
   'settings.dialogs.hint': 'Confirmações e avisos que desativaste. Volta a ativar um e ele aparece de novo.',
 

@@ -1480,6 +1480,7 @@ export const ar: Dict = {
   'captcha.unsupported': 'لا يمكن لـ KnightLoader عرض هذا النوع من التحديات (أُبلغ عنه باسم {vendor}).',
   'captcha.unsolvable': 'لا يستطيع KnightLoader حلّ هذه الكابتشا.',
   'captcha.phoneOnly': 'أجب عن هذه الكابتشا في تطبيق KnightLoader على هاتفك.',
+  'captcha.noPhone': 'لم يتصل خلال آخر 15 دقيقة أي تطبيق KnightLoader يستطيع عرضها. افتح التطبيق على هاتفك.',
   'captcha.unsolvableVendor': 'لم يذكر JDownloader من أي خدمة كابتشا هذه، وKnightLoader لا يخمّن. «إلغاء» يتخطى هذه الكابتشا.',
   'captcha.unsolvableAction': 'هذا فحص reCAPTCHA v3، ولم يمرّر JDownloader الإجراء الذي يطلبه المستضيف. والإجابة بدونه ستُرفض. «إلغاء» يتخطى هذه الكابتشا.',
   'captcha.unsupportedHint': 'استخدم إلغاء أدناه، أو احظر كابتشا هذا المضيف لهذه الجلسة.',
@@ -2123,6 +2124,10 @@ export const ar: Dict = {
   'notice.dontShowAgain': 'لا تعرض هذا مجددًا',
   'notice.skippedName': 'روابط لم تُضف',
   'notice.filteredName': 'الروابط المرفوضة',
+  'notice.appUpdate.title': 'تطبيقات هاتف تحتاج إلى تحديث',
+  'notice.appUpdate.info': 'تطبيق الهاتف الأقدم مما يحتاجه هذا الخادم لا يعرض كل كابتشا يطلبها الخادم، مثل Cloudflare Turnstile. حدّثه من حيث ثبّته.',
+  'notice.appUpdate.row': 'يعمل بالإصدار {version}. حدّثه إلى {update} أو أحدث.',
+  'notice.appUpdate.rowOld': 'يعمل بإصدار أقدم من {update}. حدّثه إلى {update} أو أحدث.',
   'settings.dialogs.title': 'أسئلة وتنبيهات موقوفة',
   'settings.dialogs.hint': 'تأكيدات وتنبيهات أوقفتها. شغّل أيًّا منها من جديد فيظهر مرة أخرى.',
 

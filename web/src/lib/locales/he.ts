@@ -1480,6 +1480,7 @@ export const he: Dict = {
   'captcha.unsupported': 'KnightLoader לא יכול להציג סוג כזה של אתגר (דווח בתור {vendor}).',
   'captcha.unsolvable': 'KnightLoader לא יכול לפתור את הקאפצ׳ה הזו.',
   'captcha.phoneOnly': 'ענה על הקאפצ׳ה הזו באפליקציית KnightLoader בטלפון שלך.',
+  'captcha.noPhone': 'אף אפליקציית KnightLoader שיכולה להציג אותה לא התחברה ב־15 הדקות האחרונות. פתח את האפליקציה בטלפון שלך.',
   'captcha.unsolvableVendor': 'JDownloader לא אמר מאיזה שירות קאפצ׳ה היא, ו-KnightLoader לא מנחש. „ביטול” מדלג על הקאפצ׳ה הזו.',
   'captcha.unsolvableAction': 'זו בדיקת reCAPTCHA v3, ו-JDownloader לא העביר את הפעולה שהמארח מבקש. תשובה בלעדיה הייתה נדחית. „ביטול” מדלג על הקאפצ׳ה הזו.',
   'captcha.unsupportedHint': 'השתמש בביטול שלמטה, או חסום את הקאפצ׳ות של המארח הזה עבור הפעלה זו.',
@@ -2123,6 +2124,10 @@ export const he: Dict = {
   'notice.dontShowAgain': 'לא להציג שוב',
   'notice.skippedName': 'קישורים שלא נוספו',
   'notice.filteredName': 'קישורים שנדחו',
+  'notice.appUpdate.title': 'אפליקציות טלפון לעדכון',
+  'notice.appUpdate.info': 'אפליקציית טלפון ישנה ממה שהשרת הזה צריך לא מציגה כל קאפצ׳ה שהשרת מבקש, למשל Cloudflare Turnstile. עדכן אותה מהמקום שממנו התקנת אותה.',
+  'notice.appUpdate.row': 'מריצה את {version}. עדכן אותה ל־{update} או חדשה יותר.',
+  'notice.appUpdate.rowOld': 'מריצה גרסה מלפני {update}. עדכן אותה ל־{update} או חדשה יותר.',
   'settings.dialogs.title': 'שאלות והודעות שהושתקו',
   'settings.dialogs.hint': 'אישורים והודעות שכיבית. הפעל אחד מחדש והוא יוצג שוב.',
 

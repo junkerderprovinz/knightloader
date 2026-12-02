@@ -3405,6 +3405,12 @@ export function captchaWidgetUrl(ch: CaptchaChallenge, lang: string): string {
   return withBase(`/api/captcha/${encodeURIComponent(ch.id)}/widget?${q.toString()}`);
 }
 
+/** fetchCaptchaPhone says whether a phone app that shows a Turnstile called
+ *  the instance lately. */
+export async function fetchCaptchaPhone(): Promise<{ turnstile: boolean }> {
+  return json(await fetch('/api/captcha/phone'));
+}
+
 /**
  * phoneOnly reports whether only the phone app can show ch: a Cloudflare
  * Turnstile runs only on the addresses its key names, which the app's page
@@ -4412,6 +4418,12 @@ export interface GroupApp {
   approved: boolean;
   /** Unix seconds. */
   lastSeen: number;
+  /** What a phone said it runs on its last call; absent for one too old to
+   *  say or not heard from since the server started. */
+  version?: string;
+  /** The version a phone heard from has to update to; absent when it needs
+   *  none. */
+  update?: string;
 }
 
 /**

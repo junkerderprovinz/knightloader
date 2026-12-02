@@ -1481,6 +1481,7 @@ export const no: Dict = {
   'captcha.unsupported': 'KnightLoader kan ikke vise denne typen utfordring (rapportert som {vendor}).',
   'captcha.unsolvable': 'KnightLoader kan ikke løse denne captchaen.',
   'captcha.phoneOnly': 'Svar på denne captchaen i KnightLoader-appen på telefonen din.',
+  'captcha.noPhone': 'Ingen KnightLoader-app som kan vise den, har meldt seg de siste 15 minuttene. Åpne appen på telefonen din.',
   'captcha.unsolvableVendor': 'JDownloader sa ikke hvilken captcha-tjeneste dette er, og KnightLoader gjetter ikke. Avbryt hopper over denne captchaen.',
   'captcha.unsolvableAction': 'Dette er en reCAPTCHA v3-sjekk, og JDownloader sendte ikke videre handlingen hosteren ber om. Et svar uten den ville blitt avvist. Avbryt hopper over denne captchaen.',
   'captcha.unsupportedHint': 'Bruk Avbryt nedenfor, eller blokker denne hosterens captchaer for denne økten.',
@@ -2124,6 +2125,10 @@ export const no: Dict = {
   'notice.dontShowAgain': 'Ikke vis igjen',
   'notice.skippedName': 'Lenker som ikke ble lagt til',
   'notice.filteredName': 'Avviste lenker',
+  'notice.appUpdate.title': 'Telefonapper som må oppdateres',
+  'notice.appUpdate.info': 'En telefonapp som er eldre enn denne serveren trenger, viser ikke alle captchaene serveren ber om, for eksempel en Cloudflare Turnstile. Oppdater den der du installerte den.',
+  'notice.appUpdate.row': 'Kjører {version}. Oppdater den til {update} eller nyere.',
+  'notice.appUpdate.rowOld': 'Kjører en versjon fra før {update}. Oppdater den til {update} eller nyere.',
   'settings.dialogs.title': 'Slåtte av spørsmål og meldinger',
   'settings.dialogs.hint': 'Bekreftelser og meldinger du har slått av. Slå en på igjen, så vises den igjen.',
 

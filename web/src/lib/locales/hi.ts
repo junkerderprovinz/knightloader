@@ -1479,6 +1479,7 @@ export const hi: Dict = {
   'captcha.unsupported': 'KnightLoader इस तरह की चुनौती नहीं दिखा सकता ({vendor} के रूप में रिपोर्ट की गई)।',
   'captcha.unsolvable': 'KnightLoader यह कैप्चा हल नहीं कर सकता।',
   'captcha.phoneOnly': 'इस कैप्चा का जवाब अपने फ़ोन पर KnightLoader ऐप में दें।',
+  'captcha.noPhone': 'पिछले 15 मिनट में ऐसा कोई KnightLoader ऐप नहीं जुड़ा जो इसे दिखा सके। अपने फ़ोन पर ऐप खोलें।',
   'captcha.unsolvableVendor': 'JDownloader ने नहीं बताया कि यह किस कैप्चा सेवा का है, और KnightLoader अंदाज़ा नहीं लगाता। “रद्द करें” इस कैप्चा को छोड़ देता है।',
   'captcha.unsolvableAction': 'यह reCAPTCHA v3 जाँच है, और JDownloader ने वह क्रिया आगे नहीं भेजी जो होस्टर माँगता है। उसके बिना उत्तर अस्वीकार हो जाता। “रद्द करें” इस कैप्चा को छोड़ देता है।',
   'captcha.unsupportedHint': 'नीचे रद्द करें का उपयोग करें, या इस सत्र के लिए इस होस्टर के कैप्चा रोकें।',
@@ -2122,6 +2123,10 @@ export const hi: Dict = {
   'notice.dontShowAgain': 'फिर से न दिखाएँ',
   'notice.skippedName': 'जो लिंक नहीं जोड़े गए',
   'notice.filteredName': 'अस्वीकार किए गए लिंक',
+  'notice.appUpdate.title': 'अपडेट करने वाले फ़ोन ऐप',
+  'notice.appUpdate.info': 'इस सर्वर की ज़रूरत से पुराना फ़ोन ऐप सर्वर का माँगा हर कैप्चा नहीं दिखाता, जैसे Cloudflare Turnstile। उसे वहीं से अपडेट करें जहाँ से आपने उसे इंस्टॉल किया था।',
+  'notice.appUpdate.row': '{version} चल रहा है। इसे {update} या नए पर अपडेट करें।',
+  'notice.appUpdate.rowOld': '{update} से पहले का वर्शन चल रहा है। इसे {update} या नए पर अपडेट करें।',
   'settings.dialogs.title': 'बंद किए गए प्रश्न और सूचनाएँ',
   'settings.dialogs.hint': 'पुष्टियाँ और सूचनाएँ जो आपने बंद की हैं। किसी को फिर से चालू करें, तो वह फिर दिखेगी।',
 

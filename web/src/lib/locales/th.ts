@@ -1478,6 +1478,7 @@ export const th: Dict = {
   'captcha.unsupported': 'KnightLoader ไม่สามารถแสดงโจทย์ประเภทนี้ได้ (รายงานว่าเป็น {vendor})',
   'captcha.unsolvable': 'KnightLoader แก้แคปช่านี้ไม่ได้',
   'captcha.phoneOnly': 'ตอบแคปช่านี้ในแอป KnightLoader บนมือถือของคุณ',
+  'captcha.noPhone': 'ไม่มีแอป KnightLoader ที่แสดงสิ่งนี้ได้ติดต่อเข้ามาใน 15 นาทีที่ผ่านมา เปิดแอปบนมือถือของคุณ',
   'captcha.unsolvableVendor': 'JDownloader ไม่ได้บอกว่านี่เป็นบริการแคปช่าใด และ KnightLoader ไม่เดา กดยกเลิกเพื่อข้ามแคปช่านี้',
   'captcha.unsolvableAction': 'นี่คือการตรวจ reCAPTCHA v3 และ JDownloader ไม่ได้ส่งต่อ action ที่โฮสเตอร์ต้องการมาด้วย คำตอบที่ไม่มีสิ่งนี้จะถูกปฏิเสธ กดยกเลิกเพื่อข้ามแคปช่านี้',
   'captcha.unsupportedHint': 'ใช้ปุ่มยกเลิกด้านล่าง หรือบล็อกแคปช่าของโฮสต์นี้สำหรับเซสชันนี้',
@@ -2120,6 +2121,10 @@ export const th: Dict = {
   'notice.dontShowAgain': 'ไม่ต้องแสดงอีก',
   'notice.skippedName': 'ลิงก์ที่ไม่ได้เพิ่ม',
   'notice.filteredName': 'ลิงก์ที่ถูกปฏิเสธ',
+  'notice.appUpdate.title': 'แอปมือถือที่ต้องอัปเดต',
+  'notice.appUpdate.info': 'แอปมือถือที่เก่ากว่าที่เซิร์ฟเวอร์นี้ต้องการจะแสดงแคปช่าที่เซิร์ฟเวอร์ขอได้ไม่ครบ เช่น Cloudflare Turnstile อัปเดตจากที่ที่คุณติดตั้งไว้',
+  'notice.appUpdate.row': 'ใช้ {version} อัปเดตเป็น {update} หรือใหม่กว่า',
+  'notice.appUpdate.rowOld': 'ใช้เวอร์ชันที่เก่ากว่า {update} อัปเดตเป็น {update} หรือใหม่กว่า',
   'settings.dialogs.title': 'คำถามและการแจ้งเตือนที่ปิดไว้',
   'settings.dialogs.hint': 'การยืนยันและการแจ้งเตือนที่คุณปิดไว้ เปิดรายการใดกลับมา แล้วจะแสดงอีกครั้ง',
 

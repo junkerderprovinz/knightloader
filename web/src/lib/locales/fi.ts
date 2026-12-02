@@ -1478,6 +1478,7 @@ export const fi: Dict = {
   'captcha.unsupported': 'KnightLoader ei voi näyttää tämäntyyppistä haastetta (ilmoitettu nimellä {vendor}).',
   'captcha.unsolvable': 'KnightLoader ei pysty ratkaisemaan tätä captchaa.',
   'captcha.phoneOnly': 'Vastaa tähän captchaan puhelimesi KnightLoader-sovelluksessa.',
+  'captcha.noPhone': 'Mikään KnightLoader-sovellus, joka osaa näyttää sen, ei ole ottanut yhteyttä viimeisten 15 minuutin aikana. Avaa sovellus puhelimessasi.',
   'captcha.unsolvableVendor': 'JDownloader ei kertonut, mikä captcha-palvelu tämä on, eikä KnightLoader arvaa. Peruuta ohittaa tämän captchan.',
   'captcha.unsolvableAction': 'Tämä on reCAPTCHA v3 -tarkistus, eikä JDownloader välittänyt toimintoa, jota hosteri pyytää. Ilman sitä annettu vastaus hylättäisiin. Peruuta ohittaa tämän captchan.',
   'captcha.unsupportedHint': 'Käytä alla olevaa Peruuta-painiketta, tai estä tämän hosterin captchat tälle istunnolle.',
@@ -2121,6 +2122,10 @@ export const fi: Dict = {
   'notice.dontShowAgain': 'Älä näytä uudelleen',
   'notice.skippedName': 'Lisäämättä jääneet linkit',
   'notice.filteredName': 'Hylätyt linkit',
+  'notice.appUpdate.title': 'Päivitettävät puhelinsovellukset',
+  'notice.appUpdate.info': 'Puhelinsovellus, joka on vanhempi kuin tämä palvelin tarvitsee, ei näytä kaikkia palvelimen pyytämiä captchoja, kuten Cloudflare Turnstilea. Päivitä se sieltä, mistä asensit sen.',
+  'notice.appUpdate.row': 'Käyttää versiota {version}. Päivitä se versioon {update} tai uudempaan.',
+  'notice.appUpdate.rowOld': 'Käyttää versiota, joka on vanhempi kuin {update}. Päivitä se versioon {update} tai uudempaan.',
   'settings.dialogs.title': 'Hiljennetyt kysymykset ja ilmoitukset',
   'settings.dialogs.hint': 'Vahvistukset ja ilmoitukset, jotka olet hiljentänyt. Kytke jokin takaisin päälle, niin se näkyy taas.',
 

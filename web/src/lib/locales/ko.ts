@@ -1478,6 +1478,7 @@ export const ko: Dict = {
   'captcha.unsupported': 'KnightLoader는 이런 종류의 문제를 표시할 수 없습니다 ({vendor}(으)로 보고됨).',
   'captcha.unsolvable': 'KnightLoader는 이 캡차를 풀 수 없습니다.',
   'captcha.phoneOnly': '이 캡차는 휴대폰의 KnightLoader 앱에서 답하세요.',
+  'captcha.noPhone': '지난 15분 동안 이것을 보여 줄 수 있는 KnightLoader 앱이 연결되지 않았습니다. 휴대폰에서 앱을 여세요.',
   'captcha.unsolvableVendor': 'JDownloader가 이것이 어떤 캡차 서비스인지 알려 주지 않았고, KnightLoader는 추측하지 않습니다. 취소를 누르면 이 캡차를 건너뜁니다.',
   'captcha.unsolvableAction': '이것은 reCAPTCHA v3 검사인데, JDownloader가 호스터가 요구하는 액션을 넘겨주지 않았습니다. 그것 없이 보낸 답은 거부됩니다. 취소를 누르면 이 캡차를 건너뜁니다.',
   'captcha.unsupportedHint': '아래의 취소를 사용하거나, 이번 세션에서 이 호스터의 캡차를 차단하세요.',
@@ -2121,6 +2122,10 @@ export const ko: Dict = {
   'notice.dontShowAgain': '다시 표시 안 함',
   'notice.skippedName': '추가되지 않은 링크',
   'notice.filteredName': '거부된 링크',
+  'notice.appUpdate.title': '업데이트할 휴대폰 앱',
+  'notice.appUpdate.info': '이 서버가 필요로 하는 것보다 오래된 휴대폰 앱은 Cloudflare Turnstile처럼 서버가 요청하는 캡차를 모두 보여 주지 못합니다. 설치한 곳에서 업데이트하세요.',
+  'notice.appUpdate.row': '{version}을 실행 중입니다. {update} 이상으로 업데이트하세요.',
+  'notice.appUpdate.rowOld': '{update} 이전 버전을 실행 중입니다. {update} 이상으로 업데이트하세요.',
   'settings.dialogs.title': '끈 확인 질문과 알림',
   'settings.dialogs.hint': '끈 확인 질문과 알림입니다. 다시 켜면 다시 표시됩니다.',
 

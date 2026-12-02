@@ -1478,6 +1478,7 @@ export const sl: Dict = {
   'captcha.unsupported': 'KnightLoader ne more prikazati te vrste izziva (sporočeno kot {vendor}).',
   'captcha.unsolvable': 'KnightLoader te captche ne more rešiti.',
   'captcha.phoneOnly': 'Odgovori na to captcho v aplikaciji KnightLoader na svojem telefonu.',
+  'captcha.noPhone': 'V zadnjih 15 minutah se ni oglasila nobena aplikacija KnightLoader, ki jo zna prikazati. Odpri aplikacijo na telefonu.',
   'captcha.unsolvableVendor': 'JDownloader ni povedal, za katero storitev captcha gre, KnightLoader pa ne ugiba. Prekliči to captcho preskoči.',
   'captcha.unsolvableAction': 'To je preverjanje reCAPTCHA v3 in JDownloader ni posredoval dejanja, ki ga zahteva gostitelj. Odgovor brez njega bi bil zavrnjen. Prekliči to captcho preskoči.',
   'captcha.unsupportedHint': 'Uporabi Prekliči spodaj ali za to sejo blokiraj captche tega gostitelja.',
@@ -2122,6 +2123,10 @@ export const sl: Dict = {
   'notice.dontShowAgain': 'Ne prikaži več',
   'notice.skippedName': 'Povezave, ki niso bile dodane',
   'notice.filteredName': 'Zavrnjene povezave',
+  'notice.appUpdate.title': 'Aplikacije na telefonu za posodobitev',
+  'notice.appUpdate.info': 'Aplikacija na telefonu, starejša, kot jo potrebuje ta strežnik, ne prikaže vsake captche, ki jo zahteva strežnik, na primer Cloudflare Turnstile. Posodobi jo tam, od koder si jo namestil.',
+  'notice.appUpdate.row': 'Teče na {version}. Posodobi jo na {update} ali novejšo.',
+  'notice.appUpdate.rowOld': 'Teče na različici pred {update}. Posodobi jo na {update} ali novejšo.',
   'settings.dialogs.title': 'Izklopljena vprašanja in obvestila',
   'settings.dialogs.hint': 'Potrditve in obvestila, ki si jih izklopil. Znova vklopi katero in spet se bo prikazovala.',
 

@@ -1478,6 +1478,7 @@ export const da: Dict = {
   'captcha.unsupported': 'KnightLoader kan ikke vise denne slags udfordring (rapporteret som {vendor}).',
   'captcha.unsolvable': 'KnightLoader kan ikke løse denne captcha.',
   'captcha.phoneOnly': 'Besvar denne captcha i KnightLoader-appen på din telefon.',
+  'captcha.noPhone': 'Ingen KnightLoader-app, der kan vise den, har meldt sig inden for de sidste 15 minutter. Åbn appen på din telefon.',
   'captcha.unsolvableVendor': 'JDownloader sagde ikke, hvilken captcha-tjeneste det er, og KnightLoader gætter ikke. Annullér springer denne captcha over.',
   'captcha.unsolvableAction': 'Dette er et reCAPTCHA v3-tjek, og JDownloader sendte ikke den handling videre, som hosteren beder om. Et svar uden den ville blive afvist. Annullér springer denne captcha over.',
   'captcha.unsupportedHint': 'Brug Annullér nedenfor, eller bloker denne hosters captchaer for denne session.',
@@ -2121,6 +2122,10 @@ export const da: Dict = {
   'notice.dontShowAgain': 'Vis ikke igen',
   'notice.skippedName': 'Links, der ikke blev tilføjet',
   'notice.filteredName': 'Afviste links',
+  'notice.appUpdate.title': 'Telefonapps, der skal opdateres',
+  'notice.appUpdate.info': 'En telefonapp, der er ældre, end denne server kræver, viser ikke alle de captchaer, serveren beder om, for eksempel en Cloudflare Turnstile. Opdater den der, hvor du installerede den.',
+  'notice.appUpdate.row': 'Kører {version}. Opdater den til {update} eller nyere.',
+  'notice.appUpdate.rowOld': 'Kører en version fra før {update}. Opdater den til {update} eller nyere.',
   'settings.dialogs.title': 'Slåede spørgsmål og meddelelser fra',
   'settings.dialogs.hint': 'Bekræftelser og meddelelser, du har slået fra. Slå en til igen, så vises den igen.',
 

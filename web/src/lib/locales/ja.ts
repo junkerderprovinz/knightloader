@@ -1478,6 +1478,7 @@ export const ja: Dict = {
   'captcha.unsupported': 'KnightLoader はこの種類の課題を表示できません（{vendor} として報告されました）。',
   'captcha.unsolvable': 'KnightLoader ではこのキャプチャを解けません。',
   'captcha.phoneOnly': 'このキャプチャはスマートフォンの KnightLoader アプリで答えてください。',
+  'captcha.noPhone': 'これを表示できる KnightLoader アプリから、この 15 分間連絡がありません。スマートフォンでアプリを開いてください。',
   'captcha.unsolvableVendor': 'JDownloader はこれがどのキャプチャのサービスかを伝えておらず、KnightLoader は推測しません。「キャンセル」でこのキャプチャを飛ばします。',
   'captcha.unsolvableAction': 'これは reCAPTCHA v3 のチェックですが、ホスターが求めるアクションを JDownloader が渡してきませんでした。それなしの回答は拒否されます。「キャンセル」でこのキャプチャを飛ばします。',
   'captcha.unsupportedHint': '下の「キャンセル」を使うか、このセッションでこのホスターのキャプチャをブロックしてください。',
@@ -2121,6 +2122,10 @@ export const ja: Dict = {
   'notice.dontShowAgain': '今後表示しない',
   'notice.skippedName': '追加されなかったリンク',
   'notice.filteredName': '拒否されたリンク',
+  'notice.appUpdate.title': '更新が必要なスマートフォンアプリ',
+  'notice.appUpdate.info': 'このサーバーが必要とするより古いスマートフォンアプリは、Cloudflare Turnstile のように、サーバーが求めるキャプチャをすべては表示できません。インストール元から更新してください。',
+  'notice.appUpdate.row': '{version} で動いています。{update} 以降に更新してください。',
+  'notice.appUpdate.rowOld': '{update} より前のバージョンで動いています。{update} 以降に更新してください。',
   'settings.dialogs.title': 'オフにした確認とお知らせ',
   'settings.dialogs.hint': 'オフにした確認とお知らせです。もう一度オンにすると、また表示されます。',
 

@@ -1478,6 +1478,7 @@ export const ms: Dict = {
   'captcha.unsupported': 'KnightLoader tidak dapat memaparkan jenis cabaran ini (dilaporkan sebagai {vendor}).',
   'captcha.unsolvable': 'KnightLoader tidak dapat menyelesaikan captcha ini.',
   'captcha.phoneOnly': 'Jawab captcha ini dalam aplikasi KnightLoader pada telefon anda.',
+  'captcha.noPhone': 'Tiada aplikasi KnightLoader yang boleh memaparkannya menghubungi dalam 15 minit yang lalu. Buka aplikasi pada telefon anda.',
   'captcha.unsolvableVendor': 'JDownloader tidak menyatakan perkhidmatan captcha mana ini, dan KnightLoader tidak meneka. Tekan Batal untuk melangkau captcha ini.',
   'captcha.unsolvableAction': 'Ini ialah semakan reCAPTCHA v3, dan JDownloader tidak menghantar tindakan yang diminta oleh hoster. Jawapan tanpanya akan ditolak. Tekan Batal untuk melangkau captcha ini.',
   'captcha.unsupportedHint': 'Guna Batal di bawah, atau sekat captcha hoster ini untuk sesi ini.',
@@ -2121,6 +2122,10 @@ export const ms: Dict = {
   'notice.dontShowAgain': 'Jangan tunjukkan lagi',
   'notice.skippedName': 'Pautan yang tidak ditambah',
   'notice.filteredName': 'Pautan yang ditolak',
+  'notice.appUpdate.title': 'Aplikasi telefon yang perlu dikemas kini',
+  'notice.appUpdate.info': 'Aplikasi telefon yang lebih lama daripada keperluan pelayan ini tidak memaparkan setiap captcha yang diminta pelayan, contohnya Cloudflare Turnstile. Kemas kininya dari tempat anda memasangnya.',
+  'notice.appUpdate.row': 'Menjalankan {version}. Kemas kininya kepada {update} atau lebih baharu.',
+  'notice.appUpdate.rowOld': 'Menjalankan versi sebelum {update}. Kemas kininya kepada {update} atau lebih baharu.',
   'settings.dialogs.title': 'Soalan dan notis yang dimatikan',
   'settings.dialogs.hint': 'Pengesahan dan notis yang telah anda matikan. Hidupkan semula salah satu dan ia akan dipaparkan lagi.',
 

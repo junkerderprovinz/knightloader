@@ -1479,6 +1479,7 @@ export const el: Dict = {
   'captcha.unsupported': 'Το KnightLoader δεν μπορεί να εμφανίσει αυτό το είδος πρόκλησης (αναφέρθηκε ως {vendor}).',
   'captcha.unsolvable': 'Το KnightLoader δεν μπορεί να λύσει αυτό το captcha.',
   'captcha.phoneOnly': 'Απαντήστε σε αυτό το captcha στην εφαρμογή KnightLoader στο κινητό σας.',
+  'captcha.noPhone': 'Καμία εφαρμογή KnightLoader που μπορεί να το εμφανίσει δεν επικοινώνησε τα τελευταία 15 λεπτά. Ανοίξτε την εφαρμογή στο κινητό σας.',
   'captcha.unsolvableVendor': 'Ο JDownloader δεν είπε ποια υπηρεσία captcha είναι αυτή, και το KnightLoader δεν μαντεύει. Το «Άκυρο» παραλείπει αυτό το captcha.',
   'captcha.unsolvableAction': 'Αυτός είναι έλεγχος reCAPTCHA v3, και ο JDownloader δεν μετέφερε την ενέργεια που ζητά ο hoster. Μια απάντηση χωρίς αυτήν θα απορριπτόταν. Το «Άκυρο» παραλείπει αυτό το captcha.',
   'captcha.unsupportedHint': 'Χρησιμοποιήστε το Άκυρο παρακάτω, ή αποκλείστε τα captcha αυτού του hoster για αυτήν τη συνεδρία.',
@@ -2122,6 +2123,10 @@ export const el: Dict = {
   'notice.dontShowAgain': 'Να μην εμφανιστεί ξανά',
   'notice.skippedName': 'Σύνδεσμοι που δεν προστέθηκαν',
   'notice.filteredName': 'Απορριφθέντες σύνδεσμοι',
+  'notice.appUpdate.title': 'Εφαρμογές κινητού για ενημέρωση',
+  'notice.appUpdate.info': 'Μια εφαρμογή κινητού παλαιότερη από όσο χρειάζεται αυτός ο διακομιστής δεν εμφανίζει κάθε captcha που ζητά ο διακομιστής, όπως ένα Cloudflare Turnstile. Ενημέρωσέ την από εκεί που την εγκατέστησες.',
+  'notice.appUpdate.row': 'Τρέχει την {version}. Ενημέρωσέ την στην {update} ή νεότερη.',
+  'notice.appUpdate.rowOld': 'Τρέχει έκδοση πριν από την {update}. Ενημέρωσέ την στην {update} ή νεότερη.',
   'settings.dialogs.title': 'Απενεργοποιημένες ερωτήσεις και ειδοποιήσεις',
   'settings.dialogs.hint': 'Επιβεβαιώσεις και ειδοποιήσεις που απενεργοποίησες. Ενεργοποίησε ξανά μία και θα εμφανίζεται πάλι.',
 

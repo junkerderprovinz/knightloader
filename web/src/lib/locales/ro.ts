@@ -1480,6 +1480,7 @@ export const ro: Dict = {
   'captcha.unsupported': 'KnightLoader nu poate afișa acest tip de provocare (raportat ca {vendor}).',
   'captcha.unsolvable': 'KnightLoader nu poate rezolva această captcha.',
   'captcha.phoneOnly': 'Răspunde la acest captcha în aplicația KnightLoader de pe telefonul tău.',
+  'captcha.noPhone': 'Nicio aplicație KnightLoader care o poate afișa nu a dat semn în ultimele 15 minute. Deschide aplicația pe telefon.',
   'captcha.unsolvableVendor': 'JDownloader nu a spus de la ce serviciu captcha vine, iar KnightLoader nu ghicește. Apasă Anulează ca să sari peste această captcha.',
   'captcha.unsolvableAction': 'Aceasta este o verificare reCAPTCHA v3, iar JDownloader nu a transmis acțiunea pe care o cere hosterul. Un răspuns fără ea ar fi refuzat. Apasă Anulează ca să sari peste această captcha.',
   'captcha.unsupportedHint': 'Folosește Anulează mai jos, sau blochează captcha acestui hoster pentru această sesiune.',
@@ -2126,6 +2127,10 @@ export const ro: Dict = {
   'notice.dontShowAgain': 'Nu mai afișa',
   'notice.skippedName': 'Linkuri neadăugate',
   'notice.filteredName': 'Linkuri respinse',
+  'notice.appUpdate.title': 'Aplicații de telefon de actualizat',
+  'notice.appUpdate.info': 'O aplicație de telefon mai veche decât are nevoie acest server nu afișează orice captcha cerut de server, de exemplu un Cloudflare Turnstile. Actualizeaz-o de unde ai instalat-o.',
+  'notice.appUpdate.row': 'Rulează {version}. Actualizeaz-o la {update} sau mai nouă.',
+  'notice.appUpdate.rowOld': 'Rulează o versiune dinainte de {update}. Actualizeaz-o la {update} sau mai nouă.',
   'settings.dialogs.title': 'Întrebări și notificări oprite',
   'settings.dialogs.hint': 'Confirmări și notificări pe care le-ai oprit. Pornește din nou una și va apărea iar.',
 

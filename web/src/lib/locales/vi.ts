@@ -1478,6 +1478,7 @@ export const vi: Dict = {
   'captcha.unsupported': 'KnightLoader không thể hiển thị loại thử thách này (được báo cáo là {vendor}).',
   'captcha.unsolvable': 'KnightLoader không giải được captcha này.',
   'captcha.phoneOnly': 'Hãy trả lời captcha này trong ứng dụng KnightLoader trên điện thoại của bạn.',
+  'captcha.noPhone': 'Không có ứng dụng KnightLoader nào có thể hiển thị nó liên lạc trong 15 phút qua. Hãy mở ứng dụng trên điện thoại của bạn.',
   'captcha.unsolvableVendor': 'JDownloader không cho biết đây là dịch vụ captcha nào, và KnightLoader không đoán. Hủy sẽ bỏ qua captcha này.',
   'captcha.unsolvableAction': 'Đây là một lượt kiểm tra reCAPTCHA v3, và JDownloader không chuyển tiếp action mà hoster yêu cầu. Một câu trả lời thiếu nó sẽ bị từ chối. Hủy sẽ bỏ qua captcha này.',
   'captcha.unsupportedHint': 'Dùng Hủy bên dưới, hoặc chặn captcha của dịch vụ lưu trữ này trong phiên này.',
@@ -2121,6 +2122,10 @@ export const vi: Dict = {
   'notice.dontShowAgain': 'Không hiện lại',
   'notice.skippedName': 'Liên kết chưa được thêm',
   'notice.filteredName': 'Liên kết bị từ chối',
+  'notice.appUpdate.title': 'Ứng dụng điện thoại cần cập nhật',
+  'notice.appUpdate.info': 'Ứng dụng điện thoại cũ hơn mức máy chủ này cần sẽ không hiển thị mọi captcha máy chủ yêu cầu, chẳng hạn Cloudflare Turnstile. Hãy cập nhật nó từ nơi bạn đã cài đặt.',
+  'notice.appUpdate.row': 'Đang chạy {version}. Hãy cập nhật lên {update} hoặc mới hơn.',
+  'notice.appUpdate.rowOld': 'Đang chạy phiên bản trước {update}. Hãy cập nhật lên {update} hoặc mới hơn.',
   'settings.dialogs.title': 'Câu hỏi và thông báo đã tắt',
   'settings.dialogs.hint': 'Các xác nhận và thông báo bạn đã tắt. Bật lại một mục thì nó sẽ hiện lại.',
 

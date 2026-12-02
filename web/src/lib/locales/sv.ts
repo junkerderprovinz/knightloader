@@ -1478,6 +1478,7 @@ export const sv: Dict = {
   'captcha.unsupported': 'KnightLoader kan inte visa den här typen av utmaning (rapporterad som {vendor}).',
   'captcha.unsolvable': 'KnightLoader kan inte lösa den här captchan.',
   'captcha.phoneOnly': 'Besvara den här captchan i KnightLoader-appen på din telefon.',
+  'captcha.noPhone': 'Ingen KnightLoader-app som kan visa den har hört av sig de senaste 15 minuterna. Öppna appen i din telefon.',
   'captcha.unsolvableVendor': 'JDownloader sade inte vilken captcha-tjänst det är, och KnightLoader gissar inte. Avbryt hoppar över den här captchan.',
   'captcha.unsolvableAction': 'Det här är en reCAPTCHA v3-kontroll, och JDownloader skickade inte vidare åtgärden som hostern begär. Ett svar utan den skulle nekas. Avbryt hoppar över den här captchan.',
   'captcha.unsupportedHint': 'Använd Avbryt nedan, eller blockera den här hosterns captchor för den här sessionen.',
@@ -2122,6 +2123,10 @@ export const sv: Dict = {
   'notice.dontShowAgain': 'Visa inte igen',
   'notice.skippedName': 'Länkar som inte lades till',
   'notice.filteredName': 'Avvisade länkar',
+  'notice.appUpdate.title': 'Mobilappar att uppdatera',
+  'notice.appUpdate.info': 'En mobilapp som är äldre än den här servern behöver visar inte alla captchor som servern ber om, till exempel en Cloudflare Turnstile. Uppdatera den där du installerade den.',
+  'notice.appUpdate.row': 'Kör {version}. Uppdatera den till {update} eller nyare.',
+  'notice.appUpdate.rowOld': 'Kör en version från före {update}. Uppdatera den till {update} eller nyare.',
   'settings.dialogs.title': 'Avstängda frågor och meddelanden',
   'settings.dialogs.hint': 'Bekräftelser och meddelanden du har stängt av. Slå på en igen så visas den igen.',
 

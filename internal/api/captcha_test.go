@@ -128,6 +128,36 @@ func TestReadingTheCaptchaListCountsAsWatchingUnlessAskedNotTo(t *testing.T) {
 	}
 }
 
+// The captcha window asks whether a phone app that shows a Turnstile checked
+// in lately, since a Turnstile waits for one.
+func TestTheCaptchaWindowLearnsWhetherAPhoneForTurnstileCheckedIn(t *testing.T) {
+	t.Setenv("KL_JD", "")
+	a := testApp(t)
+	reg := newRegistry()
+	registerCaptcha(reg, a)
+	mux := http.NewServeMux()
+	reg.attach(mux, http.NotFoundHandler())
+	read := func() bool {
+		rec := httptest.NewRecorder()
+		mux.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/api/captcha/phone", nil))
+		var got struct {
+			Turnstile bool `json:"turnstile"`
+		}
+		if rec.Code != http.StatusOK || json.Unmarshal(rec.Body.Bytes(), &got) != nil {
+			t.Fatalf("GET /api/captcha/phone answered %d %s", rec.Code, rec.Body.Bytes())
+		}
+		return got.Turnstile
+	}
+
+	if read() {
+		t.Error("a phone for Turnstile is reported before any phone called")
+	}
+	a.NoteAppCall("phone", app.MinPhoneApp, true)
+	if !read() {
+		t.Error("a phone for Turnstile that just called is not reported")
+	}
+}
+
 // A test captcha is put up and answered over the same routes as a real one,
 // with no JDownloader backend, and the answer says whether it was right.
 func TestATestCaptchaIsAnsweredOverTheCaptchaRoutes(t *testing.T) {

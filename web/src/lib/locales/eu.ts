@@ -1479,6 +1479,7 @@ export const eu: Dict = {
   'captcha.unsupported': 'KnightLoaderrek ezin du erronka mota hau erakutsi ({vendor} gisa jakinarazita).',
   'captcha.unsolvable': 'KnightLoaderrek ezin du captcha hau ebatzi.',
   'captcha.phoneOnly': 'Erantzun captcha honi zure telefonoko KnightLoader aplikazioan.',
+  'captcha.noPhone': 'Azken 15 minutuetan ez da konektatu hura erakuts dezakeen KnightLoader aplikaziorik. Ireki aplikazioa zure telefonoan.',
   'captcha.unsolvableVendor': 'JDownloaderrek ez du esan zein captcha zerbitzutakoa den, eta KnightLoaderrek ez du asmatzen. Sakatu Utzi captcha hau saltatzeko.',
   'captcha.unsolvableAction': 'Hau reCAPTCHA v3 egiaztapen bat da, eta JDownloaderrek ez du pasatu ostalariak eskatzen duen ekintza. Hura gabeko erantzun bat baztertu egingo litzateke. Sakatu Utzi captcha hau saltatzeko.',
   'captcha.unsupportedHint': 'Erabili beheko Utzi, edo blokeatu ostalari honen captchak saio honetarako.',
@@ -2122,6 +2123,10 @@ export const eu: Dict = {
   'notice.dontShowAgain': 'Ez erakutsi berriro',
   'notice.skippedName': 'Gehitu ez diren estekak',
   'notice.filteredName': 'Baztertutako estekak',
+  'notice.appUpdate.title': 'Eguneratu beharreko telefono-aplikazioak',
+  'notice.appUpdate.info': 'Zerbitzari honek behar duena baino zaharragoa den telefono-aplikazio batek ez ditu erakusten zerbitzariak eskatzen dituen captcha guztiak, Cloudflare Turnstile bat adibidez. Eguneratu instalatu zenuen lekutik.',
+  'notice.appUpdate.row': '{version} bertsioa darabil. Eguneratu {update} bertsiora edo berriagora.',
+  'notice.appUpdate.rowOld': '{update} baino lehenagoko bertsio bat darabil. Eguneratu {update} bertsiora edo berriagora.',
   'settings.dialogs.title': 'Desaktibatutako galderak eta oharrak',
   'settings.dialogs.hint': 'Desaktibatu dituzun berrespenak eta oharrak. Aktibatu bat berriro eta berriro agertuko da.',
 
