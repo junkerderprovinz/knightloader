@@ -66,6 +66,15 @@ it('names a phone app older than the server needs and the version to update to',
   expect(text).not.toContain('Tablet');
 });
 
+it('puts the phone app’s name first in its row, then what to do, the time last', async () => {
+  apps = [phone({ version: '2.9.10', update: '3.0.0' })];
+  await show();
+  const cells = [...host.querySelectorAll('[data-app-row] > *')].map((c) => c.textContent ?? '').filter((s) => s !== '');
+  expect(cells[0]).toBe('Pixel 8');
+  expect(cells[1]).toBe(en['notice.appUpdate.row'].replace('{version}', '2.9.10').replace('{update}', '3.0.0'));
+  expect(cells[cells.length - 1]).toMatch(/2026/);
+});
+
 it('says a phone app too old to name its version is from before the one to update to', async () => {
   apps = [phone({ update: '3.0.0' })];
   await show();
