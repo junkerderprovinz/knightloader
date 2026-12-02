@@ -16,7 +16,7 @@ import { ToastProvider } from '../lib/toast';
 import { I18nProvider } from '../lib/i18n';
 import { TabIndicator } from '../components/TabIndicator';
 import { WindowBar } from '../components/WindowBar';
-import { OfflineQuestionProvider } from '../components/OfflineQuestion';
+import { StartQuestionProvider } from '../components/StartQuestion';
 import { RainbowProvider } from '../lib/useRainbow';
 import { basePath, withBase } from '../lib/basePath';
 import { useHidden } from '../lib/sidebarPrefs';
@@ -55,9 +55,8 @@ export function AppRouter() {
     <WindowBar />
     <ToastProvider>
       <AuthGate>
-        {/* Around every route, so each Start that can move offline links puts
-            the same question. */}
-        <OfflineQuestionProvider>
+        {/* Around every route, so each Start puts the same questions. */}
+        <StartQuestionProvider>
         {/* Outside the router: the tab title and favicon need no route. */}
         <TabIndicator />
         <BrowserRouter basename={basePath()}>
@@ -82,7 +81,7 @@ export function AppRouter() {
           </Routes>
           </PageBoundary>
         </BrowserRouter>
-        </OfflineQuestionProvider>
+        </StartQuestionProvider>
       </AuthGate>
     </ToastProvider>
     </I18nProvider>

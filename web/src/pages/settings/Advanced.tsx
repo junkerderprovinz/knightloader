@@ -20,7 +20,6 @@ import { ScrapeCard } from './advanced/Scrape';
 import { SearchToggle } from '../../components/SearchToggle';
 import { IconRefresh, IconSearch } from '../../lib/icons';
 import { COLLISION_LABEL, DISPOSAL_LABEL } from './Archives';
-import { CONFIRM_LABEL } from './collector/Collector';
 import { useDraft, useFieldError } from './context';
 import { NeutralSwitch, SettingRow, SubCard } from './controls';
 import { fetchSettingsSchema, type SettingsSchema } from './features';
@@ -82,8 +81,8 @@ const CHOICE_ROWS: Partial<Record<string, { list: ChoiceList; name: Namer }>> = 
   archiveDisposal: { list: 'archiveDisposals', name: fromMap(DISPOSAL_LABEL) },
   collisionPolicy: { list: 'collisionPolicies', name: fromMap(COLLISION_LABEL) },
   mirrorPolicy: { list: 'mirrorPolicies', name: fromPrefix('settings.advanced.mirror.') },
-  onDupes: { list: 'confirmPolicies', name: fromMap(CONFIRM_LABEL) },
-  offlineOnStart: { list: 'confirmPolicies', name: fromPrefix('settings.downloads.offline.') },
+  dupesOnStart: { list: 'confirmPolicies', name: fromPrefix('settings.downloads.onStart.') },
+  offlineOnStart: { list: 'confirmPolicies', name: fromPrefix('settings.downloads.onStart.') },
   reclaimTrust: { list: 'reclaimTrustModes', name: fromPrefix('settings.advanced.reclaim.') },
   resumeOnStart: { list: 'resumeModes', name: fromPrefix('settings.resume.') },
 };

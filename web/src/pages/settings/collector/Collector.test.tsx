@@ -62,21 +62,24 @@ async function mount(cfg: Record<string, unknown>) {
   );
 }
 
-const offlineRow = () => host.querySelector<HTMLElement>('[data-new="offline-question"]')!;
-const tab = (words: string) => [...offlineRow().querySelectorAll('button')].find((b) => b.textContent === words);
+const block = () => host.querySelector<HTMLElement>('[data-new="start-questions"]')!;
+const tabs = (words: string) => [...block().querySelectorAll('button')].filter((b) => b.textContent === words);
 
-it('offers the answers the Start question gives, in the same words', async () => {
-  await mount({ offlineOnStart: 'ask' });
+it('words both start questions the same way the window does', async () => {
+  await mount({ offlineOnStart: 'ask', dupesOnStart: 'ask' });
 
-  expect(offlineRow().textContent).toContain(en['settings.downloads.offlineOnStart']);
+  expect(block().textContent).toContain(en['settings.downloads.offlineOnStart']);
+  expect(block().textContent).toContain(en['settings.downloads.dupesOnStart']);
   for (const id of ['include', 'exclude', 'exclude-and-remove', 'ask'] as const) {
-    expect(tab(en[`settings.downloads.offline.${id}`]), id).toBeDefined();
+    expect(tabs(en[`settings.downloads.onStart.${id}`]), id).toHaveLength(2);
   }
 });
 
-it('keeps the chosen answer as offlineOnStart', async () => {
-  await mount({ offlineOnStart: 'ask' });
-  await act(async () => tab(en['settings.downloads.offline.include'])!.click());
+it('keeps each chosen answer as its own setting', async () => {
+  await mount({ offlineOnStart: 'ask', dupesOnStart: 'ask' });
+  await act(async () => tabs(en['settings.downloads.onStart.include'])[0].click());
+  await act(async () => tabs(en['settings.downloads.onStart.exclude'])[1].click());
 
-  expect(patched).toContainEqual({ offlineOnStart: 'include' });
+  expect(patched).toContainEqual({ dupesOnStart: 'include' });
+  expect(patched).toContainEqual({ offlineOnStart: 'exclude' });
 });

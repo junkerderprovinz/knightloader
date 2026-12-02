@@ -54,10 +54,14 @@ export const RELEASES: Release[] = [
     version: '3.0.0',
     changes: [
       {
-        id: 'offline-question',
+        id: 'start-questions',
         to: ['/settings/collector'],
-        text: 'whatsnew.change.offlineQuestion',
-        names: { setting: 'settings.downloads.offlineOnStart', page: 'settings.nav.collector' },
+        text: 'whatsnew.change.startQuestions',
+        names: {
+          offline: 'settings.downloads.offlineOnStart',
+          dupes: 'settings.downloads.dupesOnStart',
+          page: 'settings.nav.collector',
+        },
       },
     ],
   },

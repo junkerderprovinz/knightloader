@@ -72,8 +72,8 @@ export interface CommandContext {
   /** The page's rename window. A no-op where no page has published one. */
   rename: (selection: readonly string[]) => void;
   /** The start the Collector's buttons make (lib/useStartTasks.ts), with its
-   *  question about offline links and its toast. Resolves to whether anything
-   *  left the collector. */
+   *  questions and its toast. Resolves to whether anything left the
+   *  collector. */
   start: (ids: string[]) => Promise<boolean>;
   /** The same t() the page itself renders with, for a run() that builds a toast sentence. */
   t: (key: TranslationKey, vars?: Record<string, string | number>) => string;

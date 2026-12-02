@@ -96,7 +96,7 @@ export function switchRefusal(tx: Tx, e: unknown): string {
 
 export type ChoicePrefix =
   | 'settings.advanced.mirror.'
-  | 'settings.downloads.offline.'
+  | 'settings.downloads.onStart.'
   | 'settings.advanced.reclaim.'
   | 'settings.resume.';
 

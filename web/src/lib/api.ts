@@ -560,10 +560,10 @@ export interface Settings {
   /** Whether a confirmed batch starts right away (the default) or waits in the queue. */
   autoStart: boolean;
   /** confirm.Policy ("include"|"exclude"|"exclude-and-remove"|"ask") for a
-   *  link that duplicates one already in the list. */
-  onDupes: string;
-  /** Same shape as onDupes, for a link already known offline when it is
-   *  started, by hand or by itself. "ask" asks whoever pressed Start. */
+   *  link that duplicates one already in the list when it is started, by hand
+   *  or by itself. "ask" asks whoever pressed Start. */
+  dupesOnStart: string;
+  /** Same shape as dupesOnStart, for a link already known offline. */
   offlineOnStart: string;
   /** Places a newly confirmed batch at the front of the queue. */
   addAtTop: boolean;
@@ -1442,28 +1442,34 @@ export interface StartResult {
   released: boolean;
   /** A schedule window is holding the queue; the tasks are queued and waiting. */
   blocked: boolean;
-  /** Offline links waiting on an answer, in which case nothing moved. Others
-   *  is how many links start whatever the answer is. */
-  ask?: number;
+  /** Offline links and links already in the list waiting on an answer, in
+   *  which case nothing moved. Others is how many links start whatever the
+   *  answers are. */
+  askOffline?: number;
+  askDupes?: number;
   others?: number;
-  /** Offline links left in the link collector, and taken out of the list. */
+  /** Links kept in the link collector, and taken out of the list, by kind. */
   offlineLeft?: number;
   offlineRemoved?: number;
+  dupesLeft?: number;
+  dupesRemoved?: number;
 }
 
 /**
- * What a start does with the offline links among it: offer to ask whoever
- * pressed Start, or give their answer. Without one the instance follows its
- * setting as for a start nobody watches.
+ * What a start does with the offline links and the links already in the list
+ * among it: offer to ask whoever pressed Start, or give their answers. Without
+ * an answer the instance follows its setting as for a start nobody watches.
  */
-export type OfflineChoice = { offline: 'ask' } | { offline: 'include' | 'exclude'; remember: boolean };
+export type StartChoice =
+  | { offline: 'ask'; dupes: 'ask' }
+  | { offline?: 'include' | 'exclude'; dupes?: 'include' | 'exclude'; remember: boolean };
 
 // startTasks moves collected tasks into the download queue (empty = start all).
-export const startTasks = async (ids: string[], base = '/api', offline?: OfflineChoice): Promise<StartResult> => {
+export const startTasks = async (ids: string[], base = '/api', choice?: StartChoice): Promise<StartResult> => {
   const r = await fetch(`${base}/tasks/start`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ ids, ...offline }),
+    body: JSON.stringify({ ids, ...choice }),
   });
   // An older instance answers 204 with no body.
   return (
