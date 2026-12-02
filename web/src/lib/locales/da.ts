@@ -4731,4 +4731,5 @@ export const da: Dict = {
   'collector.filtered.reason.downloadedIn': 'allerede downloadet som „{name}“ til {folder} den {finished}',
   'collector.filtered.downloadAnyway': 'Download alligevel',
   'collector.filtered.origin.feed': 'abonnement',
+  'task.waiting.quota': 'Not enough traffic left',
 };

@@ -4744,4 +4744,5 @@ export const th: Dict = {
   'collector.filtered.reason.downloadedIn': 'ดาวน์โหลดแล้วในชื่อ “{name}” ไปที่ {folder} เมื่อ {finished}',
   'collector.filtered.downloadAnyway': 'ดาวน์โหลดอยู่ดี',
   'collector.filtered.origin.feed': 'การติดตาม',
+  'task.waiting.quota': 'Not enough traffic left',
 };

@@ -4730,4 +4730,5 @@ export const pl: Dict = {
   'collector.filtered.reason.downloadedIn': 'już pobrany jako „{name}” do folderu {folder} dnia {finished}',
   'collector.filtered.downloadAnyway': 'Pobierz mimo to',
   'collector.filtered.origin.feed': 'subskrypcja',
+  'task.waiting.quota': 'Not enough traffic left',
 };

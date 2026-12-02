@@ -12,6 +12,7 @@ import (
 	"time"
 
 	"github.com/junkerderprovinz/knightloader/internal/core"
+	"github.com/junkerderprovinz/knightloader/internal/resolver/keep2share"
 	"github.com/junkerderprovinz/knightloader/internal/settings"
 )
 
@@ -359,5 +360,57 @@ func TestAQuotaWaitCountsForOneRestart(t *testing.T) {
 	}
 	if !haltedAfterBoot(t, f.boot(t)) {
 		t.Error("a queue halted by hand came up playing on an older quota wait")
+	}
+}
+
+// TestALearnedAllowanceOutlivesTheProcess: what Keep2Share's readings taught
+// about the daily allowance is written to the data folder and read back.
+func TestALearnedAllowanceOutlivesTheProcess(t *testing.T) {
+	dir := t.TempDir()
+	a, err := newApp(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	al := keep2share.Allowance{Period: time.Date(2026, 12, 1, 5, 59, 59, 0, time.UTC), DayMax: 50_000_000_000}
+	a.saveAllowance("keep2share.cc", al)
+	a.Close()
+
+	b, err := newApp(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer b.Close()
+	got := b.loadAllowance("keep2share.cc")
+	if !got.Period.Equal(al.Period) || got.DayMax != al.DayMax {
+		t.Errorf("read back %+v, want %+v", got, al)
+	}
+	if other := b.loadAllowance("k2s.cc"); other.Total() != 0 {
+		t.Errorf("another site read back %+v", other)
+	}
+}
+
+// TestALinkHeldForTheDailyQuotaSaysSo: a link that waits because its host's
+// daily traffic is spent reads as short of traffic, not as an account
+// problem. Other hosts, and the same host once the refill is past, keep the
+// account reason.
+func TestALinkHeldForTheDailyQuotaSaysSo(t *testing.T) {
+	a := newQueueApp(t)
+	k2s := "https://k2s.cc/file/abc123/x.mp4"
+	a.holdOwnQuota("keep2share", "k2s.cc", time.Now().Add(time.Hour))
+
+	a.mu.Lock()
+	held, other := a.accountWaitLocked(k2s), a.accountWaitLocked("https://rapidgator.net/file/abc")
+	a.quotaHold["keep2share.cc"] = ownQuota{until: time.Now().Add(-time.Minute), resolver: "keep2share"}
+	past := a.accountWaitLocked(k2s)
+	a.mu.Unlock()
+
+	if held != core.WaitingQuota {
+		t.Errorf("a link held for the daily quota waits with %q, want %q", held, core.WaitingQuota)
+	}
+	if other != core.WaitingAccount {
+		t.Errorf("another host's link waits with %q, want %q", other, core.WaitingAccount)
+	}
+	if past != core.WaitingAccount {
+		t.Errorf("a link whose refill is past waits with %q, want %q", past, core.WaitingAccount)
 	}
 }

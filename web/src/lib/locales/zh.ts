@@ -4729,4 +4729,5 @@ export const zh: Dict = {
   'collector.filtered.reason.downloadedIn': '已于 {finished} 以“{name}”下载到 {folder}',
   'collector.filtered.downloadAnyway': '仍然下载',
   'collector.filtered.origin.feed': '订阅',
+  'task.waiting.quota': 'Not enough traffic left',
 };

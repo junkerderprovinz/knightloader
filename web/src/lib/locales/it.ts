@@ -4729,4 +4729,5 @@ export const it: Dict = {
   'collector.filtered.reason.downloadedIn': 'già scaricato come «{name}» in {folder} il {finished}',
   'collector.filtered.downloadAnyway': 'Scarica comunque',
   'collector.filtered.origin.feed': 'abbonamento',
+  'task.waiting.quota': 'Not enough traffic left',
 };

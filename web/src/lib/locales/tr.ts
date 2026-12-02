@@ -4744,4 +4744,5 @@ export const tr: Dict = {
   'collector.filtered.reason.downloadedIn': '{finished} tarihinde “{name}” olarak {folder} klasörüne zaten indirildi',
   'collector.filtered.downloadAnyway': 'Yine de indir',
   'collector.filtered.origin.feed': 'abonelikten',
+  'task.waiting.quota': 'Not enough traffic left',
 };

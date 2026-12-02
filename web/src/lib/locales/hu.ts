@@ -4746,4 +4746,5 @@ export const hu: Dict = {
   'collector.filtered.reason.downloadedIn': 'már letöltve „{name}” néven ide: {folder} ({finished})',
   'collector.filtered.downloadAnyway': 'Letöltés mégis',
   'collector.filtered.origin.feed': 'feliratkozásból',
+  'task.waiting.quota': 'Not enough traffic left',
 };

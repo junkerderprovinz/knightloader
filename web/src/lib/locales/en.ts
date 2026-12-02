@@ -687,6 +687,7 @@ export const en = {
   'task.waiting.spareHint': 'A par2 recovery file. Only a repair of a damaged download needs it, so it is held back and downloads only if needed.',
   'task.waiting.captcha': 'Waiting for a captcha',
   'task.waiting.account': 'Account unavailable',
+  'task.waiting.quota': 'Not enough traffic left',
   'task.waiting.halted': 'Queue stopped',
   'task.remote': 'Fetching on {service}',
   'task.remoteHint': '{service} is downloading this to its own servers and has {percent} so far. The files come here once it has all of them.',

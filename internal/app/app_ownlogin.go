@@ -167,6 +167,8 @@ func (a *App) ownHosters(eng ownlogin.Downloader) []*ownHoster {
 		site := h.Site
 		id := h.ID
 		b.OnQuota = func(until time.Time) { a.holdOwnQuota(id, site, until) }
+		b.SetAllowance(a.loadAllowance(site))
+		b.OnAllowance = func(al keep2share.Allowance) { a.saveAllowance(site, al) }
 		fb := keep2share.NewFreeBackend(h, keep2share.NewClient(h.API, hc), eng, a.onUpdate)
 		a.own = append(a.own, &ownHoster{id: h.ID, site: h.Site, normalize: h.Normalize, be: b, res: keep2share.Resolver{Backend: b},
 			free: a.newOwnFree(h.ID+"-free", h.Site, keep2share.FreeResolver{Host: h, Skip: b.QuotaHeld}, fb.Free, fb, b.Handed)})
@@ -534,6 +536,17 @@ func (a *App) quotaBlocksLocked(resolverID, url string) bool {
 		return false
 	}
 	return resolverID == h.resolver || resolverID == h.resolver+"-free" || resolverID == "jd"
+}
+
+// accountWaitLocked is why a link whose backends are all unusable waits:
+// WaitingQuota while its host waits for the daily allowance, so the row reads
+// as short of traffic rather than as an account problem, and WaitingAccount
+// otherwise. Caller holds a.mu.
+func (a *App) accountWaitLocked(url string) core.Waiting {
+	if h, ok := a.quotaHold[siteOf(url)]; ok && time.Now().Before(h.until) {
+		return core.WaitingQuota
+	}
+	return core.WaitingAccount
 }
 
 // holdOwnQuota makes resolverID's host wait until until, or lets it run when

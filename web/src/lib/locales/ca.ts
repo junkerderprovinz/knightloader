@@ -4732,4 +4732,5 @@ export const ca: Dict = {
   'collector.filtered.reason.downloadedIn': 'ja baixat com a «{name}» a {folder} el {finished}',
   'collector.filtered.downloadAnyway': 'Baixa-ho igualment',
   'collector.filtered.origin.feed': 'subscripció',
+  'task.waiting.quota': 'Not enough traffic left',
 };

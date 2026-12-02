@@ -149,6 +149,11 @@ const (
 	// WaitingAccount is every backend that claims the link having a benched,
 	// invalid or expired account.
 	WaitingAccount Waiting = "account"
+	// WaitingQuota is the host's daily traffic being spent: its own login,
+	// its free client and JDownloader wait for the refill. The account is
+	// fine, so it is not WaitingAccount. The download starts by itself at the
+	// refill.
+	WaitingQuota Waiting = "quota"
 	// WaitingHalted is the queue being stopped, by the button or a timetable
 	// window. Every queued task carries it.
 	WaitingHalted Waiting = "halted"

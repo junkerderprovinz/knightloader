@@ -4743,4 +4743,5 @@ export const ar: Dict = {
   'collector.filtered.reason.downloadedIn': 'نُزِّل من قبل باسم «{name}» إلى {folder} في {finished}',
   'collector.filtered.downloadAnyway': 'تنزيل رغم ذلك',
   'collector.filtered.origin.feed': 'اشتراك',
+  'task.waiting.quota': 'Not enough traffic left',
 };

@@ -4725,4 +4725,5 @@ export const ru: Dict = {
   'collector.filtered.reason.downloadedIn': 'уже загружено как «{name}» в {folder} {finished}',
   'collector.filtered.downloadAnyway': 'Всё равно скачать',
   'collector.filtered.origin.feed': 'подписка',
+  'task.waiting.quota': 'Not enough traffic left',
 };

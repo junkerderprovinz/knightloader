@@ -4745,4 +4745,5 @@ export const ms: Dict = {
   'collector.filtered.reason.downloadedIn': 'sudah dimuat turun sebagai “{name}” ke {folder} pada {finished}',
   'collector.filtered.downloadAnyway': 'Muat turun juga',
   'collector.filtered.origin.feed': 'langganan',
+  'task.waiting.quota': 'Not enough traffic left',
 };

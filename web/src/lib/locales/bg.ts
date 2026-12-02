@@ -4746,4 +4746,5 @@ export const bg: Dict = {
   'collector.filtered.reason.downloadedIn': 'вече изтеглено като „{name}“ в {folder} на {finished}',
   'collector.filtered.downloadAnyway': 'Изтегли въпреки това',
   'collector.filtered.origin.feed': 'абонамент',
+  'task.waiting.quota': 'Not enough traffic left',
 };

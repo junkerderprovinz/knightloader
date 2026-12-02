@@ -4754,4 +4754,5 @@ export const ro: Dict = {
   'collector.filtered.reason.downloadedIn': 'deja descărcat ca „{name}” în {folder} pe {finished}',
   'collector.filtered.downloadAnyway': 'Descarcă oricum',
   'collector.filtered.origin.feed': 'abonament',
+  'task.waiting.quota': 'Not enough traffic left',
 };

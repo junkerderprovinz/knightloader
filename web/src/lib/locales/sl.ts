@@ -4744,4 +4744,5 @@ export const sl: Dict = {
   'collector.filtered.reason.downloadedIn': 'že preneseno kot »{name}« v {folder} dne {finished}',
   'collector.filtered.downloadAnyway': 'Vseeno prenesi',
   'collector.filtered.origin.feed': 'naročnina',
+  'task.waiting.quota': 'Not enough traffic left',
 };

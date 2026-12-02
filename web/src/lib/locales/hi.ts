@@ -4746,4 +4746,5 @@ export const hi: Dict = {
   'collector.filtered.reason.downloadedIn': '{finished} को “{name}” नाम से {folder} में पहले ही डाउनलोड हो चुका है',
   'collector.filtered.downloadAnyway': 'फिर भी डाउनलोड करें',
   'collector.filtered.origin.feed': 'सदस्यता',
+  'task.waiting.quota': 'Not enough traffic left',
 };

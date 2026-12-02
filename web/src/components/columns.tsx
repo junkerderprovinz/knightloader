@@ -971,6 +971,7 @@ const waitingKey: Partial<Record<NonNullable<Task['waiting']>, TranslationKey>> 
   spare: 'task.waiting.spare',
   captcha: 'task.waiting.captcha',
   account: 'task.waiting.account',
+  quota: 'task.waiting.quota',
   halted: 'task.waiting.halted',
   // A reason with no entry here reads as "all slots busy", which sends somebody
   // to raise the concurrency limit against a queue that is not short of slots.

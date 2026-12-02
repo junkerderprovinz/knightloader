@@ -4746,4 +4746,5 @@ export const el: Dict = {
   'collector.filtered.reason.downloadedIn': 'κατέβηκε ήδη ως «{name}» στον φάκελο {folder} στις {finished}',
   'collector.filtered.downloadAnyway': 'Λήψη παρ’ όλα αυτά',
   'collector.filtered.origin.feed': 'από συνδρομή',
+  'task.waiting.quota': 'Not enough traffic left',
 };

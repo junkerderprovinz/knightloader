@@ -4733,4 +4733,5 @@ export const ko: Dict = {
   'collector.filtered.reason.downloadedIn': '이미 {finished}에 “{name}” 이름으로 {folder}에 다운로드됨',
   'collector.filtered.downloadAnyway': '그래도 다운로드',
   'collector.filtered.origin.feed': '구독',
+  'task.waiting.quota': 'Not enough traffic left',
 };

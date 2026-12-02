@@ -4759,4 +4759,5 @@ export const hr: Dict = {
   'collector.filtered.reason.downloadedIn': 'već preuzeta kao „{name}” u {folder} {finished}',
   'collector.filtered.downloadAnyway': 'Ipak preuzmi',
   'collector.filtered.origin.feed': 'pretplata',
+  'task.waiting.quota': 'Not enough traffic left',
 };

@@ -4746,4 +4746,5 @@ export const uk: Dict = {
   'collector.filtered.reason.downloadedIn': 'уже завантажено як «{name}» у {folder} {finished}',
   'collector.filtered.downloadAnyway': 'Усе одно завантажити',
   'collector.filtered.origin.feed': 'з підписки',
+  'task.waiting.quota': 'Not enough traffic left',
 };

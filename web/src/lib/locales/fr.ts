@@ -4734,4 +4734,5 @@ export const fr: Dict = {
   'collector.filtered.reason.downloadedIn': 'déjà téléchargé sous le nom « {name} » dans {folder} le {finished}',
   'collector.filtered.downloadAnyway': 'Télécharger quand même',
   'collector.filtered.origin.feed': 'abonnement',
+  'task.waiting.quota': 'Not enough traffic left',
 };

@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"net/http"
+	"sync"
 	"sync/atomic"
 	"time"
 
@@ -58,6 +59,35 @@ type Backend struct {
 	// resumed is set once a reading with traffic has been reported, so later
 	// downloads do not report it again.
 	resumed atomic.Bool
+
+	// OnAllowance is told what the readings taught about the daily
+	// allowance whenever that changes, so it can outlive the process. Nil
+	// in tests.
+	OnAllowance func(Allowance)
+	allowMu     sync.Mutex
+	allowance   Allowance
+}
+
+// SetAllowance hands back what an earlier process learned about the daily
+// allowance. Call it before the first account reading.
+func (b *Backend) SetAllowance(al Allowance) {
+	b.allowMu.Lock()
+	b.allowance = al
+	b.allowMu.Unlock()
+}
+
+// withAllowance learns from one reading and gives the account the learned
+// daily total, so the accounts row can draw a bar without a fixed plan size.
+func (b *Backend) withAllowance(acct Account) Account {
+	b.allowMu.Lock()
+	next := b.allowance.learn(acct, time.Now())
+	changed := next != b.allowance
+	b.allowance = next
+	b.allowMu.Unlock()
+	if changed && b.OnAllowance != nil {
+		b.OnAllowance(next)
+	}
+	return next.withTotal(acct)
 }
 
 func NewBackend(h Host, c *Client, eng Downloader, onUpdate func(taskID string, u core.Update)) *Backend {
@@ -67,6 +97,7 @@ func NewBackend(h Host, c *Client, eng Downloader, onUpdate func(taskID string, 
 		Login: func(ctx context.Context, user, password, _ string) (string, Account, error) {
 			token, acct, err := c.Login(ctx, user, password, b.ask(ctx))
 			if err == nil {
+				acct = b.withAllowance(acct)
 				b.noteAccount(acct)
 			}
 			return token, acct, b.named(err)
@@ -74,6 +105,7 @@ func NewBackend(h Host, c *Client, eng Downloader, onUpdate func(taskID string, 
 		Account: func(ctx context.Context, token string) (Account, error) {
 			acct, err := c.Account(ctx, token)
 			if err == nil {
+				acct = b.withAllowance(acct)
 				b.noteAccount(acct)
 			}
 			return acct, b.named(err)

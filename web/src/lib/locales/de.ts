@@ -660,6 +660,7 @@ export const de: Dict = {
   'task.waiting.disabled': 'Deaktiviert',
   'task.waiting.captcha': 'Wartet auf ein Captcha',
   'task.waiting.account': 'Konto nicht verfügbar',
+  'task.waiting.quota': 'Nicht genug Traffic übrig',
   'task.waiting.halted': 'Warteschlange gestoppt',
   'list.dropChangedPriority': 'Verschoben: {n} Downloads haben die Priorität der Zeile übernommen, auf der sie gelandet sind.',
   'list.optionsFailed': 'Die Aufräum-Einträge konnten nicht vom Server geladen werden.',

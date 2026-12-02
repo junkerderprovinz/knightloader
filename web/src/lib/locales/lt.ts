@@ -4747,4 +4747,5 @@ export const lt: Dict = {
   'collector.filtered.reason.downloadedIn': 'jau atsisiųsta {finished} kaip „{name}“ į aplanką {folder}',
   'collector.filtered.downloadAnyway': 'Vis tiek atsisiųsti',
   'collector.filtered.origin.feed': 'prenumerata',
+  'task.waiting.quota': 'Not enough traffic left',
 };

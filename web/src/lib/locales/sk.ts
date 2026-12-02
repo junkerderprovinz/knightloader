@@ -4755,4 +4755,5 @@ export const sk: Dict = {
   'collector.filtered.reason.downloadedIn': 'už stiahnuté {finished} ako „{name}“ do priečinka {folder}',
   'collector.filtered.downloadAnyway': 'Napriek tomu stiahnuť',
   'collector.filtered.origin.feed': 'odber',
+  'task.waiting.quota': 'Not enough traffic left',
 };

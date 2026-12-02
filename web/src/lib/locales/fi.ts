@@ -4746,4 +4746,5 @@ export const fi: Dict = {
   'collector.filtered.reason.downloadedIn': 'ladattu jo nimellä ”{name}” kansioon {folder} {finished}',
   'collector.filtered.downloadAnyway': 'Lataa silti',
   'collector.filtered.origin.feed': 'tilaus',
+  'task.waiting.quota': 'Not enough traffic left',
 };

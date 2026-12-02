@@ -4755,4 +4755,5 @@ export const cs: Dict = {
   'collector.filtered.reason.downloadedIn': 'už staženo jako „{name}“ do složky {folder} dne {finished}',
   'collector.filtered.downloadAnyway': 'Přesto stáhnout',
   'collector.filtered.origin.feed': 'odběr',
+  'task.waiting.quota': 'Not enough traffic left',
 };

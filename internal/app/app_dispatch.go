@@ -987,9 +987,10 @@ func (a *App) dispatchLocked() {
 				continue
 			}
 			if a.hasUnroutableMatchLocked(t) {
-				// A backend does claim the link, but its account is benched;
-				// hold the task rather than call it unsupported.
-				waiting[id] = core.WaitingAccount
+				// A backend does claim the link, but its account is benched
+				// or its daily traffic is spent; hold the task rather than
+				// call it unsupported, and say which.
+				waiting[id] = a.accountWaitLocked(t.URL)
 				rest = append(rest, id)
 				continue
 			}

@@ -607,6 +607,7 @@ export const es: Dict = {
   'task.waiting.forced': 'Plazas de inicio inmediato llenas',
   'task.waiting.captcha': 'Espera un captcha',
   'task.waiting.account': 'La cuenta no está disponible',
+  'task.waiting.quota': 'No queda suficiente tráfico',
   'task.waiting.halted': 'La cola está detenida',
   'list.dropChangedPriority': 'Movido: {n} descargas han tomado la prioridad de la fila donde cayeron.',
   'list.optionsFailed': 'No se pudieron cargar las entradas de limpieza desde el servidor.',

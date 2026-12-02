@@ -4762,4 +4762,5 @@ export const he: Dict = {
   'collector.filtered.reason.downloadedIn': 'כבר הורד בשם „{name}” לתיקייה {folder} ב-{finished}',
   'collector.filtered.downloadAnyway': 'הורד בכל זאת',
   'collector.filtered.origin.feed': 'ממינוי',
+  'task.waiting.quota': 'Not enough traffic left',
 };

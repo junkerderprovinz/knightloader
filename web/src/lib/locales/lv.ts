@@ -4736,4 +4736,5 @@ export const lv: Dict = {
   'collector.filtered.reason.downloadedIn': 'jau lejupielādēta {finished} kā „{name}“ mapē {folder}',
   'collector.filtered.downloadAnyway': 'Tomēr lejupielādēt',
   'collector.filtered.origin.feed': 'abonements',
+  'task.waiting.quota': 'Not enough traffic left',
 };

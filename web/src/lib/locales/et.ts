@@ -4736,4 +4736,5 @@ export const et: Dict = {
   'collector.filtered.reason.downloadedIn': 'juba {finished} alla laaditud nimega „{name}“ kausta {folder}',
   'collector.filtered.downloadAnyway': 'Laadi ikkagi alla',
   'collector.filtered.origin.feed': 'tellimus',
+  'task.waiting.quota': 'Not enough traffic left',
 };
