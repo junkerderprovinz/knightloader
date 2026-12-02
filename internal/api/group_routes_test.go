@@ -237,6 +237,7 @@ var groupRefused = []string{
 	"POST /api/captcha/{id}/unanswerable",
 	"DELETE /api/captcha/{id}/unanswerable",
 	"GET /api/captcha/{id}/widget",
+	"GET /api/captcha/phone",
 	"GET /api/hosters/icon",
 	"GET /api/hosters/icons",
 	"GET /api/browser-extension/version",
