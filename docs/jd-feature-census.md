@@ -8,9 +8,9 @@ per row, and the decision is recorded in the Verdict column as we go.
 
 | Status | Count | Meaning |
 |---|---|---|
-| have | 87 | present and working here |
+| have | 89 | present and working here |
 | partial | 237 | some of it exists, the table says which part is missing |
-| missing | 604 | not built |
+| missing | 602 | not built |
 
 Effort is judged for *this* architecture: S is under a day, M a day or two,
 L several days, XL a project. The Blocker column is empty unless something
@@ -30,7 +30,7 @@ survey nobody re-added.
 3. [Toolbar, main menus and global controls](#3-toolbar-main-menus-and-global-controls) - 79 features: 14 have, 23 partial, 42 missing
 4. [Reconnect, proxies and network](#4-reconnect-proxies-and-network) - 102 features: 3 have, 5 partial, 94 missing
 5. [Settings (complete settings tree)](#5-settings-complete-settings-tree) - 134 features: 12 have, 29 partial, 93 missing
-6. [LinkGrabber tab](#6-linkgrabber-tab) - 106 features: 12 have, 37 partial, 57 missing
+6. [LinkGrabber tab](#6-linkgrabber-tab) - 106 features: 14 have, 37 partial, 55 missing
 7. [Accounts, hosters, premium handling](#7-accounts-hosters-premium-handling) - 87 features: 7 have, 27 partial, 53 missing
 8. [Automation, rules and scripting](#8-automation-rules-and-scripting) - 130 features: 4 have, 34 partial, 92 missing
 9. [Interface behaviour and quality of life](#9-interface-behaviour-and-quality-of-life) - 117 features: 5 have, 24 partial, 88 missing
@@ -584,7 +584,7 @@ JD2's settings sidebar is a flat list, not a tree, and its exact order is hardco
 
 Grounded in JD2 source (github.com/mirror/JDownloader, src/org/jdownloader/gui/views/linkgrabber/**) plus the shipped German/English label files (mirror/jdownloader translations GuiTranslation.de.lng, JdownloaderTranslation.de.lng); labels quoted are JD's real strings. Structurally the LinkGrabber is one table over a LinkCollector model of CrawledPackage/CrawledLink, with four customizable surfaces: context menu (.jdLGMenu), bottom bar (.jdLGBottomBar), sidebar quickfilters, and the Add-Links dialog; almost every behaviour is a key in Advanced Settings > LinkgrabberSettings / LinkCollectorConfig / LinkCrawlerConfig / LinkFilterSettings. The confirm flow is not a single button but a parametrised action (selection-only x autostart x force x offline/dupe policy) that is reused by the bottom bar, the context menu and the auto-confirm timer.
 
-106 features - 12 have, 37 partial, 57 missing.
+106 features - 14 have, 37 partial, 55 missing.
 
 | Feature | What it does | Where in JD | Weight | Status | Effort | Blocker | Verdict |
 |---|---|---|---|---|---|---|---|
@@ -609,8 +609,8 @@ Grounded in JD2 source (github.com/mirror/JDownloader, src/org/jdownloader/gui/v
 | **Speichern unter / Zielordner** | Download folder picker with browse button and a quick-select list of recently used folders. | Add-links dialog | core | partial | M | Destination can only be set after the links are staged; the add form has no folder field, no browse button and no recently-used-folder list. |  |
 | **Verfügbarkeit (%s1/%s2 online)** | Online/total ratio per package and online state per link; visible by default in the LinkGrabber. | LG column | core | partial | S | Per-link state only; the package header (TaskList.tsx:259-272) shows file count and size but no online/total ratio. |  |
 | **Verschiedene Dateien (VariousPackageEnabled / VariousPackageLimit)** | Catch-all package for links that do not fit any other package; the limit suppresses packages below N links. | LinkCollector behaviour; Adv. Settings > LinkgrabberSettings | core | partial | S | There is a catch-all bucket and an auto-derived name, but no configurable Various package and no size threshold below which packages are suppressed. |  |
-| **Was soll mit den Links in der Downloadliste geschehen?** | Prompt when confirmed links already exist in the download list, offering include, exclude, exclude-and-remove, ask or use-global. | On confirm; default in Adv. Settings DefaultOnAddedDupesLinksAction | core | missing | M | none - duplicates are refused at add time instead (internal/app/app.go:337-350), so by confirm time there is nothing left to ask about. |  |
-| **Was soll mit den Offline-Links passieren?** | Prompt when the confirmed set contains offline links, offering include, exclude, exclude-and-remove, ask or use-global. | On confirm; default in Adv. Settings DefaultOnAddedOfflineLinksAction | core | missing | M | none - offline links are started like any other (internal/app/app.go:691 filters on status only, not on Online); the only offline handling is the manual Remove offline button at web/src/pages/Collector.tsx:172-176. |  |
+| **Was soll mit den Links in der Downloadliste geschehen?** | Prompt when confirmed links already exist in the download list, offering include, exclude, exclude-and-remove, ask or use-global. | On confirm; default in Adv. Settings DefaultOnAddedDupesLinksAction | core | have | M | none: a Start in the collector asks about links already in the list in the same window as the offline question, and "Do not ask again" stores the answer as Duplicate links when starting (dupesOnStart, internal/app/app_queue.go weighLocked). Unlike JD, a confirm nobody watches never waits on the question and leaves the links in the collector. |  |
+| **Was soll mit den Offline-Links passieren?** | Prompt when the confirmed set contains offline links, offering include, exclude, exclude-and-remove, ask or use-global. | On confirm; default in Adv. Settings DefaultOnAddedOfflineLinksAction | core | have | M | none: a Start in the collector asks, with move them too or leave them, together with the duplicates question in one window, and "Do not ask again" stores the answer as Offline links when starting (offlineOnStart, internal/app/app_queue.go weighLocked). Throw them away is a setting only. Unlike JD, a confirm nobody watches never waits on the question and leaves the links in the collector. |  |
 | **Alle / Ausgewählte x (... zur Downloadliste hinzufügen \| ... Downloads starten \| ... Start erzwingen)** | Dropdown next to the confirm button with six confirm variants combining scope, auto-start and forced start. | LG bottom bar, arrow next to confirm button | common | partial | M | Two of the six: there is no dropdown, no forced start, and no confirm-without-starting - in this architecture leaving the collector IS starting (internal/app/app.go:691-703 moves collected straight to queued). |  |
 | **Alle aus-/einklappen** | Expands or collapses all packages, optionally only the selected ones. | LG context menu (optional) | common | missing | S | none - web/src/components/TaskList.tsx:276-280 renders every package's children unconditionally, so no collapse state exists to toggle. |  |
 | **Ansichten (Sidebar)** | Left-hand quick-filter sidebar; can be hidden via 'Seitenleiste sichtbar' while its filters stay active. | LG left panel; quick settings toggle | common | missing | L | none - web/src/components/Sidebar.tsx is the app's navigation rail; there is no filter sidebar beside the list and no visibility toggle for one. |  |

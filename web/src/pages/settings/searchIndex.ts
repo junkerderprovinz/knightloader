@@ -65,8 +65,8 @@ export const SETTINGS_INDEX: Record<string, SettingsCard[]> = {
       title: 'settings.downloads.collectorTitle',
       rows: [
         { key: 'settings.downloads.autoConfirmDelay', hint: 'settings.downloads.autoConfirmDelayHint' },
-        { key: 'settings.downloads.onDupes', hint: 'settings.downloads.onDupesHint' },
-        { key: 'settings.advanced.onOffline', hint: 'settings.advanced.onOfflineHint' },
+        { key: 'settings.downloads.dupesOnStart', hint: 'settings.downloads.dupesOnStartHint' },
+        { key: 'settings.downloads.offlineOnStart', hint: 'settings.downloads.offlineOnStartHint' },
         { key: 'settings.downloads.addAtTop', hint: 'settings.downloads.addAtTopHint' },
       ],
       // What the countdown row reads while its switch is off.

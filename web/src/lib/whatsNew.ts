@@ -64,6 +64,16 @@ export const RELEASES: Release[] = [
         names: { action: 'settings.schedule.action.confirm', startAll: 'collector.startAll' },
       },
       { id: 'keep2share-traffic', text: 'whatsnew.change.keep2shareTraffic' },
+      {
+        id: 'start-questions',
+        to: ['/settings/collector'],
+        text: 'whatsnew.change.startQuestions',
+        names: {
+          offline: 'settings.downloads.offlineOnStart',
+          dupes: 'settings.downloads.dupesOnStart',
+          page: 'settings.nav.collector',
+        },
+      },
     ],
   },
   {

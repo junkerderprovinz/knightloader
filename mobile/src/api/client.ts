@@ -16,6 +16,7 @@ import { MOVED_PATH, askDue, currentConnection, parseMoved, rememberMove } from 
 import { fromHex } from './sha256';
 import type { InstanceAppearance } from '../theme/appearance';
 import type { CardSwitches } from './taskState';
+import type { StartChoice } from './startQuestion';
 import { memberOptions, resetRelayIdentity } from '../storage/relayIdentity';
 import { followConnections, removeGroupConnections } from '../storage/connections';
 import { deviceName } from './deviceName';
@@ -241,10 +242,15 @@ export async function fetchSpeedHistory(conn: ServerConnection): Promise<{ down:
  * nothing until somebody says go. This is that go, per package or for the whole
  * collector, and the route the web UI's Start button calls.
  */
-export async function startTasks(conn: ServerConnection, ids: string[], base = '/api'): Promise<StartResult> {
+export async function startTasks(
+  conn: ServerConnection,
+  ids: string[],
+  base = '/api',
+  choice?: StartChoice,
+): Promise<StartResult> {
   const r = await request<StartResult | undefined>(conn, base, '/tasks/start', {
     method: 'POST',
-    body: JSON.stringify({ ids }),
+    body: JSON.stringify({ ids, ...choice }),
   });
   // An instance too old for this answer replies 204 with no body, which request
   // turns into undefined. Read as "it started something and had nothing to
@@ -267,6 +273,17 @@ export interface StartResult {
   released: boolean;
   /** A schedule window is holding the queue; the tasks are queued and waiting. */
   blocked: boolean;
+  /** Offline links and links already in the list waiting on an answer, in
+   *  which case nothing moved, and how many links start whatever the answers
+   *  are (startQuestion.ts). */
+  askOffline?: number;
+  askDupes?: number;
+  others?: number;
+  /** Links kept in the link collector, and taken out of the list, by kind. */
+  offlineLeft?: number;
+  offlineRemoved?: number;
+  dupesLeft?: number;
+  dupesRemoved?: number;
 }
 
 /**

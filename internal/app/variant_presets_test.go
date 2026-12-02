@@ -230,7 +230,7 @@ func TestRemovingOneOfSeveralShownRowsKeepsTheSetAsideRows(t *testing.T) {
 func TestAutoConfirmMovesTheWholeFamilyIntoTheDownloadList(t *testing.T) {
 	a, _ := newRuleApp(t, func(s *settings.Settings, _ string) {
 		s.AutoConfirm = true
-		s.OnDupes = string(confirm.Exclude)
+		s.DupesOnStart = string(confirm.Exclude)
 	})
 	a.SetHalted(true)
 	fake, _ := newFakeYtdlp()

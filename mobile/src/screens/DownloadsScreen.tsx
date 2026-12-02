@@ -33,6 +33,8 @@ import { Arrive } from '../components/Moving';
 import { ListNarrowing } from '../components/ListNarrowing';
 import { HeldLinks, SkippedLinks } from '../components/NotAdded';
 import { QueueLimits } from '../components/QueueLimits';
+import { StartQuestion } from '../components/StartQuestion';
+import { keptLine, startWithQuestion, type StartAnswers, type StartCounts } from '../api/startQuestion';
 import { COLLECTOR_FILTERS, DOWNLOAD_FILTERS, NOTHING_NARROWED, isNarrowed, narrow, type Narrowing } from '../api/narrowing';
 import { heldOf, type Held, type SkippedLink } from '../api/notAdded';
 import { clearHeld, clearSkipped, fetchSkipped, fetchViews, putViews, restoreHeld } from '../api/listActions';
@@ -102,6 +104,11 @@ export default function DownloadsScreen({
    *  swallowed, the same line the overview carries: a control that reports
    *  nothing cannot be told apart from one that does nothing. */
   const [startError, setStartError] = useState('');
+  /** The questions a start is waiting on when some of its links are offline or already in the list. */
+  const [startAsk, setStartAsk] = useState<{
+    counts: StartCounts;
+    settle: (answers: StartAnswers | null) => void;
+  } | null>(null);
   const saving = useSaveToPhone(conn, base);
   const loadFiles = useCallback((task: Task) => fetchTorrentFiles(conn, task.id, base), [conn, base]);
   // Which half of the instance is on screen. The two are one task list with one
@@ -581,12 +588,19 @@ export default function DownloadsScreen({
                 // with nothing on screen knowing why.
                 setStartError('');
                 try {
-                  const r = await startTasks(conn, pkg.tasks.map((x) => x.id), base);
-                  // The three ways a start can do nothing, each said out loud.
-                  // The server reports which one it was, and leaving that
-                  // unread here would put the silence back one layer down.
+                  const ids = pkg.tasks.map((x) => x.id);
+                  const r = await startWithQuestion(
+                    (choice) => startTasks(conn, ids, base, choice),
+                    (counts) => new Promise((settle) => setStartAsk({ counts, settle })),
+                  );
+                  if (!r) return;
+                  const kept = keptLine(r);
+                  // The ways a start can do nothing, each said out loud. The
+                  // server reports which one it was, and leaving that unread
+                  // here would put the silence back one layer down.
                   if (r.blocked) setStartError(t('downloads.startBlocked'));
                   else if (r.started === 0 && r.skipped > 0) setStartError(t('downloads.startHeld', { n: r.skipped }));
+                  else if (kept) setStartError(t(kept));
                   // The switch flipped on the server, so show it now rather
                   // than at the next five-second poll.
                   if (r.released) setQueue((q) => (q ? { ...q, halted: false } : q));
@@ -718,6 +732,16 @@ export default function DownloadsScreen({
       >
         <Text style={[styles.fabText, { color: accentContrast }]}>+</Text>
       </TouchableOpacity>
+
+      {startAsk && (
+        <StartQuestion
+          counts={startAsk.counts}
+          onAnswer={(answers) => {
+            startAsk.settle(answers);
+            setStartAsk(null);
+          }}
+        />
+      )}
 
       {actions.layer}
     </View>

@@ -746,6 +746,9 @@ jobs:
       - name: Play buttons
         run: node check-play.mjs
 
+      - name: Starting with offline links and duplicates
+        run: node check-start-question.mjs
+
       - name: Saving a file to the phone
         run: node check-save.mjs
 

@@ -1,7 +1,7 @@
 import { Card, NumberInput, SectionTitle, ToggleRow } from '../../../components/ui';
 import { Tabs } from '../../../components/Tabs';
 import { fetchOptions } from '../../../lib/api';
-import { useT, type TranslationKey } from '../../../lib/i18n';
+import { useT } from '../../../lib/i18n';
 import { useResource } from '../../../lib/useResource';
 import { useDraft } from '../context';
 import { SettingRow } from '../controls';
@@ -10,18 +10,6 @@ import { choices, useTx } from '../tx';
 // The collector card: what happens to a batch on its way out of the collector.
 // How long it waits, what happens to a link already in the list or already
 // found dead, and where the confirmed batch lands in the queue.
-
-/**
- * Labels for the confirm policies. A map rather than a built key because
- * 'exclude-and-remove' is '.excludeAndRemove' in the catalogue; an id without a
- * label shows as itself.
- */
-export const CONFIRM_LABEL: Partial<Record<string, TranslationKey>> = {
-  include: 'settings.downloads.confirm.include',
-  exclude: 'settings.downloads.confirm.exclude',
-  'exclude-and-remove': 'settings.downloads.confirm.excludeAndRemove',
-  ask: 'settings.downloads.confirm.ask',
-};
 
 export function CollectorCard({ hue }: { hue: number }) {
   const { t } = useT();
@@ -34,19 +22,11 @@ export function CollectorCard({ hue }: { hue: number }) {
   const { data: options } = useResource(fetchOptions);
   const policies = options?.confirmPolicies ?? [];
 
-  const policyLabel = (id: string) => {
-    const key = CONFIRM_LABEL[id];
-    return key ? t(key) : id;
-  };
-
   // The countdown's switch is `autoConfirm` in the link intake card above.
   const autoConfirming = cfg.autoConfirm;
 
   // An older server may not send the field.
   const delay = cfg.autoConfirmDelay ?? 0;
-
-  // confirm.Parse folds an empty or unknown value onto exclude, the default.
-  const dupes = cfg.onDupes || 'exclude';
 
   return (
     <Card hue={hue} className="flex flex-col gap-5">
@@ -79,35 +59,36 @@ export function CollectorCard({ hue }: { hue: number }) {
         </SettingRow>
       )}
 
+      {/* What becomes of a link already in the list, or one a check has found
+          gone, when a batch starts, by hand or by itself. The Start buttons'
+          questions keep their answers here, in the same words. */}
       {policies.length > 0 && (
-        <SettingRow label={t('settings.downloads.onDupes')} hint={t('settings.downloads.onDupesHint')}>
-          <Tabs
-            variant="well"
-            size="sm"
-            inline
-            hug
-            label={t('settings.downloads.onDupes')}
-            active={dupes}
-            onSelect={(onDupes) => patch({ onDupes })}
-            items={policies.map((id) => ({ id, label: policyLabel(id) }))}
-          />
-        </SettingRow>
-      )}
-
-      {/* What becomes of a link a check has already found gone. */}
-      {policies.length > 0 && (
-        <SettingRow label={tx('settings.advanced.onOffline')} hint={tx('settings.advanced.onOfflineHint')}>
-          <Tabs
-            variant="well"
-            size="sm"
-            inline
-            hug
-            label={tx('settings.advanced.onOffline')}
-            active={cfg.onOffline ?? ''}
-            onSelect={(onOffline) => patch({ onOffline })}
-            items={choices(tx, 'settings.advanced.offline.', policies)}
-          />
-        </SettingRow>
+        <div data-new="start-questions" className="flex flex-col gap-5">
+          <SettingRow label={tx('settings.downloads.dupesOnStart')} hint={tx('settings.downloads.dupesOnStartHint')}>
+            <Tabs
+              variant="well"
+              size="sm"
+              inline
+              hug
+              label={tx('settings.downloads.dupesOnStart')}
+              active={cfg.dupesOnStart ?? ''}
+              onSelect={(dupesOnStart) => patch({ dupesOnStart })}
+              items={choices(tx, 'settings.downloads.onStart.', policies)}
+            />
+          </SettingRow>
+          <SettingRow label={tx('settings.downloads.offlineOnStart')} hint={tx('settings.downloads.offlineOnStartHint')}>
+            <Tabs
+              variant="well"
+              size="sm"
+              inline
+              hug
+              label={tx('settings.downloads.offlineOnStart')}
+              active={cfg.offlineOnStart ?? ''}
+              onSelect={(offlineOnStart) => patch({ offlineOnStart })}
+              items={choices(tx, 'settings.downloads.onStart.', policies)}
+            />
+          </SettingRow>
+        </div>
       )}
 
       {/* app.startTasks applies it however the batch was confirmed. */}

@@ -1,9 +1,10 @@
 package settings
 
 // The confirm-time policy this instance applies when a batch leaves the
-// collector: OnDupes, OnOffline, AddAtTop and the AutoConfirm,
+// collector: DupesOnStart, OfflineOnStart, AddAtTop and the AutoConfirm,
 // AutoConfirmDelay and AutoStart split, whose doc comments are on the Settings
-// struct, plus the migration that split demands from every existing install.
+// struct, plus the migrations the split and the two start policies demand from
+// every existing install.
 
 import (
 	"encoding/json"
@@ -11,7 +12,7 @@ import (
 	"github.com/junkerderprovinz/knightloader/internal/confirm"
 )
 
-// sanitizeConfirm folds OnDupes and OnOffline onto a policy this instance can
+// sanitizeConfirm folds DupesOnStart and OfflineOnStart onto a policy this instance can
 // apply as a global default: any of the four real outcomes, never UseGlobal,
 // since a default cannot defer to itself, and never a value this build does not
 // recognise. confirm.Parse refuses both by falling back to
@@ -23,8 +24,8 @@ import (
 // wait, and a delay above a day is a stray digit. The countdown it bounds is
 // meant to be watched.
 func sanitizeConfirm(n Settings) Settings {
-	n.OnDupes = string(confirm.Parse(n.OnDupes))
-	n.OnOffline = string(confirm.Parse(n.OnOffline))
+	n.DupesOnStart = string(confirm.Parse(n.DupesOnStart))
+	n.OfflineOnStart = string(confirm.Parse(n.OfflineOnStart))
 	if n.AutoConfirmDelay < 0 {
 		n.AutoConfirmDelay = 0
 	}
@@ -68,5 +69,34 @@ func migrateAutoStart(raw []byte, n Settings) Settings {
 	}
 	n.AutoConfirm = *old.AutoStart
 	n.AutoStart = true
+	return n
+}
+
+// migrateStartPolicies reads the onDupes and onOffline keys an older build
+// wrote into DupesOnStart and OfflineOnStart. The absence of a new key marks
+// its old one as unread, as autoConfirm's does in migrateAutoStart.
+//
+// Exclude, or anything that reads as it, becomes Ask. An older build's Start
+// button never consulted either key, so it is the default nobody chose, and the
+// starts nobody watches leave the link in the collector under Ask as they did
+// under Exclude. Include, Ask and ExcludeAndRemove are choices somebody made and
+// carry over.
+func migrateStartPolicies(raw []byte, n Settings) Settings {
+	var doc map[string]json.RawMessage
+	if err := json.Unmarshal(raw, &doc); err != nil {
+		return n
+	}
+	carry := func(oldKey, newKey string, into *string) {
+		var old string
+		if _, done := doc[newKey]; done || json.Unmarshal(doc[oldKey], &old) != nil {
+			return
+		}
+		*into = string(confirm.Ask)
+		if p := confirm.Parse(old); p != confirm.Exclude {
+			*into = string(p)
+		}
+	}
+	carry("onDupes", "dupesOnStart", &n.DupesOnStart)
+	carry("onOffline", "offlineOnStart", &n.OfflineOnStart)
 	return n
 }

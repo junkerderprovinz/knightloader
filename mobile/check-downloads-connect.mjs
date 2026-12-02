@@ -71,6 +71,8 @@ const { default: DownloadsScreen } = compile(join(here, 'src', 'screens', 'Downl
   '../components/ListNarrowing': { ListNarrowing: 'ListNarrowing' },
   '../components/NotAdded': { HeldLinks: 'HeldLinks', SkippedLinks: 'SkippedLinks' },
   '../components/QueueLimits': { QueueLimits: 'QueueLimits' },
+  '../components/StartQuestion': { StartQuestion: 'StartQuestion' },
+  '../api/startQuestion': { keptLine: () => null, startWithQuestion: nothing },
   '../api/narrowing': { COLLECTOR_FILTERS: [], DOWNLOAD_FILTERS: [], NOTHING_NARROWED: {}, isNarrowed: () => false, narrow: (l) => l },
   '../api/notAdded': { heldOf: () => [] },
   '../api/listActions': {

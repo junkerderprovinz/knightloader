@@ -16,6 +16,7 @@ import (
 
 	"github.com/junkerderprovinz/knightloader/internal/apitoken"
 	"github.com/junkerderprovinz/knightloader/internal/app"
+	"github.com/junkerderprovinz/knightloader/internal/confirm"
 	"github.com/junkerderprovinz/knightloader/internal/core"
 )
 
@@ -257,6 +258,22 @@ func TestEveryToolRefusesATokenWithoutItsRight(t *testing.T) {
 				t.Fatal(err)
 			}
 		}
+	}
+}
+
+// An agent's start has nobody to put the questions to, so it follows the
+// settings and leaves offline links in the collector where they say ask.
+func TestTheMCPStartFollowsTheOfflineSetting(t *testing.T) {
+	a, _, dead, _ := collectorWithAnOfflineLink(t, confirm.Ask)
+	s := mcpSession(t, a, mcpClientToken(t, a, apitoken.ScopeControl))
+
+	got := callTool(t, s, "start_collector", map[string]any{"all": true})
+
+	if got["started"] != float64(1) || got["offline_left"] != float64(1) {
+		t.Errorf("start_collector = %v, want the live link started and the offline one left", got)
+	}
+	if !stillCollected(a, dead) {
+		t.Error("the offline link left the collector")
 	}
 }
 
