@@ -153,4 +153,4 @@ replace github.com/junkerderprovinz/knightloader => ../
 replace github.com/GopeedLab/gopeed => github.com/junkerderprovinz/gopeed v0.0.0-20261114165838-d7e4c5d8e23c
 
 // The same quic-go as the server module, for the same reason.
-replace github.com/quic-go/quic-go => github.com/quic-go/quic-go v0.66.0
+replace github.com/quic-go/quic-go => github.com/quic-go/quic-go v0.64.1

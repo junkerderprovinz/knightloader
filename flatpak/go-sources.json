@@ -267,17 +267,17 @@
     },
     {
         "type": "file",
-        "url": "https://proxy.golang.org/github.com/dop251/goja/@v/v0.0.0-20261127213540-516d13cfa287.mod",
+        "url": "https://proxy.golang.org/github.com/dop251/goja/@v/v0.0.0-20261203221755-2444fb574d84.mod",
         "sha256": "eaeb1cec3b41e983fb874ef0730a898a708df31b4c31c3292fd5eeafba12a83d",
         "dest": "gomod/github.com/dop251/goja/@v",
-        "dest-filename": "v0.0.0-20261127213540-516d13cfa287.mod"
+        "dest-filename": "v0.0.0-20261203221755-2444fb574d84.mod"
     },
     {
         "type": "file",
-        "url": "https://proxy.golang.org/github.com/dop251/goja/@v/v0.0.0-20261127213540-516d13cfa287.zip",
-        "sha256": "10475d1e634b2908bf1d34b9becdc5b354c27ef939f47ae2e65d26e041371876",
+        "url": "https://proxy.golang.org/github.com/dop251/goja/@v/v0.0.0-20261203221755-2444fb574d84.zip",
+        "sha256": "a46ab7d7e7bbe800ce443bde41c9083ff4073a12f1044852eb3938ed7cc122d9",
         "dest": "gomod/github.com/dop251/goja/@v",
-        "dest-filename": "v0.0.0-20261127213540-516d13cfa287.zip"
+        "dest-filename": "v0.0.0-20261203221755-2444fb574d84.zip"
     },
     {
         "type": "file",
@@ -925,17 +925,17 @@
     },
     {
         "type": "file",
-        "url": "https://proxy.golang.org/github.com/modelcontextprotocol/go-sdk/@v/v1.8.0.mod",
+        "url": "https://proxy.golang.org/github.com/modelcontextprotocol/go-sdk/@v/v1.9.0.mod",
         "sha256": "8679c6a4a8447d6d2d7e3ac99e922161ba1a0eaa881d7666d503cc473cdbc8a3",
         "dest": "gomod/github.com/modelcontextprotocol/go-sdk/@v",
-        "dest-filename": "v1.8.0.mod"
+        "dest-filename": "v1.9.0.mod"
     },
     {
         "type": "file",
-        "url": "https://proxy.golang.org/github.com/modelcontextprotocol/go-sdk/@v/v1.8.0.zip",
-        "sha256": "f18a0f1664a13aa3f77208243f3e7d81c95c93c5714a76ba280c044cc2da0ec9",
+        "url": "https://proxy.golang.org/github.com/modelcontextprotocol/go-sdk/@v/v1.9.0.zip",
+        "sha256": "078908b76ec07cd821784b0b58dd99710db34c81572210368e1dd94a098d070d",
         "dest": "gomod/github.com/modelcontextprotocol/go-sdk/@v",
-        "dest-filename": "v1.8.0.zip"
+        "dest-filename": "v1.9.0.zip"
     },
     {
         "type": "file",
@@ -1555,17 +1555,17 @@
     },
     {
         "type": "file",
-        "url": "https://proxy.golang.org/modernc.org/sqlite/@v/v1.63.0.mod",
+        "url": "https://proxy.golang.org/modernc.org/sqlite/@v/v1.64.0.mod",
         "sha256": "5cf7829e7f99853166f87a3d69aa2a2e57828dd8ae98352f00fcbab9bed70ad7",
         "dest": "gomod/modernc.org/sqlite/@v",
-        "dest-filename": "v1.63.0.mod"
+        "dest-filename": "v1.64.0.mod"
     },
     {
         "type": "file",
-        "url": "https://proxy.golang.org/modernc.org/sqlite/@v/v1.63.0.zip",
-        "sha256": "b94554cfb561da5f52102028c8589d5e75483cd0deaa75ee2195a119b825d412",
+        "url": "https://proxy.golang.org/modernc.org/sqlite/@v/v1.64.0.zip",
+        "sha256": "e4282843c40e753043c82622895df335e163bdf053642f47f4847f25c5f5ea3f",
         "dest": "gomod/modernc.org/sqlite/@v",
-        "dest-filename": "v1.63.0.zip"
+        "dest-filename": "v1.64.0.zip"
     },
     {
         "type": "file",

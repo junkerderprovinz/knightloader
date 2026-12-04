@@ -144,4 +144,4 @@ replace github.com/GopeedLab/gopeed => github.com/junkerderprovinz/gopeed v0.0.0
 // imroc/req, which gopeed's script engine pulls in, does not build against
 // quic-go 0.65 and later (https://github.com/imroc/req/issues/549), while
 // ParleyPort asks for 0.66. 0.64.1 is the newest both build with.
-replace github.com/quic-go/quic-go => github.com/quic-go/quic-go v0.66.0
+replace github.com/quic-go/quic-go => github.com/quic-go/quic-go v0.64.1
