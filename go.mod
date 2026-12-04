@@ -10,12 +10,12 @@ require (
 	github.com/atotto/clipboard v0.1.4
 	github.com/bodgit/sevenzip v1.6.5
 	github.com/coder/websocket v1.8.15
-	github.com/dop251/goja v0.0.0-20261127213540-516d13cfa287
+	github.com/dop251/goja v0.0.0-20261203221755-2444fb574d84
 	github.com/dsnet/compress v0.0.2-0.20230904184137-39efe44ab707
 	github.com/jlaffaye/ftp v0.2.4
 	github.com/junkerderprovinz/parleyport v1.4.1
 	github.com/klauspost/compress v1.20.5
-	github.com/modelcontextprotocol/go-sdk v1.8.0
+	github.com/modelcontextprotocol/go-sdk v1.9.0
 	github.com/nwaples/rardecode/v2 v2.4.6
 	github.com/pkg/sftp v1.13.13
 	github.com/ulikunitz/xz v0.5.18
@@ -28,7 +28,7 @@ require (
 	golang.org/x/time v0.16.0
 	golang.zx2c4.com/wireguard v0.0.0-20261024220952-b3bc704ef0ee
 	gvisor.dev/gvisor v0.0.0-20250812171554-968e93457fe6
-	modernc.org/sqlite v1.63.0
+	modernc.org/sqlite v1.64.0
 	rsc.io/qr v0.2.0
 )
 
@@ -144,4 +144,4 @@ replace github.com/GopeedLab/gopeed => github.com/junkerderprovinz/gopeed v0.0.0
 // imroc/req, which gopeed's script engine pulls in, does not build against
 // quic-go 0.65 and later (https://github.com/imroc/req/issues/549), while
 // ParleyPort asks for 0.66. 0.64.1 is the newest both build with.
-replace github.com/quic-go/quic-go => github.com/quic-go/quic-go v0.64.1
+replace github.com/quic-go/quic-go => github.com/quic-go/quic-go v0.66.0
