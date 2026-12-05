@@ -30,6 +30,8 @@ github.com/junkerderprovinz/gopeed v0.0.0-20261205142419-6974ad6fecca h1:K0IVJKn
 github.com/junkerderprovinz/gopeed v0.0.0-20261205142419-6974ad6fecca/go.mod h1:eKdnery16emlCbVdVZxuHmyX5nR9TkGcgkTfWDTw0hc=
 github.com/junkerderprovinz/pommelporter v1.3.0 h1:XY+U0ike7Z7q/pauQ0+3syZmeSIx92Go69OQzgjwdNU=
 github.com/junkerderprovinz/pommelporter v1.3.0/go.mod h1:/K16FfcSLeoqjQrHbx8OS9p/hnRHoGQU+mlC3KYKpLE=
+github.com/junkerderprovinz/pommelporter v1.3.1 h1:iAA1PtzZxITI+R/zUf1ANPIMqSYRvepmDUBLmZFYGX4=
+github.com/junkerderprovinz/pommelporter v1.3.1/go.mod h1:RrocO2sfoEwJzDOk0/aWYfuozdUaO6qdVlsQ7Rol4WY=
 github.com/klauspost/compress v1.20.5 h1:rJj5VjH4xQxbnLphg6eqUcDxRFCw1jpMdDY9qXlrwSs=
 github.com/klauspost/compress v1.20.5/go.mod h1:LUdAzn7YLVvxLpc7y3V1m40wESHTgc1422pwwBSKYuI=
 github.com/nwaples/rardecode/v2 v2.4.6 h1:ddDMXtry2leooYMOXn0F8RzCvt+9tfq6SpleiRRvS1o=
