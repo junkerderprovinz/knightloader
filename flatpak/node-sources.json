@@ -134,17 +134,17 @@
     },
     {
         "type": "file",
-        "url": "https://registry.npmjs.org/@glimstone/core/-/core-5.0.4.tgz",
-        "sha512": "6f1b4d944d74c6e7d665cc1eb14cb4d4384634881cb622166519b2e3e6eebb4464216538a981d18ede2746ac26d0d88171781627e6bd5c03c7545a263b3a77f6",
-        "dest-filename": "4d944d74c6e7d665cc1eb14cb4d4384634881cb622166519b2e3e6eebb4464216538a981d18ede2746ac26d0d88171781627e6bd5c03c7545a263b3a77f6",
-        "dest": "flatpak-node/npm-cache/_cacache/content-v2/sha512/6f/1b"
+        "url": "https://registry.npmjs.org/@glimstone/core/-/core-5.0.5.tgz",
+        "sha512": "b2ea00104615bf1bda0073afc7d9de645a4a38d59f77041f9b75f02113902f98a6fc8691832b520e8e349446847157ca471a37b1c2a83ea3cb6d4d9c4db2b184",
+        "dest-filename": "00104615bf1bda0073afc7d9de645a4a38d59f77041f9b75f02113902f98a6fc8691832b520e8e349446847157ca471a37b1c2a83ea3cb6d4d9c4db2b184",
+        "dest": "flatpak-node/npm-cache/_cacache/content-v2/sha512/b2/ea"
     },
     {
         "type": "file",
-        "url": "https://registry.npmjs.org/@glimstone/react/-/react-5.0.4.tgz",
-        "sha512": "27eaed4b97405c86ae98d9edbdfd38ccd52c7bac1b9d98cfcca69601e4a4dd3593d7f34773d2dc21b5a7d7e77d7b4341fcae70646f360baa295c5c29e6a0c54d",
-        "dest-filename": "ed4b97405c86ae98d9edbdfd38ccd52c7bac1b9d98cfcca69601e4a4dd3593d7f34773d2dc21b5a7d7e77d7b4341fcae70646f360baa295c5c29e6a0c54d",
-        "dest": "flatpak-node/npm-cache/_cacache/content-v2/sha512/27/ea"
+        "url": "https://registry.npmjs.org/@glimstone/react/-/react-5.0.5.tgz",
+        "sha512": "831a0349e8a8793f2a05c1c8ec2e6fd58a126b31c0b6eb1835523486afdf2de9d2768a5f5bc5cbcf46646dab3bea27bf0146897538d57bade6a3b1b51d5d6001",
+        "dest-filename": "0349e8a8793f2a05c1c8ec2e6fd58a126b31c0b6eb1835523486afdf2de9d2768a5f5bc5cbcf46646dab3bea27bf0146897538d57bade6a3b1b51d5d6001",
+        "dest": "flatpak-node/npm-cache/_cacache/content-v2/sha512/83/1a"
     },
     {
         "type": "file",
@@ -1858,12 +1858,6 @@
     },
     {
         "type": "inline",
-        "contents": "39b2401c5f2d17061ae99e8a7ca29e100807c081\t{\"key\": \"make-fetch-happen:request-cache:https://registry.npmjs.org/@glimstone/core/-/core-5.0.4.tgz\", \"integrity\": \"sha512-bxtNlE10xufWZcwesUy01DhGNIgctiIWZRmy4+buu0RkIWU4qYHRjt4nRqwm0NiBcXgWJ+a9XAPHVFomOzp39g==\", \"time\": 0, \"size\": 1287296, \"metadata\": {\"url\": \"https://registry.npmjs.org/@glimstone/core/-/core-5.0.4.tgz\", \"reqHeaders\": {}, \"resHeaders\": {}}}",
-        "dest-filename": "df04cb3a11330941b8d137d04461a30afa33d8910079f243c03aeebe1195",
-        "dest": "flatpak-node/npm-cache/_cacache/index-v5/92/2e"
-    },
-    {
-        "type": "inline",
         "contents": "3a4775cbc9cf4a796fd541a5422abbb1ae596a33\t{\"key\": \"make-fetch-happen:request-cache:https://registry.npmjs.org/@typescript/typescript-linux-arm64/-/typescript-linux-arm64-7.0.2.tgz\", \"integrity\": \"sha512-Qh4eU4/y3yDjnfjjyPYihMj5/ODIlmt+Bzu17OI+fiSRDW57QmU5SiN63exPRNJPKUzcc1INa1NXdrJ+MqHjUQ==\", \"time\": 0, \"size\": 8900516, \"metadata\": {\"url\": \"https://registry.npmjs.org/@typescript/typescript-linux-arm64/-/typescript-linux-arm64-7.0.2.tgz\", \"reqHeaders\": {}, \"resHeaders\": {}}}",
         "dest-filename": "5da239ea25dfa239fe834d39764b771873254a017d98f142c31f3e868cdc",
         "dest": "flatpak-node/npm-cache/_cacache/index-v5/8d/eb"
@@ -2089,6 +2083,12 @@
         "contents": "632770ba9136e827144c29c65adbe10db95b27f7\t{\"key\": \"make-fetch-happen:request-cache:https://registry.npmjs.org/@zag-js/utils/-/utils-1.49.0.tgz\", \"integrity\": \"sha512-3iW5RiJ1GdlYuMdrPy41BYIh7tOj/WNcYECeUd8HtAv+wy8d24v/zk65o3TAjcvXwhYseZszQ+nwVwFxWbcQQQ==\", \"time\": 0, \"size\": 18025, \"metadata\": {\"url\": \"https://registry.npmjs.org/@zag-js/utils/-/utils-1.49.0.tgz\", \"reqHeaders\": {}, \"resHeaders\": {}}}",
         "dest-filename": "75fcef5bb13e9ac604482a38c67710c005a968fe35bcdf30a39a97b0c38c",
         "dest": "flatpak-node/npm-cache/_cacache/index-v5/4a/64"
+    },
+    {
+        "type": "inline",
+        "contents": "634390bb24fdfc6d823950a53e09bac71cc4ef74\t{\"key\": \"make-fetch-happen:request-cache:https://registry.npmjs.org/@glimstone/react/-/react-5.0.5.tgz\", \"integrity\": \"sha512-gxoDSeioeT8qBcHI7C5v1YoSazHAtusYNVI0hq/fLenSdopfW8XLz0Zkbas76ie/AUaJdTjVe63mo7G1HV1gAQ==\", \"time\": 0, \"size\": 113697, \"metadata\": {\"url\": \"https://registry.npmjs.org/@glimstone/react/-/react-5.0.5.tgz\", \"reqHeaders\": {}, \"resHeaders\": {}}}",
+        "dest-filename": "43828180239140b7e83467b3cec6ff5baee9a818fa22380557a4886e675d",
+        "dest": "flatpak-node/npm-cache/_cacache/index-v5/4e/26"
     },
     {
         "type": "inline",
@@ -2530,6 +2530,12 @@
     },
     {
         "type": "inline",
+        "contents": "b546727bb9adb412a2625f623326c5d2139e20f8\t{\"key\": \"make-fetch-happen:request-cache:https://registry.npmjs.org/@glimstone/core/-/core-5.0.5.tgz\", \"integrity\": \"sha512-suoAEEYVvxvaAHOvx9neZFpKONWfdwQfm3XwIROQL5im/IaRgytSDo40lEaEcVfKRxo3scKoPqPLbU2cTbKxhA==\", \"time\": 0, \"size\": 1295916, \"metadata\": {\"url\": \"https://registry.npmjs.org/@glimstone/core/-/core-5.0.5.tgz\", \"reqHeaders\": {}, \"resHeaders\": {}}}",
+        "dest-filename": "748587b98286fde8d536dedc36db5f26baca83e71c408db46f35945518df",
+        "dest": "flatpak-node/npm-cache/_cacache/index-v5/fe/72"
+    },
+    {
+        "type": "inline",
         "contents": "b5630b2288ec7b6c76cf6dc426ac51a28fcccd86\t{\"key\": \"make-fetch-happen:request-cache:https://registry.npmjs.org/@rolldown/binding-android-arm-eabi/-/binding-android-arm-eabi-1.3.4.tgz\", \"integrity\": \"sha512-xCW8CkL/ualx/SbYqeG9iK87lJCZGDQ0soE+kaORJ0Bd+pHALyE4qK7BStmEAyYWLEzZ3/biSIpA6/7GDFvzIg==\", \"time\": 0, \"size\": 7807514, \"metadata\": {\"url\": \"https://registry.npmjs.org/@rolldown/binding-android-arm-eabi/-/binding-android-arm-eabi-1.3.4.tgz\", \"reqHeaders\": {}, \"resHeaders\": {}}}",
         "dest-filename": "256129fd6988c9d2574406311ce2d4c8a9a3cae878d8e2e53744b14e61b2",
         "dest": "flatpak-node/npm-cache/_cacache/index-v5/e6/5a"
@@ -2671,12 +2677,6 @@
         "contents": "caab412a990e892c0a6f687d3ed1f2b4b8582fe4\t{\"key\": \"make-fetch-happen:request-cache:https://registry.npmjs.org/picomatch/-/picomatch-4.0.7.tgz\", \"integrity\": \"sha512-qcJu88Q2IWqJsDD529JKMdwGm/dvInW4HvQnRwiH9JtihJvzGOscDtHE3x1pBKeUOTysQ8kVmLnJ2kJu7yhcGA==\", \"time\": 0, \"size\": 24326, \"metadata\": {\"url\": \"https://registry.npmjs.org/picomatch/-/picomatch-4.0.7.tgz\", \"reqHeaders\": {}, \"resHeaders\": {}}}",
         "dest-filename": "e43ea27e40a4ebc3ba4102f20f3d6796415f2f1a4f9f0dfae93d933b0ad6",
         "dest": "flatpak-node/npm-cache/_cacache/index-v5/5e/ca"
-    },
-    {
-        "type": "inline",
-        "contents": "cd09f6330d1b4ad8204f9e9e564210b832c22e65\t{\"key\": \"make-fetch-happen:request-cache:https://registry.npmjs.org/@glimstone/react/-/react-5.0.4.tgz\", \"integrity\": \"sha512-J+rtS5dAXIaumNntvf04zNUse6wbnZjPzKaWAeSk3TWT1/NHc9LcIbWn1+d9e0NB/K5wZG82C6opXFwp5qDFTQ==\", \"time\": 0, \"size\": 113340, \"metadata\": {\"url\": \"https://registry.npmjs.org/@glimstone/react/-/react-5.0.4.tgz\", \"reqHeaders\": {}, \"resHeaders\": {}}}",
-        "dest-filename": "95e0940e2c48352cc85ffa9297e54d1fb2e389e463b78d2770c0defdb4cd",
-        "dest": "flatpak-node/npm-cache/_cacache/index-v5/b5/c1"
     },
     {
         "type": "inline",
@@ -2929,9 +2929,9 @@
         "commands": [
             "version=$(node --version | sed \"s/^v//\")",
             "nodedir=$(dirname \"$(dirname \"$(which node)\")\")",
-            "mkdir -p \"flatpak-node\\cache\\node-gyp/$version\"",
-            "ln -s \"$nodedir/include\" \"flatpak-node\\cache\\node-gyp/$version/include\"",
-            "echo 11 > \"flatpak-node\\cache\\node-gyp/$version/installVersion\""
+            "mkdir -p \"flatpak-node/cache/node-gyp/$version\"",
+            "ln -s \"$nodedir/include\" \"flatpak-node/cache/node-gyp/$version/include\"",
+            "echo 11 > \"flatpak-node/cache/node-gyp/$version/installVersion\""
         ],
         "dest-filename": "setup_sdk_node_headers.sh",
         "dest": "flatpak-node"
@@ -2939,7 +2939,7 @@
     {
         "type": "shell",
         "commands": [
-            "bash flatpak-node\\setup_sdk_node_headers.sh"
+            "bash flatpak-node/setup_sdk_node_headers.sh"
         ]
     }
 ]
