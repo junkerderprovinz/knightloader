@@ -211,17 +211,17 @@
     },
     {
         "type": "file",
-        "url": "https://proxy.golang.org/github.com/coreos/go-oidc/v3/@v/v3.21.0.mod",
-        "sha256": "e3284f45197ed5f111a7ca3e090f344b6471ee20fe58f1b15299b75be77bc032",
+        "url": "https://proxy.golang.org/github.com/coreos/go-oidc/v3/@v/v3.22.0.mod",
+        "sha256": "104f8b27ada0bfde50e594b727381115c5eb17e0c2b5e9c007e4a6ab651b8597",
         "dest": "gomod/github.com/coreos/go-oidc/v3/@v",
-        "dest-filename": "v3.21.0.mod"
+        "dest-filename": "v3.22.0.mod"
     },
     {
         "type": "file",
-        "url": "https://proxy.golang.org/github.com/coreos/go-oidc/v3/@v/v3.21.0.zip",
-        "sha256": "cb2ec6d0b1e492fe1090e181bac867dfb3ad32a9b8e51add807c1d29d42bbc16",
+        "url": "https://proxy.golang.org/github.com/coreos/go-oidc/v3/@v/v3.22.0.zip",
+        "sha256": "491b5eb23299b4e88ab6c91c13b73a8d57fbaf64d70cccfaf949757cea078489",
         "dest": "gomod/github.com/coreos/go-oidc/v3/@v",
-        "dest-filename": "v3.21.0.zip"
+        "dest-filename": "v3.22.0.zip"
     },
     {
         "type": "file",
@@ -701,31 +701,31 @@
     },
     {
         "type": "file",
-        "url": "https://proxy.golang.org/github.com/junkerderprovinz/ironwood/@v/v0.0.0-20261204000050-1ccf75e01285.mod",
+        "url": "https://proxy.golang.org/github.com/junkerderprovinz/ironwood/@v/v0.0.0-20261205154333-0f3b27212df6.mod",
         "sha256": "d8590aae88af0a1f29b852220e8b1e5715e40452e0c55cc233a711583ae6050c",
         "dest": "gomod/github.com/junkerderprovinz/ironwood/@v",
-        "dest-filename": "v0.0.0-20261204000050-1ccf75e01285.mod"
+        "dest-filename": "v0.0.0-20261205154333-0f3b27212df6.mod"
     },
     {
         "type": "file",
-        "url": "https://proxy.golang.org/github.com/junkerderprovinz/ironwood/@v/v0.0.0-20261204000050-1ccf75e01285.zip",
-        "sha256": "6bff0084fdfe4c71765f3c915b0c5fda99f2f369cfa55345ad14337639f5d479",
+        "url": "https://proxy.golang.org/github.com/junkerderprovinz/ironwood/@v/v0.0.0-20261205154333-0f3b27212df6.zip",
+        "sha256": "459e4e75fd055872704a06f162f51160b0ccacdcc198b4b870be95dd88d9ac50",
         "dest": "gomod/github.com/junkerderprovinz/ironwood/@v",
-        "dest-filename": "v0.0.0-20261204000050-1ccf75e01285.zip"
+        "dest-filename": "v0.0.0-20261205154333-0f3b27212df6.zip"
     },
     {
         "type": "file",
-        "url": "https://proxy.golang.org/github.com/junkerderprovinz/parleyport/@v/v1.4.1.mod",
-        "sha256": "8ac140ca820887bc1178b048279d69528e5b307a3d5eb02f639ad916c8226558",
+        "url": "https://proxy.golang.org/github.com/junkerderprovinz/parleyport/@v/v1.4.8.mod",
+        "sha256": "98e81d439466438b5ff425e4255809d5ef590020b5f1a2c6a3e4450b6311b425",
         "dest": "gomod/github.com/junkerderprovinz/parleyport/@v",
-        "dest-filename": "v1.4.1.mod"
+        "dest-filename": "v1.4.8.mod"
     },
     {
         "type": "file",
-        "url": "https://proxy.golang.org/github.com/junkerderprovinz/parleyport/@v/v1.4.1.zip",
-        "sha256": "723c6123482f98301d7f695b5c4ebbe544ebe60f2e439cdcd00786fa620c8e9d",
+        "url": "https://proxy.golang.org/github.com/junkerderprovinz/parleyport/@v/v1.4.8.zip",
+        "sha256": "6893a6d17c7cf4cc4443e0a53a10a082c5a6e00fd14da8d96496d644411e1004",
         "dest": "gomod/github.com/junkerderprovinz/parleyport/@v",
-        "dest-filename": "v1.4.1.zip"
+        "dest-filename": "v1.4.8.zip"
     },
     {
         "type": "file",
@@ -743,17 +743,17 @@
     },
     {
         "type": "file",
-        "url": "https://proxy.golang.org/github.com/junkerderprovinz/yggstack/@v/v0.0.0-20261204032824-fc43ede7090d.mod",
-        "sha256": "b1d9377710d703964cd6dd9fcf95320b594b0430548a1d44c2d57fb24d39620c",
+        "url": "https://proxy.golang.org/github.com/junkerderprovinz/yggstack/@v/v0.0.0-20261205015839-ecb745d562d1.mod",
+        "sha256": "64f23d80f02add02459605315cd98941f54bba1796db10d2f5a962ceb1b83d2a",
         "dest": "gomod/github.com/junkerderprovinz/yggstack/@v",
-        "dest-filename": "v0.0.0-20261204032824-fc43ede7090d.mod"
+        "dest-filename": "v0.0.0-20261205015839-ecb745d562d1.mod"
     },
     {
         "type": "file",
-        "url": "https://proxy.golang.org/github.com/junkerderprovinz/yggstack/@v/v0.0.0-20261204032824-fc43ede7090d.zip",
-        "sha256": "f41c9b70aadb736c2c06951ec7926e030cb5763f4c1c3cd098683a93a9e8f68c",
+        "url": "https://proxy.golang.org/github.com/junkerderprovinz/yggstack/@v/v0.0.0-20261205015839-ecb745d562d1.zip",
+        "sha256": "58119c4b4ca1477cdecab8a4e18abdead4685dda34556eaba93aea1e2035e428",
         "dest": "gomod/github.com/junkerderprovinz/yggstack/@v",
-        "dest-filename": "v0.0.0-20261204032824-fc43ede7090d.zip"
+        "dest-filename": "v0.0.0-20261205015839-ecb745d562d1.zip"
     },
     {
         "type": "file",
@@ -1331,17 +1331,17 @@
     },
     {
         "type": "file",
-        "url": "https://proxy.golang.org/golang.org/x/crypto/@v/v0.59.0.mod",
-        "sha256": "56b5c7e9254d137bc34876aa0d910f78fb0620f7302baa3ca278465a074ca94e",
+        "url": "https://proxy.golang.org/golang.org/x/crypto/@v/v0.60.0.mod",
+        "sha256": "25c02ae7b3768133bc5e104ad669c3413f6b0362bd659925ec2586361a1e947f",
         "dest": "gomod/golang.org/x/crypto/@v",
-        "dest-filename": "v0.59.0.mod"
+        "dest-filename": "v0.60.0.mod"
     },
     {
         "type": "file",
-        "url": "https://proxy.golang.org/golang.org/x/crypto/@v/v0.59.0.zip",
-        "sha256": "b5cff645013a39d6b3348dce3c53eb452de71309f9a6831c5b12b3f8d6caf1d2",
+        "url": "https://proxy.golang.org/golang.org/x/crypto/@v/v0.60.0.zip",
+        "sha256": "9e6c799df7d9d95a47ca1773ba0d141ca6068059c9169bc79c18fe0e5b5e27a1",
         "dest": "gomod/golang.org/x/crypto/@v",
-        "dest-filename": "v0.59.0.zip"
+        "dest-filename": "v0.60.0.zip"
     },
     {
         "type": "file",
@@ -1499,17 +1499,17 @@
     },
     {
         "type": "file",
-        "url": "https://proxy.golang.org/gvisor.dev/gvisor/@v/v0.0.0-20250812171554-968e93457fe6.mod",
-        "sha256": "c7140236178c25d4fe1cfd269946fe6e2fc647564c804ab6eb68afd18fb1eb57",
+        "url": "https://proxy.golang.org/gvisor.dev/gvisor/@v/v0.0.0-20261008000517-3b87f090dbda.mod",
+        "sha256": "7a678398b7c88e50b6d6c33253f28e804d6788471f206ece53e3a2d12c32dd7e",
         "dest": "gomod/gvisor.dev/gvisor/@v",
-        "dest-filename": "v0.0.0-20250812171554-968e93457fe6.mod"
+        "dest-filename": "v0.0.0-20261008000517-3b87f090dbda.mod"
     },
     {
         "type": "file",
-        "url": "https://proxy.golang.org/gvisor.dev/gvisor/@v/v0.0.0-20250812171554-968e93457fe6.zip",
-        "sha256": "359ee765dba46e756109a7ad7457ad4d91c9416160fbdeee950dacd3ef4a7bd7",
+        "url": "https://proxy.golang.org/gvisor.dev/gvisor/@v/v0.0.0-20261008000517-3b87f090dbda.zip",
+        "sha256": "95f02328a5ee7f20f996c2cd41c76777d6ac68aa1d84379d988cdfd33ea8f885",
         "dest": "gomod/gvisor.dev/gvisor/@v",
-        "dest-filename": "v0.0.0-20250812171554-968e93457fe6.zip"
+        "dest-filename": "v0.0.0-20261008000517-3b87f090dbda.zip"
     },
     {
         "type": "file",
