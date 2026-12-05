@@ -44,7 +44,7 @@ RUN --mount=type=secret,id=kl_dlc_key --mount=type=secret,id=kl_dlc_iv \
 # publishes: its Linux binary exists for x86-64 only and is linked against
 # glibc. The licence allows UnRAR inside other software and goes into the image
 # with it.
-FROM alpine:3.24@sha256:f59abe656b692d901e184be3445e084786602108599d2a51d229c0f5a48c71bf AS unrar
+FROM alpine:3.25@sha256:69447917796609cfd4bc55d0e4989e311549510ca3c5ee4eb768e25dce5f78bc AS unrar
 # unrarsrc-7.2.7 is UnRAR 7.23, the release the desktop builds ship
 # (desktop/unrar.json).
 ARG UNRAR_VERSION=7.2.7
@@ -69,7 +69,7 @@ RUN apk add --no-cache g++ make curl \
 # Alpine image does.
 FROM gcr.io/distroless/cc-debian13:latest@sha256:e8343d4a7da8bb210df0c3ea29de38bbadbba6c773bed0cd8bde506fca3a5c44 AS glibc
 
-FROM alpine:3.24@sha256:f59abe656b692d901e184be3445e084786602108599d2a51d229c0f5a48c71bf AS deno
+FROM alpine:3.25@sha256:69447917796609cfd4bc55d0e4989e311549510ca3c5ee4eb768e25dce5f78bc AS deno
 # Deno's GitHub releases are immutable, so the .sha256sum beside the zip holds
 # it as firmly as a checksum written here, and a version bump is all an update
 # takes.
@@ -101,7 +101,7 @@ RUN --mount=type=bind,from=glibc,source=/usr/lib,target=/glibc \
 # yt-dlp from its own releases, because Alpine's package trails the fixes the
 # big video sites keep forcing. The musl builds run on Alpine without python3
 # and carry yt-dlp's YouTube solver scripts (yt-dlp-ejs).
-FROM alpine:3.24@sha256:f59abe656b692d901e184be3445e084786602108599d2a51d229c0f5a48c71bf AS ytdlp
+FROM alpine:3.25@sha256:69447917796609cfd4bc55d0e4989e311549510ca3c5ee4eb768e25dce5f78bc AS ytdlp
 # renovate: datasource=github-releases depName=yt-dlp/yt-dlp versioning=loose extractVersion=^(?<version>.+)$
 ARG YTDLP_VERSION=2026.11.23
 ARG TARGETARCH
@@ -128,7 +128,7 @@ RUN apk add --no-cache gpg gpgv curl \
     && install -Dm755 "${asset}" /out/yt-dlp \
     && [ "$(/out/yt-dlp --version)" = "${YTDLP_VERSION}" ]
 
-FROM alpine:3.24@sha256:f59abe656b692d901e184be3445e084786602108599d2a51d229c0f5a48c71bf
+FROM alpine:3.25@sha256:69447917796609cfd4bc55d0e4989e311549510ca3c5ee4eb768e25dce5f78bc
 # The JRE runs the private headless JDownloader that KL_PROVISION_JD starts by
 # default, which DLC and other container links need. tini is PID 1 so the
 # ffmpeg left behind when a yt-dlp download is stopped gets reaped. yt-dlp
