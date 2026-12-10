@@ -156,6 +156,7 @@ jobs:
               - '**/*.go'
               - 'go.mod'
               - 'web/src/lib/clipboardWatch.cases.json'
+              - '.github/scripts/ubuntu-sources.sh'
               - '.github/workflows/ci.yml'
             # check-docs-claims.mjs checks the documents against the sources,
             # so Go and web changes can falsify a claim too. The two go.mod
@@ -909,6 +910,7 @@ jobs:
       # Wails links against WebKitGTK even for a plain go build.
       - name: System packages
         run: |
+          bash "$GITHUB_WORKSPACE/.github/scripts/ubuntu-sources.sh"
           sudo apt-get -o Acquire::Retries=5 update
           sudo apt-get -o Acquire::Retries=5 install -y --no-install-recommends libgtk-3-dev libwebkit2gtk-4.1-dev
 

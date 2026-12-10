@@ -79,6 +79,7 @@ jobs:
       - name: Linux WebKit deps
         if: runner.os == 'Linux'
         run: |
+          bash "$GITHUB_WORKSPACE/.github/scripts/ubuntu-sources.sh"
           sudo apt-get -o Acquire::Retries=5 update
           sudo apt-get -o Acquire::Retries=5 install -y libgtk-3-dev libwebkit2gtk-4.1-dev
 
