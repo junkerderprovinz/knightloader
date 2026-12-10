@@ -305,6 +305,7 @@ export const cs: Dict = {
   'pairing.fortressAction.backupExport': 'Stáhnout vlastní zálohu aplikace',
   'pairing.fortressAction.backupImport': 'Vrátit aplikaci její zálohu',
   'pairing.fortressAction.uiOpen': 'Otevírat její stránky',
+  'pairing.fortressAction.mcpAct': 'Používat jeho nástroje pro asistenty',
   'pairing.movedTitle': 'Párování v pevnosti',
   'pairing.moved': 'Vaše instance, telefony a rozšíření prohlížeče jsou spárované frází pevnosti. Najdete ji níže pod Pevnost.',
   'pairing.oldPhrase': 'Ještě na staré frázi: {names}. Připojí se samy, jakmile budou online.',

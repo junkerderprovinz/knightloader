@@ -305,6 +305,7 @@ export const uk: Dict = {
   'pairing.fortressAction.backupExport': 'Забрати власну резервну копію застосунку',
   'pairing.fortressAction.backupImport': 'Повертати застосунку його резервну копію',
   'pairing.fortressAction.uiOpen': 'Відкривати його сторінки',
+  'pairing.fortressAction.mcpAct': 'Використовувати його інструменти для асистентів',
   'pairing.movedTitle': 'Спарювання у фортеці',
   'pairing.moved': 'Ваші екземпляри, телефони й розширення для браузера спарені фразою фортеці. Її можна знайти нижче, у розділі Фортеця.',
   'pairing.oldPhrase': 'Ще на старій фразі: {names}. Вони перейдуть самі, щойно будуть у мережі.',

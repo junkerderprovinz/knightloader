@@ -305,6 +305,7 @@ export const sv: Dict = {
   'pairing.fortressAction.backupExport': 'Hämta en apps egen säkerhetskopia',
   'pairing.fortressAction.backupImport': 'Ge en app dess säkerhetskopia tillbaka',
   'pairing.fortressAction.uiOpen': 'Öppna dess sidor',
+  'pairing.fortressAction.mcpAct': 'Använda dess verktyg för assistenter',
   'pairing.movedTitle': 'Parkoppling i fästningen',
   'pairing.moved': 'Dina instanser, telefoner och webbläsartillägg är parkopplade med fästningens fras. Du hittar den längre ner under Fästning.',
   'pairing.oldPhrase': 'Fortfarande på den gamla frasen: {names}. De följer efter av sig själva så fort de är online.',

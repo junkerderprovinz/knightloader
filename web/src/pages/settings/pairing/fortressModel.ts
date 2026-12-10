@@ -10,7 +10,8 @@ export const SELF = { id: 'knightloader', name: 'KnightLoader' };
 type T = (key: TranslationKey, vars?: Record<string, string | number>) => string;
 
 /** The actions KnightLoader has words for: the ones it calls at ArrowLoop,
- *  the ones a backup app calls here, and opening an app's pages. */
+ *  the ones a backup app calls here, opening an app's pages and calling its
+ *  tools for assistants. */
 const ACTION_TITLES: Record<string, TranslationKey> = {
   'jobs.list': 'pairing.fortressAction.jobsList',
   'jobs.run': 'pairing.fortressAction.jobsRun',
@@ -19,6 +20,7 @@ const ACTION_TITLES: Record<string, TranslationKey> = {
   'backup.export': 'pairing.fortressAction.backupExport',
   'backup.import': 'pairing.fortressAction.backupImport',
   'ui.open': 'pairing.fortressAction.uiOpen',
+  'mcp.act': 'pairing.fortressAction.mcpAct',
 };
 
 /** PRINT_LENGTH is how much of a member's id names it, as much as the bar

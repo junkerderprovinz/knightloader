@@ -305,6 +305,7 @@ export const ko: Dict = {
   'pairing.fortressAction.backupExport': '앱 자체 백업 가져오기',
   'pairing.fortressAction.backupImport': '앱에 백업 돌려주기',
   'pairing.fortressAction.uiOpen': '페이지 열기',
+  'pairing.fortressAction.mcpAct': '어시스턴트용 도구 사용',
   'pairing.movedTitle': '요새에서의 페어링',
   'pairing.moved': '인스턴스, 휴대폰, 브라우저 확장 프로그램은 요새 문구로 페어링되어 있어요. 문구는 아래 요새에서 찾을 수 있어요.',
   'pairing.oldPhrase': '아직 이전 문구 사용 중: {names}. 온라인이 되면 알아서 따라와요.',

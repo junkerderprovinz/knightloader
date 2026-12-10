@@ -301,6 +301,7 @@ export const es: Dict = {
   'pairing.fortressAction.backupExport': 'Traer la copia de seguridad propia de una app',
   'pairing.fortressAction.backupImport': 'Devolver a una app su copia de seguridad',
   'pairing.fortressAction.uiOpen': 'Abrir sus páginas',
+  'pairing.fortressAction.mcpAct': 'Usar sus herramientas para asistentes',
   'pairing.movedTitle': 'Emparejamiento en la fortaleza',
   'pairing.moved': 'Tus instancias, teléfonos y extensiones del navegador están emparejados con la frase de la fortaleza. La encontrarás más abajo, en Fortaleza.',
   'pairing.oldPhrase': 'Aún con la frase antigua: {names}. Se unirán solos en cuanto estén en línea.',

@@ -305,6 +305,7 @@ export const hu: Dict = {
   'pairing.fortressAction.backupExport': 'Lekérni egy alkalmazás saját mentését',
   'pairing.fortressAction.backupImport': 'Visszaadni egy alkalmazásnak a mentését',
   'pairing.fortressAction.uiOpen': 'Megnyitni az oldalait',
+  'pairing.fortressAction.mcpAct': 'Az asszisztenseknek szánt eszközeinek használata',
   'pairing.movedTitle': 'Párosítás az erődben',
   'pairing.moved': 'A példányaid, a telefonjaid és a böngészőbővítményeid az erőd jelmondatával vannak párosítva. Lejjebb, az Erőd alatt találod.',
   'pairing.oldPhrase': 'Még a régi jelmondaton: {names}. Maguktól követik, amint elérhetők.',

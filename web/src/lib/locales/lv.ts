@@ -305,6 +305,7 @@ export const lv: Dict = {
   'pairing.fortressAction.backupExport': 'Iegūt lietotnes pašas dublējumu',
   'pairing.fortressAction.backupImport': 'Atdot lietotnei tās dublējumu',
   'pairing.fortressAction.uiOpen': 'Atvērt tās lapas',
+  'pairing.fortressAction.mcpAct': 'Izmantot tā rīkus asistentiem',
   'pairing.movedTitle': 'Pārošana cietoksnī',
   'pairing.moved': 'Jūsu instances, tālruņi un pārlūka paplašinājumi ir sapāroti ar cietokšņa frāzi. To atradīsiet zemāk, sadaļā Cietoksnis.',
   'pairing.oldPhrase': 'Vēl ar veco frāzi: {names}. Tie paši sekos, tiklīdz būs tiešsaistē.',

@@ -305,6 +305,7 @@ export const lt: Dict = {
   'pairing.fortressAction.backupExport': 'Parsisiųsti programos nuosavą atsarginę kopiją',
   'pairing.fortressAction.backupImport': 'Grąžinti programai jos atsarginę kopiją',
   'pairing.fortressAction.uiOpen': 'Atidaryti jos puslapius',
+  'pairing.fortressAction.mcpAct': 'Naudoti jo įrankius asistentams',
   'pairing.movedTitle': 'Susiejimas tvirtovėje',
   'pairing.moved': 'Jūsų egzemplioriai, telefonai ir naršyklės plėtiniai susieti tvirtovės fraze. Ją rasite žemiau, skiltyje Tvirtovė.',
   'pairing.oldPhrase': 'Dar su senąja fraze: {names}. Jie patys prisijungs, kai tik bus prisijungę prie tinklo.',

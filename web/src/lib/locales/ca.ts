@@ -305,6 +305,7 @@ export const ca: Dict = {
   'pairing.fortressAction.backupExport': "Obtenir la còpia de seguretat pròpia d'una app",
   'pairing.fortressAction.backupImport': 'Retornar a una app la seva còpia de seguretat',
   'pairing.fortressAction.uiOpen': 'Obrir les seves pàgines',
+  'pairing.fortressAction.mcpAct': 'Fer servir les seves eines per a assistents',
   'pairing.movedTitle': 'Aparellament a la fortalesa',
   'pairing.moved': 'Les teves instàncies, mòbils i extensions del navegador estan aparellats amb la frase de la fortalesa. La trobaràs més avall, a Fortalesa.',
   'pairing.oldPhrase': 'Encara amb la frase antiga: {names}. Seguiran pel seu compte quan estiguin en línia.',

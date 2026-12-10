@@ -330,6 +330,7 @@ export const de: Dict = {
   'pairing.fortressAction.backupExport': 'Die eigene Sicherung einer App holen',
   'pairing.fortressAction.backupImport': 'Einer App ihre Sicherung zurückgeben',
   'pairing.fortressAction.uiOpen': 'Die Seiten der App öffnen',
+  'pairing.fortressAction.mcpAct': 'Die Werkzeuge der App für Assistenten nutzen',
   'pairing.movedTitle': 'Kopplung in der Festung',
   'pairing.moved': 'Deine Instanzen, Handys und Browser-Erweiterungen sind mit der Festungs-Phrase gekoppelt. Du findest sie weiter unten unter Festung.',
   'pairing.oldPhrase': 'Noch auf der alten Phrase: {names}. Sie ziehen von selbst nach, sobald sie online sind.',

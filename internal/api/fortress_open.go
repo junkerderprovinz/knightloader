@@ -29,6 +29,7 @@ import (
 	"time"
 
 	kitfortress "github.com/junkerderprovinz/parleyport/kit/fortress"
+	"github.com/junkerderprovinz/parleyport/kit/fortressmcp"
 	"github.com/junkerderprovinz/parleyport/kit/group"
 	"github.com/junkerderprovinz/parleyport/kit/member"
 	"github.com/junkerderprovinz/parleyport/kit/signin"
@@ -39,7 +40,7 @@ import (
 )
 
 // fortressUses is every action KnightLoader calls at the other members.
-var fortressUses = append(slices.Clone(afterdownload.Uses), kitfortress.OpenAction)
+var fortressUses = append(slices.Clone(afterdownload.Uses), kitfortress.OpenAction, fortressmcp.ActAction)
 
 // printLength is how much of a member's id names it in the log, as much as
 // the bar above an opened tab shows.

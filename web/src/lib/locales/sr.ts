@@ -305,6 +305,7 @@ export const sr: Dict = {
   'pairing.fortressAction.backupExport': 'Преузети сопствену резервну копију апликације',
   'pairing.fortressAction.backupImport': 'Вратити апликацији њену резервну копију',
   'pairing.fortressAction.uiOpen': 'Отварати њене странице',
+  'pairing.fortressAction.mcpAct': 'Користити њене алате за асистенте',
   'pairing.movedTitle': 'Упаривање у тврђави',
   'pairing.moved': 'Твоје инстанце, телефони и проширења за прегледач упарени су фразом тврђаве. Наћи ћеш је ниже, под Тврђава.',
   'pairing.oldPhrase': 'Још на старој фрази: {names}. Пратиће сами чим буду на мрежи.',

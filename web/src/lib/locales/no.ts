@@ -307,6 +307,7 @@ export const no: Dict = {
   'pairing.fortressAction.backupExport': 'Hente en apps egen sikkerhetskopi',
   'pairing.fortressAction.backupImport': 'Gi en app sikkerhetskopien sin tilbake',
   'pairing.fortressAction.uiOpen': 'Åpne sidene dens',
+  'pairing.fortressAction.mcpAct': 'Bruke verktøyene for assistenter',
   'pairing.movedTitle': 'Paring i festningen',
   'pairing.moved': 'Instansene, telefonene og nettleserutvidelsene dine er paret med festningsfrasen. Du finner den lenger ned under Festning.',
   'pairing.oldPhrase': 'Fortsatt på den gamle frasen: {names}. De følger etter av seg selv så snart de er på nett.',

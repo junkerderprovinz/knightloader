@@ -307,6 +307,7 @@ export const ar: Dict = {
   'pairing.fortressAction.backupExport': 'جلب النسخة الاحتياطية الخاصة بتطبيق',
   'pairing.fortressAction.backupImport': 'إعادة نسخة احتياطية إلى تطبيقها',
   'pairing.fortressAction.uiOpen': 'فتح صفحاته',
+  'pairing.fortressAction.mcpAct': 'استخدام أدواته المخصصة للمساعدين',
   'pairing.movedTitle': 'الاقتران في الحصن',
   'pairing.moved': 'مثيلاتك وهواتفك وإضافات المتصفح لديك مقترنة بعبارة الحصن. تجدها في الأسفل تحت الحصن.',
   'pairing.oldPhrase': 'ما زالت على العبارة القديمة: {names}. ستلحق بنفسها بمجرد أن تتصل.',

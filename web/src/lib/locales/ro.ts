@@ -305,6 +305,7 @@ export const ro: Dict = {
   'pairing.fortressAction.backupExport': 'Să aducă propriul backup al unei aplicații',
   'pairing.fortressAction.backupImport': 'Să-i dea unei aplicații backupul înapoi',
   'pairing.fortressAction.uiOpen': 'Să îi deschidă paginile',
+  'pairing.fortressAction.mcpAct': 'Folosirea instrumentelor sale pentru asistenți',
   'pairing.movedTitle': 'Împerechere în fortăreață',
   'pairing.moved': 'Instanțele, telefoanele și extensiile de browser ale tale sunt împerecheate cu fraza fortăreței. O găsești mai jos, la Fortăreață.',
   'pairing.oldPhrase': 'Încă pe fraza veche: {names}. Vor urma singure imediat ce sunt online.',

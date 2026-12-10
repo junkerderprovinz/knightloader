@@ -305,6 +305,7 @@ export const tr: Dict = {
   'pairing.fortressAction.backupExport': 'Bir uygulamanın kendi yedeğini almak',
   'pairing.fortressAction.backupImport': 'Bir uygulamaya yedeğini geri vermek',
   'pairing.fortressAction.uiOpen': 'Sayfalarını açmak',
+  'pairing.fortressAction.mcpAct': 'Asistanlar için araçlarını kullanmak',
   'pairing.movedTitle': 'Kaledeki eşleştirme',
   'pairing.moved': 'Örneklerin, telefonların ve tarayıcı uzantıların kale ifadesiyle eşleştirildi. İfadeyi aşağıda Kale bölümünde bulursun.',
   'pairing.oldPhrase': 'Hâlâ eski ifadede: {names}. Çevrimiçi olur olmaz kendiliğinden gelirler.',

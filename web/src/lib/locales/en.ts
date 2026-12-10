@@ -353,6 +353,7 @@ export const en = {
   'pairing.fortressAction.backupExport': "Fetch an app's own backup",
   'pairing.fortressAction.backupImport': 'Give an app its backup back',
   'pairing.fortressAction.uiOpen': 'Open its pages',
+  'pairing.fortressAction.mcpAct': 'Use its tools for assistants',
   'pairing.movedTitle': 'Pairing in the fortress',
   'pairing.moved': "Your instances, phones and browser extensions are paired with the fortress phrase. You'll find it under Fortress below.",
   'pairing.oldPhrase': "Still on the old phrase: {names}. They follow by themselves once they're online.",

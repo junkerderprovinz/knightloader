@@ -299,6 +299,7 @@ export const nl: Dict = {
   'pairing.fortressAction.backupExport': 'De eigen back-up van een app ophalen',
   'pairing.fortressAction.backupImport': 'Een app zijn back-up teruggeven',
   'pairing.fortressAction.uiOpen': "De pagina's ervan openen",
+  'pairing.fortressAction.mcpAct': 'De tools voor assistenten gebruiken',
   'pairing.movedTitle': 'Koppeling in de vesting',
   'pairing.moved': 'Je instanties, telefoons en browserextensies zijn gekoppeld met de frase van de vesting. Je vindt hem verderop onder Vesting.',
   'pairing.oldPhrase': 'Nog op de oude frase: {names}. Ze volgen vanzelf zodra ze online zijn.',

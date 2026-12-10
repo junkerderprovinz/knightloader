@@ -115,6 +115,11 @@ describe('fortressPermissions', () => {
     ]);
   });
 
+  it('names the switch that lets another app call the tools for assistants here', () => {
+    const [p] = fortressPermissions([{ from: 'bombvault', to: 'knightloader', action: 'mcp.act', on: true }], members, t);
+    expect(p).toMatchObject({ title: en['pairing.fortressAction.mcpAct'], detail: 'BombVault at KnightLoader' });
+  });
+
   it('shows an action it has no words for by its name', () => {
     const [p] = fortressPermissions([{ from: 'knightloader', to: 'shiplog', action: 'update.run', on: true }], members, t);
     expect(p).toMatchObject({ title: 'update.run', detail: 'KnightLoader at shiplog' });
