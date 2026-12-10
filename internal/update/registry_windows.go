@@ -23,15 +23,16 @@ func InstallLocation(keyName string) string {
 	return readEntry(keyName, "InstallLocation")
 }
 
-// InstalledVersion returns the version of the program the uninstall entry
-// keyName points at, or the entry's DisplayVersion when the program carries
-// none. A scheduled task that runs without elevation replaces the program but
-// cannot write the entry.
+// InstalledVersion returns the newer of the entry keyName's DisplayVersion and
+// the version of the program it points at. A task without elevation replaces
+// the program but cannot write the entry, while the running app reads its own
+// replaced program from the image in memory.
 func InstalledVersion(keyName string) string {
-	if v := fileVersion(readEntry(keyName, "DisplayIcon")); v != "" {
-		return v
+	file, entry := fileVersion(readEntry(keyName, "DisplayIcon")), readEntry(keyName, "DisplayVersion")
+	if file == "" || Newer(entry, file) {
+		return entry
 	}
-	return readEntry(keyName, "DisplayVersion")
+	return file
 }
 
 // fileVersion reads the first three numbers of the file version in the

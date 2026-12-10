@@ -247,3 +247,20 @@ func TestInstalledVersionFallsBackToTheEntryForAProgramWithoutOne(t *testing.T) 
 		t.Errorf("InstalledVersion = %q, want the entry's 1.3.0", got)
 	}
 }
+
+// Windows answers for a program this process has loaded from the image in
+// memory, so the running app reads its own replaced program as the old version
+// while the entry the task wrote names the new one.
+func TestInstalledVersionTakesTheEntryWhenItIsNewer(t *testing.T) {
+	k, name := testEntry(t)
+	system, err := windows.GetSystemDirectory()
+	if err != nil {
+		t.Fatal(err)
+	}
+	k.SetStringValue("DisplayIcon", filepath.Join(system, "kernel32.dll"))
+	k.SetStringValue("DisplayVersion", "999.0.0")
+
+	if got := InstalledVersion(name); got != "999.0.0" {
+		t.Errorf("InstalledVersion = %q, want the entry's newer 999.0.0", got)
+	}
+}
