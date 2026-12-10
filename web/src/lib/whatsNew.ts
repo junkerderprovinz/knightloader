@@ -54,7 +54,13 @@ export const RELEASES: Release[] = [
     version: '3.0.9',
     changes: [
       { id: 'region', to: ['/settings/appearance'], text: 'whatsnew.change.regionFormat', names: { name: 'settings.region' } },
-      { id: 'notices-dismiss', text: 'whatsnew.change.noticesDismiss', names: { name: 'settings.dialogs.title' } },
+      // Drawn only while no login password is set.
+      {
+        id: 'notices-dismiss',
+        to: ['/settings/pairing'],
+        text: 'whatsnew.change.noticesDismiss',
+        names: { name: 'settings.dialogs.title' },
+      },
       { id: 'fortress-tools', text: 'whatsnew.change.fortressTools', names: { name: 'pairing.fortressAction.mcpAct' } },
     ],
   },

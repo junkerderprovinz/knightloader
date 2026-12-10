@@ -247,18 +247,20 @@ export function PhraseCard({
   }
 
   const noPasswordNote = !group.passwordSet && !noPasswordDismissed && (
-    <Notice
-      tone="warn"
-      action={
-        <Button kind="secondary" icon={<IconKey />} onClick={() => navigate('/settings/access')}>
-          {t('settings.setPassword')}
-        </Button>
-      }
-      onDismiss={() => dismissNoPassword(true)}
-      text={componentText(lang).notice}
-    >
-      {t('pairing.noPasswordHint')}
-    </Notice>
+    <div data-new="notices-dismiss">
+      <Notice
+        tone="warn"
+        action={
+          <Button kind="secondary" icon={<IconKey />} onClick={() => navigate('/settings/access')}>
+            {t('settings.setPassword')}
+          </Button>
+        }
+        onDismiss={() => dismissNoPassword(true)}
+        text={componentText(lang).notice}
+      >
+        {t('pairing.noPasswordHint')}
+      </Notice>
+    </div>
   );
 
   const passwordPrompt = (
