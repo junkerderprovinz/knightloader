@@ -13,6 +13,8 @@ export const cs: Dict = {
   'theme.system': 'Systémový',
   'theme.toggle': 'Přepnout motiv',
   'lang.label': 'Jazyk',
+  'settings.region': 'Oblast',
+  'settings.regionHint': 'Jak se píše datum, čas a čísla.',
   'lang.open': 'Změnit jazyk',
   'lang.close': 'Zavřít výběr jazyka',
 

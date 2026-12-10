@@ -13,6 +13,8 @@ export const lt: Dict = {
   'theme.system': 'Sistemos',
   'theme.toggle': 'Keisti temą',
   'lang.label': 'Kalba',
+  'settings.region': 'Regionas',
+  'settings.regionHint': 'Kaip rašomos datos, laikas ir skaičiai.',
   'lang.open': 'Keisti kalbą',
   'lang.close': 'Uždaryti kalbos parinkiklį',
 

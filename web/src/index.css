@@ -75,6 +75,7 @@
   --color-arrowloopLine: var(--arrowloop-line);
   --color-statusOk: var(--status-ok-text);
   --color-statusOkBg: var(--status-ok-bg);
+  --color-statusOkBgSoft: var(--status-ok-bg-soft);
   --color-statusOkSolid: var(--status-ok-solid);
   /* A state button: bg-statusOkWash text-statusOk hover:bg-statusOkWashHover,
      and the same for fail and warn. */
@@ -83,6 +84,7 @@
 
   --color-statusFail: var(--status-fail-text);
   --color-statusFailBg: var(--status-fail-bg);
+  --color-statusFailBgSoft: var(--status-fail-bg-soft);
   --color-statusFailSolid: var(--status-fail-solid);
   --color-statusFailWash: var(--status-fail-wash);
   --color-statusFailWashHover: var(--status-fail-wash-hover);
@@ -472,14 +474,17 @@ body {
 
   --status-ok-text:      oklch(0.8 0.13 152);
   --status-ok-bg:        color-mix(in srgb, var(--status-ok-solid) 13%, transparent);
+  /* The quiet end of a state's wash, for a notice inside a card. */
+  --status-ok-bg-soft:   color-mix(in srgb, var(--status-ok-solid) 6%, transparent);
   --status-ok-solid:     oklch(0.8 0.13 152);
 
   --status-fail-text:    oklch(0.78 0.12 22);
   --status-fail-bg:      color-mix(in srgb, var(--status-fail-solid) 14%, transparent);
+  --status-fail-bg-soft: color-mix(in srgb, var(--status-fail-solid) 6%, transparent);
   --status-fail-solid:   oklch(0.74 0.14 22);
 
   /* Orange, so that yellow only means "act here" or "chosen". */
-  --status-warn-text:    oklch(0.78 0.14 55);
+  --status-warn-text:    oklch(0.79 0.14 55);
   --status-warn-bg:      color-mix(in srgb, var(--status-warn-solid) 12%, transparent);
   /* The opaque twin of the line above, for a chip on a row that already has a
      fill. */
@@ -559,18 +564,20 @@ body {
     --accent-soft:       rgba(252, 196, 25, 0.14);
 
     --status-info-text:    oklch(0.5 0.1 86.7);
-    --status-info-bg:      oklch(0.5 0.1 86.7 / 0.12);
+    --status-info-bg:      oklch(0.5 0.1 86.7 / 0.08);
     --status-info-solid:   #A87D00;
 
-    --status-ok-text:      oklch(0.46 0.11 152);
+    --status-ok-text:      oklch(0.435 0.11 152);
     --status-ok-bg:        color-mix(in srgb, var(--status-ok-solid) 11%, transparent);
+    --status-ok-bg-soft:   color-mix(in srgb, var(--status-ok-solid) 5%, transparent);
     --status-ok-solid:     oklch(0.5 0.12 152);
 
-    --status-fail-text:    oklch(0.48 0.17 25);
+    --status-fail-text:    oklch(0.46 0.17 25);
     --status-fail-bg:      color-mix(in srgb, var(--status-fail-solid) 8%, transparent);
+    --status-fail-bg-soft: color-mix(in srgb, var(--status-fail-solid) 5%, transparent);
     --status-fail-solid:   oklch(0.53 0.18 25);
 
-    --status-warn-text:    oklch(0.48 0.12 52);
+    --status-warn-text:    oklch(0.46 0.12 52);
     --status-warn-bg:      color-mix(in srgb, var(--status-warn-solid) 8%, transparent);
     /* A pale wash here, since an opaque chip inverts with the theme like every
        other surface. */
@@ -582,7 +589,7 @@ body {
     --arrowloop-soft:      rgba(186, 131, 49, 0.11);
     --arrowloop-line:      rgba(186, 131, 49, 0.45);
 
-    --status-neutral-text: #6e6e6e;
+    --status-neutral-text: #636363;
     --status-neutral-bg:   rgba(0, 0, 0, 0.045);
     --status-neutral-solid: #8d8d8d;
 
@@ -641,18 +648,20 @@ body {
   --accent-soft:       rgba(252, 196, 25, 0.14);
 
   --status-info-text:    oklch(0.5 0.1 86.7);
-  --status-info-bg:      oklch(0.5 0.1 86.7 / 0.12);
+  --status-info-bg:      oklch(0.5 0.1 86.7 / 0.08);
   --status-info-solid:   #A87D00;
 
-  --status-ok-text:      oklch(0.46 0.11 152);
+  --status-ok-text:      oklch(0.435 0.11 152);
   --status-ok-bg:        color-mix(in srgb, var(--status-ok-solid) 11%, transparent);
+  --status-ok-bg-soft:   color-mix(in srgb, var(--status-ok-solid) 5%, transparent);
   --status-ok-solid:     oklch(0.5 0.12 152);
 
-  --status-fail-text:    oklch(0.48 0.17 25);
+  --status-fail-text:    oklch(0.46 0.17 25);
   --status-fail-bg:      color-mix(in srgb, var(--status-fail-solid) 8%, transparent);
+  --status-fail-bg-soft: color-mix(in srgb, var(--status-fail-solid) 5%, transparent);
   --status-fail-solid:   oklch(0.53 0.18 25);
 
-  --status-warn-text:    oklch(0.48 0.12 52);
+  --status-warn-text:    oklch(0.46 0.12 52);
   --status-warn-bg:      color-mix(in srgb, var(--status-warn-solid) 8%, transparent);
   --status-warn-bg-strong: #fff2e8;
   --status-warn-bg-soft: color-mix(in srgb, var(--status-warn-solid) 5%, transparent);
@@ -662,7 +671,7 @@ body {
   --arrowloop-soft:      rgba(186, 131, 49, 0.11);
   --arrowloop-line:      rgba(186, 131, 49, 0.45);
 
-  --status-neutral-text: #6e6e6e;
+  --status-neutral-text: #636363;
   --status-neutral-bg:   rgba(0, 0, 0, 0.045);
   --status-neutral-solid: #8d8d8d;
 
@@ -859,11 +868,11 @@ body {
      little deeper under the pointer, so it stays quieter than the one accent
      fill. */
   --status-ok-wash:         color-mix(in srgb, var(--status-ok-solid) 17%, transparent);
-  --status-ok-wash-hover:   color-mix(in srgb, var(--status-ok-solid) 26%, transparent);
+  --status-ok-wash-hover:   light-dark(color-mix(in srgb, var(--status-ok-solid) 24%, transparent), color-mix(in srgb, var(--status-ok-solid) 22%, transparent));
   --status-fail-wash:       color-mix(in srgb, var(--status-fail-solid) 17%, transparent);
-  --status-fail-wash-hover: color-mix(in srgb, var(--status-fail-solid) 26%, transparent);
+  --status-fail-wash-hover: light-dark(color-mix(in srgb, var(--status-fail-solid) 24%, transparent), color-mix(in srgb, var(--status-fail-solid) 22%, transparent));
   --status-warn-wash:       color-mix(in srgb, var(--status-warn-solid) 17%, transparent);
-  --status-warn-wash-hover: color-mix(in srgb, var(--status-warn-solid) 26%, transparent);
+  --status-warn-wash-hover: light-dark(color-mix(in srgb, var(--status-warn-solid) 24%, transparent), color-mix(in srgb, var(--status-warn-solid) 22%, transparent));
 }
 
 /* The ground of whatever the pointer is over, in the accent's hue (GlimStone
@@ -1900,21 +1909,6 @@ body {
    the brightest mark on it. */
 .kl-parked .kl-bar-edge {
   display: none;
-}
-
-/* The notch badge overhangs its card's top edge by 12px, and a scrolling
- * column clips there. The room goes to the first card that has a badge rather
- * than to the column, so pages without one still start on the sidebar's line.
- * "First" means no painted sibling before it: PageHeader renders an sr-only
- * header first, which `:first-child` would count. Up to three depths, because
- * a page either wraps its cards or is a card itself, and a settings page sits
- * in the box its tab slides in with (pages/Settings.tsx). At the third depth
- * the box has to come first too, or the first card of a row further down the
- * page, such as the Overview's Recent, starts lower than its neighbour. */
-.glim-column-top > .glim-card:has(.glim-section-badge):not(:not(.sr-only) ~ *),
-.glim-column-top > * > .glim-card:has(.glim-section-badge):not(:not(.sr-only) ~ *),
-.glim-column-top > * > :not(:not(.sr-only) ~ *) > .glim-card:has(.glim-section-badge):not(:not(.sr-only) ~ *) {
-  margin-top: 0.75rem;
 }
 
 /* The drag lift (GlimStone, "Reordering by dragging"): the held item floats
@@ -5134,6 +5128,44 @@ a.glim-version-license {
     width: 0.875rem;
     height: 0.875rem;
   }
+  /* A flag is wider than a glyph: an emoji keeps its font's width, a drawn flag is 4:3. */
+  .glim-select-glyph:has(> .glim-flag) {
+    width: auto;
+    height: auto;
+  }
+  .glim-flag {
+    display: inline-block;
+    flex: none;
+    line-height: 1;
+  }
+  .glim-select-trigger {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-4);
+    width: 100%;
+    height: var(--btn-h);
+    padding: 0 var(--space-6);
+    border: 0;
+    border-radius: var(--radius-control);
+    background-color: var(--field-rest);
+    color: var(--stone-text);
+    font: inherit;
+    font-size: var(--text-body);
+    text-align: start;
+    cursor: pointer;
+    box-shadow: var(--field-sink);
+  }
+  /* A field, so the focus is the field's brightest step, not a ring. */
+  .glim-select-trigger:focus-visible {
+    outline: none;
+    background-color: var(--field-focus);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .glim-select-trigger {
+      transition: background-color var(--motion-content-dur) var(--motion-ease);
+    }
+  }
   .glim-select-indicator {
     display: inline-flex;
     color: var(--stone-text-sub);
@@ -5250,10 +5282,22 @@ a.glim-version-license {
     color: var(--stone-text);
   }
   /* On the dark ramps what floats over the page stands within a hair of
-     surface2, so a quiet button there steps up one surface as it does in a
-     sub-card. On the light ramp it is as white as a card and keeps surface2. */
-  :is(.glim-toast-card, .glim-popover, .glim-hovercard, .glim-fpanel) .glim-btn--subtle {
+     surface2, so a quiet button and a bare strip's segment there step up one
+     surface as they do in a sub-card. On the light ramp it is as white as a
+     card and they keep surface2. A disabled one keeps the shared disabled wash. */
+  :is(.glim-toast-card, .glim-popover, .glim-hovercard, .glim-fpanel) .glim-btn--subtle:not(:disabled, [aria-disabled="true"]),
+  :is(.glim-toast-card, .glim-popover, .glim-hovercard, .glim-fpanel) .glim-sel--chip:not(:has(> .glim-sel-thumb)) .glim-sel-seg:not(.glim-active) {
     background-color: light-dark(var(--stone-surface2), var(--stone-surface3));
+  }
+  /* A well there sinks to the card's stone instead. On surface3 it would take
+     in the buttons and pills resting on surface3 inside it. */
+  :is(.glim-toast-card, .glim-popover, .glim-hovercard, .glim-fpanel) .glim-well {
+    background-color: light-dark(var(--stone-surface2), var(--stone-surface));
+  }
+  @media (hover: hover) {
+    :is(.glim-toast-card, .glim-popover, .glim-hovercard, .glim-fpanel) .glim-sel--chip:not(:has(> .glim-sel-thumb)) .glim-sel-seg:not(.glim-active):not(:disabled):hover {
+      background-color: light-dark(var(--hover), var(--hover-raised));
+    }
   }
   .glim-btn--ok {
     background-color: var(--status-ok-wash);
@@ -6758,7 +6802,7 @@ a.glim-version-license {
   }
 }
 @layer base {
-  :where(.glim-btn, .glim-badge, .glim-readme-btn, .glim-toggle-track, .glim-toast-dismiss, .glim-window-button, .glim-give-network, .glim-give-coin, .glim-give-amount, .glim-sel-seg, .glim-num-field, .glim-menu-item, .glim-menu-head-edit, .glim-menubar-item, .glim-checkbox, .glim-input, .glim-secret-eye, .glim-icon-btn, .glim-glyph-field-input, .glim-nav-row-main, button.glim-nav-row) {
+  :where(.glim-btn, .glim-badge, .glim-readme-btn, .glim-toggle-track, .glim-toast-dismiss, .glim-notice-dismiss, .glim-window-button, .glim-give-network, .glim-give-coin, .glim-give-amount, .glim-sel-seg, .glim-num-field, .glim-menu-item, .glim-menu-head-edit, .glim-menubar-item, .glim-checkbox, .glim-input, .glim-secret-eye, .glim-icon-btn, .glim-glyph-field-input, .glim-nav-row-main, button.glim-nav-row) {
     margin: 0;
     padding: 0;
     border: 0 solid;
@@ -6886,16 +6930,35 @@ a.glim-version-license {
     font-family: ui-monospace, "Cascadia Code", Menlo, Consolas, monospace;
     font-variant-numeric: tabular-nums;
   }
+  /* Everything but the cross keeps to the first column, so the cross never
+     pushes the words aside or down. */
   .glim-notice {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    column-gap: var(--space-4);
+    align-items: start;
     padding: var(--space-6) var(--space-8);
     border-radius: var(--radius-card);
     background-color: var(--status-warn-bg-soft);
+    box-shadow: var(--hairline);
   }
+  .glim-notice > * { grid-column: 1; }
+  .glim-notice > .glim-notice-dismiss { grid-area: 1 / 2; }
+  .glim-notice--ok { background-color: var(--status-ok-bg-soft); }
+  .glim-notice--neutral { background-color: var(--status-neutral-bg); }
+  .glim-notice--warn { background-color: var(--status-warn-bg-soft); }
+  .glim-notice--fail { background-color: var(--status-fail-bg-soft); }
+  .glim-notice-text,
   .glim-notice-title,
   .glim-notice-reason {
     margin: 0;
     font-size: var(--text-body);
     line-height: 1.25rem;
+  }
+  .glim-notice-text {
+    color: var(--stone-text);
+    text-wrap: pretty;
+    overflow-wrap: break-word;
   }
   .glim-notice-title {
     font-weight: 500;
@@ -6906,6 +6969,45 @@ a.glim-version-license {
     color: var(--stone-text-sub);
   }
   .glim-notice-action { margin-top: var(--space-6); }
+  /* A full 24px box, since the cross stands in a card among other targets. */
+  .glim-notice-dismiss {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    min-inline-size: 1.5rem;
+    min-block-size: 1.5rem;
+    margin-block: calc(-1 * var(--space-1));
+    margin-inline: calc(-1 * var(--space-2));
+    padding: var(--space-2);
+    border-radius: var(--radius-pill);
+    color: var(--stone-text-muted);
+    opacity: 0.8;
+  }
+  .glim-notice-dismiss:focus-visible { opacity: 1; }
+  @media (hover: hover) {
+    .glim-notice-dismiss:hover { opacity: 1; }
+  }
+  /* A dismissed notice folds away in the time content takes to change, and
+     what stood under it moves up. leaveInPlace keeps an inert copy with the
+     height and gap the fold starts from. */
+  @keyframes glim-leave-fold {
+    from { block-size: var(--glim-leave-height, auto); }
+    to {
+      opacity: 0;
+      block-size: 0;
+      padding-block: 0;
+      margin-block: 0 calc(-1 * var(--glim-leave-gap, 0px));
+    }
+  }
+  .glim-notice[data-leaving] {
+    box-sizing: border-box;
+    overflow: hidden;
+    pointer-events: none;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .glim-notice[data-leaving] { animation: glim-leave-fold var(--motion-content-dur) cubic-bezier(0.4, 0, 1, 1) both; }
+  }
   .glim-brand-svg { display: contents; }
   .glim-brand-svg > :is(.glim-mark-rest, .glim-mark-hover) { width: 100%; height: 100%; }
   .glim-brand-svg > .glim-mark-rest { display: block; }
@@ -8316,9 +8418,11 @@ a.glim-version-license {
     align-items: flex-start;
     gap: var(--space-12);
   }
+  /* A sticky box never rises above its line, so the list sticks as far above
+     it as its margin reaches and keeps the first title on the column's line. */
   .glim-settings-nav {
     position: sticky;
-    top: 0;
+    top: calc(-1 * var(--space-2));
     display: flex;
     flex: none;
     flex-direction: column;
@@ -8360,7 +8464,7 @@ a.glim-version-license {
     align-items: center;
     gap: var(--space-2);
     height: 2rem;
-    margin: 0 0 var(--space-2);
+    margin: 0 0 var(--space-8);
     margin-inline-start: calc(-1 * var(--space-3));
     padding-inline: var(--space-3) var(--space-5);
     border: 0;
@@ -8384,6 +8488,7 @@ a.glim-version-license {
     scale: -1 1;
   }
   .glim-settings-tiles {
+    top: calc(-1 * var(--space-6));
     gap: var(--space-4);
     width: calc(13.5rem + 2 * (var(--space-6) - var(--space-2)));
     margin: calc(-1 * var(--space-6));
@@ -8429,24 +8534,8 @@ a.glim-version-license {
     }
   }
 }
-/* KnightLoader's cards carry their title in a notch over their top edge, so
-   the page beside the navigation keeps half the 22px badge above its first
-   card and the badge meets the rail's top line. The back link on a phone keeps
-   the notch clear of it. */
-.glim-settings-page {
-  padding-top: 11px;
-}
-/* GlimStone sticks the settings list at top: 0, and a sticky box never rises
-   above its line, so the negative margin that gives the list room for its
-   focus ring and the tiles' shadow would leave the first entry that inset
-   below the rail's top line. Sticking the list the inset above the line keeps
-   the entry on it, at rest and while the page scrolls. */
-[data-settings-content] .glim-settings-nav {
-  top: calc(-1 * var(--space-2));
-}
-[data-settings-content] .glim-settings-tiles {
-  top: calc(-1 * var(--space-6));
-}
+/* The back link stands over the first card, whose badge rises half its height
+   above the card's edge. */
 .glim-settings-page > .glim-settings-back {
   margin-block-end: var(--space-8);
 }
@@ -8796,6 +8885,10 @@ a.glim-version-license {
     fill: var(--stone-text);
   }
   .glim-relay-node { fill: var(--pic); }
+  /* ParleyPort's flag is near white and would melt into a light card. */
+  [data-relay-node='relay'] > svg {
+    filter: drop-shadow(0 0 0.6px light-dark(rgb(0 0 0 / 0.5), transparent));
+  }
   .glim-relay-seal { fill: var(--pic); }
   .glim-relay-cut-line {
     fill: none;

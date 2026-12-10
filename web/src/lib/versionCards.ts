@@ -73,14 +73,14 @@ export interface ComponentsCardText {
 }
 
 /** A time before now in the language's words: "3 minutes ago", "yesterday". Without RelativeTimeFormat, the time of day or the date. */
-export function timeAgo(at: Date, lang: string, now: Date = new Date()): string {
+export function timeAgo(at: Date, locale: string, now: Date = new Date()): string {
   if (!intlHas('RelativeTimeFormat')) {
     return at.toDateString() === now.toDateString()
-      ? at.toLocaleTimeString(lang, { hour: 'numeric', minute: '2-digit' })
-      : at.toLocaleDateString(lang, { day: 'numeric', month: 'short' });
+      ? at.toLocaleTimeString(locale, { hour: 'numeric', minute: '2-digit' })
+      : at.toLocaleDateString(locale, { day: 'numeric', month: 'short' });
   }
   const seconds = Math.round((at.getTime() - now.getTime()) / 1000);
-  const format = new Intl.RelativeTimeFormat(lang, { numeric: 'auto' });
+  const format = new Intl.RelativeTimeFormat(locale, { numeric: 'auto' });
   const steps: [Intl.RelativeTimeFormatUnit, number][] = [
     ['second', 60],
     ['minute', 60],
@@ -96,21 +96,21 @@ export function timeAgo(at: Date, lang: string, now: Date = new Date()): string 
 }
 
 /** The Version card's words in the page's language. */
-export function versionCardText(t: Translate, lang: string): VersionCardText {
+export function versionCardText(t: Translate, locale: string): VersionCardText {
   return {
     title: t('versionCard.title'),
     hint: t('versionCard.hint'),
     whatsNew: t('versionCard.whatsNew'),
-    count: (n) => n.toLocaleString(lang),
+    count: (n) => n.toLocaleString(locale),
     check: t('versionCard.check'),
     checking: t('versionCard.checking'),
     unchecked: t('versionCard.unchecked'),
     current: t('versionCard.current'),
-    checked: (at, now) => t('versionCard.checked', { when: timeAgo(at, lang, now) }),
+    checked: (at, now) => t('versionCard.checked', { when: timeAgo(at, locale, now) }),
     available: (version) => t('versionCard.available', { version }),
     failed: t('versionCard.failed'),
     downloading: (percent) =>
-      t('versionCard.downloading', { percent: (percent / 100).toLocaleString(lang, { style: 'percent' }) }),
+      t('versionCard.downloading', { percent: (percent / 100).toLocaleString(locale, { style: 'percent' }) }),
     ready: (version) => t('versionCard.ready', { version }),
     update: t('versionCard.update'),
     restart: (version) => t('versionCard.restart', { version }),

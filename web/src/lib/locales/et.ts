@@ -13,6 +13,8 @@ export const et: Dict = {
   'theme.system': 'Süsteem',
   'theme.toggle': 'Vaheta teemat',
   'lang.label': 'Keel',
+  'settings.region': 'Piirkond',
+  'settings.regionHint': 'Kuidas kuupäevi, kellaaegu ja numbreid kirjutatakse.',
   'lang.open': 'Vaheta keelt',
   'lang.close': 'Sulge keelevalija',
 

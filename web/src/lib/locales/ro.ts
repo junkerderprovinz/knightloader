@@ -13,6 +13,8 @@ export const ro: Dict = {
   'theme.system': 'Sistem',
   'theme.toggle': 'Schimbă tema',
   'lang.label': 'Limbă',
+  'settings.region': 'Regiune',
+  'settings.regionHint': 'Cum se scriu datele, orele și numerele.',
   'lang.open': 'Schimbă limba',
   'lang.close': 'Închide selectorul de limbă',
 

@@ -13,6 +13,8 @@ export const sk: Dict = {
   'theme.system': 'Systémová',
   'theme.toggle': 'Prepnúť tému',
   'lang.label': 'Jazyk',
+  'settings.region': 'Oblasť',
+  'settings.regionHint': 'Ako sa píše dátum, čas a čísla.',
   'lang.open': 'Zmeniť jazyk',
   'lang.close': 'Zavrieť výber jazyka',
 

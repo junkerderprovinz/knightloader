@@ -25,6 +25,8 @@ export const de: Dict = {
   'theme.system': 'System',
   'theme.toggle': 'Design wechseln',
   'lang.label': 'Sprache',
+  'settings.region': 'Region',
+  'settings.regionHint': 'Wie Datum, Uhrzeit und Zahlen geschrieben werden.',
   'lang.open': 'Sprache ändern',
   'lang.close': 'Sprachauswahl schließen',
 

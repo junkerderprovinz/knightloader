@@ -13,6 +13,8 @@ export const tr: Dict = {
   'theme.system': 'Sistem',
   'theme.toggle': 'Temayı değiştir',
   'lang.label': 'Dil',
+  'settings.region': 'Bölge',
+  'settings.regionHint': 'Tarih, saat ve sayıların nasıl yazıldığı.',
   'lang.open': 'Dili değiştir',
   'lang.close': 'Dil seçiciyi kapat',
 

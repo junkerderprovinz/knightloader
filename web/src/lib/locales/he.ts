@@ -15,6 +15,8 @@ export const he: Dict = {
   'theme.system': 'מערכת',
   'theme.toggle': 'החלפת ערכת נושא',
   'lang.label': 'שפה',
+  'settings.region': 'אזור',
+  'settings.regionHint': 'איך נכתבים תאריכים, שעות ומספרים.',
   'lang.open': 'החלפת שפה',
   'lang.close': 'סגירת בורר השפה',
 

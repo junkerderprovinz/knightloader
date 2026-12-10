@@ -13,6 +13,8 @@ export const ca: Dict = {
   'theme.system': 'Sistema',
   'theme.toggle': 'Canvia el tema',
   'lang.label': 'Idioma',
+  'settings.region': 'Regió',
+  'settings.regionHint': 'Com s’escriuen les dates, les hores i els nombres.',
   'lang.open': 'Canvia l’idioma',
   'lang.close': 'Tanca el selector d’idioma',
 

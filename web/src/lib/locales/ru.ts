@@ -13,6 +13,8 @@ export const ru: Dict = {
   'theme.system': 'Системная',
   'theme.toggle': 'Сменить тему',
   'lang.label': 'Язык',
+  'settings.region': 'Регион',
+  'settings.regionHint': 'Как записываются даты, время и числа.',
   'lang.open': 'Сменить язык',
   'lang.close': 'Закрыть выбор языка',
   'status.collected': 'Собрано',

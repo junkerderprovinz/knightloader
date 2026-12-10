@@ -13,6 +13,8 @@ export const da: Dict = {
   'theme.system': 'System',
   'theme.toggle': 'Skift tema',
   'lang.label': 'Sprog',
+  'settings.region': 'Område',
+  'settings.regionHint': 'Hvordan datoer, klokkeslæt og tal skrives.',
   'lang.open': 'Skift sprog',
   'lang.close': 'Luk sprogvælgeren',
 

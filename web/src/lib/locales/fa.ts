@@ -13,6 +13,8 @@ export const fa: Dict = {
   'theme.system': 'سیستم',
   'theme.toggle': 'تغییر پوسته',
   'lang.label': 'زبان',
+  'settings.region': 'منطقه',
+  'settings.regionHint': 'نحوه نوشتن تاریخ، زمان و اعداد.',
   'lang.open': 'تغییر زبان',
   'lang.close': 'بستن گزینشگر زبان',
 

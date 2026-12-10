@@ -13,6 +13,8 @@ export const sr: Dict = {
   'theme.system': 'Системска',
   'theme.toggle': 'Промени тему',
   'lang.label': 'Језик',
+  'settings.region': 'Регион',
+  'settings.regionHint': 'Како се пишу датуми, време и бројеви.',
   'lang.open': 'Промени језик',
   'lang.close': 'Затвори бирач језика',
 

@@ -169,10 +169,6 @@ function shortWeekdayLabels(locale: string): string[] {
   return Array.from({ length: 7 }, (_, d) => fmt.format(new Date(sunday + d * 86_400_000)));
 }
 
-function uiLocale(): string {
-  return document.documentElement.lang || '';
-}
-
 function parseClock(s: string): { h: number; m: number } | null {
   const m = /^(\d{1,2}):(\d{2})/.exec(s.trim());
   if (!m) return null;
@@ -284,8 +280,7 @@ const NEW_ROW = (): ScheduleEntry => ({
 
 /** The status banner takes `hue` and the timetable the one after it. */
 export function ScheduleCards({ hue }: { hue: number }) {
-  const { t } = useT();
-  const locale = uiLocale();
+  const { t, locale } = useT();
   const dayLabels = useMemo(() => shortWeekdayLabels(locale), [locale]);
   const { toast } = useToast();
 

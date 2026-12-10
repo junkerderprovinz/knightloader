@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type ReactNode } from 'react';
-import { SYSTEM_ACCENT } from '@glimstone/core';
+import { SYSTEM_ACCENT, dismissedNoticeCount, restoreNotices, subscribeNotices } from '@glimstone/core';
 import { componentText } from '@glimstone/core/componentTexts';
 import { AccentChoice } from '@glimstone/react/AccentChoice';
 import { ColorChoice } from '@glimstone/react/ColorChoice';
+import { RegionPicker } from '@glimstone/react/RegionPicker';
 import { ToneChoice } from '@glimstone/react/ToneChoice';
 import {
   Button,
@@ -44,6 +45,7 @@ import {
   IconLightGlow,
   IconLightOff,
   IconLightStone,
+  IconEye,
   IconMoon,
   IconMotionOff,
   IconMotionStorm,
@@ -520,6 +522,9 @@ export function Look({ section = 'general' }: { section?: LookSection } = {}) {
             standalone
             className="glim-well flex h-[var(--btn-h)] w-fit min-w-[12rem] items-center gap-2.5 px-3 text-sm text-stone-text"
           />
+        </SettingRow>
+        <SettingRow label={t('settings.region')} hint={t('settings.regionHint')} control="long" compound>
+          <RegionField />
         </SettingRow>
         {/* One group, so theme, shape and motion share one dot for what
             changed in them. */}
@@ -1001,9 +1006,10 @@ export function Look({ section = 'general' }: { section?: LookSection } = {}) {
  * one switch each. It is absent while nothing is silenced.
  */
 function MutedDialogsCard({ hue }: { hue: number }) {
-  const { t } = useT();
+  const { t, lang } = useT();
   const dialogs = useDialogMute();
-  if (dialogs.muted.length === 0) return null;
+  const hiddenNotices = useSyncExternalStore(subscribeNotices, dismissedNoticeCount);
+  if (dialogs.muted.length === 0 && hiddenNotices === 0) return null;
 
   return (
     <Card hue={hue} data-new="silenced-list" className="flex flex-col gap-3">
@@ -1017,7 +1023,37 @@ function MutedDialogsCard({ hue }: { hue: number }) {
           onChange={() => dialogs.setMuted(d.id, false)}
         />
       ))}
+      {hiddenNotices > 0 && (
+        <div>
+          <Button kind="secondary" icon={<IconEye width={16} height={16} />} onClick={restoreNotices}>
+            {componentText(lang).notice.restore}
+          </Button>
+        </div>
+      )}
     </Card>
+  );
+}
+
+/**
+ * RegionField picks the country dates, times and numbers follow. Like the
+ * language it is kept in this browser and takes effect at once.
+ */
+function RegionField() {
+  const { t, lang, region, setRegion } = useT();
+  // Loaded lazily, as the language menu's flags are, so the flag sheet stays
+  // out of the first paint.
+  useEffect(() => {
+    void import('@glimstone/core/flags.css');
+  }, []);
+  return (
+    <RegionPicker
+      value={region}
+      onChange={setRegion}
+      lang={lang}
+      label={t('settings.region')}
+      hideLabel
+      text={componentText(lang).region}
+    />
   );
 }
 

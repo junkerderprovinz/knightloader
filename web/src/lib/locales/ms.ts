@@ -13,6 +13,8 @@ export const ms: Dict = {
   'theme.system': 'Sistem',
   'theme.toggle': 'Tukar tema',
   'lang.label': 'Bahasa',
+  'settings.region': 'Wilayah',
+  'settings.regionHint': 'Cara tarikh, masa dan nombor ditulis.',
   'lang.open': 'Tukar bahasa',
   'lang.close': 'Tutup pemilih bahasa',
 

@@ -403,15 +403,18 @@ export function SettingsPage() {
           while the navigation stays at its top; app/Layout.tsx gives this
           page a definite height for that. It fades in over the loading card
           it replaces. data-settings-content scopes the search's DOM lookups
-          (settings/jump.ts). The padding matches app/Layout.tsx, and
-          glim-column-top keeps the first card's badge notch (index.css). No
-          page caps its width: a row keeps its name and its control together
-          by giving the control a width of its own. */}
+          (settings/jump.ts). The side padding matches app/Layout.tsx's. The
+          column starts in the gutter above, as Layout's does, and pads its
+          top by as much, so the first card's edge meets the rail's top line
+          with its badge whole in the gutter. A sticky box counts its top from
+          inside that padding, so the list sticks on the same line. No page
+          caps its width: a row keeps its name and its control together by
+          giving the control a width of its own. */}
       <div
         ref={column}
         data-settings-content
         data-new="settings-width"
-        className="glim-content-fade glim-column-top flex min-h-0 min-w-0 flex-1 flex-col overflow-y-auto ps-2 sm:px-6 md:px-8"
+        className="glim-content-fade flex min-h-0 min-w-0 flex-1 flex-col overflow-y-auto ps-2 pt-[var(--page-gutter)] sm:px-6 md:ps-[calc(var(--space-12)-var(--page-gutter))] md:pe-8"
       >
         <SettingsColumn pages={features.pages}>
           <div className="flex min-h-full flex-col gap-6">
@@ -517,9 +520,7 @@ function SettingsColumn({ pages, children }: { pages: FeaturePage[]; children: R
       onReorder={setOrder}
       text={componentText(lang).settingsNav}
       onChange={(next) => navigate(next ? pagePath(next) : '/settings')}
-      // The page stands as far from the list as the list from the rail: the
-      // frame's gutter and the column's side padding.
-      className="grow pb-4 sm:gap-[calc(var(--page-gutter)+--spacing(6))] md:gap-[calc(var(--page-gutter)+--spacing(8))]"
+      className="grow pb-4"
     >
       {children}
     </SettingsNav>

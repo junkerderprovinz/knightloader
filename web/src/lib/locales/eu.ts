@@ -13,6 +13,8 @@ export const eu: Dict = {
   'theme.system': 'Sistema',
   'theme.toggle': 'Aldatu gaia',
   'lang.label': 'Hizkuntza',
+  'settings.region': 'Eskualdea',
+  'settings.regionHint': 'Nola idazten diren datak, orduak eta zenbakiak.',
   'lang.open': 'Aldatu hizkuntza',
   'lang.close': 'Itxi hizkuntza-hautatzailea',
 

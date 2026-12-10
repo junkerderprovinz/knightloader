@@ -3,6 +3,7 @@ import { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+import { dismissedNoticeCount, setNoticeDismissed } from '@glimstone/core';
 
 import type { Settings } from '../../lib/api';
 import { applyAccent, followsSystemAccent, setFollowsSystemAccent, setSystemAccent } from '../../lib/appearance';
@@ -34,17 +35,24 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-function renderLook(look: Partial<Settings> = {}) {
+function renderLook(look: Partial<Settings> = {}, section: 'general' | 'appearance' = 'appearance') {
   const cfg = { shape: 'soft', accent: '#1D99F3', rainbow: false, light: 'edge', glyphs: 'filled', layout: 'cards', ...look } as Settings;
   const patch = vi.fn();
-  const draft = { cfg, saved: cfg, patch, patchNow: vi.fn(async () => {}) } as unknown as SettingsDraft;
+  const draft = {
+    cfg,
+    saved: cfg,
+    patch,
+    patchNow: vi.fn(async () => {}),
+    fieldError: () => undefined,
+    showRefusalsAt: () => {},
+  } as unknown as SettingsDraft;
   act(() =>
     root.render(
       <I18nProvider>
         <ToastProvider>
           <MemoryRouter>
             <SettingsProvider draft={draft} features={{ features: { modules: [], pages: [] }, toggle: vi.fn() }}>
-              <Look section="appearance" />
+              <Look section={section} />
             </SettingsProvider>
           </MemoryRouter>
         </ToastProvider>
@@ -211,4 +219,28 @@ it('offers Reset colour beside a line drawn in a colour of its own, which stores
   const reset = [...lineRow('Download graph').querySelectorAll('button')].find((b) => b.textContent?.includes('Reset colour'))!;
   act(() => reset.click());
   expect(patch).toHaveBeenCalledWith({ downloadLine: '' });
+});
+
+it('names the country dates follow, the browser\'s until one is picked', () => {
+  renderLook();
+  expect(host.querySelector('[data-glim="RegionPicker"]')!.textContent).toContain('Automatic (United States)');
+  act(() => root.unmount());
+
+  localStorage.setItem('kl-region', 'DE');
+  root = createRoot(host);
+  renderLook();
+  expect(host.querySelector('[data-glim="RegionPicker"]')!.textContent).toContain('Germany');
+});
+
+const showHidden = () =>
+  [...host.querySelectorAll('button')].find((b) => b.textContent === 'Show hidden notices again');
+
+it('offers to show hidden notices again while one is hidden, and brings them back', () => {
+  renderLook({}, 'general');
+  expect(showHidden()).toBeUndefined();
+
+  act(() => setNoticeDismissed('pairing-no-password', true));
+  act(() => showHidden()!.click());
+  expect(dismissedNoticeCount()).toBe(0);
+  expect(showHidden()).toBeUndefined();
 });

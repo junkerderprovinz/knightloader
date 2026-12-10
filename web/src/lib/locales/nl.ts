@@ -13,6 +13,8 @@ export const nl: Dict = {
   'theme.system': 'Systeem',
   'theme.toggle': 'Thema wisselen',
   'lang.label': 'Taal',
+  'settings.region': 'Regio',
+  'settings.regionHint': 'Hoe datums, tijden en getallen worden geschreven.',
   'lang.open': 'Taal wijzigen',
   'lang.close': 'Taalkeuze sluiten',
   'status.collected': 'Verzameld',

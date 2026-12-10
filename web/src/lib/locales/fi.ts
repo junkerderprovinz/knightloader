@@ -13,6 +13,8 @@ export const fi: Dict = {
   'theme.system': 'Järjestelmä',
   'theme.toggle': 'Vaihda teemaa',
   'lang.label': 'Kieli',
+  'settings.region': 'Alue',
+  'settings.regionHint': 'Miten päivämäärät, kellonajat ja luvut kirjoitetaan.',
   'lang.open': 'Vaihda kieltä',
   'lang.close': 'Sulje kielivalitsin',
 

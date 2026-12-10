@@ -13,6 +13,8 @@ export const fr: Dict = {
   'theme.system': 'Système',
   'theme.toggle': 'Changer de thème',
   'lang.label': 'Langue',
+  'settings.region': 'Région',
+  'settings.regionHint': 'La façon d’écrire les dates, les heures et les nombres.',
   'lang.open': 'Changer de langue',
   'lang.close': 'Fermer le sélecteur de langue',
   'status.collected': 'Collecté',

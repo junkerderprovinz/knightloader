@@ -13,6 +13,8 @@ export const hi: Dict = {
   'theme.system': 'सिस्टम',
   'theme.toggle': 'थीम बदलें',
   'lang.label': 'भाषा',
+  'settings.region': 'क्षेत्र',
+  'settings.regionHint': 'तारीख, समय और संख्याएँ कैसे लिखी जाती हैं।',
   'lang.open': 'भाषा बदलें',
   'lang.close': 'भाषा चयनकर्ता बंद करें',
 

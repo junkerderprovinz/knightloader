@@ -22,11 +22,13 @@ const fallback = { service: 'JDownloader', part: 'x.rar', file: 'x.rar', path: '
 
 afterEach(() => {
   document.documentElement.lang = '';
+  localStorage.clear();
 });
 
 describe('a spent download volume', () => {
   it('names the debrid service, the hoster and when the volume comes back', () => {
-    document.documentElement.lang = 'en-GB';
+    document.documentElement.lang = 'en';
+    localStorage.setItem('kl-region', 'GB');
     const got = explainFailure(
       words(en),
       { ...spent, errorParams: { host: 'rapidgator.net', service: 'Debrid-Link', resetsAt: '2026-10-30T12:00:00Z' } },
