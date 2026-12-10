@@ -3609,7 +3609,10 @@ export interface UpdateProgress {
   done?: number;
   /** -1 while the size is unknown. */
   total?: number;
+  /** English, for the log. */
   error?: string;
+  /** Names a failure the card words in the reader's language. */
+  code?: string;
 }
 
 export async function fetchUpdateProgress(): Promise<UpdateProgress> {

@@ -201,14 +201,14 @@ func TestInstallOfTheInstalledCopySaysWhenWindowsRefused(t *testing.T) {
 		return errTaskUnavailable
 	}
 	updateElevated = func(context.Context, func(update.Progress)) error {
-		return errors.New("permission to run it was refused")
+		return errRefused
 	}
 
 	if err := up.install(context.Background(), true); err != nil {
 		t.Fatal(err)
 	}
 	got := settled(t, up)
-	if got.State != update.Failed || !strings.Contains(got.Error, "permission") {
+	if got.State != update.Failed || got.Code != "refused" || !strings.Contains(got.Error, "permission") {
 		t.Fatalf("install ended at %+v, want the refusal passed on", got)
 	}
 	if up.readyVersion() != "" {
@@ -225,7 +225,7 @@ func TestInstallOfTheInstalledCopySaysWhenNothingNewerWasPutInPlace(t *testing.T
 		t.Fatal(err)
 	}
 	got := settled(t, up)
-	if got.State != update.Failed || got.Error != errNothingNewer.Error() {
+	if got.State != update.Failed || got.Code != "nothingNewer" || got.Error != errNothingNewer.Error() {
 		t.Fatalf("install ended at %+v, want %q", got, errNothingNewer)
 	}
 }
@@ -277,7 +277,7 @@ func TestInstallOfTheInstalledCopySaysWhenTheTaskEndedWithoutAWord(t *testing.T)
 	if err := up.install(context.Background(), true); err != nil {
 		t.Fatal(err)
 	}
-	if got := settled(t, up); got.State != update.Failed || got.Error != errTaskEnded.Error() {
+	if got := settled(t, up); got.State != update.Failed || got.Code != "taskEnded" || got.Error != errTaskEnded.Error() {
 		t.Fatalf("install ended at %+v, want %q", got, errTaskEnded)
 	}
 }
@@ -349,6 +349,20 @@ func TestUpdateNowRecordsWhyItPutNothingInPlace(t *testing.T) {
 	}
 }
 
+func TestUpdateNowRecordsTheCodeOfWhyItPutNothingInPlace(t *testing.T) {
+	srv := fakeGitHub(t, "v1.3.0", nil, "")
+	up, _ := testUpdater(t, srv)
+	record := filepath.Join(t.TempDir(), progressFile)
+
+	if err := up.updateNow(context.Background(), record); !errors.Is(err, errNothingNewer) {
+		t.Fatalf("updateNow = %v, want errNothingNewer", err)
+	}
+	got, err := readProgress(record)
+	if err != nil || got.State != update.Failed || got.Code != "nothingNewer" {
+		t.Fatalf("the record says %+v (%v), want nothingNewer", got, err)
+	}
+}
+
 func TestInstallOfAPortableCopyPutsTheNewVersionInPlace(t *testing.T) {
 	files := map[string][]byte{"knightloader-test.zip": zippedProgram("new program")}
 	srv := fakeGitHub(t, "v1.4.0", files, sumsOf(files))
@@ -375,8 +389,9 @@ func TestInstallWaitsForAnUpdateUnderWay(t *testing.T) {
 	up, _ := testUpdater(t, srv)
 	up.busy.Store(true)
 
-	if err := up.install(context.Background(), true); !errors.Is(err, errUpdating) {
-		t.Fatalf("install during another update = %v, want errUpdating", err)
+	err := up.install(context.Background(), true)
+	if !errors.Is(err, errUpdating) || update.Code(err) != "busy" {
+		t.Fatalf("install during another update = %v, want errUpdating with its code", err)
 	}
 }
 
@@ -625,6 +640,16 @@ func TestFollowingTheTaskPassesOnWhyItFailed(t *testing.T) {
 	err := followTask(ctx, record, started, func(update.Progress) {}, func() bool { return true })
 	if err == nil || !strings.Contains(err.Error(), "checksum") {
 		t.Fatalf("followTask = %v, want the task's reason", err)
+	}
+}
+
+func TestFollowingTheTaskKeepsTheCodeOfWhyItFailed(t *testing.T) {
+	record, started, ctx := quickTaskWatch(t)
+	writeProgress(record, update.Progress{State: update.Failed, Error: errNothingNewer.Error(), Code: "nothingNewer"})
+
+	err := followTask(ctx, record, started, func(update.Progress) {}, func() bool { return true })
+	if update.Code(err) != "nothingNewer" || err.Error() != errNothingNewer.Error() {
+		t.Fatalf("followTask = %v (%q), want the task's reason with its code", err, update.Code(err))
 	}
 }
 

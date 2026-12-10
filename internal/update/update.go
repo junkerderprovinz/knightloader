@@ -15,6 +15,7 @@ import (
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"net/http"
@@ -233,6 +234,27 @@ type Progress struct {
 	// Total is -1 while the size is unknown.
 	Total int64  `json:"total,omitempty"`
 	Error string `json:"error,omitempty"`
+	// Code names a failure the Version card words in the reader's language.
+	// Error keeps the English text for the log.
+	Code string `json:"code,omitempty"`
+}
+
+// Error is a failure the Version card knows by its Code, so it can say what
+// went wrong in the reader's language.
+type Error struct {
+	Code string
+	Msg  string
+}
+
+func (e *Error) Error() string { return e.Msg }
+
+// Code returns the code of the first Error in err's chain, or "" for a
+// failure the card can only call a failure.
+func Code(err error) string {
+	if e, ok := errors.AsType[*Error](err); ok {
+		return e.Code
+	}
+	return ""
 }
 
 // The states of Progress. An update goes from downloading to ready, with the

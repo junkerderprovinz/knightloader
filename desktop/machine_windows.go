@@ -187,7 +187,7 @@ func runElevatedUpdate(ctx context.Context, progress func(update.Progress)) erro
 		return nil
 	}
 	if p, ok := recordSince(record, started); ok && p.State == update.Failed {
-		return errors.New(p.Error)
+		return &update.Error{Code: p.Code, Msg: p.Error}
 	}
 	return fmt.Errorf("the update ended with exit code %d", code)
 }
@@ -222,7 +222,7 @@ func startElevated(exe, params string) (windows.Handle, error) {
 	info.size = uint32(unsafe.Sizeof(info))
 	if ok, _, err := procShellExecuteExW.Call(uintptr(unsafe.Pointer(&info))); ok == 0 {
 		if errors.Is(err, windows.ERROR_CANCELLED) {
-			return 0, errors.New("permission to run it was refused")
+			return 0, errRefused
 		}
 		return 0, err
 	}

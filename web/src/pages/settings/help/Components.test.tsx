@@ -322,23 +322,32 @@ describe('updating the desktop build from the Version card', () => {
     expect(line()).toBe('Downloading … 25%');
   });
 
-  it('says why an update did not work, and a refused one in the same place', async () => {
+  it('says why an update did not work in the reader’s words, and a refused one in the same place', async () => {
     await draw({}, DESKTOP);
     await checkNow();
-    answers['/api/system/update-install'] = { state: 'failed', error: 'permission to run it was refused' };
+    answers['/api/system/update-install'] = { state: 'failed', error: 'permission to run it was refused', code: 'refused' };
     await act(async () => button(card('Version'), 'Update now').click());
     expect(line()).toBe('Check failed');
-    expect(note()).toBe('permission to run it was refused');
+    expect(note()).toBe(en['settings.info.updateError.refused']);
 
     act(() => root.unmount());
     root = createRoot(host);
-    refusals['POST /api/system/update-install'] = { status: 409, body: { status: 'an update is already under way' } };
+    refusals['POST /api/system/update-install'] = { status: 409, body: { error: 'an update is already under way', code: 'busy' } };
     answers['/api/system/update-install'] = { state: '' };
     await draw({}, DESKTOP);
     await checkNow();
     await act(async () => button(card('Version'), 'Update now').click());
     expect(line()).toBe('Check failed');
-    expect(note()).not.toBe('');
+    expect(note()).toBe(en['settings.info.updateError.busy']);
+  });
+
+  it('says in general words that an update did not work when the reason has no code', async () => {
+    await draw({}, DESKTOP);
+    await checkNow();
+    answers['/api/system/update-install'] = { state: 'failed', error: 'not updating to v1.9.0: dial tcp: no route to host' };
+    await act(async () => button(card('Version'), 'Update now').click());
+    expect(line()).toBe('Check failed');
+    expect(note()).toBe(en['settings.info.updateError.unknown']);
   });
 
   it('offers Update now again after a failed update once the next check finds the release', async () => {
