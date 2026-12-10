@@ -51,7 +51,7 @@ func machineData() (string, error) {
 // updateInstalled is what the scheduled task runs as the system account, and
 // Update now as an administrator, both of whom may write to Program Files: one
 // update of the installed copy, without a window, logged beside the switch the
-// task obeys. Update now passes now, or leaves its request in the switch file
+// task obeys. Update now sets now, or leaves its request in the switch file
 // when it starts the task, which goes past the switch and keeps a record of
 // the run for the window that asked.
 func updateInstalled(now bool) error {
