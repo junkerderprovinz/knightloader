@@ -30,7 +30,6 @@ import {
   FAST_MS,
   compare,
   isBusy,
-  isMoving,
   keepRunning,
   lookOf,
   nextDelay,
@@ -169,8 +168,6 @@ async function runPass(): Promise<boolean> {
   }
   const front = AppState.currentState === 'active';
   let changed = false;
-  let waiting = false;
-  let moving = false;
   const seen: Going = { downloading: 0, unpacking: false, speed: 0 };
 
   await Promise.all(
@@ -229,10 +226,7 @@ async function runPass(): Promise<boolean> {
       w.look = lookOf(tasks, captchas);
       w.ok = true;
       if (isBusy(tasks, captchas)) w.lastBusy = Date.now();
-      if (isMoving(tasks, captchas)) moving = true;
       if (news.changed) changed = true;
-      // The quick pace is there to take the captcha notification down soon.
-      if (captchas.length > 0 && prefs.captcha) waiting = true;
       announce(conn, w, news, captchas, prefs, t, front && conn.id === onScreen);
       announceMore(conn, jobNews, benchNews, prefs, t, lang, front && conn.id === onScreen);
     }),
@@ -240,7 +234,7 @@ async function runPass(): Promise<boolean> {
 
   going = seen;
   if (KnightWatch.running()) KnightWatch.update(serviceLine(t, going), '');
-  delay = nextDelay(delay, changed, waiting, moving);
+  delay = nextDelay(changed);
   return keepRunning([...watched.values()], startedAt, Date.now(), prefs.stay);
 }
 

@@ -432,10 +432,11 @@ export async function fetchCaptchas(conn: ServerConnection): Promise<CaptchaChal
   return (await request<CaptchaChallenge[] | null>(conn, '/api', `/captcha?watch=${watch}`)) ?? [];
 }
 
-/** The same list read without watching, for the background watch: a phone in
- *  somebody's pocket must not hold the paid solvers back. */
+/** The same list read without watching and without the pictures, for the
+ *  background watch: a phone in somebody's pocket must not hold the paid
+ *  solvers back, nor fetch a picture it does not show on every look. */
 export async function fetchCaptchasUnwatched(conn: ServerConnection, signal?: AbortSignal): Promise<CaptchaChallenge[]> {
-  return (await request<CaptchaChallenge[] | null>(conn, '/api', '/captcha?watch=0', { signal })) ?? [];
+  return (await request<CaptchaChallenge[] | null>(conn, '/api', '/captcha?watch=0&payload=0', { signal })) ?? [];
 }
 
 /** What the instance downloads at, in bytes a second, read off the queue's

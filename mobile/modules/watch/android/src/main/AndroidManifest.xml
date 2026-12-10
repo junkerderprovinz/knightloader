@@ -17,7 +17,7 @@
       android:foregroundServiceType="specialUse">
       <property
         android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
-        android:value="Keeps a connection to the user's own self-hosted KnightLoader servers to notify about captchas that need an answer and downloads that finished or failed. The servers are reached directly or through a relay, with no push service in between. By default it runs all the time and looks once a minute while nothing is downloading; with the Stay connected setting off it runs only while a server is busy. The user switches either off in the app's settings." />
+        android:value="Keeps a connection to the user's own self-hosted KnightLoader servers to notify about captchas that need an answer and downloads that finished or failed. The servers are reached directly or through a relay, with no push service in between. By default it runs all the time and looks once a minute; with the Stay connected setting off it runs only while a server is busy. The user switches either off in the app's settings." />
     </service>
 
     <!-- specialUse too: while a media player app reads a file from the app on

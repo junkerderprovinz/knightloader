@@ -31,10 +31,10 @@ import com.facebook.react.jstasks.HeadlessJsTaskEventListener
  *
  * Ticks come from native code rather than a timer inside JavaScript: between
  * passes no task is active, so React Native stops driving its timers on every
- * frame and the process has nothing to do until the next one. While something
- * runs, a handler times the ticks under a wake lock, since its clock stops while
- * the phone sleeps. While nothing does, the lock goes and an alarm wakes the
- * phone for the next look instead.
+ * frame and the process has nothing to do until the next one. For the quick
+ * look after a change, a handler times the tick under a wake lock, since its
+ * clock stops while the phone sleeps. Otherwise the lock goes and an alarm wakes
+ * the phone for the next look instead.
  */
 class WatchService : Service(), HeadlessJsTaskEventListener {
   private val handler = Handler(Looper.getMainLooper())

@@ -91,9 +91,9 @@ These travel through the relay, and only your instances can read them:
   links and packages on or off, removing packages, and your answers to captchas.
 
 In the background, even after you close the app or restart the phone, it also
-asks your instances for their download list and the waiting captchas: every 10
-to 30 seconds while a download runs or a captcha waits, and once a minute
-otherwise. With "Stay connected" off, it does so only while something runs. It builds the
+asks your instances for their download list and the waiting captchas, without
+their pictures: once a minute, and ten seconds after a look that found a
+change. With "Stay connected" off, it does so only while something runs. It builds the
 notifications from the answers on the phone. No push service, Google's included,
 takes part.
 

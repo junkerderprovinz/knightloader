@@ -48,19 +48,6 @@ export function isBusy(tasks: WatchTask[], captchas: CaptchaChallenge[]): boolea
   return captchas.length > 0 || tasks.some((t) => t.status === 'running' || t.status === 'extracting');
 }
 
-/**
- * Whether what is on the go moves here, which is what keeps the phone awake
- * between looks. A torrent a debrid service is still fetching and a download
- * that stood still can stay that way for hours, and a look once a minute
- * notices their end soon enough.
- */
-export function isMoving(tasks: WatchTask[], captchas: CaptchaChallenge[]): boolean {
-  return (
-    captchas.length > 0 ||
-    tasks.some((t) => t.status === 'extracting' || (t.status === 'running' && !t.stalled && !t.remote))
-  );
-}
-
 /** A package, or a lone link, that news is about. */
 export interface PackageNews {
   /** Stable for the package, so a later notification replaces this one. */
@@ -161,20 +148,15 @@ export function compare(before: Look | null, tasks: WatchTask[], captchas: Captc
   return { arrived, finished, failed, changed };
 }
 
-/** The pace while something changes or a captcha waits, the slowest one while
- *  a download runs, and the pace while nothing does. */
+/** The pace right after a change and the pace otherwise. Looking every few
+ *  seconds while a captcha waits or a download runs would keep the phone
+ *  awake and its radio on for as long as either lasts, often all day. */
 export const FAST_MS = 10_000;
-export const SLOW_MS = 30_000;
 export const IDLE_MS = 60_000;
 
-/** How long to wait before the next look: soon after a change, then less and
- *  less often while a download moves without news, and once a minute while
- *  nothing moves at all (isMoving). */
-export function nextDelay(previous: number, changed: boolean, captchaWaiting: boolean, moving: boolean): number {
-  if (changed || captchaWaiting) return FAST_MS;
-  if (!moving) return IDLE_MS;
-  return Math.min(Math.max(Math.round(previous * 1.5), FAST_MS), SLOW_MS);
-}
+/** How long to wait before the next look: one quick look after a change,
+ *  which takes a captcha notice down that was answered, then once a minute. */
+export const nextDelay = (changed: boolean): number => (changed ? FAST_MS : IDLE_MS);
 
 /** Whether the phone stays awake until the next look. A wait at the idle pace
  *  is left to an alarm, which Android may hold back a little. */

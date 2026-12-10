@@ -184,10 +184,6 @@ expect('a waiting captcha is busy', w.isBusy([], [captcha('c1')]), true);
 expect('a queue that waits is not busy', w.isBusy([task('a', 'queued')], []), false);
 expect('seeding is not busy', w.isBusy([task('a', 'done', { seeding: true })], []), false);
 expect('a stalled download is still busy', w.isBusy([task('a', 'running', { stalled: true })], []), true);
-expect('a running download moves', w.isMoving([task('a', 'running')], []), true);
-expect('a waiting captcha moves', w.isMoving([], [captcha('c1')]), true);
-expect('a stalled download does not move', w.isMoving([task('a', 'running', { stalled: true })], []), false);
-expect('a torrent a debrid service fetches does not move here', w.isMoving([task('a', 'running', { remote: true })], []), false);
 
 // Keeping the service.
 const now = 10 * 60 * 60_000;
@@ -212,14 +208,9 @@ expect('staying connected keeps it with an instance out of reach', w.keepRunning
 expect('staying connected with no instance saved stops it', w.keepRunning([], 0, now, true), false);
 
 // Pace.
-expect('a change brings the pace back up', w.nextDelay(w.SLOW_MS, true, false, true), w.FAST_MS);
-expect('a waiting captcha keeps the pace up', w.nextDelay(w.IDLE_MS, false, true, false), w.FAST_MS);
-let d = w.FAST_MS;
-for (let i = 0; i < 10; i++) d = w.nextDelay(d, false, false, true);
-expect('a download without news slows to the slowest busy pace', d, w.SLOW_MS);
-expect('nothing running waits at the idle pace', w.nextDelay(w.FAST_MS, false, false, false), w.IDLE_MS);
-expect('a download starting after idling looks again soon', w.nextDelay(w.IDLE_MS, false, false, true), w.SLOW_MS);
-expect('the busy paces keep the phone awake', [w.FAST_MS, w.SLOW_MS].map(w.stayAwake), [true, true]);
+expect('a change looks again soon', w.nextDelay(true), w.FAST_MS);
+expect('without a change the next look waits at the idle pace', w.nextDelay(false), w.IDLE_MS);
+expect('the quick look after a change keeps the phone awake', w.stayAwake(w.FAST_MS), true);
 expect('the idle pace leaves the wait to an alarm', w.stayAwake(w.IDLE_MS), false);
 
 // Notification ids.
@@ -389,6 +380,29 @@ const lastNext = () => s.calls.filter((c) => c.next).at(-1);
   s.captchas = [captcha('c1')];
   await watch.watchTask();
   expect('a captcha nobody is told about keeps no quick pace', lastNext()?.next > w.FAST_MS, true);
+
+  fresh();
+  prefs({});
+  answer([task('a', 'queued')]);
+  s.captchas = [captcha('c1')];
+  await watch.watchTask();
+  await watch.watchTask();
+  expect('a captcha already announced leaves the wait to an alarm', lastNext(), { next: w.IDLE_MS, awake: false });
+
+  fresh();
+  prefs({});
+  answer([task('a', 'running')]);
+  await watch.watchTask();
+  await watch.watchTask();
+  expect('a download moving here leaves the wait to an alarm', lastNext(), { next: w.IDLE_MS, awake: false });
+
+  fresh();
+  prefs({});
+  answer([task('a', 'queued')]);
+  await watch.watchTask();
+  s.captchas = [captcha('c1')];
+  await watch.watchTask();
+  expect('a captcha that arrives brings the next look soon', lastNext(), { next: w.FAST_MS, awake: true });
 
   fresh();
   prefs({});

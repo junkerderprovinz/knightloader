@@ -271,9 +271,9 @@ itself. The banner then says so, as the web UI's toast does.
 
 **Notifications while the app is closed.** `modules/watch` is a small native
 module with an Android foreground service. The service runs one pass of
-`src/watch/watch.ts` as a headless JavaScript task: every 10 to 30 seconds
-while a download runs or a captcha waits, once a minute while nothing does. A
-pass reads `/api/tasks/watch` and `/api/captcha?watch=0` from every saved
+`src/watch/watch.ts` as a headless JavaScript task once a minute, and once
+more ten seconds after a look that found a change. A pass reads
+`/api/tasks/watch` and `/api/captcha?watch=0&payload=0` from every saved
 instance, over the same direct or relay transport the screens use, and posts a
 notification for a captcha that arrived, a package or lone download that
 finished, and a download that failed for good. It also reads `/api/extract`
@@ -291,7 +291,9 @@ something changes, so a long history costs a few bytes a look. An instance from
 before that route is read through `/api/tasks`. A look that gets no answer
 within 20 seconds counts as one the instance missed. The relay carries no
 socket, so asking is the only way to hear about anything, and `watch=0` keeps a
-phone in a pocket from holding the captcha accounts back. Nothing here comes from Firebase or any
+phone in a pocket from holding the captcha accounts back. `payload=0` leaves
+each captcha's picture out of the answer, which a look needs only to tell which
+captchas wait. Nothing here comes from Firebase or any
 other Google service.
 
 "Stay connected", on by default, keeps the service running for as long as an
@@ -308,14 +310,13 @@ is open and something is running, and when a download is added. Nothing is
 announced for what finished while nobody looked, after the service stopped or
 while the app was away without it: the next look starts over like the first.
 
-While a download runs or a captcha waits, the service holds a partial wake lock
-and a handler times the passes, since that clock stops while the phone sleeps;
-the pace drops to one look every 30 seconds while nothing changes. While
-nothing runs, it lets go of the lock and an inexact alarm that is allowed while
-idle wakes the phone for the next look, so an idle phone sleeps between looks.
-A download that stands still and a torrent a debrid service is still fetching
-count as nothing running here, since either can stay that way for hours, but
-with "Stay connected" off they still keep the service going.
+For the quick look after a change the service holds a partial wake lock and a
+handler times it, since that clock stops while the phone sleeps. Otherwise it
+lets go of the lock and an inexact alarm that is allowed while idle wakes the
+phone for the next look, so the phone sleeps between looks, and its radio with
+it, however long a download runs or a captcha waits. With "Stay connected" off,
+a download that stands still and a torrent a debrid service is still fetching
+keep the service going.
 The first time the service starts with "Stay connected", the app offers
 Android's battery optimisation list once, and the settings card keeps a button
 to it while the app is optimised. It opens the list rather than asking for the
