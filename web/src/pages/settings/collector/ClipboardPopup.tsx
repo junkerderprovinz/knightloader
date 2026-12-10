@@ -16,11 +16,11 @@ import { SettingRow } from '../controls';
  * where. The switch belongs to the watch, so it takes the watch's colour.
  */
 export function ClipboardPopupRows() {
-  const { t, lang } = useT();
+  const { t, locale } = useT();
   const [popup, setPopup] = useClipboardPopup();
   const [seconds, setSeconds] = useClipboardPopupSeconds();
   const [place, setPlace] = useClipboardPopupPlace();
-  const inSeconds = new Intl.NumberFormat(lang, { style: 'unit', unit: 'second', unitDisplay: 'short' });
+  const inSeconds = new Intl.NumberFormat(locale, { style: 'unit', unit: 'second', unitDisplay: 'short' });
 
   return (
     <div data-new="clipboard-popup" className="flex flex-col gap-4">

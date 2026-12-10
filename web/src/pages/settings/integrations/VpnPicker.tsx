@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react';
+import { Notice } from '@glimstone/react/Notice';
 import { PickerSearch, brandMatches } from '../../../components/BrandPicker';
 import { PickerGroups, catalogBrands, narrowGroups } from '../../../components/CatalogTiles';
 import { Button, HintBubble, Modal, PasswordInput, TextArea, TextInput } from '../../../components/ui';
@@ -232,9 +233,7 @@ function ConnectForm({
         </p>
       )}
       {current && current.id !== p.id && (
-        <p className="rounded-[var(--radius-card)] bg-statusWarnBgSoft px-3 py-2.5 text-sm text-stone-text">
-          {t('settings.vpn.replaces', { name, current: current.name })}
-        </p>
+        <Notice tone="warn">{t('settings.vpn.replaces', { name, current: current.name })}</Notice>
       )}
       {p.configured && <p className="text-meta text-stone-textSub">{t('settings.vpn.keepSaved')}</p>}
       {p.fields.map((f) => (

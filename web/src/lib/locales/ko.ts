@@ -13,6 +13,8 @@ export const ko: Dict = {
   'theme.system': '시스템',
   'theme.toggle': '테마 전환',
   'lang.label': '언어',
+  'settings.region': '지역',
+  'settings.regionHint': '날짜, 시간, 숫자를 쓰는 방식입니다.',
   'lang.open': '언어 변경',
   'lang.close': '언어 선택 닫기',
 

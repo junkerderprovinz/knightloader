@@ -13,6 +13,8 @@ export const is: Dict = {
   'theme.system': 'Kerfi',
   'theme.toggle': 'Skipta um þema',
   'lang.label': 'Tungumál',
+  'settings.region': 'Svæði',
+  'settings.regionHint': 'Hvernig dagsetningar, tímar og tölur eru skrifaðar.',
   'lang.open': 'Skipta um tungumál',
   'lang.close': 'Loka tungumálavali',
 

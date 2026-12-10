@@ -1,7 +1,9 @@
-import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { regionLocale } from '@glimstone/core';
 import { en, type Dict, type TranslationKey } from './locales/en';
 import { AVAILABLE, load, loaded } from './locales';
 import { interpolate } from './interpolate';
+import { saveRegion, storedRegion } from './region';
 
 export type { TranslationKey, Dict };
 
@@ -98,6 +100,11 @@ interface I18nAPI {
   lang: Lang;
   setLang: (l: Lang) => void;
   languages: LanguageDef[];
+  /** The locale dates, times and numbers are written in: `lang` moved to the region (lib/region.ts). */
+  locale: string;
+  /** The picked country code, or empty to follow the browser. */
+  region: string;
+  setRegion: (region: string) => void;
 }
 
 const Ctx = createContext<I18nAPI>({
@@ -105,6 +112,9 @@ const Ctx = createContext<I18nAPI>({
   lang: 'en',
   setLang: () => {},
   languages: LANGUAGES,
+  locale: 'en',
+  region: '',
+  setRegion: () => {},
 });
 
 export const useT = () => useContext(Ctx);
@@ -131,10 +141,17 @@ export function I18nProvider({ children }: { children: ReactNode }) {
     setLangState(l);
   }, []);
 
+  const [region, setRegionState] = useState(storedRegion);
+  const setRegion = useCallback((r: string) => {
+    saveRegion(r);
+    setRegionState(r);
+  }, []);
+  const locale = useMemo(() => regionLocale(lang, region), [lang, region]);
+
   const t = useCallback(
     (key: TranslationKey, vars?: Record<string, string | number>) => interpolate(dict[key] ?? en[key], vars),
     [dict],
   );
 
-  return <Ctx.Provider value={{ t, lang, setLang, languages: LANGUAGES }}>{children}</Ctx.Provider>;
+  return <Ctx.Provider value={{ t, lang, setLang, languages: LANGUAGES, locale, region, setRegion }}>{children}</Ctx.Provider>;
 }

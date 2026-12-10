@@ -27,6 +27,8 @@ export const en = {
   'theme.system': 'System',
   'theme.toggle': 'Toggle theme',
   'lang.label': 'Language',
+  'settings.region': 'Region',
+  'settings.regionHint': 'How dates, times and numbers are written.',
   'lang.open': 'Change language',
   'lang.close': 'Close language picker',
 

@@ -13,6 +13,8 @@ export const el: Dict = {
   'theme.system': 'Σύστημα',
   'theme.toggle': 'Εναλλαγή θέματος',
   'lang.label': 'Γλώσσα',
+  'settings.region': 'Περιοχή',
+  'settings.regionHint': 'Πώς γράφονται οι ημερομηνίες, οι ώρες και οι αριθμοί.',
   'lang.open': 'Αλλαγή γλώσσας',
   'lang.close': 'Κλείσιμο επιλογέα γλώσσας',
 

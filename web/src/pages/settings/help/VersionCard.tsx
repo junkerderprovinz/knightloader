@@ -70,7 +70,7 @@ export function stateOf(s: {
  * for an administrator, and Restart for it then starts it.
  */
 export function VersionCard({ deployment, hue }: { deployment: DeploymentInfo; hue: number }) {
-  const { t, lang } = useT();
+  const { t, locale } = useT();
   const { cfg, patch } = useDraft();
   const news = useWhatsNew();
   const [version, setVersion] = useState('');
@@ -170,7 +170,7 @@ export function VersionCard({ deployment, hue }: { deployment: DeploymentInfo; h
     <InfoVersionCard
       hue={hue}
       data-new="updates-card"
-      text={versionCardText(t, lang)}
+      text={versionCardText(t, locale)}
       name="KnightLoader"
       version={version}
       repoUrl={REPO_URL}

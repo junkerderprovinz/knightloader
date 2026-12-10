@@ -4,6 +4,7 @@
 // app and the browser extension all build on the group it sets up. Below them
 // the fortress joins the other apps, and the pairing moves along into it.
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
+import { Notice } from '@glimstone/react/Notice';
 import {
   fetchConnect,
   fetchFortress,
@@ -72,9 +73,9 @@ export function PairingSection({
     <section className="flex flex-col gap-10">
       <PairingSteps hues={[0, 1, 2]} />
       {group?.relayKeyDropped && (
-        <p role="status" className="rounded-[var(--radius-card)] bg-statusWarnBgSoft px-3 py-2.5 text-sm text-stone-text">
-          {t('pairing.relayKeyDropped')}
-        </p>
+        <div role="status">
+          <Notice tone="warn">{t('pairing.relayKeyDropped')}</Notice>
+        </div>
       )}
       {error && <p className="text-sm text-statusFail">{t('pairing.loadError')}</p>}
       {group && <PairingGroup group={group} fortress={fortress} onGroup={takeGroup} onRefresh={load} hues={[3, 4]} />}

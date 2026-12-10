@@ -15,6 +15,8 @@ export const ar: Dict = {
   'theme.system': 'النظام',
   'theme.toggle': 'تبديل المظهر',
   'lang.label': 'اللغة',
+  'settings.region': 'المنطقة',
+  'settings.regionHint': 'طريقة كتابة التاريخ والوقت والأرقام.',
   'lang.open': 'تغيير اللغة',
   'lang.close': 'إغلاق منتقي اللغة',
 

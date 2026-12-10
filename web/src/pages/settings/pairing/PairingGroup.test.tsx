@@ -3,6 +3,7 @@ import { act, useState } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { restoreNotices } from '@glimstone/core';
 
 import type { ConnectInfo, FortressState } from '../../../lib/api';
 import { I18nProvider } from '../../../lib/i18n';
@@ -210,7 +211,7 @@ describe('PairingGroup', () => {
 
   it('puts the note about a missing password away for good in this browser', () => {
     draw({ active: false, passwordSet: false });
-    const dismiss = host.querySelector<HTMLButtonElement>('button[aria-label="Dismiss"]')!;
+    const dismiss = host.querySelector<HTMLButtonElement>('button[aria-label="Dismiss notice"]')!;
     act(() => dismiss.click());
     expect(host.textContent).not.toContain('Anyone who can open this web interface');
 
@@ -218,6 +219,15 @@ describe('PairingGroup', () => {
     root = createRoot(host);
     draw({ active: false, passwordSet: false });
     expect(host.textContent).not.toContain('Anyone who can open this web interface');
+  });
+
+  it('brings the note about a missing password back once hidden notices are shown again', () => {
+    draw({ active: false, passwordSet: false });
+    act(() => host.querySelector<HTMLButtonElement>('button[aria-label="Dismiss notice"]')!.click());
+    expect(host.textContent).not.toContain('Anyone who can open this web interface');
+
+    act(() => restoreNotices());
+    expect(host.textContent).toContain('Anyone who can open this web interface');
   });
 
   it('says the relay cannot be reached when nobody came, and asks again on request', () => {
@@ -271,7 +281,7 @@ describe('PairingGroup', () => {
     draw({ joinedAgo: 75, passwordSet: false });
     await act(async () => tile('Nothing entered over there yet?').click());
     expect(dialog()!.querySelectorAll('li[data-slot]')).toHaveLength(12);
-    expect(dialog()!.querySelector('[data-testid="words-open"]')!.textContent).toContain(
+    expect(dialog()!.querySelector('.glim-notice')!.textContent).toContain(
       'anyone who can reach this page can read these words',
     );
     expect(calls.filter((c) => c === 'POST /api/connect/reveal')).toHaveLength(1);
@@ -283,7 +293,7 @@ describe('PairingGroup', () => {
     draw({ joinedAgo: 75, passwordSet: false });
     await act(async () => tile('Nothing entered over there yet?').click());
     expect(dialog()!.querySelectorAll('li[data-slot]')).toHaveLength(12);
-    expect(dialog()!.querySelector('[data-testid="words-open"]')).toBeNull();
+    expect(dialog()!.querySelector('.glim-notice')).toBeNull();
   });
 
   it('lists this instance, the other instances and every phone, one row each', () => {

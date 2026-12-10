@@ -105,7 +105,7 @@ function buildSeries(buckets: VolumeBucket[], split: Split, t: (key: Translation
  * them. Its caveats go in the title's bubble, built from the data.
  */
 export function VolumeCard({ hue }: { hue?: number }) {
-  const { t } = useT();
+  const { t, locale } = useT();
   const [stored, setStored] = useUIState<string>('overview.volumeSpan', DEFAULT_SPAN);
   const [storedSplit, setSplit] = useUIState<Split>('overview.volumeSplit', 'total');
   const span = storedSpan(stored);
@@ -184,7 +184,6 @@ export function VolumeCard({ hue }: { hue?: number }) {
     setStored(`${n}${next}`);
   }
 
-  const locale = typeof document === 'undefined' ? '' : document.documentElement.lang;
   const byDay = data?.unit !== 'month';
   const fmt = useMemo(
     () =>

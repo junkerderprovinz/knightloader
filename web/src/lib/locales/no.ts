@@ -15,6 +15,8 @@ export const no: Dict = {
   'theme.system': 'System',
   'theme.toggle': 'Bytt tema',
   'lang.label': 'Språk',
+  'settings.region': 'Region',
+  'settings.regionHint': 'Hvordan datoer, klokkeslett og tall skrives.',
   'lang.open': 'Bytt språk',
   'lang.close': 'Lukk språkvelgeren',
 

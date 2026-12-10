@@ -13,6 +13,8 @@ export const hu: Dict = {
   'theme.system': 'Rendszer',
   'theme.toggle': 'Téma váltása',
   'lang.label': 'Nyelv',
+  'settings.region': 'Régió',
+  'settings.regionHint': 'Hogyan íródnak a dátumok, időpontok és számok.',
   'lang.open': 'Nyelv váltása',
   'lang.close': 'Nyelvválasztó bezárása',
 

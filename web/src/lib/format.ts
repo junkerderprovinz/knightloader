@@ -4,6 +4,7 @@
 // 1000 kB, the way disks, lines and hosters count them.
 
 import { isolate, ltr } from './bidi';
+import { pageLocale } from './region';
 
 function bytes(n: number): string {
   const u = ['B', 'kB', 'MB', 'GB', 'TB'];
@@ -35,7 +36,7 @@ export const fmtTotal = (n: number): string => ltr(n > 0 ? bytes(n) : '0 B');
 export function fmtGB(n: number): string {
   if (!n || n < 0) return ltr('0 GB');
   const gb = n / 1e9;
-  if (gb >= 1000) return ltr(`${Math.round(gb).toLocaleString()} GB`);
+  if (gb >= 1000) return ltr(`${Math.round(gb).toLocaleString(pageLocale() || undefined)} GB`);
   // "0.0 GB" for a few megabytes looks like a broken column.
   if (gb > 0 && gb < 0.1) return ltr('< 0.1 GB');
   return ltr(`${gb.toFixed(gb < 10 ? 1 : 0)} GB`);
@@ -140,12 +141,6 @@ const GO_ZERO_YEAR = 1;
 // long lists stutter.
 const dateFormats = new Map<string, { short: Intl.DateTimeFormat; year: Intl.DateTimeFormat }>();
 
-// <html lang> follows the language picker, which spares this module the i18n
-// provider. Empty means the runtime's default.
-function uiLocale(): string {
-  return document.documentElement.lang || '';
-}
-
 function dateFormat(locale: string) {
   let f = dateFormats.get(locale);
   if (!f) {
@@ -164,7 +159,7 @@ function dateFormat(locale: string) {
  * in full. Absent, unparseable and Go zero timestamps print as empty rather
  * than as "Invalid Date" or year one.
  */
-export function fmtDate(iso: string | undefined, locale = uiLocale()): string {
+export function fmtDate(iso: string | undefined, locale = pageLocale()): string {
   if (!iso) return '';
   const d = new Date(iso);
   if (Number.isNaN(d.getTime()) || d.getUTCFullYear() <= GO_ZERO_YEAR) return '';
@@ -191,7 +186,7 @@ export function fmtDateFull(iso: string | undefined): string {
   const d = new Date(iso);
   if (Number.isNaN(d.getTime()) || d.getUTCFullYear() <= GO_ZERO_YEAR) return '';
   return isolate(
-    new Intl.DateTimeFormat(uiLocale() || undefined, { dateStyle: 'full', timeStyle: 'medium' }).format(d),
+    new Intl.DateTimeFormat(pageLocale() || undefined, { dateStyle: 'full', timeStyle: 'medium' }).format(d),
   );
 }
 
@@ -212,7 +207,7 @@ function clockFormat(locale: string): Intl.DateTimeFormat {
  * event log, whose rows all fall within the tab's lifetime and need no date.
  * Empty for anything that is not a moment.
  */
-export function fmtClock(ms: number, locale = uiLocale()): string {
+export function fmtClock(ms: number, locale = pageLocale()): string {
   if (!Number.isFinite(ms) || ms <= 0) return '';
   return isolate(clockFormat(locale).format(new Date(ms)));
 }

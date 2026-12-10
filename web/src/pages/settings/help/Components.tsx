@@ -71,7 +71,7 @@ const errorText = (e: unknown) => String(e).replace(/^(Error|ApiError):\s*/, '')
  * them and the button that updates them now.
  */
 export function ComponentsCard({ deployment, hue }: { deployment: DeploymentInfo; hue: number }) {
-  const { t, lang } = useT();
+  const { t, locale } = useT();
   const { cfg, patch } = useDraft();
   const [tools, setTools] = useState<MediaToolsStatus | null>(null);
   const [jd, setJd] = useState<JDStatus | null>(null);
@@ -197,7 +197,7 @@ export function ComponentsCard({ deployment, hue }: { deployment: DeploymentInfo
       licenseUrl: 'https://github.com/denoland/deno/blob/main/LICENSE.md',
     }),
     ...(jd?.runtime ? [javaRow(t, jd, results.java)] : []),
-    jdRow(t, lang, jd, results.jdownloader, () => void onRetrySetup()),
+    jdRow(t, locale, jd, results.jdownloader, () => void onRetrySetup()),
     qbit,
     ...kit.flatMap((c) => kitRow(t, c)),
     ...(installer
@@ -378,7 +378,7 @@ function javaRow(t: Translate, jd: JDStatus, result?: ComponentResult): Componen
  * build sets up its own, with how far the download of the Java runtime that
  * runs it has come, and why a setup failed.
  */
-function jdMissing(t: Translate, lang: string, jd: JDStatus): Status {
+function jdMissing(t: Translate, locale: string, jd: JDStatus): Status {
   switch (jd.setup) {
     case 'starting': {
       const text = t('settings.resolvers.toolsJdStarting');
@@ -387,7 +387,7 @@ function jdMissing(t: Translate, lang: string, jd: JDStatus): Status {
       if (total <= 0 || done >= total) return { text };
       // Floored, so it never says 100 % before the last byte is in.
       const share = Math.floor((done * 100) / total) / 100;
-      return { text: `${text} · ${new Intl.NumberFormat(lang, { style: 'percent' }).format(share)}` };
+      return { text: `${text} · ${new Intl.NumberFormat(locale, { style: 'percent' }).format(share)}` };
     }
     case 'failed':
       return {
@@ -405,10 +405,10 @@ function jdMissing(t: Translate, lang: string, jd: JDStatus): Status {
  * has it install a waiting update, after which the card waits until it
  * answers again and shows its new revision.
  */
-function jdRow(t: Translate, lang: string, jd: JDStatus | null, result: ComponentResult | undefined, onRetry: () => void): ComponentsCardRow {
+function jdRow(t: Translate, locale: string, jd: JDStatus | null, result: ComponentResult | undefined, onRetry: () => void): ComponentsCardRow {
   // While the desktop build sets up its own JDownloader, or after that failed,
   // the row says so.
-  let s = jd && !jd.configured ? jdMissing(t, lang, jd) : null;
+  let s = jd && !jd.configured ? jdMissing(t, locale, jd) : null;
   if (!s) s = runStatus(t, result);
   if (!s && jd && !jd.reachable) s = { text: t('health.state.failed'), tone: 'fail' };
   else if (!s && jd?.updateWaits) s = { text: t('settings.info.updatesFound', { n: 1 }), tone: 'warn' };

@@ -13,6 +13,8 @@ export const zh: Dict = {
   'theme.system': '跟随系统',
   'theme.toggle': '切换主题',
   'lang.label': '语言',
+  'settings.region': '地区',
+  'settings.regionHint': '日期、时间和数字的写法。',
   'lang.open': '切换语言',
   'lang.close': '关闭语言选择器',
 

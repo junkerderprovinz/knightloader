@@ -13,6 +13,8 @@ export const vi: Dict = {
   'theme.system': 'Hệ thống',
   'theme.toggle': 'Đổi giao diện',
   'lang.label': 'Ngôn ngữ',
+  'settings.region': 'Khu vực',
+  'settings.regionHint': 'Cách viết ngày, giờ và số.',
   'lang.open': 'Đổi ngôn ngữ',
   'lang.close': 'Đóng bộ chọn ngôn ngữ',
 

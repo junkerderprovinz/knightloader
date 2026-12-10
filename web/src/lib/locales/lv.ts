@@ -13,6 +13,8 @@ export const lv: Dict = {
   'theme.system': 'Sistēmas',
   'theme.toggle': 'Mainīt tēmu',
   'lang.label': 'Valoda',
+  'settings.region': 'Reģions',
+  'settings.regionHint': 'Kā tiek rakstīti datumi, laiks un skaitļi.',
   'lang.open': 'Mainīt valodu',
   'lang.close': 'Aizvērt valodas izvēlni',
 

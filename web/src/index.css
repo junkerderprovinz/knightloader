@@ -5128,6 +5128,44 @@ a.glim-version-license {
     width: 0.875rem;
     height: 0.875rem;
   }
+  /* A flag is wider than a glyph: an emoji keeps its font's width, a drawn flag is 4:3. */
+  .glim-select-glyph:has(> .glim-flag) {
+    width: auto;
+    height: auto;
+  }
+  .glim-flag {
+    display: inline-block;
+    flex: none;
+    line-height: 1;
+  }
+  .glim-select-trigger {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-4);
+    width: 100%;
+    height: var(--btn-h);
+    padding: 0 var(--space-6);
+    border: 0;
+    border-radius: var(--radius-control);
+    background-color: var(--field-rest);
+    color: var(--stone-text);
+    font: inherit;
+    font-size: var(--text-body);
+    text-align: start;
+    cursor: pointer;
+    box-shadow: var(--field-sink);
+  }
+  /* A field, so the focus is the field's brightest step, not a ring. */
+  .glim-select-trigger:focus-visible {
+    outline: none;
+    background-color: var(--field-focus);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .glim-select-trigger {
+      transition: background-color var(--motion-content-dur) var(--motion-ease);
+    }
+  }
   .glim-select-indicator {
     display: inline-flex;
     color: var(--stone-text-sub);

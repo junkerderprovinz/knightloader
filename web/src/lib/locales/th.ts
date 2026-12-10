@@ -13,6 +13,8 @@ export const th: Dict = {
   'theme.system': 'ระบบ',
   'theme.toggle': 'สลับธีม',
   'lang.label': 'ภาษา',
+  'settings.region': 'ภูมิภาค',
+  'settings.regionHint': 'รูปแบบการเขียนวันที่ เวลา และตัวเลข',
   'lang.open': 'เปลี่ยนภาษา',
   'lang.close': 'ปิดตัวเลือกภาษา',
 

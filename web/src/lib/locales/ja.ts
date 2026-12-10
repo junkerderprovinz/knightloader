@@ -13,6 +13,8 @@ export const ja: Dict = {
   'theme.system': 'システム',
   'theme.toggle': 'テーマを切り替え',
   'lang.label': '言語',
+  'settings.region': '地域',
+  'settings.regionHint': '日付、時刻、数値の書き方です。',
   'lang.open': '言語を変更',
   'lang.close': '言語選択を閉じる',
 

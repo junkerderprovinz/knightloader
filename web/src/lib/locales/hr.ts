@@ -13,6 +13,8 @@ export const hr: Dict = {
   'theme.system': 'Sustav',
   'theme.toggle': 'Promijeni temu',
   'lang.label': 'Jezik',
+  'settings.region': 'Regija',
+  'settings.regionHint': 'Kako se pišu datumi, vrijeme i brojevi.',
   'lang.open': 'Promijeni jezik',
   'lang.close': 'Zatvori birač jezika',
 

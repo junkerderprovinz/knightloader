@@ -13,6 +13,8 @@ export const uk: Dict = {
   'theme.system': 'Системна',
   'theme.toggle': 'Перемкнути тему',
   'lang.label': 'Мова',
+  'settings.region': 'Регіон',
+  'settings.regionHint': 'Як записуються дати, час і числа.',
   'lang.open': 'Змінити мову',
   'lang.close': 'Закрити вибір мови',
 

@@ -3,6 +3,7 @@ import { Dropdown, type DropdownOption } from '../../../components/Dropdown';
 import {  } from '../../../components/ui';
 import { resumeSchedule, suspendSchedule, type ScheduleSuspension } from '../../../lib/api';
 import { useT } from '../../../lib/i18n';
+import { pageLocale } from '../../../lib/region';
 import { useToast } from '../../../lib/toast';
 import { SettingRow } from '../controls';
 
@@ -35,7 +36,7 @@ function spanOf(choice: Choice): { minutes: number } | { until: string } | null 
 
 /** fmtUntil names the end by its clock time, with the weekday when it is not today. */
 export function fmtUntil(until: Date): string {
-  const locale = document.documentElement.lang || undefined;
+  const locale = pageLocale() || undefined;
   const today = until.toDateString() === new Date().toDateString();
   return new Intl.DateTimeFormat(locale, {
     weekday: today ? undefined : 'short',

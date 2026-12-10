@@ -13,6 +13,8 @@ export const gl: Dict = {
   'theme.system': 'Sistema',
   'theme.toggle': 'Cambiar o tema',
   'lang.label': 'Idioma',
+  'settings.region': 'Rexión',
+  'settings.regionHint': 'Como se escriben as datas, as horas e os números.',
   'lang.open': 'Cambiar idioma',
   'lang.close': 'Pechar o selector de idioma',
 
