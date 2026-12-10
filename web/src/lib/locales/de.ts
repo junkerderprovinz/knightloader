@@ -1928,7 +1928,7 @@ export const de: Dict = {
   'settings.info.updateError.nothingNewer': 'Es gibt keine neuere Version zum Installieren.',
   'settings.info.updateError.fromStore': 'Die Updates für diese Kopie installiert Flatpak.',
   'settings.info.updateError.taskUnavailable': 'Windows konnte die Update-Aufgabe nicht starten.',
-  'settings.info.updateError.taskEnded': 'Die Update-Aufgabe hat aufgehört, bevor die neue Version an ihrem Platz war. Das Log dazu, update.log, liegt im Ordner KnightLoader unter ProgramData.',
+  'settings.info.updateError.taskEnded': 'Die Update-Aufgabe hat aufgehört, bevor die neue Version installiert war. Das Log dazu, update.log, liegt im Ordner KnightLoader unter ProgramData.',
   'settings.info.updateError.refused': 'Das Update braucht die Erlaubnis eines Administrators, und die wurde verweigert.',
   'settings.info.updateError.notReady': 'Keine heruntergeladene Version wartet auf einen Neustart.',
   'settings.info.updateError.shuttingDown': 'KnightLoader wird schon beendet.',
