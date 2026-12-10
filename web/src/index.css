@@ -1911,21 +1911,6 @@ body {
   display: none;
 }
 
-/* The notch badge overhangs its card's top edge by 12px, and a scrolling
- * column clips there. The room goes to the first card that has a badge rather
- * than to the column, so pages without one still start on the sidebar's line.
- * "First" means no painted sibling before it: PageHeader renders an sr-only
- * header first, which `:first-child` would count. Up to three depths, because
- * a page either wraps its cards or is a card itself, and a settings page sits
- * in the box its tab slides in with (pages/Settings.tsx). At the third depth
- * the box has to come first too, or the first card of a row further down the
- * page, such as the Overview's Recent, starts lower than its neighbour. */
-.glim-column-top > .glim-card:has(.glim-section-badge):not(:not(.sr-only) ~ *),
-.glim-column-top > * > .glim-card:has(.glim-section-badge):not(:not(.sr-only) ~ *),
-.glim-column-top > * > :not(:not(.sr-only) ~ *) > .glim-card:has(.glim-section-badge):not(:not(.sr-only) ~ *) {
-  margin-top: 0.75rem;
-}
-
 /* The drag lift (GlimStone, "Reordering by dragging"): the held item floats
    under the pointer, the others shift aside while it passes, and on release it
    settles into the gap they left. A script sets only each item's `translate`;
@@ -8511,24 +8496,8 @@ a.glim-version-license {
     }
   }
 }
-/* KnightLoader's cards carry their title in a notch over their top edge, so
-   the page beside the navigation keeps half the 22px badge above its first
-   card and the badge meets the rail's top line. The back link on a phone keeps
-   the notch clear of it. */
-.glim-settings-page {
-  padding-top: 11px;
-}
-/* GlimStone sticks the settings list at top: 0, and a sticky box never rises
-   above its line, so the negative margin that gives the list room for its
-   focus ring and the tiles' shadow would leave the first entry that inset
-   below the rail's top line. Sticking the list the inset above the line keeps
-   the entry on it, at rest and while the page scrolls. */
-[data-settings-content] .glim-settings-nav {
-  top: calc(-1 * var(--space-2));
-}
-[data-settings-content] .glim-settings-tiles {
-  top: calc(-1 * var(--space-6));
-}
+/* The back link stands over the first card, whose badge rises half its height
+   above the card's edge. */
 .glim-settings-page > .glim-settings-back {
   margin-block-end: var(--space-8);
 }

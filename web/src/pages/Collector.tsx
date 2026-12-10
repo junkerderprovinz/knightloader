@@ -355,10 +355,8 @@ export function Collector() {
       <PageHeader title={t('nav.collector')} />
 
       {/* Two cards of equal height through the row's default stretch, as low
-          as the form needs; AddLinksForm takes the free width. The cards sit
-          deeper than .glim-column-top reaches in index.css, so the row keeps
-          the room their badges overhang the top edge by. */}
-      <div className="flex min-w-0 shrink-0 flex-col gap-4 pt-3 lg:flex-row">
+          as the form needs; AddLinksForm takes the free width. */}
+      <div className="flex min-w-0 shrink-0 flex-col gap-4 lg:flex-row">
         <div className="min-w-0 flex-1">
           <AddLinksForm
             pkg={pkg}
