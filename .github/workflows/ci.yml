@@ -225,9 +225,16 @@ jobs:
         run: go vet ./...
 
       # RARLAB's UnRAR, so the tests that unpack through it run here rather
-      # than skip (internal/extract/unrar_test.go).
+      # than skip (internal/extract/unrar_test.go). It is the build the desktop
+      # app ships, since the runner image's package sources come and go.
       - name: UnRAR
-        run: sudo apt-get -o Acquire::Retries=5 update -q && sudo apt-get -o Acquire::Retries=5 install -yq unrar
+        run: |
+          url=$(jq -r '."linux-amd64".url' desktop/unrar.json)
+          sum=$(jq -r '."linux-amd64".sha256' desktop/unrar.json)
+          curl -fsSL --retry 5 -o "$RUNNER_TEMP/rar.tar.gz" "$url"
+          echo "$sum  $RUNNER_TEMP/rar.tar.gz" | sha256sum -c -
+          tar -xzf "$RUNNER_TEMP/rar.tar.gz" -C "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/rar" >> "$GITHUB_PATH"
 
       # CGO_ENABLED=0 as in the shipped binary, so a cgo-only dependency fails
       # here rather than in the image build. No package takes more than a few
