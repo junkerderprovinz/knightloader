@@ -112,7 +112,7 @@ func registerLifecycle(reg *Registry, a *app.App) {
 		})
 
 	reg.Add(http.MethodPost, "/api/system/update-install",
-		"desktop: download the newest release now and put it in place for the next start or a restart",
+		"desktop: download the newest release now, put it in place and restart into it",
 		func(w http.ResponseWriter, r *http.Request) {
 			if a.InstallUpdate == nil {
 				http.Error(w, "only the desktop build installs its own updates", http.StatusNotImplemented)

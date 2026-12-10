@@ -88,6 +88,17 @@ func (u *Updater) Cleanup() {
 	}
 }
 
+// Leftover reports whether a program an update replaced still waits beside
+// the new one for Cleanup.
+func (u *Updater) Leftover() bool {
+	target, err := u.target()
+	if err != nil {
+		return false
+	}
+	old, _ := filepath.Glob(target + ".old*")
+	return len(old) > 0
+}
+
 func (u *Updater) target() (string, error) {
 	if u.Path != "" {
 		return u.Path, nil

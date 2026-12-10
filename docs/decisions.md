@@ -243,9 +243,10 @@ a new image, never at run time. The self-test does not take a Deno on disk as pr
 
 **Built:** a desktop app that downloads a newer release in the background once
 a day, checks it against the release's `checksums.txt` and puts it in place of
-the program for the next start. The switch is on from the start. Once a new
-version is in place, **Restart for** on the Version card ends the program and
-starts the new one.
+the program for the next start. The switch is on from the start. **Update now**
+on the Version card fetches the new version at once and restarts into it, and
+once one waits, **Restart now** there or on the note ends the program and starts
+the new one.
 
 **Not built:** a restart nobody asked for, and a code signature check.
 

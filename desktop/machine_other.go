@@ -17,6 +17,10 @@ func machineData() (string, error) {
 	return "", errors.New("only Windows has a folder for all users")
 }
 
+func runUpdateTask(context.Context, func(update.Progress)) error {
+	return errTaskUnavailable
+}
+
 func runElevatedUpdate(context.Context, func(update.Progress)) error {
 	return errors.New("only Windows has a copy installed for all users")
 }
