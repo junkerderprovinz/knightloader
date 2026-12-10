@@ -92,6 +92,8 @@ export function VersionCard({ deployment, hue }: { deployment: DeploymentInfo; h
 
   const onCheck = useCallback(async () => {
     setChecking(true);
+    // A failed update outranks every check, so looking again starts afresh.
+    setProgress((p) => (p?.state === 'failed' ? null : p));
     let next: UpdateCheck;
     try {
       next = await fetchUpdateCheck();

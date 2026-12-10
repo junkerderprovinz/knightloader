@@ -340,6 +340,18 @@ describe('updating the desktop build from the Version card', () => {
     expect(line()).toBe('Check failed');
     expect(note()).not.toBe('');
   });
+
+  it('offers Update now again after a failed update once the next check finds the release', async () => {
+    await draw({}, DESKTOP);
+    await checkNow();
+    answers['/api/system/update-install'] = { state: 'failed', error: 'the update task ended' };
+    await act(async () => button(card('Version'), 'Update now').click());
+    expect(line()).toBe('Check failed');
+
+    await checkNow();
+    expect(line()).toBe('Update to 1.9.0 available');
+    expect(buttons(card('Version'))).toEqual(["What's new", 'Update now']);
+  });
 });
 
 describe('the Components card', () => {
