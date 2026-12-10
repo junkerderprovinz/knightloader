@@ -1,7 +1,6 @@
 // src/vendor/glimstone.js is the glimstone.js of GlimStone's plugin zip, the
-// release GLIMSTONE_VERSION in src/appearance.js names. The web-ext lint step
-// lets its innerHTML assignments through for that file alone, so the file is
-// pinned by hash: an edit to it fails here instead of slipping past the linter.
+// release GLIMSTONE_VERSION in src/appearance.js names, pinned by hash so the
+// add-on stores review the file GlimStone published and nothing edited into it.
 //
 // Run by CI and by hand: `node extension/check-glimstone-vendor.mjs`.
 import { createHash } from 'node:crypto';
@@ -15,6 +14,7 @@ const problems = [];
 const RELEASES = {
   '5.0.9': '4d1a7a5c2c2de0ccf9654e7bf197915e046648261debeadda13ae26afeb9224b',
   '5.1.0': 'd476442a25129bc2838f5e86d3cf00490dbd52ce189a76e7285e391ecc3d8c8f',
+  '5.1.1': '8a1a088265eb04e2121405335f7be566ed15e3f282aca4b743547cfe3626716d',
 };
 
 const version = readFileSync(join(here, 'src', 'appearance.js'), 'utf8').match(/const GLIMSTONE_VERSION = '([^']+)'/)?.[1];

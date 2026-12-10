@@ -319,21 +319,23 @@ body {
      reads at 4.5:1 on the hue's own wash. Paused uses neutral; its label and
      resume control tell it apart. */
   --status-info-text: light-dark(oklch(0.5 0.1 86.7), #FCC419);
-  --status-info-bg: light-dark(oklch(0.5 0.1 86.7 / 0.12), rgba(252, 196, 25, 0.13));
+  --status-info-bg: light-dark(oklch(0.5 0.1 86.7 / 0.08), rgba(252, 196, 25, 0.13));
   --status-info-solid: light-dark(#A87D00, #FCC419);
-  --status-ok-text: light-dark(oklch(0.46 0.11 152), oklch(0.8 0.13 152));
+  --status-ok-text: light-dark(oklch(0.435 0.11 152), oklch(0.8 0.13 152));
   --status-ok-bg: light-dark(color-mix(in srgb, var(--status-ok-solid) 11%, transparent), color-mix(in srgb, var(--status-ok-solid) 13%, transparent));
+  --status-ok-bg-soft: light-dark(color-mix(in srgb, var(--status-ok-solid) 5%, transparent), color-mix(in srgb, var(--status-ok-solid) 6%, transparent));
   --status-ok-solid: light-dark(oklch(0.5 0.12 152), oklch(0.8 0.13 152));
   /* A state button is a soft wash of its hue under the hue's own text, a
      little deeper under the pointer. */
   --status-ok-wash: color-mix(in srgb, var(--status-ok-solid) 17%, transparent);
-  --status-ok-wash-hover: color-mix(in srgb, var(--status-ok-solid) 26%, transparent);
-  --status-fail-text: light-dark(oklch(0.48 0.17 25), oklch(0.78 0.12 22));
+  --status-ok-wash-hover: light-dark(color-mix(in srgb, var(--status-ok-solid) 24%, transparent), color-mix(in srgb, var(--status-ok-solid) 22%, transparent));
+  --status-fail-text: light-dark(oklch(0.46 0.17 25), oklch(0.78 0.12 22));
   --status-fail-bg: light-dark(color-mix(in srgb, var(--status-fail-solid) 8%, transparent), color-mix(in srgb, var(--status-fail-solid) 14%, transparent));
+  --status-fail-bg-soft: light-dark(color-mix(in srgb, var(--status-fail-solid) 5%, transparent), color-mix(in srgb, var(--status-fail-solid) 6%, transparent));
   --status-fail-solid: light-dark(oklch(0.53 0.18 25), oklch(0.74 0.14 22));
   --status-fail-wash: color-mix(in srgb, var(--status-fail-solid) 17%, transparent);
-  --status-fail-wash-hover: color-mix(in srgb, var(--status-fail-solid) 26%, transparent);
-  --status-warn-text: light-dark(oklch(0.48 0.12 52), oklch(0.78 0.14 55));
+  --status-fail-wash-hover: light-dark(color-mix(in srgb, var(--status-fail-solid) 24%, transparent), color-mix(in srgb, var(--status-fail-solid) 22%, transparent));
+  --status-warn-text: light-dark(oklch(0.46 0.12 52), oklch(0.79 0.14 55));
   --status-warn-bg: light-dark(color-mix(in srgb, var(--status-warn-solid) 8%, transparent), color-mix(in srgb, var(--status-warn-solid) 12%, transparent));
   /* Opaque, for a chip on a row that already carries a fill. */
   --status-warn-bg-strong: light-dark(#fff2e8, #36231a);
@@ -342,8 +344,8 @@ body {
   --status-warn-bg-soft: light-dark(color-mix(in srgb, var(--status-warn-solid) 5%, transparent), color-mix(in srgb, var(--status-warn-solid) 6%, transparent));
   --status-warn-solid: light-dark(oklch(0.56 0.14 52), oklch(0.78 0.14 55));
   --status-warn-wash: color-mix(in srgb, var(--status-warn-solid) 17%, transparent);
-  --status-warn-wash-hover: color-mix(in srgb, var(--status-warn-solid) 26%, transparent);
-  --status-neutral-text: light-dark(#6e6e6e, #a8a8a8);
+  --status-warn-wash-hover: light-dark(color-mix(in srgb, var(--status-warn-solid) 24%, transparent), color-mix(in srgb, var(--status-warn-solid) 22%, transparent));
+  --status-neutral-text: light-dark(#636363, #a8a8a8);
   --status-neutral-bg: light-dark(rgba(0, 0, 0, 0.045), rgba(255, 255, 255, 0.05));
   --status-neutral-solid: #8d8d8d;
 
