@@ -4763,7 +4763,7 @@ export const en = {
   'componentsCard.about.qbit': 'Downloads torrents',
   'componentsCard.about.age': 'Seals calls for the device they are meant for, with post-quantum keys.',
   'componentsCard.about.yggdrasil': 'Used when devices connect directly, through the project relay or your own.',
-  'versionCard.restart': 'Restart for {version}',
+  'versionCard.restartNow': 'Restart now',
   'versionCard.unchecked': 'Not checked yet',
   'versionCard.anyStore': 'Updates come through the store you got the app from.',
   'versionCard.direct': 'New versions come as a download on the release page.',

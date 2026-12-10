@@ -296,7 +296,7 @@ describe('updating the desktop build from the Version card', () => {
     answers['/api/system/update-install'] = { state: 'ready', version: '1.9.0' };
     await wait(600);
     expect(line()).toBe('1.9.0 is ready');
-    expect(buttons(card('Version'))).toEqual(["What's new", 'Restart for 1.9.0']);
+    expect(buttons(card('Version'))).toEqual(["What's new", 'Restart now']);
   });
 
   it('offers to restart into a downloaded version', async () => {
@@ -304,8 +304,8 @@ describe('updating the desktop build from the Version card', () => {
     answers['POST /api/system/update-restart'] = { status: 'restarting' };
     await draw({ autoUpdate: true }, DESKTOP);
     expect(line()).toBe('1.9.0 is ready');
-    expect(buttons(card('Version'))).toEqual(["What's new", 'Restart for 1.9.0']);
-    await act(async () => button(actions(card('Version')), 'Restart for 1.9.0').click());
+    expect(buttons(card('Version'))).toEqual(["What's new", 'Restart now']);
+    await act(async () => button(actions(card('Version')), 'Restart now').click());
     expect(asked).toContain('POST /api/system/update-restart');
   });
 

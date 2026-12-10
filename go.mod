@@ -12,6 +12,7 @@ require (
 	github.com/coder/websocket v1.8.15
 	github.com/dop251/goja v0.0.0-20261203221755-2444fb574d84
 	github.com/dsnet/compress v0.0.2-0.20230904184137-39efe44ab707
+	github.com/go-ole/go-ole v1.3.0
 	github.com/jlaffaye/ftp v0.2.4
 	github.com/junkerderprovinz/parleyport v1.5.0
 	github.com/klauspost/compress v1.20.5

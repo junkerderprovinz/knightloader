@@ -4531,7 +4531,7 @@ export const he: Dict = {
   'componentsCard.about.qbit': 'מוריד טורנטים',
   'componentsCard.about.age': 'חותם את הקריאות עבור המכשיר שהן מיועדות לו, במפתחות פוסט-קוונטיים.',
   'componentsCard.about.yggdrasil': 'משמש כשמכשירים מתחברים ישירות דרך ממסר הפרויקט או הממסר שלך.',
-  'versionCard.restart': 'הפעלה מחדש לגרסה {version}',
+  'versionCard.restartNow': 'הפעל מחדש עכשיו',
   'versionCard.unchecked': 'עוד לא נבדק',
   'versionCard.anyStore': 'העדכונים מגיעים מהחנות שממנה התקנת את האפליקציה.',
   'versionCard.direct': 'גרסאות חדשות זמינות להורדה בדף הגרסאות.',

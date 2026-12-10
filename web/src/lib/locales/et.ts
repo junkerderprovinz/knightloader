@@ -4505,7 +4505,7 @@ export const et: Dict = {
   'componentsCard.about.qbit': 'Laadib torrenteid alla',
   'componentsCard.about.age': 'Pitseerib päringud seadmele, millele need on mõeldud, kvantkindlate võtmetega.',
   'componentsCard.about.yggdrasil': 'Kasutatakse, kui seadmed ühenduvad otse projekti edastaja või sinu enda edastaja kaudu.',
-  'versionCard.restart': 'Taaskäivita versiooni {version} jaoks',
+  'versionCard.restartNow': 'Taaskäivita kohe',
   'versionCard.unchecked': 'Pole veel kontrollitud',
   'versionCard.anyStore': 'Uuendused tulevad poe kaudu, kust rakenduse said.',
   'versionCard.direct': 'Uued versioonid saab alla laadida väljalasete lehelt.',

@@ -4514,7 +4514,7 @@ export const vi: Dict = {
   'componentsCard.about.qbit': 'Tải torrent',
   'componentsCard.about.age': 'Niêm phong các lệnh gọi cho đúng thiết bị nhận, bằng khóa hậu lượng tử.',
   'componentsCard.about.yggdrasil': 'Được dùng khi các thiết bị kết nối trực tiếp qua relay của dự án hoặc relay của riêng bạn.',
-  'versionCard.restart': 'Khởi động lại để dùng {version}',
+  'versionCard.restartNow': 'Khởi động lại ngay',
   'versionCard.unchecked': 'Chưa kiểm tra',
   'versionCard.anyStore': 'Bản cập nhật đến qua cửa hàng nơi bạn tải ứng dụng.',
   'versionCard.direct': 'Phiên bản mới có trên trang phát hành để tải xuống.',

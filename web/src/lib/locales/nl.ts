@@ -4497,7 +4497,7 @@ export const nl: Dict = {
   'componentsCard.about.qbit': 'Downloadt torrents',
   'componentsCard.about.age': 'Verzegelt aanroepen voor het apparaat waarvoor ze bedoeld zijn, met post-kwantumsleutels.',
   'componentsCard.about.yggdrasil': 'Gebruikt wanneer apparaten rechtstreeks verbinden via de projectrelay of je eigen relay.',
-  'versionCard.restart': 'Herstarten voor {version}',
+  'versionCard.restartNow': 'Nu herstarten',
   'versionCard.unchecked': 'Nog niet gecontroleerd',
   'versionCard.anyStore': 'Updates komen via de store waar je de app vandaan hebt.',
   'versionCard.direct': 'Nieuwe versies download je op de releasepagina.',

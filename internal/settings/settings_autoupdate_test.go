@@ -5,6 +5,7 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+	"time"
 )
 
 func TestTheUpdateSwitchCanLiveInAFileOfItsOwn(t *testing.T) {
@@ -98,5 +99,42 @@ func TestTurningTheSwitchKeepsTheInstallersLanguage(t *testing.T) {
 	}
 	if got := strings.TrimSpace(string(body)); got != `{"autoUpdate":false,"language":"de"}` {
 		t.Errorf("shared file = %s", got)
+	}
+}
+
+// Update now on the copy installed for all users leaves its request in the
+// shared file, where the task that does the update reads it.
+func TestAnUpdateRequestKeepsTheSwitchAndTheLanguage(t *testing.T) {
+	shared := filepath.Join(t.TempDir(), "machine.json")
+	if err := os.WriteFile(shared, []byte("{\"autoUpdate\":false,\"language\":\"de\"}\r\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	at := time.Date(2026, 11, 29, 14, 3, 7, 250_000_000, time.Local)
+	if err := RequestUpdate(shared, at); err != nil {
+		t.Fatal(err)
+	}
+
+	if got := UpdateRequested(shared); !got.Equal(at) {
+		t.Errorf("the request reads as %v, want %v", got, at)
+	}
+	if ReadAutoUpdate(shared) {
+		t.Error("the request turned the switch on")
+	}
+	if body, _ := os.ReadFile(shared); !strings.Contains(string(body), `"language":"de"`) {
+		t.Errorf("the request lost the language: %s", body)
+	}
+}
+
+func TestAFileWithoutARequestReadsAsNone(t *testing.T) {
+	dir := t.TempDir()
+	plain := filepath.Join(dir, "plain.json")
+	os.WriteFile(plain, []byte(`{"autoUpdate":true}`), 0o644)
+	corrupt := filepath.Join(dir, "corrupt.json")
+	os.WriteFile(corrupt, []byte(`{"updateRequested":"yesterday"}`), 0o644)
+
+	for _, path := range []string{plain, corrupt, filepath.Join(dir, "missing.json")} {
+		if got := UpdateRequested(path); !got.IsZero() {
+			t.Errorf("%s holds a request for %v", filepath.Base(path), got)
+		}
 	}
 }

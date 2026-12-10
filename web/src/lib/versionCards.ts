@@ -113,7 +113,8 @@ export function versionCardText(t: Translate, locale: string): VersionCardText {
       t('versionCard.downloading', { percent: (percent / 100).toLocaleString(locale, { style: 'percent' }) }),
     ready: (version) => t('versionCard.ready', { version }),
     update: t('versionCard.update'),
-    restart: (version) => t('versionCard.restart', { version }),
+    // The line beside the button names the version already.
+    restart: () => t('versionCard.restartNow'),
     guide: t('versionCard.guide'),
     store: (store) => t('versionCard.store', { store }),
     anyStore: t('versionCard.anyStore'),

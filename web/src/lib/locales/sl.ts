@@ -4513,7 +4513,7 @@ export const sl: Dict = {
   'componentsCard.about.qbit': 'Prenaša torrente',
   'componentsCard.about.age': 'Zapečati klice za napravo, ki so ji namenjeni, s postkvantnimi ključi.',
   'componentsCard.about.yggdrasil': 'Uporablja se, ko se naprave povežejo neposredno prek projektnega relaya ali tvojega lastnega.',
-  'versionCard.restart': 'Znova zaženi za {version}',
+  'versionCard.restartNow': 'Znova zaženi zdaj',
   'versionCard.unchecked': 'Še ni preverjeno',
   'versionCard.anyStore': 'Posodobitve prihajajo prek trgovine, iz katere imaš aplikacijo.',
   'versionCard.direct': 'Nove različice so za prenos na strani izdaj.',

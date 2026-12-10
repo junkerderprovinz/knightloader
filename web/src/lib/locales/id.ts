@@ -4514,7 +4514,7 @@ export const id: Dict = {
   'componentsCard.about.qbit': 'Mengunduh torrent',
   'componentsCard.about.age': 'Menyegel panggilan untuk perangkat yang dituju, dengan kunci pasca-kuantum.',
   'componentsCard.about.yggdrasil': 'Dipakai saat perangkat terhubung langsung melalui relay proyek atau relay milik Anda sendiri.',
-  'versionCard.restart': 'Mulai ulang untuk {version}',
+  'versionCard.restartNow': 'Mulai ulang sekarang',
   'versionCard.unchecked': 'Belum diperiksa',
   'versionCard.anyStore': 'Pembaruan datang lewat toko tempat kamu mendapatkan aplikasi ini.',
   'versionCard.direct': 'Versi baru tersedia untuk diunduh di halaman rilis.',

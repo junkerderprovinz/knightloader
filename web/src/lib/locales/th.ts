@@ -4513,7 +4513,7 @@ export const th: Dict = {
   'componentsCard.about.qbit': 'ดาวน์โหลดทอร์เรนต์',
   'componentsCard.about.age': 'ผนึกคำเรียกสำหรับอุปกรณ์ที่เป็นปลายทาง ด้วยกุญแจที่ทนต่อควอนตัม',
   'componentsCard.about.yggdrasil': 'ใช้เมื่ออุปกรณ์เชื่อมต่อกันโดยตรงผ่านรีเลย์ของโครงการหรือรีเลย์ของคุณเอง',
-  'versionCard.restart': 'รีสตาร์ตเพื่อใช้ {version}',
+  'versionCard.restartNow': 'รีสตาร์ตตอนนี้',
   'versionCard.unchecked': 'ยังไม่ได้ตรวจ',
   'versionCard.anyStore': 'อัปเดตมาจากสโตร์ที่คุณติดตั้งแอปนี้',
   'versionCard.direct': 'เวอร์ชันใหม่ดาวน์โหลดได้ที่หน้ารีลีส',

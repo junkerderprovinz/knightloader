@@ -17,6 +17,7 @@ import (
 	"golang.org/x/sys/windows"
 
 	"github.com/junkerderprovinz/knightloader/internal/buildinfo"
+	"github.com/junkerderprovinz/knightloader/internal/schedtask"
 	"github.com/junkerderprovinz/knightloader/internal/settings"
 	"github.com/junkerderprovinz/knightloader/internal/update"
 )
@@ -50,8 +51,9 @@ func machineData() (string, error) {
 // updateInstalled is what the scheduled task runs as the system account, and
 // Update now as an administrator, both of whom may write to Program Files: one
 // update of the installed copy, without a window, logged beside the switch the
-// task obeys. Update now passes now, which goes past the switch and keeps a
-// record of the run for the window that asked.
+// task obeys. Update now passes now, or leaves its request in the switch file
+// when it starts the task, which goes past the switch and keeps a record of
+// the run for the window that asked.
 func updateInstalled(now bool) error {
 	dir, err := machineData()
 	if err != nil {
@@ -61,6 +63,13 @@ func updateInstalled(now bool) error {
 	if !isInstalled() {
 		logger.Printf("update: this is not the copy installed for all users, so --update leaves it alone")
 		return errors.New("not the installed copy")
+	}
+	// The installer opens the task too, but an older installation kept
+	// current by the task alone never runs it again.
+	if opened, err := schedtask.AllowSignedIn(updateTask()); err != nil {
+		logger.Printf("update: signed-in users cannot start %s: %v", updateTask(), err)
+	} else if opened {
+		logger.Printf("update: signed-in users may start %s from here on", updateTask())
 	}
 
 	up := newUpdater(logger.Printf, func(string) {})
@@ -72,10 +81,11 @@ func updateInstalled(now bool) error {
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), time.Hour)
 	defer cancel()
-	if now {
-		return up.updateNow(ctx, filepath.Join(dir, progressFile))
+	record, switchFile := filepath.Join(dir, progressFile), filepath.Join(dir, machineSettingsFile)
+	if now || requested(switchFile, record, time.Now()) {
+		return up.updateNow(ctx, record)
 	}
-	if !settings.ReadAutoUpdate(filepath.Join(dir, machineSettingsFile)) {
+	if !settings.ReadAutoUpdate(switchFile) {
 		logger.Printf("update: Update automatically is off, so this run does nothing")
 		return nil
 	}
@@ -111,6 +121,29 @@ const (
 	seeMaskNoCloseProcess = 0x40
 	seeMaskFlagNoUI       = 0x400
 )
+
+// runUpdateTask is Update now through the scheduled task: it leaves the
+// request where the task reads its switch, starts the task as the person
+// signed in, which the installer allows, and follows the record the task
+// keeps. An error the task gives before it runs wraps errTaskUnavailable.
+func runUpdateTask(ctx context.Context, progress func(update.Progress)) error {
+	dir, err := machineData()
+	if err != nil {
+		return fmt.Errorf("%w: %v", errTaskUnavailable, err)
+	}
+	started := time.Now()
+	if err := settings.RequestUpdate(filepath.Join(dir, machineSettingsFile), started); err != nil {
+		return fmt.Errorf("%w: %v", errTaskUnavailable, err)
+	}
+	name := updateTask()
+	if err := schedtask.Run(name); err != nil {
+		return fmt.Errorf("%w: %v", errTaskUnavailable, err)
+	}
+	return followTask(ctx, filepath.Join(dir, progressFile), started, progress, func() bool {
+		running, err := schedtask.Running(name)
+		return err == nil && running
+	})
+}
 
 // runElevatedUpdate starts this program as an administrator to run Update
 // now, so Windows asks for permission first, and follows the record that run
@@ -157,16 +190,6 @@ func runElevatedUpdate(ctx context.Context, progress func(update.Progress)) erro
 		return errors.New(p.Error)
 	}
 	return fmt.Errorf("the update ended with exit code %d", code)
-}
-
-// recordSince reads the record at path unless an earlier run left it.
-func recordSince(path string, started time.Time) (update.Progress, bool) {
-	info, err := os.Stat(path)
-	if err != nil || info.ModTime().Before(started) {
-		return update.Progress{}, false
-	}
-	p, err := readProgress(path)
-	return p, err == nil
 }
 
 // startElevated runs exe with params through the runas verb and returns the

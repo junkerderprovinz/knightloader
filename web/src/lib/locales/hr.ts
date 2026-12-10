@@ -4528,7 +4528,7 @@ export const hr: Dict = {
   'componentsCard.about.qbit': 'Preuzima torrente',
   'componentsCard.about.age': 'Pečati pozive za uređaj kojem su namijenjeni, postkvantnim ključevima.',
   'componentsCard.about.yggdrasil': 'Koristi se kad se uređaji izravno povežu preko releja projekta ili vašeg vlastitog.',
-  'versionCard.restart': 'Ponovno pokreni za {version}',
+  'versionCard.restartNow': 'Ponovno pokreni sada',
   'versionCard.unchecked': 'Još nije provjereno',
   'versionCard.anyStore': 'Ažuriranja stižu preko trgovine iz koje imaš aplikaciju.',
   'versionCard.direct': 'Nove verzije preuzimaju se sa stranice izdanja.',

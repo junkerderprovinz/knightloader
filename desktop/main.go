@@ -45,7 +45,7 @@ func main() {
 		}
 		return
 	}
-	waitForPrevious(os.Args)
+	restarted := waitForPrevious(os.Args)
 
 	// Must be set before app.New; the default is "container".
 	buildinfo.Deployment = "desktop"
@@ -173,6 +173,7 @@ func main() {
 		}
 	}
 	up := newUpdater(log.Printf, func(version string) { tray.emit(updateReadyEvent, version) })
+	up.restart = func() bool { return a.RestartIntoUpdate() }
 	a.UpdateReady = up.readyVersion
 	updateCtx, stopUpdates := context.WithCancel(context.Background())
 	a.InstallUpdate = func() error { return up.install(updateCtx, installed) }
@@ -246,7 +247,8 @@ func main() {
 		Frameless:        runtime.GOOS != "darwin",
 		BackgroundColour: tray.ground(),
 		URL:              startURL(installerLanguage()),
-		Hidden:           tray.effectiveStartHidden(),
+		// A restart comes from a click in the window, which comes back.
+		Hidden: tray.effectiveStartHidden() && !restarted,
 	})
 	tray.attach(wails, window)
 	popup.attach(wails, tray)

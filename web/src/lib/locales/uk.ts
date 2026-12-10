@@ -4515,7 +4515,7 @@ export const uk: Dict = {
   'componentsCard.about.qbit': 'Завантажує торенти',
   'componentsCard.about.age': 'Запечатує запити для пристрою, якому вони призначені, постквантовими ключами.',
   'componentsCard.about.yggdrasil': 'Використовується, коли пристрої з’єднуються напряму через реле проєкту або ваше власне.',
-  'versionCard.restart': 'Перезапустити для {version}',
+  'versionCard.restartNow': 'Перезапустити зараз',
   'versionCard.unchecked': 'Ще не перевірено',
   'versionCard.anyStore': 'Оновлення надходять через магазин, з якого в тебе застосунок.',
   'versionCard.direct': 'Нові версії можна завантажити на сторінці релізів.',

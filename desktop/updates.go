@@ -16,6 +16,8 @@ import (
 	"github.com/junkerderprovinz/knightloader/internal/buildinfo"
 	"github.com/junkerderprovinz/knightloader/internal/flatpak"
 	"github.com/junkerderprovinz/knightloader/internal/fsretry"
+	"github.com/junkerderprovinz/knightloader/internal/schedtask"
+	"github.com/junkerderprovinz/knightloader/internal/settings"
 	"github.com/junkerderprovinz/knightloader/internal/update"
 )
 
@@ -34,16 +36,31 @@ const checkEvery = 24 * time.Hour
 // open window can say so.
 const updateReadyEvent = "updateReady"
 
-// updateElevated runs Update now for the copy installed for all users in a
-// process that may replace it, and passes on how far that run has come. The
-// tests stand in for it, and for installedVersion.
+// updateThroughTask runs Update now for the copy installed for all users
+// through the installer's scheduled task and passes on how far it has come.
+// Where signed-in users may not start the task, updateElevated asks Windows
+// for an administrator instead. The tests stand in for all of these.
 var (
-	updateElevated   = runElevatedUpdate
-	installedVersion = func() string { return update.InstalledVersion(product) }
+	updateThroughTask = runUpdateTask
+	updateElevated    = runElevatedUpdate
+	startUpdateTask   = func() error { return schedtask.Run(updateTask()) }
+	installedVersion  = func() string { return update.InstalledVersion(product) }
 )
 
+// How often Update now looks at the task's record, and how long the task has
+// to start before Update now stops waiting for it.
+var (
+	taskPoll  = 250 * time.Millisecond
+	taskGrace = 15 * time.Second
+)
+
+// requestLasts is how long the task honours Update now's request. One the
+// task never saw is past by the next daily run.
+const requestLasts = 10 * time.Minute
+
 // progressFile, in the installation's folder under ProgramData, is where the
-// elevated run of Update now records how far it has come and how it ended.
+// run of Update now that may write to Program Files records how far it has
+// come and how it ended.
 const progressFile = "update-progress.json"
 
 // The scheduled task starts the program with updateFlag, Update now with
@@ -60,6 +77,8 @@ var (
 	errUpdating         = errors.New("an update is already under way")
 	errNothingNewer     = errors.New("there is no newer release to install")
 	errUpdatesFromStore = errors.New("a Flatpak is updated through Flatpak, from Flathub or a newer bundle")
+	errTaskUnavailable  = errors.New("the update task could not be started")
+	errTaskEnded        = errors.New("the update task ended without installing a new version, see update.log in the app's folder under ProgramData")
 )
 
 // updater keeps the desktop app current. It is the only caller of
@@ -75,6 +94,8 @@ type updater struct {
 	progress   update.Progress
 	// announce tells the window which version waits for the next start.
 	announce func(version string)
+	// restart ends the program and starts the version Update now put in place.
+	restart func() bool
 	// swapping is held while the program is being replaced, and by shutdown
 	// for good, so the process never exits halfway through a swap.
 	swapping sync.Mutex
@@ -150,6 +171,12 @@ func (up *updater) run(ctx context.Context, autoUpdate func() bool) {
 func (up *updater) follow(ctx context.Context) {
 	// Update now in 2.9.4 and earlier left the installer it ran here.
 	os.RemoveAll(filepath.Join(os.TempDir(), product+" update"))
+	// The program an update replaced is in a folder only the task may change.
+	if up.u.Leftover() {
+		if err := startUpdateTask(); err != nil {
+			up.logf("update: the task that removes the replaced program did not start: %v", err)
+		}
+	}
 	tick := time.NewTicker(followEvery)
 	defer tick.Stop()
 	for {
@@ -223,11 +250,11 @@ func (up *updater) waiting(version string) {
 	up.announce(version)
 }
 
-// install is the Updates card's Install button: it fetches the newest release
-// in the background and reports how far it has come through progress, and
-// puts it in place for the next start or Restart, as the daily check does.
-// The copy installed for all users cannot write to its folder, so it asks
-// Windows for an administrator and does that in a process of its own.
+// install is the Version card's Update now: it fetches the newest release in
+// the background, reports how far it has come through progress, puts it in
+// place as the daily check does and restarts into it. The copy installed for
+// all users cannot write to its folder, so the installer's scheduled task does
+// that part.
 func (up *updater) install(ctx context.Context, installed bool) error {
 	if flatpak.ID() != "" {
 		return errUpdatesFromStore
@@ -247,6 +274,9 @@ func (up *updater) install(ctx context.Context, installed bool) error {
 			return
 		}
 		up.setProgress(done)
+		if up.restart != nil {
+			up.restart()
+		}
 	}()
 	return nil
 }
@@ -264,16 +294,21 @@ func (up *updater) installNow(ctx context.Context, installed bool) (update.Progr
 		return update.Progress{State: update.Ready, Version: v}, err
 	}
 
-	// The scheduled task may have been first, and the elevated run would then
+	// The daily run of the task may have been first, and Update now would then
 	// start from the new program and find nothing newer than itself.
 	if p, ok := up.installedNewer(); ok {
 		return p, nil
 	}
-	err := updateElevated(ctx, func(p update.Progress) {
+	progress := func(p update.Progress) {
 		if p.State == update.Downloading {
 			up.setProgress(p)
 		}
-	})
+	}
+	err := updateThroughTask(ctx, progress)
+	if errors.Is(err, errTaskUnavailable) {
+		up.logf("update: %v, so Windows asks for an administrator", err)
+		err = updateElevated(ctx, progress)
+	}
 	if p, ok := up.installedNewer(); ok {
 		return p, nil
 	}
@@ -295,9 +330,10 @@ func (up *updater) installedNewer() (update.Progress, bool) {
 	return update.Progress{State: update.Ready, Version: v}, true
 }
 
-// updateNow is the elevated run of Update now: it puts the newest release in
-// place of the copy installed for all users, whatever the switch says, and
-// keeps the record at path telling the window how far it has come.
+// updateNow is the run of Update now that may write to Program Files, in the
+// scheduled task or as an administrator: it puts the newest release in place
+// of the copy installed for all users, whatever the switch says, and keeps the
+// record at path telling the window how far it has come.
 func (up *updater) updateNow(ctx context.Context, path string) error {
 	var last time.Time
 	up.setProgress(update.Progress{State: update.Downloading})
@@ -324,6 +360,60 @@ func (up *updater) updateNow(ctx context.Context, path string) error {
 		up.logf("update: recording that %s is in place: %v", v, err)
 	}
 	return nil
+}
+
+// followTask passes on the download that the record at path shows for a task
+// started at started, until the record says how the run ended. A task that
+// ends without a last word, or never starts, gives errTaskEnded.
+func followTask(ctx context.Context, path string, started time.Time, progress func(update.Progress), running func() bool) error {
+	for {
+		p, ok := recordSince(path, started)
+		switch {
+		case ok && p.State == update.Ready:
+			return nil
+		case ok && p.State == update.Failed:
+			return errors.New(p.Error)
+		case ok && p.State == update.Downloading:
+			progress(p)
+		}
+		// A task that ended halfway leaves its download behind in the record.
+		if !running() && time.Since(started) >= taskGrace {
+			// The task may have written its last word as it ended.
+			if p, ok := recordSince(path, started); ok && (p.State == update.Ready || p.State == update.Failed) {
+				continue
+			}
+			return errTaskEnded
+		}
+		select {
+		case <-ctx.Done():
+			return ctx.Err()
+		case <-time.After(taskPoll):
+		}
+	}
+}
+
+// recordSince reads the record at path unless an earlier run left it.
+func recordSince(path string, started time.Time) (update.Progress, bool) {
+	info, err := os.Stat(path)
+	if err != nil || info.ModTime().Before(started) {
+		return update.Progress{}, false
+	}
+	p, err := readProgress(path)
+	return p, err == nil
+}
+
+// requested reports whether the switch file holds an Update now the task has
+// not answered in record yet, recent enough to have come from a click in the
+// window.
+func requested(switchFile, record string, now time.Time) bool {
+	at := settings.UpdateRequested(switchFile)
+	if at.IsZero() || now.Sub(at) > requestLasts || at.Sub(now) > time.Minute {
+		return false
+	}
+	if info, err := os.Stat(record); err == nil && !at.After(info.ModTime()) {
+		return false
+	}
+	return true
 }
 
 // writeProgress replaces the record at path in one step, so the window never

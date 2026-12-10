@@ -4521,7 +4521,7 @@ export const de: Dict = {
   'componentsCard.about.qbit': 'Lädt Torrents',
   'componentsCard.about.age': 'Versiegelt Aufrufe für das Gerät, für das sie bestimmt sind, mit post-quanten-sicheren Schlüsseln.',
   'componentsCard.about.yggdrasil': 'Wird genutzt, wenn Geräte direkt verbunden werden, über das Projekt-Relay oder dein eigenes.',
-  'versionCard.restart': 'Neu starten für {version}',
+  'versionCard.restartNow': 'Jetzt neu starten',
   'versionCard.unchecked': 'Noch nicht geprüft',
   'versionCard.anyStore': 'Updates kommen über den Store, aus dem du die App hast.',
   'versionCard.direct': 'Neue Versionen gibt es als Download auf der Release-Seite.',

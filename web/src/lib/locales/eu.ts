@@ -4510,7 +4510,7 @@ export const eu: Dict = {
   'componentsCard.about.qbit': 'Torrentak deskargatzen ditu',
   'componentsCard.about.age': 'Deiak zigilatzen ditu zuzenduta dauden gailuarentzat, gako postkuantikoekin.',
   'componentsCard.about.yggdrasil': 'Gailuak proiektuaren bitartekariaren edo zure bitartekari propioaren bidez zuzenean konektatzen direnean erabiltzen da.',
-  'versionCard.restart': 'Berrabiarazi {version} bertsiorako',
+  'versionCard.restartNow': 'Berrabiarazi orain',
   'versionCard.unchecked': 'Oraindik egiaztatu gabe',
   'versionCard.anyStore': 'Eguneraketak aplikazioa lortu zenuen dendatik datoz.',
   'versionCard.direct': 'Bertsio berriak argitalpenen orrian deskargatzen dira.',

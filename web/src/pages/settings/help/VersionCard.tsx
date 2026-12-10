@@ -65,9 +65,10 @@ export function stateOf(s: {
  * VersionCard is KnightLoader with its version and where its updates stand.
  * While the switch is on, opening the page asks GitHub once; the desktop
  * build also says there whether a downloaded version waits for its next
- * start. Update now on the desktop build fetches the new version at once and
- * puts it in place, the copy installed for all users once Windows has asked
- * for an administrator, and Restart for it then starts it.
+ * start. Update now on the desktop build fetches the new version at once,
+ * puts it in place, the copy installed for all users through the installer's
+ * scheduled task, and restarts into it. A version that already waits needs
+ * only Restart now.
  */
 export function VersionCard({ deployment, hue }: { deployment: DeploymentInfo; hue: number }) {
   const { t, locale } = useT();

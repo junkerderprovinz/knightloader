@@ -4523,7 +4523,7 @@ export const ro: Dict = {
   'componentsCard.about.qbit': 'Descarcă torente',
   'componentsCard.about.age': 'Sigilează apelurile pentru dispozitivul căruia îi sunt destinate, cu chei post-cuantice.',
   'componentsCard.about.yggdrasil': 'Folosit când dispozitivele se conectează direct prin relay-ul proiectului sau prin propriul tău relay.',
-  'versionCard.restart': 'Repornește pentru {version}',
+  'versionCard.restartNow': 'Repornește acum',
   'versionCard.unchecked': 'Încă neverificat',
   'versionCard.anyStore': 'Actualizările vin prin magazinul din care ai aplicația.',
   'versionCard.direct': 'Versiunile noi se descarcă de pe pagina de lansări.',

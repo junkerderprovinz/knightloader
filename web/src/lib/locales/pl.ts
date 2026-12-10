@@ -4499,7 +4499,7 @@ export const pl: Dict = {
   'componentsCard.about.qbit': 'Pobiera torrenty',
   'componentsCard.about.age': 'Pieczętuje wywołania dla urządzenia, do którego są przeznaczone, kluczami postkwantowymi.',
   'componentsCard.about.yggdrasil': 'Używany, gdy urządzenia łączą się bezpośrednio przez relay projektu lub twój własny.',
-  'versionCard.restart': 'Uruchom ponownie dla {version}',
+  'versionCard.restartNow': 'Uruchom ponownie teraz',
   'versionCard.unchecked': 'Jeszcze nie sprawdzono',
   'versionCard.anyStore': 'Aktualizacje przychodzą przez sklep, z którego masz aplikację.',
   'versionCard.direct': 'Nowe wersje można pobrać ze strony wydań.',

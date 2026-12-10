@@ -11,3 +11,7 @@ var appID = "com.junkerderprovinz.knightloader"
 // machineSettingsFile holds the installed copy's Update automatically switch in
 // the folder under ProgramData, which the installer opens to every user.
 const machineSettingsFile = "settings.json"
+
+// updateTask is the scheduled task the installer creates for the copy
+// installed for all users, named the way PommelPorter names it.
+func updateTask() string { return product + " Update" }
