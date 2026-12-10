@@ -4525,7 +4525,7 @@ export const sr: Dict = {
   'componentsCard.about.qbit': 'Преузима торенте',
   'componentsCard.about.age': 'Печати позиве за уређај коме су намењени, постквантним кључевима.',
   'componentsCard.about.yggdrasil': 'Користи се када се уређаји директно повежу преко пројектног релеја или твог сопственог.',
-  'versionCard.restart': 'Поново покрени за {version}',
+  'versionCard.restartNow': 'Поново покрени сада',
   'versionCard.unchecked': 'Још није проверено',
   'versionCard.anyStore': 'Ажурирања стижу преко продавнице из које имаш апликацију.',
   'versionCard.direct': 'Нове верзије се преузимају са странице издања.',

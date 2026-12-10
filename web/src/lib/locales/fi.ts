@@ -4512,7 +4512,7 @@ export const fi: Dict = {
   'componentsCard.about.qbit': 'Lataa torrentteja',
   'componentsCard.about.age': 'Sinetöi kutsut sille laitteelle, jolle ne on tarkoitettu, kvanttiturvallisilla avaimilla.',
   'componentsCard.about.yggdrasil': 'Käytetään, kun laitteet yhdistyvät suoraan projektin releen tai oman releesi kautta.',
-  'versionCard.restart': 'Käynnistä uudelleen versiota {version} varten',
+  'versionCard.restartNow': 'Käynnistä uudelleen nyt',
   'versionCard.unchecked': 'Ei vielä tarkistettu',
   'versionCard.anyStore': 'Päivitykset tulevat kaupasta, josta sait sovelluksen.',
   'versionCard.direct': 'Uudet versiot ladataan julkaisusivulta.',

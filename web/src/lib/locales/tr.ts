@@ -4510,7 +4510,7 @@ export const tr: Dict = {
   'componentsCard.about.qbit': 'Torrent indirir',
   'componentsCard.about.age': 'Çağrıları gönderildikleri cihaz için kuantum sonrası anahtarlarla mühürler.',
   'componentsCard.about.yggdrasil': 'Cihazlar proje rölesi ya da kendi rölen üzerinden doğrudan bağlandığında kullanılır.',
-  'versionCard.restart': '{version} için yeniden başlat',
+  'versionCard.restartNow': 'Şimdi yeniden başlat',
   'versionCard.unchecked': 'Henüz denetlenmedi',
   'versionCard.anyStore': 'Güncellemeler uygulamayı aldığın mağazadan gelir.',
   'versionCard.direct': 'Yeni sürümler sürüm sayfasından indirilir.',

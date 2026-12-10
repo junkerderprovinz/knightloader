@@ -4512,7 +4512,7 @@ export const bg: Dict = {
   'componentsCard.about.qbit': 'Изтегля торенти',
   'componentsCard.about.age': 'Запечатва заявките за устройството, за което са предназначени, с постквантови ключове.',
   'componentsCard.about.yggdrasil': 'Използва се, когато устройствата се свързват директно през препредавателя на проекта или твоя собствен.',
-  'versionCard.restart': 'Рестартирай за {version}',
+  'versionCard.restartNow': 'Рестартирай сега',
   'versionCard.unchecked': 'Още не е проверено',
   'versionCard.anyStore': 'Обновленията идват през магазина, от който имаш приложението.',
   'versionCard.direct': 'Новите версии се изтеглят от страницата с изданията.',

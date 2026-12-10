@@ -4512,7 +4512,7 @@ export const hi: Dict = {
   'componentsCard.about.qbit': 'टॉरेंट डाउनलोड करता है',
   'componentsCard.about.age': 'कॉल को उसी डिवाइस के लिए सील करता है जिसके लिए वे हैं, पोस्ट-क्वांटम कुंजियों से।',
   'componentsCard.about.yggdrasil': 'तब इस्तेमाल होता है जब डिवाइस प्रोजेक्ट रिले या आपके अपने रिले के ज़रिए सीधे जुड़ते हैं।',
-  'versionCard.restart': '{version} के लिए फिर से शुरू करें',
+  'versionCard.restartNow': 'अभी फिर से शुरू करें',
   'versionCard.unchecked': 'अभी जाँच नहीं हुई',
   'versionCard.anyStore': 'अपडेट उसी स्टोर से आते हैं जहाँ से आपने ऐप लिया है।',
   'versionCard.direct': 'नए संस्करण रिलीज़ पेज पर डाउनलोड के लिए आते हैं।',

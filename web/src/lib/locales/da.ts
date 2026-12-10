@@ -4497,7 +4497,7 @@ export const da: Dict = {
   'componentsCard.about.qbit': 'Henter torrents',
   'componentsCard.about.age': 'Forsegler kald til den enhed, de er tiltænkt, med post-kvante-nøgler.',
   'componentsCard.about.yggdrasil': 'Bruges, når enheder forbindes direkte gennem projektets videresender eller din egen.',
-  'versionCard.restart': 'Genstart for {version}',
+  'versionCard.restartNow': 'Genstart nu',
   'versionCard.unchecked': 'Ikke kontrolleret endnu',
   'versionCard.anyStore': 'Opdateringer kommer via den butik, du har appen fra.',
   'versionCard.direct': 'Nye versioner kan hentes på udgivelsessiden.',

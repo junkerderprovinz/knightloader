@@ -4511,7 +4511,7 @@ export const ms: Dict = {
   'componentsCard.about.qbit': 'Memuat turun torrent',
   'componentsCard.about.age': 'Mengedap panggilan untuk peranti yang dituju, dengan kunci pasca-kuantum.',
   'componentsCard.about.yggdrasil': 'Digunakan apabila peranti bersambung terus melalui relay projek atau relay anda sendiri.',
-  'versionCard.restart': 'Mulakan semula untuk {version}',
+  'versionCard.restartNow': 'Mulakan semula sekarang',
   'versionCard.unchecked': 'Belum disemak',
   'versionCard.anyStore': 'Kemas kini datang melalui kedai tempat anda mendapatkan apl ini.',
   'versionCard.direct': 'Versi baharu boleh dimuat turun di halaman keluaran.',

@@ -4521,7 +4521,7 @@ export const sk: Dict = {
   'componentsCard.about.qbit': 'Sťahuje torrenty',
   'componentsCard.about.age': 'Zapečatí volania pre zariadenie, ktorému sú určené, postkvantovými kľúčmi.',
   'componentsCard.about.yggdrasil': 'Používa sa, keď sa zariadenia spoja priamo cez relay projektu alebo váš vlastný.',
-  'versionCard.restart': 'Reštartovať kvôli {version}',
+  'versionCard.restartNow': 'Reštartovať teraz',
   'versionCard.unchecked': 'Zatiaľ neskontrolované',
   'versionCard.anyStore': 'Aktualizácie prichádzajú cez obchod, z ktorého máš aplikáciu.',
   'versionCard.direct': 'Nové verzie sú na stiahnutie na stránke vydaní.',

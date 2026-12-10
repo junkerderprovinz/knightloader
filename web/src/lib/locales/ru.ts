@@ -4491,7 +4491,7 @@ export const ru: Dict = {
   'componentsCard.about.qbit': 'Скачивает торренты',
   'componentsCard.about.age': 'Запечатывает запросы для устройства, которому они предназначены, постквантовыми ключами.',
   'componentsCard.about.yggdrasil': 'Используется, когда устройства соединяются напрямую через Relay проекта или ваш собственный.',
-  'versionCard.restart': 'Перезапустить для {version}',
+  'versionCard.restartNow': 'Перезапустить сейчас',
   'versionCard.unchecked': 'Ещё не проверено',
   'versionCard.anyStore': 'Обновления приходят через магазин, из которого у тебя приложение.',
   'versionCard.direct': 'Новые версии можно скачать на странице релизов.',

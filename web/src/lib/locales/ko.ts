@@ -4499,7 +4499,7 @@ export const ko: Dict = {
   'componentsCard.about.qbit': '토렌트 다운로드',
   'componentsCard.about.age': '호출을 받을 기기를 위해 양자 내성 키로 봉인합니다.',
   'componentsCard.about.yggdrasil': '기기들이 프로젝트 릴레이나 내 릴레이를 통해 직접 연결될 때 쓰입니다.',
-  'versionCard.restart': '{version}을(를) 위해 다시 시작',
+  'versionCard.restartNow': '지금 다시 시작',
   'versionCard.unchecked': '아직 확인하지 않음',
   'versionCard.anyStore': '업데이트는 앱을 받은 스토어에서 받습니다.',
   'versionCard.direct': '새 버전은 릴리스 페이지에서 다운로드할 수 있습니다.',

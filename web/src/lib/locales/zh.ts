@@ -4495,7 +4495,7 @@ export const zh: Dict = {
   'componentsCard.about.qbit': '下载种子',
   'componentsCard.about.age': '用抗量子密钥把调用封给它要去的那台设备。',
   'componentsCard.about.yggdrasil': '设备通过项目中继或你自己的中继直接相连时使用。',
-  'versionCard.restart': '重启以使用 {version}',
+  'versionCard.restartNow': '立即重启',
   'versionCard.unchecked': '尚未检查',
   'versionCard.anyStore': '更新通过你获取此应用的商店提供。',
   'versionCard.direct': '新版本可在发布页面下载。',

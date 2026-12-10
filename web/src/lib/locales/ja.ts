@@ -4508,7 +4508,7 @@ export const ja: Dict = {
   'componentsCard.about.qbit': 'トレントをダウンロード',
   'componentsCard.about.age': '呼び出しを宛先のデバイス向けに、耐量子鍵で封印します。',
   'componentsCard.about.yggdrasil': 'プロジェクトのリレーや自分のリレーを通じてデバイス同士が直接つながるときに使われます。',
-  'versionCard.restart': '{version} のために再起動',
+  'versionCard.restartNow': '今すぐ再起動',
   'versionCard.unchecked': 'まだ確認していません',
   'versionCard.anyStore': 'アップデートはアプリを入手したストアから届きます。',
   'versionCard.direct': '新しいバージョンはリリースページからダウンロードできます。',

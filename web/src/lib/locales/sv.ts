@@ -4511,7 +4511,7 @@ export const sv: Dict = {
   'componentsCard.about.qbit': 'Laddar ner torrenter',
   'componentsCard.about.age': 'Förseglar anrop till den enhet de är avsedda för, med postkvantnycklar.',
   'componentsCard.about.yggdrasil': 'Används när enheter ansluter direkt via projektreläet eller ditt eget relä.',
-  'versionCard.restart': 'Starta om för {version}',
+  'versionCard.restartNow': 'Starta om nu',
   'versionCard.unchecked': 'Inte kontrollerad än',
   'versionCard.anyStore': 'Uppdateringar kommer via butiken du fick appen från.',
   'versionCard.direct': 'Nya versioner hämtas från utgivningssidan.',

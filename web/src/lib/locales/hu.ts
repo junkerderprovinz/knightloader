@@ -4512,7 +4512,7 @@ export const hu: Dict = {
   'componentsCard.about.qbit': 'Torrenteket tölt le',
   'componentsCard.about.age': 'Lepecsételi a hívásokat annak az eszköznek, amelynek szólnak, kvantumbiztos kulcsokkal.',
   'componentsCard.about.yggdrasil': 'Akkor használatos, amikor az eszközök közvetlenül a projekt-relayen vagy a saját relayeden át kapcsolódnak.',
-  'versionCard.restart': 'Újraindítás a(z) {version} miatt',
+  'versionCard.restartNow': 'Újraindítás most',
   'versionCard.unchecked': 'Még nincs ellenőrizve',
   'versionCard.anyStore': 'A frissítések abból az áruházból jönnek, ahonnan az alkalmazást szerezted.',
   'versionCard.direct': 'Az új verziók a kiadások oldaláról tölthetők le.',

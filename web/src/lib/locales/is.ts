@@ -4507,7 +4507,7 @@ export const is: Dict = {
   'componentsCard.about.qbit': 'Sækir torrent-skrár',
   'componentsCard.about.age': 'Innsiglar köll fyrir tækið sem þau eru ætluð, með skammtaþolnum lyklum.',
   'componentsCard.about.yggdrasil': 'Notað þegar tæki tengjast beint í gegnum verkefnis-relayið eða þitt eigið relay.',
-  'versionCard.restart': 'Endurræsa fyrir {version}',
+  'versionCard.restartNow': 'Endurræsa núna',
   'versionCard.unchecked': 'Ekki athugað enn',
   'versionCard.anyStore': 'Uppfærslur berast í gegnum verslunina sem þú fékkst appið úr.',
   'versionCard.direct': 'Nýjar útgáfur eru sóttar á útgáfusíðunni.',

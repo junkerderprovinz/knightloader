@@ -4512,7 +4512,7 @@ export const el: Dict = {
   'componentsCard.about.qbit': 'Κατεβάζει torrent',
   'componentsCard.about.age': 'Σφραγίζει τις κλήσεις για τη συσκευή για την οποία προορίζονται, με μετακβαντικά κλειδιά.',
   'componentsCard.about.yggdrasil': 'Χρησιμοποιείται όταν οι συσκευές συνδέονται απευθείας μέσω του αναμεταδότη του έργου ή του δικού σας.',
-  'versionCard.restart': 'Επανεκκίνηση για την {version}',
+  'versionCard.restartNow': 'Επανεκκίνηση τώρα',
   'versionCard.unchecked': 'Δεν έχει ελεγχθεί ακόμα',
   'versionCard.anyStore': 'Οι ενημερώσεις έρχονται από το κατάστημα από όπου πήρες την εφαρμογή.',
   'versionCard.direct': 'Οι νέες εκδόσεις διατίθενται για λήψη στη σελίδα εκδόσεων.',

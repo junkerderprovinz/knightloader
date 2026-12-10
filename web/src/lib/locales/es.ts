@@ -4505,7 +4505,7 @@ export const es: Dict = {
   'componentsCard.about.qbit': 'Descarga torrents',
   'componentsCard.about.age': 'Sella las llamadas para el dispositivo al que van dirigidas, con claves poscuánticas.',
   'componentsCard.about.yggdrasil': 'Se usa cuando los dispositivos se conectan directamente a través del repetidor del proyecto o del tuyo propio.',
-  'versionCard.restart': 'Reiniciar para {version}',
+  'versionCard.restartNow': 'Reiniciar ahora',
   'versionCard.unchecked': 'Aún sin comprobar',
   'versionCard.anyStore': 'Las actualizaciones llegan por la tienda de la que tienes la app.',
   'versionCard.direct': 'Las versiones nuevas se descargan de la página de versiones.',

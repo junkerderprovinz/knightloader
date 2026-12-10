@@ -4509,7 +4509,7 @@ export const ar: Dict = {
   'componentsCard.about.qbit': 'ينزّل ملفات التورنت',
   'componentsCard.about.age': 'يختم الطلبات للجهاز المخصصة له، بمفاتيح مقاومة للحوسبة الكمومية.',
   'componentsCard.about.yggdrasil': 'يُستخدم عندما تتصل الأجهزة مباشرةً عبر مُرحِّل المشروع أو مُرحِّلك الخاص.',
-  'versionCard.restart': 'أعد التشغيل للإصدار {version}',
+  'versionCard.restartNow': 'أعد التشغيل الآن',
   'versionCard.unchecked': 'لم يُفحص بعد',
   'versionCard.anyStore': 'تصل التحديثات عبر المتجر الذي حصلت منه على التطبيق.',
   'versionCard.direct': 'تأتي الإصدارات الجديدة للتنزيل في صفحة الإصدارات.',

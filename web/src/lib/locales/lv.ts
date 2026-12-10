@@ -4502,7 +4502,7 @@ export const lv: Dict = {
   'componentsCard.about.qbit': 'Lejupielādē torrentus',
   'componentsCard.about.age': 'Aizzīmogo izsaukumus ierīcei, kurai tie paredzēti, ar pēckvantu atslēgām.',
   'componentsCard.about.yggdrasil': 'Tiek izmantots, kad ierīces savienojas tieši caur projekta relay vai jūsu pašu relay.',
-  'versionCard.restart': 'Restartēt versijai {version}',
+  'versionCard.restartNow': 'Restartēt tagad',
   'versionCard.unchecked': 'Vēl nav pārbaudīts',
   'versionCard.anyStore': 'Atjauninājumi nāk caur veikalu, no kura tev ir lietotne.',
   'versionCard.direct': 'Jaunās versijas var lejupielādēt laidienu lapā.',

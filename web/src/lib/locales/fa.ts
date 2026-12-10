@@ -4500,7 +4500,7 @@ export const fa: Dict = {
   'componentsCard.about.qbit': 'تورنت دانلود می‌کند',
   'componentsCard.about.age': 'درخواست‌ها را برای دستگاهی که برایش فرستاده شده‌اند با کلیدهای پساکوانتومی مهر می‌کند.',
   'componentsCard.about.yggdrasil': 'وقتی دستگاه‌ها مستقیم از راه رلهٔ پروژه یا رلهٔ خودت به هم وصل می‌شوند به کار می‌رود.',
-  'versionCard.restart': 'راه‌اندازی دوباره برای {version}',
+  'versionCard.restartNow': 'اکنون راه‌اندازی دوباره',
   'versionCard.unchecked': 'هنوز بررسی نشده',
   'versionCard.anyStore': 'به‌روزرسانی‌ها از فروشگاهی می‌آیند که برنامه را از آن گرفته‌ای.',
   'versionCard.direct': 'نسخه‌های تازه در صفحهٔ انتشارها برای بارگیری هستند.',
