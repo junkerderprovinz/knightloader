@@ -301,6 +301,7 @@ export const pl: Dict = {
   'pairing.fortressAction.backupExport': 'Pobierać własną kopię zapasową aplikacji',
   'pairing.fortressAction.backupImport': 'Oddawać aplikacji jej kopię zapasową',
   'pairing.fortressAction.uiOpen': 'Otwierać jej strony',
+  'pairing.fortressAction.mcpAct': 'Używać jego narzędzi dla asystentów',
   'pairing.movedTitle': 'Parowanie w twierdzy',
   'pairing.moved': 'Twoje instancje, telefony i rozszerzenia przeglądarki są sparowane frazą twierdzy. Znajdziesz ją niżej, w sekcji Twierdza.',
   'pairing.oldPhrase': 'Wciąż na starej frazie: {names}. Dołączą same, gdy tylko będą online.',

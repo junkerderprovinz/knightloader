@@ -307,6 +307,7 @@ export const fi: Dict = {
   'pairing.fortressAction.backupExport': 'Hakea sovelluksen oma varmuuskopio',
   'pairing.fortressAction.backupImport': 'Palauttaa sovellukselle sen varmuuskopio',
   'pairing.fortressAction.uiOpen': 'Avata sen sivut',
+  'pairing.fortressAction.mcpAct': 'Käyttää sen työkaluja avustajille',
   'pairing.movedTitle': 'Pariliitos linnoituksessa',
   'pairing.moved': 'Instanssisi, puhelimesi ja selainlaajennuksesi on pariliitetty linnoituksen lauseella. Löydät sen alempaa kohdasta Linnoitus.',
   'pairing.oldPhrase': 'Vielä vanhalla lauseella: {names}. Ne seuraavat itse heti, kun ovat verkossa.',

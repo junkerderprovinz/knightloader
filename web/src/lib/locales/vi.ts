@@ -307,6 +307,7 @@ export const vi: Dict = {
   'pairing.fortressAction.backupExport': 'Lấy bản sao lưu riêng của một ứng dụng',
   'pairing.fortressAction.backupImport': 'Trả lại bản sao lưu cho ứng dụng',
   'pairing.fortressAction.uiOpen': 'Mở các trang của ứng dụng',
+  'pairing.fortressAction.mcpAct': 'Dùng công cụ dành cho trợ lý của ứng dụng đó',
   'pairing.movedTitle': 'Ghép nối trong pháo đài',
   'pairing.moved': 'Các phiên bản, điện thoại và tiện ích mở rộng trình duyệt của bạn được ghép nối bằng cụm từ của pháo đài. Bạn sẽ thấy nó ở mục Pháo đài bên dưới.',
   'pairing.oldPhrase': 'Vẫn dùng cụm từ cũ: {names}. Chúng sẽ tự theo sang khi trực tuyến.',

@@ -301,6 +301,7 @@ export const ru: Dict = {
   'pairing.fortressAction.backupExport': 'Забрать собственную резервную копию приложения',
   'pairing.fortressAction.backupImport': 'Возвращать приложению его резервную копию',
   'pairing.fortressAction.uiOpen': 'Открывать его страницы',
+  'pairing.fortressAction.mcpAct': 'Использовать его инструменты для ассистентов',
   'pairing.movedTitle': 'Сопряжение в крепости',
   'pairing.moved': 'Ваши экземпляры, телефоны и расширения браузера сопряжены по фразе крепости. Она ниже, в разделе Крепость.',
   'pairing.oldPhrase': 'Ещё на старой фразе: {names}. Они перейдут сами, как только будут в сети.',

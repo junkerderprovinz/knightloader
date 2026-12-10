@@ -307,6 +307,7 @@ export const th: Dict = {
   'pairing.fortressAction.backupExport': 'ดึงข้อมูลสำรองของแอปเอง',
   'pairing.fortressAction.backupImport': 'คืนข้อมูลสำรองให้แอปของมัน',
   'pairing.fortressAction.uiOpen': 'เปิดหน้าของแอปนั้น',
+  'pairing.fortressAction.mcpAct': 'ใช้เครื่องมือสำหรับผู้ช่วยของแอปนั้น',
   'pairing.movedTitle': 'การจับคู่ในป้อมปราการ',
   'pairing.moved': 'อินสแตนซ์ โทรศัพท์ และส่วนขยายเบราว์เซอร์ของคุณจับคู่ด้วยวลีของป้อมปราการแล้ว ดูวลีได้ที่ด้านล่างในส่วนป้อมปราการ',
   'pairing.oldPhrase': 'ยังใช้วลีเดิมอยู่: {names} จะตามมาเองเมื่อออนไลน์',

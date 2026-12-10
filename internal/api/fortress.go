@@ -297,6 +297,7 @@ func openFortress(a *app.App, secret []byte) (federation.GroupView, error) {
 		Keeper:              fortressKeeper{a},
 		Pairing:             &kitfortress.Pairing{Group: pairing, Serve: memberHandler(a, serve)},
 		Status:              fortress.Source{Events: a.FortressLog, Read: a.FortressSnapshot},
+		Actions:             []kitfortress.Action{fortressToolsAction(a)},
 		Uses:                fortressUses,
 		UI:                  fortressUI(a, serve),
 		Export:              a.FortressExport,

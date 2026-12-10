@@ -307,6 +307,7 @@ export const hi: Dict = {
   'pairing.fortressAction.backupExport': 'किसी ऐप का अपना बैकअप लाना',
   'pairing.fortressAction.backupImport': 'किसी ऐप को उसका बैकअप लौटाना',
   'pairing.fortressAction.uiOpen': 'इसके पेज खोलना',
+  'pairing.fortressAction.mcpAct': 'सहायकों के लिए इसके टूल इस्तेमाल करना',
   'pairing.movedTitle': 'किले में पेयरिंग',
   'pairing.moved': 'आपके इंस्टेंस, फ़ोन और ब्राउज़र एक्सटेंशन किले के वाक्यांश से पेयर हैं। यह नीचे किला के अंतर्गत मिलेगा।',
   'pairing.oldPhrase': 'अभी पुराने वाक्यांश पर: {names}। ऑनलाइन होते ही ये अपने आप आ जाएँगे।',

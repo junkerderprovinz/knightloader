@@ -307,6 +307,7 @@ export const is: Dict = {
   'pairing.fortressAction.backupExport': 'Sækja eigið öryggisafrit forrits',
   'pairing.fortressAction.backupImport': 'Skila forriti öryggisafritinu sínu',
   'pairing.fortressAction.uiOpen': 'Opna síður þess',
+  'pairing.fortressAction.mcpAct': 'Nota verkfæri þess fyrir aðstoðarmenn',
   'pairing.movedTitle': 'Pörun í víginu',
   'pairing.moved': 'Tilvikin þín, símar og vafraviðbætur eru pöruð með setningu vígisins. Þú finnur hana neðar undir Vígi.',
   'pairing.oldPhrase': 'Enn á gömlu setningunni: {names}. Þau fylgja sjálf um leið og þau eru tengd.',

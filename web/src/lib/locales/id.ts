@@ -307,6 +307,7 @@ export const id: Dict = {
   'pairing.fortressAction.backupExport': 'Mengambil cadangan milik sebuah aplikasi',
   'pairing.fortressAction.backupImport': 'Mengembalikan cadangan sebuah aplikasi kepadanya',
   'pairing.fortressAction.uiOpen': 'Membuka halamannya',
+  'pairing.fortressAction.mcpAct': 'Memakai alatnya untuk asisten',
   'pairing.movedTitle': 'Pemasangan di benteng',
   'pairing.moved': 'Instance, ponsel, dan ekstensi browser Anda dipasangkan dengan frasa benteng. Frasanya ada di bawah, di bagian Benteng.',
   'pairing.oldPhrase': 'Masih memakai frasa lama: {names}. Mereka menyusul sendiri begitu online.',

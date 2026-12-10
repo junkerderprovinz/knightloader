@@ -307,6 +307,7 @@ export const fa: Dict = {
   'pairing.fortressAction.backupExport': 'گرفتن پشتیبانِ خودِ یک برنامه',
   'pairing.fortressAction.backupImport': 'برگرداندن پشتیبانِ یک برنامه به خودش',
   'pairing.fortressAction.uiOpen': 'باز کردن صفحه‌هایش',
+  'pairing.fortressAction.mcpAct': 'استفاده از ابزارهای آن برای دستیارها',
   'pairing.movedTitle': 'جفت‌سازی در دژ',
   'pairing.moved': 'نمونه‌ها، گوشی‌ها و افزونه‌های مرورگرت با عبارت دژ جفت شده‌اند. آن را پایین‌تر زیر دژ پیدا می‌کنی.',
   'pairing.oldPhrase': 'هنوز روی عبارت قدیمی: {names}. به‌محض آنلاین شدن، خودشان دنبال می‌آیند.',
