@@ -4,12 +4,12 @@ module github.com/junkerderprovinz/knightloader/desktop/installer
 // pulls in, as in ../go.mod.
 go 1.27.3
 
-toolchain go1.27.4
+toolchain go1.27.5
 
 require (
 	github.com/junkerderprovinz/knightloader v0.0.0
-	github.com/junkerderprovinz/pommelporter v1.3.1
-	golang.org/x/sys v0.50.0
+	github.com/junkerderprovinz/pommelporter v1.3.2
+	golang.org/x/sys v0.51.0
 )
 
 require (
