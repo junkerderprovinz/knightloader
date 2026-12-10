@@ -523,9 +523,11 @@ export function Look({ section = 'general' }: { section?: LookSection } = {}) {
             className="glim-well flex h-[var(--btn-h)] w-fit min-w-[12rem] items-center gap-2.5 px-3 text-sm text-stone-text"
           />
         </SettingRow>
-        <SettingRow label={t('settings.region')} hint={t('settings.regionHint')} control="long" compound>
-          <RegionField />
-        </SettingRow>
+        <div data-new="region">
+          <SettingRow label={t('settings.region')} hint={t('settings.regionHint')} control="long" compound>
+            <RegionField />
+          </SettingRow>
+        </div>
         {/* One group, so theme, shape and motion share one dot for what
             changed in them. */}
         <div data-new="look-glyphs" className="flex flex-col gap-4">

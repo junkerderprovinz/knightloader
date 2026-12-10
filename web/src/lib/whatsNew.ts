@@ -51,6 +51,14 @@ const INTEGRATIONS = ['/settings/integrations'];
 /** Every release that brought something new, newest first. */
 export const RELEASES: Release[] = [
   {
+    version: '3.0.9',
+    changes: [
+      { id: 'region', to: ['/settings/appearance'], text: 'whatsnew.change.regionFormat', names: { name: 'settings.region' } },
+      { id: 'notices-dismiss', text: 'whatsnew.change.noticesDismiss', names: { name: 'settings.dialogs.title' } },
+      { id: 'fortress-tools', text: 'whatsnew.change.fortressTools', names: { name: 'pairing.fortressAction.mcpAct' } },
+    ],
+  },
+  {
     version: '3.0.8',
     changes: [
       { id: 'component-licences', to: ['/settings/help'], text: 'whatsnew.change.componentLicences', names: { name: 'componentsCard.title' } },
