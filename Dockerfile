@@ -67,7 +67,7 @@ RUN apk add --no-cache g++ make curl \
 # from distroless, kept in /usr/local/lib/glibc apart from Alpine's musl ones,
 # and patchelf points its loader and library path there, as denoland/deno's own
 # Alpine image does.
-FROM gcr.io/distroless/cc-debian13:latest@sha256:2ff50a5ca32d33e00b1889977ea63e1baec14ae20cc6e0d4eb7559cf788934a0 AS glibc
+FROM gcr.io/distroless/cc-debian13:latest@sha256:d3060f1f46d2e4b2e11b5dfc1244df4402ec9f3e3cc2ecca5eae6bd1ee76890a AS glibc
 
 FROM alpine:3.25@sha256:69447917796609cfd4bc55d0e4989e311549510ca3c5ee4eb768e25dce5f78bc AS deno
 # Deno's GitHub releases are immutable, so the .sha256sum beside the zip holds
