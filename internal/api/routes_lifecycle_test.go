@@ -3,6 +3,7 @@ package api
 import (
 	"context"
 	"errors"
+	"fmt"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -211,15 +212,15 @@ func TestUpdateRestartStartsOnlyAWaitingVersion(t *testing.T) {
 		restarts++
 		return restarts == 1
 	}
-	if code, _ := postJSON(t, http.MethodPost, srv.URL+"/api/system/update-restart", nil); code != http.StatusConflict {
-		t.Fatalf("POST update-restart with nothing waiting = %d, want %d", code, http.StatusConflict)
+	if code, body := postJSON(t, http.MethodPost, srv.URL+"/api/system/update-restart", nil); code != http.StatusConflict || refusalCode(body) != "notReady" {
+		t.Fatalf("POST update-restart with nothing waiting = %d %s, want %d notReady", code, body, http.StatusConflict)
 	}
 	ready = "2.10.0"
 	if code, _ := postJSON(t, http.MethodPost, srv.URL+"/api/system/update-restart", nil); code != http.StatusAccepted {
 		t.Fatalf("POST update-restart = %d, want %d", code, http.StatusAccepted)
 	}
-	if code, _ := postJSON(t, http.MethodPost, srv.URL+"/api/system/update-restart", nil); code != http.StatusConflict {
-		t.Fatalf("POST update-restart while shutting down = %d, want %d", code, http.StatusConflict)
+	if code, body := postJSON(t, http.MethodPost, srv.URL+"/api/system/update-restart", nil); code != http.StatusConflict || refusalCode(body) != "shuttingDown" {
+		t.Fatalf("POST update-restart while shutting down = %d %s, want %d shuttingDown", code, body, http.StatusConflict)
 	}
 	if restarts != 2 {
 		t.Errorf("asked to restart %d times, want 2", restarts)
@@ -231,7 +232,7 @@ func TestUpdateInstallStartsOnceAndReportsProgress(t *testing.T) {
 	var progress update.Progress
 	a.InstallUpdate = func() error {
 		if progress.State == update.Downloading {
-			return errors.New("an update is already being installed")
+			return fmt.Errorf("not now: %w", &update.Error{Code: "busy", Msg: "an update is already under way"})
 		}
 		progress = update.Progress{State: update.Downloading, Version: "2.4.0"}
 		return nil
@@ -241,8 +242,8 @@ func TestUpdateInstallStartsOnceAndReportsProgress(t *testing.T) {
 	if code, _ := postJSON(t, http.MethodPost, srv.URL+"/api/system/update-install", nil); code != http.StatusAccepted {
 		t.Fatalf("POST update-install = %d, want %d", code, http.StatusAccepted)
 	}
-	if code, _ := postJSON(t, http.MethodPost, srv.URL+"/api/system/update-install", nil); code != http.StatusConflict {
-		t.Fatalf("second POST update-install = %d, want %d", code, http.StatusConflict)
+	if code, body := postJSON(t, http.MethodPost, srv.URL+"/api/system/update-install", nil); code != http.StatusConflict || refusalCode(body) != "busy" {
+		t.Fatalf("second POST update-install = %d %s, want %d busy", code, body, http.StatusConflict)
 	}
 	progress.Done, progress.Total = 40, 100
 	var got update.Progress

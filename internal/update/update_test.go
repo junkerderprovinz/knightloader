@@ -498,3 +498,13 @@ func TestAnUpdateTellsTheShellTheProgramChanged(t *testing.T) {
 		t.Errorf("the shell was told about %q, want the program %q", told, u.Path)
 	}
 }
+
+func TestAFailureKeepsItsCodeThroughWrapping(t *testing.T) {
+	busy := &Error{Code: "busy", Msg: "an update is already under way"}
+	if got := Code(fmt.Errorf("not updating: %w", busy)); got != "busy" {
+		t.Errorf("Code of a wrapped failure = %q, want busy", got)
+	}
+	if got := Code(fmt.Errorf("dial tcp: no route to host")); got != "" {
+		t.Errorf("Code of an error without one = %q, want none", got)
+	}
+}

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
+  ApiError,
   fetchHealth,
   fetchUpdateCheck,
   fetchUpdateProgress,
@@ -12,6 +13,7 @@ import {
 import { onUpdateReady } from '../../../lib/desktop';
 import { openExternal } from '../../../lib/external';
 import { useT } from '../../../lib/i18n';
+import type { TranslationKey } from '../../../lib/locales/en';
 import { openWhatsNew, useWhatsNew } from '../../../lib/useWhatsNew';
 import { shownVersion, versionCardText, type UpdateRoute, type UpdateState } from '../../../lib/versionCards';
 import { useDraft } from '../context';
@@ -36,7 +38,25 @@ const INSTALL_POLL = 500;
 
 const pause = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
-const errorText = (e: unknown) => String(e).replace(/^(Error|ApiError):\s*/, '');
+/**
+ * The failures of an update the server names by code. Any other gets the
+ * general sentence, since its English text is meant for the log.
+ */
+const UPDATE_ERRORS: Partial<Record<string, TranslationKey>> = {
+  busy: 'settings.info.updateError.busy',
+  nothingNewer: 'settings.info.updateError.nothingNewer',
+  fromStore: 'settings.info.updateError.fromStore',
+  taskUnavailable: 'settings.info.updateError.taskUnavailable',
+  taskEnded: 'settings.info.updateError.taskEnded',
+  refused: 'settings.info.updateError.refused',
+  notReady: 'settings.info.updateError.notReady',
+  shuttingDown: 'settings.info.updateError.shuttingDown',
+};
+
+const failure = (e: unknown): UpdateProgress => ({
+  state: 'failed',
+  code: e instanceof ApiError ? e.code : undefined,
+});
 
 /** stateOf puts what the check and a running update came to into the card's terms. */
 export function stateOf(s: {
@@ -45,10 +65,13 @@ export function stateOf(s: {
   lastCheck?: Date;
   progress: UpdateProgress | null;
   ready?: string;
+  t: (key: TranslationKey) => string;
 }): UpdateState {
   const p = s.progress;
   if (s.checking) return { kind: 'checking' };
-  if (p?.state === 'failed') return { kind: 'failed', reason: p.error };
+  if (p?.state === 'failed') {
+    return { kind: 'failed', reason: s.t((p.code && UPDATE_ERRORS[p.code]) || 'settings.info.updateError.unknown') };
+  }
   if (p?.state === 'downloading') {
     const percent = p.total && p.total > 0 ? Math.floor(((p.done ?? 0) * 100) / p.total) : 0;
     return { kind: 'downloading', percent };
@@ -145,7 +168,7 @@ export function VersionCard({ deployment, hue }: { deployment: DeploymentInfo; h
     try {
       await restartIntoUpdate();
     } catch (e) {
-      setProgress({ state: 'failed', error: errorText(e) });
+      setProgress(failure(e));
     }
   }, []);
 
@@ -153,14 +176,14 @@ export function VersionCard({ deployment, hue }: { deployment: DeploymentInfo; h
     try {
       await follow(await installUpdate());
     } catch (e) {
-      setProgress({ state: 'failed', error: errorText(e) });
+      setProgress(failure(e));
     }
   }, [follow]);
 
   const ready = updatesItself
     ? (announced ?? check?.ready ?? (progress?.state === 'ready' ? progress.version : undefined))
     : undefined;
-  const state = stateOf({ checking, check, lastCheck, progress, ready });
+  const state = stateOf({ checking, check, lastCheck, progress, ready, t });
   // While a newer release is out, What's new is its notes, which only its
   // release page has yet.
   const onWhatsNew = () => {

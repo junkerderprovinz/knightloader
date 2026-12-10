@@ -73,12 +73,14 @@ const (
 // progressEvery spaces out the elevated run's records while it downloads.
 const progressEvery = 200 * time.Millisecond
 
+// The failures of Update now the Version card puts in the reader's words.
 var (
-	errUpdating         = errors.New("an update is already under way")
-	errNothingNewer     = errors.New("there is no newer release to install")
-	errUpdatesFromStore = errors.New("a Flatpak is updated through Flatpak, from Flathub or a newer bundle")
-	errTaskUnavailable  = errors.New("the update task could not be started")
-	errTaskEnded        = errors.New("the update task ended without installing a new version, see update.log in the app's folder under ProgramData")
+	errUpdating         = &update.Error{Code: "busy", Msg: "an update is already under way"}
+	errNothingNewer     = &update.Error{Code: "nothingNewer", Msg: "there is no newer release to install"}
+	errUpdatesFromStore = &update.Error{Code: "fromStore", Msg: "a Flatpak is updated through Flatpak, from Flathub or a newer bundle"}
+	errTaskUnavailable  = &update.Error{Code: "taskUnavailable", Msg: "the update task could not be started"}
+	errTaskEnded        = &update.Error{Code: "taskEnded", Msg: "the update task ended without installing a new version, see update.log in the app's folder under ProgramData"}
+	errRefused          = &update.Error{Code: "refused", Msg: "permission to run it was refused"}
 )
 
 // updater keeps the desktop app current. It is the only caller of
@@ -257,9 +259,11 @@ func (up *updater) waiting(version string) {
 // that part.
 func (up *updater) install(ctx context.Context, installed bool) error {
 	if flatpak.ID() != "" {
+		up.logf("update: %v", errUpdatesFromStore)
 		return errUpdatesFromStore
 	}
 	if !up.busy.CompareAndSwap(false, true) {
+		up.logf("update: %v", errUpdating)
 		return errUpdating
 	}
 	up.setProgress(update.Progress{State: update.Downloading})
@@ -270,7 +274,7 @@ func (up *updater) install(ctx context.Context, installed bool) error {
 		done, err := up.installNow(ctx, installed)
 		if err != nil {
 			up.logf("update: %v", err)
-			up.setProgress(update.Progress{State: update.Failed, Error: err.Error()})
+			up.setProgress(update.Progress{State: update.Failed, Error: err.Error(), Code: update.Code(err)})
 			return
 		}
 		up.setProgress(done)
@@ -351,7 +355,7 @@ func (up *updater) updateNow(ctx context.Context, path string) error {
 	}
 	if err != nil {
 		up.logf("update: %v", err)
-		writeProgress(path, update.Progress{State: update.Failed, Error: err.Error()})
+		writeProgress(path, update.Progress{State: update.Failed, Error: err.Error(), Code: update.Code(err)})
 		return err
 	}
 	// The new version is in place, and the window finds it there once this
@@ -372,7 +376,7 @@ func followTask(ctx context.Context, path string, started time.Time, progress fu
 		case ok && p.State == update.Ready:
 			return nil
 		case ok && p.State == update.Failed:
-			return errors.New(p.Error)
+			return &update.Error{Code: p.Code, Msg: p.Error}
 		case ok && p.State == update.Downloading:
 			progress(p)
 		}
