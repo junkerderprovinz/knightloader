@@ -62,7 +62,8 @@ Firefox Add-ons and the app to Google Play, each only when it changed.
   updates through its scheduled task, which any signed-in user may start, and
   restarts into the new version by itself. The Version card and the update note
   offer Restart now.
-- **Fresh building blocks.** PommelPorter 1.3.2.
+- **Fresh building blocks.** PommelPorter 1.3.2, ParleyPort 1.5.2, Deno 2.9.9
+  and the MCP Go SDK 1.9.1.
 
 ### Fixed
 
