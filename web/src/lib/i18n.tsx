@@ -10,7 +10,7 @@ export type { TranslationKey, Dict };
 interface LanguageDef {
   code: string;
   label: string;
-  /** ISO 3166-1 alpha-2 region code used by flag-icons (fi fi-XX). */
+  /** The flag GlimStone draws beside the name, a country code or a subdivision such as `es-ct`. */
   flag: string;
   rtl?: boolean;
 }

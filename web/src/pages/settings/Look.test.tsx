@@ -221,6 +221,13 @@ it('offers Reset colour beside a line drawn in a colour of its own, which stores
   expect(patch).toHaveBeenCalledWith({ downloadLine: '' });
 });
 
+it('offers the language as GlimStone\'s picker, each language beside its flag', () => {
+  renderLook();
+  const picker = host.querySelector('[data-glim="LanguagePicker"]')!;
+  expect(picker.textContent).toContain('English');
+  expect(picker.querySelector('.glim-flag[data-flag="gb"]')).not.toBeNull();
+});
+
 it('names the country dates follow, the browser\'s until one is picked', () => {
   renderLook();
   expect(host.querySelector('[data-glim="RegionPicker"]')!.textContent).toContain('Automatic (United States)');

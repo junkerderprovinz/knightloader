@@ -8,8 +8,7 @@ import '@fontsource-variable/noto-sans-arabic';
 import '@fontsource-variable/noto-sans-hebrew';
 import '@fontsource-variable/noto-sans-thai';
 import './index.css';
-// flags.css is left to LanguagePicker, which loads it after paint: the
-// heraldic flags alone weigh hundreds of kB and appear in one menu.
+// The flag sheet is left to the language menus, which load it after paint.
 import { AppRouter } from './app/router';
 import { applyStoredTheme } from './lib/theme';
 import { applyStoredLanguage } from './lib/i18n';

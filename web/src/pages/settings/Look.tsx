@@ -1,9 +1,10 @@
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties, type ReactNode } from 'react';
-import { SYSTEM_ACCENT, dismissedNoticeCount, regionFlag, regionOptions, restoreNotices, subscribeNotices } from '@glimstone/core';
+import { SYSTEM_ACCENT, dismissedNoticeCount, restoreNotices, subscribeNotices } from '@glimstone/core';
 import { componentText } from '@glimstone/core/componentTexts';
 import { AccentChoice } from '@glimstone/react/AccentChoice';
 import { ColorChoice } from '@glimstone/react/ColorChoice';
-import { Select } from '@glimstone/react/Select';
+import { LanguagePicker } from '@glimstone/react/LanguagePicker';
+import { RegionPicker } from '@glimstone/react/RegionPicker';
 import { ToneChoice } from '@glimstone/react/ToneChoice';
 import {
   Button,
@@ -1030,59 +1031,29 @@ function MutedDialogsCard({ hue }: { hue: number }) {
 
 /**
  * LanguageField picks the app's language, kept in this browser like the
- * region below it, and drawn as the same select so the two rows match.
+ * region below it. Both are as wide as the value they show, so the rows match.
  */
 function LanguageField() {
   const { t, lang, setLang, languages } = useT();
-  // The flag sheet is loaded lazily, as the sidebar's language menu does.
   useEffect(() => {
-    void import('../../flags.css');
+    void import('@glimstone/core/flags.css');
   }, []);
-  const options = useMemo(
-    () =>
-      languages.map((l) => ({
-        value: l.code,
-        label: l.label,
-        glyph: <span className={`fi fi-${l.flag} glim-flag h-[1em] w-[calc(4em/3)]`} aria-hidden />,
-      })),
-    [languages],
-  );
-  return <Select value={lang} onChange={setLang} options={options} label={t('lang.label')} hideLabel width="hug" />;
+  const options = useMemo(() => languages.map(({ code, label, flag }) => ({ value: code, label, flag })), [languages]);
+  return <LanguagePicker value={lang} onChange={setLang} languages={options} label={t('lang.label')} hideLabel width="hug" />;
 }
 
-/**
- * RegionField picks the country dates, times and numbers follow. It builds
- * GlimStone's region list itself, since RegionPicker takes no width and both
- * selects here are as wide as the value they show.
- */
+/** RegionField picks the country dates, times and numbers follow. */
 function RegionField() {
   const { t, lang, region, setRegion } = useT();
   useEffect(() => {
     void import('@glimstone/core/flags.css');
   }, []);
-  const auto = componentText(lang).region.auto;
-  const options = useMemo(
-    () =>
-      regionOptions(lang, auto).map(({ flag, ...option }) => {
-        if (!flag) return option;
-        const glyph = regionFlag(flag);
-        return {
-          ...option,
-          glyph: (
-            <span className="glim-flag" data-flag={glyph.flag} aria-hidden>
-              {glyph.text}
-            </span>
-          ),
-        };
-      }),
-    [lang, auto],
-  );
   return (
-    <Select
-      data-glim="RegionPicker"
+    <RegionPicker
       value={region}
       onChange={setRegion}
-      options={options}
+      lang={lang}
+      text={componentText(lang).region}
       label={t('settings.region')}
       hideLabel
       width="hug"

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { regionFlag } from '@glimstone/core';
 import { useT } from '../lib/i18n';
 import { setLangPickerOpen, toggleLangPickerOpen, useLangPickerOpen } from '../lib/langPickerOpen';
 import { useTooltip } from './ui';
@@ -33,9 +34,9 @@ export function LanguagePicker({
   const tip = useTooltip<HTMLButtonElement>(t('lang.label'));
   const { role: _tipRole, tabIndex: _tipTabIndex, ...tipHoverProps } = tip.triggerProps;
 
-  // Loaded lazily so half a megabyte of flags stays out of the first paint.
+  // Loaded lazily so the flag sheet stays out of the first paint.
   useEffect(() => {
-    void import('../flags.css');
+    void import('@glimstone/core/flags.css');
   }, []);
 
   useEffect(() => {
@@ -104,11 +105,10 @@ export function LanguagePicker({
 }
 
 function Flag({ code }: { code: string }) {
+  const { flag, text } = regionFlag(code);
   return (
-    <span
-      className={`fi fi-${code} shrink-0 rounded-[2px]`}
-      style={{ width: '1.25em', height: '1em', display: 'inline-block' }}
-      aria-hidden
-    />
+    <span className="glim-flag shrink-0 rounded-[2px]" data-flag={flag} aria-hidden>
+      {text}
+    </span>
   );
 }
