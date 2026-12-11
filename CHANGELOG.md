@@ -36,6 +36,12 @@ release is a fixed download. Once a release is out and is the newest one,
 `stores.yml` sends the extension to the Chrome Web Store, Edge Add-ons and
 Firefox Add-ons and the app to Google Play, each only when it changed.
 
+## [3.1.2] - 2026-12-12
+
+### Fixed
+
+- **A free download behind a used-up debrid volume waits for the volume.** When the debrid account had no volume left for a hoster such as Rapidgator, KnightLoader handed the link to its own free download, which asks for a captcha. If nobody solved it, the download stopped with a captcha error. It now waits, as a free download through JDownloader already did, and goes back to the debrid account once that has volume again.
+
 ## [3.1.1] - 2026-12-11
 
 ### Fixed
