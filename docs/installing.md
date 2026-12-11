@@ -38,6 +38,10 @@ read it, as an octal mask such as `000`, `002` or `022`. With `--user` the
 container starts as that account straight away, and `PUID` and `PGID` are not
 read. Settings, Health & diagnostics shows which user and mask are in force.
 
+On TrueNAS, install KnightLoader from the
+[app catalog](https://apps.truenas.com/catalog/knightloader_community/): open
+Apps, then Discover Apps, and search for KnightLoader.
+
 ### Updating the container
 
 A container does not update itself. The Version card under Settings, Info

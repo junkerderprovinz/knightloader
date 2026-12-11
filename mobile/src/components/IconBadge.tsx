@@ -804,6 +804,10 @@ export function UnraidMark() {
   return <Image source={require('../../assets/unraid-mark.png')} style={styles.fill} resizeMode="contain" />;
 }
 
+export function TruenasMark({ color }: { color: string }) {
+  return <Tinted source={require('../../assets/truenas-mark.png')} color={color} style={styles.fill} />;
+}
+
 export function ZipMark({ color }: { color: string }) {
   return <Tinted source={require('../../assets/zip-mark.png')} color={color} style={styles.fill} />;
 }

@@ -71,6 +71,7 @@ import IconBadge, {
   Sun,
   ThemeSystem,
   Trash,
+  TruenasMark,
   UnraidMark,
   VivaldiMark,
   WhatsNew,
@@ -95,6 +96,7 @@ const DISCORD_URL = 'https://discord.gg/2CTZyKaFb6';
 const PAYPAL_URL = 'https://www.paypal.com/donate/?hosted_button_id=76FVV52TKXTUS';
 const COFFEE_URL = 'https://buymeacoffee.com/junkerderprovinz';
 const PRIVACY_URL = `${REPO_URL}/blob/main/mobile/PRIVACY.md`;
+const TRUENAS_CATALOG_URL = 'https://apps.truenas.com/catalog/knightloader_community/';
 
 // The README's download links (scripts/download_buttons.py). A file under
 // /releases/latest/download/ is always the newest release's. Brave, Opera and
@@ -833,6 +835,13 @@ export default function SettingsScreen({
             sub={t('settings.appsUnraidSub')}
             soon={t('settings.appsSoon')}
             mark={() => <UnraidMark />}
+          />
+          <ReadmeButton
+            brand="truenas"
+            label="TrueNAS"
+            sub={t('settings.appsTruenasSub')}
+            mark={({ mark }) => <TruenasMark color={mark} />}
+            onPress={() => Linking.openURL(TRUENAS_CATALOG_URL)}
           />
           <ReadmeButton
             brand="docker"

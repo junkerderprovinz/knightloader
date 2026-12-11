@@ -229,6 +229,17 @@ describe('BrowserTools', () => {
       expect(fdroid.closest('.glim-tile-fdroid')).not.toBeNull();
     });
 
+    it('leads to the TrueNAS app catalog from the server card, right after Unraid', async () => {
+      await act(async () => root.render(<BrowserTools />));
+      const card = [...host.querySelectorAll('.glim-card')].find((c) => c.textContent?.includes('On a server'))!;
+      const units = [...card.querySelectorAll('.glim-readme-btn')].map((b) => b.getAttribute('aria-label'));
+      expect(units.slice(0, 2)).toEqual(['Unraid Soon', 'TrueNAS App catalog']);
+      const truenas = card.querySelector<HTMLAnchorElement>('[aria-label="TrueNAS App catalog"]')!;
+      expect(truenas.href).toBe('https://apps.truenas.com/catalog/knightloader_community/');
+      expect(truenas.textContent).toBe('TrueNASApp catalog');
+      expect(truenas.closest('.kl-tile-truenas')).not.toBeNull();
+    });
+
     it('offers ParleyPort on the server card', async () => {
       await act(async () => root.render(<BrowserTools />));
       expect(relayButton()?.textContent).toBe('ParleyPortOwn relay');

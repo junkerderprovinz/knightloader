@@ -22,6 +22,7 @@ import {
   PARLEYPORT_LIT_SVG,
   PARLEYPORT_SVG,
   PLAY_SVG,
+  TRUENAS_SVG,
   UNRAID_SVG,
   WINDOWS_SVG,
   ZIP_SVG,
@@ -484,8 +485,8 @@ function DesktopCard() {
 
 /**
  * ServerCard offers the desktop app's reader a server install: Unraid's
- * Community Applications, the container image and the source code, and
- * ParleyPort for those who run their own relay.
+ * Community Applications, the TrueNAS app catalog, the container image and the
+ * source code, and ParleyPort for those who run their own relay.
  */
 function ServerCard() {
   const { t } = useT();
@@ -516,6 +517,12 @@ function ServerCard() {
           parts={[{ name: 'Unraid', sub: t('settings.browsertools.unraidSub'), href: UNRAID_CA_URL }]}
           mark={<BrandMark svg={UNRAID_SVG} />}
           soonLabel={soon}
+        />
+        <ReadmeButton
+          brand="truenas"
+          parts={[{ name: 'TrueNAS', sub: t('settings.browsertools.truenasSub'), href: TRUENAS_CATALOG_URL }]}
+          mark={<BrandMark svg={TRUENAS_SVG} />}
+          markClass="kl-truenas-mark"
         />
         {/* The second line says what a click does, and says "Copied" for a
             moment after one. */}
@@ -612,6 +619,7 @@ const APP_URLS = {
 };
 
 const UNRAID_CA_URL = '';
+const TRUENAS_CATALOG_URL = 'https://apps.truenas.com/catalog/knightloader_community/';
 
 /** A tag that names a published release, as against a preview or branch stamp. */
 const RELEASE = /^v\d+\.\d+\.\d+$/;

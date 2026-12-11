@@ -23,7 +23,7 @@ BUTTONS = {
     "mos": "https://mos-official.net/apps.html?search=KnightLoader",
     "zimaos": "https://github.com/junkerderprovinz/zimaos-apps#install",
     "umbrel": "https://github.com/junkerderprovinz/umbrel-apps#install",
-    "truenas-yaml": "https://github.com/junkerderprovinz/truenas-apps#knightloader",
+    "truenas": "https://apps.truenas.com/catalog/knightloader_community/",
     "compose": "https://raw.githubusercontent.com/junkerderprovinz/knightloader/main/compose.yaml",
     "proxmox": "#proxmox-ve",
     "synology": "#synology",

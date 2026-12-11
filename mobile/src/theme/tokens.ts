@@ -103,6 +103,7 @@ export interface Palette {
   brandDiscord: string;
   brandWindows: string;
   brandDocker: string;
+  brandTruenas: string;
 
     /** The ring round a lit brand tile on OLED's black, worn only by a
    *  near-black tile such as GitHub's, which would vanish into the card. A
@@ -164,6 +165,7 @@ const FIXED: Record<Scheme, Fixed> = {
     brandDiscord: '#949cf7',
     brandWindows: '#2b88d8',
     brandDocker: '#2396ed',
+    brandTruenas: '#0095d5',
   },
   light: {
     field: 'rgba(0, 0, 0, 0.05)',
@@ -202,6 +204,7 @@ const FIXED: Record<Scheme, Fixed> = {
     brandDiscord: '#5865f2',
     brandWindows: '#0078d4',
     brandDocker: '#1d63ed',
+    brandTruenas: '#0095d5',
   },
 };
 
@@ -276,6 +279,7 @@ export type Brand =
   | 'apple'
   | 'linux'
   | 'unraid'
+  | 'truenas'
   | 'docker'
   | 'zip'
   | 'chrome'
@@ -303,6 +307,8 @@ export const BRAND: Record<Brand, { fill: string; ink: string }> = {
   linux: { fill: '#fcc624', ink: '#161616' },
   unraid: { fill: '#f15a2c', ink: '#ffffff' },
   docker: { fill: '#1d63ed', ink: '#ffffff' },
+  // TrueNAS in the blue of its mark. 3.3:1.
+  truenas: { fill: '#0095d5', ink: '#ffffff' },
   zip: { fill: '#4d5562', ink: '#ffffff' },
   chrome: { fill: '#188038', ink: '#ffffff' },
   edge: { fill: '#0078d7', ink: '#ffffff' },

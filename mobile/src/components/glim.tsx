@@ -1035,6 +1035,7 @@ export function ReadmeButton({
       discord: c.brandDiscord,
       windows: c.brandWindows,
       docker: c.brandDocker,
+      truenas: c.brandTruenas,
       // Neither has a colour of its own, so both take the words' ink.
       apple: c.text,
       linux: c.text,

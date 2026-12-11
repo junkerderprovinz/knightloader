@@ -447,6 +447,7 @@ body {
   --brand-umbrel:            #7d7bf6;
   --brand-windows:           #2b88d8;
   --brand-flatpak:           #4a90d9;
+  --brand-truenas:           #0095d5;
 
   /* Three steps of text, the last still legible at 12px, in the stone's tint. */
   --stone-text:       oklch(from var(--tone) 0.95 calc(min(calc(c * 0.03), 0.005) * var(--tone-strength)) h);
@@ -552,6 +553,7 @@ body {
     --brand-umbrel:            #5351f3;
     --brand-windows:           #0078d4;
     --brand-flatpak:           #4a90d9;
+    --brand-truenas:           #0095d5;
 
     --stone-text:       oklch(from var(--tone) 0.2 calc(min(calc(c * 0.05), 0.009) * var(--tone-strength)) h);
     --stone-text-sub:   oklch(from var(--tone) 0.43 calc(min(calc(c * 0.07), 0.011) * var(--tone-strength)) h);
@@ -634,6 +636,7 @@ body {
   --brand-umbrel:            #5351f3;
   --brand-windows:           #0078d4;
   --brand-flatpak:           #4a90d9;
+  --brand-truenas:           #0095d5;
 
   --stone-text:       oklch(from var(--tone) 0.2 calc(min(calc(c * 0.05), 0.009) * var(--tone-strength)) h);
   --stone-text-sub:   oklch(from var(--tone) 0.43 calc(min(calc(c * 0.07), 0.011) * var(--tone-strength)) h);
@@ -3421,6 +3424,7 @@ body {
 .glim-flatpak-mark { color: var(--brand-flatpak); }
 .glim-mos-mark { color: var(--brand-mos); }
 .glim-umbrel-mark { color: var(--brand-umbrel); }
+.kl-truenas-mark { color: var(--brand-truenas); }
 .glim-paypal-mark { color: var(--brand-paypal); }
 .glim-bitcoin-mark { color: var(--brand-bitcoin); }
 .glim-github-mark { color: var(--brand-github); }
@@ -3453,6 +3457,7 @@ body {
     --brand-flatpak: var(--tile-ink);
     --brand-mos: var(--tile-ink);
     --brand-umbrel: var(--tile-ink);
+    --brand-truenas: var(--tile-ink);
     --brand-unraid-from: var(--tile-ink);
     --brand-unraid-to: var(--tile-ink);
   }
@@ -3532,6 +3537,8 @@ body {
 .kl-tile-opera     { --tile: #ff1b2d; --tile-ink: #ffffff; } /* 3.9:1 */
 .kl-tile-vivaldi   { --tile: #ef3939; --tile-ink: #ffffff; } /* 4.0:1 */
 .kl-tile-firefox   { --tile: #ff7139; --tile-ink: #ffffff; } /* 2.7:1 */
+/* TrueNAS in the blue of its mark, as on the README button. */
+.kl-tile-truenas   { --tile: #0095d5; --tile-ink: #ffffff; } /* 3.3:1 */
 
 /* A provider's mark beside its row, such as an MCP client's or a VPN's, and
    at the head of its form. The hover version only belongs to a lit tile. */
