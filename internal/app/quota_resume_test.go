@@ -139,6 +139,9 @@ func TestACaptchaOnTheOwnFreeClientBehindASpentHosterVolumeWaitsForTheService(t 
 	if got.ErrorCode != core.CodeQuotaUsed || got.GaveUp || got.NextTry.IsZero() {
 		t.Fatalf("code %q, gave up %v, next try %v; want a wait for Debrid-Link's volume", got.ErrorCode, got.GaveUp, got.NextTry)
 	}
+	if got.ErrorParams["service"] != "Debrid-Link" || got.ErrorParams["host"] != "rapidgator.net" || got.Note != "" {
+		t.Fatalf("params %v, note %q; want Debrid-Link's spent volume for rapidgator.net and no captcha note", got.ErrorParams, got.Note)
+	}
 
 	awaitEvents(t, events, 3*time.Second, "rapidgator-free remove r1", "debridlink download r1")
 }
