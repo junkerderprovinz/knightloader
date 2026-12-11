@@ -1633,8 +1633,13 @@ func (a *App) onUpdate(id string, u core.Update) {
 			t.Reason = regionRefusal(t.URL, classify(f))
 		}
 		code, params := codeFor(f, t.Reason)
-		if code == "" {
+		// A backend that names the cause and its code knows more than the
+		// sentence, such as a hoster login whose traffic does not cover the file.
+		if code == "" || u.Reason != "" && u.Code != "" {
 			code, params = u.Code, u.Params
+		}
+		if code == core.CodeQuotaUsed && params["host"] == "" {
+			params = map[string]string{"host": siteOf(t.URL)}
 		}
 		var resets time.Time
 		code, params, resets = a.quotaFailureLocked(t, u.Err, code, params)

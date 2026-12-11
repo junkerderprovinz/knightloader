@@ -108,6 +108,14 @@ func (t *Tasks) run(ctx context.Context, taskID, link string, conns int) {
 // keeps asking for counts against nothing, since JDownloader would be asked
 // for the same.
 func (t *Tasks) fail(taskID string, err error) {
+	// A pause the hoster asks of this one file is no failure of the login:
+	// the file is tried again once it is over. It is the account's quota,
+	// which a new address does not refill.
+	var pause *PauseError
+	if errors.As(err, &pause) {
+		t.onUpdate(taskID, core.Update{Status: core.StatusError, Err: err.Error(), Reason: core.ReasonLimit, Code: core.CodeQuotaUsed, Retry: pause.Wait})
+		return
+	}
 	reason := t.login.s.Reason(err)
 	if t.cfg.Busy == nil || !errors.Is(err, t.cfg.Busy) {
 		if t.login.Fail(err, reason) || t.login.Handed() && Unexplained(reason) {

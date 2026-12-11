@@ -432,7 +432,7 @@ func TestADeletedOrBlockedFileFailsAsGone(t *testing.T) {
 
 func TestSpentTrafficFailsAsALimitAndHoldsTheLogin(t *testing.T) {
 	acct := premium()
-	acct.Traffic = 1000
+	acct.Traffic = 0
 	srv := newServer(t, acct)
 	link := srv.Add(fileID, k2stest.File{Name: "a.bin", Body: make([]byte, 4096)})
 	b, _, ups := newBackend(srv)
@@ -449,6 +449,64 @@ func TestSpentTrafficFailsAsALimitAndHoldsTheLogin(t *testing.T) {
 	}
 	if !b.Ready() {
 		t.Error("a spent allowance dropped the login, so the links would go to a free download")
+	}
+}
+
+func TestAFileLargerThanTheTrafficLeftWaitsAloneAndSmallerOnesGoOn(t *testing.T) {
+	acct := premium()
+	acct.Traffic = 1000
+	srv := newServer(t, acct)
+	big := srv.Add(fileID, k2stest.File{Name: "big.bin", Body: make([]byte, 4096)})
+	small := srv.Add("3dfb2718638ed", k2stest.File{Name: "small.bin", Body: make([]byte, 500)})
+	b, eng, ups := newBackend(srv)
+	b.SetLogin(email, password)
+
+	b.Download("t1", big, nil, 1)
+	u := awaitSettled(t, ups)
+	if u.Status != core.StatusError || u.Reason != core.ReasonLimit || u.Retry <= 0 || !strings.Contains(u.Err, "does not fit") {
+		t.Errorf("settled as %+v, want a limit on this file with a retry", u)
+	}
+	if b.QuotaHeld() {
+		t.Error("a file larger than the traffic left held every download of the login")
+	}
+	if !b.Ready() {
+		t.Error("a file larger than the traffic left dropped the login")
+	}
+
+	b.Download("t2", small, nil, 1)
+	awaitHandoff(t, eng)
+}
+
+func TestADownloadLimitForAFileTooBigWaitsAlone(t *testing.T) {
+	acct := premium()
+	acct.Traffic = 1000
+	srv := newServer(t, acct)
+	big := srv.Add(fileID, k2stest.File{Name: "big.bin", Body: make([]byte, 4096)})
+	srv.Fail("getUrl", http.StatusNotAcceptable, 6, "Download limit exceed", 0)
+	b, _, ups := newBackend(srv)
+	b.SetLogin(email, password)
+
+	b.Download("t1", big, nil, 1)
+	u := awaitSettled(t, ups)
+	if u.Status != core.StatusError || u.Reason != core.ReasonLimit || u.Retry <= 0 || !strings.Contains(u.Err, "does not fit") {
+		t.Errorf("settled as %+v, want a limit on this file with a retry", u)
+	}
+	if b.QuotaHeld() {
+		t.Error("a download limit for a file larger than the traffic left held every download of the login")
+	}
+}
+
+func TestADownloadLimitForAFileThatFitsHoldsTheLogin(t *testing.T) {
+	srv := newServer(t, premium())
+	link := srv.Add(fileID, k2stest.File{Name: "a.bin", Body: make([]byte, 4096)})
+	srv.Fail("getUrl", http.StatusNotAcceptable, 6, "Download limit exceed", 0)
+	b, _, ups := newBackend(srv)
+	b.SetLogin(email, password)
+
+	b.Download("t1", link, nil, 1)
+	awaitSettled(t, ups)
+	if !b.QuotaHeld() {
+		t.Error("a download limit with traffic to spare did not hold the login")
 	}
 }
 

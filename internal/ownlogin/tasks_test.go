@@ -84,3 +84,24 @@ func TestAWaitResumedAfterAPauseStillCountsAsWaitingWhenThePausedOneWindsDown(t 
 		time.Sleep(5 * time.Millisecond)
 	}
 }
+
+func TestAnAccountsPauseIsReportedAsItsUsedQuota(t *testing.T) {
+	login := NewLogin(Signer{Reason: func(error) core.Reason { return core.ReasonUnknown }})
+	got := make(chan core.Update, 1)
+	tasks := NewTasks(login, idleEngine{}, func(_ string, u core.Update) { got <- u }, Config{
+		Unlock: func(context.Context, string, string, func(time.Duration) error) (string, int64, error) {
+			return "", 0, &PauseError{Wait: 2 * time.Hour, Msg: "the file does not fit in the traffic left today"}
+		},
+	})
+	t.Cleanup(func() { tasks.Remove("t1", false) })
+
+	tasks.Download("t1", "https://k2s.cc/file/1", nil, 1)
+	select {
+	case u := <-got:
+		if u.Code != core.CodeQuotaUsed || u.Reason != core.ReasonLimit || u.Retry != 2*time.Hour {
+			t.Errorf("failed with %+v, want the account's used quota retried after its wait", u)
+		}
+	case <-time.After(5 * time.Second):
+		t.Fatal("the download never ended")
+	}
+}

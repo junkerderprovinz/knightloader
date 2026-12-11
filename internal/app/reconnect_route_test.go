@@ -77,3 +77,29 @@ func TestALimitOnAProxiedDownloadDoesNotReconnectTheRouter(t *testing.T) {
 		})
 	}
 }
+
+// A hoster login whose traffic left does not cover the file waits for the
+// account, which a new router address does not refill.
+func TestAFileWaitingForTheAccountsTrafficDoesNotReconnectTheRouter(t *testing.T) {
+	a, runs := reconnectCountingApp(t)
+	runningOn(a, "t1", plainHost, simpleResolverID)
+
+	a.onUpdate("t1", core.Update{
+		Status: core.StatusError, Err: "the file does not fit in the traffic left today",
+		Reason: core.ReasonLimit, Code: core.CodeQuotaUsed, Retry: time.Hour,
+	})
+
+	time.Sleep(200 * time.Millisecond)
+	if runs.Load() > 0 {
+		t.Error("router reconnected for a file waiting on the account's traffic")
+	}
+	a.mu.Lock()
+	defer a.mu.Unlock()
+	task := a.tasks["t1"]
+	if task.ErrorCode != core.CodeQuotaUsed || task.ErrorParams["host"] == "" {
+		t.Errorf("code %q params %v, want quotaUsed with the host", task.ErrorCode, task.ErrorParams)
+	}
+	if wait := time.Until(task.NextTry); wait < 59*time.Minute {
+		t.Errorf("next try in %s, want about an hour", wait)
+	}
+}
