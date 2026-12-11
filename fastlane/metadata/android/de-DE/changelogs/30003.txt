@@ -1,1 +1,0 @@
-Die DTLS-Bibliothek, die mit den Torrent-Downloads kommt, steht auf 3.1.14 und behebt damit zwei gemeldete Sicherheitslücken.

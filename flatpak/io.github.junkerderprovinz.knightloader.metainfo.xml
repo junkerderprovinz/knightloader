@@ -79,54 +79,9 @@
   <content_rating type="oars-1.1"/>
 
   <releases>
-    <release version="3.0.10" date="2026-12-11">
+    <release version="3.1.0" date="2026-12-11">
       <description>
-        <p>A Keep2Share file too big for the traffic left waits alone, and the language and region settings follow GlimStone 5.1.2.</p>
-      </description>
-    </release>
-    <release version="3.0.9" date="2026-12-10">
-      <description>
-        <p>Dates, times and numbers can follow a region of your choice, hints close with a cross, and the look follows GlimStone 5.1.1.</p>
-      </description>
-    </release>
-    <release version="3.0.8" date="2026-12-10">
-      <description>
-        <p>Many fixes from a full review of the app, for downloads behind a VPN or proxy, groups, extraction and the desktop updater, and the look of GlimStone 5.0.9.</p>
-      </description>
-    </release>
-    <release version="3.0.7" date="2026-12-08">
-      <description>
-        <p>The browser extension keeps Brave from crashing at start when a VPN extension is installed.</p>
-      </description>
-    </release>
-    <release version="3.0.6" date="2026-12-06">
-      <description>
-        <p>The built-in qBittorrent comes back after a crash on the first try.</p>
-      </description>
-    </release>
-    <release version="3.0.5" date="2026-12-06">
-      <description>
-        <p>Your group links up over Yggdrasil on the project relay too. A device that sends many requests is no longer dropped by the relay, an instance is reachable again sooner after a restart, a member who leaves no longer holds up a newcomer, and a multipart RAR unpacks even when its first part is no longer in the list.</p>
-      </description>
-    </release>
-    <release version="3.0.4" date="2026-12-05">
-      <description>
-        <p>Bitcoin donations can go over Lightning, and ddownload downloads with a premium account again. Three fixes cover downloads that finished at once, downloads paused right after they started and downloads caught by a shutdown. The look follows GlimStone 5.0.5.</p>
-      </description>
-    </release>
-    <release version="3.0.3" date="2026-12-04">
-      <description>
-        <p>The DTLS library that comes in with torrent downloads is at 3.1.14, which fixes two reported security flaws.</p>
-      </description>
-    </release>
-    <release version="3.0.2" date="2026-12-04">
-      <description>
-        <p>Instances on your own relay can reach each other directly over Yggdrasil, and backups and files between the apps in your fortress travel sealed with age. The look follows GlimStone 5.0.4.</p>
-      </description>
-    </release>
-    <release version="3.0.1" date="2026-12-03">
-      <description>
-        <p>Calls between the apps in your fortress are sealed to the one app they are for, and the relay KnightLoader serves can carry files between them.</p>
+        <p>Instances link up directly over Yggdrasil, everything between the apps in your fortress is sealed with age, dates and numbers follow a region of your choice, and the look follows GlimStone 5.1.2, with many fixes from a full review of the app.</p>
       </description>
     </release>
     <release version="3.0.0" date="2026-12-01">

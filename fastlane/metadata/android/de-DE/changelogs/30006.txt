@@ -1,1 +1,0 @@
-Das eingebaute qBittorrent läuft nach einem Absturz gleich beim ersten Versuch wieder.

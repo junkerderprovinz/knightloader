@@ -1,0 +1,1 @@
+Das Handy verbindet sich über Yggdrasil mit deinen Instanzen, nimmt Bitcoin-Spenden über Lightning an und darf schlafen, während es auf Captchas achtet. Es folgt GlimStone 5.1.2, und dazu kommen viele Korrekturen aus einer gründlichen Prüfung der App.

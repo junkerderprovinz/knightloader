@@ -1,1 +1,0 @@
-Instanzen an deinem eigenen Relay erreichen sich über Yggdrasil direkt, und Backups und Dateien zwischen den Apps deiner Festung sind unterwegs mit age versiegelt. Das Aussehen folgt GlimStone 5.0.4.

@@ -1,1 +1,0 @@
-The built-in qBittorrent comes back after a crash on the first try.

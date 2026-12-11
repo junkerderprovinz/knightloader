@@ -1,1 +1,0 @@
-Viele Korrekturen aus einer gründlichen Prüfung der App. Startet die Kamera nicht, stürzt die App nicht mehr ab. Entfernt eine Gruppe das Handy, bleibt es in seinen anderen Gruppen bekannt. Dazu kommt das Aussehen von GlimStone 5.0.9.

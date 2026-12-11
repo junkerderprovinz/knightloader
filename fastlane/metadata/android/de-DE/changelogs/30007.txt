@@ -1,1 +1,0 @@
-Die Browser-Erweiterung verhindert, dass Brave mit installierter VPN-Erweiterung beim Start abstürzt.

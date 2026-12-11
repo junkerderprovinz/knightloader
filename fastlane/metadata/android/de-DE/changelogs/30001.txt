@@ -1,1 +1,0 @@
-Jeder Aufruf zwischen den Apps deiner Festung ist für genau die App verschlüsselt, für die er bestimmt ist, und das Relay, das KnightLoader bereitstellt, trägt jetzt auch Dateien zwischen ihnen.

@@ -1,1 +1,0 @@
-The browser extension keeps Brave from crashing at start when a VPN extension is installed.

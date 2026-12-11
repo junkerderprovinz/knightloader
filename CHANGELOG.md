@@ -36,13 +36,113 @@ release is a fixed download. Once a release is out and is the newest one,
 `stores.yml` sends the extension to the Chrome Web Store, Edge Add-ons and
 Firefox Add-ons and the app to Google Play, each only when it changed.
 
-## [3.0.10] - 2026-12-11
+## [3.1.0] - 2026-12-11
+
+### Added
+
+- **Your instances link up over Yggdrasil.** Each instance and phone in your
+  group runs a small Yggdrasil node inside KnightLoader and links it through the
+  relay, your own or the project relay. Where your routers allow it, two of them
+  reach each other directly, so a large transfer such as a backup does not have
+  to go through the relay. You don't set anything up, and nobody has to pair
+  again. On the project relay, what runs through its Yggdrasil node counts
+  against its limits for bridges, 5 MB/s and 2 GB a day per group.
+- **The relay KnightLoader serves takes Yggdrasil links and answers STUN.** With
+  Instance as relay switched on, the instances link their Yggdrasil nodes at
+  `/relay/ygg`, which a reverse proxy passes with WebSocket upgrades as it does
+  `/relay/connect`. For direct links, forward the UDP port of the relay's
+  address (443 for an `https://` address) to 8749/udp of the container.
+- **Yggdrasil, age and licences in the Components card.** Settings > Info lists
+  Yggdrasil and age with the version this build carries, and the (i) beside each
+  name says what it does. Every bundled component names its licence. For FFmpeg
+  it names the licence of the build that runs, the fetched one or the
+  container's own.
+- **KnightLoader is in the TrueNAS app catalog.** On TrueNAS, open Apps, then
+  Discover Apps, and install it from the
+  [catalog](https://apps.truenas.com/catalog/knightloader_community/). The
+  README, the install guide and the server buttons in the web interface and the
+  Android app lead there.
+- **A region for dates, times and numbers.** The appearance settings take a
+  country, and dates, times and numbers follow its way of writing them, whatever
+  the language.
+- **Bitcoin donations can go over Lightning.** In Settings > Info > Donate with
+  crypto, Bitcoin offers Lightning next to its on-chain address,
+  junkerderprovinz@cake.cash, which any Lightning wallet can pay. The browser
+  extension and the Android app show the same choice. Thanks to @yasuoiwakura
+  for asking in
+  [#359](https://github.com/junkerderprovinz/knightloader/issues/359).
+- **The fortress for assistants.** The MCP server lists the fortress members,
+  their status and log, and the tools the other apps offer. Another app allowed
+  to use KnightLoader's tools for assistants can add links and steer the queue.
+- **An own relay from the relay card.** The relay card shows the `docker run`
+  line for running your own relay.
+- **Hints close with a cross.** A hint such as the one about a missing login
+  password closes with a cross, and the silenced questions and notices in the
+  general settings bring it back.
+- **Inherit for a batch's priority.** The collector options can set a batch's
+  priority back to Inherit after it was changed.
 
 ### Design
 
-- **GlimStone 5.1.2.** Language and region in the appearance settings use
-  GlimStone's own pickers, each as wide as the value it shows, and the language
-  menus draw GlimStone's flags.
+- **GlimStone 5.1.2.** The web UI, the phone and the extension follow GlimStone
+  5.1.2, with the accent and ground tone rows, the state colours, the settings
+  column, the relay card with a picture of the route your instances' messages
+  take, the automatic backup card and the colour choice for the speed graph
+  lines. Language and region in the appearance settings use GlimStone's own
+  pickers, each as wide as the value it shows, and the language menus draw
+  GlimStone's flags.
+- **Pages and download rows.** Every page stands 2rem from the rail, with its
+  first card on the rail's top line. A download row's buttons read More, Remove
+  and then its next step, so that step ends every row in the same place.
+- **Menus.** A menu closes on a second press of its button, its entries light up
+  in the accent under the pointer or a finger, and Remove stays beside More in
+  the download and link lists.
+- **Empty states.** The empty overview on the phone and the options page's
+  notice for a browser outside a group are drawn as GlimStone's nested empty
+  state with a foot row.
+- **Accessible figures.** A screen reader reads the torrent card's figures, and
+  the icon-only sidebar announces each place's count.
+
+### Improved
+
+- **Everything between the apps in your fortress is sealed with age.** Each app
+  has its own age key with post-quantum hybrid keys (ML-KEM-768 with X25519),
+  made from the key it already has, so nothing has to be paired again. A call
+  goes sealed to the one app it is for, and a backup, a stream or an upload goes
+  as one age file. Apps on an older version keep working with it.
+- **The relay KnightLoader serves carries files too.** When two apps in the
+  fortress reach each other only through KnightLoader's relay, a stream or an
+  upload between them goes across `/relay/bridge`, sealed end to end. A reverse
+  proxy in front has to pass that path with WebSocket upgrades, as it does for
+  `/relay/connect`.
+- **Update now without an administrator prompt.** The installed desktop app
+  updates through its scheduled task, which any signed-in user may start, and
+  restarts into the new version by itself. The Version card and the update note
+  offer Restart now.
+- **Pause all also pauses waiting downloads**, so the queue does not fill the
+  freed slots. Clear finished is not offered while a peer's list is shown.
+- **A retry where a page kept loading.** The first-run folder step, the Usenet
+  servers and the accounts page's download order offer a retry when they do not
+  load.
+- **Clearer refusals.** A refused account, archive or package action, Check all,
+  or move to a package says that it failed and why, in your language.
+- **The phone** keeps playing and copying awake until the last one is done,
+  takes relayed answers in parts, joins under the chosen name from the start,
+  and opens every instance from the overview.
+- **Caddy with `handle_path`.** The reverse proxy section of the docs also shows
+  the Caddy setup that strips the path prefix and sends it back with `header_up
+  X-Forwarded-Prefix`. Thanks to @yasuoiwakura for
+  [#363](https://github.com/junkerderprovinz/knightloader/issues/363).
+- **Releases** are tagged only after CI has passed on their commit, and the
+  Flatpak's sources are checked against every Go module the Linux build loads.
+- **Pion DTLS 3.1.14.** It fixes two ways a DTLS server could let a client
+  resume a session without the client certificate it asks for
+  ([GHSA-hhpj-h56m-9f2p](https://github.com/advisories/GHSA-hhpj-h56m-9f2p),
+  [GHSA-cqhp-ggp7-58qj](https://github.com/advisories/GHSA-cqhp-ggp7-58qj)).
+  KnightLoader reaches the library only through WebRTC for torrents, which
+  neither advisory affects, so this update is a precaution.
+- **Fresh building blocks.** ParleyPort 1.5.2, PommelPorter 1.3.2, Deno 2.9.9,
+  yt-dlp 2026.12.06 and the MCP Go SDK 1.9.1.
 
 ### Fixed
 
@@ -52,321 +152,110 @@ Firefox Add-ons and the app to Google Play, each only when it changed.
   reconnected for it, since a new address does not bring traffic back. Thanks to
   @faritvidal for
   [#376](https://github.com/junkerderprovinz/knightloader/pull/376).
-
-## [3.0.9] - 2026-12-10
-
-### Added
-
-- **A region for dates, times and numbers.** The appearance settings take a
-  country, and dates, times and numbers follow its way of writing them, whatever
-  the language.
-- **Hints close with a cross.** A hint such as the one about a missing login
-  password closes with a cross, and the silenced questions and notices in the
-  general settings bring it back.
-- **The fortress for assistants.** The MCP server lists the fortress members,
-  their status and log, and the tools the other apps offer. Another app allowed
-  to use KnightLoader's tools for assistants can add links and steer the queue.
-
-### Design
-
-- **GlimStone 5.1.1.** The web UI, the phone and the extension follow GlimStone
-  5.1.1 with its state colours and settings column. Every page stands 2rem from
-  the rail, with its first card on the rail's top line.
-
-### Improved
-
-- **Update now without an administrator prompt.** The installed desktop app
-  updates through its scheduled task, which any signed-in user may start, and
-  restarts into the new version by itself. The Version card and the update note
-  offer Restart now.
-- **Fresh building blocks.** PommelPorter 1.3.2, ParleyPort 1.5.2, Deno 2.9.9
-  and the MCP Go SDK 1.9.1.
-
-### Fixed
-
-- **The phone no longer drains its battery while it watches.** The background
-  watch looked every 10 seconds while a captcha waited, held a wake lock in
-  between and fetched every captcha's picture each time. It looks once a minute
-  now, with one quick look after a change, and reads the captcha list without
-  pictures. Thanks to @MueChris82 for
+- **ddownload with a premium account.** Every ddownload link failed with "Only a
+  premium account can download this file" while a premium account was signed in,
+  because KnightLoader read the card ddownload uses for files kept from free
+  users. Thanks to @cpos for the report and the saved page in
+  [#365](https://github.com/junkerderprovinz/knightloader/issues/365).
+- **A multipart RAR unpacks when its first part is no longer in the list.** If
+  the package with the first part was removed and a replacement brought the
+  other parts into the same folder, KnightLoader finds the first part on disk
+  beside the others and unpacks the set. Thanks to @MueChris82 for the report
+  and the steps to reproduce it in
+  [#369](https://github.com/junkerderprovinz/knightloader/issues/369).
+- **Brave starts with a VPN extension installed.** Brave crashed on every start
+  when a VPN extension such as Proton VPN asked the relay connection of a
+  browser in a group to log in
+  ([brave/brave-browser#60118](https://github.com/brave/brave-browser/issues/60118)).
+  In Chrome and Brave the extension opens that connection from its offscreen
+  document, where a login request only fails the connection. Thanks to
+  @yasuoiwakura for the report and the crash details in
+  [#370](https://github.com/junkerderprovinz/knightloader/issues/370).
+- **The phone no longer drains its battery while it watches.** While a captcha
+  waited, the background watch looked every 10 seconds, held a wake lock and
+  fetched every captcha's picture. It looks once a minute, with one quick look
+  after a change, and reads the captcha list without pictures. Thanks to
+  @MueChris82 for
   [#377](https://github.com/junkerderprovinz/knightloader/issues/377).
-- **The Version card shows the version that is installed.** After an update the
-  desktop app reads the newer of its uninstall entry and the program's own
-  version.
-- **Update now after a failed update.** The next check offers Update now again.
-- **Update errors in your language.** A failed update says what went wrong in
-  the language you picked.
-
-## [3.0.8] - 2026-12-10
-
-### Added
-
-- **Licences on the components card.** Every bundled component names its
-  licence. For FFmpeg it names the licence of the build that runs, the fetched
-  one or the container's own.
-- **An own relay from the relay card.** The relay card shows the `docker run`
-  line for running your own relay.
-- **Inherit for a batch's priority.** The collector options can set a batch's
-  priority back to Inherit after it was changed.
-
-### Design
-
-- **GlimStone 5.1.0.** The web UI, the phone and the extension follow GlimStone
-  5.1.0. That brings the accent and ground tone rows, the relay card with a
-  picture of the route your instances' messages take, the automatic backup
-  card, the colour choice for the speed graph lines and the extension's colour
-  picker. A download row's buttons read More, Remove and then its next step, so
-  that step ends every row in the same place.
-- **Menus.** A menu closes on a second press of its button, its entries light
-  up in the accent under the pointer or a finger, and Remove stays beside More
-  in the download and link lists.
-- **Empty states.** The empty overview on the phone and the options page's
-  notice for a browser outside a group are drawn as GlimStone's nested empty
-  state with a foot row.
-- **Accessible figures.** A screen reader reads the torrent card's figures, and
-  the icon-only sidebar announces each place's count.
-
-### Improved
-
-- **Pause all also pauses waiting downloads**, so the queue does not fill the
-  freed slots. Clear finished is no longer offered while a peer's list is
-  shown.
-- **A retry where a page kept loading.** The first-run folder step, the Usenet
-  servers and the accounts page's download order offer a retry when they do not
-  load.
-- **Clearer refusals.** A refused account, archive or package action, Check
-  all, or move to a package says that it failed and why, in your language.
-- **The phone** keeps playing and copying awake until the last one is done,
-  takes relayed answers in parts, joins under the chosen name from the start,
-  and opens every instance from the overview.
-- **Releases** are tagged only after CI has passed on their commit, and the
-  Flatpak's sources are checked against every Go module the Linux build loads.
-- **Fresh building blocks.** yt-dlp 2026.12.06 and ParleyPort 1.5.0.
-
-### Fixed
-
 - **All qualities from sites with a KVS player.** Some video sites keep a plain
-  copy of the video beside their player, and yt-dlp offered only that copy,
-  with no resolution. The link collector asks yt-dlp again without it and lists
-  what the player offers, such as 480p and 720p, and the download fetches the
-  quality you picked.
-- **One file from two hosters downloads once.** When a package holds the same
-  file from several hosters and the link check learns their sizes only after
-  the links were added, the second copy is parked as a spare instead of
-  downloading again as `name (2)`, which kept the archive from unpacking. A
-  size rounded on a hoster page still matches the exact one when both copies
-  would land in the same folder, and a parked copy no longer holds back the
-  extraction. A copy that already started is stopped and parked once the two
-  are known to be the same file.
+  copy of the video beside their player, and yt-dlp offered only that copy. The
+  link collector asks yt-dlp again without it and lists what the player offers,
+  such as 480p and 720p, and the download fetches the quality you picked.
+- **One file from two hosters downloads once.** When the link check learns that
+  two hosters carry the same file only after the links were added, the second
+  copy is parked as a spare instead of downloading again as `name (2)`, which
+  kept the archive from unpacking. A size rounded on a hoster page still matches
+  the exact one, and a copy that already started is stopped and parked.
 - **Downloads stay behind their proxy or VPN.** A download whose proxy is full
-  now waits instead of going out over the machine's own address, a SOCKS4 row
-  fails with a clear message, and names of tunnelled hosts are looked up inside
-  the VPN. An unreadable VPN state file holds traffic back instead of switching
-  the kill switch off, a WireGuard configuration without a DNS server is
-  refused, and the proxy into the tunnel asks for a password.
+  waits instead of going out over the machine's own address, names of tunnelled
+  hosts are looked up inside the VPN, and an unreadable VPN state file holds
+  traffic back instead of switching the kill switch off. A SOCKS4 row fails with
+  a clear message, a WireGuard configuration without a DNS server is refused,
+  and the proxy into the tunnel asks for a password.
+- **Downloads that finish at once.** A small file that was done the moment it
+  started could sit at 0 bytes on "Downloading" until KnightLoader gave up on it
+  two minutes later and fetched it again.
+- **Pausing right after a start.** A pause pressed in the same instant a
+  download started could lose to the start, and the download carried on in the
+  background while it showed as paused.
+- **Downloads caught by a shutdown.** A download KnightLoader was still setting
+  up when it stopped kept writing after the stop and had to start over after the
+  restart. It carries on where it was.
+- **qBittorrent comes back after a crash on the first try.** Its port came from
+  the range the system also lends to outgoing connections, so one of
+  KnightLoader's own connections could hold it. The port comes from 20000 to
+  32767, which outgoing connections never use.
+- **Extraction.** Sparse tar entries and hard links are unpacked instead of
+  dropped, and 7z contents are checked against their CRC. A missing par2 file is
+  rebuilt under a free name rather than over an unrelated file, and an existing
+  file is replaced only once the new one is whole.
+- **Accounts and hosters.** Each hoster keeps one login and one JDownloader
+  account, even when its logins name different domains. A benched account is
+  tried again after a restart. KnightLoader waits for AllDebrid's delayed links,
+  and a TorBox unlock picks up the download it left on the account.
 - **Restoring a backup asks for a fresh sign-in**, says when the typed password
   is wrong or tried too often, and a staged restore is never applied twice.
 - **Groups and the relay.** Only approved instances are listed and called,
   members whose key is gone are dropped, a group member cannot restart a
   finished download, and only http or https addresses of a member are opened.
   The served relay goes only by this machine's own names.
+- **A busy device stays connected.** A device that sent many requests to one
+  that had just gone offline could fill its own queue on the relay with refusals
+  and lose its connection. The refusals only slow it down.
+- **Back sooner after a restart.** An instance that restarts asks the others in
+  its Yggdrasil network for fresh signatures right away, so it is reachable
+  again sooner.
+- **A member who leaves does not hold up a newcomer.** If a member left the
+  group while it was being asked about a newcomer, the join waited for a 15
+  second timeout, and every newcomer after it waited too. The join goes through
+  right away.
 - **Stored secrets.** A seedbox password is never sent over an unencrypted link
   across the internet, a missing key stops the app instead of starting without
   the stored logins, and tokens and keys stay out of logs and error messages.
-- **Extraction.** Sparse tar entries and hard links are unpacked instead of
-  dropped, and 7z contents are checked against their CRC. A missing par2 file
-  is rebuilt under a free name rather than over an unrelated file, and an
-  existing file is replaced only once the new one is whole.
-- **Accounts and hosters.** Each hoster keeps one login and one JDownloader
-  account, even when its logins name different domains. A benched account is
-  tried again after a restart. KnightLoader waits for AllDebrid's delayed
-  links, and a TorBox unlock picks up the download it left on the account.
 - **Settings and the web UI.** An edit made just before leaving the page or
   closing the tab is saved, the captcha clock keeps counting while you type,
   Delete leaves the list alone while a window is open, and a peer's list stays
   current when the peer goes quiet.
+- **Coins in the crypto window.** The coins stand on raised tiles, so they no
+  longer blend into the window behind them, and the chosen coin keeps the accent
+  colour, in the browser extension and the Android app too.
 - **The browser extension.** The clipboard watch ends when the browser leaves
-  its group, a parked send is no longer replaced by the next one, archive
-  passwords from Click'n'Load are passed on, and the video button and sign-ins
-  work on sites added in the options and in a fortress.
-- **The phone** no longer crashes when the camera will not start and uses the
-  front camera where there is no back one, keeps its id in its other groups
-  when one group removes it, and does not act on an old notification when
-  reopened from Recents.
-- **The desktop app.** Update now no longer reports a failure after it
-  succeeded, a second unattended update works while a window still runs the old
-  program, the UnRAR beside the program follows the version the build pins, and
-  the installer leaves the components to the first start when it runs under
-  another account.
+  its group, a parked send is not replaced by the next one, archive passwords
+  from Click'n'Load are passed on, and the video button and sign-ins work on
+  sites added in the options and in a fortress.
+- **The phone** does not crash when the camera will not start and uses the front
+  camera where there is no back one, keeps its id in its other groups when one
+  group removes it, and does not act on an old notification when reopened from
+  Recents.
+- **The desktop app.** Update now does not report a failure after it succeeded,
+  a second unattended update works while a window still runs the old program,
+  the UnRAR beside the program follows the version the build pins, and the
+  installer leaves the components to the first start when it runs under another
+  account. The Version card shows the version that is installed, and a failed
+  update is offered again and says what went wrong in your language.
 - **Router and port map.** A reconnect and the UPnP port map reach the router
   directly instead of through the environment's proxy, a reconnect script runs
-  through cmd or PowerShell, and the IP check counts only real public
-  addresses.
-
-## [3.0.7] - 2026-12-08
-
-### Fixed
-
-- **Brave starts with a VPN extension installed.** Since 1.98, Brave crashes
-  the whole browser when a WebSocket opened by an extension's service worker is
-  asked to log in, with a 401 from a server or a 407 from a proxy
-  ([brave/brave-browser#60118](https://github.com/brave/brave-browser/issues/60118)).
-  VPN extensions such as Proton VPN route traffic through a proxy like that,
-  and a browser in a group connects to the relay every time it starts, so Brave
-  crashed on every start. In Chrome and Brave the extension now opens the relay
-  connection from its offscreen document, where a login request only fails that
-  connection. Thanks to @yasuoiwakura for the report and the crash details in
-  [#370](https://github.com/junkerderprovinz/knightloader/issues/370).
-
-## [3.0.6] - 2026-12-06
-
-### Fixed
-
-- **qBittorrent comes back after a crash on the first try.** KnightLoader took
-  qBittorrent's port from the range the system also lends to outgoing
-  connections, so one of its own connections could hold that port while
-  qBittorrent was down, and the next start failed once before it moved to
-  another port. The port comes from 20000 to 32767, which outgoing connections
-  never use.
-
-## [3.0.5] - 2026-12-06
-
-### Added
-
-- **Yggdrasil on the project relay.** The members of your group, phones
-  included, link up over Yggdrasil on the project relay and find direct paths
-  to each other, as they already did on a relay of your own. What runs through
-  the relay's Yggdrasil node counts against its limits for bridges, 5 MB/s and
-  2 GB a day per group.
-
-### Improved
-
-- **The Yggdrasil hint names the project relay.** The (i) beside Yggdrasil on
-  the Components card says it connects devices directly on the project relay
-  and on your own.
-
-### Fixed
-
-- **A busy device stays connected.** A device that sent many requests to one
-  that had just gone offline could fill its own queue on the relay with
-  refusals and lose its connection. The refusals only slow it down.
-- **Back sooner after a restart.** An instance that restarts asks the others in
-  its Yggdrasil network for fresh signatures right away, so it is reachable
-  again sooner.
-- **A member who leaves no longer holds up a newcomer.** If a member left the
-  group while it was being asked about a newcomer, the join waited for a 15
-  second timeout, and every newcomer after it waited too. The join goes
-  through right away.
-- **A multipart RAR unpacks when its first part is no longer in the list.** If
-  the package that downloaded the first part was removed and a replacement
-  brought the other parts into the same folder, KnightLoader called the set
-  "not an archive". It finds the first part on disk beside the others and
-  unpacks the set. Thanks to @MueChris82 for
-  [#369](https://github.com/junkerderprovinz/knightloader/issues/369).
-
-### Notes
-
-- **Update one at a time.** Instances and phones on 3.0.4 keep talking to
-  updated ones.
-
-## [3.0.4] - 2026-12-05
-
-### Added
-
-- **Bitcoin donations can go over Lightning.** In Settings > Info > Donate with
-  crypto, Bitcoin offers Lightning next to its on-chain address. The Lightning
-  address is junkerderprovinz@cake.cash, and any Lightning wallet can pay it,
-  whether you scan the code or paste the address. The browser extension and the
-  Android app show the same choice. Thanks to @yasuoiwakura for asking in
-  [#359](https://github.com/junkerderprovinz/knightloader/issues/359).
-
-### Fixed
-
-- **ddownload with a premium account.** Every ddownload link failed with "Only
-  a premium account can download this file" while a premium account was signed
-  in. ddownload hands a premium account its download in the same card it uses
-  for files kept from free users, and KnightLoader took the one for the other.
-  Thanks to @cpos for the report and the saved page in
-  [#365](https://github.com/junkerderprovinz/knightloader/issues/365).
-- **Downloads that finish at once.** A small file that was done the moment it
-  started could sit at 0 bytes on "Downloading" until KnightLoader gave up on
-  it two minutes later and fetched it again.
-- **Pausing right after a start.** A pause pressed in the same instant a
-  download started could lose to the start, and the download carried on in the
-  background while it showed as paused.
-- **Downloads caught by a shutdown.** A download KnightLoader was still setting
-  up when it stopped kept writing after the stop and had to start over after
-  the restart. It carries on where it was.
-- **Coins in the crypto window.** The coins to choose from were hard to tell
-  apart from the window behind them. They stand on raised tiles, and the chosen
-  coin keeps the accent colour, in the browser extension and the Android app
-  too.
-
-### Notes
-
-- **Caddy with `handle_path`.** The reverse proxy section of the docs also
-  shows the Caddy setup that strips the path prefix. It sends the prefix back
-  with `header_up X-Forwarded-Prefix`, so KnightLoader knows where it lives.
-  Thanks to @yasuoiwakura for
-  [#363](https://github.com/junkerderprovinz/knightloader/issues/363).
-
-## [3.0.3] - 2026-12-04
-
-### Security
-
-- **Pion DTLS is at 3.1.14.** The library comes in with torrent downloads. The
-  new version fixes two ways a DTLS server could let a client resume a session
-  without the client certificate the server asks for (GHSA-hhpj-h56m-9f2p,
-  GHSA-cqhp-ggp7-58qj). KnightLoader reaches the library only through WebRTC
-  for torrents, which neither advisory affects, so this update is a precaution.
-
-## [3.0.2] - 2026-12-04
-
-### Added
-
-- **Instances on your own relay link up over Yggdrasil.** When your instances
-  use a relay of your own, each one runs a small Yggdrasil node inside
-  KnightLoader and links it through that relay. Where your routers allow it,
-  two instances then reach each other directly, so a large transfer such as a
-  backup no longer has to go through the relay. You don't set anything up, and
-  nobody has to pair again.
-- **The relay KnightLoader serves takes Yggdrasil links and answers STUN.**
-  With Instance as relay switched on, the instances link their Yggdrasil nodes
-  at `/relay/ygg`, and the relay tells each of them on its UDP port which
-  address it comes from, so two of them can find a direct path. A reverse proxy
-  in front passes `/relay/ygg` with WebSocket upgrades, as it does for
-  `/relay/connect`. For direct links, forward the UDP port of the relay's
-  address (443 for an `https://` address) to 8749/udp of the container.
-- **Yggdrasil and age in the Components card.** Settings > Info lists both with
-  the version this build carries and a link to each project, and the (i) beside
-  each name says what it does.
-
-### Design
-
-- **GlimStone 5.0.4.** With Sunflower on the light theme, a button on a
-  highlighted row fills a shade deeper under the pointer so it stands out from
-  the row, and the busy ring stays visible in a Windows contrast theme.
-
-### Improved
-
-- **Backups and files between the apps in your fortress travel sealed with
-  age.** A backup, a stream or an upload now goes as one age file to the app it
-  is for, with post-quantum hybrid keys. It used to go in pieces under a fresh
-  key. Apps on an older version keep working with it.
-
-## [3.0.1] - 2026-12-03
-
-### Improved
-
-- **Calls between paired apps are sealed to the app they are for.** Each app in
-  the fortress has its own age key with post-quantum hybrid keys (ML-KEM-768
-  with X25519), made from the key it already has, so nothing has to be paired
-  again. Apps on an older version keep working with it.
-- **The relay KnightLoader serves carries files too.** When two apps in the
-  fortress reach each other only through KnightLoader's relay, a stream or an
-  upload between them goes across `/relay/bridge`, sealed end to end like
-  everything else. A reverse proxy in front of KnightLoader has to pass that
-  path with WebSocket upgrades, as it does for `/relay/connect`.
+  through cmd or PowerShell, and the IP check counts only real public addresses.
 
 ## [3.0.0] - 2026-12-01
 

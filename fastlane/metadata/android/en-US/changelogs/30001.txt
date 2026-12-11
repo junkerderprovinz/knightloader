@@ -1,1 +1,0 @@
-Calls between the apps in your fortress are sealed to the one app they are for, and the relay KnightLoader serves can carry files between them.

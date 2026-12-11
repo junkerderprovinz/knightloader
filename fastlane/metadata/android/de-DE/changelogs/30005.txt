@@ -1,1 +1,0 @@
-Deine Gruppe verbindet sich auch am Projekt-Relay über Yggdrasil. Ein Gerät mit vielen Anfragen fliegt nicht mehr aus dem Relay, eine Instanz ist nach einem Neustart schneller wieder erreichbar, wer die Gruppe verlässt, hält keinen Neuen mehr beim Beitritt auf, und ein mehrteiliges RAR wird auch entpackt, wenn sein erster Teil nicht mehr in der Liste steht.

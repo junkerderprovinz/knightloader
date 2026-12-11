@@ -1,1 +1,0 @@
-The phone may sleep while it watches for captchas and downloads, which saves battery and mobile data. The app also takes GlimStone 5.1.1's state colours.

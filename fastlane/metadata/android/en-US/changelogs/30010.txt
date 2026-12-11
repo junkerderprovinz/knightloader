@@ -1,1 +1,0 @@
-A Keep2Share file too big for the traffic left on your account waits alone while smaller files go on. Language and region are picked with GlimStone 5.1.2's pickers.

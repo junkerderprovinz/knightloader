@@ -1,1 +1,0 @@
-Many fixes from a full review of the app. It no longer crashes when the camera will not start, and a group that removes the phone no longer takes it out of its other groups. The app also follows GlimStone 5.0.9.

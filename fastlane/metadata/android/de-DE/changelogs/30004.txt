@@ -1,1 +1,0 @@
-Spenden in Bitcoin gehen auch über Lightning, und ddownload lädt mit einem Premium-Konto wieder. Drei Fixes betreffen Downloads, die sofort fertig waren, gleich nach dem Start pausiert wurden oder beim Beenden noch liefen. Das Aussehen folgt GlimStone 5.0.5.

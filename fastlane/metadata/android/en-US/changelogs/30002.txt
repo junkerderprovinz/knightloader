@@ -1,1 +1,0 @@
-Instances on your own relay can reach each other directly over Yggdrasil, and backups and files between the apps in your fortress travel sealed with age. The look follows GlimStone 5.0.4.

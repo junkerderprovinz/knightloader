@@ -51,7 +51,7 @@ const INTEGRATIONS = ['/settings/integrations'];
 /** Every release that brought something new, newest first. */
 export const RELEASES: Release[] = [
   {
-    version: '3.0.9',
+    version: '3.1.0',
     changes: [
       { id: 'region', to: ['/settings/appearance'], text: 'whatsnew.change.regionFormat', names: { name: 'settings.region' } },
       // Drawn only while no login password is set.
@@ -62,34 +62,16 @@ export const RELEASES: Release[] = [
         names: { name: 'settings.dialogs.title' },
       },
       { id: 'fortress-tools', text: 'whatsnew.change.fortressTools', names: { name: 'pairing.fortressAction.mcpAct' } },
-    ],
-  },
-  {
-    version: '3.0.8',
-    changes: [
       { id: 'component-licences', to: ['/settings/help'], text: 'whatsnew.change.componentLicences', names: { name: 'componentsCard.title' } },
       { id: 'own-relay-run', to: ['/settings/pairing'], text: 'whatsnew.change.ownRelayRun', names: { name: 'relay.own' } },
       { id: 'batch-priority-inherit', to: ['/collector'], text: 'whatsnew.change.batchPriorityInherit', names: { name: 'props.inherit' } },
-    ],
-  },
-  {
-    version: '3.0.5',
-    changes: [{ id: 'project-relay-yggdrasil', text: 'whatsnew.change.projectRelayYggdrasil' }],
-  },
-  {
-    version: '3.0.4',
-    changes: [
+      { id: 'project-relay-yggdrasil', text: 'whatsnew.change.projectRelayYggdrasil' },
       {
         id: 'crypto-lightning',
         to: ['/settings/help'],
         text: 'whatsnew.change.cryptoLightning',
         names: { name: 'settings.about.cryptoTitle' },
       },
-    ],
-  },
-  {
-    version: '3.0.2',
-    changes: [
       { id: 'yggdrasil-links', text: 'whatsnew.change.yggdrasilLinks' },
       { id: 'relay-yggdrasil', text: 'whatsnew.change.relayYggdrasil', names: { name: 'relay.serve' } },
       {

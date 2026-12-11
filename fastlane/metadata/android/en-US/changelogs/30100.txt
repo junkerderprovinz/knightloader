@@ -1,0 +1,1 @@
+The phone links up with your instances over Yggdrasil, takes Bitcoin donations over Lightning, sleeps while it watches for captchas and follows GlimStone 5.1.2, with many fixes from a full review of the app.
