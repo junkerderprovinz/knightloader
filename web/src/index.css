@@ -3424,7 +3424,7 @@ body {
 .glim-flatpak-mark { color: var(--brand-flatpak); }
 .glim-mos-mark { color: var(--brand-mos); }
 .glim-umbrel-mark { color: var(--brand-umbrel); }
-.kl-truenas-mark { color: var(--brand-truenas); }
+.glim-truenas-mark { color: var(--brand-truenas); }
 .glim-paypal-mark { color: var(--brand-paypal); }
 .glim-bitcoin-mark { color: var(--brand-bitcoin); }
 .glim-github-mark { color: var(--brand-github); }
@@ -3538,7 +3538,7 @@ body {
 .kl-tile-vivaldi   { --tile: #ef3939; --tile-ink: #ffffff; } /* 4.0:1 */
 .kl-tile-firefox   { --tile: #ff7139; --tile-ink: #ffffff; } /* 2.7:1 */
 /* TrueNAS in the blue of its mark, as on the README button. */
-.kl-tile-truenas   { --tile: #0095d5; --tile-ink: #ffffff; } /* 3.3:1 */
+.glim-tile-truenas   { --tile: #0095d5; --tile-ink: #ffffff; } /* 3.3:1 */
 
 /* A provider's mark beside its row, such as an MCP client's or a VPN's, and
    at the head of its form. The hover version only belongs to a lit tile. */

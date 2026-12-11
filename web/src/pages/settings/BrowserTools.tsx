@@ -522,7 +522,7 @@ function ServerCard() {
           brand="truenas"
           parts={[{ name: 'TrueNAS', sub: t('settings.browsertools.truenasSub'), href: TRUENAS_CATALOG_URL }]}
           mark={<BrandMark svg={TRUENAS_SVG} />}
-          markClass="kl-truenas-mark"
+          markClass="glim-truenas-mark"
         />
         {/* The second line says what a click does, and says "Copied" for a
             moment after one. */}

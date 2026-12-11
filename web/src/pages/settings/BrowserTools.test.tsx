@@ -237,7 +237,7 @@ describe('BrowserTools', () => {
       const truenas = card.querySelector<HTMLAnchorElement>('[aria-label="TrueNAS App catalog"]')!;
       expect(truenas.href).toBe('https://apps.truenas.com/catalog/knightloader_community/');
       expect(truenas.textContent).toBe('TrueNASApp catalog');
-      expect(truenas.closest('.kl-tile-truenas')).not.toBeNull();
+      expect(truenas.closest('.glim-tile-truenas')).not.toBeNull();
     });
 
     it('offers ParleyPort on the server card', async () => {
