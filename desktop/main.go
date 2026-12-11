@@ -45,6 +45,7 @@ func main() {
 		}
 		return
 	}
+	useAppImageLoaders()
 	restarted := waitForPrevious(os.Args)
 
 	// Must be set before app.New; the default is "container".
