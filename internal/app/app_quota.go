@@ -58,8 +58,8 @@ func (a *App) recheckVolume(svc accounts.Service, account string) {
 	a.mu.Unlock()
 }
 
-// spentQuotaLocked names the used-up volume behind a captcha JDownloader gave
-// up on: its own login for the link's hoster with no traffic left, or a debrid
+// spentQuotaLocked names the used-up volume behind a captcha a free download
+// gave up on: a login for the link's hoster with no traffic left, or a debrid
 // service carrying the hoster whose volume is spent. ok is false for a captcha
 // nothing explains, which stays a captcha. Caller holds a.mu.
 func (a *App) spentQuotaLocked(t *core.Task) (params map[string]string, ok bool) {
@@ -134,17 +134,18 @@ func (a *App) quotaResetsAt(service, account string) time.Time {
 // quotaFailureLocked rewords the failure t is settling with, sentence and the
 // code it was given, as a spent volume where that is what it is. It also
 // reports when the volume comes back, zero when nobody says. A debrid refusal
-// is one when its sentence says so; a captcha from JDownloader is one when
-// spentQuotaLocked finds the volume behind it. Caller holds a.mu.
+// is one when its sentence says so; a captcha from JDownloader or an own free
+// client is one when spentQuotaLocked finds the volume behind it. Caller holds
+// a.mu.
 func (a *App) quotaFailureLocked(t *core.Task, sentence string, code core.ErrorCode, params map[string]string) (core.ErrorCode, map[string]string, time.Time) {
-	if t.Reason == core.ReasonCaptcha && t.Resolver == "jd" {
+	if t.Reason == core.ReasonCaptcha && (t.Resolver == "jd" || ownFreeID(t.Resolver)) {
 		p, ok := a.spentQuotaLocked(t)
 		if !ok {
 			return code, params, time.Time{}
 		}
 		t.Reason = core.ReasonLimit
-		// JD's own sentence, kept as the note, would say captcha beside the
-		// status.
+		// The backend's own sentence, kept as the note, would say captcha
+		// beside the status.
 		t.Note = ""
 		return core.CodeQuotaUsed, p, resetOf(p)
 	}

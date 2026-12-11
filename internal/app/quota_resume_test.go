@@ -5,10 +5,12 @@ package app
 // it again, the way JDownloader waits out its own accounts' traffic.
 
 import (
+	"slices"
 	"testing"
 	"time"
 
 	"github.com/junkerderprovinz/knightloader/internal/core"
+	"github.com/junkerderprovinz/knightloader/internal/resolver/rapidgator"
 	"github.com/junkerderprovinz/knightloader/internal/settings"
 )
 
@@ -95,6 +97,50 @@ func TestALinkThatMetASpentHosterVolumeGoesBackToTheServiceOnceItIsBack(t *testi
 
 		awaitEvents(t, events, 3*time.Second, "jd remove r1", "debridlink download r1")
 	}
+}
+
+// withRapidgatorFree puts KnightLoader's own free Rapidgator client between
+// Debrid-Link and JDownloader, where it ranks.
+func withRapidgatorFree(a *App, events chan string) {
+	isolateResolvers(a,
+		sitesResolver{id: "debridlink", prio: 50, sites: []string{"rapidgator.net"}},
+		sitesResolver{id: rapidgator.FreeResolverID, prio: 42, sites: []string{"rapidgator.net"}},
+		sitesResolver{id: "jd", prio: 10, sites: []string{"rapidgator.net"}},
+	)
+	own := slices.Clone(a.ownHosters(engineHandoff{a.Engine, a}))
+	for i, h := range own {
+		if h.id == rapidgator.ResolverID {
+			free := *h
+			free.free = &ownFree{id: rapidgator.FreeResolverID, be: &routeSpy{name: rapidgator.FreeResolverID, events: events}}
+			own[i] = &free
+		}
+	}
+	a.bmu.Lock()
+	a.own = own
+	a.bmu.Unlock()
+}
+
+func TestACaptchaOnTheOwnFreeClientBehindASpentHosterVolumeWaitsForTheService(t *testing.T) {
+	a, events := rapidgatorApp(t)
+	withRapidgatorFree(a, events)
+	old := volumeRecheck
+	volumeRecheck = 300 * time.Millisecond
+	t.Cleanup(func() { volumeRecheck = old })
+
+	queueForSite(a, "r1", "rapidgator.net", "")
+	dispatchNow(a)
+	awaitEvents(t, events, 2*time.Second, "debridlink download r1")
+
+	a.onUpdate("r1", core.Update{Status: core.StatusError, Err: rapidgatorSpent})
+	awaitEvents(t, events, 2*time.Second, "debridlink remove r1", "rapidgator-free download r1")
+
+	a.onUpdate("r1", core.Update{Status: core.StatusError, Err: "nobody answered the captcha", Reason: core.ReasonCaptcha})
+	got := liveTask(a, "r1")
+	if got.ErrorCode != core.CodeQuotaUsed || got.GaveUp || got.NextTry.IsZero() {
+		t.Fatalf("code %q, gave up %v, next try %v; want a wait for Debrid-Link's volume", got.ErrorCode, got.GaveUp, got.NextTry)
+	}
+
+	awaitEvents(t, events, 3*time.Second, "rapidgator-free remove r1", "debridlink download r1")
 }
 
 func TestATaskPinnedToASpentHosterVolumeKeepsWaitingForIt(t *testing.T) {
