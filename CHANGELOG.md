@@ -36,6 +36,16 @@ release is a fixed download. Once a release is out and is the newest one,
 `stores.yml` sends the extension to the Chrome Web Store, Edge Add-ons and
 Firefox Add-ons and the app to Google Play, each only when it changed.
 
+## [3.1.1] - 2026-12-11
+
+### Fixed
+
+- **The AppImage no longer closes when it shows an SVG icon.** On Debian 13 and
+  other recent distributions, the desktop app quit as soon as a dialog such as
+  the file picker loaded an icon. GTK used the system's image loaders, which
+  need a newer librsvg than the one in the AppImage. The app now loads images
+  through the loaders the AppImage brings along.
+
 ## [3.1.0] - 2026-12-11
 
 ### Added

@@ -1,0 +1,1 @@
+On Debian 13 and other recent distributions, the AppImage of the Linux desktop app no longer closes when it shows an SVG icon, as in the file dialog.

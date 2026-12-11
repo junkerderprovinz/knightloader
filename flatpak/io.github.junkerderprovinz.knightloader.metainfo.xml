@@ -79,6 +79,11 @@
   <content_rating type="oars-1.1"/>
 
   <releases>
+    <release version="3.1.1" date="2026-12-11">
+      <description>
+        <p>The AppImage no longer closes on Debian 13 and other recent distributions when it shows an SVG icon.</p>
+      </description>
+    </release>
     <release version="3.1.0" date="2026-12-11">
       <description>
         <p>Instances link up directly over Yggdrasil, everything between the apps in your fortress is sealed with age, dates and numbers follow a region of your choice, and the look follows GlimStone 5.1.2, with many fixes from a full review of the app.</p>

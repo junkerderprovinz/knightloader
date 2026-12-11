@@ -1,0 +1,1 @@
+Unter Debian 13 und anderen neuen Distributionen schließt sich das AppImage der Linux-Desktop-App nicht mehr, sobald es ein SVG-Icon zeigt, etwa im Dateidialog.
