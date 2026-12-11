@@ -1,9 +1,9 @@
-import { useEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type ReactNode } from 'react';
-import { SYSTEM_ACCENT, dismissedNoticeCount, restoreNotices, subscribeNotices } from '@glimstone/core';
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties, type ReactNode } from 'react';
+import { SYSTEM_ACCENT, dismissedNoticeCount, regionFlag, regionOptions, restoreNotices, subscribeNotices } from '@glimstone/core';
 import { componentText } from '@glimstone/core/componentTexts';
 import { AccentChoice } from '@glimstone/react/AccentChoice';
 import { ColorChoice } from '@glimstone/react/ColorChoice';
-import { RegionPicker } from '@glimstone/react/RegionPicker';
+import { Select } from '@glimstone/react/Select';
 import { ToneChoice } from '@glimstone/react/ToneChoice';
 import {
   Button,
@@ -19,7 +19,6 @@ import {
 import { Tabs } from '../../components/Tabs';
 import { openColorPickerPopover, type ColorPickerText } from '../../lib/colorPicker';
 import { setHidden } from '../../lib/sidebarPrefs';
-import { LanguagePicker } from '../../components/LanguagePicker';
 import {
   type DeploymentInfo,
   fetchDeploymentInfo,
@@ -509,22 +508,15 @@ export function Look({ section = 'general' }: { section?: LookSection } = {}) {
   return (
     <div className="flex flex-col gap-10">
       {/* What decides how the app looks to the person using it, one row each
-          with its selector at the row's end. The language comes first, and its
-          trigger is a field, as tall as one. */}
+          with its selector at the row's end. The language comes first. */}
       {appearance && (
       <Card hue={0} data-new="display-card" className="flex flex-col gap-4">
         <SectionTitle>{t('settings.look.displayTitle')}</SectionTitle>
         <SettingRow label={t('lang.label')}>
-          {/* standalone: OnboardingWizard mounts a second instance at the same
-              time (see LanguagePicker.tsx). */}
-          <LanguagePicker
-            direction="down"
-            standalone
-            className="glim-well flex h-[var(--btn-h)] w-fit min-w-[12rem] items-center gap-2.5 px-3 text-sm text-stone-text"
-          />
+          <LanguageField />
         </SettingRow>
         <div data-new="region">
-          <SettingRow label={t('settings.region')} hint={t('settings.regionHint')} control="long" compound>
+          <SettingRow label={t('settings.region')} hint={t('settings.regionHint')}>
             <RegionField />
           </SettingRow>
         </div>
@@ -1037,24 +1029,63 @@ function MutedDialogsCard({ hue }: { hue: number }) {
 }
 
 /**
- * RegionField picks the country dates, times and numbers follow. Like the
- * language it is kept in this browser and takes effect at once.
+ * LanguageField picks the app's language, kept in this browser like the
+ * region below it, and drawn as the same select so the two rows match.
+ */
+function LanguageField() {
+  const { t, lang, setLang, languages } = useT();
+  // The flag sheet is loaded lazily, as the sidebar's language menu does.
+  useEffect(() => {
+    void import('../../flags.css');
+  }, []);
+  const options = useMemo(
+    () =>
+      languages.map((l) => ({
+        value: l.code,
+        label: l.label,
+        glyph: <span className={`fi fi-${l.flag} glim-flag h-[1em] w-[calc(4em/3)]`} aria-hidden />,
+      })),
+    [languages],
+  );
+  return <Select value={lang} onChange={setLang} options={options} label={t('lang.label')} hideLabel width="hug" />;
+}
+
+/**
+ * RegionField picks the country dates, times and numbers follow. It builds
+ * GlimStone's region list itself, since RegionPicker takes no width and both
+ * selects here are as wide as the value they show.
  */
 function RegionField() {
   const { t, lang, region, setRegion } = useT();
-  // Loaded lazily, as the language menu's flags are, so the flag sheet stays
-  // out of the first paint.
   useEffect(() => {
     void import('@glimstone/core/flags.css');
   }, []);
+  const auto = componentText(lang).region.auto;
+  const options = useMemo(
+    () =>
+      regionOptions(lang, auto).map(({ flag, ...option }) => {
+        if (!flag) return option;
+        const glyph = regionFlag(flag);
+        return {
+          ...option,
+          glyph: (
+            <span className="glim-flag" data-flag={glyph.flag} aria-hidden>
+              {glyph.text}
+            </span>
+          ),
+        };
+      }),
+    [lang, auto],
+  );
   return (
-    <RegionPicker
+    <Select
+      data-glim="RegionPicker"
       value={region}
       onChange={setRegion}
-      lang={lang}
+      options={options}
       label={t('settings.region')}
       hideLabel
-      text={componentText(lang).region}
+      width="hug"
     />
   );
 }
