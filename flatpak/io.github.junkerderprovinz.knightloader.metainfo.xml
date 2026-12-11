@@ -79,6 +79,11 @@
   <content_rating type="oars-1.1"/>
 
   <releases>
+    <release version="3.0.10" date="2026-12-11">
+      <description>
+        <p>A Keep2Share file too big for the traffic left waits alone, and the language and region settings follow GlimStone 5.1.2.</p>
+      </description>
+    </release>
     <release version="3.0.9" date="2026-12-10">
       <description>
         <p>Dates, times and numbers can follow a region of your choice, hints close with a cross, and the look follows GlimStone 5.1.1.</p>

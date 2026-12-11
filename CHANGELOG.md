@@ -36,6 +36,23 @@ release is a fixed download. Once a release is out and is the newest one,
 `stores.yml` sends the extension to the Chrome Web Store, Edge Add-ons and
 Firefox Add-ons and the app to Google Play, each only when it changed.
 
+## [3.0.10] - 2026-12-11
+
+### Design
+
+- **GlimStone 5.1.2.** Language and region in the appearance settings use
+  GlimStone's own pickers, each as wide as the value it shows, and the language
+  menus draw GlimStone's flags.
+
+### Fixed
+
+- **A Keep2Share file too big for the traffic left waits alone.** When your
+  account still has traffic but not enough for one file, only that file waits
+  and smaller files go on until the traffic is spent. The router is not
+  reconnected for it, since a new address does not bring traffic back. Thanks to
+  @faritvidal for
+  [#376](https://github.com/junkerderprovinz/knightloader/pull/376).
+
 ## [3.0.9] - 2026-12-10
 
 ### Added
