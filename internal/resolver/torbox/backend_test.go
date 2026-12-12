@@ -4,6 +4,7 @@ import (
 	"context"
 	"net/http"
 	"net/http/httptest"
+	"slices"
 	"strconv"
 	"sync"
 	"testing"
@@ -68,12 +69,15 @@ func TestBackendUnlockFlow(t *testing.T) {
 
 	fe := &fakeEngine{got: make(chan string, 1)}
 	var mu sync.Mutex
-	var names []string
+	var names, notes []string
 	onUpdate := func(_ string, u core.Update) {
+		mu.Lock()
+		defer mu.Unlock()
 		if u.Name != "" {
-			mu.Lock()
 			names = append(names, u.Name)
-			mu.Unlock()
+		}
+		if u.Note != "" {
+			notes = append(notes, u.Note)
 		}
 	}
 
@@ -91,14 +95,13 @@ func TestBackendUnlockFlow(t *testing.T) {
 
 	mu.Lock()
 	defer mu.Unlock()
-	var sawFile bool
-	for _, n := range names {
-		if n == "movie.mkv" {
-			sawFile = true
-		}
+	// The task is named after the file alone; what the backend is doing goes
+	// in the note.
+	if len(names) == 0 || slices.ContainsFunc(names, func(n string) bool { return n != "movie.mkv" }) {
+		t.Errorf("names = %v, want only the file's name", names)
 	}
-	if !sawFile {
-		t.Errorf("file name never mirrored into the task; names = %v", names)
+	if !slices.Contains(notes, "unlocking via TorBox…") {
+		t.Errorf("notes = %v, want the unlock described", notes)
 	}
 }
 

@@ -621,3 +621,41 @@ func TestATorrentTheBootAgesOutIsForgottenByCrossSeeding(t *testing.T) {
 		t.Error("cross-seeding still remembers the torrent the boot took out of the list")
 	}
 }
+
+// Rows stored with a backend's unlock note as their name match each other as
+// copies of one file. Those still to download get their link back and leave
+// the park; a finished row keeps the name its file has on disk.
+func TestABootTakesTheUnlockNoteOffTheRowsItNamed(t *testing.T) {
+	dl := t.TempDir()
+	f := newBootFixture(t, nil,
+		core.Task{ID: "p1", URL: "https://rapidgator.net/file/1", Name: "film.part1.rar", Dir: dl,
+			Status: core.StatusDone, Enabled: true, Origin: OriginCnL},
+		core.Task{ID: "p2", URL: "https://rapidgator.net/file/2", Name: "unlocking via Debrid-Link…",
+			Filename: "unlocking via Debrid-Link…", Dir: dl, Status: core.StatusQueued,
+			MirrorOf: "p1", Enabled: false, Origin: OriginCnL},
+		core.Task{ID: "p3", URL: "https://rapidgator.net/file/3", Name: "unlocking via Debrid-Link…",
+			Filename: "film.part3.rar", Dir: dl, Status: core.StatusQueued,
+			MirrorOf: "p1", Enabled: false, Origin: OriginCnL},
+		core.Task{ID: "done", URL: "https://rapidgator.net/file/4", Name: "unlocking via Debrid-Link… (2)",
+			Filename: "unlocking via Debrid-Link…", Dir: dl, Status: core.StatusDone, Enabled: true, Origin: OriginCnL},
+	)
+
+	a := f.boot(t)
+
+	p2 := taskOf(t, a, "p2")
+	if p2.Name != p2.URL || p2.Filename != "" {
+		t.Errorf("p2 name %q, filename %q; want its link and no requested name", p2.Name, p2.Filename)
+	}
+	p3 := taskOf(t, a, "p3")
+	if p3.Name != p3.URL || p3.Filename != "film.part3.rar" {
+		t.Errorf("p3 name %q, filename %q; want its link and the name it was given", p3.Name, p3.Filename)
+	}
+	for _, p := range []core.Task{p2, p3} {
+		if !p.Enabled || p.MirrorOf != "" {
+			t.Errorf("%s enabled %v, mirror of %q; want it back in the queue", p.ID, p.Enabled, p.MirrorOf)
+		}
+	}
+	if d := taskOf(t, a, "done"); d.Name != "unlocking via Debrid-Link… (2)" {
+		t.Errorf("finished row reads %q, want the name its file has", d.Name)
+	}
+}

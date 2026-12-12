@@ -170,7 +170,7 @@ func (b *Backend) start(taskID, link string) {
 			}
 			b.mu.Unlock()
 		}()
-		b.onUpdate(taskID, core.Update{Status: core.StatusRunning, Name: "unlocking via " + b.svc.Label() + "…"})
+		b.onUpdate(taskID, core.Update{Status: core.StatusRunning, Note: "unlocking via " + b.svc.Label() + "…"})
 		d, err := b.svc.Unlock(ctx, link)
 		if err != nil {
 			// Pause and Remove cancel the unlock and set the task's state

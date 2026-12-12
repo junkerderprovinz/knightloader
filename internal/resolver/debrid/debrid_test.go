@@ -276,6 +276,37 @@ func TestBackendReportsARefusalWithTheServicesName(t *testing.T) {
 	}
 }
 
+// The task keeps the name it has until the service names the file: the list
+// shows it and the download is saved under it.
+func TestAnUnlockSaysWhatItDoesInTheNoteAndLeavesTheName(t *testing.T) {
+	updates := make(chan core.Update, 8)
+	b := NewBackend(refusingService{}, &fakeEngine{got: make(chan handoff, 1)}, NewHandovers(), func(_ string, u core.Update) { updates <- u })
+
+	b.Download("t1", "https://rapidgator.net/file/x", nil, 1)
+	giveUp := time.After(10 * time.Second)
+	noted := false
+	for {
+		select {
+		case u := <-updates:
+			if u.Name != "" {
+				t.Errorf("update %+v names the task %q before the service named the file", u, u.Name)
+			}
+			if u.Note == "unlocking via Refusing…" {
+				noted = true
+			}
+			if u.Status != core.StatusError {
+				continue
+			}
+			if !noted {
+				t.Error("no update said the link is being unlocked")
+			}
+			return
+		case <-giveUp:
+			t.Fatal("the unlock never ended")
+		}
+	}
+}
+
 // Pause marks the task paused itself, so the cancelled unlock must not turn
 // it into a failure.
 func TestBackendReportsNoErrorForAPausedUnlock(t *testing.T) {

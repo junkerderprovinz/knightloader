@@ -91,7 +91,7 @@ func (b *Backend) start(taskID, link string) {
 }
 
 func (b *Backend) run(ctx context.Context, taskID, link string) {
-	b.onUpdate(taskID, core.Update{Status: core.StatusRunning, Name: "unlocking via TorBox…"})
+	b.onUpdate(taskID, core.Update{Status: core.StatusRunning, Note: "unlocking via TorBox…"})
 	// A resume goes on with the job a paused run left on the account, which
 	// TorBox counts against the plan's active downloads.
 	b.mu.Lock()

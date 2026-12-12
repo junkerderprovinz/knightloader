@@ -857,7 +857,8 @@ func NewWithKey(dataDir string, key *appkey.Key) (*App, error) {
 	var revived []core.Task
 	var requeue []string
 	for _, t := range existing {
-		named := cutStoredName(t)
+		unlocking := dropUnlockNote(t)
+		named := cutStoredName(t) || unlocking
 		changed, enqueue := a.reviveOnBoot(t, resume, queueWasLive)
 		// A row a container or a watched list named before Filename existed
 		// keeps that name explicitly from here on, so the engine writes it from

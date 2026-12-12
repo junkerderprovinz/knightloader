@@ -1475,11 +1475,6 @@ func (a *App) renameFinishedLocked(t *core.Task) error {
 	if !usableFilename(want) {
 		return refuse(fmt.Errorf(renameErrorPrefix+"%s is not a single file name", strconv.Quote(want)))
 	}
-	if len(a.volumeSetLocked(t)) > 1 {
-		// extract.SetKey groups volumes by name, and a fixed rule name would
-		// give every part the same one and overwrite the set.
-		return refuse(refuseRename("volume", t.Name, renameErrorPrefix+"%s is one part of a multi-volume archive", t.Name))
-	}
 	from := t.File
 	if from == "" {
 		// Where the file is now: the working folder until the delivery has
@@ -1507,6 +1502,11 @@ func (a *App) renameFinishedLocked(t *core.Task) error {
 	// from looking like a rename that is still owed.
 	if filepath.Base(from) == want {
 		return nil
+	}
+	if len(a.volumeSetLocked(t)) > 1 {
+		// extract.SetKey groups volumes by name, and a fixed rule name would
+		// give every part the same one and overwrite the set.
+		return refuse(refuseRename("volume", t.Name, renameErrorPrefix+"%s is one part of a multi-volume archive", t.Name))
 	}
 	if a.barFile(to) != nil {
 		return refuse(refuseDataFolder(want, filepath.Dir(to)))

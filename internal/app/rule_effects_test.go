@@ -163,6 +163,26 @@ func TestRenameRefusesRatherThanOverwriting(t *testing.T) {
 	})
 }
 
+// A part of a set already saved under the name asked for needs no rename, so
+// there is nothing to refuse and the finished part shows no error.
+func TestAVolumeAlreadyUnderItsRequestedNameFinishesClean(t *testing.T) {
+	a, base := newRuleApp(t, func(s *settings.Settings, _ string) {
+		s.Extract, s.VerifyChecksums = false, false
+	})
+	finishedTask(t, a, base, "1", "film.part01.rar")
+	second := finishedTask(t, a, base, "2", "film.part02.rar")
+	editTask(a, second.ID, func(x *core.Task) {
+		x.Status = core.StatusRunning
+		x.Filename = "film.part02.rar"
+	})
+
+	a.onUpdate(second.ID, core.Update{Status: core.StatusDone})
+
+	if live := liveTask(a, second.ID); live.Error != "" {
+		t.Errorf("the part reads %q, want no error for a name it already has", live.Error)
+	}
+}
+
 // extractCandidateLocked opens the first volume of a set, never the part that
 // finished last, so an override read off the finishing part would give one
 // archive a different answer on every run.
