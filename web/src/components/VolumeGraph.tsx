@@ -1,6 +1,10 @@
+import { useRef } from 'react';
+
 import { RAINBOW } from '../lib/appearance';
 import { fmtGB } from '../lib/format';
 import { useRainbow } from '../lib/useRainbow';
+import { ART, Part } from './pictures/art';
+import { useHold } from './pictures/scene';
 
 /** One band of the stack: a hoster, a backend, or the "other" band. */
 export interface VolumeSeries {
@@ -48,6 +52,8 @@ export function VolumeGraph({
 }) {
   // Subscribed, so the bands take the palette the moment the mode goes on.
   const rainbow = useRainbow();
+  const graph = useRef<SVGSVGElement>(null);
+  useHold(graph);
 
   const n = labels.length;
   const totals = labels.map((_, i) => series.reduce((sum, s) => sum + (s.values[i] ?? 0), 0));
@@ -76,63 +82,70 @@ export function VolumeGraph({
         {fmtGB(peak)}
       </span>
       <svg
+        ref={graph}
         viewBox={`0 0 ${W} ${H}`}
-        className="block h-auto w-full"
+        className={`${ART} block h-auto w-full`}
         role="img"
         aria-label={label}
         focusable="false"
       >
-        <line
-          x1={PAD_L}
-          y1={y(0)}
-          x2={W - PAD_R}
-          y2={y(0)}
-          stroke="var(--stone-border)"
-          strokeWidth="1"
-          vectorEffect="non-scaling-stroke"
-        />
+        <Part layer={1}>
+          <line
+            x1={PAD_L}
+            y1={y(0)}
+            x2={W - PAD_R}
+            y2={y(0)}
+            stroke="var(--stone-border)"
+            strokeWidth="1"
+            vectorEffect="non-scaling-stroke"
+          />
+        </Part>
 
-        {labels.map((lab, i) => {
-          let floor = 0;
-          return (
-            <g key={`${i}-${lab}`}>
-              <title>{`${lab} ${fmtGB(totals[i])}`}</title>
-              {series.map((s, si) => {
-                const v = s.values[i] ?? 0;
-                if (v <= 0) return null;
-                const bottom = y(floor);
-                floor += v;
-                const top = y(floor);
-                // A one-unit gap under every segment but the lowest, so the
-                // stack still stands on the axis.
-                const h = Math.max(0.6, bottom - top - (si > 0 ? 1 : 0));
-                return (
-                  <rect
-                    key={s.id}
-                    x={barX(i)}
-                    y={top}
-                    width={barW}
-                    height={h}
-                    fill={bandColour(si)}
-                    fillOpacity={bandOpacity(si)}
-                  />
-                );
-              })}
-            </g>
-          );
-        })}
+        <Part layer={2}>
+          {labels.map((lab, i) => {
+            let floor = 0;
+            return (
+              <g key={`${i}-${lab}`}>
+                <title>{`${lab} ${fmtGB(totals[i])}`}</title>
+                {series.map((s, si) => {
+                  const v = s.values[i] ?? 0;
+                  if (v <= 0) return null;
+                  const bottom = y(floor);
+                  floor += v;
+                  const top = y(floor);
+                  // A one-unit gap under every segment but the lowest, so the
+                  // stack still stands on the axis.
+                  const h = Math.max(0.6, bottom - top - (si > 0 ? 1 : 0));
+                  return (
+                    <rect
+                      key={s.id}
+                      x={barX(i)}
+                      y={top}
+                      width={barW}
+                      height={h}
+                      fill={bandColour(si)}
+                      fillOpacity={bandOpacity(si)}
+                    />
+                  );
+                })}
+              </g>
+            );
+          })}
+        </Part>
 
-        {/* Only the two ends; each bar's tooltip names its own date. */}
-        {n > 0 && (
-          <text x={PAD_L} y={H - 7} textAnchor="start" fontSize="11" fill="var(--stone-text-muted)">
-            {labels[0]}
-          </text>
-        )}
-        {n > 1 && (
-          <text x={W - PAD_R} y={H - 7} textAnchor="end" fontSize="11" fill="var(--stone-text-muted)">
-            {labels[n - 1]}
-          </text>
-        )}
+        {/* Only the two ends, which spring out once the bars stand; each bar's tooltip names its own date. */}
+        <Part layer={4} motion="pop">
+          {n > 0 && (
+            <text x={PAD_L} y={H - 7} textAnchor="start" fontSize="11" fill="var(--stone-text-muted)">
+              {labels[0]}
+            </text>
+          )}
+          {n > 1 && (
+            <text x={W - PAD_R} y={H - 7} textAnchor="end" fontSize="11" fill="var(--stone-text-muted)">
+              {labels[n - 1]}
+            </text>
+          )}
+        </Part>
       </svg>
 
       {multi && (

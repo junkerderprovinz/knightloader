@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { ART, Part } from './art';
 import { WIDTH } from './lane';
 import { FILL, GROUND, HUE, LABEL, SURFACE, pictureHue, trip, useRoom, useStage } from './scene';
 import { Answer, Hop, Traveller, litFrom, loopOf, type Loop } from './station';
@@ -172,98 +173,116 @@ export function TrackMerge({
         viewBox={`0 0 ${width} ${foot + 24 + (split ? LINE : 0)}`}
         role="img"
         aria-label={`${label}: ${said}`}
-        className="block w-full overflow-visible"
+        className={`${ART} block w-full overflow-visible`}
       >
         {tracks.map((tr, i) => {
           const figure = (paint: string) => <path d={FIGURES[tr.id]} fill={paint} fillRule="evenodd" transform="scale(1.05)" />;
           return (
             <g key={tr.id} data-track={tr.id} {...pictureHue(i + 1)}>
-              <path
-                d={`M${SOURCE} ${middle}L${PICKED} ${lane(i)}H${meet}L${file} ${end(i)}`}
-                fill="none"
-                stroke={HUE}
-                strokeOpacity=".6"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-              <Tile x={PICKED} y={lane(i)} face={figure} at={walks[i].stops[1].arrive} loop={loop} still={still} />
+              <Part layer={1} motion="draw">
+                <path
+                  d={`M${SOURCE} ${middle}L${PICKED} ${lane(i)}H${meet}L${file} ${end(i)}`}
+                  pathLength="1"
+                  fill="none"
+                  stroke={HUE}
+                  strokeOpacity=".6"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </Part>
+              <Part layer={3}>
+                <Tile x={PICKED} y={lane(i)} face={figure} at={walks[i].stops[1].arrive} loop={loop} still={still} />
+              </Part>
               {/* Over the line, which the parcel travels along. */}
-              <foreignObject x={PICKED + TILE + 8} y={lane(i) - 42} width={meet - PICKED - TILE - 16} height="34">
-                <span className="block truncate text-meta leading-[16px] text-stone-textMuted">{tr.name}</span>
-                {/* dir="auto": a list of language codes, or a selector somebody typed. */}
-                <span dir="auto" className="block truncate text-[13px] font-medium leading-[18px] text-stone-text">
-                  {tr.value}
-                </span>
-              </foreignObject>
+              <Part layer={4}>
+                <foreignObject x={PICKED + TILE + 8} y={lane(i) - 42} width={meet - PICKED - TILE - 16} height="34">
+                  <span className="block truncate text-meta leading-[16px] text-stone-textMuted">{tr.name}</span>
+                  {/* dir="auto": a list of language codes, or a selector somebody typed. */}
+                  <span dir="auto" className="block truncate text-[13px] font-medium leading-[18px] text-stone-text">
+                    {tr.value}
+                  </span>
+                </foreignObject>
+              </Part>
             </g>
           );
         })}
 
-        <rect x={SOURCE - TILE} y={middle - TILE} width={TILE * 2} height={TILE * 2} rx={CORNER} fill={GROUND} />
-        <path d={`M${SOURCE - 4} ${middle - 7}v14l11.5 -7z`} fill={LABEL} />
+        <Part layer={2}>
+          <rect x={SOURCE - TILE} y={middle - TILE} width={TILE * 2} height={TILE * 2} rx={CORNER} fill={GROUND} />
+          <path d={`M${SOURCE - 4} ${middle - 7}v14l11.5 -7z`} fill={LABEL} />
+        </Part>
 
-        <g transform={`translate(${file} ${main})`} data-file={merged ? extension : 'video'} {...pictureHue(0)}>
-          {!still && <Answer radius={26} at={complete} loop={loop} />}
-          <g>
-            {!still && <Hop at={complete} loop={loop} />}
-            {/* One more sheet stacked behind for the files the chapters become. */}
-            {split && <path data-split d={SHEET} transform="translate(8 -8)" fill={GROUND} stroke={SURFACE} strokeWidth="1.5" />}
-            <path d={SHEET} fill={GROUND} />
-            {merged ? ext(extension, LABEL) : kind('video', LABEL)}
-            {lit(
-              <>
-                <path d={SHEET} fill={FILL} />
-                <path d={FOLD} fill="none" stroke={SURFACE} strokeOpacity=".6" />
-                {merged ? ext(extension, SURFACE) : kind('video', SURFACE)}
-              </>,
-            )}
-          </g>
-          {sidecar && (
-            <g transform={`translate(${SIDECAR} 10)`} data-sidecar={sidecar}>
-              <path d={SMALL_SHEET} fill={GROUND} />
-              {ext(sidecar, LABEL, 7)}
+        {/* The file the tracks become is what the picture ends on. */}
+        <Part layer={5} motion="pop">
+          <g transform={`translate(${file} ${main})`} data-file={merged ? extension : 'video'} {...pictureHue(0)}>
+            {!still && <Answer radius={26} at={complete} loop={loop} />}
+            <g>
+              {!still && <Hop at={complete} loop={loop} />}
+              {/* One more sheet stacked behind for the files the chapters become. */}
+              {split && <path data-split d={SHEET} transform="translate(8 -8)" fill={GROUND} stroke={SURFACE} strokeWidth="1.5" />}
+              <path d={SHEET} fill={GROUND} />
+              {merged ? ext(extension, LABEL) : kind('video', LABEL)}
               {lit(
                 <>
-                  <path d={SMALL_SHEET} fill={FILL} />
-                  {ext(sidecar, SURFACE, 7)}
+                  <path d={SHEET} fill={FILL} />
+                  <path d={FOLD} fill="none" stroke={SURFACE} strokeOpacity=".6" />
+                  {merged ? ext(extension, SURFACE) : kind('video', SURFACE)}
                 </>,
               )}
             </g>
-          )}
-        </g>
+            {sidecar && (
+              <g transform={`translate(${SIDECAR} 10)`} data-sidecar={sidecar}>
+                <path d={SMALL_SHEET} fill={GROUND} />
+                {ext(sidecar, LABEL, 7)}
+                {lit(
+                  <>
+                    <path d={SMALL_SHEET} fill={FILL} />
+                    {ext(sidecar, SURFACE, 7)}
+                  </>,
+                )}
+              </g>
+            )}
+          </g>
+        </Part>
         {tracks.map(
           (tr, i) =>
             ownFile(i) &&
             i !== video && (
-              <g key={tr.id} transform={`translate(${file} ${lane(i)})`} data-apart={tr.id} {...pictureHue(i + 1)}>
-                <path d={SHEET} fill={GROUND} />
-                {kind(tr.id, LABEL)}
-                {lit(
-                  <>
-                    <path d={SHEET} fill={FILL} />
-                    <path d={FOLD} fill="none" stroke={SURFACE} strokeOpacity=".6" />
-                    {kind(tr.id, SURFACE)}
-                  </>,
-                )}
-              </g>
+              <Part key={tr.id} layer={5} motion="pop">
+                <g transform={`translate(${file} ${lane(i)})`} data-apart={tr.id} {...pictureHue(i + 1)}>
+                  <path d={SHEET} fill={GROUND} />
+                  {kind(tr.id, LABEL)}
+                  {lit(
+                    <>
+                      <path d={SHEET} fill={FILL} />
+                      <path d={FOLD} fill="none" stroke={SURFACE} strokeOpacity=".6" />
+                      {kind(tr.id, SURFACE)}
+                    </>,
+                  )}
+                </g>
+              </Part>
             ),
         )}
-        <foreignObject x="8" y={foot} width={width - 16} height={18 + (split ? LINE : 0)}>
-          <span dir="ltr" data-filename className="glim-num block truncate text-end text-meta leading-[18px] text-stone-text">
-            {filename}
-          </span>
-          {split && <span className="block truncate text-end text-meta leading-[16px] text-stone-textMuted">{split}</span>}
-        </foreignObject>
+        <Part layer={4}>
+          <foreignObject x="8" y={foot} width={width - 16} height={18 + (split ? LINE : 0)}>
+            <span dir="ltr" data-filename className="glim-num block truncate text-end text-meta leading-[18px] text-stone-text">
+              {filename}
+            </span>
+            {split && <span className="block truncate text-end text-meta leading-[16px] text-stone-textMuted">{split}</span>}
+          </foreignObject>
+        </Part>
 
         {!still &&
           tracks.map((tr, i) => (
             // It is taken in where it is picked and in the file, and runs past the point where the lines meet.
             <g key={tr.id} {...pictureHue(i + 1)}>
-              <Traveller trip={walks[i]} loop={loop} taking={[walks[i].stops[0], walks[i].stops[1], walks[i].stops[3]]} stays>
-                <circle r="8" fill={FILL} />
-                <path d={FIGURES[tr.id]} fill={SURFACE} fillRule="evenodd" transform="scale(.6)" />
-              </Traveller>
+              <Part layer={5}>
+                <Traveller trip={walks[i]} loop={loop} taking={[walks[i].stops[0], walks[i].stops[1], walks[i].stops[3]]} stays>
+                  <circle r="8" fill={FILL} />
+                  <path d={FIGURES[tr.id]} fill={SURFACE} fillRule="evenodd" transform="scale(.6)" />
+                </Traveller>
+              </Part>
             </g>
           ))}
       </svg>

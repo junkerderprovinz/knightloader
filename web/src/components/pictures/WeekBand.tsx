@@ -1,7 +1,8 @@
 import { useLayoutEffect, useRef } from 'react';
 import { useT, type TranslationKey } from '../../lib/i18n';
 import { useTooltip } from '../ui';
-import { useStill } from './scene';
+import { ART } from './art';
+import { useHold, useStill } from './scene';
 
 /** What the band needs of a schedule. Days are 0 = Sunday to 6 = Saturday. */
 export interface WeekEntry {
@@ -111,6 +112,7 @@ export function WeekBand({
   const { t } = useT();
   const still = useStill();
   const band = useRef<HTMLDivElement>(null);
+  useHold(band);
   const all = stretches(entries);
 
   const actionLabel = (action: string) =>
@@ -133,9 +135,9 @@ export function WeekBand({
   const nowAt = now.getHours() * 60 + now.getMinutes();
 
   return (
-    <div ref={band} role="img" aria-label={label} data-new="week-band" className="flex flex-col gap-3">
+    <div ref={band} role="img" aria-label={label} data-new="week-band" className={`${ART} flex flex-col gap-3`}>
       <div className="flex flex-col gap-1.5">
-        <div className="grid grid-cols-[2.5rem_minmax(0,1fr)]">
+        <div data-part="" className="glim-art-l1 grid grid-cols-[2.5rem_minmax(0,1fr)]">
           <span />
           <div className="relative h-4">
             {HOURS.map((hour) => (
@@ -152,11 +154,17 @@ export function WeekBand({
           </div>
         </div>
 
-        {WEEK.map((day) => {
+        {WEEK.map((day, row) => {
           const mine = all.filter((s) => s.day === day);
           const tracks = Math.max(1, ...mine.map((s) => s.track + 1));
           return (
-            <div key={day} data-day={day} className="grid grid-cols-[2.5rem_minmax(0,1fr)] items-center">
+            <div
+              key={day}
+              data-day={day}
+              data-part=""
+              // Each day stands a step nearer than the one above, so the week comes in row by row.
+              className={`glim-art-l${Math.min(row + 1, 7)} grid grid-cols-[2.5rem_minmax(0,1fr)] items-center`}
+            >
               <span className={`text-xs font-semibold ${day === today ? 'text-accentInk' : 'text-stone-textMuted'}`}>
                 {dayLabels[day]}
               </span>
@@ -185,7 +193,7 @@ export function WeekBand({
                   <span
                     data-now
                     style={{ insetInlineStart: share(nowAt) }}
-                    className="pointer-events-none absolute -inset-y-1 z-10 w-0.5 -translate-x-1/2 rounded-[var(--radius-pill)] bg-stone-text"
+                    className="glim-art-pop glim-art-l7 pointer-events-none absolute -inset-y-1 z-10 w-0.5 -translate-x-1/2 rounded-[var(--radius-pill)] bg-stone-text"
                   >
                     <span className="glim-live absolute -top-1 left-1/2 h-1.5 w-1.5 -translate-x-1/2 rounded-[var(--radius-pill)] bg-stone-text" />
                     <span
@@ -202,7 +210,7 @@ export function WeekBand({
         })}
       </div>
 
-      <div className="flex flex-wrap gap-x-4 gap-y-1 ps-10 text-xs text-stone-textSub">
+      <div data-part="" className="glim-art-l7 flex flex-wrap gap-x-4 gap-y-1 ps-10 text-xs text-stone-textSub">
         {ACTIONS.map((action) => (
           <span key={action} className="inline-flex items-center gap-1.5">
             <span className={`w-4 rounded-[var(--radius-pill)] ${strokeClass(action)}`} />

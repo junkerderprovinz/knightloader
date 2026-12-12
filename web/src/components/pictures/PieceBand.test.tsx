@@ -20,6 +20,10 @@ function reducedMotion(reduced: boolean) {
 
 beforeEach(() => {
   reducedMotion(true);
+  vi.stubGlobal('IntersectionObserver', class {
+    observe() {}
+    disconnect() {}
+  });
   host = document.createElement('div');
   document.body.append(host);
   root = createRoot(host);

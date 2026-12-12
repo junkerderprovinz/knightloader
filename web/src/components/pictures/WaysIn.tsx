@@ -1,7 +1,7 @@
 import type { ComponentType, SVGProps } from 'react';
 import { useT } from '../../lib/i18n';
-import { IconCollector } from '../../lib/icons';
-import { FILL, GROUND, HUE, QUIET, SURFACE, pictureHue, useRoom, useStage } from './scene';
+import { ART, Figure, Part } from './art';
+import { FILL, GROUND, HUE, QUIET, pictureHue, useRoom, useStage } from './scene';
 import { HubLabel, SpokeLabel, Stream, lineOf, spokeLayout, type SpokeShape } from './spokes';
 
 /** One way a link reaches the collector. */
@@ -69,7 +69,7 @@ function Net({
       viewBox={`0 0 ${width} ${height}`}
       role="group"
       aria-label={alt}
-      className={`mx-auto w-full overflow-visible ${
+      className={`${ART} mx-auto w-full overflow-visible ${
         shape === 'wide' ? 'hidden @[42rem]:block' : 'block max-w-[26rem] @[42rem]:hidden'
       }`}
     >
@@ -79,44 +79,51 @@ function Net({
         const Glyph = way.glyph;
         return (
           <g key={way.id} data-way={way.id} data-state={way.state} {...pictureHue(i + 1)}>
-            <path
-              d={lineOf(spoke)}
-              fill="none"
-              stroke={on ? HUE : QUIET}
-              strokeOpacity={on ? undefined : 0.6}
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeDasharray={on ? undefined : '2 7'}
-            />
+            {/* An open way draws itself in once the picture has landed; a dashed one keeps its dashes. */}
+            <Part layer={1} motion={on ? 'draw' : undefined}>
+              <path
+                d={lineOf(spoke)}
+                pathLength={on ? 1 : undefined}
+                fill="none"
+                stroke={on ? HUE : QUIET}
+                strokeOpacity={on ? undefined : 0.6}
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeDasharray={on ? undefined : '2 7'}
+              />
+            </Part>
             {/* A link comes in, so the packet walks the line towards the hub. */}
             {on && !still && <Stream from={spoke.to} to={spoke.from} lead={0.2 + (i % 4) * 0.35} />}
-            <g
-              className="kl-net-node"
-              tabIndex={0}
-              role="button"
-              aria-label={sub ? `${way.name} (${sub})` : way.name}
-              onClick={() => onPick(way.id)}
-              onKeyDown={(e) => {
-                if (e.key !== 'Enter' && e.key !== ' ') return;
-                e.preventDefault();
-                onPick(way.id);
-              }}
-            >
-              <circle className="kl-net-ring" cx={spoke.x} cy={spoke.y} r={SIZES.node + 5} />
-              <circle cx={spoke.x} cy={spoke.y} r={SIZES.node} fill={GROUND} />
-              <g color={on ? HUE : QUIET} opacity={on ? undefined : 0.7}>
-                <Glyph x={spoke.x - 8} y={spoke.y - 8} width={16} height={16} />
+            <Part layer={2}>
+              <g
+                className="kl-net-node"
+                tabIndex={0}
+                role="button"
+                aria-label={sub ? `${way.name} (${sub})` : way.name}
+                onClick={() => onPick(way.id)}
+                onKeyDown={(e) => {
+                  if (e.key !== 'Enter' && e.key !== ' ') return;
+                  e.preventDefault();
+                  onPick(way.id);
+                }}
+              >
+                <circle className="kl-net-ring" cx={spoke.x} cy={spoke.y} r={SIZES.node + 5} />
+                <circle cx={spoke.x} cy={spoke.y} r={SIZES.node} fill={GROUND} />
+                <g color={on ? HUE : QUIET} opacity={on ? undefined : 0.7}>
+                  <Glyph x={spoke.x - 8} y={spoke.y - 8} width={16} height={16} />
+                </g>
               </g>
-            </g>
+            </Part>
             <SpokeLabel at={spoke.label} name={way.name} sub={sub} faint={!on} />
           </g>
         );
       })}
+      {/* The collector stands on a pad of its hue, which pops up under it as the ways reach it. */}
       <g {...pictureHue(0)}>
-        <circle cx={hub.x} cy={hub.y} r={SIZES.hub} fill={FILL} />
-        <g color={SURFACE}>
-          <IconCollector x={hub.x - 13} y={hub.y - 13} width={26} height={26} />
-        </g>
+        <Part layer={2} motion="pop">
+          <circle cx={hub.x} cy={hub.y} r={SIZES.hub} fill={FILL} fillOpacity={0.22} />
+        </Part>
+        <Figure name="collector" x={hub.x} y={hub.y} size={SIZES.hub * 1.6} />
       </g>
       <HubLabel at={hubLabel}>{t('nav.collector')}</HubLabel>
     </svg>

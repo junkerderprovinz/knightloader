@@ -1,5 +1,6 @@
 import { useId, type CSSProperties } from 'react';
 import { useTooltip } from '../ui';
+import { ART, Part } from './art';
 import { FAIL, FILL, LABEL, QUIET, WARN, useStage } from './scene';
 
 // The picture is 34 by 40. The liquid stands between the floor and the brim,
@@ -75,7 +76,7 @@ export function Vessel({
       <svg
         ref={stage}
         viewBox="0 0 34 40"
-        className="block h-full w-full overflow-visible"
+        className={`${ART} block h-full w-full overflow-visible`}
         role={measured ? 'progressbar' : 'img'}
         aria-label={label}
         aria-valuemin={measured ? 0 : undefined}
@@ -87,75 +88,85 @@ export function Vessel({
           <path d={INSIDE} />
         </clipPath>
         {/* A wash of the text colour rather than a surface step, since a vessel stands on cards and in wells alike. */}
-        <path d={INSIDE} fill={QUIET} fillOpacity=".18" />
-        <g clipPath={`url(#${clip})`}>
-          <g transform={`translate(0 ${level.toFixed(2)})`}>
-            <g>
-              {!still && (
-                <animateTransform
-                  attributeName="transform"
-                  type="translate"
-                  values={`0 ${(FLOOR - level + 3).toFixed(2)};0 0`}
-                  keyTimes="0;1"
-                  calcMode="spline"
-                  keySplines=".2 .8 .3 1"
-                  dur="1.1s"
-                  fill="freeze"
-                />
-              )}
-              {/* The liquid sloshes for as long as it is shown, on the motion
-                  engine's dials (glim-slosh in index.css), which the motion
-                  setting and a request for less motion both stop. */}
-              {/* A splash rocks the whole liquid on top of its slosh and
-                  rests level, so a vessel nothing lands in never shows it. */}
-              <g className="glim-slosh-splash-tilt">
-                <path d={BACK} fill={PAINT[tone]} fillOpacity=".45" className="glim-slosh-back" />
-                <g className="glim-slosh">
-                  <path d={BODY} fill={PAINT[tone]} />
-                  <path d={HUMP} fill={PAINT[tone]} className="glim-slosh-hump" />
-                  <path d={RIPPLE} fill={PAINT[tone]} className="glim-slosh-splash-ripple" />
-                  <g transform="translate(7.5 0)">
-                    <path d={CREST} fill={PAINT[tone]} className="glim-slosh-crest glim-slosh-crest-left" />
-                    <path d={CREST} fill={PAINT[tone]} className="glim-slosh-splash-crest" />
-                  </g>
-                  <g transform="translate(26.5 0) scale(-1 1)">
-                    <path d={CREST} fill={PAINT[tone]} className="glim-slosh-crest glim-slosh-crest-right" />
+        <Part layer={1}>
+          <path d={INSIDE} fill={QUIET} fillOpacity=".18" />
+        </Part>
+        <Part layer={2}>
+          <g clipPath={`url(#${clip})`}>
+            <g transform={`translate(0 ${level.toFixed(2)})`}>
+              <g>
+                {!still && (
+                  <animateTransform
+                    attributeName="transform"
+                    type="translate"
+                    values={`0 ${(FLOOR - level + 3).toFixed(2)};0 0`}
+                    keyTimes="0;1"
+                    calcMode="spline"
+                    keySplines=".2 .8 .3 1"
+                    dur="1.1s"
+                    fill="freeze"
+                  />
+                )}
+                {/* The liquid sloshes for as long as it is shown, on the motion
+                    engine's dials (glim-slosh in index.css), which the motion
+                    setting and a request for less motion both stop. */}
+                {/* A splash rocks the whole liquid on top of its slosh and
+                    rests level, so a vessel nothing lands in never shows it. */}
+                <g className="glim-slosh-splash-tilt">
+                  <path d={BACK} fill={PAINT[tone]} fillOpacity=".45" className="glim-slosh-back" />
+                  <g className="glim-slosh">
+                    <path d={BODY} fill={PAINT[tone]} />
+                    <path d={HUMP} fill={PAINT[tone]} className="glim-slosh-hump" />
+                    <path d={RIPPLE} fill={PAINT[tone]} className="glim-slosh-splash-ripple" />
+                    <g transform="translate(7.5 0)">
+                      <path d={CREST} fill={PAINT[tone]} className="glim-slosh-crest glim-slosh-crest-left" />
+                      <path d={CREST} fill={PAINT[tone]} className="glim-slosh-splash-crest" />
+                    </g>
+                    <g transform="translate(26.5 0) scale(-1 1)">
+                      <path d={CREST} fill={PAINT[tone]} className="glim-slosh-crest glim-slosh-crest-right" />
+                    </g>
                   </g>
                 </g>
-              </g>
-              <g fill={BUBBLE}>
-                {BUBBLES.map(([cx, r]) => (
-                  <circle key={cx} className="glim-slosh-bubble" cx={cx} cy="0" r={r} />
-                ))}
-              </g>
-              <g>
-                {POPS.map(([cx, r]) => (
-                  <g key={cx} className="glim-slosh-pop">
-                    <circle className="glim-slosh-pop-bubble" cx={cx} cy="0" r={r} fill={BUBBLE} stroke={PAINT[tone]} strokeWidth=".25" />
-                    <circle className="glim-slosh-pop-ring" cx={cx} cy="0" r={r} fill="none" stroke={PAINT[tone]} strokeWidth=".22" />
-                    {[0, 1, 2].map((d) => (
-                      <circle key={d} className="glim-slosh-pop-drop" cx={cx} cy="0" r=".3" fill={PAINT[tone]} />
-                    ))}
-                  </g>
-                ))}
+                <g fill={BUBBLE}>
+                  {BUBBLES.map(([cx, r]) => (
+                    <circle key={cx} className="glim-slosh-bubble" cx={cx} cy="0" r={r} />
+                  ))}
+                </g>
+                <g>
+                  {POPS.map(([cx, r]) => (
+                    <g key={cx} className="glim-slosh-pop">
+                      <circle className="glim-slosh-pop-bubble" cx={cx} cy="0" r={r} fill={BUBBLE} stroke={PAINT[tone]} strokeWidth=".25" />
+                      <circle className="glim-slosh-pop-ring" cx={cx} cy="0" r={r} fill="none" stroke={PAINT[tone]} strokeWidth=".22" />
+                      {[0, 1, 2].map((d) => (
+                        <circle key={d} className="glim-slosh-pop-drop" cx={cx} cy="0" r=".3" fill={PAINT[tone]} />
+                      ))}
+                    </g>
+                  ))}
+                </g>
               </g>
             </g>
           </g>
-        </g>
-        {measured ? (
-          <>
-            <path d="M6 3V31a6 6 0 0 0 6 6h10a6 6 0 0 0 6-6V3" fill="none" stroke={QUIET} strokeWidth="1.6" strokeLinecap="round" />
+        </Part>
+        <Part layer={3} motion="draw">
+          <path
+            d={measured ? 'M6 3V31a6 6 0 0 0 6 6h10a6 6 0 0 0 6-6V3' : 'M6 17V31a6 6 0 0 0 6 6h10a6 6 0 0 0 6-6V17'}
+            pathLength="1"
+            fill="none"
+            stroke={QUIET}
+            strokeWidth="1.6"
+            strokeLinecap="round"
+          />
+        </Part>
+        <Part layer={4}>
+          {measured ? (
             <path d={`M2 ${BRIM}H32`} stroke={LABEL} strokeWidth="1.2" strokeDasharray="2.5 2.5" />
-          </>
-        ) : (
-          <>
-            <path d="M6 17V31a6 6 0 0 0 6 6h10a6 6 0 0 0 6-6V17" fill="none" stroke={QUIET} strokeWidth="1.6" strokeLinecap="round" />
+          ) : (
             <path d="M6 15V3M28 15V3" fill="none" stroke={QUIET} strokeWidth="1.6" strokeLinecap="round" strokeDasharray="2 3" />
-          </>
-        )}
-        {marks.map((m) => (
-          <path key={m.label} d={`M3 ${heightOf(m.at).toFixed(2)}H31`} stroke={PAINT[m.tone]} strokeWidth="1.6" strokeLinecap="round" />
-        ))}
+          )}
+          {marks.map((m) => (
+            <path key={m.label} d={`M3 ${heightOf(m.at).toFixed(2)}H31`} stroke={PAINT[m.tone]} strokeWidth="1.6" strokeLinecap="round" />
+          ))}
+        </Part>
       </svg>
       {marks.map((m) => (
         <MarkTarget key={m.label} mark={m} />

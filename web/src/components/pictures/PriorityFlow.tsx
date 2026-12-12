@@ -1,6 +1,7 @@
 import type { CSSProperties, ReactNode } from 'react';
 import type { GlyphProps } from '../../lib/glyphs';
 import { IconLink } from '../../lib/icons';
+import { ART, Part } from './art';
 import { ENTRY, Entry, LANE, Name, PITCH, RADIUS, Stop, Track, WIDTH, numbered, stopAt } from './lane';
 import { FILL, SURFACE, trip, useStage } from './scene';
 import { Traveller, loopOf } from './station';
@@ -77,7 +78,7 @@ export function PriorityFlow({
         role={named ? 'img' : undefined}
         aria-label={named ? `${label}: ${backends.map((b, i) => `${i + 1}. ${b.name}`).join(', ')}` : undefined}
         aria-hidden={named ? undefined : true}
-        className="block w-full overflow-visible"
+        className={`${ART} block w-full overflow-visible`}
       >
         <Track d={walk.motion.path} />
         <Entry>
@@ -86,15 +87,26 @@ export function PriorityFlow({
 
         {backends.map(({ id, name }, i) => (
           <g key={id}>
-            <Stop y={stopAt(i)} state="takes" face={numbered(i + 1)} at={walk.stops[i + 1].arrive} loop={loop} still={still} />
+            <Stop
+              y={stopAt(i)}
+              state="takes"
+              face={numbered(i + 1)}
+              at={walk.stops[i + 1].arrive}
+              loop={loop}
+              still={still}
+              // The backend asked first is the one the picture is about.
+              motion={i === 0 ? 'pop' : undefined}
+            />
             {named && <Name y={stopAt(i)}>{name}</Name>}
           </g>
         ))}
 
         {!still && (
-          <Traveller trip={walk} loop={loop} taking={walk.stops} stays>
-            <LinkParcel glyph={Glyph} />
-          </Traveller>
+          <Part layer={5}>
+            <Traveller trip={walk} loop={loop} taking={walk.stops} stays>
+              <LinkParcel glyph={Glyph} />
+            </Traveller>
+          </Part>
         )}
       </svg>
       {children}

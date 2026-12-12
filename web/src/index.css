@@ -2371,6 +2371,11 @@ body {
     --motion-row-wiggle-tilt: .16deg;
     --motion-row-wiggle-lift: 1px;
     --motion-scene-dur: 6s;
+    --motion-art-dur: 760ms;
+    --motion-art-step: 160ms;
+    --motion-art-tilt: 16deg;
+    --motion-art-depth: .032;
+    --motion-art-burst: 1;
     --motion-scene-hop: 21px;
     --motion-shape-dur: 260ms;
     --motion-shape-ease: var(--motion-spring);
@@ -2478,6 +2483,11 @@ body {
     --motion-row-wiggle-tilt: .08deg;
     --motion-row-wiggle-lift: .5px;
     --motion-scene-dur: 9s;
+    --motion-art-dur: 520ms;
+    --motion-art-step: 110ms;
+    --motion-art-tilt: 8deg;
+    --motion-art-depth: .018;
+    --motion-art-burst: .6;
     --motion-scene-hop: 8px;
     --motion-shape-dur: 140ms;
     --motion-shape-ease: var(--motion-spring);
@@ -2570,6 +2580,11 @@ body {
     --motion-row-wiggle-tilt: 0deg;
     --motion-row-wiggle-lift: 0px;
     --motion-scene-dur: 12s;
+    --motion-art-dur: 0s;
+    --motion-art-step: 0s;
+    --motion-art-tilt: 0deg;
+    --motion-art-depth: 0;
+    --motion-art-burst: 0;
     --motion-scene-hop: 0px;
     --motion-shape-dur: 0ms;
     --motion-shape-ease: linear;
@@ -3108,6 +3123,11 @@ body {
   --motion-row-wiggle-tilt: .26deg;
   --motion-row-wiggle-lift: 1.5px;
   --motion-scene-dur: 4s;
+  --motion-art-dur: 1100ms;
+  --motion-art-step: 230ms;
+  --motion-art-tilt: 26deg;
+  --motion-art-depth: .05;
+  --motion-art-burst: 1.6;
   --motion-scene-hop: 32px;
   --motion-shape-dur: 470ms;
   --motion-shape-ease: cubic-bezier(.22, 1.94, .45, 1);
@@ -4083,6 +4103,126 @@ body {
   margin-block-start: calc(var(--text-body) * 1.5);
 }
 
+/* The layers of a picture (.glim-art), GlimStone's depth engine. Each part
+   comes in from its own depth, the nearer the further, so the picture
+   assembles with parallax while a scene tilts back flat. Then a round part
+   pops from its middle, a wheel turns home, a line draws itself, and a burst
+   flies outward from the middle of the picture and fades on the way. */
+@keyframes glim-art-depth {
+  from {
+    opacity: 0;
+    translate: calc(var(--layer, 0) * var(--motion-art-depth, 0) * -100%) calc(var(--layer, 0) * var(--motion-art-depth, 0) * 70%);
+  }
+  40%  { opacity: 1; }
+  to   { translate: none; }
+}
+@keyframes glim-art-tilt {
+  from { transform: perspective(60em) rotateX(var(--motion-art-tilt, 0deg)) rotateY(calc(var(--motion-art-tilt, 0deg) * -1.25)) scale(calc(1 - var(--motion-art-depth, 0) * 3)); }
+  to   { transform: none; }
+}
+@keyframes glim-art-turn {
+  from { transform: rotate(calc(var(--motion-art-burst, 0) * -150deg)); }
+  to   { transform: none; }
+}
+@keyframes glim-art-pop {
+  from { transform: scale(.4); }
+  to   { transform: none; }
+}
+@keyframes glim-art-draw {
+  from { stroke-dashoffset: 1; }
+  to   { stroke-dashoffset: 0; }
+}
+@keyframes glim-art-burst {
+  from { opacity: 0; transform: none; }
+  20%  { opacity: 1; }
+  to   { opacity: 0; transform: scale(calc(1 + var(--motion-art-burst, 0) * .4)); }
+}
+
+/* A picture at rest is whole, its lines drawn and its burst gone, which is
+   what off and reduced motion show. The layer classes give the order the
+   parts arrive in, as classes rather than inline styles so a strict
+   Content-Security-Policy keeps them. */
+.glim-art [data-part] { transform-box: view-box; }
+.glim-art :is(.glim-art-pop, .glim-art-turn) {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.glim-art-draw { stroke-dasharray: 1; stroke-dashoffset: 0; }
+.glim-art-burst {
+  opacity: 0;
+  transform-box: view-box;
+  transform-origin: center;
+}
+.glim-art {
+  --art-accent: color-mix(in oklab, var(--accent), var(--accent-ink));
+  --art-accent-shade: color-mix(in oklab, var(--art-accent) 76%, black);
+  --art-stone: var(--stone-surface3);
+  --art-stone-shade: color-mix(in oklab, var(--stone-surface3) 84%, black);
+  --art-deep: var(--stone-ground);
+  --art-detail: var(--stone-text-muted);
+  --art-cut: var(--stone-surface);
+  --art-ok: var(--status-ok-solid);
+  --art-ok-shade: color-mix(in oklab, var(--status-ok-solid) 78%, black);
+}
+.glim-art-fill-accent { fill: var(--art-accent); }
+.glim-art-stroke-accent { stroke: var(--art-accent); }
+.glim-art-fill-accent-shade { fill: var(--art-accent-shade); }
+.glim-art-stroke-accent-shade { stroke: var(--art-accent-shade); }
+.glim-art-fill-stone { fill: var(--art-stone); }
+.glim-art-stroke-stone { stroke: var(--art-stone); }
+.glim-art-fill-stone-shade { fill: var(--art-stone-shade); }
+.glim-art-stroke-stone-shade { stroke: var(--art-stone-shade); }
+.glim-art-fill-deep { fill: var(--art-deep); }
+.glim-art-stroke-deep { stroke: var(--art-deep); }
+.glim-art-fill-detail { fill: var(--art-detail); }
+.glim-art-stroke-detail { stroke: var(--art-detail); }
+.glim-art-fill-cut { fill: var(--art-cut); }
+.glim-art-stroke-cut { stroke: var(--art-cut); }
+.glim-art-fill-ok { fill: var(--art-ok); }
+.glim-art-stroke-ok { stroke: var(--art-ok); }
+.glim-art-fill-ok-shade { fill: var(--art-ok-shade); }
+.glim-art-stroke-ok-shade { stroke: var(--art-ok-shade); }
+.glim-art-l1 { --layer: 1; }
+.glim-art-l2 { --layer: 2; }
+.glim-art-l3 { --layer: 3; }
+.glim-art-l4 { --layer: 4; }
+.glim-art-l5 { --layer: 5; }
+.glim-art-l6 { --layer: 6; }
+.glim-art-l7 { --layer: 7; }
+/* A picture off screen waits on its first frame, the way its SMIL scene does. */
+.glim-art[data-held],
+.glim-art[data-held] * { animation-play-state: paused; }
+
+@media (prefers-reduced-motion: no-preference) {
+  /* A part's own motion waits until the picture has mostly landed, then
+     follows its --layer order. Its fade never rides the spring, and a burst
+     holds no end frame, so it goes back to hidden when it is over. */
+  .glim-art-scene {
+    animation: glim-art-tilt calc(var(--motion-art-dur) * 2.4) cubic-bezier(.16, 1, .3, 1) backwards;
+  }
+  .glim-art [data-part] {
+    animation: glim-art-depth calc(var(--motion-art-dur) * 2) cubic-bezier(.16, 1, .3, 1) backwards;
+  }
+  .glim-art .glim-art-pop {
+    animation:
+      glim-art-pop var(--motion-art-dur) var(--motion-spring) backwards,
+      glim-fade-in calc(var(--motion-art-dur) / 3) ease-out backwards;
+    animation-delay: calc(var(--motion-art-dur) * .6 + var(--layer, 0) * var(--motion-art-step));
+  }
+  .glim-art .glim-art-turn {
+    animation: glim-art-turn var(--motion-art-dur) var(--motion-spring) backwards;
+    animation-delay: calc(var(--motion-art-dur) * .6 + var(--layer, 0) * var(--motion-art-step));
+  }
+  .glim-art .glim-art-draw {
+    animation: glim-art-draw var(--motion-art-dur) var(--motion-ease) backwards;
+    animation-delay: calc(var(--motion-art-dur) * .6 + var(--layer, 0) * var(--motion-art-step));
+  }
+  .glim-art .glim-art-burst {
+    animation: glim-art-burst var(--motion-art-dur) ease-out;
+    animation-delay: calc(var(--motion-art-dur) * .6 + var(--layer, 0) * var(--motion-art-step));
+  }
+}
+
 /* Easter egg: draw and strike. Holding the sidebar wordmark draws the blade up
    out of the rail with a glint along its edge; letting go swings it down while
    a shockwave runs through the entries below. The sword's counterpart to
@@ -4091,18 +4231,20 @@ body {
    The playing rules sit in the no-preference gate, so reduced motion and
    "off" get the glint alone. The keyframes and the layout (box, overflow,
    pivot) stay outside, since they do not move anything by themselves. */
+/* The raised blade comes a little towards the viewer, by the art depth,
+   so the strike drives it back into the picture. */
 @keyframes kl-egg-draw {
-  from { transform: translateY(0) rotate(0deg); }
-  to   { transform: translateY(calc(-1 * var(--egg-draw, 11%))) rotate(-7deg); }
+  from { transform: translateY(0) rotate(0deg) scale(1); }
+  to   { transform: translateY(calc(-1 * var(--egg-draw, 11%))) rotate(-7deg) scale(calc(1 + var(--motion-art-depth, 0) * 2)); }
 }
 
 /* The blow. Each segment carries its own timing function: the descent
    accelerates into the ground, stops dead, overshoots the resting angle and
    rebounds. One curve for the whole animation made it sway instead of strike. */
 @keyframes kl-egg-strike {
-  0%   { transform: translateY(calc(-1 * var(--egg-draw, 11%))) rotate(-7deg);
+  0%   { transform: translateY(calc(-1 * var(--egg-draw, 11%))) rotate(-7deg) scale(calc(1 + var(--motion-art-depth, 0) * 2));
          animation-timing-function: cubic-bezier(.7, 0, .9, .3); }
-  16%  { transform: translateY(3%) rotate(34deg);
+  16%  { transform: translateY(3%) rotate(34deg) scale(1);
          animation-timing-function: cubic-bezier(.15, .85, .3, 1); }
   27%  { transform: translateY(0) rotate(12deg);
          animation-timing-function: cubic-bezier(.6, 0, .9, .4); }
@@ -4137,10 +4279,10 @@ body {
 }
 
 /* The shudder running down the rail after the blow, the same decaying shape as
-   the quake, one entry after the next. */
+   the quake, one entry after the next, each entry knocked back a little. */
 @keyframes kl-egg-wave {
-  0%   { transform: translate(0, 0); }
-  15%  { transform: translate(var(--egg-shove, 7px), calc(.4 * var(--egg-shove, 7px))); }
+  0%   { transform: translate(0, 0) scale(1); }
+  15%  { transform: translate(var(--egg-shove, 7px), calc(.4 * var(--egg-shove, 7px))) scale(calc(1 - var(--motion-art-depth, 0))); }
   32%  { transform: translate(calc(-.6 * var(--egg-shove, 7px)), 0); }
   50%  { transform: translate(calc(.4 * var(--egg-shove, 7px)), 0); }
   70%  { transform: translate(calc(-.2 * var(--egg-shove, 7px)), 0); }
@@ -4229,10 +4371,14 @@ body {
    above. docs/easter-eggs.md lists them and how to turn each one off again;
    none of them stores anything. */
 
-/* The sidebar count arriving from above. Small travel, since anything further
-   reads as the badge falling off its glyph. */
+/* The sidebar count turning over from behind the badge, the way a counter
+   wheel rolls, and the art dials set how far back it starts. Small travel,
+   since anything further reads as the badge falling off its glyph. */
 @keyframes kl-count-roll {
-  from { transform: translateY(-45%); }
+  from {
+    transform: perspective(8em) rotateX(min(calc(var(--motion-art-tilt, 0deg) * 4), 80deg))
+      translateY(-30%) scale(calc(1 - var(--motion-art-depth, 0) * 6));
+  }
   to   { transform: none; }
 }
 
@@ -4251,12 +4397,15 @@ body {
   transform-origin: 50% 100%;
 }
 
-/* The parade, marching the way the reader's language runs. */
+/* The parade, marching the way the reader's language runs. Each shield comes
+   out of the back, passes close in the middle and goes back in, so the row
+   reads as one passing by. */
 @keyframes kl-parade {
-  0%   { opacity: 0; transform: translateX(calc(var(--dir-sign) * -160%)); }
+  0%   { opacity: 0; transform: translateX(calc(var(--dir-sign) * -160%)) scale(calc(1 - var(--motion-art-depth, 0) * 12)); }
   18%  { opacity: 1; }
+  50%  { transform: translateX(0) scale(calc(1 + var(--motion-art-depth, 0) * 4)); }
   82%  { opacity: 1; }
-  100% { opacity: 0; transform: translateX(calc(var(--dir-sign) * 160%)); }
+  100% { opacity: 0; transform: translateX(calc(var(--dir-sign) * 160%)) scale(calc(1 - var(--motion-art-depth, 0) * 12)); }
 }
 
 /* The desktop app's popup (pages/LinkPopup.tsx). Its window is transparent
@@ -4266,11 +4415,13 @@ body {
    note's far end inside the window, 0 in the middle of an edge. Both are
    physical, since the window's place on the screen does not turn round in a
    right-to-left language. */
+/* The note lies back and stands up as it lands, a small art tilt, so it
+   arrives from depth the way the pictures do without leaving its window. */
 @keyframes kl-popup-in {
-  0%   { transform: scale(calc(1 - var(--motion-popup-pop, 0))) rotate(calc(var(--motion-popup-tilt, 0deg) * var(--popup-turn))); }
-  45%  { transform: scale(calc(1 + var(--motion-popup-pop, 0) * .06)) rotate(calc(var(--motion-popup-tilt, 0deg) * var(--popup-turn) * -.2)); }
-  65%  { transform: scale(calc(1 - var(--motion-popup-pop, 0) * .03)) rotate(calc(var(--motion-popup-tilt, 0deg) * var(--popup-turn) * .15)); }
-  82%  { transform: scale(calc(1 + var(--motion-popup-pop, 0) * .015)) rotate(calc(var(--motion-popup-tilt, 0deg) * var(--popup-turn) * -.05)); }
+  0%   { transform: perspective(80em) rotateX(var(--motion-art-tilt, 0deg)) scale(calc(1 - var(--motion-popup-pop, 0))) rotate(calc(var(--motion-popup-tilt, 0deg) * var(--popup-turn))); }
+  45%  { transform: perspective(80em) rotateX(calc(var(--motion-art-tilt, 0deg) * -.25)) scale(calc(1 + var(--motion-popup-pop, 0) * .06)) rotate(calc(var(--motion-popup-tilt, 0deg) * var(--popup-turn) * -.2)); }
+  65%  { transform: perspective(80em) rotateX(calc(var(--motion-art-tilt, 0deg) * .1)) scale(calc(1 - var(--motion-popup-pop, 0) * .03)) rotate(calc(var(--motion-popup-tilt, 0deg) * var(--popup-turn) * .15)); }
+  82%  { transform: perspective(80em) rotateX(0deg) scale(calc(1 + var(--motion-popup-pop, 0) * .015)) rotate(calc(var(--motion-popup-tilt, 0deg) * var(--popup-turn) * -.05)); }
   100% { transform: none; }
 }
 /* A last swell, then it shrinks into its corner. The last frame is invisible

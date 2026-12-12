@@ -2,6 +2,7 @@
 // its own. The pictures of the routes out and of the ways into the collector
 // share the arrangement, the labels and the packet that walks a line.
 import type { ReactNode } from 'react';
+import { Part } from './art';
 import { FILL, keyed, trip } from './scene';
 import { Answer, loopOf } from './station';
 
@@ -86,13 +87,15 @@ export function spokeLayout(shape: SpokeShape, n: number, sizes: SpokeSizes, roo
  */
 export function HubLabel({ at, children }: { at: { x: number; y: number; width: number; height: number }; children: string }) {
   return (
-    <foreignObject {...at}>
-      <div className="flex h-full justify-center">
-        <span className="max-w-full truncate rounded-[var(--radius-control)] bg-stone-surface px-1 text-meta font-semibold leading-[18px] text-stone-textSub">
-          {children}
-        </span>
-      </div>
-    </foreignObject>
+    <Part layer={4}>
+      <foreignObject {...at}>
+        <div className="flex h-full justify-center">
+          <span className="max-w-full truncate rounded-[var(--radius-control)] bg-stone-surface px-1 text-meta font-semibold leading-[18px] text-stone-textSub">
+            {children}
+          </span>
+        </div>
+      </foreignObject>
+    </Part>
   );
 }
 
@@ -117,21 +120,23 @@ export function SpokeLabel({
   ltr?: boolean;
 }) {
   return (
-    <foreignObject x={Math.round(at.x)} y={Math.round(at.y)} width={Math.round(at.width)} height={LABEL_HEIGHT}>
-      <div
-        className={`flex h-full min-w-0 flex-col justify-center leading-[1.3] ${at.align === 'end' ? 'text-right' : 'text-left'}`}
-      >
-        <b
-          dir={ltr ? 'ltr' : 'auto'}
-          className={`truncate text-[13px] font-semibold ${faint ? 'text-stone-textMuted' : 'text-stone-text'}`}
+    <Part layer={4}>
+      <foreignObject x={Math.round(at.x)} y={Math.round(at.y)} width={Math.round(at.width)} height={LABEL_HEIGHT}>
+        <div
+          className={`flex h-full min-w-0 flex-col justify-center leading-[1.3] ${at.align === 'end' ? 'text-right' : 'text-left'}`}
         >
-          {name}
-        </b>
-        <span dir="auto" className="truncate text-meta text-stone-textMuted">
-          {sub}
-        </span>
-      </div>
-    </foreignObject>
+          <b
+            dir={ltr ? 'ltr' : 'auto'}
+            className={`truncate text-[13px] font-semibold ${faint ? 'text-stone-textMuted' : 'text-stone-text'}`}
+          >
+            {name}
+          </b>
+          <span dir="auto" className="truncate text-meta text-stone-textMuted">
+            {sub}
+          </span>
+        </div>
+      </foreignObject>
+    </Part>
   );
 }
 
@@ -150,14 +155,16 @@ export function Stream({ from, to, lead }: { from: [number, number]; to: [number
   const { arrive } = walk.stops[1];
   const step = 0.02 / loop.dur;
   return (
-    <g data-stream>
-      <g transform={`translate(${round(to[0])} ${round(to[1])})`}>
-        <Answer radius={4} at={arrive} loop={loop} />
+    <Part layer={5}>
+      <g data-stream>
+        <g transform={`translate(${round(to[0])} ${round(to[1])})`}>
+          <Answer radius={4} at={arrive} loop={loop} />
+        </g>
+        <circle r="4" fill={FILL} opacity="0">
+          <animateMotion {...walk.motion} calcMode="linear" {...loop.smil} />
+          <animate attributeName="opacity" {...keyed([[0, 0], [leave - step, 0], [leave, 1], [arrive, 1], [arrive + step, 0], [1, 0]])} {...loop.smil} />
+        </circle>
       </g>
-      <circle r="4" fill={FILL} opacity="0">
-        <animateMotion {...walk.motion} calcMode="linear" {...loop.smil} />
-        <animate attributeName="opacity" {...keyed([[0, 0], [leave - step, 0], [leave, 1], [arrive, 1], [arrive + step, 0], [1, 0]])} {...loop.smil} />
-      </circle>
-    </g>
+    </Part>
   );
 }

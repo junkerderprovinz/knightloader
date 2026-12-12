@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import type { SelfTestStatus } from '../../lib/api';
 import { IconCheck, IconClose } from '../../lib/icons';
+import { ART, Part } from './art';
 import { FAIL, FILL, GROUND, HUE, INFO, OK, QUIET, SURFACE, TRAVEL, WARN, useStage } from './scene';
 
 export interface PulseCheck {
@@ -117,63 +118,72 @@ function Line({
       role="img"
       aria-label={label}
       style={a === ROW ? { maxWidth: `${checks.length * 6.25}rem` } : undefined}
-      className={`mx-auto w-full overflow-visible ${a.className}`}
+      className={`${ART} mx-auto w-full overflow-visible ${a.className}`}
     >
       <g fill="none" strokeWidth="2" strokeLinejoin="round" strokeLinecap="round">
-        <path d={pathOf(line(a, 0, last))} stroke={QUIET} strokeOpacity=".6" />
-        {done > 0 && <path data-done={done} d={pathOf(line(a, 0, done))} stroke={HUE} />}
+        <Part layer={1}>
+          <path d={pathOf(line(a, 0, last))} stroke={QUIET} strokeOpacity=".6" />
+        </Part>
+        <Part layer={2}>{done > 0 && <path data-done={done} d={pathOf(line(a, 0, done))} stroke={HUE} />}</Part>
       </g>
 
       {checks.map((c, i) => {
         const [x, y] = a.at(i);
         const paint = PAINT[c.status];
         return (
-          <g key={c.id} transform={`translate(${x} ${y})`} data-check={c.id} data-status={c.status}>
-            {paint ? (
-              <>
-                <circle r={RADIUS} fill={paint} />
-                <Verdict status={c.status} />
-              </>
-            ) : (
-              <>
-                <circle
-                  r={RADIUS}
-                  fill={GROUND}
-                  stroke={i === beat ? HUE : c.status === 'skipped' ? QUIET : undefined}
-                  strokeWidth={i === beat ? 2 : undefined}
-                  strokeOpacity={i === beat ? undefined : 0.6}
-                  strokeDasharray={c.status === 'skipped' ? '3 4' : undefined}
-                />
-                {c.status === 'pending' && <circle r="2.5" fill={QUIET} />}
-              </>
-            )}
-          </g>
+          <Part key={c.id} layer={3} motion="pop">
+            <g transform={`translate(${x} ${y})`} data-check={c.id} data-status={c.status}>
+              {paint ? (
+                <>
+                  <circle r={RADIUS} fill={paint} />
+                  <Verdict status={c.status} />
+                </>
+              ) : (
+                <>
+                  <circle
+                    r={RADIUS}
+                    fill={GROUND}
+                    stroke={i === beat ? HUE : c.status === 'skipped' ? QUIET : undefined}
+                    strokeWidth={i === beat ? 2 : undefined}
+                    strokeOpacity={i === beat ? undefined : 0.6}
+                    strokeDasharray={c.status === 'skipped' ? '3 4' : undefined}
+                  />
+                  {c.status === 'pending' && <circle r="2.5" fill={QUIET} />}
+                </>
+              )}
+            </g>
+          </Part>
         );
       })}
 
-      {beat >= 0 && !still && (
-        <g key={beat} data-beat={beat}>
-          {travel > 0 && (
-            <circle r="4.5" fill={FILL}>
-              <animateMotion path={pathOf(way)} dur={`${travel.toFixed(2)}s`} calcMode="linear" fill="freeze" />
-              <animate attributeName="opacity" values="1;1;0" keyTimes="0;.98;1" dur={`${travel.toFixed(2)}s`} fill="freeze" />
+      {/* Always there, so a beat that starts later does not come in from the depths again. */}
+      <Part layer={5}>
+        {beat >= 0 && !still && (
+          <g key={beat} data-beat={beat}>
+            {travel > 0 && (
+              <circle r="4.5" fill={FILL}>
+                <animateMotion path={pathOf(way)} dur={`${travel.toFixed(2)}s`} calcMode="linear" fill="freeze" />
+                <animate attributeName="opacity" values="1;1;0" keyTimes="0;.98;1" dur={`${travel.toFixed(2)}s`} fill="freeze" />
+              </circle>
+            )}
+            <circle cx={a.at(beat)[0]} cy={a.at(beat)[1]} r={RADIUS} fill="none" stroke={HUE} strokeWidth="2" opacity="0">
+              <animate attributeName="r" values={`${RADIUS};${RADIUS + 12}`} {...throb} />
+              <animate attributeName="opacity" values=".7;0" {...throb} />
             </circle>
-          )}
-          <circle cx={a.at(beat)[0]} cy={a.at(beat)[1]} r={RADIUS} fill="none" stroke={HUE} strokeWidth="2" opacity="0">
-            <animate attributeName="r" values={`${RADIUS};${RADIUS + 12}`} {...throb} />
-            <animate attributeName="opacity" values=".7;0" {...throb} />
-          </circle>
-        </g>
-      )}
+          </g>
+        )}
+      </Part>
 
-      {checks.map((c, i) => (
-        <foreignObject key={c.id} {...a.caption(i)}>
-          <div className={`flex h-full flex-col text-meta leading-tight ${a.captionClass}`}>
-            <span className="max-w-full break-words text-stone-text">{c.name}</span>
-            <span className="max-w-full truncate text-stone-textMuted">{c.word}</span>
-          </div>
-        </foreignObject>
-      ))}
+      <Part layer={4}>
+        {checks.map((c, i) => (
+          <foreignObject key={c.id} {...a.caption(i)}>
+            <div className={`flex h-full flex-col text-meta leading-tight ${a.captionClass}`}>
+              <span className="max-w-full break-words text-stone-text">{c.name}</span>
+              <span className="max-w-full truncate text-stone-textMuted">{c.word}</span>
+            </div>
+          </foreignObject>
+        ))}
+      </Part>
     </svg>
   );
 }

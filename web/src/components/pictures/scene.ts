@@ -72,10 +72,14 @@ export function useStage(take = ''): { stage: RefObject<SVGSVGElement | null>; s
     if (still || !svg) return;
     svg.pauseAnimations();
     svg.setCurrentTime(0);
+    // The parts' way in from their depths is CSS, held and started over with the scene.
+    svg.dataset.held = '';
+    for (const run of svg.getAnimations?.({ subtree: true }) ?? []) run.currentTime = 0;
     const watch = new IntersectionObserver(
       (seen) => {
         if (!seen.some((s) => s.isIntersecting)) return;
         watch.disconnect();
+        delete svg.dataset.held;
         svg.unpauseAnimations();
       },
       { threshold: 0.5 },
@@ -84,6 +88,30 @@ export function useStage(take = ''): { stage: RefObject<SVGSVGElement | null>; s
     return () => watch.disconnect();
   }, [still, take]);
   return { stage, still };
+}
+
+/**
+ * useHold keeps a picture drawn without SMIL, such as an HTML band or chart,
+ * on the first frame of its way in until half of it is on screen, the way
+ * useStage does for an svg scene.
+ */
+export function useHold(held: RefObject<(HTMLElement | SVGElement) | null>): void {
+  const still = useStill();
+  useLayoutEffect(() => {
+    const el = held.current;
+    if (still || !el) return;
+    el.dataset.held = '';
+    const watch = new IntersectionObserver(
+      (seen) => {
+        if (!seen.some((s) => s.isIntersecting)) return;
+        watch.disconnect();
+        delete el.dataset.held;
+      },
+      { threshold: 0.5 },
+    );
+    watch.observe(el);
+    return () => watch.disconnect();
+  }, [still, held]);
 }
 
 /**

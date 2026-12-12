@@ -3,7 +3,8 @@ import { fmtSpeed } from '../../lib/format';
 import { useT } from '../../lib/i18n';
 import { alignedUpload, type SpeedDay } from '../../lib/speedHistory';
 import { DOWNLOAD_INK, SEEDING_INK } from '../../lib/speedLines';
-import { INK, useStill } from './scene';
+import { ART, Part } from './art';
+import { INK, useHold, useStill } from './scene';
 import { stretches, type WeekEntry } from './WeekBand';
 
 /** What the plan needs of a schedule: the band's fields and the limit of a speed window. */
@@ -120,6 +121,8 @@ export function DayCurve({
   const { t } = useT();
   const still = useStill();
   const line = useRef<SVGGElement>(null);
+  const held = useRef<HTMLDivElement>(null);
+  useHold(held);
 
   const nowAt = now.getHours() * 60 + now.getMinutes();
   // The tallest thing drawn stands at the top, and its figure beside it.
@@ -165,7 +168,7 @@ export function DayCurve({
   const faint = quiet ? 'opacity-40' : '';
 
   return (
-    <div role="img" aria-label={`${label}: ${said.join(', ')}`} data-new="day-curve" className="flex flex-col gap-1.5">
+    <div ref={held} role="img" aria-label={`${label}: ${said.join(', ')}`} data-new="day-curve" className={`${ART} flex flex-col gap-1.5`}>
       <div className="grid grid-cols-[2.5rem_minmax(0,1fr)] items-center">
         <span className="text-xs font-semibold text-accentInk">{dayLabel}</span>
         <div
@@ -183,8 +186,9 @@ export function DayCurve({
               <span
                 key={s.from}
                 data-plan="pause"
+                data-part=""
                 style={{ insetInlineStart: share(s.from), width: share(s.to - s.from) }}
-                className={`absolute bottom-0 h-2 rounded-[var(--radius-pill)] bg-statusNeutralSolid ${faint}`}
+                className={`glim-art-l1 absolute bottom-0 h-2 rounded-[var(--radius-pill)] bg-statusNeutralSolid ${faint}`}
               />
             ))}
           <svg
@@ -194,65 +198,69 @@ export function DayCurve({
             className="absolute inset-0 h-full w-full overflow-visible rtl:-scale-x-100"
             aria-hidden
           >
-            <g className={faint}>
-              {/* In the text's ink, since the measured line takes the accent
-                  by default and runs along the limit while it holds. */}
-              {plan
-                .filter((s) => s.limit > 0 && !s.paused)
-                .map((s) => (
-                  <g key={s.from} data-plan="limit" data-from={s.from} data-to={s.to}>
-                    <path d={`M${s.from} ${HEIGHT}V${y(s.limit)}H${s.to}V${HEIGHT}z`} fill={INK} fillOpacity=".16" />
-                    <path
-                      d={`M${s.from} ${y(s.limit)}H${s.to}`}
-                      fill="none"
-                      stroke={INK}
-                      strokeWidth="1.5"
-                      vectorEffect="non-scaling-stroke"
-                    />
-                  </g>
-                ))}
-            </g>
-            {measured && (
-              <g ref={line}>
-                <path
-                  data-upload
-                  d={upload}
-                  fill="none"
-                  stroke={SEEDING_INK}
-                  strokeWidth="1.5"
-                  strokeLinejoin="round"
-                  strokeLinecap="round"
-                  vectorEffect="non-scaling-stroke"
-                />
-                <path
-                  data-measured
-                  d={curve}
-                  fill="none"
-                  stroke={DOWNLOAD_INK}
-                  strokeWidth="1.75"
-                  strokeLinejoin="round"
-                  strokeLinecap="round"
-                  vectorEffect="non-scaling-stroke"
-                />
+            <Part layer={2}>
+              <g className={faint}>
+                {/* In the text's ink, since the measured line takes the accent
+                    by default and runs along the limit while it holds. */}
+                {plan
+                  .filter((s) => s.limit > 0 && !s.paused)
+                  .map((s) => (
+                    <g key={s.from} data-plan="limit" data-from={s.from} data-to={s.to}>
+                      <path d={`M${s.from} ${HEIGHT}V${y(s.limit)}H${s.to}V${HEIGHT}z`} fill={INK} fillOpacity=".16" />
+                      <path
+                        d={`M${s.from} ${y(s.limit)}H${s.to}`}
+                        fill="none"
+                        stroke={INK}
+                        strokeWidth="1.5"
+                        vectorEffect="non-scaling-stroke"
+                      />
+                    </g>
+                  ))}
               </g>
-            )}
+            </Part>
+            <Part layer={3}>
+              {measured && (
+                <g ref={line}>
+                  <path
+                    data-upload
+                    d={upload}
+                    fill="none"
+                    stroke={SEEDING_INK}
+                    strokeWidth="1.5"
+                    strokeLinejoin="round"
+                    strokeLinecap="round"
+                    vectorEffect="non-scaling-stroke"
+                  />
+                  <path
+                    data-measured
+                    d={curve}
+                    fill="none"
+                    stroke={DOWNLOAD_INK}
+                    strokeWidth="1.75"
+                    strokeLinejoin="round"
+                    strokeLinecap="round"
+                    vectorEffect="non-scaling-stroke"
+                  />
+                </g>
+              )}
+            </Part>
           </svg>
           {ceiling > 0 && (
-            <span data-ceiling className="glim-num absolute end-1.5 top-1 text-meta leading-none text-stone-textMuted">
+            <span data-ceiling data-part="" className="glim-art-l4 glim-num absolute end-1.5 top-1 text-meta leading-none text-stone-textMuted">
               {fmtSpeed(ceiling)}
             </span>
           )}
           <span
             data-now
             style={{ insetInlineStart: share(nowAt) }}
-            className="pointer-events-none absolute -inset-y-1 z-10 w-0.5 -translate-x-1/2 rounded-[var(--radius-pill)] bg-stone-text"
+            className="glim-art-pop glim-art-l5 pointer-events-none absolute -inset-y-1 z-10 w-0.5 -translate-x-1/2 rounded-[var(--radius-pill)] bg-stone-text"
           >
             <span className="glim-live absolute -top-1 left-1/2 h-1.5 w-1.5 -translate-x-1/2 rounded-[var(--radius-pill)] bg-stone-text" />
           </span>
         </div>
       </div>
 
-      <div className="grid grid-cols-[2.5rem_minmax(0,1fr)]">
+      <div data-part="" className="glim-art-l1 grid grid-cols-[2.5rem_minmax(0,1fr)]">
         <span />
         <div className="relative h-4">
           {HOURS.map((hour) => (
@@ -269,7 +277,7 @@ export function DayCurve({
         </div>
       </div>
 
-      <div className="flex flex-wrap gap-x-4 gap-y-1 ps-10 text-xs text-stone-textSub">
+      <div data-part="" className="glim-art-l4 flex flex-wrap gap-x-4 gap-y-1 ps-10 text-xs text-stone-textSub">
         <span className="inline-flex items-center gap-1.5">
           <span
             className="h-2.5 w-4 rounded-[var(--radius-control)] border-t-[1.5px]"

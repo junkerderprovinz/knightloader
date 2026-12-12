@@ -7,6 +7,7 @@ import { useEffect, useRef, useState, type FocusEvent, type PointerEvent, type R
 import logoUrl from '../assets/logo.svg';
 import { useStillPictures } from '../lib/motion';
 import { kindGlyph } from './InstanceCard';
+import { ART } from './pictures/art';
 import { FILL, HUE, SURFACE, TRAVEL } from './pictures/scene';
 
 export interface NetNode {
@@ -243,7 +244,7 @@ function NetSvg({
   return (
     <svg
       data-new="net-labels"
-      className={`kl-pic kl-net-svg ${shape}${hot && hot !== SELF_KEY ? ' picked' : ''}`}
+      className={`${ART} kl-pic kl-net-svg ${shape}${hot && hot !== SELF_KEY ? ' picked' : ''}`}
       viewBox={`0 0 ${width} ${Math.round(height)}`}
       role="group"
       aria-label={alt}
@@ -260,8 +261,9 @@ function NetSvg({
         return (
           <g
             key={node.key}
-            className={`kl-net-spoke${node.dim ? ' dim' : ''}${hot === node.key ? ' hot' : ''}`}
+            className={`glim-art-l3 kl-net-spoke${node.dim ? ' dim' : ''}${hot === node.key ? ' hot' : ''}`}
             data-nk={node.key}
+            data-part=""
           >
             {/* A solid link is one dash as long as itself, which is what draws
                 it in. A dashed one keeps its own dashes and fades in. */}
@@ -285,7 +287,7 @@ function NetSvg({
           </g>
         );
       })}
-      <g className={`kl-net-spoke hub${hot === SELF_KEY ? ' hot' : ''}`} data-nk={SELF_KEY}>
+      <g className={`glim-art-l1 kl-net-spoke hub${hot === SELF_KEY ? ' hot' : ''}`} data-nk={SELF_KEY} data-part="">
         <NodeButton name={self.name} x={hub.x} y={hub.y} r={HUB_RADIUS} onPick={() => onPick(SELF_KEY)}>
           <Shape deployment={self.deployment} x={hub.x} y={hub.y} size={64} />
         </NodeButton>

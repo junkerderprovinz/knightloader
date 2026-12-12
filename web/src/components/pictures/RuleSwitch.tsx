@@ -2,6 +2,7 @@ import type { Flavour, LinkReport, Rule } from '../RuleEditor';
 import { useT } from '../../lib/i18n';
 import { IconCheck, IconClose, IconFolderOpen, IconLink, IconPencil, IconTrash } from '../../lib/icons';
 import { IconBadge } from '../ui';
+import { ART, Part } from './art';
 import { ENTRY, Entry, LANE, Name, PITCH, RADIUS, Stop, Track, WIDTH, numbered, stopAt } from './lane';
 import { LinkParcel } from './PriorityFlow';
 import { FAIL, HUE, trip, useStage } from './scene';
@@ -118,11 +119,22 @@ export function RuleSwitch({
       aria-label={`${label}: ${said}`}
       data-state={off ? 'off' : going ? 'going' : 'waiting'}
       data-new="rule-switch"
-      className="block w-full max-w-[24rem] overflow-visible"
+      className={`${ART} block w-full max-w-[24rem] overflow-visible`}
     >
       <Track d={`M${LANE} ${ENTRY}V${stopAt(last)}L${SIDING} ${stopAt(last) + PITCH / 2}V${foot}`} />
       {going && (
-        <path data-way d={walk.motion.path} fill="none" stroke={HUE} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+        <Part layer={2} motion="draw">
+          <path
+            data-way
+            d={walk.motion.path}
+            pathLength="1"
+            fill="none"
+            stroke={HUE}
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        </Part>
       )}
       <Entry>
         <IconLink x={-7} y={-7} width={14} height={14} />
@@ -180,6 +192,7 @@ export function RuleSwitch({
           at={walk.stops[finish].arrive}
           loop={loop}
           still={still}
+          motion="pop"
         />
         <Name x={NAMES} y={foot} quiet={!going} note={going ? landing.note : undefined}>
           {going ? landing.title : off ? t('settings.rules.setOff') : t('picture.rules.noSample')}
@@ -187,14 +200,16 @@ export function RuleSwitch({
       </g>
 
       {!still && (
-        <Traveller
-          trip={walk}
-          loop={loop}
-          taking={walk.stops.filter((_, point) => point === 0 || point === finish || takes(point - 1))}
-          stays
-        >
-          <LinkParcel />
-        </Traveller>
+        <Part layer={5}>
+          <Traveller
+            trip={walk}
+            loop={loop}
+            taking={walk.stops.filter((_, point) => point === 0 || point === finish || takes(point - 1))}
+            stays
+          >
+            <LinkParcel />
+          </Traveller>
+        </Part>
       )}
     </svg>
   );

@@ -31,6 +31,10 @@ beforeAll(() => import('./VolumeCard'), 30000);
 
 beforeEach(async () => {
   vi.resetModules();
+  vi.stubGlobal('IntersectionObserver', class {
+    observe() {}
+    disconnect() {}
+  });
   asked = [];
   monthly = false;
   vi.stubGlobal(

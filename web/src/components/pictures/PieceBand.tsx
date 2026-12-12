@@ -1,7 +1,10 @@
+import { useRef } from 'react';
+
 import type { PieceMap } from '../../lib/api';
 import { fmtTotal } from '../../lib/format';
 import type { useT } from '../../lib/i18n';
-import { FAIL, FILL, GROUND, INK, SURFACE, useStill } from './scene';
+import { ART } from './art';
+import { FAIL, FILL, GROUND, INK, SURFACE, useHold, useStill } from './scene';
 
 // The band is drawn 1000 wide and stretched to its card, so a place in the
 // file is a share of that whatever the window. Strokes keep their pixels.
@@ -85,17 +88,20 @@ function placed(s: Stretch): string {
  */
 export function PieceBand({ map, label, mending = false }: { map: PieceMap; label: string; mending?: boolean }) {
   const still = useStill();
+  const held = useRef<HTMLDivElement>(null);
+  useHold(held);
   const band = bandOf(map);
   const glide = still ? undefined : GLIDE;
   const pieces = map.unit !== 'bytes' && map.total <= COUNTABLE ? map.total : 0;
 
   return (
-    <div role="img" aria-label={label} data-unit={map.unit} className="relative h-9 w-full">
+    <div ref={held} role="img" aria-label={label} data-unit={map.unit} className={`${ART} relative h-9 w-full`}>
       <svg
         viewBox={`0 0 ${WIDTH} ${BAND}`}
         preserveAspectRatio="none"
         height={BAND}
-        className="absolute inset-x-0 top-[9px] block w-full overflow-hidden rounded-[var(--radius-pill)]"
+        data-part=""
+        className="glim-art-l1 absolute inset-x-0 top-[9px] block w-full overflow-hidden rounded-[var(--radius-pill)]"
         style={{ background: GROUND }}
       >
         {/* By where it starts, which holds still while its end follows the head that writes it. */}
@@ -131,12 +137,19 @@ export function PieceBand({ map, label, mending = false }: { map: PieceMap; labe
           />
         )}
       </svg>
-      <svg viewBox={`0 0 ${WIDTH} ${TALL}`} preserveAspectRatio="none" className="absolute inset-0 block h-full w-full overflow-visible">
+      <svg
+        viewBox={`0 0 ${WIDTH} ${TALL}`}
+        preserveAspectRatio="none"
+        data-part=""
+        className="glim-art-l3 absolute inset-0 block h-full w-full overflow-visible"
+      >
         {/* By place in the file, so a head keeps its element while it writes on and glides to where it is next. */}
         {band.heads.map((x, i) => (
           <g key={i} data-head style={{ transform: `translateX(${x.toFixed(2)}px)`, transition: glide }}>
-            <path d={`M0 4V${TALL - 4}`} stroke={SURFACE} strokeWidth="6" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
-            <path d={`M0 4V${TALL - 4}`} stroke={INK} strokeWidth="3" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
+            <g className="glim-art-pop glim-art-l3">
+              <path d={`M0 4V${TALL - 4}`} stroke={SURFACE} strokeWidth="6" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
+              <path d={`M0 4V${TALL - 4}`} stroke={INK} strokeWidth="3" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
+            </g>
           </g>
         ))}
       </svg>

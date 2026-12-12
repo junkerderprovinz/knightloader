@@ -2,10 +2,11 @@ import { useEffect, useLayoutEffect, useRef, type ComponentType, type ReactNode,
 import type { Settings } from '../../lib/api';
 import { fmtRate, fmtTotal } from '../../lib/format';
 import { useT } from '../../lib/i18n';
-import { IconAccounts, IconForward, IconGlobe, IconMore, IconNetwork } from '../../lib/icons';
+import { IconAccounts, IconForward, IconMore, IconNetwork } from '../../lib/icons';
 import { density, type Flow, type FlowFolder, type FlowRoute, type FlowSource } from '../../lib/transferFlow';
 import { floorMarks, floorTone } from '../DiskSpaceTile';
 import { HosterIcon } from '../HosterIcon';
+import { ART, Figure, Part } from './art';
 import { FILL, GROUND, HUE, QUIET, SURFACE, TRAVEL, useStage } from './scene';
 import { splash, Vessel } from './Vessel';
 
@@ -157,16 +158,22 @@ function Line({
   const moving = speed > 0;
   return (
     <g data-line={moving ? 'moving' : 'still'} data-to={to}>
-      <path
-        d={line.d}
-        fill="none"
-        stroke={moving ? HUE : QUIET}
-        strokeOpacity={moving ? 0.75 : 0.6}
-        strokeWidth={fine ? 1.5 : moving ? 2.5 : 2}
-        strokeLinecap="round"
-        strokeDasharray={moving ? undefined : fine ? '1.5 5' : '2 7'}
-      />
-      <Packets line={line} speed={speed} still={still} size={fine ? 2.4 : 4} />
+      {/* A line that carries data draws itself in; a waiting one keeps its dashes. */}
+      <Part layer={1} motion={moving ? 'draw' : undefined}>
+        <path
+          d={line.d}
+          pathLength={moving ? 1 : undefined}
+          fill="none"
+          stroke={moving ? HUE : QUIET}
+          strokeOpacity={moving ? 0.75 : 0.6}
+          strokeWidth={fine ? 1.5 : moving ? 2.5 : 2}
+          strokeLinecap="round"
+          strokeDasharray={moving ? undefined : fine ? '1.5 5' : '2 7'}
+        />
+      </Part>
+      <Part layer={5}>
+        <Packets line={line} speed={speed} still={still} size={fine ? 2.4 : 4} />
+      </Part>
     </g>
   );
 }
@@ -355,7 +362,7 @@ function Stage({
       role="img"
       aria-label={label}
       data-state={idle ? 'idle' : 'loading'}
-      className={`mx-auto w-full overflow-visible ${a.className}`}
+      className={`${ART} mx-auto w-full overflow-visible ${a.className}`}
     >
       {idle && <Rest a={a} y={height / 2} folder={flow.folders.length > 0} />}
 
@@ -385,49 +392,61 @@ function Rest({ a, y, folder }: { a: Arrangement; y: number; folder: boolean }) 
   const ghost = { fill: 'none', stroke: QUIET, strokeOpacity: 0.6, strokeDasharray: '3 4' };
   return (
     <g>
-      <circle cx={a.source} cy={y} r="12" {...ghost} />
-      <path
-        d={`M${a.source + 20} ${y}H${a.folder - 30}`}
-        stroke={QUIET}
-        strokeOpacity=".6"
-        strokeWidth="2"
-        strokeLinecap="round"
-        strokeDasharray="2 7"
-      />
-      {!folder && <rect x={a.folder - 14} y={y - 18} width="28" height="36" rx="7" {...ghost} />}
+      <Part layer={1}>
+        <path
+          d={`M${a.source + 20} ${y}H${a.folder - 30}`}
+          stroke={QUIET}
+          strokeOpacity=".6"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeDasharray="2 7"
+        />
+      </Part>
+      <Part layer={2}>
+        <circle cx={a.source} cy={y} r="12" {...ghost} />
+        {!folder && <rect x={a.folder - 14} y={y - 18} width="28" height="36" rx="7" {...ghost} />}
+      </Part>
     </g>
   );
 }
 
 function SourceFigure({ source, x, y, caption }: { source: FlowSource; x: number; y: number; caption: number }) {
   const { t } = useT();
-  const Mark = source.id === 's:+' ? IconMore : IconGlobe;
   return (
     <g data-source={source.id}>
-      {source.host ? (
-        <foreignObject x={x - 12} y={y - 12} width="24" height="24">
-          {/* A box of its own, or the icon sits on a text line taller than the figure. */}
-          <div className="flex">
-            <HosterIcon host={source.host} size={24} />
-          </div>
-        </foreignObject>
+      {/* A source without a hoster of its own is somewhere out on the internet. */}
+      {!source.host && source.id !== 's:+' ? (
+        <Figure name="globe" x={x} y={y} size={SOURCE.half * 2.2} />
       ) : (
-        <>
-          <circle cx={x} cy={y} r="12" fill={GROUND} />
-          <g color={QUIET}>
-            <Mark x={x - 7} y={y - 7} width={14} height={14} />
-          </g>
-        </>
+        <Part layer={2}>
+          {source.host ? (
+            <foreignObject x={x - 12} y={y - 12} width="24" height="24">
+              {/* A box of its own, or the icon sits on a text line taller than the figure. */}
+              <div className="flex">
+                <HosterIcon host={source.host} size={24} />
+              </div>
+            </foreignObject>
+          ) : (
+            <>
+              <circle cx={x} cy={y} r="12" fill={GROUND} />
+              <g color={QUIET}>
+                <IconMore x={x - 7} y={y - 7} width={14} height={14} />
+              </g>
+            </>
+          )}
+        </Part>
       )}
-      <Caption x={x} y={y + SOURCE.half + 5} width={caption}>
-        {/* dir="auto": a host name stays left to right in every language. */}
-        <span dir="auto" className="max-w-full truncate text-stone-text">
-          {source.name}
-        </span>
-        <span className="glim-num text-stone-textMuted">
-          {source.speed > 0 ? fmtRate(source.speed) : t('picture.flow.still')}
-        </span>
-      </Caption>
+      <Part layer={4}>
+        <Caption x={x} y={y + SOURCE.half + 5} width={caption}>
+          {/* dir="auto": a host name stays left to right in every language. */}
+          <span dir="auto" className="max-w-full truncate text-stone-text">
+            {source.name}
+          </span>
+          <span className="glim-num text-stone-textMuted">
+            {source.speed > 0 ? fmtRate(source.speed) : t('picture.flow.still')}
+          </span>
+        </Caption>
+      </Part>
     </g>
   );
 }
@@ -437,21 +456,26 @@ function RouteFigure({ route, x, y, caption }: { route: FlowRoute; x: number; y:
   const carrying = route.speed > 0;
   return (
     <g data-route={route.id} data-kind={route.kind}>
-      <circle cx={x} cy={y} r={ROUTE.half} fill={carrying ? FILL : GROUND} />
-      {/* A detail inside the filled shape is cut out in the colour of the surface behind. */}
-      <g color={carrying ? SURFACE : QUIET}>
-        <Mark x={x - 9} y={y - 9} width={18} height={18} />
-      </g>
-      <Caption x={x} y={y + ROUTE.half + 5} width={caption}>
-        <span dir="auto" className="max-w-full truncate text-stone-text">
-          {route.name}
-        </span>
-        {route.via && (
-          <span dir="ltr" className="max-w-full truncate text-stone-textMuted">
-            {route.via}
+      {/* What carries the downloads pops once the lines through it have landed. */}
+      <Part layer={3} motion="pop">
+        <circle cx={x} cy={y} r={ROUTE.half} fill={carrying ? FILL : GROUND} />
+        {/* A detail inside the filled shape is cut out in the colour of the surface behind. */}
+        <g color={carrying ? SURFACE : QUIET}>
+          <Mark x={x - 9} y={y - 9} width={18} height={18} />
+        </g>
+      </Part>
+      <Part layer={4}>
+        <Caption x={x} y={y + ROUTE.half + 5} width={caption}>
+          <span dir="auto" className="max-w-full truncate text-stone-text">
+            {route.name}
           </span>
-        )}
-      </Caption>
+          {route.via && (
+            <span dir="ltr" className="max-w-full truncate text-stone-textMuted">
+              {route.via}
+            </span>
+          )}
+        </Caption>
+      </Part>
     </g>
   );
 }
@@ -474,24 +498,28 @@ function FolderFigure({
   const measured = v !== null && v.known && v.total > 0;
   return (
     <g data-folder={folder.id} data-new="arrival-splash">
-      <foreignObject x={x - 22} y={y - FOLDER.half} width="44" height="52">
-        {measured ? (
-          <Vessel share={v.used / v.total} label={folder.name} tone={floorTone(v, cfg)} marks={floorMarks(v, cfg, t)} />
-        ) : (
-          <Vessel share={null} label={folder.name} />
-        )}
-      </foreignObject>
-      <Caption x={x} y={y + FOLDER.half + 5} width={caption}>
-        {/* dir="auto": a path can be in a right-to-left script. */}
-        <span dir="auto" className="max-w-full truncate text-stone-text">
-          {folder.name}
-        </span>
-        {measured && (
-          <span className="glim-num max-w-full truncate text-stone-textMuted">
-            {t('disk.free')} {fmtTotal(v.free)}
+      <Part layer={2}>
+        <foreignObject x={x - 22} y={y - FOLDER.half} width="44" height="52">
+          {measured ? (
+            <Vessel share={v.used / v.total} label={folder.name} tone={floorTone(v, cfg)} marks={floorMarks(v, cfg, t)} />
+          ) : (
+            <Vessel share={null} label={folder.name} />
+          )}
+        </foreignObject>
+      </Part>
+      <Part layer={4}>
+        <Caption x={x} y={y + FOLDER.half + 5} width={caption}>
+          {/* dir="auto": a path can be in a right-to-left script. */}
+          <span dir="auto" className="max-w-full truncate text-stone-text">
+            {folder.name}
           </span>
-        )}
-      </Caption>
+          {measured && (
+            <span className="glim-num max-w-full truncate text-stone-textMuted">
+              {t('disk.free')} {fmtTotal(v.free)}
+            </span>
+          )}
+        </Caption>
+      </Part>
     </g>
   );
 }

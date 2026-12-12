@@ -2,6 +2,7 @@
 // station per entry and its name beside it. The priority order, the captcha
 // chain and the rule list are drawn from these parts, so they read alike.
 import type { ReactNode } from 'react';
+import { Part, type PartMotion } from './art';
 import { FILL, GROUND, LABEL, QUIET, SURFACE } from './scene';
 import { Answer, Hop, litFrom, type Loop } from './station';
 
@@ -16,22 +17,24 @@ export const RADIUS = 11;
 /** How far down the picture station `i` stands. */
 export const stopAt = (i: number) => FIRST + i * PITCH;
 
-/** Track is a way something can take, drawn before anything takes it. */
+/** Track is a way something can take, drawn before anything takes it. It lies deepest. */
 export function Track({ d }: { d: string }) {
   return (
-    <path d={d} fill="none" stroke={QUIET} strokeOpacity=".6" strokeWidth="2" strokeLinecap="round" strokeDasharray="2 7" />
+    <Part layer={1}>
+      <path d={d} fill="none" stroke={QUIET} strokeOpacity=".6" strokeWidth="2" strokeLinecap="round" strokeDasharray="2 7" />
+    </Part>
   );
 }
 
 /** Entry is the place the traveller comes from, with its glyph. */
 export function Entry({ children }: { children: ReactNode }) {
   return (
-    <>
+    <Part layer={2}>
       <circle cx={LANE} cy={ENTRY} r={RADIUS} fill={GROUND} />
       <g color={QUIET} transform={`translate(${LANE} ${ENTRY})`}>
         {children}
       </g>
-    </>
+    </Part>
   );
 }
 
@@ -46,7 +49,8 @@ export const numbered = (n: number) => (paint: string) => (
  * Stop is one station. One that takes the traveller waits in grey and takes
  * the accent in one step at `at`, with a ring and a small hop; in a still
  * frame it stands in the accent. One that is passed stays grey, and one that
- * is switched off is an empty, dashed place.
+ * is switched off is an empty, dashed place. Stations stand above the track,
+ * and `motion` gives one of them the picture's last flourish.
  */
 export function Stop({
   x = LANE,
@@ -57,6 +61,7 @@ export function Stop({
   at,
   loop,
   still,
+  motion,
 }: {
   x?: number;
   y: number;
@@ -69,28 +74,31 @@ export function Stop({
   at: number;
   loop: Loop;
   still: boolean;
+  motion?: PartMotion;
 }) {
   const answers = state === 'takes' && !still;
   return (
-    <g transform={`translate(${x} ${y})`}>
-      {answers && <Answer radius={RADIUS} at={at} loop={loop} />}
-      <g>
-        {answers && <Hop at={at} loop={loop} />}
-        {state === 'off' ? (
-          <circle r={RADIUS} fill={GROUND} stroke={QUIET} strokeOpacity=".6" strokeDasharray="3 4" />
-        ) : (
-          <circle r={RADIUS} fill={GROUND} />
-        )}
-        <g opacity={state === 'off' ? 0.6 : undefined}>{face(state === 'off' ? QUIET : LABEL)}</g>
-        {state === 'takes' && (
-          <g opacity={still ? undefined : 0}>
-            {!still && <animate attributeName="opacity" {...litFrom(at, loop)} {...loop.smil} />}
-            <circle r={RADIUS} fill={fill} />
-            {face(SURFACE)}
-          </g>
-        )}
+    <Part layer={3} motion={motion}>
+      <g transform={`translate(${x} ${y})`}>
+        {answers && <Answer radius={RADIUS} at={at} loop={loop} />}
+        <g>
+          {answers && <Hop at={at} loop={loop} />}
+          {state === 'off' ? (
+            <circle r={RADIUS} fill={GROUND} stroke={QUIET} strokeOpacity=".6" strokeDasharray="3 4" />
+          ) : (
+            <circle r={RADIUS} fill={GROUND} />
+          )}
+          <g opacity={state === 'off' ? 0.6 : undefined}>{face(state === 'off' ? QUIET : LABEL)}</g>
+          {state === 'takes' && (
+            <g opacity={still ? undefined : 0}>
+              {!still && <animate attributeName="opacity" {...litFrom(at, loop)} {...loop.smil} />}
+              <circle r={RADIUS} fill={fill} />
+              {face(SURFACE)}
+            </g>
+          )}
+        </g>
       </g>
-    </g>
+    </Part>
   );
 }
 
@@ -143,15 +151,17 @@ export function Name({
   // A row's badge is 2rem high, a little more than the words need.
   const height = actions ? 32 : 30;
   return (
-    <foreignObject x={x} y={y - height / 2} width={WIDTH - x - 2} height={height}>
-      {actions ? (
-        <div className="flex h-full min-w-0 items-center gap-1.5">
-          <div className="h-full min-w-0">{named}</div>
-          <div className="glim-row-actions flex shrink-0 items-center gap-0.5">{actions}</div>
-        </div>
-      ) : (
-        named
-      )}
-    </foreignObject>
+    <Part layer={4}>
+      <foreignObject x={x} y={y - height / 2} width={WIDTH - x - 2} height={height}>
+        {actions ? (
+          <div className="flex h-full min-w-0 items-center gap-1.5">
+            <div className="h-full min-w-0">{named}</div>
+            <div className="glim-row-actions flex shrink-0 items-center gap-0.5">{actions}</div>
+          </div>
+        ) : (
+          named
+        )}
+      </foreignObject>
+    </Part>
   );
 }

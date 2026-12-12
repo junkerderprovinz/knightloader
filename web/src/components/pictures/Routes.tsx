@@ -3,8 +3,9 @@ import logoUrl from '../../assets/logo.svg';
 import type { Task } from '../../lib/api';
 import { DIRECT_ID, addressOf, type Connection } from '../../lib/connections';
 import { useT } from '../../lib/i18n';
-import { IconCheck, IconClose, IconGlobe, IconNetwork, IconShieldOn } from '../../lib/icons';
+import { IconCheck, IconClose, IconNetwork, IconShieldOn } from '../../lib/icons';
 import type { ButtonVerdict } from '../ui';
+import { ART, Figure, Part } from './art';
 import { FAIL, FILL, GROUND, HUE, OK, QUIET, SURFACE, TRAVEL, useStage } from './scene';
 import { HubLabel, SpokeLabel, Stream, lineOf, spokeLayout, type Spoke, type SpokeShape } from './spokes';
 
@@ -116,8 +117,7 @@ export interface RouteTest {
 }
 
 const SIZES = { pitch: 54, hub: 30, node: 17 };
-const GLYPH: Record<Route['kind'], ComponentType<SVGProps<SVGSVGElement>>> = {
-  direct: IconGlobe,
+const GLYPH: Record<Exclude<Route['kind'], 'direct'>, ComponentType<SVGProps<SVGSVGElement>>> = {
   proxy: IconNetwork,
   interface: IconShieldOn,
 };
@@ -209,15 +209,17 @@ function Net({
       viewBox={`0 0 ${width} ${height}`}
       role="group"
       aria-label={alt}
-      className={`mx-auto w-full overflow-visible ${
+      className={`${ART} mx-auto w-full overflow-visible ${
         shape === 'wide' ? 'hidden max-w-[50rem] @[42rem]:block' : 'block max-w-[26rem] @[42rem]:hidden'
       }`}
     >
       {drawn.map((d, i) => (
         <RouteSpoke key={d.route.id} {...d} spoke={spokes[i]} lead={0.2 + (i % 3) * 0.3} still={still} test={test} onPick={onPick} />
       ))}
-      {/* The app's own mark stands for the app. */}
-      <image href={logoUrl} x={hub.x - 17} y={hub.y - 27} width="34" height="54" className="kl-pic-lift" />
+      {/* The app's own mark stands for the app, and pops once the routes have reached it. */}
+      <Part layer={3} motion="pop">
+        <image href={logoUrl} x={hub.x - 17} y={hub.y - 27} width="34" height="54" className="kl-pic-lift" />
+      </Part>
       <HubLabel at={hubLabel}>{t('instances.thisInstance')}</HubLabel>
     </svg>
   );
@@ -268,46 +270,59 @@ function RouteSpoke({
   // The answer shows once the packet is there, so the line never turns ahead of it.
   const verdict = tested && (still || landed === test.run) ? test.verdicts[route.id] : undefined;
   const paint = verdict === 'ok' ? OK : verdict ? FAIL : route.on ? HUE : QUIET;
-  const Glyph = GLYPH[route.kind];
+  // A direct route goes straight out into the internet, drawn as the globe.
+  const Glyph = route.kind === 'direct' ? null : GLYPH[route.kind];
   const Mark = verdict === 'ok' ? IconCheck : IconClose;
   // The machine's own connection is set up nowhere.
   const opens = route.id !== DIRECT_ID;
 
   return (
     <g data-route={route.id} data-state={verdict ?? (route.on ? 'on' : 'off')}>
-      <path
-        d={lineOf(spoke)}
-        fill="none"
-        stroke={paint}
-        strokeOpacity={route.on ? undefined : 0.6}
-        strokeWidth="2"
-        strokeLinecap="round"
-        strokeDasharray={route.on ? undefined : '2 7'}
-      />
+      {/* A route in use draws itself out from the app; one that is off keeps its dashes. */}
+      <Part layer={1} motion={route.on ? 'draw' : undefined}>
+        <path
+          d={lineOf(spoke)}
+          pathLength={route.on ? 1 : undefined}
+          fill="none"
+          stroke={paint}
+          strokeOpacity={route.on ? undefined : 0.6}
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeDasharray={route.on ? undefined : '2 7'}
+        />
+      </Part>
       {route.busy && !still && <Stream from={spoke.from} to={spoke.to} lead={lead} />}
       {tested && !still && !verdict && <circle ref={packet} r="4.5" fill={FILL} />}
-      <g
-        className={opens ? 'kl-net-node' : undefined}
-        tabIndex={opens ? 0 : undefined}
-        role={opens ? 'button' : undefined}
-        aria-label={opens ? `${name} (${sub})` : undefined}
-        onClick={opens ? () => onPick(route.id) : undefined}
-        onKeyDown={
-          opens
-            ? (e) => {
-                if (e.key !== 'Enter' && e.key !== ' ') return;
-                e.preventDefault();
-                onPick(route.id);
-              }
-            : undefined
-        }
-      >
-        {opens && <circle className="kl-net-ring" cx={spoke.x} cy={spoke.y} r={SIZES.node + 5} />}
-        <circle cx={spoke.x} cy={spoke.y} r={SIZES.node} fill={GROUND} />
-        <g color={route.on ? HUE : QUIET} opacity={route.on ? undefined : 0.7}>
-          <Glyph x={spoke.x - 9} y={spoke.y - 9} width={18} height={18} />
+      <Part layer={2}>
+        <g
+          className={opens ? 'kl-net-node' : undefined}
+          tabIndex={opens ? 0 : undefined}
+          role={opens ? 'button' : undefined}
+          aria-label={opens ? `${name} (${sub})` : undefined}
+          onClick={opens ? () => onPick(route.id) : undefined}
+          onKeyDown={
+            opens
+              ? (e) => {
+                  if (e.key !== 'Enter' && e.key !== ' ') return;
+                  e.preventDefault();
+                  onPick(route.id);
+                }
+              : undefined
+          }
+        >
+          {opens && <circle className="kl-net-ring" cx={spoke.x} cy={spoke.y} r={SIZES.node + 5} />}
+          {Glyph ? (
+            <>
+              <circle cx={spoke.x} cy={spoke.y} r={SIZES.node} fill={GROUND} />
+              <g color={route.on ? HUE : QUIET} opacity={route.on ? undefined : 0.7}>
+                <Glyph x={spoke.x - 9} y={spoke.y - 9} width={18} height={18} />
+              </g>
+            </>
+          ) : (
+            <Figure name="globe" x={spoke.x} y={spoke.y} size={SIZES.node * 2.2} dim={!route.on} />
+          )}
         </g>
-      </g>
+      </Part>
       {verdict && (
         <g transform={`translate(${spoke.x + 12} ${spoke.y - 12})`}>
           <circle r="7" fill={paint} stroke={SURFACE} strokeWidth="1.5" />

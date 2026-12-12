@@ -10,6 +10,7 @@ import {
   IconShieldOn,
   IconTrash,
 } from '../../lib/icons';
+import { ART, Figure, Part } from './art';
 import { FILL, GROUND, OK, QUIET, SURFACE, trip, useStage, type Trip } from './scene';
 import { Answer, Hop, Traveller, litFrom, loopOf, type Loop } from './station';
 
@@ -79,6 +80,8 @@ const COLUMN: Arrangement = {
 };
 
 const RADIUS = 17;
+// The width of the drive the finished file is put away on.
+const DRIVE = 36;
 // Seconds a station works on the file.
 const WORK = 0.9;
 
@@ -134,42 +137,37 @@ function Walk({ arrangement, stations, label }: { arrangement: Arrangement; stat
       // One image, until a part of it can be pressed.
       role={stations.some((s) => s.way) ? 'group' : 'img'}
       aria-label={label}
-      className={`mx-auto w-full overflow-visible ${arrangement.className}`}
+      className={`${ART} mx-auto w-full overflow-visible ${arrangement.className}`}
     >
-      <path
-        d={walk.motion.path}
-        fill="none"
-        stroke={QUIET}
-        strokeOpacity=".6"
-        strokeWidth="2"
-        strokeLinecap="round"
-        strokeDasharray="2 7"
-      />
+      <Part layer={1}>
+        <path
+          d={walk.motion.path}
+          fill="none"
+          stroke={QUIET}
+          strokeOpacity=".6"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeDasharray="2 7"
+        />
+      </Part>
 
       {stations.map((s, i) => (
         <StationMark key={s.id} station={s} index={i} arrangement={arrangement} walk={walk} loop={loop} still={still} />
       ))}
 
-      <rect
-        x={endX - 13}
-        y={endY - 16}
-        width="26"
-        height="32"
-        rx="6"
-        fill="none"
-        stroke={QUIET}
-        strokeOpacity=".6"
-        strokeDasharray="3 4"
-      />
-      {still ? (
-        <g transform={`translate(${endX} ${endY})`}>
-          <Sheet />
-        </g>
-      ) : (
-        <Traveller trip={walk} loop={loop} taking={walk.stops.filter((_, i) => stations[i]?.on)}>
-          <Sheet />
-        </Traveller>
-      )}
+      {/* The drive brings its own layers, its light the last to come on. */}
+      <Figure name="drive" x={endX} y={endY} size={DRIVE} />
+      <Part layer={5}>
+        {still ? (
+          <g transform={`translate(${endX} ${endY})`}>
+            <Sheet />
+          </g>
+        ) : (
+          <Traveller trip={walk} loop={loop} taking={walk.stops.filter((_, i) => stations[i]?.on)}>
+            <Sheet />
+          </Traveller>
+        )}
+      </Part>
       <g transform={`translate(${endX + 11} ${endY - 14})`} opacity={still ? undefined : 0}>
         {!still && <animate attributeName="opacity" {...litFrom(walk.stops[finish].arrive, loop)} {...loop.smil} />}
         <circle r="7" fill={OK} stroke={SURFACE} strokeWidth="1.5" />
@@ -178,7 +176,9 @@ function Walk({ arrangement, stations, label }: { arrangement: Arrangement; stat
         </g>
       </g>
 
-      <Caption box={arrangement.caption(finish)} className={arrangement.captionClass} name={t('status.done')} on />
+      <Part layer={4}>
+        <Caption box={arrangement.caption(finish)} className={arrangement.captionClass} name={t('status.done')} on />
+      </Part>
     </svg>
   );
 }
@@ -207,25 +207,29 @@ function StationMark({
 
   const drawn = (
     <>
-      <g transform={`translate(${x} ${y})`} data-station={s.id} data-state={s.on ? 'on' : 'off'}>
-        {s.way && <circle className="kl-station-ring" r={RADIUS + 5} />}
-        {s.on && !still && <Answer radius={RADIUS} at={arrive} loop={loop} />}
-        <g>
-          {s.on && !still && <Hop at={arrive} loop={loop} />}
-          <circle r={RADIUS} fill={GROUND} stroke={s.on ? undefined : QUIET} strokeOpacity=".6" strokeDasharray="3 4" />
-          <g color={QUIET} opacity={s.on ? undefined : 0.6}>
-            {glyph}
-          </g>
-          {s.on && (
-            <g opacity={still ? undefined : 0}>
-              {!still && <animate attributeName="opacity" {...litFrom(arrive, loop)} {...loop.smil} />}
-              <circle r={RADIUS} fill={FILL} />
-              <g color={SURFACE}>{glyph}</g>
+      <Part layer={3}>
+        <g transform={`translate(${x} ${y})`} data-station={s.id} data-state={s.on ? 'on' : 'off'}>
+          {s.way && <circle className="kl-station-ring" r={RADIUS + 5} />}
+          {s.on && !still && <Answer radius={RADIUS} at={arrive} loop={loop} />}
+          <g>
+            {s.on && !still && <Hop at={arrive} loop={loop} />}
+            <circle r={RADIUS} fill={GROUND} stroke={s.on ? undefined : QUIET} strokeOpacity=".6" strokeDasharray="3 4" />
+            <g color={QUIET} opacity={s.on ? undefined : 0.6}>
+              {glyph}
             </g>
-          )}
+            {s.on && (
+              <g opacity={still ? undefined : 0}>
+                {!still && <animate attributeName="opacity" {...litFrom(arrive, loop)} {...loop.smil} />}
+                <circle r={RADIUS} fill={FILL} />
+                <g color={SURFACE}>{glyph}</g>
+              </g>
+            )}
+          </g>
         </g>
-      </g>
-      <Caption box={arrangement.caption(index)} className={arrangement.captionClass} name={s.label} on={s.on} />
+      </Part>
+      <Part layer={4}>
+        <Caption box={arrangement.caption(index)} className={arrangement.captionClass} name={s.label} on={s.on} />
+      </Part>
     </>
   );
   if (!s.way) return drawn;

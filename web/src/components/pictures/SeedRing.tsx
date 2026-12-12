@@ -1,4 +1,5 @@
 import { useT } from '../../lib/i18n';
+import { ART, Part } from './art';
 import { HUE, INK, OK, QUIET, useStage } from './scene';
 
 const RADIUS = 27;
@@ -33,7 +34,7 @@ export function SeedRing({
       viewBox="0 0 64 64"
       width={size}
       height={size}
-      className="shrink-0"
+      className={`${ART} shrink-0`}
       data-new="seed-ring"
       role={aimed ? 'progressbar' : 'img'}
       aria-label={aimed ? label : `${label} ${ratio.toFixed(2)}`}
@@ -42,37 +43,49 @@ export function SeedRing({
       aria-valuenow={aimed ? Math.min(ratio, target) : undefined}
       aria-valuetext={aimed ? `${ratio.toFixed(2)} / ${target.toFixed(2)}` : undefined}
     >
-      <g transform="rotate(-90 32 32)" fill="none" strokeWidth="6">
-        {/* The track is a wash of the text colour, which shows on a card and on the overview's darker tile alike. */}
-        <circle cx="32" cy="32" r={RADIUS} stroke={QUIET} strokeOpacity={aimed ? 0.3 : 0.5} strokeDasharray={aimed ? undefined : '3 6'} />
-        {arc > 0 && (
-          <circle
-            cx="32"
-            cy="32"
-            r={RADIUS}
-            stroke={reached ? OK : HUE}
-            strokeLinecap="round"
-            strokeDasharray={dashes}
-            // A new reading moves the end of the arc instead of jumping.
-            style={still ? undefined : { transition: 'stroke-dasharray 600ms ease-out' }}
-          >
-            {!still && (
-              <animate
-                attributeName="stroke-dasharray"
-                values={`0 ${AROUND.toFixed(2)};${dashes}`}
-                keyTimes="0;1"
-                calcMode="spline"
-                keySplines=".3 0 .2 1"
-                dur="0.9s"
-              />
-            )}
-          </circle>
-        )}
-      </g>
+      {/* The track is a wash of the text colour, which shows on a card and on the overview's darker tile alike. */}
+      <Part layer={1}>
+        <circle cx="32" cy="32" r={RADIUS} fill="none" strokeWidth="6" stroke={QUIET} strokeOpacity={aimed ? 0.3 : 0.5} strokeDasharray={aimed ? undefined : '3 6'} />
+      </Part>
+      <Part layer={2}>
+        <g transform="rotate(-90 32 32)" fill="none" strokeWidth="6">
+          {arc > 0 && (
+            <circle
+              cx="32"
+              cy="32"
+              r={RADIUS}
+              stroke={reached ? OK : HUE}
+              strokeLinecap="round"
+              strokeDasharray={dashes}
+              // A new reading moves the end of the arc instead of jumping.
+              style={still ? undefined : { transition: 'stroke-dasharray 600ms ease-out' }}
+            >
+              {!still && (
+                <animate
+                  attributeName="stroke-dasharray"
+                  values={`0 ${AROUND.toFixed(2)};${dashes}`}
+                  keyTimes="0;1"
+                  calcMode="spline"
+                  keySplines=".3 0 .2 1"
+                  dur="0.9s"
+                />
+              )}
+            </circle>
+          )}
+        </g>
+      </Part>
+      {/* A ring that has reached its target sends a glint out once it has landed. */}
+      {reached && (
+        <Part layer={3} motion="burst">
+          <circle cx="32" cy="32" r={RADIUS + 3} fill="none" stroke={OK} strokeWidth="2" />
+        </Part>
+      )}
       {size >= 40 && (
-        <text x="32" y="37" textAnchor="middle" fontSize="15" fontWeight="700" fill={INK} className="glim-num">
-          {ratio.toFixed(2)}
-        </text>
+        <Part layer={4} motion="pop">
+          <text x="32" y="37" textAnchor="middle" fontSize="15" fontWeight="700" fill={INK} className="glim-num">
+            {ratio.toFixed(2)}
+          </text>
+        </Part>
       )}
     </svg>
   );
