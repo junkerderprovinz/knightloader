@@ -1,0 +1,1 @@
+A link that is being unlocked through a debrid service keeps its own name in the list and is no longer saved as "unlocking via …".

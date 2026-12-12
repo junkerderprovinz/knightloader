@@ -36,6 +36,14 @@ release is a fixed download. Once a release is out and is the newest one,
 `stores.yml` sends the extension to the Chrome Web Store, Edge Add-ons and
 Firefox Add-ons and the app to Google Play, each only when it changed.
 
+## [3.1.3] - 2026-12-12
+
+### Fixed
+
+- **A link being unlocked keeps its name.** While a debrid service or TorBox unlocked a link, the list showed "unlocking via Debrid-Link…" as the download's name. When the unlock failed, that text stayed, and after a restart a link from Click'n'Load, a container or a watch folder was saved under it, so the parts of an archive landed as "unlocking via Debrid-Link… (1)" and so on. The link now keeps its own name until the service names the file, and the status shows in the status column. Downloads still waiting under that name get their link back at the next start.
+- **Archive parts with the same unlock text are no longer taken for copies.** Rows named "unlocking via …" matched each other as copies of one file, so real parts of an archive were parked and switched off, and the extraction then missed them. The next start puts them back in the queue.
+- **A finished archive part no longer shows "not renamed".** A part already saved under the name it was asked for got the error meant for renaming a part out of its set.
+
 ## [3.1.2] - 2026-12-12
 
 ### Fixed

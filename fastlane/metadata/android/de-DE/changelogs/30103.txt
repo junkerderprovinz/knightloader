@@ -1,0 +1,1 @@
+Ein Link, den ein Debrid-Dienst gerade freischaltet, behält in der Liste seinen eigenen Namen und wird nicht mehr als „unlocking via …“ gespeichert.
