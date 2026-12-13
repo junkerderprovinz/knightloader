@@ -258,40 +258,40 @@ Reconnect, captcha accounts, programs on events and the rest are listed area by 
 <p><a id="5-how-it-compares" href="#5-how-it-compares"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/sections/5-how-it-compares-dark.svg"><img src=".github/assets/sections/5-how-it-compares.svg" alt="5. How it compares" width="100%"></picture></a></p>
 
 Every cell about another program comes from its own documentation, source code
-or forum as of autumn 2026. If one has changed, please open an issue.
+or forum as of late 2026. If one has changed, please open an issue.
 
-| | **KnightLoader** | [JDownloader 2](https://jdownloader.org/) | [pyLoad](https://pyload.net/) | [rdt-client](https://github.com/rogerfar/rdt-client) |
-|---|:---:|:---:|:---:|:---:|
-| Stable release | ✅ | ✅ | ❌ | ✅ |
-| Open source | ✅ | ⚠️ [partly](https://board.jdownloader.org/showthread.php?p=517795#post517795) | ✅ | ✅ |
-| No runtime to install | ✅ | ⚠️ Java | ❌ Python | ❌ .NET |
-| Web interface | ✅ | ⚠️ online | ✅ | ✅ |
-| Desktop app | ✅ | ✅ | ❌ | ❌ |
-| Languages | 42 | ~38 | 1 | 1 |
-| Docker image | ✅ | ⚠️ community | ⚠️ community | ✅ |
-| Remote access without an account | ✅ | ❌ | ⚠️ DIY | ⚠️ DIY |
-| Several instances in one place | ✅ | ⚠️ account | ❌ | ❌ |
-| Debrid services | ✅ | ✅ | ✅ | ⚠️ one |
-| File hosters | ⚠️ via debrid | ✅ | ✅ | ❌ |
-| Premium hoster logins | ⚠️ via JD | ✅ | ✅ | ❌ |
-| Reconnect | ✅ | ✅ | ⚠️ script | ❌ |
-| Video sites | ✅ | ✅ | ⚠️ few | ❌ |
-| Torrents | ✅ | ❌ | ⚠️ via debrid | ✅ |
-| Usenet | ✅ | ⚠️ no repair | ⚠️ via debrid | ⚠️ via debrid |
-| Click'n'Load | ✅ | ✅ | ⚠️ add-on | ❌ |
-| DLC, CCF, RSDF | ✅ | ✅ | ⚠️ via JD | ❌ |
-| Watched folder | ✅ | ⚠️ add-on | ⚠️ add-on | ✅ |
-| Browser extension | ✅ | ⚠️ outdated | ⚠️ third-party | ⚠️ third-party |
-| Phone app | ✅ | ✅ | ✅ | ❌ |
-| Captchas by hand | ✅ | ✅ | ✅ | ➖ |
-| Paid captcha solvers | ✅ | ✅ | ✅ | ➖ |
-| Unpacking | ✅ | ✅ | ⚠️ needs unrar | ✅ |
-| Checksums | ✅ | ✅ | ⚠️ add-on | ❌ |
-| Link rules | ✅ | ✅ | ⚠️ basic | ⚠️ basic |
-| Event scripts | ✅ | ✅ | ✅ | ⚠️ one event |
-| Sonarr and Radarr | ✅ | ❌ | ❌ | ✅ |
+| | **KnightLoader** | [JDownloader 2](https://jdownloader.org/) | [pyLoad](https://pyload.net/) | [rdt-client](https://github.com/rogerfar/rdt-client) | [fastRSS](https://fastrss.com/) |
+|---|:---:|:---:|:---:|:---:|:---:|
+| Stable release | ✅ | ✅ | ❌ | ✅ | ✅ |
+| Open source | ✅ | ⚠️ [partly](https://board.jdownloader.org/showthread.php?p=517795#post517795) | ✅ | ✅ | ❌ |
+| No runtime to install | ✅ | ⚠️ Java | ❌ Python | ❌ .NET | ✅ |
+| Web interface | ✅ | ⚠️ online | ✅ | ✅ | ⚠️ paid |
+| Desktop app | ✅ | ✅ | ❌ | ❌ | ✅ |
+| Languages | 42 | ~38 | 1 | 1 | 31 |
+| Docker image | ✅ | ⚠️ community | ⚠️ community | ✅ | ⚠️ paid |
+| Remote access without an account | ✅ | ❌ | ⚠️ DIY | ⚠️ DIY | ⚠️ DIY |
+| Several instances in one place | ✅ | ⚠️ account | ❌ | ❌ | ❌ |
+| Debrid services | ✅ | ✅ | ✅ | ⚠️ one | ⚠️ one |
+| File hosters | ⚠️ via debrid | ✅ | ✅ | ❌ | ⚠️ few |
+| Premium hoster logins | ⚠️ via JD | ✅ | ✅ | ❌ | ⚠️ four |
+| Reconnect | ✅ | ✅ | ⚠️ script | ❌ | ❌ |
+| Video sites | ✅ | ✅ | ⚠️ few | ❌ | ⚠️ streams |
+| Torrents | ✅ | ❌ | ⚠️ via debrid | ✅ | ❌ |
+| Usenet | ✅ | ⚠️ no repair | ⚠️ via debrid | ⚠️ via debrid | ✅ |
+| Click'n'Load | ✅ | ✅ | ⚠️ add-on | ❌ | ✅ |
+| DLC, CCF, RSDF | ✅ | ✅ | ⚠️ via JD | ❌ | ❌ |
+| Watched folder | ✅ | ⚠️ add-on | ⚠️ add-on | ✅ | ❌ |
+| Browser extension | ✅ | ⚠️ outdated | ⚠️ third-party | ⚠️ third-party | ✅ |
+| Phone app | ✅ | ✅ | ✅ | ❌ | ⚠️ web |
+| Captchas by hand | ✅ | ✅ | ✅ | ➖ | ✅ |
+| Paid captcha solvers | ✅ | ✅ | ✅ | ➖ | ❌ |
+| Unpacking | ✅ | ✅ | ⚠️ needs unrar | ✅ | ⚠️ paid |
+| Checksums | ✅ | ✅ | ⚠️ add-on | ❌ | ⚠️ par2 |
+| Link rules | ✅ | ✅ | ⚠️ basic | ⚠️ basic | ⚠️ basic |
+| Event scripts | ✅ | ✅ | ✅ | ⚠️ one event | ❌ |
+| Sonarr and Radarr | ✅ | ❌ | ❌ | ✅ | ❌ |
 
-✅ yes · ⚠️ partly · ❌ no · ➖ not needed, the debrid service fetches everything
+✅ yes · ⚠️ partly · ❌ no · paid: only in the paid version · ➖ not needed, the debrid service fetches everything
 
 <br>
 
