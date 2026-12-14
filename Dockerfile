@@ -1,7 +1,7 @@
 # KnightLoader: one static Go binary with the UI embedded, plus yt-dlp, ffmpeg
 # and Deno for the media path. web/dist is committed, so there is no Node stage.
 
-FROM golang:1.27-alpine@sha256:cf2fc05a29c7c40e7e14c6528ed5ca016d2b82daa1104c8004d9679589c7ed4d AS build
+FROM golang:1.27-alpine@sha256:116c17d8c68fa18fe4d06e6701246279c4640780f2b45d91282fa33b3bc8e3b1 AS build
 WORKDIR /src
 
 # Warm the module cache first so source edits don't refetch dependencies.
