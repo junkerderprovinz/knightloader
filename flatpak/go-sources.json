@@ -771,17 +771,17 @@
     },
     {
         "type": "file",
-        "url": "https://proxy.golang.org/github.com/klauspost/compress/@v/v1.20.5.mod",
+        "url": "https://proxy.golang.org/github.com/klauspost/compress/@v/v1.21.0.mod",
         "sha256": "0d4e90d99acbc19eea5706e7390f8c925b26b1f5861385bb4f1321d454a1d48c",
         "dest": "gomod/github.com/klauspost/compress/@v",
-        "dest-filename": "v1.20.5.mod"
+        "dest-filename": "v1.21.0.mod"
     },
     {
         "type": "file",
-        "url": "https://proxy.golang.org/github.com/klauspost/compress/@v/v1.20.5.zip",
-        "sha256": "2cb95c464f1c1522b3299759fe0dca47470451b0563274235f5910e5c8867847",
+        "url": "https://proxy.golang.org/github.com/klauspost/compress/@v/v1.21.0.zip",
+        "sha256": "625f2ab7c16b8d8e4052cc361f9b2fb294f1866b04ff5f91c583e545fba6dcb7",
         "dest": "gomod/github.com/klauspost/compress/@v",
-        "dest-filename": "v1.20.5.zip"
+        "dest-filename": "v1.21.0.zip"
     },
     {
         "type": "file",
@@ -1289,17 +1289,17 @@
     },
     {
         "type": "file",
-        "url": "https://proxy.golang.org/github.com/zalando/go-keyring/@v/v0.2.8.mod",
+        "url": "https://proxy.golang.org/github.com/zalando/go-keyring/@v/v0.2.9.mod",
         "sha256": "582f27ac41f2bd0c05436116ff91436aa36d4687c1dad243d4d74e780f3feb87",
         "dest": "gomod/github.com/zalando/go-keyring/@v",
-        "dest-filename": "v0.2.8.mod"
+        "dest-filename": "v0.2.9.mod"
     },
     {
         "type": "file",
-        "url": "https://proxy.golang.org/github.com/zalando/go-keyring/@v/v0.2.8.zip",
-        "sha256": "af9d1310d6e1eaadb6c975f2f9b1c22c8a2d1ea2497645f5ee62eac26472c97a",
+        "url": "https://proxy.golang.org/github.com/zalando/go-keyring/@v/v0.2.9.zip",
+        "sha256": "feddfba5dad954227eb3f3f935398f78dfdfe2d25b366526ea943a6f9aa726d8",
         "dest": "gomod/github.com/zalando/go-keyring/@v",
-        "dest-filename": "v0.2.8.zip"
+        "dest-filename": "v0.2.9.zip"
     },
     {
         "type": "file",
