@@ -258,9 +258,9 @@ Reconnect, captcha accounts, programs on events and the rest are listed area by 
 <p><a id="5-how-it-compares" href="#5-how-it-compares"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/sections/5-how-it-compares-dark.svg"><img src=".github/assets/sections/5-how-it-compares.svg" alt="5. How it compares" width="100%"></picture></a></p>
 
 <!-- comparison-table: written by .github/assets/gen-comparison-table.mjs -->
-<p><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/junkerderprovinz/knightloader/main/.github/assets/comparison/comparison-dark.svg"><img src="https://raw.githubusercontent.com/junkerderprovinz/knightloader/main/.github/assets/comparison/comparison.svg" alt="KnightLoader compared with JDownloader 2, pyLoad, rdt-client and fastRSS on 28 points. It has 26 of them and reaches file hosters and premium logins through a debrid service or JDownloader. JDownloader 2 comes closest with 17, then pyLoad with 9. The same table follows as text." width="100%"></picture></p>
+<p><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/junkerderprovinz/knightloader/main/.github/assets/comparison/comparison-dark.svg"><img src="https://raw.githubusercontent.com/junkerderprovinz/knightloader/main/.github/assets/comparison/comparison.svg" alt="KnightLoader compared with JDownloader 2, pyLoad, rdt-client and fastRSS on 27 points. It has 25 of them and reaches file hosters and premium logins through a debrid service or JDownloader. JDownloader 2 comes closest with 16, then pyLoad with 9. The same table follows as text." width="100%"></picture></p>
 
-Every cell about another program comes from its own documentation, source code or forum as of late 2026. rdt-client needs no captchas, because its debrid service fetches everything, so its two captcha rows count as partly. If one has changed, please open an issue.
+Every cell about another program comes from its own documentation, source code or forum as of late 2026. If one has changed, please open an issue.
 
 <details>
 <summary>The table as text</summary>
@@ -272,7 +272,7 @@ Every cell about another program comes from its own documentation, source code o
 | No runtime to install | ✅ | ⚠️ | ❌ | ❌ | ✅ |
 | Web interface | ✅ | ⚠️ | ✅ | ✅ | ⚠️ |
 | Desktop app | ✅ | ✅ | ❌ | ❌ | ✅ |
-| More than 30 languages | ✅ | ✅ | ❌ | ❌ | ✅ |
+| Languages | 42 | ~38 | 1 | 1 | 31 |
 | Docker image | ✅ | ⚠️ | ⚠️ | ✅ | ⚠️ |
 | Remote access without an account | ✅ | ❌ | ⚠️ | ⚠️ | ⚠️ |
 | Several instances in one place | ✅ | ⚠️ | ❌ | ❌ | ❌ |
@@ -288,8 +288,8 @@ Every cell about another program comes from its own documentation, source code o
 | Watched folder | ✅ | ⚠️ | ⚠️ | ✅ | ❌ |
 | Browser extension | ✅ | ⚠️ | ⚠️ | ⚠️ | ✅ |
 | Phone app | ✅ | ✅ | ✅ | ❌ | ⚠️ |
-| Captchas by hand | ✅ | ✅ | ✅ | ⚠️ | ✅ |
-| Paid captcha solvers | ✅ | ✅ | ✅ | ⚠️ | ❌ |
+| Captchas by hand | ✅ | ✅ | ✅ | ➖ not needed | ✅ |
+| Paid captcha solvers | ✅ | ✅ | ✅ | ➖ not needed | ❌ |
 | Unpacking | ✅ | ✅ | ⚠️ | ✅ | ⚠️ |
 | Checksums | ✅ | ✅ | ⚠️ | ❌ | ⚠️ |
 | Link rules | ✅ | ✅ | ⚠️ | ⚠️ | ⚠️ |

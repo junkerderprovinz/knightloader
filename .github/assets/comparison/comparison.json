@@ -1,8 +1,7 @@
 {
   "repo": "junkerderprovinz/knightloader",
-  "accent": "#FCC419",
-  "alt": "KnightLoader compared with JDownloader 2, pyLoad, rdt-client and fastRSS on 28 points. It has 26 of them and reaches file hosters and premium logins through a debrid service or JDownloader. JDownloader 2 comes closest with 17, then pyLoad with 9. The same table follows as text.",
-  "note": "Every cell about another program comes from its own documentation, source code or forum as of late 2026. rdt-client needs no captchas, because its debrid service fetches everything, so its two captcha rows count as partly. If one has changed, please open an issue.",
+  "alt": "KnightLoader compared with JDownloader 2, pyLoad, rdt-client and fastRSS on 27 points. It has 25 of them and reaches file hosters and premium logins through a debrid service or JDownloader. JDownloader 2 comes closest with 16, then pyLoad with 9. The same table follows as text.",
+  "note": "Every cell about another program comes from its own documentation, source code or forum as of late 2026. If one has changed, please open an issue.",
   "legend": {
     "yes": "yes",
     "partly": "with a catch: an add-on, a community build, the paid version, through another service, or only some",
@@ -87,13 +86,23 @@
       ]
     },
     {
-      "label": "More than 30 languages",
+      "label": "Languages",
       "values": [
-        "yes",
-        "yes",
-        "no",
-        "no",
-        "yes"
+        {
+          "text": "42"
+        },
+        {
+          "text": "~38"
+        },
+        {
+          "text": "1"
+        },
+        {
+          "text": "1"
+        },
+        {
+          "text": "31"
+        }
       ]
     },
     {
@@ -252,7 +261,10 @@
         "yes",
         "yes",
         "yes",
-        "partly",
+        {
+          "text": "not needed",
+          "md": "➖ not needed"
+        },
         "yes"
       ]
     },
@@ -262,7 +274,10 @@
         "yes",
         "yes",
         "yes",
-        "partly",
+        {
+          "text": "not needed",
+          "md": "➖ not needed"
+        },
         "no"
       ]
     },
