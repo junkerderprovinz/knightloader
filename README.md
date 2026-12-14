@@ -257,41 +257,49 @@ Reconnect, captcha accounts, programs on events and the rest are listed area by 
 
 <p><a id="5-how-it-compares" href="#5-how-it-compares"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/sections/5-how-it-compares-dark.svg"><img src=".github/assets/sections/5-how-it-compares.svg" alt="5. How it compares" width="100%"></picture></a></p>
 
-Every cell about another program comes from its own documentation, source code
-or forum as of late 2026. If one has changed, please open an issue.
+<!-- comparison-table: written by .github/assets/gen-comparison-table.mjs -->
+<p><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/junkerderprovinz/knightloader/main/.github/assets/comparison/comparison-dark.svg"><img src="https://raw.githubusercontent.com/junkerderprovinz/knightloader/main/.github/assets/comparison/comparison.svg" alt="KnightLoader compared with JDownloader 2, pyLoad, rdt-client and fastRSS on 28 points. It has 26 of them and reaches file hosters and premium logins through a debrid service or JDownloader. JDownloader 2 comes closest with 17, then pyLoad with 9. The same table follows as text." width="100%"></picture></p>
 
-| | **KnightLoader** | [JDownloader 2](https://jdownloader.org/) | [pyLoad](https://pyload.net/) | [rdt-client](https://github.com/rogerfar/rdt-client) | [fastRSS](https://fastrss.com/) |
+Every cell about another program comes from its own documentation, source code or forum as of late 2026. rdt-client needs no captchas, because its debrid service fetches everything, so its two captcha rows count as partly. If one has changed, please open an issue.
+
+<details>
+<summary>The table as text</summary>
+
+| | **KnightLoader** | JDownloader 2 | pyLoad | rdt-client | fastRSS |
 |---|:---:|:---:|:---:|:---:|:---:|
 | Stable release | ✅ | ✅ | ❌ | ✅ | ✅ |
-| Open source | ✅ | ⚠️ [partly](https://board.jdownloader.org/showthread.php?p=517795#post517795) | ✅ | ✅ | ❌ |
-| No runtime to install | ✅ | ⚠️ Java | ❌ Python | ❌ .NET | ✅ |
-| Web interface | ✅ | ⚠️ online | ✅ | ✅ | ⚠️ paid |
+| Open source | ✅ | ⚠️ | ✅ | ✅ | ❌ |
+| No runtime to install | ✅ | ⚠️ | ❌ | ❌ | ✅ |
+| Web interface | ✅ | ⚠️ | ✅ | ✅ | ⚠️ |
 | Desktop app | ✅ | ✅ | ❌ | ❌ | ✅ |
-| Languages | 42 | ~38 | 1 | 1 | 31 |
-| Docker image | ✅ | ⚠️ community | ⚠️ community | ✅ | ⚠️ paid |
-| Remote access without an account | ✅ | ❌ | ⚠️ DIY | ⚠️ DIY | ⚠️ DIY |
-| Several instances in one place | ✅ | ⚠️ account | ❌ | ❌ | ❌ |
-| Debrid services | ✅ | ✅ | ✅ | ⚠️ one | ⚠️ one |
-| File hosters | ⚠️ via debrid | ✅ | ✅ | ❌ | ⚠️ few |
-| Premium hoster logins | ⚠️ via JD | ✅ | ✅ | ❌ | ⚠️ four |
-| Reconnect | ✅ | ✅ | ⚠️ script | ❌ | ❌ |
-| Video sites | ✅ | ✅ | ⚠️ few | ❌ | ⚠️ streams |
-| Torrents | ✅ | ❌ | ⚠️ via debrid | ✅ | ❌ |
-| Usenet | ✅ | ⚠️ no repair | ⚠️ via debrid | ⚠️ via debrid | ✅ |
-| Click'n'Load | ✅ | ✅ | ⚠️ add-on | ❌ | ✅ |
-| DLC, CCF, RSDF | ✅ | ✅ | ⚠️ via JD | ❌ | ❌ |
-| Watched folder | ✅ | ⚠️ add-on | ⚠️ add-on | ✅ | ❌ |
-| Browser extension | ✅ | ⚠️ outdated | ⚠️ third-party | ⚠️ third-party | ✅ |
-| Phone app | ✅ | ✅ | ✅ | ❌ | ⚠️ web |
-| Captchas by hand | ✅ | ✅ | ✅ | ➖ | ✅ |
-| Paid captcha solvers | ✅ | ✅ | ✅ | ➖ | ❌ |
-| Unpacking | ✅ | ✅ | ⚠️ needs unrar | ✅ | ⚠️ paid |
-| Checksums | ✅ | ✅ | ⚠️ add-on | ❌ | ⚠️ par2 |
-| Link rules | ✅ | ✅ | ⚠️ basic | ⚠️ basic | ⚠️ basic |
-| Event scripts | ✅ | ✅ | ✅ | ⚠️ one event | ❌ |
+| More than 30 languages | ✅ | ✅ | ❌ | ❌ | ✅ |
+| Docker image | ✅ | ⚠️ | ⚠️ | ✅ | ⚠️ |
+| Remote access without an account | ✅ | ❌ | ⚠️ | ⚠️ | ⚠️ |
+| Several instances in one place | ✅ | ⚠️ | ❌ | ❌ | ❌ |
+| Debrid services | ✅ | ✅ | ✅ | ⚠️ | ⚠️ |
+| File hosters | ⚠️ | ✅ | ✅ | ❌ | ⚠️ |
+| Premium hoster logins | ⚠️ | ✅ | ✅ | ❌ | ⚠️ |
+| Reconnect | ✅ | ✅ | ⚠️ | ❌ | ❌ |
+| Video sites | ✅ | ✅ | ⚠️ | ❌ | ⚠️ |
+| Torrents | ✅ | ❌ | ⚠️ | ✅ | ❌ |
+| Usenet | ✅ | ⚠️ | ⚠️ | ⚠️ | ✅ |
+| Click'n'Load | ✅ | ✅ | ⚠️ | ❌ | ✅ |
+| DLC, CCF, RSDF | ✅ | ✅ | ⚠️ | ❌ | ❌ |
+| Watched folder | ✅ | ⚠️ | ⚠️ | ✅ | ❌ |
+| Browser extension | ✅ | ⚠️ | ⚠️ | ⚠️ | ✅ |
+| Phone app | ✅ | ✅ | ✅ | ❌ | ⚠️ |
+| Captchas by hand | ✅ | ✅ | ✅ | ⚠️ | ✅ |
+| Paid captcha solvers | ✅ | ✅ | ✅ | ⚠️ | ❌ |
+| Unpacking | ✅ | ✅ | ⚠️ | ✅ | ⚠️ |
+| Checksums | ✅ | ✅ | ⚠️ | ❌ | ⚠️ |
+| Link rules | ✅ | ✅ | ⚠️ | ⚠️ | ⚠️ |
+| Event scripts | ✅ | ✅ | ✅ | ⚠️ | ❌ |
 | Sonarr and Radarr | ✅ | ❌ | ❌ | ✅ | ❌ |
 
-✅ yes · ⚠️ partly · ❌ no · paid: only in the paid version · ➖ not needed, the debrid service fetches everything
+✅ yes · ⚠️ with a catch: an add-on, a community build, the paid version, through another service, or only some · ❌ no · ❓ undocumented.
+
+</details>
+<!-- /comparison-table -->
 
 <br>
 

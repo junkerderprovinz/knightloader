@@ -1,0 +1,320 @@
+{
+  "repo": "junkerderprovinz/knightloader",
+  "accent": "#FCC419",
+  "alt": "KnightLoader compared with JDownloader 2, pyLoad, rdt-client and fastRSS on 28 points. It has 26 of them and reaches file hosters and premium logins through a debrid service or JDownloader. JDownloader 2 comes closest with 17, then pyLoad with 9. The same table follows as text.",
+  "note": "Every cell about another program comes from its own documentation, source code or forum as of late 2026. rdt-client needs no captchas, because its debrid service fetches everything, so its two captcha rows count as partly. If one has changed, please open an issue.",
+  "legend": {
+    "yes": "yes",
+    "partly": "with a catch: an add-on, a community build, the paid version, through another service, or only some",
+    "no": "no",
+    "unknown": "undocumented"
+  },
+  "programs": [
+    {
+      "name": "KnightLoader",
+      "self": true
+    },
+    {
+      "name": "JDownloader 2",
+      "title": "JDownloader 2",
+      "url": "https://jdownloader.org/"
+    },
+    {
+      "name": "pyLoad",
+      "title": "pyLoad",
+      "url": "https://pyload.net/"
+    },
+    {
+      "name": "rdt-client",
+      "title": "rdt-client",
+      "url": "https://github.com/rogerfar/rdt-client"
+    },
+    {
+      "name": "fastRSS",
+      "title": "fastRSS",
+      "url": "https://fastrss.com/"
+    }
+  ],
+  "rows": [
+    {
+      "label": "Stable release",
+      "values": [
+        "yes",
+        "yes",
+        "no",
+        "yes",
+        "yes"
+      ]
+    },
+    {
+      "label": "Open source",
+      "values": [
+        "yes",
+        "partly",
+        "yes",
+        "yes",
+        "no"
+      ]
+    },
+    {
+      "label": "No runtime to install",
+      "values": [
+        "yes",
+        "partly",
+        "no",
+        "no",
+        "yes"
+      ]
+    },
+    {
+      "label": "Web interface",
+      "values": [
+        "yes",
+        "partly",
+        "yes",
+        "yes",
+        "partly"
+      ]
+    },
+    {
+      "label": "Desktop app",
+      "values": [
+        "yes",
+        "yes",
+        "no",
+        "no",
+        "yes"
+      ]
+    },
+    {
+      "label": "More than 30 languages",
+      "values": [
+        "yes",
+        "yes",
+        "no",
+        "no",
+        "yes"
+      ]
+    },
+    {
+      "label": "Docker image",
+      "values": [
+        "yes",
+        "partly",
+        "partly",
+        "yes",
+        "partly"
+      ]
+    },
+    {
+      "label": "Remote access without an account",
+      "values": [
+        "yes",
+        "no",
+        "partly",
+        "partly",
+        "partly"
+      ]
+    },
+    {
+      "label": "Several instances in one place",
+      "values": [
+        "yes",
+        "partly",
+        "no",
+        "no",
+        "no"
+      ]
+    },
+    {
+      "label": "Debrid services",
+      "values": [
+        "yes",
+        "yes",
+        "yes",
+        "partly",
+        "partly"
+      ]
+    },
+    {
+      "label": "File hosters",
+      "values": [
+        "partly",
+        "yes",
+        "yes",
+        "no",
+        "partly"
+      ]
+    },
+    {
+      "label": "Premium hoster logins",
+      "values": [
+        "partly",
+        "yes",
+        "yes",
+        "no",
+        "partly"
+      ]
+    },
+    {
+      "label": "Reconnect",
+      "values": [
+        "yes",
+        "yes",
+        "partly",
+        "no",
+        "no"
+      ]
+    },
+    {
+      "label": "Video sites",
+      "values": [
+        "yes",
+        "yes",
+        "partly",
+        "no",
+        "partly"
+      ]
+    },
+    {
+      "label": "Torrents",
+      "values": [
+        "yes",
+        "no",
+        "partly",
+        "yes",
+        "no"
+      ]
+    },
+    {
+      "label": "Usenet",
+      "values": [
+        "yes",
+        "partly",
+        "partly",
+        "partly",
+        "yes"
+      ]
+    },
+    {
+      "label": "Click'n'Load",
+      "values": [
+        "yes",
+        "yes",
+        "partly",
+        "no",
+        "yes"
+      ]
+    },
+    {
+      "label": "DLC, CCF, RSDF",
+      "values": [
+        "yes",
+        "yes",
+        "partly",
+        "no",
+        "no"
+      ]
+    },
+    {
+      "label": "Watched folder",
+      "values": [
+        "yes",
+        "partly",
+        "partly",
+        "yes",
+        "no"
+      ]
+    },
+    {
+      "label": "Browser extension",
+      "values": [
+        "yes",
+        "partly",
+        "partly",
+        "partly",
+        "yes"
+      ]
+    },
+    {
+      "label": "Phone app",
+      "values": [
+        "yes",
+        "yes",
+        "yes",
+        "no",
+        "partly"
+      ]
+    },
+    {
+      "label": "Captchas by hand",
+      "values": [
+        "yes",
+        "yes",
+        "yes",
+        "partly",
+        "yes"
+      ]
+    },
+    {
+      "label": "Paid captcha solvers",
+      "values": [
+        "yes",
+        "yes",
+        "yes",
+        "partly",
+        "no"
+      ]
+    },
+    {
+      "label": "Unpacking",
+      "values": [
+        "yes",
+        "yes",
+        "partly",
+        "yes",
+        "partly"
+      ]
+    },
+    {
+      "label": "Checksums",
+      "values": [
+        "yes",
+        "yes",
+        "partly",
+        "no",
+        "partly"
+      ]
+    },
+    {
+      "label": "Link rules",
+      "values": [
+        "yes",
+        "yes",
+        "partly",
+        "partly",
+        "partly"
+      ]
+    },
+    {
+      "label": "Event scripts",
+      "values": [
+        "yes",
+        "yes",
+        "yes",
+        "partly",
+        "no"
+      ]
+    },
+    {
+      "label": "Sonarr and Radarr",
+      "values": [
+        "yes",
+        "no",
+        "no",
+        "yes",
+        "no"
+      ]
+    }
+  ]
+}
