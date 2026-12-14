@@ -83,7 +83,7 @@ require (
 	github.com/junkerderprovinz/yggdrasil-go v0.5.16-0.20261205173846-3dd8905ccb0d // indirect
 	github.com/junkerderprovinz/yggstack v0.0.0-20261206141924-14bd043dd51f // indirect
 	github.com/kevinburke/ssh_config v1.4.0 // indirect
-	github.com/klauspost/compress v1.20.5 // indirect
+	github.com/klauspost/compress v1.21.0 // indirect
 	github.com/klauspost/cpuid/v2 v2.3.0 // indirect
 	github.com/klauspost/pgzip v1.2.6 // indirect
 	github.com/kr/fs v0.1.0 // indirect
