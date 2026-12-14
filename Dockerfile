@@ -103,7 +103,7 @@ RUN --mount=type=bind,from=glibc,source=/usr/lib,target=/glibc \
 # and carry yt-dlp's YouTube solver scripts (yt-dlp-ejs).
 FROM alpine:3.25@sha256:69447917796609cfd4bc55d0e4989e311549510ca3c5ee4eb768e25dce5f78bc AS ytdlp
 # renovate: datasource=github-releases depName=yt-dlp/yt-dlp versioning=loose extractVersion=^(?<version>.+)$
-ARG YTDLP_VERSION=2026.12.06
+ARG YTDLP_VERSION=2026.12.12
 ARG TARGETARCH
 # The sums are signed with yt-dlp's release key, the same file and fingerprint
 # the app checks its own yt-dlp updates with (internal/mediatools/signature.go).
