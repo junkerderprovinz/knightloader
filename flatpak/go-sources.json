@@ -267,17 +267,17 @@
     },
     {
         "type": "file",
-        "url": "https://proxy.golang.org/github.com/dop251/goja/@v/v0.0.0-20261210182859-bc3d2a2b584b.mod",
+        "url": "https://proxy.golang.org/github.com/dop251/goja/@v/v0.0.0-20261213222414-9017140e7b25.mod",
         "sha256": "eaeb1cec3b41e983fb874ef0730a898a708df31b4c31c3292fd5eeafba12a83d",
         "dest": "gomod/github.com/dop251/goja/@v",
-        "dest-filename": "v0.0.0-20261210182859-bc3d2a2b584b.mod"
+        "dest-filename": "v0.0.0-20261213222414-9017140e7b25.mod"
     },
     {
         "type": "file",
-        "url": "https://proxy.golang.org/github.com/dop251/goja/@v/v0.0.0-20261210182859-bc3d2a2b584b.zip",
-        "sha256": "de29cc595710b78a6e5dc441658fa7a64d07257539eb46affa6502a4434440a7",
+        "url": "https://proxy.golang.org/github.com/dop251/goja/@v/v0.0.0-20261213222414-9017140e7b25.zip",
+        "sha256": "6b9f68294c7f1c9ee0ea9f9469301f52ae4d0194ba4f8810d7179e5c9878e37b",
         "dest": "gomod/github.com/dop251/goja/@v",
-        "dest-filename": "v0.0.0-20261210182859-bc3d2a2b584b.zip"
+        "dest-filename": "v0.0.0-20261213222414-9017140e7b25.zip"
     },
     {
         "type": "file",
