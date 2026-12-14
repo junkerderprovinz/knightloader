@@ -10,7 +10,7 @@ require (
 	github.com/atotto/clipboard v0.1.4
 	github.com/bodgit/sevenzip v1.6.5
 	github.com/coder/websocket v1.8.16
-	github.com/dop251/goja v0.0.0-20261210182859-bc3d2a2b584b
+	github.com/dop251/goja v0.0.0-20261213222414-9017140e7b25
 	github.com/dsnet/compress v0.0.2-0.20230904184137-39efe44ab707
 	github.com/go-ole/go-ole v1.3.0
 	github.com/jlaffaye/ftp v0.2.4
