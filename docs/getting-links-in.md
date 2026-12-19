@@ -1438,6 +1438,26 @@ A folder link goes to JDownloader, and so does a Sendspace login. A login
 there and a debrid service that carries Sendspace go first. With **Allow free
 downloads** off, a Sendspace link waits for one of them.
 
+## Files.fm
+
+A Files.fm file link (`files.fm/f/…`) or folder link (`files.fm/u/…`) needs
+no JDownloader, and neither do the same links on `failiem.lv` or on a
+language address such as `es.files.fm`. The link collector reads each file's
+page for its name, its size and whether it is still there. A folder stages
+one task per file, subfolders included, and each subfolder becomes a package
+of its own. Files.fm's listing does not name the folder itself, so its
+package carries the folder's code from the link. A file comes over one
+connection, with no captcha and no wait.
+
+For visitors without an account, Files.fm holds back each listing request
+for about two seconds, so a folder with many subfolders takes a moment to
+open. A folder its owner keeps private or locks with a password fails and
+says so, since only Files.fm's website can open it. A link that holds
+nothing any more fails as gone.
+
+A debrid service that carries Files.fm goes first. With **Allow free
+downloads** off, a Files.fm link waits for one.
+
 ## MoonDL and Anonfile
 
 MoonDL and Anonfile run the newer XFileSharing front end, which builds its

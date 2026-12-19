@@ -14,6 +14,7 @@ func TestCanonical(t *testing.T) {
 		{"ul.to", "uploaded.net"},
 		{"k2s.cc", "keep2share.cc"},
 		{"desfichiers.com", "1fichier.com"},
+		{"www.failiem.lv", "files.fm"},
 		{"www.example.com", "example.com"},
 		{"cdn.rg.to", "cdn.rg.to"},
 		{"notrg.to", "notrg.to"},

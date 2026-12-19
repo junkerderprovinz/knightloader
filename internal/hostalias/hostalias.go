@@ -378,6 +378,7 @@ var canonical = map[string]string{
 	"gofile.net": "gofile.io",
 	"upsto.re":   "upstore.net",
 	"mfi.re":     "mediafire.com",
+	"failiem.lv": "files.fm",
 
 	"disk.yandex.ru":  "disk.yandex.net",
 	"disk.yandex.com": "disk.yandex.net",

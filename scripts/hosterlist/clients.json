@@ -628,6 +628,18 @@
       "captcha": true
     },
     {
+      "id": "filesfm",
+      "name": "Files.fm",
+      "package": "filesfm",
+      "domains": [
+        "files.fm",
+        "failiem.lv",
+        "*.files.fm"
+      ],
+      "login": false,
+      "captcha": false
+    },
+    {
       "id": "filespace",
       "name": "FileSpace",
       "package": "xfs",
