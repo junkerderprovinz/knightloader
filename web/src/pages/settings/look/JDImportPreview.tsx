@@ -1,5 +1,5 @@
 import { useMemo, useState, type ReactNode } from 'react';
-import { Button, Modal } from '../../../components/ui';
+import { Button, ConfirmButton, Modal } from '../../../components/ui';
 import { NeutralSwitch } from '../controls';
 import { useT } from '../../../lib/i18n';
 import { IconApply, IconClearSelection, IconClose, IconSelectAll } from '../../../lib/icons';
@@ -77,6 +77,8 @@ export function JDImportPreviewDialog({
   const { t } = useT();
   const selectable = useMemo(() => preview.items.filter((it) => !it.blocked && !it.same), [preview]);
   const [picked, setPicked] = useState<Set<string>>(() => new Set(preview.items.filter((it) => it.ticked).map((it) => it.id)));
+  const replaces = preview.items.some((it) => it.replaces && picked.has(it.id));
+  const applyLabel = busy ? t('settings.transfer.applying') : t('settings.transfer.apply', { n: picked.size });
 
   const toggle = (id: string, on: boolean) =>
     setPicked((prev) => {
@@ -101,14 +103,19 @@ export function JDImportPreviewDialog({
             onClick={onClose}
             disabled={busy}
           />
-          <Button
-            kind="primary"
-            icon={<IconApply />}
-            onClick={() => onApply([...picked])}
-            disabled={busy || picked.size === 0}
-          >
-            {busy ? t('settings.transfer.applying') : t('settings.transfer.apply', { n: picked.size })}
-          </Button>
+          {replaces ? (
+            <ConfirmButton
+              verb="overwrite"
+              label={applyLabel}
+              icon={<IconApply />}
+              onConfirm={() => onApply([...picked])}
+              disabled={busy}
+            />
+          ) : (
+            <Button kind="primary" icon={<IconApply />} onClick={() => onApply([...picked])} disabled={busy || picked.size === 0}>
+              {applyLabel}
+            </Button>
+          )}
         </>
       }
     >

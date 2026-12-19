@@ -61,8 +61,8 @@ const preview: JDImportPreview = {
   ],
 };
 
-async function openPreview() {
-  vi.mocked(readJDImportFile).mockResolvedValue(preview);
+async function openPreview(shown = preview) {
+  vi.mocked(readJDImportFile).mockResolvedValue(shown);
   await act(async () =>
     root.render(
       <I18nProvider>
@@ -96,6 +96,16 @@ it('says one link is waiting after the take-over', async () => {
   vi.mocked(applyJDImport).mockResolvedValue({ imported: ['package:0'], failed: [], links: 1, held: 0, filterStops: false });
   await takeOver();
   expect(text()).toContain('1 link is waiting in the link collector.');
+});
+
+it('asks once more before taking over what replaces a stored value', async () => {
+  await openPreview({ ...preview, items: preview.items.map((it) => (it.id === 'passwords' ? { ...it, replaces: true } : it)) });
+  vi.mocked(applyJDImport).mockResolvedValue({ imported: ['passwords', 'package:0'], failed: [], links: 1, held: 0, filterStops: false });
+  await takeOver();
+  expect(applyJDImport).not.toHaveBeenCalled();
+  const ask = [...document.body.querySelectorAll('button')].find((b) => b.textContent === 'Really overwrite?');
+  await act(async () => ask!.click());
+  expect(applyJDImport).toHaveBeenCalledOnce();
 });
 
 it('says how many links went to the rejected links apart from those waiting', async () => {

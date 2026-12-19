@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import {
   Button,
   Card,
+  ConfirmButton,
   EmptyState,
   FieldGroup,
   IconBadge,
@@ -446,20 +447,19 @@ export function MediaHooksCard({ hue }: { hue: number }) {
                 disabled={busy}
                 onClick={() => setConfirming(null)}
               />
-              <Button
+              <ConfirmButton
+                verb="delete"
+                label={t('settings.mediahook.delete')}
                 icon={<IconTrash />}
-                kind="secondary"
                 disabled={busy}
-                onClick={() => {
+                onConfirm={() => {
                   const id = confirming.id;
                   setConfirming(null);
                   void run(async () => {
                     await deleteMediaHook(id);
                   });
                 }}
-              >
-                {t('settings.mediahook.delete')}
-              </Button>
+              />
             </>
           }
         >

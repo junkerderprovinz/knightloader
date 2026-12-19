@@ -10737,3 +10737,51 @@ a.glim-version-license {
   }
   .glim-field-row[data-stacked] > .glim-path { max-width: none; }
 }
+
+/* GlimStone's confirm button (@glimstone/react's ConfirmButton), the answer of
+   a window for what cannot be undone, its rules taken from its tokens.css. */
+@layer components {
+  /* It rests in the accent like every button. Armed by its first press it
+     takes the solid danger hue, so the next press plainly does it, and a
+     deeper fill drains over the time it waits before it falls back. The
+     deeper fill moves away from the words, darker under light ones and
+     lighter under dark ones, so they keep their contrast on it. */
+  .glim-confirm-button-wrap { display: contents; }
+  .glim-confirm-button {
+    --confirm-button-armed: 4000ms;
+    --confirm-button-drain: light-dark(color-mix(in oklab, var(--status-fail-solid), black 22%), color-mix(in oklab, var(--status-fail-solid), white 30%));
+  }
+  .glim-confirm-button--fit:not(.glim-reactive) {
+    min-width: var(--btn-w-xs);
+  }
+  .glim-confirm-button--armed,
+  .glim-confirm-button--armed:not(:disabled):hover {
+    background-color: var(--status-fail-solid);
+    color: var(--stone-surface);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    :root:not([data-motion='off']) .glim-confirm-button--armed {
+      background-image: linear-gradient(var(--confirm-button-drain), var(--confirm-button-drain));
+      background-repeat: no-repeat;
+      background-position: left center;
+      animation: glim-confirm-button-drain var(--confirm-button-armed) linear forwards;
+    }
+    :root:not([data-motion='off']) [dir='rtl'] .glim-confirm-button--armed { background-position: right center; }
+  }
+  @keyframes glim-confirm-button-drain {
+    from { background-size: 100% 100%; }
+    to { background-size: 0% 100%; }
+  }
+}
+/* Its wrapper keeps it out of reach of the foot's rules for the buttons beside
+   it, so in a window's foot it takes their height and wrapping here. */
+.glim-modal-foot .glim-confirm-button:not(.glim-btn-icon) {
+  height: auto;
+  min-height: var(--btn-h);
+  padding-block: 0.375rem;
+  text-align: center;
+  text-wrap: balance;
+}
+.glim-modal-foot .glim-confirm-button > .glim-btn-label {
+  white-space: normal;
+}

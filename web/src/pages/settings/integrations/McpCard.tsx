@@ -3,6 +3,7 @@ import { PickerGroups, TileMarkView, catalogBrands } from '../../../components/C
 import {
   Button,
   Card,
+  ConfirmButton,
   EmptyState,
   IconBadge,
   InfoBubble,
@@ -297,14 +298,13 @@ export function McpCard() {
                 onClick={() => setRemoving(null)}
                 disabled={busy}
               />
-              <Button
-                kind="secondary"
+              <ConfirmButton
+                verb="remove"
+                label={t('settings.access.mcp.remove')}
                 icon={<IconTrash width={16} height={16} />}
-                onClick={() => void doRemove(removing)}
+                onConfirm={() => void doRemove(removing)}
                 disabled={busy}
-              >
-                {t('settings.access.mcp.remove')}
-              </Button>
+              />
             </>
           }
         >

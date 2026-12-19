@@ -31,7 +31,7 @@ import { en } from '../lib/locales/en';
 import { fmtDate } from '../lib/format';
 import { type SignInWays, nextStep, siteForHost, signedIn, sourceNote, stateNote, readsBrowsers } from '../lib/siteLogins';
 import { useToast } from '../lib/toast';
-import { Button, LabelBadge, Modal, TextInput } from './ui';
+import { Button, ConfirmButton, LabelBadge, Modal, TextInput } from './ui';
 import { type AccountTraffic, ADD_HUE, LIST_HUE, ServiceConnection, TrafficLine, placeLine, planLine, switchAction } from './AccountConnection';
 import { IconBack, IconCheck, IconClose, IconSave, IconSignIn, IconTrash } from '../lib/icons';
 import { BrandPicker, type Brand } from './BrandPicker';
@@ -338,9 +338,7 @@ function ConfirmRemoveLogin({
           {/* Matches the debrid card's confirmation footer. */}
           <span className="flex-1" />
           <Button kind="secondary" labelled icon={<IconClose />} title={t('common.cancel')} onClick={onCancel} />
-          <Button kind="secondary" icon={<IconTrash width={16} height={16} />} onClick={onConfirm}>
-            {t('accounts.remove')}
-          </Button>
+          <ConfirmButton verb="remove" label={t('accounts.remove')} icon={<IconTrash width={16} height={16} />} onConfirm={onConfirm} />
         </>
       }
     >

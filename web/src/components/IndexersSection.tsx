@@ -20,7 +20,7 @@ import { IconCheck, IconClose, IconSave, IconTrash } from '../lib/icons';
 import { ADD_HUE, LIST_HUE, ServiceConnection, placeLine, switchAction } from './AccountConnection';
 import type { ConnectionTest } from './ConnectionRow';
 import { TestButton } from './TestButton';
-import { Button, ErrorCard, LabelBadge, Modal, PasswordInput, TextInput, type ButtonVerdict } from './ui';
+import { Button, ConfirmButton, ErrorCard, LabelBadge, Modal, PasswordInput, TextInput, type ButtonVerdict } from './ui';
 import { SettingRow } from '../pages/settings/controls';
 
 type Checked = { ok: boolean; detail: string };
@@ -157,9 +157,12 @@ export function IndexerWindows({ data }: { data: Indexers }) {
           <>
             <span className="flex-1" />
             <Button kind="secondary" labelled icon={<IconClose />} title={t('common.cancel')} onClick={() => setOpen(null)} />
-            <Button kind="secondary" icon={<IconTrash width={16} height={16} />} onClick={() => void data.remove(open.indexer)}>
-              {t('accounts.remove')}
-            </Button>
+            <ConfirmButton
+              verb="remove"
+              label={t('accounts.remove')}
+              icon={<IconTrash width={16} height={16} />}
+              onConfirm={() => void data.remove(open.indexer)}
+            />
           </>
         }
       >

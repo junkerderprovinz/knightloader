@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Button, Card, EmptyState, Modal, SectionTitle } from '../../components/ui';
+import { Button, Card, ConfirmButton, EmptyState, Modal, SectionTitle } from '../../components/ui';
 import { IconClose, IconPencil, IconRefresh } from '../../lib/icons';
 import { useT, type TranslationKey } from '../../lib/i18n';
 import { en } from '../../lib/locales/en';
@@ -143,9 +143,12 @@ export function Shortcuts() {
                 title={t('common.cancel')}
                 onClick={() => setConfirmResetAll(false)}
               />
-              <Button kind="secondary" icon={<IconRefresh />} onClick={resetAll}>
-                {t('settings.shortcuts.resetAllConfirm')}
-              </Button>
+              <ConfirmButton
+                question={t('settings.shortcuts.resetAllAsk')}
+                label={t('settings.shortcuts.resetAllConfirm')}
+                icon={<IconRefresh />}
+                onConfirm={resetAll}
+              />
             </>
           }
         >

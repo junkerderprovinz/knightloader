@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import {
   Button,
   Card,
+  ConfirmButton,
   EmptyState,
   IconBadge,
   Modal,
@@ -432,20 +433,19 @@ function PlaybackPanel({
                 disabled={busy}
                 onClick={() => setConfirming(null)}
               />
-              <Button
+              <ConfirmButton
+                verb="delete"
+                label={t('settings.playback.delete')}
                 icon={<IconTrash />}
-                kind="secondary"
                 disabled={busy}
-                onClick={() => {
+                onConfirm={() => {
                   const id = confirming.id;
                   setConfirming(null);
                   void run(async () => {
                     await deletePlaybackServer(id);
                   });
                 }}
-              >
-                {t('settings.playback.delete')}
-              </Button>
+              />
             </>
           }
         >

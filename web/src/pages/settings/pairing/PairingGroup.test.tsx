@@ -377,8 +377,8 @@ describe('PairingGroup', () => {
     expect(dialog()?.textContent).toContain('twelve words');
     expect(calls.some((c) => c.startsWith('DELETE'))).toBe(false);
 
-    const confirm = [...dialog()!.querySelectorAll('button')].find((b) => b.textContent === 'Remove')!;
-    await act(async () => confirm.click());
+    await act(async () => [...dialog()!.querySelectorAll('button')].find((b) => b.textContent === 'Remove')!.click());
+    await act(async () => [...dialog()!.querySelectorAll('button')].find((b) => b.textContent === 'Really remove?')!.click());
     expect(calls).toContain('DELETE /api/connect/apps/q');
     expect(dialog()).toBeNull();
   });
@@ -401,8 +401,8 @@ describe('PairingGroup', () => {
     expect(rows().map((r) => r.textContent)).not.toContainEqual(expect.stringContaining('Attic'));
 
     await act(async () => host.querySelector<HTMLButtonElement>('[aria-label="Remove Attic"]')!.click());
-    const confirm = [...dialog()!.querySelectorAll('button')].find((b) => b.textContent === 'Remove')!;
-    await act(async () => confirm.click());
+    await act(async () => [...dialog()!.querySelectorAll('button')].find((b) => b.textContent === 'Remove')!.click());
+    await act(async () => [...dialog()!.querySelectorAll('button')].find((b) => b.textContent === 'Really remove?')!.click());
     expect(calls).toContain('DELETE /api/connect/members/a');
   });
 
@@ -417,8 +417,8 @@ describe('PairingGroup', () => {
     expect(dialog()?.textContent).toContain('waits for approval');
     expect(calls.some((c) => c.startsWith('DELETE'))).toBe(false);
 
-    const confirm = [...dialog()!.querySelectorAll('button')].find((b) => b.textContent === 'Remove')!;
-    await act(async () => confirm.click());
+    await act(async () => [...dialog()!.querySelectorAll('button')].find((b) => b.textContent === 'Remove')!.click());
+    await act(async () => [...dialog()!.querySelectorAll('button')].find((b) => b.textContent === 'Really remove?')!.click());
     expect(calls).toContain('DELETE /api/connect/members/b');
     expect(dialog()).toBeNull();
   });
@@ -480,8 +480,9 @@ describe('PairingGroup', () => {
     await act(async () => [...pending.querySelectorAll('button')].find((b) => b.textContent === 'Refuse')!.click());
     expect(dialog()?.textContent).toContain('twelve words');
     expect(calls.some((c) => c.includes('/refuse'))).toBe(false);
-    const confirm = [...dialog()!.querySelectorAll('button')].find((b) => b.textContent === 'Refuse')!;
-    await act(async () => confirm.click());
+    await act(async () => [...dialog()!.querySelectorAll('button')].find((b) => b.textContent === 'Refuse')!.click());
+    expect(calls.some((c) => c.includes('/refuse'))).toBe(false);
+    await act(async () => [...dialog()!.querySelectorAll('button')].find((b) => b.textContent === 'Really refuse?')!.click());
     expect(calls).toContain('POST /api/connect/devices/x/refuse');
   });
 

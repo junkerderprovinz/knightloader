@@ -294,21 +294,24 @@ describe('Instances', () => {
     );
     await draw();
     const window = () => document.body.querySelector('[role="dialog"]');
-    const confirm = () => button(window()!, 'Remove');
+    const confirm = async () => {
+      await act(async () => button(window()!, 'Remove').click());
+      await act(async () => button(window()!, 'Really remove?').click());
+    };
 
     await act(async () => button(card('Laptop'), 'Remove').click());
     expect(window()!.textContent).toContain('Laptop');
     expect(calls.some((c) => c.startsWith('DELETE'))).toBe(false);
-    await act(async () => confirm().click());
+    await confirm();
     expect(calls).toContain('DELETE /api/connect/members/id-laptop');
     expect(window()).toBeNull();
 
     await act(async () => button(card('cellar'), 'Remove').click());
-    await act(async () => confirm().click());
+    await confirm();
     expect(calls).toContain('DELETE /api/connect/members/id-cellar');
 
     await act(async () => button(card('Pixel 8'), 'Remove').click());
-    await act(async () => confirm().click());
+    await confirm();
     expect(calls).toContain('DELETE /api/connect/apps/p1');
   });
 
@@ -545,6 +548,7 @@ describe('Instances', () => {
 
     await act(async () => button(away, 'Remove').click());
     await act(async () => button(document.body.querySelector('[role="dialog"]')!, 'Remove').click());
+    await act(async () => button(document.body.querySelector('[role="dialog"]')!, 'Really remove?').click());
     expect(calls).toContain('DELETE /api/connect/members/id-zath');
   });
 

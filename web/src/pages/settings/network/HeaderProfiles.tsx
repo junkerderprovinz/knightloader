@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import {
   Button,
   Card,
+  ConfirmButton,
   EmptyState,
   IconBadge,
   Modal,
@@ -317,20 +318,19 @@ export function HeaderProfilesCard({ hue }: { hue: number }) {
                 disabled={busy}
                 onClick={() => setConfirming(null)}
               />
-              <Button
+              <ConfirmButton
+                verb="delete"
+                label={t('settings.headerProfiles.delete')}
                 icon={<IconTrash />}
-                kind="secondary"
                 disabled={busy}
-                onClick={() => {
+                onConfirm={() => {
                   const id = confirming.id;
                   setConfirming(null);
                   void run(async () => {
                     await deleteHeaderProfile(id);
                   });
                 }}
-              >
-                {t('settings.headerProfiles.delete')}
-              </Button>
+              />
             </>
           }
         >

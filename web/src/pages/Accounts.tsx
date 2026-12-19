@@ -32,7 +32,7 @@ import { fmtDate } from '../lib/format';
 import { isolate } from '../lib/bidi';
 import { pageLocale } from '../lib/region';
 import { resolverLabel } from '../lib/resolverLabels';
-import { Button, Card, EmptyState, ErrorCard, LabelBadge, LinkBadge, LoadingCard, Modal, PageHeader, PasswordInput, SectionTitle, TextInput, Toggle } from '../components/ui';
+import { Button, Card, ConfirmButton, EmptyState, ErrorCard, LabelBadge, LinkBadge, LoadingCard, Modal, PageHeader, PasswordInput, SectionTitle, TextInput, Toggle } from '../components/ui';
 import { EmptyPicture, type EmptyKind } from '../components/pictures/emptyArt';
 import { ADD_HUE, ConnectionList, LIST_HUE, ServiceConnection, TrafficLine, placeLine, planLine, switchAction } from '../components/AccountConnection';
 import type { ConnectionTest } from '../components/ConnectionRow';
@@ -417,9 +417,12 @@ export function Accounts() {
                 title={t('common.cancel')}
                 onClick={() => setConfirming(null)}
               />
-              <Button kind="secondary" icon={<IconTrash width={16} height={16} />} onClick={() => void doRemove(confirming)}>
-                {t('accounts.remove')}
-              </Button>
+              <ConfirmButton
+                verb="remove"
+                label={t('accounts.remove')}
+                icon={<IconTrash width={16} height={16} />}
+                onConfirm={() => void doRemove(confirming)}
+              />
             </>
           }
         >

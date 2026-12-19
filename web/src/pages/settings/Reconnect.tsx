@@ -2,6 +2,7 @@ import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from 
 import {
   Button,
   Card,
+  ConfirmButton,
   EmptyState,
   Field,
   FieldError,
@@ -521,6 +522,7 @@ function RequestFields({ rc, write }: FieldProps) {
 
       {importing && (
         <ImportPanel
+          replaces={rows.length > 0}
           onClose={() => setImporting(false)}
           onUse={(requests) => {
             write({ requests });
@@ -661,9 +663,12 @@ function RequestRow({
  * half a router script logs in without rebooting.
  */
 function ImportPanel({
+  replaces,
   onClose,
   onUse,
 }: {
+  /** Whether the list it would replace holds requests already. */
+  replaces: boolean;
   onClose: () => void;
   onUse: (requests: ReconnectRequest[]) => void;
 }) {
@@ -706,7 +711,15 @@ function ImportPanel({
         <>
           <Button kind="secondary" labelled icon={<IconClose />} title={t('settings.reconnect.importClose')} onClick={onClose} />
           {/* Read or use, never both; an edit drops the result. */}
-          {result ? (
+          {result && replaces ? (
+            <ConfirmButton
+              verb="overwrite"
+              label={t('settings.reconnect.importUse', { n: mapped.length })}
+              icon={<IconApply />}
+              disabled={refused || mapped.length === 0}
+              onConfirm={() => onUse(mapped)}
+            />
+          ) : result ? (
             <Button icon={<IconApply />} disabled={refused || mapped.length === 0} onClick={() => onUse(mapped)}>
               {t('settings.reconnect.importUse', { n: mapped.length })}
             </Button>

@@ -338,6 +338,7 @@ it('forgets a session the extension passed on from its row, after asking', async
   await act(async () => rowButton('YouTube', 'remove')!.click());
   expect(calls.some((c) => c.url.endsWith('/remove'))).toBe(false);
   await act(async () => button('Remove')!.click());
+  await act(async () => button('Really remove?')!.click());
   expect(calls.some((c) => c.url === '/api/sitelogins/youtube/remove' && c.method === 'POST')).toBe(true);
 });
 
@@ -345,6 +346,7 @@ it('removes a session read from the browser from its row too, after asking, and 
   await renderCard();
   await act(async () => rowButton('Patreon', 'remove')!.click());
   await act(async () => button('Remove')!.click());
+  await act(async () => button('Really remove?')!.click());
   expect(calls.some((c) => c.url === '/api/sitelogins/patreon/remove' && c.method === 'POST')).toBe(true);
   expect(row('Patreon')).toBeUndefined();
   expect(document.body.textContent).toContain('Removed.');
@@ -357,6 +359,7 @@ it('removes a site nobody is signed in to from its row as well', async () => {
   expect(remove).toBeDefined();
   await act(async () => remove!.click());
   await act(async () => button('Remove')!.click());
+  await act(async () => button('Really remove?')!.click());
   expect(calls.some((c) => c.url === '/api/sitelogins/patreon/remove' && c.method === 'POST')).toBe(true);
 });
 

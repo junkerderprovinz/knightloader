@@ -24,7 +24,7 @@ import { ADD_HUE, LIST_HUE, ServiceConnection, placeLine, switchAction } from '.
 import type { ConnectionTest } from './ConnectionRow';
 import { BrandPicker, type Brand } from './BrandPicker';
 import { TestButton } from './TestButton';
-import { Button, ErrorCard, LabelBadge, Modal, NumberInput, PasswordInput, TextInput, ToggleRow, type ButtonVerdict } from './ui';
+import { Button, ConfirmButton, ErrorCard, LabelBadge, Modal, NumberInput, PasswordInput, TextInput, ToggleRow, type ButtonVerdict } from './ui';
 import { SettingRow } from '../pages/settings/controls';
 
 /** A server's last test on this page, kept until the page is left. */
@@ -191,9 +191,12 @@ export function UsenetServerWindows({ data }: { data: UsenetServers }) {
           <>
             <span className="flex-1" />
             <Button kind="secondary" labelled icon={<IconClose />} title={t('common.cancel')} onClick={() => setOpen(null)} />
-            <Button kind="secondary" icon={<IconTrash width={16} height={16} />} onClick={() => void data.remove(open.server)}>
-              {t('accounts.remove')}
-            </Button>
+            <ConfirmButton
+              verb="remove"
+              label={t('accounts.remove')}
+              icon={<IconTrash width={16} height={16} />}
+              onConfirm={() => void data.remove(open.server)}
+            />
           </>
         }
       >

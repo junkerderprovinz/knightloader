@@ -6,7 +6,7 @@ import { refuseDevice, removeApp, removeMember } from '../lib/api';
 import { useT } from '../lib/i18n';
 import { IconClose, IconTrash } from '../lib/icons';
 import { useToast } from '../lib/toast';
-import { Button, Modal } from './ui';
+import { Button, ConfirmButton, Modal } from './ui';
 
 /** What the removal window is about: a phone or extension of the group, an
  *  instance of the group, or a device that waits for approval and is about to
@@ -56,14 +56,14 @@ export function RemovalWindow({
       footer={
         <>
           <Button kind="secondary" labelled icon={<IconClose />} title={t('common.cancel')} onClick={onClose} />
-          <Button
-            kind="primary"
-            labelled
+          <ConfirmButton
+            verb="remove"
+            question={refuse ? t('pairing.refuseAsk') : undefined}
+            label={refuse ? t('pairing.refuse') : t('instances.remove')}
             icon={<IconTrash />}
-            title={refuse ? t('pairing.refuse') : t('instances.remove')}
             disabled={busy}
             shake={shake}
-            onClick={() => void remove()}
+            onConfirm={() => void remove()}
           />
         </>
       }
