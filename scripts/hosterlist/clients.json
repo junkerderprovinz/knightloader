@@ -1373,6 +1373,20 @@
       "captcha": false
     },
     {
+      "id": "pcloud",
+      "name": "pCloud",
+      "package": "pcloud",
+      "domains": [
+        "pcloud.com",
+        "pc.cd",
+        "pcloud.link",
+        "*.pcloud.com",
+        "*.pcloud.link"
+      ],
+      "login": false,
+      "captcha": false
+    },
+    {
       "id": "pixeldrain",
       "name": "Pixeldrain",
       "package": "pixeldrain",

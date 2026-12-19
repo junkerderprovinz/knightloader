@@ -554,6 +554,7 @@ const RESOLVER_NAMES = {
   upstore: 'Upstore',
   workupload: 'Workupload',
   yandexdisk: 'Yandex Disk',
+  pcloud: 'pCloud',
   jumploads: 'Jumploads',
   mixdrop: 'Mixdrop',
   streamtape: 'Streamtape',

@@ -383,6 +383,9 @@ var canonical = map[string]string{
 	"disk.yandex.com": "disk.yandex.net",
 	"yadi.sk":         "disk.yandex.net",
 
+	"pcloud.link": "pcloud.com",
+	"pc.cd":       "pcloud.com",
+
 	"docs.google.com":              "drive.google.com",
 	"drive.usercontent.google.com": "drive.google.com",
 	"1drv.ms":                      "onedrive.live.com",

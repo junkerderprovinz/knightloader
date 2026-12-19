@@ -1567,6 +1567,20 @@ When Yandex says a file has been downloaded too often for the day, the task
 waits an hour and tries again. A debrid service that carries Yandex Disk goes
 first. With **Allow free downloads** off, a Yandex Disk link waits for one.
 
+## pCloud
+
+A pCloud public link (`u.pcloud.link/publink/show?code=…`, also on
+`e.pcloud.link`, `my.pcloud.com` and the other pCloud hosts) needs no
+JDownloader. KnightLoader asks pCloud's public link API, which needs no login
+and no captcha. Links from pCloud's European region go to its European API. A shared folder stages one task per file, and its subfolders become
+packages. The link collector names every file as it arrives, and a deleted or
+expired link fails as gone.
+
+A link locked with a password opens with the **Link password** given in the
+add-links form. When pCloud stops a link for its traffic, the task waits an
+hour and tries again. A debrid service that carries pCloud goes first. With
+**Allow free downloads** off, a pCloud link waits for one.
+
 ## iCloud Drive
 
 A file shared from iCloud Drive with a public link
