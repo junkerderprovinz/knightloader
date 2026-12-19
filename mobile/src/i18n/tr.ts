@@ -43,6 +43,7 @@ export const tr: Dict = {
   'instance.open': 'Aç',
   'instance.remoteTitle': 'Uzaktan kontrol: {name}',
   'instance.remoteTooOld': 'Bu örnekte daha eski bir KnightLoader çalışıyor. Güncellediğinde hemen burada açılır.',
+  'instance.remoteNeedsPassword': 'Bu örneğin parolası yok, bu yüzden telefonda açılmıyor. Ona bir parola koy, burada hemen açılsın.',
   'instance.remoteFailed': 'Yanıt vermedi: {reason}',
   'instance.routeDirect': 'Doğrudan',
   'instance.routeRelay': 'Röle üzerinden',

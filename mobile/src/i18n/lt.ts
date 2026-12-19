@@ -43,6 +43,7 @@ export const lt: Dict = {
   'instance.open': 'Atverti',
   'instance.remoteTitle': 'Nuotolinis valdymas: {name}',
   'instance.remoteTooOld': 'Šiame egzemplioriuje veikia senesnis KnightLoader. Kai jį atnaujinsi, jis atsidarys čia pat.',
+  'instance.remoteNeedsPassword': 'Šis egzempliorius neturi slaptažodžio, todėl telefone neatsidaro. Nustatyk jam slaptažodį ir jis atsidarys čia pat.',
   'instance.remoteFailed': 'Jis neatsakė: {reason}',
   'instance.routeDirect': 'Tiesiogiai',
   'instance.routeRelay': 'Per relay',

@@ -43,6 +43,7 @@ export const vi: Dict = {
   'instance.open': 'Mở',
   'instance.remoteTitle': 'Điều khiển từ xa: {name}',
   'instance.remoteTooOld': 'Phiên bản này đang chạy KnightLoader cũ hơn. Sau khi bạn cập nhật, nó sẽ mở ngay tại đây.',
+  'instance.remoteNeedsPassword': 'Phiên bản này không có mật khẩu nên không mở được trên điện thoại. Đặt mật khẩu cho nó là nó sẽ mở ngay tại đây.',
   'instance.remoteFailed': 'Nó không trả lời: {reason}',
   'instance.routeDirect': 'Trực tiếp',
   'instance.routeRelay': 'Qua relay',

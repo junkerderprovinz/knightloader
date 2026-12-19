@@ -43,6 +43,7 @@ export const bg: Dict = {
   'instance.open': 'Отвори',
   'instance.remoteTitle': 'Дистанционно управление: {name}',
   'instance.remoteTooOld': 'На тази инстанция работи по-стар KnightLoader. Щом я обновиш, ще се отваря направо тук.',
+  'instance.remoteNeedsPassword': 'Тази инстанция няма парола, затова не се отваря на телефон. Задай ѝ парола и ще се отвори точно тук.',
   'instance.remoteFailed': 'Не отговори: {reason}',
   'instance.routeDirect': 'Пряко',
   'instance.routeRelay': 'През препредавател',

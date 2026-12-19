@@ -43,6 +43,7 @@ export const hu: Dict = {
   'instance.open': 'Megnyitás',
   'instance.remoteTitle': 'Távvezérlés: {name}',
   'instance.remoteTooOld': 'Ezen a példányon régebbi KnightLoader fut. Ha frissíted, itt helyben megnyílik.',
+  'instance.remoteNeedsPassword': 'Ennek a példánynak nincs jelszava, ezért telefonon nem nyílik meg. Állíts be neki egyet, és itt helyben megnyílik.',
   'instance.remoteFailed': 'Nem válaszolt: {reason}',
   'instance.routeDirect': 'Közvetlen',
   'instance.routeRelay': 'Relayen keresztül',

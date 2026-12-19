@@ -43,6 +43,7 @@ export const ar: Dict = {
   'instance.open': 'فتح',
   'instance.remoteTitle': 'التحكم عن بُعد: {name}',
   'instance.remoteTooOld': 'تعمل هذه النسخة بإصدار أقدم من KnightLoader. بعد تحديثها ستُفتح هنا مباشرة.',
+  'instance.remoteNeedsPassword': 'هذه النسخة بلا كلمة مرور، لذا لا تُفتح على الهاتف. عيّن لها كلمة مرور وستُفتح هنا مباشرة.',
   'instance.remoteFailed': 'لم تُجب: {reason}',
   'instance.routeDirect': 'مباشر',
   'instance.routeRelay': 'عبر المُرحِّل',

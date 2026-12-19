@@ -43,6 +43,7 @@ export const ms: Dict = {
   'instance.open': 'Buka',
   'instance.remoteTitle': 'Kawalan jauh: {name}',
   'instance.remoteTooOld': 'Instans ini menjalankan KnightLoader versi lama. Selepas kamu mengemas kininya, ia akan dibuka terus di sini.',
+  'instance.remoteNeedsPassword': 'Instans ini tiada kata laluan, jadi ia tidak dibuka pada telefon. Tetapkan kata laluan padanya dan ia akan dibuka di sini.',
   'instance.remoteFailed': 'Ia tidak menjawab: {reason}',
   'instance.routeDirect': 'Terus',
   'instance.routeRelay': 'Melalui relay',

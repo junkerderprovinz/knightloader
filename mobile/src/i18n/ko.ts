@@ -43,6 +43,7 @@ export const ko: Dict = {
   'instance.open': '열기',
   'instance.remoteTitle': '원격 제어: {name}',
   'instance.remoteTooOld': '이 인스턴스는 이전 버전의 KnightLoader를 실행 중입니다. 업데이트하면 여기서 바로 열립니다.',
+  'instance.remoteNeedsPassword': '이 인스턴스에는 비밀번호가 없어서 휴대폰에서 열리지 않아요. 비밀번호를 설정하면 바로 여기서 열려요.',
   'instance.remoteFailed': '응답하지 않았습니다: {reason}',
   'instance.routeDirect': '직접',
   'instance.routeRelay': '릴레이 경유',

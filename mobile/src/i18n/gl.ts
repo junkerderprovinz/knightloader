@@ -43,6 +43,7 @@ export const gl: Dict = {
   'instance.open': 'Abrir',
   'instance.remoteTitle': 'Control remoto: {name}',
   'instance.remoteTooOld': 'Esta instancia usa un KnightLoader máis antigo. Cando a actualices, abrirase aquí mesmo.',
+  'instance.remoteNeedsPassword': 'Esta instancia non ten contrasinal, así que non se abre nun teléfono. Ponlle un e abrirase aquí mesmo.',
   'instance.remoteFailed': 'Non respondeu: {reason}',
   'instance.routeDirect': 'Directa',
   'instance.routeRelay': 'Vía relé',

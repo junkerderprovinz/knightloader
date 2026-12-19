@@ -159,15 +159,21 @@ func (o *remoteWindows) answer(w http.ResponseWriter, r *http.Request) {
 		badRemoteAsk(w)
 		return
 	}
+	switch {
+	case ask.Phone != "" && !o.phoneHere(ask.Phone):
+		writeRefusal(w, http.StatusForbidden, "phoneNotHere", "this instance has not approved the phone the window is for", nil)
+		return
+	// Without a password everybody here is the owner, and a phone of the
+	// group is held to fewer routes than that.
+	case ask.Phone != "" && !closed(o.a):
+		writeRefusal(w, http.StatusForbidden, "phoneNeedsPassword",
+			"this instance has no password, so it opens in no window on a phone", nil)
+		return
 	// The window would hand this interface to everybody who reaches the
-	// instance that opened it.
-	if !ask.Guarded && closed(o.a) {
+	// instance that opened it. A phone's window is served to that phone alone.
+	case ask.Phone == "" && !ask.Guarded && closed(o.a):
 		writeRefusal(w, http.StatusForbidden, "instanceNeedsSignin",
 			"this instance has a password, so it opens only on an instance that has one too", nil)
-		return
-	}
-	if ask.Phone != "" && !o.phoneHere(ask.Phone) {
-		writeRefusal(w, http.StatusForbidden, "phoneNotHere", "this instance has not approved the phone the window is for", nil)
 		return
 	}
 	req, ok := remoteRequest(r.Context(), ask, content)

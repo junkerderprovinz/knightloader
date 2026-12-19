@@ -43,6 +43,7 @@ export const id: Dict = {
   'instance.open': 'Buka',
   'instance.remoteTitle': 'Kendali jarak jauh: {name}',
   'instance.remoteTooOld': 'Instance ini menjalankan KnightLoader versi lama. Setelah kamu memperbaruinya, ia akan terbuka langsung di sini.',
+  'instance.remoteNeedsPassword': 'Instans ini tidak punya kata sandi, jadi tidak terbuka di ponsel. Pasang kata sandi di sana dan instans ini terbuka di sini.',
   'instance.remoteFailed': 'Ia tidak menjawab: {reason}',
   'instance.routeDirect': 'Langsung',
   'instance.routeRelay': 'Melalui relay',

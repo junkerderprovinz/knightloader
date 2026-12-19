@@ -43,6 +43,7 @@ export const zh: Dict = {
   'instance.open': '打开',
   'instance.remoteTitle': '远程控制：{name}',
   'instance.remoteTooOld': '这个实例运行的是较旧的 KnightLoader。更新之后，就能在这里打开。',
+  'instance.remoteNeedsPassword': '这个实例没有设置密码，所以无法在手机上打开。给它设置一个密码，就能直接在这里打开。',
   'instance.remoteFailed': '它没有响应：{reason}',
   'instance.routeDirect': '直连',
   'instance.routeRelay': '经中继',

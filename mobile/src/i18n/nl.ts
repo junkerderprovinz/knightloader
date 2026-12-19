@@ -43,6 +43,7 @@ export const nl: Dict = {
   'instance.open': 'Openen',
   'instance.remoteTitle': 'Bediening op afstand: {name}',
   'instance.remoteTooOld': 'Op deze instantie draait een oudere KnightLoader. Zodra je hem bijwerkt, opent hij meteen hier.',
+  'instance.remoteNeedsPassword': 'Deze instantie heeft geen wachtwoord en opent daarom niet op een telefoon. Stel er een in en ze opent meteen hier.',
   'instance.remoteFailed': 'Ze heeft niet geantwoord: {reason}',
   'instance.routeDirect': 'Rechtstreeks',
   'instance.routeRelay': 'Via relay',

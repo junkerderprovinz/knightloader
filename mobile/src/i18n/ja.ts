@@ -43,6 +43,7 @@ export const ja: Dict = {
   'instance.open': '開く',
   'instance.remoteTitle': 'リモートコントロール：{name}',
   'instance.remoteTooOld': 'このインスタンスでは古い KnightLoader が動いています。更新すると、ここで開けるようになります。',
+  'instance.remoteNeedsPassword': 'このインスタンスにはパスワードがないため、スマートフォンでは開けません。パスワードを設定すると、ここで開けるようになります。',
   'instance.remoteFailed': '応答がありません: {reason}',
   'instance.routeDirect': '直接',
   'instance.routeRelay': 'リレー経由',

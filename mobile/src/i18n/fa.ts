@@ -43,6 +43,7 @@ export const fa: Dict = {
   'instance.open': 'باز کردن',
   'instance.remoteTitle': 'کنترل از راه دور: {name}',
   'instance.remoteTooOld': 'روی این نمونه نسخهٔ قدیمی‌تری از KnightLoader اجرا می‌شود. وقتی به‌روزش کنی، همین‌جا باز می‌شود.',
+  'instance.remoteNeedsPassword': 'این نمونه رمز عبور ندارد، پس روی گوشی باز نمی‌شود. برایش رمز بگذار تا همین‌جا باز شود.',
   'instance.remoteFailed': 'پاسخ نداد: {reason}',
   'instance.routeDirect': 'مستقیم',
   'instance.routeRelay': 'از طریق رله',

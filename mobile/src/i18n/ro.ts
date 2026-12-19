@@ -43,6 +43,7 @@ export const ro: Dict = {
   'instance.open': 'Deschide',
   'instance.remoteTitle': 'Control de la distanță: {name}',
   'instance.remoteTooOld': 'Pe această instanță rulează un KnightLoader mai vechi. După ce o actualizezi, se deschide chiar aici.',
+  'instance.remoteNeedsPassword': 'Această instanță nu are parolă, așa că nu se deschide pe telefon. Setează-i o parolă și se va deschide chiar aici.',
   'instance.remoteFailed': 'Nu a răspuns: {reason}',
   'instance.routeDirect': 'Direct',
   'instance.routeRelay': 'Prin relay',

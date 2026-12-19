@@ -43,6 +43,7 @@ export const fi: Dict = {
   'instance.open': 'Avaa',
   'instance.remoteTitle': 'Etäohjaus: {name}',
   'instance.remoteTooOld': 'Tässä instanssissa on vanhempi KnightLoader. Kun päivität sen, se avautuu suoraan täällä.',
+  'instance.remoteNeedsPassword': 'Tällä instanssilla ei ole salasanaa, joten se ei aukea puhelimessa. Aseta sille salasana, niin se aukeaa tässä.',
   'instance.remoteFailed': 'Se ei vastannut: {reason}',
   'instance.routeDirect': 'Suora',
   'instance.routeRelay': 'Releen kautta',

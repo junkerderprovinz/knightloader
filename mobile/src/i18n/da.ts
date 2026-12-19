@@ -43,6 +43,7 @@ export const da: Dict = {
   'instance.open': 'Åbn',
   'instance.remoteTitle': 'Fjernstyring: {name}',
   'instance.remoteTooOld': 'Denne instans kører en ældre KnightLoader. Når du har opdateret den, åbner den lige her.',
+  'instance.remoteNeedsPassword': 'Denne instans har ingen adgangskode, så den åbner ikke på en telefon. Giv den en, så åbner den lige her.',
   'instance.remoteFailed': 'Den svarede ikke: {reason}',
   'instance.routeDirect': 'Direkte',
   'instance.routeRelay': 'Via videresender',

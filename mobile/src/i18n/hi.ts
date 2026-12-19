@@ -43,6 +43,7 @@ export const hi: Dict = {
   'instance.open': 'खोलें',
   'instance.remoteTitle': 'रिमोट कंट्रोल: {name}',
   'instance.remoteTooOld': 'इस इंस्टेंस पर KnightLoader का पुराना संस्करण चल रहा है। उसे अपडेट करते ही वह यहीं खुलेगा।',
+  'instance.remoteNeedsPassword': 'इस इंस्टेंस में पासवर्ड नहीं है, इसलिए यह फ़ोन पर नहीं खुलता। इसमें पासवर्ड सेट करो, फिर यह यहीं खुलेगा।',
   'instance.remoteFailed': 'इसने जवाब नहीं दिया: {reason}',
   'instance.routeDirect': 'सीधा',
   'instance.routeRelay': 'रिले के ज़रिए',

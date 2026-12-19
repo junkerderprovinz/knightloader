@@ -43,6 +43,7 @@ export const sl: Dict = {
   'instance.open': 'Odpri',
   'instance.remoteTitle': 'Daljinsko upravljanje: {name}',
   'instance.remoteTooOld': 'Na tej instanci teče starejši KnightLoader. Ko jo posodobiš, se bo odprla kar tukaj.',
+  'instance.remoteNeedsPassword': 'Ta primerek nima gesla, zato se na telefonu ne odpre. Nastavi mu geslo in odprl se bo kar tukaj.',
   'instance.remoteFailed': 'Ni odgovorila: {reason}',
   'instance.routeDirect': 'Neposredno',
   'instance.routeRelay': 'Prek relaya',

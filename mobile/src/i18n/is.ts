@@ -43,6 +43,7 @@ export const is: Dict = {
   'instance.open': 'Opna',
   'instance.remoteTitle': 'Fjarstýring: {name}',
   'instance.remoteTooOld': 'Þetta tilvik keyrir eldri útgáfu af KnightLoader. Þegar þú hefur uppfært það opnast það hér.',
+  'instance.remoteNeedsPassword': 'Þetta tilvik hefur ekkert lykilorð og opnast því ekki í síma. Settu lykilorð á það og þá opnast það hérna.',
   'instance.remoteFailed': 'Það svaraði ekki: {reason}',
   'instance.routeDirect': 'Beint',
   'instance.routeRelay': 'Um relay',

@@ -421,8 +421,9 @@ var thePhone = group.Caller{ID: phoneID, Kind: member.KindMobile}
 
 func TestAPhoneOfTheGroupOpensAWindowOfItsOwn(t *testing.T) {
 	t.Parallel()
-	p := pairForWindows(t)
+	p := phonePair(t)
 	path := p.mustOpenAsPhone(t)
+	p.signInAsPhone(t, path)
 	if !strings.HasPrefix(path, "/remote/"+nasID+"/") || !strings.HasSuffix(path, "/") {
 		t.Fatalf("the phone's window path = %q", path)
 	}
@@ -445,8 +446,7 @@ func TestAPhoneOfTheGroupOpensAWindowOfItsOwn(t *testing.T) {
 
 func TestAPhonesWindowOpensForThatPhoneAlone(t *testing.T) {
 	t.Parallel()
-	p := pairForWindows(t)
-	path := p.mustOpenAsPhone(t)
+	p, path := guardedPair(t)
 	other := group.Caller{ID: idAs("another-phone", member.KindMobile), Kind: member.KindMobile}
 	if code, _, body := p.asPhone(t, other, path, phoneAsk{Method: http.MethodGet, Target: "/api/tasks"}); code != http.StatusGone || codeOf(body) != "windowClosed" {
 		t.Errorf("another phone in the window = %d %s, want it closed", code, body)
@@ -454,7 +454,8 @@ func TestAPhonesWindowOpensForThatPhoneAlone(t *testing.T) {
 	if resp, body := p.in(t, http.DefaultClient, http.MethodGet, path+"api/tasks", nil); resp.StatusCode != http.StatusGone {
 		t.Errorf("a browser in the phone's window = %d %s, want it closed", resp.StatusCode, body)
 	}
-	browser := p.mustOpen(t, http.DefaultClient)
+	owner, _ := signedIn(t, p.srv.URL, openerPassword)
+	browser := p.mustOpen(t, owner)
 	if code, _, body := p.asPhone(t, thePhone, browser, phoneAsk{Method: http.MethodGet, Target: "/api/tasks"}); code != http.StatusGone {
 		t.Errorf("the phone in a browser's window = %d %s, want it closed", code, body)
 	}
@@ -462,7 +463,7 @@ func TestAPhonesWindowOpensForThatPhoneAlone(t *testing.T) {
 
 func TestAPhoneTakenOutOfTheGroupLosesItsWindows(t *testing.T) {
 	t.Parallel()
-	p := pairForWindows(t)
+	p := phonePair(t)
 	path := p.mustOpenAsPhone(t)
 	if code, _, body := p.asPhone(t, thePhone, path, phoneAsk{Method: http.MethodGet, Target: "/api/tasks"}); code != http.StatusOK {
 		t.Fatalf("the phone's window before it was taken out = %d %s", code, body)
@@ -475,7 +476,7 @@ func TestAPhoneTakenOutOfTheGroupLosesItsWindows(t *testing.T) {
 
 func TestAPhoneClosesItsWindow(t *testing.T) {
 	t.Parallel()
-	p := pairForWindows(t)
+	p := phonePair(t)
 	path := p.mustOpenAsPhone(t)
 	other := httptest.NewRecorder()
 	p.a.SelfServeHandler().ServeHTTP(other, memberCall(member.KindMobile, http.MethodDelete, phoneRoute(path), ""))
@@ -510,7 +511,7 @@ func TestAPhonesWindowClosesFiveMinutesAfterItWasLastUsed(t *testing.T) {
 
 func TestAPhonesWindowFindsTheSameDoorsClosed(t *testing.T) {
 	t.Parallel()
-	p := pairForWindows(t)
+	p := phonePair(t)
 	path := p.mustOpenAsPhone(t)
 	for _, c := range []struct{ method, target string }{
 		{http.MethodPost, "/api/signin/v1/login/passkey"},
@@ -535,7 +536,7 @@ func TestAPhonesWindowFindsTheSameDoorsClosed(t *testing.T) {
 
 func TestAPhonesWindowKeepsThePhonesHeadersHere(t *testing.T) {
 	t.Parallel()
-	p := pairForWindows(t)
+	p := phonePair(t)
 	path := p.mustOpenAsPhone(t)
 	p.asPhone(t, thePhone, path, phoneAsk{Method: http.MethodGet, Target: "/api/tasks", Header: http.Header{
 		"Accept":        {"application/json"},
@@ -555,9 +556,17 @@ func TestAPhonesWindowKeepsThePhonesHeadersHere(t *testing.T) {
 	}
 }
 
-func TestAnOpenerWithoutAPasswordSendsAPhonesWindowUnguarded(t *testing.T) {
+func TestAMemberWithoutAPasswordOpensNoWindowForAPhone(t *testing.T) {
 	t.Parallel()
 	p := pairForWindows(t)
+	if code, body, _ := p.phoneOpens(t, groupCall(http.MethodPost, "/api/connect/members/"+nasID+"/window", "")); code != http.StatusForbidden || codeOf(body) != "phoneNeedsPassword" {
+		t.Errorf("a member without a password opened for a phone: %d %s", code, body)
+	}
+}
+
+func TestAnOpenerWithoutAPasswordOpensAPhonesWindowOnAMemberWithOne(t *testing.T) {
+	t.Parallel()
+	p := phonePair(t)
 	path := p.mustOpenAsPhone(t)
 	p.asPhone(t, thePhone, path, phoneAsk{Method: http.MethodGet, Target: "/api/tasks"})
 	for _, ask := range p.group.asked() {
@@ -565,9 +574,31 @@ func TestAnOpenerWithoutAPasswordSendsAPhonesWindowUnguarded(t *testing.T) {
 			t.Errorf("an opener anybody reaches sent %s %s as guarded", ask.Method, ask.Target)
 		}
 	}
+	if code, answer, _ := p.asPhone(t, thePhone, path, phoneAsk{Method: http.MethodGet, Target: "/api/tasks"}); code != http.StatusOK || answer.Status != http.StatusUnauthorized {
+		t.Errorf("the member's tasks in the window before signing in = %d %d", code, answer.Status)
+	}
+}
+
+// phonePair is a pair whose member has a password, which a phone's window
+// needs before it opens.
+func phonePair(t *testing.T) *windowPair {
+	t.Helper()
+	p := pairForWindows(t)
 	setPassword(t, p.b, memberPassword)
-	if code, body, _ := p.phoneOpens(t, groupCall(http.MethodPost, "/api/connect/members/"+nasID+"/window", "")); code != http.StatusForbidden || codeOf(body) != "instanceNeedsSignin" {
-		t.Errorf("a phone opened a member with a password through an opener anybody reaches: %d %s", code, body)
+	return p
+}
+
+// signInAsPhone signs the window at path in with the member's password.
+func (p *windowPair) signInAsPhone(t *testing.T, path string) {
+	t.Helper()
+	code, answer, content := p.asPhone(t, thePhone, path, phoneAsk{
+		Method: http.MethodPost,
+		Target: "/api/signin/v1/login",
+		Header: http.Header{"Content-Type": {"application/json"}},
+		Body:   []byte(`{"password":` + strconv.Quote(memberPassword) + `}`),
+	})
+	if code != http.StatusOK || answer.Status != http.StatusOK {
+		t.Fatalf("signing the phone's window in = %d %d %s", code, answer.Status, content)
 	}
 }
 
@@ -678,8 +709,9 @@ func TestAThirdWindowOfAPhoneReplacesItsOldestAndLeavesTheBrowsersAlone(t *testi
 
 func TestAPhoneSendsAWindowsChangeWithItsBody(t *testing.T) {
 	t.Parallel()
-	p := pairForWindows(t)
+	p := phonePair(t)
 	path := p.mustOpenAsPhone(t)
+	p.signInAsPhone(t, path)
 	code, answer, content := p.asPhone(t, thePhone, path, phoneAsk{
 		Method: http.MethodPost,
 		Target: "/api/links",
@@ -693,7 +725,7 @@ func TestAPhoneSendsAWindowsChangeWithItsBody(t *testing.T) {
 
 func TestAPhonesWindowAnswersThePreflightItself(t *testing.T) {
 	t.Parallel()
-	p := pairForWindows(t)
+	p := phonePair(t)
 	path := p.mustOpenAsPhone(t)
 	before := len(p.group.asked())
 	code, answer, _ := p.asPhone(t, thePhone, path, phoneAsk{Method: http.MethodOptions, Target: "/api/links", Header: http.Header{

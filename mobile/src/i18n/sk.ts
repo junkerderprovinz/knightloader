@@ -43,6 +43,7 @@ export const sk: Dict = {
   'instance.open': 'Otvoriť',
   'instance.remoteTitle': 'Diaľkové ovládanie: {name}',
   'instance.remoteTooOld': 'Na tejto inštancii beží starší KnightLoader. Keď ju aktualizuješ, otvorí sa priamo tu.',
+  'instance.remoteNeedsPassword': 'Táto inštancia nemá heslo, a preto sa v telefóne neotvorí. Nastav jej heslo a otvorí sa priamo tu.',
   'instance.remoteFailed': 'Neodpovedala: {reason}',
   'instance.routeDirect': 'Priamo',
   'instance.routeRelay': 'Cez relay',

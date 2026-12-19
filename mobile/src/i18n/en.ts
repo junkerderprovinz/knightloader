@@ -69,6 +69,7 @@ export const en = {
   'instance.open': 'Open',
   'instance.remoteTitle': 'Remote Control: {name}',
   'instance.remoteTooOld': 'This instance runs an older KnightLoader. Update it and it opens right here.',
+  'instance.remoteNeedsPassword': 'This instance has no password, so it doesn\'t open on a phone. Set one on it and it opens right here.',
   'instance.remoteFailed': 'It did not answer: {reason}',
   'instance.routeDirect': 'Direct',
   'instance.routeRelay': 'Via relay',

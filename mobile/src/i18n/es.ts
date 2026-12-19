@@ -43,6 +43,7 @@ export const es: Dict = {
   'instance.open': 'Abrir',
   'instance.remoteTitle': 'Control remoto: {name}',
   'instance.remoteTooOld': 'Esta instancia usa un KnightLoader más antiguo. Cuando la actualices, se abrirá aquí mismo.',
+  'instance.remoteNeedsPassword': 'Esta instancia no tiene contraseña, así que no se abre en un teléfono. Ponle una y se abrirá aquí mismo.',
   'instance.remoteFailed': 'No ha respondido: {reason}',
   'instance.routeDirect': 'Directa',
   'instance.routeRelay': 'Vía repetidor',

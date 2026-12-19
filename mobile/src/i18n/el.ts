@@ -43,6 +43,7 @@ export const el: Dict = {
   'instance.open': 'Άνοιγμα',
   'instance.remoteTitle': 'Απομακρυσμένος έλεγχος: {name}',
   'instance.remoteTooOld': 'Αυτή η εγκατάσταση τρέχει παλαιότερο KnightLoader. Μόλις την ενημερώσεις, θα ανοίγει εδώ.',
+  'instance.remoteNeedsPassword': 'Αυτό το στιγμιότυπο δεν έχει κωδικό, γι\' αυτό δεν ανοίγει σε τηλέφωνο. Όρισέ του έναν και θα ανοίξει εδώ.',
   'instance.remoteFailed': 'Δεν απάντησε: {reason}',
   'instance.routeDirect': 'Απευθείας',
   'instance.routeRelay': 'Μέσω αναμεταδότη',

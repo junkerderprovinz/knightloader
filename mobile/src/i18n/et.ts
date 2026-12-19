@@ -43,6 +43,7 @@ export const et: Dict = {
   'instance.open': 'Ava',
   'instance.remoteTitle': 'Kaugjuhtimine: {name}',
   'instance.remoteTooOld': 'Selles eksemplaris töötab vanem KnightLoader. Kui oled selle uuendanud, avaneb see siinsamas.',
+  'instance.remoteNeedsPassword': 'Sellel eksemplaril pole parooli, seega see telefonis ei avane. Määra sellele parool ja see avaneb siinsamas.',
   'instance.remoteFailed': 'See ei vastanud: {reason}',
   'instance.routeDirect': 'Otse',
   'instance.routeRelay': 'Edastaja kaudu',

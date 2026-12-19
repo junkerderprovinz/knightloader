@@ -43,6 +43,7 @@ export const eu: Dict = {
   'instance.open': 'Ireki',
   'instance.remoteTitle': 'Urruneko kontrola: {name}',
   'instance.remoteTooOld': 'Instantzia honek KnightLoader zaharrago bat darabil. Eguneratu ondoren, hemen bertan irekiko da.',
+  'instance.remoteNeedsPassword': 'Instantzia honek ez du pasahitzik, eta beraz ez da telefonoan irekitzen. Jarri pasahitz bat eta hementxe irekiko da.',
   'instance.remoteFailed': 'Ez du erantzun: {reason}',
   'instance.routeDirect': 'Zuzenean',
   'instance.routeRelay': 'Bitartekariaren bidez',

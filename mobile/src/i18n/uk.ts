@@ -43,6 +43,7 @@ export const uk: Dict = {
   'instance.open': 'Відкрити',
   'instance.remoteTitle': 'Віддалене керування: {name}',
   'instance.remoteTooOld': 'На цьому екземплярі працює старіший KnightLoader. Щойно оновиш його, він відкриватиметься просто тут.',
+  'instance.remoteNeedsPassword': 'У цього екземпляра немає пароля, тому він не відкривається на телефоні. Задай йому пароль, і він відкриється просто тут.',
   'instance.remoteFailed': 'Він не відповів: {reason}',
   'instance.routeDirect': 'Напряму',
   'instance.routeRelay': 'Через реле',

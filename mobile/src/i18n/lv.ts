@@ -43,6 +43,7 @@ export const lv: Dict = {
   'instance.open': 'Atvērt',
   'instance.remoteTitle': 'Tālvadība: {name}',
   'instance.remoteTooOld': 'Šajā instancē darbojas vecāks KnightLoader. Kad to atjaunināsi, tā atvērsies tepat.',
+  'instance.remoteNeedsPassword': 'Šai instancei nav paroles, tāpēc tā neatveras tālrunī. Iestati tai paroli, un tā atvērsies tepat.',
   'instance.remoteFailed': 'Tā neatbildēja: {reason}',
   'instance.routeDirect': 'Tieši',
   'instance.routeRelay': 'Caur relay',

@@ -43,6 +43,7 @@ export const th: Dict = {
   'instance.open': 'เปิด',
   'instance.remoteTitle': 'การควบคุมระยะไกล: {name}',
   'instance.remoteTooOld': 'อินสแตนซ์นี้ใช้ KnightLoader รุ่นเก่ากว่า เมื่ออัปเดตแล้วจะเปิดได้ที่นี่เลย',
+  'instance.remoteNeedsPassword': 'อินสแตนซ์นี้ไม่มีรหัสผ่าน จึงเปิดบนโทรศัพท์ไม่ได้ ตั้งรหัสผ่านให้แล้วจะเปิดได้ที่นี่เลย',
   'instance.remoteFailed': 'ไม่ตอบกลับ: {reason}',
   'instance.routeDirect': 'โดยตรง',
   'instance.routeRelay': 'ผ่านรีเลย์',

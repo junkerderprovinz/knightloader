@@ -139,6 +139,7 @@ function aboutLine(t: T, a: InstanceAbout | undefined): string {
 
 function openFailure(t: T, e: unknown): string {
   if (e instanceof ApiError && e.code === 'instanceTooOld') return t('instance.remoteTooOld');
+  if (e instanceof ApiError && e.code === 'phoneNeedsPassword') return t('instance.remoteNeedsPassword');
   return t('instance.remoteFailed', { reason: errorText(t, e) });
 }
 

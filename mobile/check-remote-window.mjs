@@ -7,7 +7,7 @@
 // types and these checks call the real functions.
 //
 // Run by hand and by CI, from mobile/: `node check-remote-window.mjs`
-import { readdirSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
@@ -99,6 +99,20 @@ for (const f of readdirSync(join(here, 'src', 'i18n')).filter((f) => /^[a-z]{2}\
   const [phone] = Object.values(await import(pathToFileURL(join(here, 'src', 'i18n', f)).href));
   const [web] = Object.values(await import(pathToFileURL(join(here, '..', 'web', 'src', 'lib', 'locales', f)).href));
   for (const [mine, theirs] of Object.entries(SAME_AS_WEB)) expect(`${f}: ${mine}`, phone[mine], web[theirs]);
+}
+
+// A member without a password opens in no window on a phone, and the card
+// says why in the phone's own words.
+const screen = readFileSync(join(here, 'src', 'screens', 'ConnectionsScreen.tsx'), 'utf8');
+if (!/code === 'phoneNeedsPassword'\) return t\('instance\.remoteNeedsPassword'\)/.test(screen)) {
+  problems.push('ConnectionsScreen: a member without a password does not get its own message');
+}
+const english = Object.values(await import(pathToFileURL(join(here, 'src', 'i18n', 'en.ts')).href))[0];
+for (const f of readdirSync(join(here, 'src', 'i18n')).filter((f) => /^[a-z]{2}\.ts$/.test(f))) {
+  const [phone] = Object.values(await import(pathToFileURL(join(here, 'src', 'i18n', f)).href));
+  const said = phone['instance.remoteNeedsPassword'];
+  if (!said) problems.push(`${f}: instance.remoteNeedsPassword is missing`);
+  else if (f !== 'en.ts' && said === english['instance.remoteNeedsPassword']) problems.push(`${f}: instance.remoteNeedsPassword is still English`);
 }
 
 if (problems.length) {

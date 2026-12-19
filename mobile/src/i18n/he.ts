@@ -43,6 +43,7 @@ export const he: Dict = {
   'instance.open': 'פתח',
   'instance.remoteTitle': 'שליטה מרחוק: {name}',
   'instance.remoteTooOld': 'במופע הזה רץ KnightLoader ישן יותר. אחרי שתעדכן אותו, הוא ייפתח ממש כאן.',
+  'instance.remoteNeedsPassword': 'למופע הזה אין סיסמה, ולכן הוא לא נפתח בטלפון. הגדר לו סיסמה והוא ייפתח כאן.',
   'instance.remoteFailed': 'הוא לא ענה: {reason}',
   'instance.routeDirect': 'ישיר',
   'instance.routeRelay': 'דרך ממסר',

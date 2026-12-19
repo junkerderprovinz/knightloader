@@ -43,6 +43,7 @@ export const sv: Dict = {
   'instance.open': 'Öppna',
   'instance.remoteTitle': 'Fjärrstyrning: {name}',
   'instance.remoteTooOld': 'Den här instansen kör en äldre KnightLoader. När du har uppdaterat den öppnas den direkt här.',
+  'instance.remoteNeedsPassword': 'Den här instansen har inget lösenord, så den öppnas inte på en telefon. Ge den ett så öppnas den här direkt.',
   'instance.remoteFailed': 'Den svarade inte: {reason}',
   'instance.routeDirect': 'Direkt',
   'instance.routeRelay': 'Via relä',
