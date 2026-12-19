@@ -7,7 +7,7 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { BehindList } from '../../../components/BehindList';
 import { GroupNet, SELF_KEY, useNetHover, type NetNode } from '../../../components/GroupNet';
-import { RemovalWindow, type Removal } from '../../../components/InstanceRemoval';
+import { RemovalButton, type Removal } from '../../../components/InstanceRemoval';
 import { OkState, StatePill } from '../../../components/StatePill';
 import { Button, Card, InfoBubble, SectionTitle } from '../../../components/ui';
 import {
@@ -20,7 +20,7 @@ import {
   type PendingDevice,
 } from '../../../lib/api';
 import { useT, type TranslationKey } from '../../../lib/i18n';
-import { IconBrowser, IconConfirm, IconFleet, IconPhone, IconReject, IconTrash } from '../../../lib/icons';
+import { IconBrowser, IconConfirm, IconFleet, IconPhone } from '../../../lib/icons';
 import { useToast } from '../../../lib/toast';
 import { refusalText } from './PhraseCard';
 import { STAGE_PILL, clock, type PairStage } from './pairStage';
@@ -83,13 +83,13 @@ function PendingRow({
   device,
   busy,
   onApprove,
-  onRefuse,
+  onRefused,
   t,
 }: {
   device: PendingDevice;
   busy: boolean;
   onApprove: () => void;
-  onRefuse: () => void;
+  onRefused: () => void;
   t: T;
 }) {
   const glyph = device.kind === 'mobile' ? <IconPhone /> : device.kind === 'extension' ? <IconBrowser /> : <IconFleet />;
@@ -104,15 +104,11 @@ function PendingRow({
         {APP_KIND[device.kind] ? t(APP_KIND[device.kind]) : t('pairing.pendingInstance')}
       </span>
       <span className="flex shrink-0 items-center gap-2">
-        <Button
-          kind="secondary"
-          icon={<IconReject />}
-          className="kl-raised-btn px-2.5 text-xs"
+        <RemovalButton
+          removal={{ kind: 'refuse', id: device.id, name: device.name || device.id }}
           disabled={busy}
-          onClick={onRefuse}
-        >
-          {t('pairing.refuse')}
-        </Button>
+          onRemoved={onRefused}
+        />
         <Button
           kind="primary"
           icon={<IconConfirm width={14} height={14} />}
@@ -160,7 +156,6 @@ export function GroupCard({
   const { toast } = useToast();
   const net = useNetHover<HTMLDivElement>();
   const [approving, setApproving] = useState(false);
-  const [removing, setRemoving] = useState<Removal | null>(null);
   // Which build this instance is, for the badge on its node.
   const [ownKind, setOwnKind] = useState('');
 
@@ -170,17 +165,7 @@ export function GroupCard({
       .catch(() => {});
   }, []);
 
-  const removeButton = (r: Removal) => (
-    <Button
-      kind="secondary"
-      icon={<IconTrash width={14} height={14} />}
-      className="kl-raised-btn px-2.5 text-xs"
-      aria-label={t('instances.removeTitle', { name: r.name })}
-      onClick={() => setRemoving(r)}
-    >
-      {t('instances.remove')}
-    </Button>
-  );
+  const removeButton = (r: Removal) => <RemovalButton removal={r} onRemoved={onRefresh} />;
 
   async function approve(id: string) {
     setApproving(true);
@@ -259,7 +244,7 @@ export function GroupCard({
                 busy={approving}
                 t={t}
                 onApprove={() => void approve(p.id)}
-                onRefuse={() => setRemoving({ kind: 'refuse', id: p.id, name: p.name || p.id })}
+                onRefused={onRefresh}
               />
             ))}
           </ul>
@@ -320,7 +305,7 @@ export function GroupCard({
           />
         ))}
       </ul>
-      <BehindList devices={group.behind} onRemove={setRemoving} />
+      <BehindList devices={group.behind} onRemoved={onRefresh} />
       {group.fingerprint && (
         <p className="flex items-center gap-1.5 px-3 text-xs text-stone-textMuted" data-testid="own-key">
           <span className="glim-num">{t('pairing.ownKey', { fingerprint: group.fingerprint })}</span>
@@ -354,7 +339,6 @@ export function GroupCard({
       ) : (
         list
       )}
-      {removing && <RemovalWindow removal={removing} onClose={() => setRemoving(null)} onRemoved={onRefresh} />}
     </Card>
   );
 }

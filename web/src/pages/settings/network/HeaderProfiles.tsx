@@ -69,7 +69,6 @@ export function HeaderProfilesCard({ hue }: { hue: number }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   // The profile whose removal is being confirmed.
-  const [confirming, setConfirming] = useState<HeaderProfile | null>(null);
 
   useEffect(() => {
     let alive = true;
@@ -164,17 +163,18 @@ export function HeaderProfilesCard({ hue }: { hue: number }) {
                   {t('settings.headerProfiles.count', { n: p.headers.length })}
                 </span>
               </button>
-              <IconBadge
-                // A lone glyph takes half its 32px badge.
+              <ConfirmButton
+                verb="delete"
+                label={t('settings.headerProfiles.delete')}
                 icon={<IconTrash width={16} height={16} />}
                 hue={i}
-                title={t('settings.headerProfiles.delete')}
-                aria-label={`${t('settings.headerProfiles.delete')} · ${p.id}`}
+                compact
                 disabled={busy}
-                onClick={() => {
-                  // Confirmed, since the value cannot be put back.
-                  setConfirming(p);
-                }}
+                onConfirm={() =>
+                  void run(async () => {
+                    await deleteHeaderProfile(p.id);
+                  })
+                }
               />
             </li>
           ))}
@@ -303,42 +303,6 @@ export function HeaderProfilesCard({ hue }: { hue: number }) {
       {/* A refused delete has no window open to show it in. */}
       {!draft && error && <p dir="auto" className="text-xs text-statusWarn">{error}</p>}
 
-      {confirming && (
-        <Modal
-          title={t('settings.headerProfiles.delete')}
-          onClose={() => setConfirming(null)}
-          footer={
-            <>
-              <span className="flex-1" />
-              <Button
-                kind="secondary"
-                labelled
-                icon={<IconClose />}
-                title={t('common.cancel')}
-                disabled={busy}
-                onClick={() => setConfirming(null)}
-              />
-              <ConfirmButton
-                verb="delete"
-                label={t('settings.headerProfiles.delete')}
-                icon={<IconTrash />}
-                disabled={busy}
-                onConfirm={() => {
-                  const id = confirming.id;
-                  setConfirming(null);
-                  void run(async () => {
-                    await deleteHeaderProfile(id);
-                  });
-                }}
-              />
-            </>
-          }
-        >
-          <p className="text-sm text-stone-textSub">
-            {t('settings.headerProfiles.deleteConfirm', { id: confirming.id, origin: confirming.origin })}
-          </p>
-        </Modal>
-      )}
     </Card>
   );
 }

@@ -3,14 +3,15 @@
 // any badges, one quiet line on how it stands, and Test, Edit and Remove at the
 // end. A button stands only where its handler is passed, and the row's own
 // buttons, such as signing in again, stand before them and report on
-// themselves as the test does.
+// themselves as the test does. Remove asks with a second press, since a stored
+// key or session cannot be read back.
 import { useEffect, useState, type CSSProperties, type ReactNode } from 'react';
 import type { TileMark } from '../lib/catalogs/catalog';
 import { IconCheck, IconClose, IconPencil, IconTrash } from '../lib/icons';
 import { usePhoneLayout } from '../lib/phoneLayout';
 import { TileMarkView } from './CatalogTiles';
 import type { Paint } from './HosterIcon';
-import { Button } from './ui';
+import { Button, ConfirmButton } from './ui';
 
 /** Where the row's test stands, as on a window's test action. */
 export interface ConnectionTest {
@@ -75,6 +76,7 @@ export function ConnectionRow({
   actions?: ConnectionAction[];
   onTest?: () => void;
   onEdit?: () => void;
+  /** Called on Remove's second press. */
   onRemove?: () => void;
 }) {
   // On a phone the buttons show their glyphs alone, so they keep to one line.
@@ -85,7 +87,6 @@ export function ConnectionRow({
     ...(actions ?? []),
     ...(onTest ? [{ ...test, id: 'test', label: text.test, icon: <IconCheck />, onClick: onTest }] : []),
     ...(onEdit ? [{ id: 'edit', label: text.edit, icon: <IconPencil />, onClick: onEdit }] : []),
-    ...(onRemove ? [{ id: 'remove', label: text.remove, icon: <IconTrash />, onClick: onRemove }] : []),
   ];
   const reporting = onTest || actions?.some((a) => a.busy !== undefined || a.tone !== undefined);
   const found = buttons
@@ -110,11 +111,16 @@ export function ConnectionRow({
             {status && <p className="glim-connection-status">{status}</p>}
             {children}
           </div>
-          {buttons.length > 0 && (
+          {(buttons.length > 0 || onRemove) && (
             <span className="glim-connection-actions">
               {buttons.map((b) => (
                 <RowButton key={b.id} button={b} compact={compact} />
               ))}
+              {onRemove && (
+                <span data-connection="remove" className="contents">
+                  <ConfirmButton verb="remove" label={text.remove} icon={<IconTrash />} compact={compact} onConfirm={onRemove} />
+                </span>
+              )}
             </span>
           )}
           {reporting && (

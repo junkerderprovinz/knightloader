@@ -83,6 +83,12 @@ const tile = (title: string) => tiles().find((b) => b.textContent?.startsWith(ti
 const dialog = () => document.body.querySelector('[role="dialog"]');
 const button = (text: string) => [...host.querySelectorAll('button')].find((b) => b.textContent === text)!;
 const rows = () => [...host.querySelectorAll('[data-testid="members"] > li')];
+/** The button with these words in the list line that names `name`. */
+const lineButton = (name: string, text: string) =>
+  [...host.querySelectorAll('li')]
+    .filter((li) => li.textContent?.includes(name))
+    .flatMap((li) => [...li.querySelectorAll('button')])
+    .find((b) => b.textContent === text)!;
 const net = () => host.querySelector('[data-testid="group-net"]');
 const WORDS = 'orbit wagon lemon crisp absent tunnel galaxy harbor pencil ribbon velvet yellow';
 
@@ -365,22 +371,30 @@ describe('PairingGroup', () => {
     expect(row.className).not.toContain('shadow-');
   });
 
-  it('takes a phone out of the group only after the window asks', async () => {
+  it('takes a phone out of the group on the second press of its Remove, without a window', async () => {
     const calls = answer([]);
     draw({
       joinedAgo: 500,
       memberSeen: true,
       apps: [{ id: 'q', name: 'Old phone', deployment: 'mobile', connected: false, approved: true, lastSeen: 1 }],
     });
-    const bin = host.querySelector<HTMLButtonElement>('[aria-label="Remove Old phone"]')!;
-    await act(async () => bin.click());
-    expect(dialog()?.textContent).toContain('twelve words');
+    await act(async () => lineButton('Old phone', 'Remove').click());
+    expect(dialog()).toBeNull();
     expect(calls.some((c) => c.startsWith('DELETE'))).toBe(false);
 
-    await act(async () => [...dialog()!.querySelectorAll('button')].find((b) => b.textContent === 'Remove')!.click());
-    await act(async () => [...dialog()!.querySelectorAll('button')].find((b) => b.textContent === 'Really remove?')!.click());
+    await act(async () => lineButton('Old phone', 'Really remove?').click());
     expect(calls).toContain('DELETE /api/connect/apps/q');
-    expect(dialog()).toBeNull();
+  });
+
+  it('lets a Remove that asks fall back on Escape without taking anything out', async () => {
+    const calls = answer([]);
+    draw({ joinedAgo: 500, memberSeen: true, members: [{ id: 'b', name: 'office', direct: false, relay: true }] });
+    await act(async () => lineButton('office', 'Remove').click());
+    act(() => {
+      lineButton('office', 'Really remove?').dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    });
+    expect(lineButton('office', 'Remove')).toBeDefined();
+    expect(calls.some((c) => c.startsWith('DELETE'))).toBe(false);
   });
 
   it('names the devices that did not come along into the fortress by name and kind, and takes one out', async () => {
@@ -400,27 +414,23 @@ describe('PairingGroup', () => {
     expect(lines).toEqual(['AtticContainerRemove', 'Old phoneAndroid appRemove']);
     expect(rows().map((r) => r.textContent)).not.toContainEqual(expect.stringContaining('Attic'));
 
-    await act(async () => host.querySelector<HTMLButtonElement>('[aria-label="Remove Attic"]')!.click());
-    await act(async () => [...dialog()!.querySelectorAll('button')].find((b) => b.textContent === 'Remove')!.click());
-    await act(async () => [...dialog()!.querySelectorAll('button')].find((b) => b.textContent === 'Really remove?')!.click());
+    await act(async () => lineButton('Attic', 'Remove').click());
+    await act(async () => lineButton('Attic', 'Really remove?').click());
     expect(calls).toContain('DELETE /api/connect/members/a');
   });
 
-  it('takes another instance out of the group only after the window says it waits for approval to come back', async () => {
+  it('takes another instance out of the group on the second press of its Remove', async () => {
     const calls = answer([]);
     draw({
       joinedAgo: 500,
       memberSeen: true,
       members: [{ id: 'b', name: 'office', direct: false, relay: true }],
     });
-    await act(async () => host.querySelector<HTMLButtonElement>('[aria-label="Remove office"]')!.click());
-    expect(dialog()?.textContent).toContain('waits for approval');
+    await act(async () => lineButton('office', 'Remove').click());
     expect(calls.some((c) => c.startsWith('DELETE'))).toBe(false);
 
-    await act(async () => [...dialog()!.querySelectorAll('button')].find((b) => b.textContent === 'Remove')!.click());
-    await act(async () => [...dialog()!.querySelectorAll('button')].find((b) => b.textContent === 'Really remove?')!.click());
+    await act(async () => lineButton('office', 'Really remove?').click());
     expect(calls).toContain('DELETE /api/connect/members/b');
-    expect(dialog()).toBeNull();
   });
 
   it("leaves the relay to the relay card and ends this instance's row with the stage", () => {
@@ -473,16 +483,16 @@ describe('PairingGroup', () => {
     expect(calls).toContain('POST /api/connect/devices/p/approve');
   });
 
-  it('refuses a waiting device only after the window asks', async () => {
+  it('refuses a waiting device on the second press of Refuse, which asks first', async () => {
     const calls = answer({});
     draw({ joinedAgo: 500, memberSeen: true, pending: [{ id: 'x', name: '', kind: 'instance', fingerprint: 'aaaa bbbb cccc dddd' }] });
     const pending = host.querySelector('[data-testid="pending"]')!;
-    await act(async () => [...pending.querySelectorAll('button')].find((b) => b.textContent === 'Refuse')!.click());
-    expect(dialog()?.textContent).toContain('twelve words');
+    const press = (text: string) =>
+      act(async () => [...pending.querySelectorAll('button')].find((b) => b.textContent === text)!.click());
+    await press('Refuse');
+    expect(dialog()).toBeNull();
     expect(calls.some((c) => c.includes('/refuse'))).toBe(false);
-    await act(async () => [...dialog()!.querySelectorAll('button')].find((b) => b.textContent === 'Refuse')!.click());
-    expect(calls.some((c) => c.includes('/refuse'))).toBe(false);
-    await act(async () => [...dialog()!.querySelectorAll('button')].find((b) => b.textContent === 'Really refuse?')!.click());
+    await press('Really refuse?');
     expect(calls).toContain('POST /api/connect/devices/x/refuse');
   });
 

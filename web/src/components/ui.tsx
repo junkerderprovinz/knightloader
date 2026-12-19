@@ -317,9 +317,9 @@ function TipBox({ tip, children }: { tip: TooltipHandle<HTMLButtonElement>; chil
 }
 
 /**
- * ConfirmButton answers a window for what cannot be undone. Its first press
- * turns its words into GlimStone's question for the verb, such as "Really
- * delete?", in the app's language, and only the second press does it.
+ * ConfirmButton is the button of an action that cannot be undone. Its first
+ * press turns its words into GlimStone's question for the verb, such as
+ * "Really delete?", in the app's language, and only the second press does it.
  */
 export function ConfirmButton({
   verb,
@@ -327,6 +327,8 @@ export function ConfirmButton({
   label,
   icon,
   disabled,
+  compact,
+  hue,
   shake = 0,
   onConfirm,
 }: {
@@ -336,6 +338,10 @@ export function ConfirmButton({
   label: string;
   icon: ReactNode;
   disabled?: boolean;
+  /** Its glyph alone at rest, for a row short of room, and its question in words. */
+  compact?: boolean;
+  /** Its own palette position, as on IconBadge. */
+  hue?: number;
   /** The caller's failure counter, as on Button. */
   shake?: number;
   onConfirm: () => void;
@@ -349,7 +355,7 @@ export function ConfirmButton({
     shakeRef.current = box.current?.querySelector('button') ?? null;
   });
   return (
-    <span ref={box} className="contents">
+    <span ref={box} className={hue === undefined ? 'contents' : 'glim-hue contents'} style={hueStyle(hue)}>
       <GlimConfirmButton
         label={label}
         labelKey={null}
@@ -358,6 +364,7 @@ export function ConfirmButton({
         question={question}
         text={text}
         fit
+        compact={compact}
         disabled={disabled}
         onConfirm={onConfirm}
       />

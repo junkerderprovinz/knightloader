@@ -77,6 +77,22 @@ describe('McpCard', () => {
     expect(document.body.querySelector('pre')!.textContent).not.toContain('kl_secret123');
   });
 
+  it('removes a client on the second press of its Remove, which asks first', async () => {
+    clients = [{ id: 'c1', kind: 'cursor', tokenId: 't1', tokenName: 'Cursor', scopes: ['read'], addedAt: '2026-10-15T00:00:00Z' }];
+    const removed: string[] = [];
+    const answer = vi.mocked(fetch).getMockImplementation()!;
+    vi.mocked(fetch).mockImplementation((url, init) => {
+      if (init?.method === 'DELETE') removed.push(String(url));
+      return answer(url, init);
+    });
+    await act(async () => root.render(<McpCard />));
+    await act(async () => button(host, 'Remove')!.click());
+    expect(removed).toEqual([]);
+    expect(document.querySelector('[role="dialog"]')).toBeNull();
+    await act(async () => button(host, 'Really remove?')!.click());
+    expect(removed).toEqual(['/api/mcp/clients/c1']);
+  });
+
   it('marks a client whose token was revoked', async () => {
     clients = [{ id: 'c1', kind: 'cursor', tokenId: 't1', tokenName: '', scopes: [], addedAt: '2026-10-15T00:00:00Z', tokenGone: true }];
     await act(async () => root.render(<McpCard />));

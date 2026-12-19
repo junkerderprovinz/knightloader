@@ -4,9 +4,9 @@
 // shows.
 import type { BehindDevice } from '../lib/api';
 import { useT, type TranslationKey } from '../lib/i18n';
-import { IconBrowser, IconFleet, IconPhone, IconTrash } from '../lib/icons';
-import type { Removal } from './InstanceRemoval';
-import { Button, InfoBubble } from './ui';
+import { IconBrowser, IconFleet, IconPhone } from '../lib/icons';
+import { RemovalButton } from './InstanceRemoval';
+import { InfoBubble } from './ui';
 
 const KIND: Record<string, TranslationKey> = {
   mobile: 'instances.kind.mobile',
@@ -21,7 +21,7 @@ export function kindOf(d: BehindDevice): TranslationKey {
   return KIND[d.kind === 'instance' ? d.deployment : d.kind] ?? 'pairing.pendingInstance';
 }
 
-export function BehindList({ devices, onRemove }: { devices: BehindDevice[]; onRemove: (r: Removal) => void }) {
+export function BehindList({ devices, onRemoved }: { devices: BehindDevice[]; onRemoved: () => void }) {
   const { t } = useT();
   if (devices.length === 0) return null;
   return (
@@ -43,15 +43,7 @@ export function BehindList({ devices, onRemove }: { devices: BehindDevice[]; onR
               </span>
               <span className="min-w-24 flex-1 truncate text-sm font-medium text-stone-text">{name}</span>
               <span className="glim-eyebrow shrink-0 tracking-[.12em]">{t(kindOf(d))}</span>
-              <Button
-                kind="secondary"
-                icon={<IconTrash width={14} height={14} />}
-                className="kl-raised-btn px-2.5 text-xs"
-                aria-label={t('instances.removeTitle', { name })}
-                onClick={() => onRemove({ kind: d.kind === 'instance' ? 'member' : 'app', id: d.id, name })}
-              >
-                {t('instances.remove')}
-              </Button>
+              <RemovalButton removal={{ kind: d.kind === 'instance' ? 'member' : 'app', id: d.id, name }} onRemoved={onRemoved} />
             </li>
           );
         })}

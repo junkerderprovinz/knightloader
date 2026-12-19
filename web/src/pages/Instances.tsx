@@ -32,7 +32,6 @@ import { Button, Card, EmptyState, PageHeader } from '../components/ui';
 import { GroupNet, SELF_KEY, useNetHover, type NetNode, type NetParcel } from '../components/GroupNet';
 import { AppCard, AwayCard, InstanceCard } from '../components/InstanceCard';
 import { BehindList } from '../components/BehindList';
-import { RemovalWindow, type Removal } from '../components/InstanceRemoval';
 
 /** How often the page asks who is there. The answer is this instance's own
  *  view of the group, so asking costs nothing on the network; each card reads
@@ -60,7 +59,6 @@ export function Instances({
   // Whether each instance answered its card, by the card's key, so the net can
   // dim the node of one that does not.
   const [answers, setAnswers] = useState<Record<string, boolean>>({});
-  const [removing, setRemoving] = useState<Removal | null>(null);
   const [parcels, setParcels] = useState<NetParcel[]>([]);
   const parcelId = useRef(0);
   // The socket is opened once, and whom a handover names is looked up in the
@@ -270,7 +268,8 @@ export function Instances({
                   address ? () => openExternal(address) : () => navigate(`/downloads?instance=${encodeURIComponent(p.name)}`)
                 }
                 onReach={(online) => onReach(entry, online)}
-                onRemove={() => setRemoving({ kind: 'member', id: p.name, name })}
+                removal={{ kind: 'member', id: p.name, name }}
+                onRemoved={load}
               />
             );
           })}
@@ -283,7 +282,8 @@ export function Instances({
               name={m.name || m.id}
               deployment={m.deployment}
               lastSeen={m.lastSeen}
-              onRemove={() => setRemoving({ kind: 'member', id: m.id, name: m.name || m.id })}
+              removal={{ kind: 'member', id: m.id, name: m.name || m.id }}
+              onRemoved={load}
             />
           ))}
           {apps.map((a, i) => (
@@ -297,20 +297,20 @@ export function Instances({
               connected={a.connected}
               approved={a.approved}
               lastSeen={a.lastSeen}
-              onRemove={() => setRemoving({ kind: 'app', id: a.id, name: a.name || a.id })}
+              removal={{ kind: 'app', id: a.id, name: a.name || a.id }}
+              onRemoved={load}
             />
           ))}
         </div>
         {(group?.behind ?? []).length > 0 && (
           <Card hue={selfHue + 1 + shown.length + away.length + apps.length}>
-            <BehindList devices={group?.behind ?? []} onRemove={setRemoving} />
+            <BehindList devices={group?.behind ?? []} onRemoved={load} />
           </Card>
         )}
       </div>
       <PageActions>
         <PageAction primary icon={<IconLink />} label={t('pairing.title')} onClick={() => navigate('/settings/pairing')} />
       </PageActions>
-      {removing && <RemovalWindow removal={removing} onClose={() => setRemoving(null)} onRemoved={load} />}
 
     </div>
   );

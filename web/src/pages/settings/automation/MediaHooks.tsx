@@ -103,7 +103,6 @@ export function MediaHooksCard({ hue }: { hue: number }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   // The hook whose removal is being confirmed.
-  const [confirming, setConfirming] = useState<MediaHook | null>(null);
 
   useEffect(() => {
     let alive = true;
@@ -264,23 +263,29 @@ export function MediaHooksCard({ hue }: { hue: number }) {
                   run={() => test(h)}
                   resetKey={h.url}
                 />
-                <IconBadge
-                  // A lone glyph takes half its 32px badge.
-                  icon={<IconTrash width={16} height={16} />}
-                  hue={i}
-                  title={t('settings.mediahook.delete')}
-                  aria-label={`${t('settings.mediahook.delete')} · ${h.name || h.id}`}
-                  disabled={busy}
-                  onClick={() => {
-                    // Refused here too, so the reason is translated.
-                    if (h.usedBy.length > 0) {
-                      setError(t('settings.mediahook.deleteInUse', { name: h.name || h.id, n: h.usedBy.length }));
-                      return;
-                    }
-                    // Confirmed, since the sealed value cannot be put back.
-                    setConfirming(h);
-                  }}
-                />
+                {h.usedBy.length > 0 ? (
+                  <IconBadge
+                    // A lone glyph takes half its 32px badge.
+                    icon={<IconTrash width={16} height={16} />}
+                    hue={i}
+                    title={t('settings.mediahook.delete')}
+                    aria-label={`${t('settings.mediahook.delete')} · ${h.name || h.id}`}
+                    disabled={busy}
+                    // Refused here too, so the reason is translated, and a hook
+                    // still in use never asks for a delete that cannot happen.
+                    onClick={() => setError(t('settings.mediahook.deleteInUse', { name: h.name || h.id, n: h.usedBy.length }))}
+                  />
+                ) : (
+                  <ConfirmButton
+                    verb="delete"
+                    label={t('settings.mediahook.delete')}
+                    icon={<IconTrash width={16} height={16} />}
+                    hue={i}
+                    compact
+                    disabled={busy}
+                    onConfirm={() => void run(() => deleteMediaHook(h.id))}
+                  />
+                )}
               </div>
               <p className="ps-0 text-meta text-stone-textMuted">
                 {lastLine(h.last)}
@@ -432,42 +437,6 @@ export function MediaHooksCard({ hue }: { hue: number }) {
 
       {!draft && error && <p className="text-xs text-statusWarn">{error}</p>}
 
-      {confirming && (
-        <Modal
-          title={t('settings.mediahook.delete')}
-          onClose={() => setConfirming(null)}
-          footer={
-            <>
-              <span className="flex-1" />
-              <Button
-                kind="secondary"
-                labelled
-                icon={<IconClose />}
-                title={t('common.cancel')}
-                disabled={busy}
-                onClick={() => setConfirming(null)}
-              />
-              <ConfirmButton
-                verb="delete"
-                label={t('settings.mediahook.delete')}
-                icon={<IconTrash />}
-                disabled={busy}
-                onConfirm={() => {
-                  const id = confirming.id;
-                  setConfirming(null);
-                  void run(async () => {
-                    await deleteMediaHook(id);
-                  });
-                }}
-              />
-            </>
-          }
-        >
-          <p className="text-sm text-stone-textSub">
-            {t('settings.mediahook.deleteConfirm', { name: confirming.name || confirming.id })}
-          </p>
-        </Modal>
-      )}
     </Card>
   );
 }

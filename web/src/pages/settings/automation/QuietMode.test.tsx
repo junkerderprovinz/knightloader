@@ -125,6 +125,21 @@ describe('QuietModeCard', () => {
     expect(host.textContent).toContain('At home, not counted');
   });
 
+  it('deletes a server on the second press of its bin, which asks first', async () => {
+    const deleted: string[] = [];
+    const answer = vi.mocked(fetch).getMockImplementation()!;
+    vi.mocked(fetch).mockImplementation((url, init) => {
+      if (init?.method === 'DELETE') deleted.push(String(url));
+      return answer(url, init);
+    });
+    await draw();
+    await act(async () => button(host, 'Delete server')!.click());
+    expect(deleted).toEqual([]);
+    expect(document.querySelector('[role="dialog"]')).toBeNull();
+    await act(async () => button(host, 'Really delete?')!.click());
+    expect(deleted).toEqual(['/api/playback/servers/plex']);
+  });
+
   it('adds a server without an id and with the kind picked', async () => {
     await draw();
     await act(async () => button(host, 'Add a media server')!.click());

@@ -15,10 +15,10 @@ import {
   IconPhone,
   IconServer,
   IconTabApp,
-  IconTrash,
 } from '../lib/icons';
 import { StatePill } from './StatePill';
 import { RemoteWindow } from './RemoteWindow';
+import { RemovalButton, type Removal } from './InstanceRemoval';
 
 // What each kind of instance calls itself, keyed by what an instance reports
 // (api.instanceKind) and by what the two clients announce themselves as,
@@ -303,7 +303,8 @@ export function InstanceCard({
   base,
   onOpen,
   remote,
-  onRemove,
+  removal,
+  onRemoved,
   onReach,
   hot = false,
   hue = 0,
@@ -325,9 +326,11 @@ export function InstanceCard({
   /** The member id whose whole interface Open shows in a window here while the
    *  instance answers. onOpen stays the way while it does not. */
   remote?: string;
-  /** Opens the question that takes the instance out; without it the card has
-   *  no such button, as the card of this instance has none. */
-  onRemove?: () => void;
+  /** What its Remove takes out; without it the card has no such button, as
+   *  the card of this instance has none. */
+  removal?: Removal;
+  /** Called once the instance is out of the group. */
+  onRemoved?: () => void;
   /** Tells the page whether the instance answers, for its node in the net. */
   onReach?: (online: boolean) => void;
   /** The pointer or the focus is on the instance's node in the net. */
@@ -402,16 +405,7 @@ export function InstanceCard({
                 {t('instances.details')}
               </Button>
             )}
-            {onRemove && (
-              <Button
-                kind="secondary"
-                icon={<IconTrash />}
-                aria-label={t('instances.removeTitle', { name })}
-                onClick={onRemove}
-              >
-                {t('instances.remove')}
-              </Button>
-            )}
+            {removal && onRemoved && <RemovalButton removal={removal} onRemoved={onRemoved} />}
             {open &&
               (remote ? (
                 <span data-new="remote-window" className="inline-flex">
@@ -461,7 +455,8 @@ export function AppCard({
   connected,
   approved,
   lastSeen,
-  onRemove,
+  removal,
+  onRemoved,
   hot = false,
   hue = 0,
 }: {
@@ -475,7 +470,8 @@ export function AppCard({
   approved: boolean;
   /** Unix seconds. */
   lastSeen: number;
-  onRemove: () => void;
+  removal: Removal;
+  onRemoved: () => void;
   hot?: boolean;
   /** The card's place in the palette, counted along the grid. */
   hue?: number;
@@ -502,14 +498,7 @@ export function AppCard({
       state={<StateWithRoute>{state}</StateWithRoute>}
       facts={[KINDS[deployment] ? t(KINDS[deployment]) : '', lastSeenOf(t, lastSeen)]}
       actions={
-        <Button
-          kind="secondary"
-          icon={<IconTrash />}
-          aria-label={t('instances.removeTitle', { name })}
-          onClick={onRemove}
-        >
-          {t('instances.remove')}
-        </Button>
+        <RemovalButton removal={removal} onRemoved={onRemoved} />
       }
     />
   );
@@ -523,7 +512,8 @@ export function AwayCard({
   name,
   deployment,
   lastSeen,
-  onRemove,
+  removal,
+  onRemoved,
   hot = false,
   hue = 0,
 }: {
@@ -533,7 +523,8 @@ export function AwayCard({
   deployment: string;
   /** Unix seconds. */
   lastSeen: number;
-  onRemove: () => void;
+  removal: Removal;
+  onRemoved: () => void;
   hot?: boolean;
   /** The card's place in the palette, counted along the grid. */
   hue?: number;
@@ -553,14 +544,7 @@ export function AwayCard({
       }
       facts={[KINDS[deployment] ? t(KINDS[deployment]) : '', lastSeenOf(t, lastSeen)]}
       actions={
-        <Button
-          kind="secondary"
-          icon={<IconTrash />}
-          aria-label={t('instances.removeTitle', { name })}
-          onClick={onRemove}
-        >
-          {t('instances.remove')}
-        </Button>
+        <RemovalButton removal={removal} onRemoved={onRemoved} />
       }
     />
   );
