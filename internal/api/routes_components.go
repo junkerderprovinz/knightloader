@@ -23,9 +23,9 @@ func registerComponents(reg *Registry, a *app.App) {
 		})
 
 	reg.Add(http.MethodGet, "/api/components/kit",
-		"what ParleyPort brings along, Yggdrasil and age, each with the version this build carries and its licence",
+		"what ParleyPort brings along, Yggdrasil and age, each with the version this build carries",
 		func(w http.ResponseWriter, r *http.Request) {
-			writeJSON(w, components.List())
+			writeJSON(w, kitComponents())
 		})
 
 	reg.Add(http.MethodGet, "/api/components/qbittorrent",
@@ -40,4 +40,20 @@ func registerComponents(reg *Registry, a *app.App) {
 			a.StartQBittorrent()
 			writeJSONStatus(w, http.StatusAccepted, a.QBittorrentStatus())
 		})
+}
+
+// kitComponent is a row of the Info page's Components card, which names a
+// program and its version and opens its repository.
+type kitComponent struct {
+	Name    string `json:"name"`
+	Version string `json:"version"`
+	RepoURL string `json:"repoUrl"`
+}
+
+func kitComponents() []kitComponent {
+	var out []kitComponent
+	for _, c := range components.List() {
+		out = append(out, kitComponent{Name: c.Name, Version: c.Version, RepoURL: c.RepoURL})
+	}
+	return out
 }
