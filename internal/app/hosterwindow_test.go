@@ -27,6 +27,7 @@ func TestEverySiteBehindABrowserCheckMayShowInTheHostersWindow(t *testing.T) {
 			hosts = append(hosts, s.Domains...)
 		}
 	}
+	hosts = append(hosts, "buzzheavier.com", "bzzhr.co", "bzzhr.to")
 	domains := browserCheckDomains()
 	for _, h := range hosts {
 		if !slices.Contains(domains, h) {

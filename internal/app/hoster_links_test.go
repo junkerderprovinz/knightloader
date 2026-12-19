@@ -25,6 +25,7 @@ var sameHosterFile = []struct {
 	{"mega", "https://mega.nz/file/AbCdEfGh#AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA", "https://mega.nz/#!AbCdEfGh!AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"},
 	{"mediafire", "https://www.mediafire.com/file/a1b2c3d4e5f6g7h/build.zip/file", "https://mediafire.com/?a1b2c3d4e5f6g7h"},
 	{"workupload", "https://workupload.com/file/TUcAcRxAyzq", "https://workupload.com/start/TUcAcRxAyzq"},
+	{"buzzheavier", "https://buzzheavier.com/5k85yhxnlu2v", "https://bzzhr.co/5k85yhxnlu2v/"},
 	{"krakenfiles", "https://krakenfiles.com/view/DP3nGKJNsX/file.html", "https://krakenfiles.com/embed-video/DP3nGKJNsX"},
 	{"filer", "https://filer.net/get/abcdefghijklmnop", "https://filer.net/dl/abcdefghijklmnop"},
 	{"turbobit", "https://turbobit.net/k3m9x2p7q1ab/Film.mkv.html", "https://turb.to/k3m9x2p7q1ab.html"},

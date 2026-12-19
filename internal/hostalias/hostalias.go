@@ -110,6 +110,9 @@ var canonical = map[string]string{
 
 	"goloady.com": "jumploads.com",
 
+	"bzzhr.co": "buzzheavier.com",
+	"bzzhr.to": "buzzheavier.com",
+
 	"mixdrop.co":        "mixdrop.ag",
 	"mixdrop.to":        "mixdrop.ag",
 	"mixdrop.top":       "mixdrop.ag",

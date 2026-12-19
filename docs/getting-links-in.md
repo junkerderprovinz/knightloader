@@ -1438,6 +1438,21 @@ A folder link goes to JDownloader, and so does a Sendspace login. A login
 there and a debrid service that carries Sendspace go first. With **Allow free
 downloads** off, a Sendspace link waits for one of them.
 
+## BuzzHeavier
+
+A `buzzheavier.com/…` link needs no JDownloader, and neither does one written
+with `bzzhr.co` or `bzzhr.to`. BuzzHeavier's pages sit behind a Cloudflare
+check, so KnightLoader reads them through its own browser (see
+[When a hoster asks for a browser check](#when-a-hoster-asks-for-a-browser-check)).
+The link collector shows the name and whether the file is still there. The
+download asks no captcha and no wait: KnightLoader takes the link of the
+page's faster server, and the file comes straight from BuzzHeavier's download
+server. When BuzzHeavier says it gets too many requests from your address, the
+task waits ten minutes.
+
+A folder link is not opened. A debrid service that carries BuzzHeavier goes
+first, and with **Allow free downloads** off a BuzzHeavier link waits for one.
+
 ## MoonDL and Anonfile
 
 MoonDL and Anonfile run the newer XFileSharing front end, which builds its

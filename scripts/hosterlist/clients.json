@@ -143,6 +143,18 @@
       "captcha": true
     },
     {
+      "id": "buzzheavier",
+      "name": "BuzzHeavier",
+      "package": "buzzheavier",
+      "domains": [
+        "buzzheavier.com",
+        "bzzhr.co",
+        "bzzhr.to"
+      ],
+      "login": false,
+      "captcha": false
+    },
+    {
       "id": "cdnplus",
       "name": "CDNPlus",
       "package": "xfs",

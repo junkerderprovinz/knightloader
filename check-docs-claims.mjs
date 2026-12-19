@@ -550,6 +550,7 @@ const RESOLVER_NAMES = {
   krakenfiles: 'Krakenfiles',
   extmatrix: 'ExtMatrix',
   vikingfile: 'VikingFile',
+  buzzheavier: 'BuzzHeavier',
   gigapeta: 'GigaPeta',
   upstore: 'Upstore',
   workupload: 'Workupload',
