@@ -1,5 +1,5 @@
 import { ApiError, request } from './client';
-import { awayList, behindList, memberList, type AwayInstance, type BehindDevice } from './away';
+import { awayList, behindList, memberList, routesOf, type AwayInstance, type BehindDevice, type Route } from './away';
 import type { RelaySibling } from './relayClient';
 import type { ServerConnection } from './types';
 
@@ -24,6 +24,8 @@ export interface GroupRoster {
   members: RelaySibling[] | null;
   /** The devices that did not follow the group into its fortress. */
   behind: BehindDevice[];
+  /** How the instance that answered reaches each of those, by id. */
+  routes: Record<string, Route>;
   /** The connection that answered. */
   from?: ServerConnection;
 }
@@ -33,7 +35,7 @@ function isApp(a: unknown): a is GroupApp {
   return !!o && typeof o.id === 'string' && (o.deployment === 'mobile' || o.deployment === 'extension');
 }
 
-const NOBODY: GroupRoster = { apps: [], away: null, members: null, behind: [] };
+const NOBODY: GroupRoster = { apps: [], away: null, members: null, behind: [], routes: {} };
 
 /**
  * fetchGroupRoster reads the group from the first of conns that answers, so
@@ -55,6 +57,7 @@ export async function fetchGroupRoster(conns: ServerConnection[]): Promise<Group
         away: awayList(r?.away),
         members: memberList(r?.members),
         behind: behindList(r?.behind),
+        routes: routesOf(r?.members),
         from: conn,
       };
     } catch (e) {

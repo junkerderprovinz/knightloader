@@ -1,11 +1,11 @@
 import { useCallback, useRef, useState, type ReactNode } from 'react';
 import { AppState, Image, StyleSheet, View, type StyleProp, type TextStyle } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
-import { errorText, setQueueHalted } from '../api/client';
+import { ApiError, errorText, fetchAbout, setQueueHalted, type InstanceAbout } from '../api/client';
 import { desktopLocked } from '../api/refusal';
 import type { GroupApp } from '../api/groupApps';
-import { followGroups } from '../api/groupSync';
-import { awayFor, type AwayInstance, type BehindDevice } from '../api/away';
+import { followGroups, type Reach } from '../api/groupSync';
+import { awayFor, type AwayInstance, type BehindDevice, type Route } from '../api/away';
 import { subscribeAllRelays, wakeRelayClients } from '../api/relayClient';
 import { memberOptions } from '../storage/relayIdentity';
 import { isolate } from '../i18n/bidi';
@@ -19,10 +19,11 @@ import { useT } from '../i18n/I18nContext';
 import IconBadge, { Gear, Plus, Restore } from '../components/IconBadge';
 import { useSettingsBackup } from '../components/BackupCard';
 import SpeedGraph from '../components/SpeedGraph';
-import { CardButton, DefaultBadge, EmptyState, GlimButton, StatusBadge, ThisDeviceBadge } from '../components/glim';
+import { CardButton, DefaultBadge, EmptyState, GlimButton, QuietBadge, StatusBadge, ThisDeviceBadge } from '../components/glim';
 import { aggregate, fetchInstanceStats, fmtBytes, fmtSpeed, type InstanceStats } from '../api/stats';
 import { Text } from '../components/Text';
 import { Arrive, MovingList } from '../components/Moving';
+import { openRemoteWindow, windowsOpen } from '../remote/openWindow';
 
 /**
  * The one line under an instance's name: the same four figures, in the same
@@ -114,6 +115,33 @@ function rgb(hex: string): { r: number; g: number; b: number } | null {
 
 type ConnStatus = 'checking' | 'online' | 'offline' | 'inactive' | 'locked';
 
+type T = ReturnType<typeof useT>['t'];
+
+const ROUTES: Record<Route, Parameters<T>[0]> = {
+  direct: 'instance.routeDirect',
+  relay: 'instance.routeRelay',
+  yggdrasil: 'instance.routeYggdrasil',
+};
+
+const KINDS: Partial<Record<string, Parameters<T>[0]>> = {
+  container: 'instance.kindContainer',
+  server: 'instance.kindServer',
+  desktop: 'instance.kindDesktop',
+};
+
+/** The line the web interface's card has under an instance's name: what it
+ *  runs on, what it is and its release. */
+function aboutLine(t: T, a: InstanceAbout | undefined): string {
+  if (!a) return '';
+  const kind = KINDS[a.kind];
+  return [a.system, kind ? t(kind) : '', a.version].filter(Boolean).join(' · ');
+}
+
+function openFailure(t: T, e: unknown): string {
+  if (e instanceof ApiError && e.code === 'instanceTooOld') return t('instance.remoteTooOld');
+  return t('instance.remoteFailed', { reason: errorText(t, e) });
+}
+
 // An extension dials the relay only while somebody uses it, so one that is not
 // live but approved is paired, not lost. A phone that is not live is away,
 // which is no fault.
@@ -191,7 +219,7 @@ export default function ConnectionsScreen({
   onRestored: () => void;
 }) {
   const { t, lang } = useT();
-  const { c, card, accent, corners, hueAt, rainbow } = useAppearance();
+  const { c, card, accent, corners, hueAt, rainbow, dark } = useAppearance();
   const top = useScreenTop();
   const wide = useWide();
   const [connections, setConnections] = useState<ServerConnection[]>([]);
@@ -217,6 +245,13 @@ export default function ConnectionsScreen({
   // old pairing closed.
   const [behind, setBehind] = useState<BehindDevice[]>([]);
   const [selfIds, setSelfIds] = useState<string[]>([]);
+  // What each instance says it is, asked once it answers, and how the
+  // instance the phone sees its group from reaches it, which opens its window.
+  const [about, setAbout] = useState<Record<string, InstanceAbout>>({});
+  const asked = useRef(new Set<string>());
+  const [reach, setReach] = useState<Record<string, Reach>>({});
+  const [opening, setOpening] = useState<string | null>(null);
+  const [openFailed, setOpenFailed] = useState<Record<string, string>>({});
 
   // The numbers behind every card and behind the summary above them. Polled
   // rather than streamed, since a socket per instance is a lot of machinery for
@@ -254,11 +289,21 @@ export default function ConnectionsScreen({
     const rows = await figures(list);
     show(rows);
     const reachable = rows.filter((r) => r.stats !== null).map((r) => r.conn);
+    for (const conn of reachable) {
+      if (asked.current.has(conn.id)) continue;
+      asked.current.add(conn.id);
+      fetchAbout(conn).then(
+        (a) => setAbout((was) => ({ ...was, [conn.id]: a })),
+        // An instance on a release without the route says nothing, as on the web.
+        () => {},
+      );
+    }
     reachable.sort((a, b) => Number(b.id === standard?.id) - Number(a.id === standard?.id));
     const groups = await followGroups(list, reachable);
     setApps(groups.apps);
     setAway(groups.away);
     setBehind(groups.behind);
+    setReach(groups.reach);
     if (!groups.changed) return;
     // The group gained or lost an instance, so the list is shown as it is now
     // and the new cards get their figures at once rather than in a round.
@@ -350,6 +395,26 @@ export default function ConnectionsScreen({
     onActivate(conn);
   };
 
+  const openWindow = async (conn: ServerConnection, via: Reach) => {
+    setOpening(conn.id);
+    setOpenFailed(({ [conn.id]: _, ...rest }) => rest);
+    try {
+      await openRemoteWindow(via.opener, conn.instanceId, {
+        title: t('instance.remoteTitle', { name: conn.name }),
+        close: t('common.close'),
+        background: c.bg,
+        surface: card.surface,
+        text: c.text,
+        accent,
+        light: !dark,
+      });
+    } catch (e) {
+      setOpenFailed((was) => ({ ...was, [conn.id]: openFailure(t, e) }));
+    } finally {
+      setOpening(null);
+    }
+  };
+
 
   return (
     <View style={[styles.container, { backgroundColor: c.bg }]}>
@@ -380,7 +445,7 @@ export default function ConnectionsScreen({
            takes from hueAt and the rainbow is such state: without them a
            palette change, or disco's walk, leaves the rows in their old
            colours. */
-        extraData={[stats, why, locked, away, behind, hueAt, rainbow.reactive, defaultId]}
+        extraData={[stats, why, locked, away, behind, hueAt, rainbow.reactive, defaultId, about, reach, opening, openFailed]}
         // The group's phones and extensions under the instances, in the same
         // cards. They are not pressable: there is nothing to open on a phone,
         // and taking one out of the group is done on an instance.
@@ -579,6 +644,8 @@ export default function ConnectionsScreen({
              hover on a phone, so "running" is this list's active state. */
           const laeuft = st != null && !st.halted && st.running > 0;
           const hue = hueAt(index);
+          const via = reach[item.instanceId];
+          const facts = aboutLine(t, about[item.id]);
           return (
             <Arrive style={styles.cell}>
               <CardButton
@@ -611,9 +678,15 @@ export default function ConnectionsScreen({
                         the urgency. */}
                     <View style={styles.rowBadges}>
                       {item.id === defaultId && <DefaultBadge />}
+                      {via && <QuietBadge label={t(ROUTES[via.route])} />}
                       <StatusBadge status={s} />
                     </View>
                   </View>
+                  {facts !== '' && (
+                    <Text style={[styles.rowUrl, { color: c.textMuted }]} numberOfLines={1}>
+                      {facts}
+                    </Text>
+                  )}
                   {/* What the instance is doing rather than where the connection
                       goes. The relay address is the same for every card in the
                       list, so it distinguishes nothing while taking the one line
@@ -638,10 +711,28 @@ export default function ConnectionsScreen({
                           ? why[item.id]
                           : statusLine(t, st)}
                   </FiguresLine>
+                  {openFailed[item.id] && (
+                    <Text style={[styles.rowUrl, { color: c.statusFailSolid }]} numberOfLines={3}>
+                      {openFailed[item.id]}
+                    </Text>
+                  )}
+                  {/* The instance's whole interface, seen from the instance the
+                      group is read from, as its card on the web opens it. A
+                      tap anywhere else on the card opens the downloads. */}
+                  {windowsOpen && via && s === 'online' && (
+                    <View style={styles.rowActions}>
+                      <GlimButton
+                        tone="quiet"
+                        label={t('instance.open')}
+                        busy={opening === item.id}
+                        onPress={() => void openWindow(item, via)}
+                      />
+                    </View>
+                  )}
                 </View>
                 {/* No delete here. A bin on every row of a list somebody taps to
-                    open is a mis-tap waiting to happen, and it competes with the
-                    only action the row has. It lives inside the instance, where
+                    open is a mis-tap waiting to happen, and it competes with what
+                    the row opens. It lives inside the instance, where
                     the thing being removed is what is on screen; see
                     DownloadsScreen. */}
               </CardButton>
@@ -783,6 +874,7 @@ const styles = StyleSheet.create({
   // stacked list: both halves of the tabular-numerals rule.
   rowUrl: { fontSize: TYPE.subline, marginTop: 2, fontVariant: ['tabular-nums'] },
   figures: { flexDirection: 'row' },
+  rowActions: { flexDirection: 'row', justifyContent: 'flex-end', marginTop: 8 },
   figuresRest: { flexShrink: 1 },
   figuresSpeed: { flexShrink: 0 },
   empty: { marginTop: 48 },

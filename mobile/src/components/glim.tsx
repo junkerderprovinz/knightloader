@@ -804,6 +804,17 @@ export function StatusBadge({
   );
 }
 
+/** A badge that names a fact rather than a state, such as the way to an
+ *  instance, grey like the badge of one that is away. */
+export function QuietBadge({ label }: { label: string }) {
+  const { c, corners } = useAppearance();
+  return (
+    <View style={[styles.statusBadge, { backgroundColor: c.surface2, ...corners.pill }]}>
+      <Text style={[styles.statusText, { color: c.textSub }]}>{label}</Text>
+    </View>
+  );
+}
+
 /** The small star on the card of the instance the app opens on and takes its
  *  look from, filled like a badge so it reads as one; a tap says what it means. */
 export function DefaultBadge() {
