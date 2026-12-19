@@ -11,7 +11,7 @@ import { useLabelMode } from '../lib/labelModes';
 import { useDialogMute, type DialogId } from '../lib/dialogmute';
 import { followExternal } from '../lib/external';
 import { useT } from '../lib/i18n';
-import { IconExternalLink, IconEye, IconEyeOff, IconFault, IconRetry } from '../lib/icons';
+import { IconClose, IconExternalLink, IconEye, IconEyeOff, IconFault, IconRetry } from '../lib/icons';
 import { openColorPickerPopover } from '../lib/colorPicker';
 import { useConfirm, useShake } from '../lib/useShake';
 import { isOnTop, openWindow } from '../lib/windowStack';
@@ -2126,6 +2126,7 @@ export function Modal({
   wide = false,
   widest = false,
   pick = false,
+  framed = false,
 }: {
   title: string;
   /** What the window is for, as the (i) in its title badge rather than a lead paragraph. */
@@ -2173,6 +2174,12 @@ export function Modal({
   /** A picker of brands, with the form of the one picked in the same window:
    *  its width and its room round the tiles are the pick window's (index.css). */
   pick?: boolean;
+  /**
+   * Takes the page but a margin and rings the window in the accent, so another
+   * instance's interface inside is never taken for this one. Its name is plain
+   * text in a top bar, with Close at the bar's end, and it has no footer.
+   */
+  framed?: boolean;
 }) {
   const { t } = useT();
   const dialogs = useDialogMute();
@@ -2236,7 +2243,11 @@ export function Modal({
           motion. Two windows in one app must not arrive in two ways. */}
       <div
         ref={card}
-        className={`glim-card ${hue !== undefined ? 'glim-hue ' : ''}glim-modal-card w-full flex flex-col ${pick ? 'glim-pick-window p-6 gap-6' : `p-5 gap-5 ${widest ? 'max-w-5xl' : wide ? 'max-w-3xl' : MODAL_WIDTH[height]}`} ${MODAL_HEIGHT[height]}`}
+        className={`glim-card ${hue !== undefined ? 'glim-hue ' : ''}glim-modal-card w-full flex flex-col ${
+          framed
+            ? 'h-[calc(100dvh-3rem)] max-w-none gap-4 p-4 ring-4 ring-accent'
+            : `${pick ? 'glim-pick-window p-6 gap-6' : `p-5 gap-5 ${widest ? 'max-w-5xl' : wide ? 'max-w-3xl' : MODAL_WIDTH[height]}`} ${MODAL_HEIGHT[height]}`
+        }`}
         style={{
           ...(hue !== undefined ? (hueVars(hue) as CSSProperties) : {}),
         }}
@@ -2250,10 +2261,21 @@ export function Modal({
             title as a badge, so one app does not carry two heading treatments.
             SectionTitle itself rather than a copy of its markup, which is the
             drift this file exists to prevent. */}
-        <SectionTitle id={titleId} hint={hint}>
-          {title}
-        </SectionTitle>
-        {height === 'content' ? (
+        {framed ? (
+          <div className="flex items-center justify-between gap-3">
+            <h2 id={titleId} className="min-w-0 truncate font-semibold text-stone-text">
+              {title}
+            </h2>
+            <Button kind="secondary" labelled icon={<IconClose />} title={t('common.close')} onClick={onClose} />
+          </div>
+        ) : (
+          <SectionTitle id={titleId} hint={hint}>
+            {title}
+          </SectionTitle>
+        )}
+        {framed ? (
+          <div className="flex min-h-0 flex-1 flex-col">{children}</div>
+        ) : height === 'content' ? (
           // No box of its own in a wide window, where the children are the
           // card's rows. As a bottom sheet it is the part that scrolls
           // (.glim-modal-body in index.css).

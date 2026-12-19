@@ -18,6 +18,7 @@ import {
   IconTrash,
 } from '../lib/icons';
 import { StatePill } from './StatePill';
+import { RemoteWindow } from './RemoteWindow';
 
 // What each kind of instance calls itself, keyed by what an instance reports
 // (api.instanceKind) and by what the two clients announce themselves as,
@@ -352,6 +353,7 @@ export function InstanceCard({
   route,
   base,
   onOpen,
+  remote,
   onRemove,
   onReach,
   hot = false,
@@ -371,6 +373,9 @@ export function InstanceCard({
   route?: string;
   base: string;
   onOpen?: () => void;
+  /** The member id whose whole interface Open shows in a window here while the
+   *  instance answers. onOpen stays the way while it does not. */
+  remote?: string;
   /** Opens the question that takes the instance out; without it the card has
    *  no such button, as the card of this instance has none. */
   onRemove?: () => void;
@@ -389,7 +394,9 @@ export function InstanceCard({
   const { t } = useT();
   const stats = usePeerStats(base);
   const [details, setDetails] = useState(false);
+  const [windowed, setWindowed] = useState(false);
   const online = local || (stats?.online ?? false);
+  const open = remote && online ? () => setWindowed(true) : onOpen;
   const waiting = !local && (stats?.waiting ?? false);
   const locked = !local && (stats?.locked ?? false);
   const answered = stats !== null;
@@ -437,8 +444,8 @@ export function InstanceCard({
         figures={figures}
         actions={
           <>
-            {onOpen && (
-              <Button kind="secondary" icon={<IconEye />} onClick={onOpen}>
+            {open && (
+              <Button kind="secondary" icon={<IconEye />} onClick={open}>
                 {t('instances.open')}
               </Button>
             )}
@@ -460,6 +467,7 @@ export function InstanceCard({
           </>
         }
       />
+      {windowed && remote && <RemoteWindow memberId={remote} name={name} onClose={() => setWindowed(false)} />}
       {details && (
         <Modal
           title={name}

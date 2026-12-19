@@ -323,15 +323,36 @@ describe('Instances', () => {
     expect(calls).toContain('DELETE /api/connect/apps/p1');
   });
 
-  it('shows no address on any card and still opens a member where it answers', async () => {
+  it('shows no address on any card and opens a member that answers in a window here', async () => {
     const open = vi.fn();
-    serve({ ...noGroup, active: true }, [
+    const calls = serve({ ...noGroup, active: true }, [
       { name: 'id-laptop', relayId: 'id-laptop', displayName: 'Laptop', address: 'http://192.168.20.86:8749' },
     ]);
     vi.stubGlobal('open', open);
     await draw();
     expect(host.textContent).not.toContain('192.168.20.86');
     expect(host.textContent).not.toContain(location.host);
+
+    const cards = [...host.querySelectorAll('button')].filter((b) => b.textContent === 'Open');
+    await act(async () => cards[1].click());
+    expect(calls).toContain('POST /api/connect/members/id-laptop/window');
+    expect(open).not.toHaveBeenCalled();
+  });
+
+  it('opens a member that does not answer where it said its interface is', async () => {
+    const open = vi.fn();
+    serve({ ...noGroup, active: true }, [
+      { name: 'id-laptop', relayId: 'id-laptop', displayName: 'Laptop', address: 'http://192.168.20.86:8749' },
+    ]);
+    const answered = fetch as unknown as (url: string, init?: RequestInit) => Promise<Response>;
+    vi.stubGlobal(
+      'fetch',
+      vi.fn((url: string, init?: RequestInit) =>
+        url.startsWith('/api/instances/id-laptop/') ? Promise.resolve(new Response('{}', { status: 502 })) : answered(url, init),
+      ),
+    );
+    vi.stubGlobal('open', open);
+    await draw();
 
     const cards = [...host.querySelectorAll('button')].filter((b) => b.textContent === 'Open');
     await act(async () => cards[1].click());

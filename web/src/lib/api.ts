@@ -4960,6 +4960,13 @@ export async function leaveFortress(): Promise<FortressState> {
   return json(await fetch('/api/fortress', { method: 'DELETE' }));
 }
 
+/** openInstanceWindow asks for the one-time address of an instance's remote
+ *  window and returns it from the root. A refusal throws an ApiError. */
+export async function openInstanceWindow(id: string): Promise<string> {
+  const r = await fetch(`/api/connect/members/${encodeURIComponent(id)}/window`, { method: 'POST' });
+  return withBase('/' + (await json<{ path: string }>(r)).path);
+}
+
 /** openFortressMember asks for a tab on a member's web interface and returns
  *  its path below the base path. A refusal throws an ApiError whose code GlimStone's
  *  openRefusalText has words for. */

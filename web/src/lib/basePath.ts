@@ -22,6 +22,14 @@ export function appAddress(): string {
   return location.origin + basePath();
 }
 
+/**
+ * inRemoteWindow reports whether this page is another instance's, shown in the
+ * remote window of an instance of its group, where no window opens in turn.
+ */
+export function inRemoteWindow(): boolean {
+  return /\/remote\/[0-9a-f]+\/[A-Z2-7]{26}$/.test(basePath());
+}
+
 /** socketURL is the WebSocket address of a route such as "/api/ws". */
 export function socketURL(path: string): string {
   const proto = location.protocol === 'https:' ? 'wss' : 'ws';

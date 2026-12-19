@@ -1,0 +1,55 @@
+import { useEffect, useState } from 'react';
+import { ApiError, openInstanceWindow } from '../lib/api';
+import { useT } from '../lib/i18n';
+import { Modal } from './ui';
+
+/** What a window's page may do. Without allow-same-origin it reaches nothing
+ *  of this interface: not its session, its other windows or this page. */
+const REMOTE_SANDBOX = 'allow-scripts allow-forms allow-downloads allow-popups';
+
+/**
+ * RemoteWindow shows another instance's whole interface, as if the browser
+ * stood in front of it, in a window as large as the page. The instance is
+ * asked once first, so one that cannot be opened says why in the window
+ * rather than in a frame.
+ */
+export function RemoteWindow({ memberId, name, onClose }: { memberId: string; name: string; onClose: () => void }) {
+  const { t } = useT();
+  const [state, setState] = useState<{ src?: string; failure?: unknown }>({});
+
+  useEffect(() => {
+    let live = true;
+    openInstanceWindow(memberId).then(
+      (src) => live && setState({ src }),
+      (failure: unknown) => live && setState({ failure }),
+    );
+    return () => {
+      live = false;
+    };
+  }, [memberId]);
+
+  return (
+    <Modal title={t('instances.remoteTitle', { name })} framed closeOnBackdrop={false} onClose={onClose}>
+      {state.failure !== undefined && (
+        <p role="alert" className="text-sm text-stone-textSub">
+          {openFailure(state.failure, t)}
+        </p>
+      )}
+      {state.src && (
+        <iframe
+          title={name}
+          src={state.src}
+          sandbox={REMOTE_SANDBOX}
+          referrerPolicy="no-referrer"
+          className="min-h-0 w-full flex-1 rounded-[var(--radius-control)] border-0"
+        />
+      )}
+    </Modal>
+  );
+}
+
+function openFailure(failure: unknown, t: ReturnType<typeof useT>['t']): string {
+  if (failure instanceof ApiError && failure.code === 'instanceTooOld') return t('instances.remoteTooOld');
+  if (failure instanceof ApiError && failure.code === 'instanceNeedsSignin') return t('instances.remoteNeedsSignin');
+  return t('instances.remoteFailed', { reason: failure instanceof Error ? failure.message : String(failure) });
+}
