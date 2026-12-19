@@ -5,7 +5,7 @@ import type { EventProgramRow } from './eventprograms';
 import type { Channel } from './eventtargets';
 import type { GlyphStyle, Layout, Light, Shape, ToneStrength } from './appearance';
 import type { Theme } from './theme';
-import { socketURL, withBase } from './basePath';
+import { inRemoteWindow, socketURL, withBase } from './basePath';
 import { type LiveStream, type StreamHandlers, openDesktopStream } from './desktop';
 
 export type TaskStatus =
@@ -5018,6 +5018,12 @@ export function connectWS(
   reportVisibility = false,
   onDown?: () => void,
 ): () => void {
+  // The window's way to the other instance carries no socket, so its lists
+  // poll from the start rather than knock every few seconds.
+  if (inRemoteWindow()) {
+    const down = setTimeout(() => onDown?.(), 0);
+    return () => clearTimeout(down);
+  }
   let stream: LiveStream | null = null;
   let closed = false;
   const sendVisibility = () => {
