@@ -2,6 +2,11 @@
 # Uploads a package to Microsoft Edge Add-ons and submits it for review.
 #
 #   edge-addons.sh <zip> <notes for certification>
+#   edge-addons.sh --draft <notes for certification>
+#
+# Edge takes no submission while it still reviews the one before, so a release
+# then leaves its package as the draft, and the --draft run submits that draft
+# once the review is over.
 #
 # Needs EDGE_CLIENT_ID and EDGE_API_KEY (Partner Center, Microsoft Edge,
 # Publish API) and EDGE_PRODUCT_ID. The product itself is created once by hand
@@ -30,8 +35,9 @@ start() {
   echo "${location##*/}"
 }
 
+# follow polls an operation until it leaves InProgress and prints its answer.
 follow() {
-  local url=$1 what=$2 answer status
+  local url=$1 answer status
   for _ in $(seq 60); do
     answer=$(curl --fail-with-body -sS "${auth[@]}" "$url")
     status=$(jq -r .status <<< "$answer")
@@ -39,15 +45,34 @@ follow() {
     sleep 10
   done
   echo "$answer"
-  if [ "$status" != Succeeded ]; then
-    echo "::error::Edge Add-ons: $what ended as $status."
-    exit 1
-  fi
 }
 
-op=$(start -H "Content-Type: application/zip" -X POST -T "$zip" "$api/submissions/draft/package")
-follow "$api/submissions/draft/package/operations/$op" "the upload"
+failed() {
+  echo "::error::Edge Add-ons: $1 ended as $(jq -r .status <<< "$2")."
+  exit 1
+}
+
+if [ "$1" != --draft ]; then
+  op=$(start -H "Content-Type: application/zip" -X POST -T "$zip" "$api/submissions/draft/package")
+  answer=$(follow "$api/submissions/draft/package/operations/$op")
+  echo "$answer"
+  [ "$(jq -r .status <<< "$answer")" = Succeeded ] || failed "the upload" "$answer"
+fi
 
 op=$(start -H "Content-Type: application/json" -X POST \
   -d "$(jq -n --arg notes "$notes" '{notes: $notes}')" "$api/submissions")
-follow "$api/submissions/operations/$op" "the submission"
+answer=$(follow "$api/submissions/operations/$op")
+echo "$answer"
+case "$(jq -r .status <<< "$answer") $(jq -r '.errorCode // ""' <<< "$answer")" in
+  "Succeeded "*) ;;
+  *" InProgressSubmission")
+    if [ "$1" = --draft ]; then
+      echo "::notice::Edge Add-ons still reviews the version before, so the draft waits another day."
+    else
+      echo "::warning::Edge Add-ons still reviews the version before, so this one waits as the draft. The daily Edge run submits it once that review is over."
+    fi ;;
+  *" NoModulesUpdated")
+    [ "$1" = --draft ] || failed "the submission" "$answer"
+    echo "::notice::No draft waits on Edge Add-ons." ;;
+  *) failed "the submission" "$answer" ;;
+esac
