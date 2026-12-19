@@ -1838,6 +1838,16 @@
       "captcha": true
     },
     {
+      "id": "uploadhaven",
+      "name": "UploadHaven",
+      "package": "uploadhaven",
+      "domains": [
+        "uploadhaven.com"
+      ],
+      "login": false,
+      "captcha": true
+    },
+    {
       "id": "uploadhive",
       "name": "UploadHive",
       "package": "xfs",

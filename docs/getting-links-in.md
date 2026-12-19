@@ -1470,6 +1470,20 @@ minutes and tries again.
 A debrid service that carries FuckingFast goes first, and with **Allow free
 downloads** off a FuckingFast link waits for one.
 
+## UploadHaven
+
+An `uploadhaven.com/download/…` link needs no JDownloader. The link collector
+shows the name, the size and whether the file is still there. A free download
+starts with a Cloudflare Turnstile captcha, which the phone app or one of your
+captcha accounts can answer, and a countdown of some fifteen seconds. The file
+then comes over one connection. UploadHaven makes an address wait between free
+downloads by running the countdown longer. When it runs past two minutes, the
+task waits that long and tries again.
+
+An UploadHaven login stays with JDownloader. A login there and a debrid
+service that carries UploadHaven go first, and with **Allow free downloads**
+off an UploadHaven link waits for one of them.
+
 ## MoonDL and Anonfile
 
 MoonDL and Anonfile run the newer XFileSharing front end, which builds its

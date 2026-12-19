@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title> UploadHaven - File Sharing Made Simple </title>
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+</head>
+<body id="page-top">
+<div class="container mt-2">
+        <form method="POST" action="{{.Action}}" accept-charset="UTF-8" class="downloadForm w-100" id="form-download"><input name="_token" type="hidden" value="{{.CSRF}}">
+            <input name="key" type="hidden" value="c53419b2b4f201474b31bf4428c9daa6">
+            <input name="time" type="hidden" value="1797717425">
+            <input name="hash" type="hidden" value="73a17a44c52ad8cdd43b750559ac9e7e">
+            
+                            <input type="hidden" name="claim" value="{{.Claim}}">
+                        <div class="uh-file-head">
+                <div class="uh-count-file">
+                    <svg class="uh-ring" aria-hidden="true" viewBox="0 0 72 72">
+                        <circle id="progressCircle" cx="36" cy="36" r="32"/>
+                    </svg>
+                    <svg class="uh-file-image" aria-hidden="true"><use href="#uh-zip"/></svg>
+                </div>
+                <div class="uh-file-meta">
+                    <h1 dir="auto">{{.Name}}</h1>
+                    <div class="uh-size">{{.Size}} <span aria-hidden="true">·</span> ZIP file </div>
+                </div>
+            </div>
+            <div class="uh-offers">
+                <div class="uh-panel uh-dl-time-box free">
+                    <div class="uh-tag">Free</div>
+                                        <div class="time">44 <span class="unit">min</span></div>
+                    <p class="uh-estimate">Estimated download time</p>
+                    <div class="uh-verification">
+                        
+                                                
+{{- if .SiteKey}}
+                                                    <div class="uh-challenge">
+                                <div class="cf-turnstile"
+                                     data-sitekey="{{.SiteKey}}"
+                                     data-callback="onTurnstileOK"
+                                     data-error-callback="onTurnstileErr"
+                                     data-expired-callback="onTurnstileExpired"
+                                     data-theme="dark" data-size="flexible"></div>
+                            </div>
+{{- end}}
+                                            </div>
+                    <button class="uh-action uh-dl-btn-free btn-submit-free btn-download-free" type="button" name="type" value="free" id="submitFree">
+                        <span class="spinner" id="spinnerIcon"></span>
+                        <svg class="dl-icon uh-glyph" aria-hidden="true"><use href="#uh-down"/></svg>
+                        <span id="btnText">
+                            <span>Free download in <span class="download-timer-seconds countdown">...</span></span>
+                            <span class="download-timer-msg"></span>
+                        </span>
+                    </button>
+                </div>
+                <div class="uh-panel uh-dl-time-box pro">
+                    <div class="uh-tag">Pro</div>
+                                        <div class="time">2 <span class="unit">min</span></div>
+                    <p class="uh-estimate">Estimated download time</p>
+                    <a href="https://uploadhaven.com/account/register?file={{.ID}}" class="uh-action uh-primary uh-dl-btn-pro btn-download-upgrade">
+                                                    Upgrade to Pro
+                                                <svg class="uh-glyph" aria-hidden="true"><use href="#uh-arrow"/></svg>
+                    </a>
+                </div>
+            </div>
+        </form>
+</div>
+<script>
+        const downloadLimitTriggered = {{.Limited}};
+        const buttonFree = $('.btn-submit-free');
+        const downloadTimerMsg = $('.download-timer-msg');
+        let seconds = {{.Seconds}};
+        function formatCountdown(totalSeconds) {
+            const minutes = ~~((totalSeconds % 3600) / 60);
+            const seconds = ~~totalSeconds % 60;
+            return ((minutes > 0) ? (String(minutes).padStart(2, '0') + 'm ') : '') + (seconds < 10 ? '0' : '') + seconds + 's';
+        }
+        const turnstileEnabled = true;
+        let turnstileReady = !turnstileEnabled; // if disabled, treat as ready
+        let countdownDone = false;
+</script>
+</body>
+</html>

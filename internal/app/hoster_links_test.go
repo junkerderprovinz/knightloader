@@ -26,6 +26,7 @@ var sameHosterFile = []struct {
 	{"mediafire", "https://www.mediafire.com/file/a1b2c3d4e5f6g7h/build.zip/file", "https://mediafire.com/?a1b2c3d4e5f6g7h"},
 	{"workupload", "https://workupload.com/file/TUcAcRxAyzq", "https://workupload.com/start/TUcAcRxAyzq"},
 	{"buzzheavier", "https://buzzheavier.com/5k85yhxnlu2v", "https://bzzhr.co/5k85yhxnlu2v/"},
+	{"uploadhaven", "https://uploadhaven.com/download/7c3e9a1f05b24d68a9e0c4f1b2d3e5a6", "http://www.uploadhaven.com/download/7c3e9a1f05b24d68a9e0c4f1b2d3e5a6/"},
 	{"fuckingfast", "https://fuckingfast.co/l4kpo9mhuo1v#Game.part01.rar", "http://www.fuckingfast.co/l4kpo9mhuo1v"},
 	{"krakenfiles", "https://krakenfiles.com/view/DP3nGKJNsX/file.html", "https://krakenfiles.com/embed-video/DP3nGKJNsX"},
 	{"filer", "https://filer.net/get/abcdefghijklmnop", "https://filer.net/dl/abcdefghijklmnop"},

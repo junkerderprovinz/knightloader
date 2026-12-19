@@ -552,6 +552,7 @@ const RESOLVER_NAMES = {
   vikingfile: 'VikingFile',
   buzzheavier: 'BuzzHeavier',
   fuckingfast: 'FuckingFast',
+  uploadhaven: 'UploadHaven',
   gigapeta: 'GigaPeta',
   upstore: 'Upstore',
   workupload: 'Workupload',
