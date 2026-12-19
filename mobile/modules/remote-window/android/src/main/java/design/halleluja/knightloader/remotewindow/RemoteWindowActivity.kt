@@ -151,13 +151,18 @@ class RemoteWindowActivity : Activity() {
     setContentView(column)
 
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-      onBackInvokedDispatcher.registerOnBackInvokedCallback(OnBackInvokedDispatcher.PRIORITY_DEFAULT) { finish() }
+      onBackInvokedDispatcher.registerOnBackInvokedCallback(OnBackInvokedDispatcher.PRIORITY_DEFAULT) { back() }
     }
     web.loadUrl(address.toString())
   }
 
   @Deprecated("Android 13 and later go through the back callback")
-  override fun onBackPressed() = finish()
+  override fun onBackPressed() = back()
+
+  /** Back goes to the window's previous page, and closes the window on its first. */
+  private fun back() {
+    if (::web.isInitialized && web.canGoBack()) web.goBack() else finish()
+  }
 
   /** A link out of the instance, such as its docs, belongs in the browser. */
   private fun view(uri: Uri) {
