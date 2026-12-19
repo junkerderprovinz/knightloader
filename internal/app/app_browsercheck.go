@@ -11,6 +11,7 @@ import (
 	"github.com/junkerderprovinz/knightloader/internal/hostalias"
 	"github.com/junkerderprovinz/knightloader/internal/httpx"
 	"github.com/junkerderprovinz/knightloader/internal/resolver/kvs"
+	"github.com/junkerderprovinz/knightloader/internal/resolver/moddb"
 	"github.com/junkerderprovinz/knightloader/internal/resolver/yetishare"
 	"github.com/junkerderprovinz/knightloader/internal/signinbrowser"
 )
@@ -18,7 +19,7 @@ import (
 // browserCheckDomains are the domains of the hosters behind a browser check,
 // which the hosters' window may show.
 func browserCheckDomains() []string {
-	var out []string
+	out := hostalias.Names(moddb.Host)
 	for _, s := range xfsSites {
 		if s.Browser {
 			out = append(out, hostalias.Names(s.Host)...)

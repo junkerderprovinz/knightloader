@@ -48,6 +48,7 @@ import (
 	"github.com/junkerderprovinz/knightloader/internal/resolver/mediafire"
 	"github.com/junkerderprovinz/knightloader/internal/resolver/mega"
 	"github.com/junkerderprovinz/knightloader/internal/resolver/mixdrop"
+	"github.com/junkerderprovinz/knightloader/internal/resolver/moddb"
 	"github.com/junkerderprovinz/knightloader/internal/resolver/onedrive"
 	"github.com/junkerderprovinz/knightloader/internal/resolver/onefichier"
 	"github.com/junkerderprovinz/knightloader/internal/resolver/pixeldrain"
@@ -231,8 +232,8 @@ func (a *App) rewireBackends() {
 		a.Registry.Register(xfs.Resolver{Site: site, Client: b.Client(), Premium: b.Premium})
 	}
 
-	// Pixeldrain, Gofile, Mediafire, Krakenfiles, Workupload, ExtMatrix and
-	// VikingFile, for free or with the key a stored Pixeldrain, Gofile or
+	// Pixeldrain, Gofile, Mediafire, Krakenfiles, Workupload, ExtMatrix,
+	// VikingFile and ModDB, for free or with the key a stored Pixeldrain, Gofile or
 	// ExtMatrix login holds, and the shares of Google Drive, Dropbox,
 	// OneDrive, WeTransfer, SwissTransfer, Filemail and Yandex Disk, and the
 	// videos of the Kernel Video Sharing sites.
@@ -767,7 +768,7 @@ type hosterClient struct {
 }
 
 // hosterClients returns the app's clients for Pixeldrain, Gofile, Mediafire,
-// Krakenfiles, Workupload, Jumploads, ExtMatrix, VikingFile, Mixdrop,
+// Krakenfiles, Workupload, Jumploads, ExtMatrix, VikingFile, ModDB, Mixdrop,
 // Streamtape, Sendspace, Google Drive, Dropbox, OneDrive, WeTransfer,
 // SwissTransfer, Filemail, Yandex Disk, iCloud Drive and the video sites
 // built on Kernel Video Sharing, made on first use.
@@ -787,6 +788,7 @@ func (a *App) hosterClients(eng hoster.Downloader) map[string]hosterClient {
 		em.Key = func() string { return a.hosterSecret("extmatrix.com") }
 		vf := vikingfile.NewClient(vikingfile.DefaultSite, hc)
 		jl := jumploads.NewClient(jumploads.DefaultSite, hc)
+		mdb := moddb.NewClient(moddb.DefaultSite, hc)
 		md := mixdrop.NewClient(mixdrop.DefaultSite, hc)
 		stp := streamtape.NewClient(streamtape.DefaultSite, hc)
 		ss := sendspace.NewClient(sendspace.DefaultSite, hc)
@@ -808,6 +810,7 @@ func (a *App) hosterClients(eng hoster.Downloader) map[string]hosterClient {
 			extmatrix.ResolverID:     {extmatrix.Resolver{Client: em}, a.hosterBackend("ExtMatrix", "extmatrix.com", em, eng)},
 			vikingfile.ResolverID:    {vikingfile.Resolver{Client: vf}, a.hosterBackend("VikingFile", "vikingfile.com", vf, eng)},
 			jumploads.ResolverID:     {jumploads.Resolver{Client: jl}, a.hosterBackend("Jumploads", "jumploads.com", jl, eng)},
+			moddb.ResolverID:         {moddb.Resolver{Client: mdb}, a.hosterBackend("ModDB", moddb.Host, mdb, eng)},
 			mixdrop.ResolverID:       {mixdrop.Resolver{Client: md}, a.hosterBackend("Mixdrop", "mixdrop.ag", md, eng)},
 			streamtape.ResolverID:    {streamtape.Resolver{Client: stp}, a.hosterBackend("Streamtape", "streamtape.com", stp, eng)},
 			sendspace.ResolverID:     {sendspace.Resolver{Client: ss}, a.hosterBackend("Sendspace", "sendspace.com", ss, eng)},
@@ -833,7 +836,7 @@ func (a *App) hosterClients(eng hoster.Downloader) map[string]hosterClient {
 var hosterClientIDs = map[string]bool{
 	pixeldrain.ResolverID: true, gofile.ResolverID: true, mediafire.ResolverID: true,
 	krakenfiles.ResolverID: true, workupload.ResolverID: true, jumploads.ResolverID: true, extmatrix.ResolverID: true, vikingfile.ResolverID: true,
-	mixdrop.ResolverID: true, streamtape.ResolverID: true, sendspace.ResolverID: true,
+	moddb.ResolverID: true, mixdrop.ResolverID: true, streamtape.ResolverID: true, sendspace.ResolverID: true,
 	googledrive.ResolverID: true, dropbox.ResolverID: true, onedrive.ResolverID: true,
 	wetransfer.ResolverID: true, swisstransfer.ResolverID: true, filemail.ResolverID: true, yandexdisk.ResolverID: true, icloud.ResolverID: true,
 	kvs.ResolverID: true,

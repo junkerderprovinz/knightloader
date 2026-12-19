@@ -503,7 +503,7 @@ KnightLoader checks it once more and takes it back if its client works with it.
 Some hosters sit behind Cloudflare or DDoS-Guard, which at times answer with
 a browser check ("Just a moment...") that only a browser running the page's
 scripts can pass. For the hosters that are known to do this, such as
-Florenfile, WayShare, Daofile and some Kernel Video Sharing sites,
+Florenfile, WayShare, Daofile, ModDB and some Kernel Video Sharing sites,
 KnightLoader then opens the page in its own browser in the background, lets
 the check run there and reads that hoster's pages through the browser for
 the next half hour. Nothing shows in the web interface, and the downloads,
@@ -1385,6 +1385,20 @@ VikingFile opens its file pages on mirror domains that change from time to
 time. KnightLoader follows a `vikingfile.com` link there, but leaves a link
 written with a mirror domain to the other backends. A VikingFile login stays
 with JDownloader, and a debrid service that carries VikingFile goes first.
+
+## ModDB
+
+A ModDB file link (`moddb.com/mods/…/downloads/…`, the same below a game or
+an addon, and the `moddb.com/downloads/start/…` link of its download button)
+needs no JDownloader. KnightLoader reads the file's page for its name and
+size, then the page that starts the download, and follows the mirror link
+there to the file. ModDB sits behind Cloudflare, so its pages are read
+through KnightLoader's browser when the check comes up (see
+[When a hoster asks for a browser check](#when-a-hoster-asks-for-a-browser-check)).
+A file that was removed fails as gone.
+
+A debrid service that carries ModDB goes first. With **Allow free
+downloads** off, a ModDB link waits for one.
 
 ## Jumploads
 

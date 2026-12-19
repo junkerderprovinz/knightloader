@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<title>{{.Title}} file - ModDB</title>
+	<meta charset="utf-8">
+	<meta property="og:title" content="{{.Title}} file" />
+	<meta property="og:site_name" content="ModDB" />
+	<meta property="og:type" content="download" /> 
+	<meta property="og:url" content="https://www.moddb.com{{.Path}}" /> 
+</head>
+<body>
+<div class="column span-300-alt first tabdownloads">	<div class="normalbox menubox" id="downloadsinfo">
+				<div class="normalcorner">
+			<div class="title">
+								<span class="options">
+					<a href="/mods/brutal-doom/downloads/add/#downloadsform" class="addicon"  title="Add file">Add file</a> <a href="/messages/ajax/action/?action=report&amp;sitearea=downloads&amp;siteareaid={{.ID}}" class="reporticon report" rel="nofollow" title="Report">Report</a>				</span>
+								<span class="heading">{{.Title}}</span>
+			</div>
+		</div>
+				<div class="inner">
+			<div class="body bodysimple">
+								<div class="tooltip"></div>
+																<div class="table tablemenu">
+										<div class="row clear">
+												<h5>Location</h5>
+						<span class="summary">
+							<a href="/games">Games</a> : <a href="/games/doom">Doom</a> : <a href="/games/doom/mods">Mods</a> : <a href="/mods/brutal-doom">Brutal Doom</a> : <a href="/mods/brutal-doom/downloads">Files</a>						</span>
+											</div>
+										<div class="row clear">
+												<h5>Filename</h5>
+						<span class="summary">
+							{{.Name}}						</span>
+											</div>
+										<div class="row clear">
+												<h5>Category</h5>
+						<span class="summary">
+							<a href="/mods/brutal-doom/downloads?filter=t&amp;category=2">Full Version</a>						</span>
+											</div>
+										<div class="row clear">
+												<h5>Uploader</h5>
+						<span class="summary">
+							<a href="/members/sergeant-mark-iv" class="verifiedicon" title="Mod Manager">Sergeant_Mark_IV</a>						</span>
+											</div>
+										<div class="row clear">
+												<h5>Added</h5>
+						<span class="summary">
+							<time datetime="2016-01-01T00:35:09+00:00">Dec 31st, 2015</time>						</span>
+											</div>
+										<div class="row clear">
+												<h5>Updated</h5>
+						<span class="summary">
+							<time datetime="2019-05-18T00:40:03+00:00">May 17th, 2019</time>						</span>
+											</div>
+										<div class="row clear">
+												<h5>Size</h5>
+						<span class="summary">
+							{{.Human}} ({{.Bytes}} bytes)						</span>
+											</div>
+										<div class="row clear">
+												<h5>Downloads</h5>
+						<span class="summary">
+							<a href="/statistics/data/visit/downloads/{{.ID}}" rel="iframe=true;innerHeight=525;innerWidth=830" class="thickbox" title="{{.Title}} Statistics">1,824,201 (113 today)</a>						</span>
+											</div>
+										<div class="row clear">
+												<h5>MD5 Hash</h5>
+						<span class="summary">
+							{{.MD5}}						</span>
+											</div>
+										<div class="row csstooltip clear" title="Share the file using this HTML">
+												<h5>Embed Button</h5>
+						<span class="summary">
+							<div id="downloadshowembed" style="display: none; padding: 5px 0;"></div><input type="text" name="" maxlength="500" value="&lt;a href=&quot;https://www.moddb.com{{.Path}}&quot; title=&quot;Download {{.Title}} - ModDB&quot; target=&quot;_blank&quot;&gt;&lt;img src=&quot;https://button.moddb.com/download/medium/{{.ID}}.png&quot; alt=&quot;{{.Title}}&quot; /&gt;&lt;/a&gt;" class="text" id="downloadembed"  />						</span>
+											</div>
+										<div class="row csstooltip clear" title="Embed the file using this HTML">
+												<h5>Embed Widget</h5>
+						<span class="summary">
+							<div id="downloadshowwidget" style="display: none; padding: 5px 0;"></div><input type="text" name="" maxlength="500" value="&lt;iframe width=&quot;600&quot; height=&quot;180&quot; src=&quot;https://www.moddb.com{{.Path}}/widget&quot; frameborder=&quot;0&quot;&gt;&lt;/iframe&gt;&lt;br&gt;&lt;a href=&quot;https://www.moddb.com{{.Path}}&quot;&gt;Download {{.Title}} - ModDB&lt;/a&gt;" class="text" id="downloadwidget"  />						</span>
+											</div>
+										<div class="row clear">
+						<a href="/downloads/start/{{.ID}}" class="button buttonlarge buttonfull thickbox" rel="iframe=true;innerHeight=380;innerWidth=700" title="Your download..." id="downloadmirrorstoggle"><span class="buttoncount">{{.Human}}</span><span class="buttontext">Download Now</span></a>					</div>
+									</div>
+							</div>
+		</div>
+</div>
+</body>
+</html>

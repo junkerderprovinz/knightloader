@@ -551,6 +551,7 @@ const RESOLVER_NAMES = {
   krakenfiles: 'Krakenfiles',
   extmatrix: 'ExtMatrix',
   vikingfile: 'VikingFile',
+  moddb: 'ModDB',
   gigapeta: 'GigaPeta',
   upstore: 'Upstore',
   workupload: 'Workupload',

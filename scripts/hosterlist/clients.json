@@ -1269,6 +1269,16 @@
       "captcha": true
     },
     {
+      "id": "moddb",
+      "name": "ModDB",
+      "package": "moddb",
+      "domains": [
+        "moddb.com"
+      ],
+      "login": false,
+      "captcha": false
+    },
+    {
       "id": "modsbase",
       "name": "ModsBase",
       "package": "xfs",

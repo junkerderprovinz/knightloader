@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<title>Your download is starting - ModDB</title>
+	<meta charset="utf-8">
+	<meta name="robots" content="noindex, nofollow" />
+	<link rel="canonical" href="https://www.moddb.com/downloads/{{.Slug}}" />
+</head>
+<body>
+<p>Wait for the download to begin, if it doesn't click the link to <a href="/downloads/mirror/{{.ID}}/{{.Mirror}}/{{.Hash}}">download {{.Name}}</a> or try another <a href="/downloads/start/{{.ID}}/all">mirror</a>.</p>
+<script>
+$(document).ready(function() { $(window).load(function() { setTimeout(function() { window.location.href="https://www.moddb.com/downloads/mirror/{{.ID}}/{{.Mirror}}/{{.Hash}}"; }, 5000); }); });
+</script>
+</body>
+</html>
