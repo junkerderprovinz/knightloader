@@ -551,6 +551,7 @@ const RESOLVER_NAMES = {
   extmatrix: 'ExtMatrix',
   vikingfile: 'VikingFile',
   buzzheavier: 'BuzzHeavier',
+  fuckingfast: 'FuckingFast',
   gigapeta: 'GigaPeta',
   upstore: 'Upstore',
   workupload: 'Workupload',

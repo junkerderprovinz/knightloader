@@ -722,6 +722,16 @@
       "captcha": true
     },
     {
+      "id": "fuckingfast",
+      "name": "FuckingFast",
+      "package": "fuckingfast",
+      "domains": [
+        "fuckingfast.co"
+      ],
+      "login": false,
+      "captcha": false
+    },
+    {
       "id": "gfxfile",
       "name": "GFXFile",
       "package": "yetishare",

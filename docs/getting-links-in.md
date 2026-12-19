@@ -1453,6 +1453,23 @@ task waits ten minutes.
 A folder link is not opened. A debrid service that carries BuzzHeavier goes
 first, and with **Allow free downloads** off a BuzzHeavier link waits for one.
 
+## FuckingFast
+
+A `fuckingfast.co/…` link needs no JDownloader. FitGirl's repacks often come
+as a long list of these links, one per part, with the part's file name after
+the `#`. KnightLoader names every part after its link as soon as it arrives,
+before it asks the site anything, and the link collector then shows the size
+and whether the part is still there. FuckingFast's pages sit behind a
+Cloudflare check, so KnightLoader reads them through its own browser (see
+[When a hoster asks for a browser check](#when-a-hoster-asks-for-a-browser-check)).
+There is no captcha. KnightLoader presses the page's download button the way
+the page does and hands the file's address to the download engine. When
+FuckingFast says the address sends too many requests, the task waits five
+minutes and tries again.
+
+A debrid service that carries FuckingFast goes first, and with **Allow free
+downloads** off a FuckingFast link waits for one.
+
 ## MoonDL and Anonfile
 
 MoonDL and Anonfile run the newer XFileSharing front end, which builds its

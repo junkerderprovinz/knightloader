@@ -11,6 +11,7 @@ import (
 	"github.com/junkerderprovinz/knightloader/internal/hostalias"
 	"github.com/junkerderprovinz/knightloader/internal/httpx"
 	"github.com/junkerderprovinz/knightloader/internal/resolver/buzzheavier"
+	"github.com/junkerderprovinz/knightloader/internal/resolver/fuckingfast"
 	"github.com/junkerderprovinz/knightloader/internal/resolver/kvs"
 	"github.com/junkerderprovinz/knightloader/internal/resolver/yetishare"
 	"github.com/junkerderprovinz/knightloader/internal/signinbrowser"
@@ -36,6 +37,7 @@ func browserCheckDomains() []string {
 		}
 	}
 	out = append(out, hostalias.Names(buzzheavier.Site)...)
+	out = append(out, fuckingfast.Site)
 	slices.Sort(out)
 	return slices.Compact(out)
 }
