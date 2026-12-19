@@ -56,6 +56,7 @@ import (
 	"github.com/junkerderprovinz/knightloader/internal/resolver/streamtape"
 	"github.com/junkerderprovinz/knightloader/internal/resolver/swisstransfer"
 	"github.com/junkerderprovinz/knightloader/internal/resolver/torbox"
+	"github.com/junkerderprovinz/knightloader/internal/resolver/transferit"
 	"github.com/junkerderprovinz/knightloader/internal/resolver/vikingfile"
 	"github.com/junkerderprovinz/knightloader/internal/resolver/wetransfer"
 	"github.com/junkerderprovinz/knightloader/internal/resolver/workupload"
@@ -234,8 +235,8 @@ func (a *App) rewireBackends() {
 	// Pixeldrain, Gofile, Mediafire, Krakenfiles, Workupload, ExtMatrix and
 	// VikingFile, for free or with the key a stored Pixeldrain, Gofile or
 	// ExtMatrix login holds, and the shares of Google Drive, Dropbox,
-	// OneDrive, WeTransfer, SwissTransfer, Yandex Disk and pCloud, and the
-	// videos of the Kernel Video Sharing sites.
+	// OneDrive, WeTransfer, SwissTransfer, transfer.it, Yandex Disk and
+	// pCloud, and the videos of the Kernel Video Sharing sites.
 	for _, h := range a.hosterClients(eng) {
 		a.Registry.Register(h.res)
 	}
@@ -769,8 +770,8 @@ type hosterClient struct {
 // hosterClients returns the app's clients for Pixeldrain, Gofile, Mediafire,
 // Krakenfiles, Workupload, Jumploads, ExtMatrix, VikingFile, Mixdrop,
 // Streamtape, Sendspace, Google Drive, Dropbox, OneDrive, WeTransfer,
-// SwissTransfer, Yandex Disk, pCloud, iCloud Drive and the video sites built
-// on Kernel Video Sharing, made on first use.
+// SwissTransfer, transfer.it, Yandex Disk, pCloud, iCloud Drive and the video
+// sites built on Kernel Video Sharing, made on first use.
 func (a *App) hosterClients(eng hoster.Downloader) map[string]hosterClient {
 	a.bmu.Lock()
 	defer a.bmu.Unlock()
@@ -795,6 +796,7 @@ func (a *App) hosterClients(eng hoster.Downloader) map[string]hosterClient {
 		od := onedrive.NewClient("", hc)
 		wt := wetransfer.NewClient(wetransfer.DefaultSite, hc)
 		st := swisstransfer.NewClient(swisstransfer.DefaultSite, hc)
+		ti := transferit.NewClient(transferit.DefaultAPI, hc)
 		yd := yandexdisk.NewClient(yandexdisk.DefaultAPI, hc)
 		pc := pcloud.NewClient(pcloud.DefaultAPI, pcloud.DefaultEUAPI, hc)
 		ic := icloud.NewClient(icloud.DefaultAPI, hc)
@@ -816,6 +818,7 @@ func (a *App) hosterClients(eng hoster.Downloader) map[string]hosterClient {
 			onedrive.ResolverID:      {onedrive.Resolver{Client: od}, a.hosterBackend("OneDrive", "onedrive.live.com", od, eng)},
 			wetransfer.ResolverID:    {wetransfer.Resolver{Client: wt}, a.hosterBackend("WeTransfer", "wetransfer.com", wt, eng)},
 			swisstransfer.ResolverID: {swisstransfer.Resolver{Client: st}, a.hosterBackend("SwissTransfer", "swisstransfer.com", st, eng)},
+			transferit.ResolverID:    {transferit.Resolver{Client: ti}, a.hosterBackend("transfer.it", transferit.Site, ti, eng)},
 			yandexdisk.ResolverID:    {yandexdisk.Resolver{Client: yd}, a.hosterBackend("Yandex Disk", yandexdisk.Site, yd, eng)},
 			pcloud.ResolverID:        {pcloud.Resolver{Client: pc}, a.hosterBackend("pCloud", pcloud.Site, pc, eng)},
 			icloud.ResolverID:        {icloud.Resolver{Client: ic}, a.hosterBackend("iCloud Drive", icloud.Site, ic, eng)},
@@ -836,8 +839,8 @@ var hosterClientIDs = map[string]bool{
 	mixdrop.ResolverID: true, streamtape.ResolverID: true, sendspace.ResolverID: true,
 	googledrive.ResolverID: true, dropbox.ResolverID: true, onedrive.ResolverID: true,
 	wetransfer.ResolverID: true, swisstransfer.ResolverID: true, yandexdisk.ResolverID: true, icloud.ResolverID: true,
-	pcloud.ResolverID: true,
-	kvs.ResolverID:    true,
+	pcloud.ResolverID: true, transferit.ResolverID: true,
+	kvs.ResolverID: true,
 }
 
 func init() {

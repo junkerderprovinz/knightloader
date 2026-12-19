@@ -1715,6 +1715,16 @@
       "captcha": true
     },
     {
+      "id": "transferit",
+      "name": "transfer.it",
+      "package": "transferit",
+      "domains": [
+        "transfer.it"
+      ],
+      "login": false,
+      "captcha": false
+    },
+    {
       "id": "tstorage",
       "name": "TStorage",
       "package": "xfs",

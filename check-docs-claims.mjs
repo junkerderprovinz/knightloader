@@ -547,6 +547,7 @@ const RESOLVER_NAMES = {
   onedrive: 'OneDrive',
   wetransfer: 'WeTransfer',
   swisstransfer: 'SwissTransfer',
+  transferit: 'transfer.it',
   krakenfiles: 'Krakenfiles',
   extmatrix: 'ExtMatrix',
   vikingfile: 'VikingFile',

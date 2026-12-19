@@ -23,6 +23,7 @@ import (
 	"github.com/junkerderprovinz/knightloader/internal/resolver/rapidgator"
 	"github.com/junkerderprovinz/knightloader/internal/resolver/sendspace"
 	"github.com/junkerderprovinz/knightloader/internal/resolver/streamtape"
+	"github.com/junkerderprovinz/knightloader/internal/resolver/transferit"
 	"github.com/junkerderprovinz/knightloader/internal/resolver/turbobit"
 	"github.com/junkerderprovinz/knightloader/internal/resolver/upstore"
 	"github.com/junkerderprovinz/knightloader/internal/resolver/vikingfile"
@@ -45,6 +46,7 @@ var hosterLinks = func() []func(string) (string, bool) {
 		upstore.Normalize, webshare.Normalize, alfafile.Normalize, icerbox.Normalize,
 		yandexdisk.Normalize, pcloud.Normalize, filefactory.Normalize, jumploads.Normalize,
 		mixdrop.Normalize, streamtape.Normalize, sendspace.Normalize, icloud.Normalize, kvs.Normalize,
+		transferit.Normalize,
 		megaLink,
 	}
 	for _, h := range keep2share.Hosts {

@@ -1554,6 +1554,21 @@ sender allowed, fail as gone.
 A debrid service that carries SwissTransfer goes first. With **Allow free
 downloads** off, a SwissTransfer link waits for one.
 
+## transfer.it
+
+A transfer.it link (`transfer.it/t/…`) needs no JDownloader. transfer.it is
+MEGA's transfer service, and KnightLoader asks MEGA's API about the transfer
+the way transfer.it's own page does. A transfer stages one task per file, and
+the folders it was sent in become packages. MEGA serves each file already
+decrypted, and KnightLoader opens at most five connections for it.
+
+A transfer locked with a password opens with the **Link password** given in
+the add-links form. An expired or deleted transfer fails as gone. When MEGA's
+transfer quota for your address is used up, the task waits as long as MEGA
+says, or half an hour, and tries again. A debrid service that carries
+transfer.it goes first. With **Allow free downloads** off, a transfer.it link
+waits for one.
+
 ## Yandex Disk
 
 A Yandex Disk link (`disk.yandex.ru/d/…`, also on `disk.yandex.com`,
