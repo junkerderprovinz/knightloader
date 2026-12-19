@@ -1701,6 +1701,16 @@
       "captcha": true
     },
     {
+      "id": "transfernow",
+      "name": "TransferNow",
+      "package": "transfernow",
+      "domains": [
+        "transfernow.net"
+      ],
+      "login": false,
+      "captcha": false
+    },
+    {
       "id": "tstorage",
       "name": "TStorage",
       "package": "xfs",

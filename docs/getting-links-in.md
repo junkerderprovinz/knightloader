@@ -1554,6 +1554,22 @@ sender allowed, fail as gone.
 A debrid service that carries SwissTransfer goes first. With **Allow free
 downloads** off, a SwissTransfer link waits for one.
 
+## TransferNow
+
+A TransferNow link (`transfernow.net/dl/…`, also on a sender's own
+`….transfernow.net` address and in the older `dltransfer?utm_source=…` form
+of TransferNow's emails) needs no JDownloader. A transfer stages one task per
+file under the transfer's name. TransferNow's pages sit behind a browser
+check and its API does not, so KnightLoader reads the transfer from the API
+and asks it for each file's signed link when the download starts.
+
+A transfer locked with a password lists its files without one, and they
+download with the **Link password** given in the add-links form. A transfer
+that has expired or was deleted fails as gone.
+
+A debrid service that carries TransferNow goes first. With **Allow free
+downloads** off, a TransferNow link waits for one.
+
 ## Yandex Disk
 
 A Yandex Disk link (`disk.yandex.ru/d/…`, also on `disk.yandex.com`,
