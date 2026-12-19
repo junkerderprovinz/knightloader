@@ -284,3 +284,18 @@ func TestJDSetupRetryIsRefusedWhereNothingSetsUpJD(t *testing.T) {
 		t.Fatalf("POST jd/setup during a setup = %d, want %d", code, http.StatusConflict)
 	}
 }
+
+func TestAboutNamesTheKindTheSystemAndTheRelease(t *testing.T) {
+	_, srv := lifecycleServer(t)
+	buildinfo.Deployment = "container"
+	t.Setenv("HOST_OS", "Unraid")
+
+	var about instanceAbout
+	if code := getJSON(t, srv.URL+"/api/system/about", &about); code != http.StatusOK {
+		t.Fatalf("GET about: %d", code)
+	}
+	want := instanceAbout{Kind: instanceKind(), System: "Unraid", Version: buildinfo.Version}
+	if about != want {
+		t.Errorf("about = %+v, want %+v", about, want)
+	}
+}

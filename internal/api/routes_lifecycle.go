@@ -11,6 +11,7 @@ import (
 	"github.com/junkerderprovinz/knightloader/internal/app"
 	"github.com/junkerderprovinz/knightloader/internal/buildinfo"
 	"github.com/junkerderprovinz/knightloader/internal/flatpak"
+	"github.com/junkerderprovinz/knightloader/internal/hostos"
 	"github.com/junkerderprovinz/knightloader/internal/update"
 )
 
@@ -49,7 +50,20 @@ var engineModules = []string{
 	"modernc.org/sqlite",
 }
 
+// instanceAbout is what the other instances of the group show under this
+// one's name.
+type instanceAbout struct {
+	Kind    string `json:"kind"`
+	System  string `json:"system"`
+	Version string `json:"version"`
+}
+
 func registerLifecycle(reg *Registry, a *app.App) {
+	reg.Add(http.MethodGet, "/api/system/about",
+		"what kind of instance this is, the system it runs on and its release, for the cards of the other instances",
+		func(w http.ResponseWriter, r *http.Request) {
+			writeJSON(w, instanceAbout{Kind: instanceKind(), System: hostos.Name(buildinfo.Deployment), Version: buildinfo.Version})
+		})
 	reg.Add(http.MethodGet, "/api/system/deployment",
 		"which build this is, and what quitting or restarting it actually does here",
 		func(w http.ResponseWriter, r *http.Request) {

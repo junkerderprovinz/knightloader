@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { BusyRing } from '@glimstone/react';
 import { ApiError, openInstanceWindow } from '../lib/api';
 import { useT } from '../lib/i18n';
 import { Modal } from './ui';
@@ -16,6 +17,7 @@ const REMOTE_SANDBOX = 'allow-scripts allow-forms allow-downloads allow-popups';
 export function RemoteWindow({ memberId, name, onClose }: { memberId: string; name: string; onClose: () => void }) {
   const { t } = useT();
   const [state, setState] = useState<{ src?: string; failure?: unknown }>({});
+  const [loaded, setLoaded] = useState(false);
 
   useEffect(() => {
     let live = true;
@@ -35,14 +37,24 @@ export function RemoteWindow({ memberId, name, onClose }: { memberId: string; na
           {openFailure(state.failure, t)}
         </p>
       )}
-      {state.src && (
-        <iframe
-          title={name}
-          src={state.src}
-          sandbox={REMOTE_SANDBOX}
-          referrerPolicy="no-referrer"
-          className="min-h-0 w-full flex-1 rounded-[var(--radius-control)] border-0"
-        />
+      {state.failure === undefined && (
+        <div className="relative flex min-h-0 flex-1">
+          {state.src && (
+            <iframe
+              title={name}
+              src={state.src}
+              sandbox={REMOTE_SANDBOX}
+              referrerPolicy="no-referrer"
+              onLoad={() => setLoaded(true)}
+              className={`min-h-0 w-full flex-1 rounded-[var(--radius-control)] border-0 ${loaded ? '' : 'invisible'}`}
+            />
+          )}
+          {!loaded && (
+            <div className="absolute inset-0 grid place-items-center">
+              <BusyRing size="large" label={t('common.loading')} />
+            </div>
+          )}
+        </div>
       )}
     </Modal>
   );

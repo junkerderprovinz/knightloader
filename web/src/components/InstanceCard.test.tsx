@@ -18,7 +18,8 @@ beforeEach(() => {
     'fetch',
     vi.fn(async (url: string) => {
       asked.push(url);
-      return new Response('[]', { headers: { 'Content-Type': 'application/json' } });
+      const body = url.endsWith('/system/about') ? JSON.stringify({ kind: 'container', system: 'Unraid', version: 'v3.1.6' }) : '[]';
+      return new Response(body, { headers: { 'Content-Type': 'application/json' } });
     }),
   );
   host = document.createElement('div');
@@ -46,11 +47,16 @@ it('polls a peer to tell whether it answers', async () => {
   expect(host.textContent).toContain('Connected');
 });
 
-it('names the kind of another instance once, by its badge', async () => {
+it('says under the name what another instance runs on, what it is and its release', async () => {
   await show(<InstanceCard entry="attic" name="Attic" base="/api/instances/attic" route="Direct" deployment="container" />);
-  expect(host.querySelector('[data-new="instance-kind"]')).not.toBeNull();
-  expect(host.textContent).toContain('Direct');
-  expect(host.textContent).not.toContain('Container');
+  expect(asked).toContain('/api/instances/attic/system/about');
+  expect(host.textContent).toContain('Unraid · Container · v3.1.6');
+});
+
+it('names the way to another instance in the badge beside its state', async () => {
+  await show(<InstanceCard entry="attic" name="Attic" base="/api/instances/attic" route="Yggdrasil" deployment="container" />);
+  expect(host.querySelector('[data-new="instance-route"]')?.textContent).toBe('Yggdrasil');
+  expect(host.querySelector('[data-new="instance-kind"]')).toBeNull();
 });
 
 it('lines up Details, Remove and Open at the end of the row', async () => {

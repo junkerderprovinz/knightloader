@@ -90,6 +90,9 @@ var groupRoutes = map[string]bool{
 	"GET /api/uistate/views": true,
 	"PUT /api/uistate/views": true,
 
+	// What the member's card says under its name.
+	"GET /api/system/about": true,
+
 	// The list and what the rows do. Showing a member's downloads without
 	// being able to stop them would be half a connection.
 	"GET /api/tasks":                     true,

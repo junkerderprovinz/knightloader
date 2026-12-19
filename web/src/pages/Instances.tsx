@@ -137,7 +137,8 @@ export function Instances({
   const memberOf = (p: Instance) => group?.members.find((m) => m.id === p.relayId);
   const routeOf = (p: Instance) => {
     const member = memberOf(p);
-    return member ? (member.direct ? t('pairing.direct') : t('pairing.viaRelay')) : '';
+    if (!member) return '';
+    return member.direct ? t('pairing.direct') : member.linked ? t('pairing.viaYggdrasil') : t('pairing.viaRelay');
   };
   entryNamed.current = (peer) => {
     const instance = shown.find((p) => p.name === peer || p.relayId === peer);

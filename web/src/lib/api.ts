@@ -1315,6 +1315,19 @@ const post = (path: string, body: unknown) =>
 export const apiBase = (instance: string): string =>
   instance ? `/api/instances/${encodeURIComponent(instance)}` : '/api';
 
+/** What an instance's card says under its name. */
+export interface InstanceAbout {
+  /** "container", "server" or "desktop". */
+  kind: string;
+  /** The system it runs on, such as "Unraid" or "Windows 11", '' when it cannot tell. */
+  system: string;
+  version: string;
+}
+
+export async function fetchAbout(base = '/api'): Promise<InstanceAbout> {
+  return json<InstanceAbout>(await fetch(`${base}/system/about`));
+}
+
 export async function fetchTasks(base = '/api'): Promise<Task[]> {
   return ((await json<OlderTask[]>(await fetch(`${base}/tasks`))) ?? []).map(parkedAsDisabled);
 }
@@ -4667,6 +4680,8 @@ export interface GroupMember {
   /** On this network, and on the same relay; a member can be both. */
   direct: boolean;
   relay: boolean;
+  /** A link punched past the relay carries its calls over Yggdrasil. */
+  linked?: boolean;
 }
 
 /** An instance of the group as it last announced itself. */

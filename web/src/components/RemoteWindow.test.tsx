@@ -92,6 +92,14 @@ it('shows the member in a sandboxed frame without a referrer', async () => {
   expect(frame.getAttribute('referrerpolicy')).toBe('no-referrer');
 });
 
+it("turns a ring until the member's interface has loaded in the frame", async () => {
+  await show(<RemoteWindow memberId={MEMBER} name="Cellar" onClose={() => {}} />);
+  const ring = () => document.querySelector('[role="dialog"] [data-glim="BusyRing"]');
+  expect(ring()).not.toBeNull();
+  await act(async () => document.querySelector('iframe')!.dispatchEvent(new Event('load')));
+  expect(ring()).toBeNull();
+});
+
 it('names the member as plain text with Close at the end of the top bar', async () => {
   await show(<RemoteWindow memberId={MEMBER} name="Cellar" onClose={() => {}} />);
   const title = [...document.querySelectorAll('h2')].find((h) => h.textContent === 'Remote Control: Cellar')!;
