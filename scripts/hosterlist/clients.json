@@ -1311,6 +1311,16 @@
       "captcha": true
     },
     {
+      "id": "nexusmods",
+      "name": "Nexus Mods",
+      "package": "nexusmods",
+      "domains": [
+        "nexusmods.com"
+      ],
+      "login": true,
+      "captcha": false
+    },
+    {
       "id": "nitroflare",
       "package": "nitroflare",
       "domains": [

@@ -5,8 +5,8 @@ package app
 // (ownLoginState), and the client ranks at the login's row of the priority
 // card through its resolver's LoginHost (see dynamicPrio). Three kinds share
 // that path: the hosters downloaded on a premium login only (ownHoster), the
-// XFileSharing sites (app_xfs.go), and Pixeldrain, Gofile and ExtMatrix, whose
-// login is an API key (keyLogins).
+// XFileSharing sites (app_xfs.go), and Pixeldrain, Gofile, ExtMatrix and Nexus
+// Mods, whose login is an API key (keyLogins).
 
 import (
 	"context"
@@ -158,7 +158,7 @@ func ownSite(host string) bool {
 
 // keyLogins are the hosts whose stored login is an API key or token
 // KnightLoader's own client sends along (see hosterSecret).
-var keyLogins = map[string]bool{"pixeldrain.com": true, "gofile.io": true, "extmatrix.com": true}
+var keyLogins = map[string]bool{"pixeldrain.com": true, "gofile.io": true, "extmatrix.com": true, "nexusmods.com": true}
 
 // ownLogin reports whether KnightLoader signs in to host with its own client
 // rather than handing the login to JD.

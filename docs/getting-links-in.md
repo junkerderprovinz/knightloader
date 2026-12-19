@@ -1386,6 +1386,29 @@ time. KnightLoader follows a `vikingfile.com` link there, but leaves a link
 written with a mirror domain to the other backends. A VikingFile login stays
 with JDownloader, and a debrid service that carries VikingFile goes first.
 
+## Nexus Mods
+
+Nexus Mods links need no JDownloader with a premium membership. Add a Nexus
+Mods login under **Hoster accounts** on the Accounts page with the personal
+API key from the API access tab of your Nexus Mods account as the password.
+The user name does not matter. The key stays with KnightLoader and is not
+handed to JDownloader.
+
+A file link (`nexusmods.com/…/mods/…?tab=files&file_id=…`) downloads from the
+server you put first in your Nexus Mods download settings, and the link
+collector shows its name and size. A mod link (`nexusmods.com/…/mods/…`)
+stages one task per current file of the mod under the mod's name, leaving out
+old and archived versions as the mod page does. With a key stored, Nexus Mods
+links rank where the login's row sits on the priority card.
+
+Nexus Mods hands out download links through its API to premium members only,
+and a free member starts each download on the website. With a free account,
+leave the key out: the links then go to a debrid service that carries Nexus
+Mods or to JDownloader. A key Nexus Mods refuses, or a free member's key,
+fails the download and says so. Each key may make 2,500 API requests a day
+and then 100 an hour. When they run out, the task waits until the hour is
+over, with the reason on its row.
+
 ## Jumploads
 
 A `jumploads.com/file/…` link needs no JDownloader, and neither does one

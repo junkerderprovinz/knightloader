@@ -549,6 +549,7 @@ const RESOLVER_NAMES = {
   swisstransfer: 'SwissTransfer',
   transfernow: 'TransferNow',
   filesfm: 'Files.fm',
+  nexusmods: 'Nexus Mods',
   krakenfiles: 'Krakenfiles',
   extmatrix: 'ExtMatrix',
   vikingfile: 'VikingFile',

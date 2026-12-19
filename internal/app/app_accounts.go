@@ -48,6 +48,7 @@ import (
 	"github.com/junkerderprovinz/knightloader/internal/resolver/mediafire"
 	"github.com/junkerderprovinz/knightloader/internal/resolver/mega"
 	"github.com/junkerderprovinz/knightloader/internal/resolver/mixdrop"
+	"github.com/junkerderprovinz/knightloader/internal/resolver/nexusmods"
 	"github.com/junkerderprovinz/knightloader/internal/resolver/onedrive"
 	"github.com/junkerderprovinz/knightloader/internal/resolver/onefichier"
 	"github.com/junkerderprovinz/knightloader/internal/resolver/pixeldrain"
@@ -234,9 +235,10 @@ func (a *App) rewireBackends() {
 
 	// Pixeldrain, Gofile, Mediafire, Krakenfiles, Workupload, ExtMatrix,
 	// VikingFile and Files.fm, for free or with the key a stored Pixeldrain,
-	// Gofile or ExtMatrix login holds, and the shares of Google Drive,
-	// Dropbox, OneDrive, WeTransfer, SwissTransfer, TransferNow and Yandex
-	// Disk, and the videos of the Kernel Video Sharing sites.
+	// Gofile or ExtMatrix login holds, Nexus Mods with the key of its login,
+	// and the shares of Google Drive, Dropbox, OneDrive, WeTransfer,
+	// SwissTransfer, TransferNow and Yandex Disk, and the videos of the
+	// Kernel Video Sharing sites.
 	for _, h := range a.hosterClients(eng) {
 		a.Registry.Register(h.res)
 	}
@@ -769,9 +771,9 @@ type hosterClient struct {
 
 // hosterClients returns the app's clients for Pixeldrain, Gofile, Mediafire,
 // Krakenfiles, Workupload, Jumploads, ExtMatrix, VikingFile, Mixdrop,
-// Streamtape, Sendspace, Files.fm, Google Drive, Dropbox, OneDrive,
-// WeTransfer, SwissTransfer, TransferNow, Yandex Disk, iCloud Drive and the
-// video sites built on Kernel Video Sharing, made on first use.
+// Streamtape, Sendspace, Files.fm, Nexus Mods, Google Drive, Dropbox,
+// OneDrive, WeTransfer, SwissTransfer, TransferNow, Yandex Disk, iCloud Drive
+// and the video sites built on Kernel Video Sharing, made on first use.
 func (a *App) hosterClients(eng hoster.Downloader) map[string]hosterClient {
 	a.bmu.Lock()
 	defer a.bmu.Unlock()
@@ -792,6 +794,8 @@ func (a *App) hosterClients(eng hoster.Downloader) map[string]hosterClient {
 		stp := streamtape.NewClient(streamtape.DefaultSite, hc)
 		ss := sendspace.NewClient(sendspace.DefaultSite, hc)
 		ff := filesfm.NewClient(filesfm.DefaultSite, filesfm.DefaultAPI, hc)
+		nm := nexusmods.NewClient(nexusmods.DefaultAPI, hc)
+		nm.Key = func() string { return a.hosterSecret(nexusmods.Site) }
 		gd := googledrive.NewClient(googledrive.DefaultSites, hc)
 		db := dropbox.NewClient(dropbox.DefaultSite, hc)
 		od := onedrive.NewClient("", hc)
@@ -814,6 +818,7 @@ func (a *App) hosterClients(eng hoster.Downloader) map[string]hosterClient {
 			streamtape.ResolverID:    {streamtape.Resolver{Client: stp}, a.hosterBackend("Streamtape", "streamtape.com", stp, eng)},
 			sendspace.ResolverID:     {sendspace.Resolver{Client: ss}, a.hosterBackend("Sendspace", "sendspace.com", ss, eng)},
 			filesfm.ResolverID:       {filesfm.Resolver{Client: ff}, a.hosterBackend("Files.fm", "files.fm", ff, eng)},
+			nexusmods.ResolverID:     {nexusmods.Resolver{Client: nm}, a.hosterBackend("Nexus Mods", nexusmods.Site, nm, eng)},
 			googledrive.ResolverID:   {googledrive.Resolver{Client: gd}, a.hosterBackend("Google Drive", "drive.google.com", gd, eng)},
 			dropbox.ResolverID:       {dropbox.Resolver{Client: db}, a.hosterBackend("Dropbox", "dropbox.com", db, eng)},
 			onedrive.ResolverID:      {onedrive.Resolver{Client: od}, a.hosterBackend("OneDrive", "onedrive.live.com", od, eng)},
@@ -836,7 +841,7 @@ func (a *App) hosterClients(eng hoster.Downloader) map[string]hosterClient {
 var hosterClientIDs = map[string]bool{
 	pixeldrain.ResolverID: true, gofile.ResolverID: true, mediafire.ResolverID: true,
 	krakenfiles.ResolverID: true, workupload.ResolverID: true, jumploads.ResolverID: true, extmatrix.ResolverID: true, vikingfile.ResolverID: true,
-	mixdrop.ResolverID: true, streamtape.ResolverID: true, sendspace.ResolverID: true, filesfm.ResolverID: true,
+	mixdrop.ResolverID: true, streamtape.ResolverID: true, sendspace.ResolverID: true, filesfm.ResolverID: true, nexusmods.ResolverID: true,
 	googledrive.ResolverID: true, dropbox.ResolverID: true, onedrive.ResolverID: true,
 	wetransfer.ResolverID: true, swisstransfer.ResolverID: true, transfernow.ResolverID: true, yandexdisk.ResolverID: true, icloud.ResolverID: true,
 	kvs.ResolverID: true,
