@@ -1554,6 +1554,25 @@ sender allowed, fail as gone.
 A debrid service that carries SwissTransfer goes first. With **Allow free
 downloads** off, a SwissTransfer link waits for one.
 
+## Filemail
+
+A Filemail link (`filemail.com/d/…`, also on `app.filemail.com` and the
+`/t/…` links a company account sends) needs no JDownloader. A transfer stages
+one task per file in a package named after the transfer's subject.
+KnightLoader asks the API Filemail's own download page reads, for the
+transfer and its file list, and each file downloads from the link that list
+hands out. A transfer opens into at most 1,000 files, as many as the download
+page lists at once.
+
+A transfer locked with a password opens with the **Link password** given in
+the add-links form. After several wrong passwords Filemail only opens the
+transfer in a browser, past a captcha, and the task fails and says so. An
+expired or deleted transfer fails as gone, and one whose sender closed it to
+downloads fails and says so.
+
+A debrid service that carries Filemail goes first. With **Allow free
+downloads** off, a Filemail link waits for one.
+
 ## Yandex Disk
 
 A Yandex Disk link (`disk.yandex.ru/d/…`, also on `disk.yandex.com`,

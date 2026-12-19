@@ -599,6 +599,17 @@
       "captcha": true
     },
     {
+      "id": "filemail",
+      "name": "Filemail",
+      "package": "filemail",
+      "domains": [
+        "filemail.com",
+        "app.filemail.com"
+      ],
+      "login": false,
+      "captcha": false
+    },
+    {
       "id": "fileq",
       "name": "FileQ",
       "package": "xfs",

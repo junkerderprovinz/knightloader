@@ -1,0 +1,13 @@
+{
+  "validationerrors": [
+    {
+      "propertyName": "id",
+      "errorCode": "InvalidParameter",
+      "errorMessage": "invalid download page id - first part of the id must be one of: d,t,r"
+    }
+  ],
+  "responsestatus": "InvalidParameter",
+  "errorid": "5b0c6f0e-0000-4000-8000-000000000003",
+  "errormessage": "id --> [InvalidParameter] invalid download page id - first part of the id must be one of: d,t,r",
+  "errorcode": 1002
+}
