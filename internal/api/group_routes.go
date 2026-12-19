@@ -29,6 +29,11 @@ var groupRoutes = map[string]bool{
 	"GET /api/instances":        true,
 	"GET /api/remote-access":    true,
 
+	// A request of a window another instance opened here. The handler
+	// answers an approved instance alone.
+	"GET " + remotePeerPath:  true,
+	"POST " + remotePeerPath: true,
+
 	// The phones and browsers of the group, which the phone app and the
 	// extension list beside the instances.
 	"GET /api/group/apps": true,
