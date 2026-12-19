@@ -1438,6 +1438,22 @@ A folder link goes to JDownloader, and so does a Sendspace login. A login
 there and a debrid service that carries Sendspace go first. With **Allow free
 downloads** off, a Sendspace link waits for one of them.
 
+## 4shared
+
+A 4shared file link (`4shared.com/file/…`, and the `audio`, `video`, `mp3`,
+`get` and other forms, also on `4s.io`) needs no JDownloader. The link
+collector shows the name, the size and whether the file is still there. The
+download sits out the page's countdown of about twenty seconds and then takes
+the link the page holds for a free download, with no captcha. When 4shared
+says the address has used up its free traffic, the task waits an hour and
+tries again.
+
+A file locked with a password, or one 4shared lets only signed-in users
+download, fails with that reason. Folder links, the old links with a long
+number in them and a 4shared login go to JDownloader. A login there and a
+debrid service that carries 4shared go first. With **Allow free downloads**
+off, a 4shared link waits for one of them.
+
 ## MoonDL and Anonfile
 
 MoonDL and Anonfile run the newer XFileSharing front end, which builds its

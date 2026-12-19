@@ -36,6 +36,7 @@ import (
 	"github.com/junkerderprovinz/knightloader/internal/resolver/debrid"
 	"github.com/junkerderprovinz/knightloader/internal/resolver/dropbox"
 	"github.com/junkerderprovinz/knightloader/internal/resolver/extmatrix"
+	"github.com/junkerderprovinz/knightloader/internal/resolver/fourshared"
 	"github.com/junkerderprovinz/knightloader/internal/resolver/gofile"
 	"github.com/junkerderprovinz/knightloader/internal/resolver/googledrive"
 	"github.com/junkerderprovinz/knightloader/internal/resolver/hostheaders"
@@ -769,9 +770,9 @@ type hosterClient struct {
 
 // hosterClients returns the app's clients for Pixeldrain, Gofile, Mediafire,
 // Krakenfiles, Workupload, Jumploads, ExtMatrix, VikingFile, Mixdrop,
-// Streamtape, Sendspace, Google Drive, Dropbox, OneDrive, WeTransfer,
-// SwissTransfer, transfer.it, Yandex Disk, pCloud, iCloud Drive and the video
-// sites built on Kernel Video Sharing, made on first use.
+// Streamtape, Sendspace, 4shared, Google Drive, Dropbox, OneDrive,
+// WeTransfer, SwissTransfer, transfer.it, Yandex Disk, pCloud, iCloud Drive
+// and the video sites built on Kernel Video Sharing, made on first use.
 func (a *App) hosterClients(eng hoster.Downloader) map[string]hosterClient {
 	a.bmu.Lock()
 	defer a.bmu.Unlock()
@@ -791,6 +792,7 @@ func (a *App) hosterClients(eng hoster.Downloader) map[string]hosterClient {
 		md := mixdrop.NewClient(mixdrop.DefaultSite, hc)
 		stp := streamtape.NewClient(streamtape.DefaultSite, hc)
 		ss := sendspace.NewClient(sendspace.DefaultSite, hc)
+		fs := fourshared.NewClient(fourshared.DefaultSite, hc)
 		gd := googledrive.NewClient(googledrive.DefaultSites, hc)
 		db := dropbox.NewClient(dropbox.DefaultSite, hc)
 		od := onedrive.NewClient("", hc)
@@ -813,6 +815,7 @@ func (a *App) hosterClients(eng hoster.Downloader) map[string]hosterClient {
 			mixdrop.ResolverID:       {mixdrop.Resolver{Client: md}, a.hosterBackend("Mixdrop", "mixdrop.ag", md, eng)},
 			streamtape.ResolverID:    {streamtape.Resolver{Client: stp}, a.hosterBackend("Streamtape", "streamtape.com", stp, eng)},
 			sendspace.ResolverID:     {sendspace.Resolver{Client: ss}, a.hosterBackend("Sendspace", "sendspace.com", ss, eng)},
+			fourshared.ResolverID:    {fourshared.Resolver{Client: fs}, a.hosterBackend("4shared", fourshared.Site, fs, eng)},
 			googledrive.ResolverID:   {googledrive.Resolver{Client: gd}, a.hosterBackend("Google Drive", "drive.google.com", gd, eng)},
 			dropbox.ResolverID:       {dropbox.Resolver{Client: db}, a.hosterBackend("Dropbox", "dropbox.com", db, eng)},
 			onedrive.ResolverID:      {onedrive.Resolver{Client: od}, a.hosterBackend("OneDrive", "onedrive.live.com", od, eng)},
@@ -839,7 +842,7 @@ var hosterClientIDs = map[string]bool{
 	mixdrop.ResolverID: true, streamtape.ResolverID: true, sendspace.ResolverID: true,
 	googledrive.ResolverID: true, dropbox.ResolverID: true, onedrive.ResolverID: true,
 	wetransfer.ResolverID: true, swisstransfer.ResolverID: true, yandexdisk.ResolverID: true, icloud.ResolverID: true,
-	pcloud.ResolverID: true, transferit.ResolverID: true,
+	pcloud.ResolverID: true, transferit.ResolverID: true, fourshared.ResolverID: true,
 	kvs.ResolverID: true,
 }
 

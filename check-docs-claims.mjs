@@ -560,6 +560,7 @@ const RESOLVER_NAMES = {
   mixdrop: 'Mixdrop',
   streamtape: 'Streamtape',
   sendspace: 'Sendspace',
+  fourshared: '4shared',
   icloud: 'iCloud Drive',
   kvs: 'Kernel Video Sharing',
   // The package is named after the shape it needs (list a tree, ask a size,

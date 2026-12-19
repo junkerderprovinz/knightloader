@@ -710,6 +710,18 @@
       "captcha": true
     },
     {
+      "id": "fourshared",
+      "name": "4shared",
+      "package": "fourshared",
+      "domains": [
+        "4shared.com",
+        "4s.io",
+        "4shared-china.com"
+      ],
+      "login": false,
+      "captcha": false
+    },
+    {
       "id": "gfxfile",
       "name": "GFXFile",
       "package": "yetishare",
