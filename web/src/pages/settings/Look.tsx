@@ -222,7 +222,6 @@ const LABEL_AXIS_NAMES: Record<LabelAxis, TranslationKey> = {
   buttons: 'settings.labels.buttons',
   sidebar: 'settings.labels.sidebar',
   tabs: 'settings.labels.tabs',
-  bottombar: 'settings.labels.bottombar',
 };
 
 const LABEL_MODE_NAMES: Record<LabelMode, TranslationKey> = {
@@ -350,12 +349,7 @@ export function Look({ section = 'general' }: { section?: LookSection } = {}) {
     buttons: useLabelMode('buttons'),
     sidebar: useLabelMode('sidebar'),
     tabs: useLabelMode('tabs'),
-    bottombar: useLabelMode('bottombar'),
   };
-  // The desktop app's window is never narrow enough for the phone layout
-  // (desktop/main.go), so the bottom bar's row would set something it never
-  // draws there.
-  const labelAxes = isDesktop() ? LABEL_AXES.filter((a) => a !== 'bottombar') : LABEL_AXES;
 
   // Motion intensity is per-browser too, and so is the list's row height.
   const [motion, setMotion] = useState<Motion>(readCachedMotionIntensity);
@@ -726,25 +720,19 @@ export function Look({ section = 'general' }: { section?: LookSection } = {}) {
 
       {/* How much of each kind of control is drawn, one selector per kind. It
           writes through the store as well as the draft, since the sidebar
-          renders outside this page's provider (lib/labelModes.ts). The sidebar
-          draws as the rail or as the bar, never both, so each of those two
-          rows does nothing at the other width and says so. */}
+          renders outside this page's provider (lib/labelModes.ts). The
+          sidebar's row does nothing where the bar stands in for the rail, and
+          says so. */}
       {appearance && (
       <Card hue={1} data-new="button-labels" className="flex flex-col gap-4">
         <SectionTitle hint={t('settings.labelsHint')}>
           {t('settings.labels')}
         </SectionTitle>
-        {labelAxes.map((axis) => (
+        {LABEL_AXES.map((axis) => (
           <SettingRow
             key={axis}
             label={t(LABEL_AXIS_NAMES[axis])}
-            hint={
-              axis === 'sidebar'
-                ? t('settings.axisSidebarHint')
-                : axis === 'bottombar'
-                  ? t('settings.axisBottombarHint')
-                  : undefined
-            }
+            hint={axis === 'sidebar' ? t('settings.axisSidebarHint') : undefined}
           >
             <Tabs
               label={t(LABEL_AXIS_NAMES[axis])}

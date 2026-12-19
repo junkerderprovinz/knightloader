@@ -820,7 +820,6 @@ export interface Settings {
   buttonLabels: LabelMode;
   sidebarLabels: LabelMode;
   tabLabels: LabelMode;
-  bottomBarLabels: LabelMode;
   /** Whether finished packages and torrents leave the download list for cards
    *  of their own (lib/listCards.ts). The app reads them too. */
   torrentCard: boolean;

@@ -1,4 +1,4 @@
-// How much of a control is drawn, set apart for four kinds of control, since
+// How much of a control is drawn, set apart for three kinds of control, since
 // the right answer differs: a sidebar reduced to glyphs narrows the page, a
 // button reduced to one is only denser. A module-level store like
 // sidebarPrefs.ts, because the sidebar renders outside the settings provider
@@ -18,17 +18,20 @@ export type LabelMode = 'text' | 'both' | 'glyph' | 'hover';
 
 export const LABEL_MODES: LabelMode[] = ['text', 'both', 'glyph', 'hover'];
 
-/** The kinds of control with a setting each, in the order the settings card lists them. */
-export type LabelAxis = 'buttons' | 'sidebar' | 'tabs' | 'bottombar';
+/**
+ * The kinds of control with a setting each, in the order the settings card
+ * lists them. The phone's bottom bar has none and always shows its glyphs
+ * alone, since a fifth of a phone holds no page name in German or Greek.
+ */
+export type LabelAxis = 'buttons' | 'sidebar' | 'tabs';
 
-export const LABEL_AXES: LabelAxis[] = ['buttons', 'sidebar', 'tabs', 'bottombar'];
+export const LABEL_AXES: LabelAxis[] = ['buttons', 'sidebar', 'tabs'];
 
 /** Where each axis is stored in the instance's settings. */
 export const LABEL_SETTING = {
   buttons: 'buttonLabels',
   sidebar: 'sidebarLabels',
   tabs: 'tabLabels',
-  bottombar: 'bottomBarLabels',
 } as const satisfies Record<LabelAxis, keyof Settings>;
 
 /** Mirrors internal/settings/settings_appearance.go's own default. */
@@ -38,7 +41,6 @@ const modes: Record<LabelAxis, LabelMode> = {
   buttons: DEFAULT_LABEL_MODE,
   sidebar: DEFAULT_LABEL_MODE,
   tabs: DEFAULT_LABEL_MODE,
-  bottombar: DEFAULT_LABEL_MODE,
 };
 
 const listeners = new Set<() => void>();
@@ -57,7 +59,7 @@ export function setLabelMode(axis: LabelAxis, next: LabelMode): void {
 /** The same modes under GlimStone's names, for the buttons its own components draw. */
 const GLIM_MODE: Record<LabelMode, GlimLabelMode> = { text: 'text', both: 'textGlyph', glyph: 'glyph', hover: 'reactive' };
 
-/** seedLabelModes takes all four from the saved settings, at boot. */
+/** seedLabelModes takes every axis from the saved settings, at boot. */
 export function seedLabelModes(s: Pick<Settings, (typeof LABEL_SETTING)[LabelAxis]>): void {
   for (const axis of LABEL_AXES) setLabelMode(axis, asLabelMode(s[LABEL_SETTING[axis]]));
 }

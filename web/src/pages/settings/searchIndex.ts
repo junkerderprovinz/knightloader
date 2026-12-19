@@ -376,7 +376,6 @@ export const SETTINGS_INDEX: Record<string, SettingsCard[]> = {
         { key: 'settings.labels.buttons' },
         { key: 'settings.labels.sidebar', hint: 'settings.axisSidebarHint' },
         { key: 'settings.labels.tabs' },
-        { key: 'settings.labels.bottombar', hint: 'settings.axisBottombarHint' },
       ],
     },
     {

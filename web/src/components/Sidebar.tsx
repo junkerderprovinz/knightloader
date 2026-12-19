@@ -1,21 +1,12 @@
 import { NavLink, useLocation } from 'react-router-dom';
-import {
-  useEffect,
-  useLayoutEffect,
-  useMemo,
-  useRef,
-  useState,
-  type CSSProperties,
-  type ReactNode,
-  type RefObject,
-} from 'react';
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { LOGO_SCOPE_ID, logoInline } from '../lib/logoInline';
 import { hueVars } from '../lib/appearance';
 import { setEventsPanelOpen, useUnreadEvents } from '../lib/eventLog';
 import { setHidden, useHidden } from '../lib/sidebarPrefs';
 import { seedLabelModes, useLabelMode, type LabelMode } from '../lib/labelModes';
 import { Button, IconTile, Modal, useTooltip } from './ui';
-import { useNarrowBar, usePhoneLayout } from '../lib/phoneLayout';
+import { usePhoneLayout } from '../lib/phoneLayout';
 import { useT } from '../lib/i18n';
 import { fetchSettings } from '../lib/api';
 import { signOut } from '../lib/signin/note';
@@ -233,7 +224,6 @@ export function Sidebar() {
   const hideInstances = useHidden('instances');
   const hideOverview = useHidden('overview');
   const mode = useLabelMode('sidebar');
-  const barMode = useBarMode();
   const egg = useDrawAndStrike();
   useEffect(() => {
     fetchSettings()
@@ -270,7 +260,6 @@ export function Sidebar() {
   if (phone) {
     return (
       <PhoneBar
-        mode={barMode}
         locked={locked}
         showOverview={!hideOverview}
         showInstances={!hideInstances}
@@ -350,101 +339,42 @@ export function Sidebar() {
 }
 
 // A segment of the phone's bar, shared with EventBell's. flex-1 and min-w-0
-// make the segments equal whatever their words, so the filled one keeps its
-// shape from page to page (GlimStone, "The bottom bar").
+// make the segments equal, so the filled one keeps its shape from page to page
+// (GlimStone, "The bottom bar").
 export const barSegment =
-  'relative flex min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-[var(--radius-pill)] text-meta font-medium leading-[14px] transition-colors select-none';
+  'relative flex min-w-0 flex-1 items-center justify-center rounded-[var(--radius-pill)] transition-colors select-none';
 export const barIdle = 'text-[var(--sidebar-text)] hover:bg-hover hover:text-stone-text';
 
-/** The smallest the bar's words go; a word too long even then is cut. */
-const BAR_WORD_FLOOR = 10;
-
 /**
- * useBarFit shrinks the bar's words together until the longest fits its
- * segment, as the README buttons do with a long translation. Together, so the
- * segments keep one type size. `words` names what the bar shows, for a fit
- * when the language or the label mode changes it.
+ * BarBody is a segment's glyph with its count on the corner. A fifth of a
+ * phone holds no page name in German or Greek, so every segment shows its
+ * glyph alone, a size larger than the rail's, and takes its word as its name
+ * and its tooltip from the caller.
  */
-function useBarFit(bar: RefObject<HTMLElement | null>, words: string): void {
-  useLayoutEffect(() => {
-    const nav = bar.current;
-    if (!nav) return;
-    const fit = () => {
-      nav.style.removeProperty('--bar-word');
-      const shown = [...nav.querySelectorAll<HTMLElement>('[data-bar-word]')].filter((w) => w.clientWidth > 0);
-      const over = Math.max(1, ...shown.map((w) => w.scrollWidth / w.clientWidth));
-      if (over === 1) return;
-      const size = parseFloat(getComputedStyle(shown[0]).fontSize);
-      // A quarter pixel under the exact fit, which the rounding of glyph
-      // widths would otherwise push back over the edge.
-      nav.style.setProperty('--bar-word', `${Math.max(BAR_WORD_FLOOR, size / over - 0.25)}px`);
-    };
-    fit();
-    const watch = new ResizeObserver(fit);
-    watch.observe(nav);
-    // A word measures wider once the web font replaces the fallback.
-    void document.fonts.ready.then(fit);
-    return () => watch.disconnect();
-  }, [bar, words]);
-}
-
-/** useBarMode is the bottom bar's label setting, glyphs alone where the bar is too narrow for words. */
-export function useBarMode(): LabelMode {
-  const mode = useLabelMode('bottombar');
-  return useNarrowBar() ? 'glyph' : mode;
-}
-
-/**
- * BarBody is a segment's glyph over its word, or either alone, as the label
- * mode says. A phone has no pointer to hover with, so in `hover` mode only the
- * current segment keeps its word, as the rail's active row does. A segment
- * without a word names itself through the caller's aria-label.
- */
-export function BarBody({
-  icon,
-  label,
-  mode,
-  current = false,
-  badge = 0,
-}: {
-  icon: ReactNode;
-  label: string;
-  mode: LabelMode;
-  current?: boolean;
-  badge?: number;
-}) {
-  const glyph = mode !== 'text';
-  const word = mode === 'text' || mode === 'both' || (mode === 'hover' && current);
-  // On the glyph's corner, or on the segment's when there is no glyph. The
-  // bar's count is grey and takes the accent on the current segment, as ink on
-  // the accent's own contrast, since the segment is filled with the accent.
+export function BarBody({ icon, badge = 0 }: { icon: ReactNode; badge?: number }) {
+  // The bar's count is grey and takes the accent on the current segment, as
+  // ink on the accent's own contrast, since the segment is filled with the
+  // accent.
   const settled = useSettled(badge, COUNT_SETTLE_MS);
-  const count = settled > 0 && (
-    <span
-      key={settled}
-      className={`kl-count glim-num absolute rounded-[var(--radius-pill)] bg-stone-textSub px-1 py-px text-meta font-semibold
-        leading-none text-stone-ground [.glim-active_&]:bg-accentContrast [.glim-active_&]:text-accent
-        ${glyph ? '-top-1.5 start-3.5' : 'end-0.5 top-0.5'}`}
-    >
-      {settled > 99 ? '99+' : settled}
+  return (
+    <span className="relative flex [&>svg]:h-7 [&>svg]:w-7">
+      {icon}
+      {settled > 0 && (
+        <span
+          key={settled}
+          className={`kl-count glim-num absolute -top-1.5 start-3.5 rounded-[var(--radius-pill)] bg-stone-textSub px-1 py-px text-meta
+            font-semibold leading-none text-stone-ground [.glim-active_&]:bg-accentContrast [.glim-active_&]:text-accent`}
+        >
+          {settled > 99 ? '99+' : settled}
+        </span>
+      )}
     </span>
   );
-  return (
-    <>
-      {glyph && (
-        <span className="relative flex [&>svg]:h-5 [&>svg]:w-5 max-[45rem]:[&>svg]:h-7 max-[45rem]:[&>svg]:w-7">
-          {icon}
-          {count}
-        </span>
-      )}
-      {word && (
-        <span data-bar-word className="max-w-full truncate px-px text-[length:var(--bar-word,var(--text-meta))]">
-          {label}
-        </span>
-      )}
-      {!glyph && count}
-    </>
-  );
+}
+
+/** barName is a segment's accessible name. It carries the count, since a name replaces what the segment shows. */
+function barName(label: string, count: number): string {
+  return count > 0 ? `${label} (${count})` : label;
 }
 
 /** BarItem is one destination of the phone's bar. */
@@ -453,9 +383,8 @@ function BarItem({
   end,
   label,
   icon,
-  badge,
+  badge = 0,
   hue,
-  mode,
 }: {
   to: string;
   end?: boolean;
@@ -463,12 +392,8 @@ function BarItem({
   icon: ReactNode;
   badge?: number;
   hue: number;
-  mode: LabelMode;
 }) {
-  // Named when a segment may show no word: always in glyph mode, and all but
-  // the current one in hover mode.
-  const named = mode === 'glyph' || mode === 'hover';
-  const tip = useTooltip<HTMLAnchorElement>(named ? label : undefined);
+  const tip = useTooltip<HTMLAnchorElement>(label);
   const { role: _tipRole, tabIndex: _tipTabIndex, ...tipHoverProps } = tip.triggerProps;
   return (
     <>
@@ -476,11 +401,11 @@ function BarItem({
         to={to}
         end={end}
         style={hueVars(hue) as CSSProperties}
-        aria-label={named ? label : undefined}
-        {...(named ? tipHoverProps : {})}
+        aria-label={barName(label, badge)}
+        {...tipHoverProps}
         className={({ isActive }) => `${navHued} ${barSegment} ${isActive ? navActive : barIdle}`}
       >
-        {({ isActive }) => <BarBody icon={icon} label={label} mode={mode} current={isActive} badge={badge} />}
+        <BarBody icon={icon} badge={badge} />
       </NavLink>
       {tip.node}
     </>
@@ -494,14 +419,12 @@ function BarItem({
  */
 function BarMore({
   hue,
-  mode,
   current,
   unread,
   open,
   onOpen,
 }: {
   hue: number;
-  mode: LabelMode;
   current: boolean;
   unread: number;
   open: boolean;
@@ -509,22 +432,21 @@ function BarMore({
 }) {
   const { t } = useT();
   const label = t('menu.more');
-  const named = mode === 'glyph' || mode === 'hover';
-  const tip = useTooltip<HTMLButtonElement>(named ? label : undefined);
+  const tip = useTooltip<HTMLButtonElement>(label);
   const { role: _tipRole, tabIndex: _tipTabIndex, ...tipHoverProps } = tip.triggerProps;
   return (
     <>
       <button
         type="button"
-        aria-label={named ? label : undefined}
+        aria-label={barName(label, unread)}
         aria-haspopup="dialog"
         aria-expanded={open}
-        {...(named ? tipHoverProps : {})}
+        {...tipHoverProps}
         onClick={onOpen}
         className={`${navHued} ${barSegment} ${current ? navActive : barIdle}`}
         style={hueVars(hue) as CSSProperties}
       >
-        <BarBody icon={<IconMore />} label={label} mode={mode} current={current} badge={unread} />
+        <BarBody icon={<IconMore />} badge={unread} />
       </button>
       {tip.node}
     </>
@@ -539,13 +461,11 @@ const sheetRow =
  * PhoneBar is the rail at phone width: a card along the bottom, where a thumb
  * reaches it (GlimStone, "The bottom bar"). It keeps four places, and whatever
  * else the rail shows opens from More as a sheet, so a page pinned to the rail
- * never squeezes another word into the bar. Where the event list is all that
+ * never squeezes another glyph into the bar. Where the event list is all that
  * is left, its bell takes the slot itself. Every entry keeps the colour it has
- * in the rail. The bar's height is fixed, so a change of label mode never
- * moves the page above it.
+ * in the rail.
  */
 function PhoneBar({
-  mode,
   locked,
   showOverview,
   showInstances,
@@ -554,7 +474,6 @@ function PhoneBar({
   active,
   collected,
 }: {
-  mode: LabelMode;
   locked: boolean;
   showOverview: boolean;
   showInstances: boolean;
@@ -563,13 +482,10 @@ function PhoneBar({
   active: number;
   collected: number;
 }) {
-  const { t, lang } = useT();
+  const { t } = useT();
   const { pathname } = useLocation();
   const unread = useUnreadEvents();
   const [sheet, setSheet] = useState(false);
-  const bar = useRef<HTMLElement>(null);
-  // In hover mode the word moves with the page.
-  useBarFit(bar, `${lang} ${mode} ${pathname}`);
   let hue = 0;
   const nextHue = () => hue++;
 
@@ -588,17 +504,16 @@ function PhoneBar({
   return (
     // order-last draws it under the page while it stays ahead of the page in
     // the document, where the rail is.
-    <nav ref={bar} data-new="phone-bar" className="relative order-last flex h-12 shrink-0 gap-0.5 rounded-[var(--radius-card)] bg-stone-sidebar p-1">
-      {showOverview && <BarItem to="/" end hue={overview} mode={mode} label={t('nav.overview')} icon={<IconDashboard />} badge={needs} />}
-      <BarItem to="/downloads" hue={downloads} mode={mode} label={t('nav.downloads')} icon={<IconDownloadArrow />} badge={active} />
-      <BarItem to="/collector" hue={collector} mode={mode} label={t('nav.collector')} icon={<IconCollector />} badge={collected} />
-      <BarItem to="/settings" hue={settings} mode={mode} label={t('nav.settings')} icon={<IconGear />} />
+    <nav data-new="phone-bar" className="relative order-last flex h-12 shrink-0 gap-0.5 rounded-[var(--radius-card)] bg-stone-sidebar p-1">
+      {showOverview && <BarItem to="/" end hue={overview} label={t('nav.overview')} icon={<IconDashboard />} badge={needs} />}
+      <BarItem to="/downloads" hue={downloads} label={t('nav.downloads')} icon={<IconDownloadArrow />} badge={active} />
+      <BarItem to="/collector" hue={collector} label={t('nav.collector')} icon={<IconCollector />} badge={collected} />
+      <BarItem to="/settings" hue={settings} label={t('nav.settings')} icon={<IconGear />} />
       {/* Behind More the bell draws no segment and stands its list on the bar. */}
       <EventBell hue={bell} bar={more ? 'behind' : 'segment'} />
       {more && (
         <BarMore
           hue={nextHue()}
-          mode={mode}
           current={pinned.some((p) => pathname.startsWith(p.to))}
           unread={unread}
           open={sheet}

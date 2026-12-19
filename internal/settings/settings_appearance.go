@@ -55,7 +55,7 @@ const (
 	ToneStrong  = "strong"
 )
 
-// How much of a control is drawn, the value of each of the four label
+// How much of a control is drawn, the value of each of the three label
 // settings.
 //
 // LabelsHover is not the collapsing rail it sounds like: nothing resizes. The
@@ -90,16 +90,14 @@ func labelMode(m string) string {
 }
 
 // migrateLabels splits the one navLabels setting of an earlier build into the
-// four label settings. Each of them that the file does not carry yet takes its
-// value, since that is how those controls were drawn, and so does a bottom bar
-// set to "follow", which drew the bar the way navLabels drew the sidebar.
+// label settings. Each of them that the file does not carry yet takes its
+// value, since that is how those controls were drawn.
 func migrateLabels(raw []byte, n Settings) Settings {
 	var old struct {
-		NavLabels       string  `json:"navLabels"`
-		ButtonLabels    *string `json:"buttonLabels"`
-		SidebarLabels   *string `json:"sidebarLabels"`
-		TabLabels       *string `json:"tabLabels"`
-		BottomBarLabels *string `json:"bottomBarLabels"`
+		NavLabels     string  `json:"navLabels"`
+		ButtonLabels  *string `json:"buttonLabels"`
+		SidebarLabels *string `json:"sidebarLabels"`
+		TabLabels     *string `json:"tabLabels"`
 	}
 	if err := json.Unmarshal(raw, &old); err != nil || !isLabelMode(old.NavLabels) {
 		return n
@@ -113,9 +111,6 @@ func migrateLabels(raw []byte, n Settings) Settings {
 	}
 	if unset(old.TabLabels) {
 		n.TabLabels = old.NavLabels
-	}
-	if unset(old.BottomBarLabels) || *old.BottomBarLabels == "follow" {
-		n.BottomBarLabels = old.NavLabels
 	}
 	return n
 }
@@ -183,7 +178,6 @@ func sanitizeAppearance(n Settings) Settings {
 	n.ButtonLabels = labelMode(n.ButtonLabels)
 	n.SidebarLabels = labelMode(n.SidebarLabels)
 	n.TabLabels = labelMode(n.TabLabels)
-	n.BottomBarLabels = labelMode(n.BottomBarLabels)
 	switch n.ToneStrength {
 	case ToneNeutral, ToneSoft, ToneStrong:
 	default:

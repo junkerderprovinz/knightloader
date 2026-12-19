@@ -266,3 +266,10 @@ it('offers to show hidden notices again while one is hidden, and brings them bac
   expect(dismissedNoticeCount()).toBe(0);
   expect(showHidden()).toBeUndefined();
 });
+
+it('sets the labels of the buttons, the sidebar and the tabs, and leaves the bottom bar to its glyphs', () => {
+  renderLook();
+  const card = host.querySelector('[data-new="button-labels"]')!;
+  const rows = [...card.querySelectorAll('[role="tablist"], [role="group"]')].map((s) => s.getAttribute('aria-label'));
+  expect(rows).toEqual(['Buttons', 'Sidebar', 'Tabs']);
+});
