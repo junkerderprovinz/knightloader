@@ -2449,7 +2449,7 @@ div:has(> .kl-net-wide) {
     --motion-press-scale: .97;
     /* A busy ring's turn, an open-ended bar's sweep and the sheen over a
        running bar's fill. */
-    --motion-spin-dur: 1.5s;
+    --motion-spin-dur: 0.8s;
     --motion-indeterminate-dur: 1.4s;
     --motion-progress-sheen-dur: 1.6s;
     --motion-toast-dur: 220ms;
@@ -2579,7 +2579,7 @@ div:has(> .kl-net-wide) {
     --motion-page-ease: var(--motion-spring);
     --motion-toast-ease: var(--motion-spring);
     --motion-press-scale: .97;
-    --motion-spin-dur: 2.4s;
+    --motion-spin-dur: 1.2s;
     --motion-indeterminate-dur: 2.2s;
     --motion-progress-sheen-dur: 2.6s;
     --motion-toast-dur: 130ms;
@@ -3311,7 +3311,7 @@ div:has(> .kl-net-wide) {
   --motion-page-ease: var(--motion-spring);
   --motion-toast-ease: var(--motion-spring);
   --motion-press-scale: .97;
-  --motion-spin-dur: 0.9s;
+  --motion-spin-dur: 0.5s;
   --motion-indeterminate-dur: 0.9s;
   --motion-progress-sheen-dur: 1.1s;
   --motion-toast-dur: 310ms;
