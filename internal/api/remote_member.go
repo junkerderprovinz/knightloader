@@ -18,6 +18,7 @@ import (
 	"path"
 	"slices"
 	"strings"
+	"time"
 
 	kitfortress "github.com/junkerderprovinz/parleyport/kit/fortress"
 	"github.com/junkerderprovinz/parleyport/kit/group"
@@ -56,26 +57,49 @@ var closedToWindows = []string{
 	"POST /api/system/update-restart",
 }
 
-type windowedKey struct{}
+type (
+	windowedKey    struct{}
+	windowPhoneKey struct{}
+)
 
 // windowCall is the context of a window's request: it ends with the call that
-// carried it and says nothing else of that call, which came from a member of
-// the group and would let the request do what the group may.
-type windowCall struct{ context.Context }
+// carried it and hides that call, which came from a member of the group and
+// would let the request do what the group may. It names the phone the window
+// is for, if a phone opened it.
+type windowCall struct {
+	context.Context
+	phone string
+}
 
-func (windowCall) Value(key any) any {
-	if key == (windowedKey{}) {
+func (c windowCall) Value(key any) any {
+	switch key {
+	case windowedKey{}:
 		return true
+	case windowPhoneKey{}:
+		return c.phone
 	}
 	return nil
 }
 
 // windowed reports whether r is a request of a window another instance opened
-// here. Nobody signed in for it here: the instance that opened it asked for
-// its own sign-in.
+// here.
 func windowed(r *http.Request) bool {
 	on, _ := r.Context().Value(windowedKey{}).(bool)
 	return on
+}
+
+// ownersWindow reports whether r is a request of a window a browser opened
+// on another instance, which signed its owner in there. A phone's window
+// signs in here like any visitor.
+func ownersWindow(r *http.Request) bool {
+	return windowed(r) && windowPhone(r) == ""
+}
+
+// windowPhone is the phone of the group a window's request r is for, "" for
+// a browser's.
+func windowPhone(r *http.Request) string {
+	phone, _ := r.Context().Value(windowPhoneKey{}).(string)
+	return phone
 }
 
 // closedToWindow reports whether a request of a window goes through a closed
@@ -103,8 +127,11 @@ func (reg *Registry) closedToWindow(method, p string) bool {
 // closedToWindow names.
 func (o *remoteWindows) windowUI(w http.ResponseWriter, r *http.Request) {
 	p := path.Clean("/" + r.URL.Path)
+	phone := windowPhone(r) != ""
 	switch {
-	case r.Method == http.MethodGet && p == signin.APIPrefix+"options":
+	case phone && phoneSignIn[r.Method+" "+p]:
+		o.a.SelfServeHandler().ServeHTTP(w, r)
+	case !phone && r.Method == http.MethodGet && p == signin.APIPrefix+"options":
 		writeJSON(w, openOffer)
 	case o.reg.closedToWindow(r.Method, p):
 		writeRefusal(w, http.StatusForbidden, "closedToWindow",
@@ -139,18 +166,30 @@ func (o *remoteWindows) answer(w http.ResponseWriter, r *http.Request) {
 			"this instance has a password, so it opens only on an instance that has one too", nil)
 		return
 	}
+	if ask.Phone != "" && !o.phoneHere(ask.Phone) {
+		writeRefusal(w, http.StatusForbidden, "phoneNotHere", "this instance has not approved the phone the window is for", nil)
+		return
+	}
 	req, ok := remoteRequest(r.Context(), ask, content)
 	if !ok {
 		badRemoteAsk(w)
 		return
+	}
+	var jar string
+	if ask.Phone != "" {
+		jar = phoneJarKey(c.ID, ask)
+		o.signIns.into(jar, req, time.Now())
 	}
 	if req.Method == http.MethodGet && strings.Contains(req.Header.Get("Accept"), "text/html") && !strings.HasPrefix(req.URL.Path, "/api/") {
 		log.Printf("group: %s opened the web interface in a window", o.callerName(c.ID))
 	}
 	rec := &remoteRecorder{header: http.Header{}, gzip: strings.Contains(ask.Header.Get("Accept-Encoding"), "gzip")}
 	o.windowUI(rec, req)
+	if ask.Phone != "" {
+		o.signIns.keep(jar, rec.header.Values("Set-Cookie"), time.Now())
+	}
 	out := rec.done()
-	framed, err := remoteFrame(remoteAnswer{Status: rec.code(), Header: onlyHeaders(rec.header, remoteHeadersOut)}, out)
+	framed, err := remoteFrame(remoteAnswer{Status: rec.code(), Header: onlyHeaders(rec.header, remoteHeadersOut), Phone: ask.Phone != ""}, out)
 	if rec.over || err != nil || len(framed) > maxRemoteAnswer {
 		writeRefusal(w, http.StatusRequestEntityTooLarge, "answerTooLarge", "the answer is larger than one call to another instance may carry", nil)
 		return
@@ -182,7 +221,7 @@ func remoteRequest(ctx context.Context, ask remoteAsk, body []byte) (*http.Reque
 	if !ok || !remoteMethods[ask.Method] || !remotePrefixOK(ask.Prefix) {
 		return nil, false
 	}
-	req, err := http.NewRequestWithContext(windowCall{ctx}, ask.Method, ask.Target, bytes.NewReader(body))
+	req, err := http.NewRequestWithContext(windowCall{ctx, ask.Phone}, ask.Method, ask.Target, bytes.NewReader(body))
 	if err != nil {
 		return nil, false
 	}

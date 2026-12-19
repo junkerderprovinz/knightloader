@@ -56,13 +56,15 @@ const (
 	// windows or the page around it.
 	remoteSandbox = "allow-scripts allow-forms allow-downloads allow-popups"
 	// windowIdle and windowLife are how long a window's key lives unused and
-	// at most, and maxWindows how many keys stand at once. A phone says when
-	// its window closes, so its key lives unused only as long as a phone
-	// that went away without saying so may leave it standing.
+	// at most, maxWindows how many keys of browsers stand at once and
+	// phoneWindows how many of each phone. A phone says when its window
+	// closes, so its key lives unused only as long as a phone that went away
+	// without saying so may leave it standing.
 	windowIdle      = 30 * time.Minute
 	phoneWindowIdle = 5 * time.Minute
 	windowLife      = 12 * time.Hour
 	maxWindows      = 64
+	phoneWindows    = 2
 )
 
 // remoteHeadersIn are the request headers that reach the member. Cookies and
@@ -92,19 +94,24 @@ func onlyHeaders(h http.Header, names []string) http.Header {
 }
 
 // remoteAsk is one request of a window as it travels to the member, with
-// Prefix the path the browser sees the member's interface under and Guarded
-// whether this interface asks whoever opens it to sign in.
+// Prefix the path the browser sees the member's interface under, Guarded
+// whether this interface asks whoever opens it to sign in, and Phone the
+// member id of the phone the window is for, as its signed call here named it.
 type remoteAsk struct {
 	Method  string      `json:"method"`
 	Target  string      `json:"target"`
 	Header  http.Header `json:"header,omitempty"`
 	Prefix  string      `json:"prefix"`
 	Guarded bool        `json:"guarded,omitempty"`
+	Phone   string      `json:"phone,omitempty"`
 }
 
+// remoteAnswer is the member's answer, with Phone set by a member that served
+// it as a phone's window.
 type remoteAnswer struct {
 	Status int         `json:"status"`
 	Header http.Header `json:"header,omitempty"`
+	Phone  bool        `json:"phone,omitempty"`
 }
 
 // remoteFrame puts a head and a body into one call: the head's length in four
@@ -143,6 +150,9 @@ type remoteWindows struct {
 	mu   sync.Mutex
 	keys map[string]*remoteWindow
 	busy map[string]chan struct{}
+
+	// signIns are the sign-ins made here in the windows phones opened.
+	signIns phoneSignIns
 }
 
 // remoteWindow is what a window's key opens: the member it shows, the phone
@@ -187,8 +197,9 @@ func registerRemoteWindows(reg *Registry, a *app.App) {
 }
 
 // issue makes the key of a new window on member for phone, "" for a browser,
-// which stays open while lasts reports true and the window is in use. The
-// least used one gives way once there are as many as may be.
+// which stays open while lasts reports true and the window is in use. Once
+// there are as many as may be, the least used of the browsers' gives way, or
+// the oldest of that phone's, so a phone never pushes a browser's out.
 func (o *remoteWindows) issue(member, phone string, lasts func() bool, now time.Time) string {
 	o.mu.Lock()
 	defer o.mu.Unlock()
@@ -200,18 +211,35 @@ func (o *remoteWindows) issue(member, phone string, lasts func() bool, now time.
 			delete(o.keys, key)
 		}
 	}
-	for len(o.keys) >= maxWindows {
-		least := ""
-		for key, w := range o.keys {
-			if least == "" || w.used.Before(o.keys[least].used) {
-				least = key
-			}
-		}
-		delete(o.keys, least)
+	if phone == "" {
+		o.giveWay(phone, maxWindows, func(w *remoteWindow) time.Time { return w.used })
+	} else {
+		o.giveWay(phone, phoneWindows, func(w *remoteWindow) time.Time { return w.made })
 	}
 	key := rand.Text()
 	o.keys[key] = &remoteWindow{member: member, phone: phone, lasts: lasts, made: now, used: now}
 	return key
+}
+
+// giveWay closes the keys of phone, "" for the browsers, earliest by since
+// first, until fewer than limit stand. The caller holds mu.
+func (o *remoteWindows) giveWay(phone string, limit int, since func(*remoteWindow) time.Time) {
+	for {
+		n, first := 0, ""
+		for key, w := range o.keys {
+			if w.phone != phone {
+				continue
+			}
+			n++
+			if first == "" || since(w).Before(since(o.keys[first])) {
+				first = key
+			}
+		}
+		if n < limit {
+			return
+		}
+		delete(o.keys, first)
+	}
 }
 
 // opens reports whether key opens a window on member for phone, "" for a
@@ -333,7 +361,7 @@ func (o *remoteWindows) open(w http.ResponseWriter, r *http.Request) {
 	key := o.issue(id, phone, lasts, time.Now())
 	probe := remoteAsk{Method: http.MethodHead, Target: "/", Header: http.Header{"Accept": {"text/html"}}, Prefix: windowBase(r, id, key), Guarded: guarded(o.a)}
 	if phone != "" {
-		probe.Prefix, probe.Guarded = phoneBase(id, key), true
+		probe.Prefix, probe.Phone = phoneBase(id, key), phone
 	}
 	answer, _, ok := o.ask(r.Context(), w, g, id, probe, nil)
 	if ok && answer.Status != http.StatusOK {
@@ -523,6 +551,12 @@ func (o *remoteWindows) ask(ctx context.Context, w http.ResponseWriter, g federa
 	content, err := remoteUnframe(out, &answer)
 	if err != nil {
 		writeRefusal(w, http.StatusBadGateway, "instanceGarbled", "the other instance answered with something that does not read", nil)
+		return remoteAnswer{}, nil, false
+	}
+	// A member that does not say it served a phone's window would have served
+	// it with every right of a browser's.
+	if ask.Phone != "" && !answer.Phone {
+		writeRefusal(w, http.StatusNotImplemented, "instanceTooOld", "the other instance runs a release that opens in no window on a phone", nil)
 		return remoteAnswer{}, nil, false
 	}
 	return answer, content, true
