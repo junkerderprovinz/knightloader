@@ -224,7 +224,7 @@ function Dot({
         />
         <span
           aria-hidden
-          className="relative h-3 w-3 rounded-[var(--radius-pill)] bg-statusOkSolid shadow-[0_0_0_2px_var(--stone-ground)]"
+          className="relative h-3 w-3 rounded-[var(--radius-pill)] bg-statusOkSolid"
         />
       </button>
       {tip.node}
