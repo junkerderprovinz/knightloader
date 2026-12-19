@@ -7051,9 +7051,11 @@ a.glim-version-license {
     inset: 0;
     border-radius: 50%;
   }
+  /* The head start sits on rotate, not transform: the turn animates transform,
+     and a start on the same property would cut every lap short and snap back. */
   .glim-busy-ring-arc--inner {
     inset: calc(var(--ring-th) * 2.6);
-    transform: rotate(-0.4turn);
+    rotate: -0.4turn;
   }
   .glim-busy-ring-arc::before {
     content: "";

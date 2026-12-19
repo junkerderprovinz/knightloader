@@ -23,4 +23,10 @@ describe('the busy ring', () => {
     expect(spinSeconds(/\/\* The top visible level[^]*?:root\s*\{([^}]*)\}/)).toBeLessThan(1.2);
     expect(spinSeconds(/:root\[data-motion="storm"\]\s*\{([^}]*)\}/)).toBeLessThan(0.9);
   });
+
+  it('starts the inner arc ahead outside the property it turns, so a lap ends where the next begins', () => {
+    const inner = css.match(/\.glim-busy-ring-arc--inner\s*\{([^}]*)\}/)?.[1] ?? '';
+    expect(inner).not.toMatch(/transform:/);
+    expect(inner).toMatch(/rotate:\s*-0\.4turn;/);
+  });
 });
