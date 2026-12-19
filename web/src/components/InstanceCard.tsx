@@ -149,11 +149,11 @@ export function InstanceRow({
 
 /**
  * Tile is the shape every card of the instance grid shares: the mark at the
- * start edge, the name with its state, what kind it is, one line of facts, the
- * figures in a row and the buttons at the bottom. It is a card of its own on
- * the page, so it owns a place in the palette. The grid gives every card one
- * height, so the buttons line up. Nothing lifts under the pointer, since the
- * card is no control (check-card-hover.mjs).
+ * start edge, the name with its state and the badge of its kind, one line of
+ * facts, the figures in a row and the buttons at the bottom end. It is a card
+ * of its own on the page, so it owns a place in the palette. The grid gives
+ * every card one height, so the buttons line up. Nothing lifts under the
+ * pointer, since the card is no control (check-card-hover.mjs).
  */
 function Tile({
   entry,
@@ -221,8 +221,7 @@ function Tile({
           {figures && <div className="flex flex-wrap items-baseline gap-x-7 gap-y-3">{figures}</div>}
         </div>
       </div>
-      {/* The first button takes the room the others leave. */}
-      {actions && <div className="mx-5 mb-5 mt-auto flex flex-wrap gap-2 [&>button:first-child]:flex-1">{actions}</div>}
+      {actions && <div className="mx-5 mb-5 mt-auto flex flex-wrap items-center justify-end gap-2">{actions}</div>}
     </div>
   );
 }
@@ -440,15 +439,10 @@ export function InstanceCard({
             {state}
           </StateWithKind>
         }
-        facts={[kind, route ?? '']}
+        facts={[route ?? '']}
         figures={figures}
         actions={
           <>
-            {open && (
-              <Button kind="secondary" icon={<IconEye />} onClick={open}>
-                {t('instances.open')}
-              </Button>
-            )}
             {!isSelf && (
               <Button kind="secondary" icon={<IconInfo />} onClick={() => setDetails(true)}>
                 {t('instances.details')}
@@ -462,6 +456,11 @@ export function InstanceCard({
                 onClick={onRemove}
               >
                 {t('instances.remove')}
+              </Button>
+            )}
+            {open && (
+              <Button kind="secondary" icon={<IconEye />} onClick={open}>
+                {t('instances.open')}
               </Button>
             )}
           </>
@@ -543,7 +542,6 @@ export function AppCard({
         </span>
       }
       name={name}
-      eyebrow={KINDS[deployment] ? t(KINDS[deployment]) : undefined}
       state={<StateWithKind kind={deployment}>{state}</StateWithKind>}
       facts={[lastSeenOf(t, lastSeen)]}
       actions={
@@ -596,7 +594,7 @@ export function AwayCard({
           <NotReachableState />
         </StateWithKind>
       }
-      facts={[KINDS[deployment] ? t(KINDS[deployment]) : '', lastSeenOf(t, lastSeen)]}
+      facts={[lastSeenOf(t, lastSeen)]}
       actions={
         <Button
           kind="secondary"

@@ -158,7 +158,7 @@ describe('Instances', () => {
     expect(host.textContent).not.toContain('Fleet');
   });
 
-  it('names the kind on every card, marks it beside the state and wears the logo on every card', async () => {
+  it('names the kind on every card by the badge beside the state and wears the logo on every card', async () => {
     serve(
       {
         ...noGroup,
@@ -175,11 +175,10 @@ describe('Instances', () => {
       ],
     );
     await draw();
-    expect(card('Pixel 8').textContent).toContain('Android app');
-    expect(card('Browser').textContent).toContain('Browser extension');
-    expect(card('Laptop').textContent).toContain('Desktop app');
-    expect(card('NAS').textContent).toContain('Container');
-    expect(card('cellar').textContent).not.toMatch(/Container|Desktop app|Android app/);
+    // The badge names the kind, so no line of the card repeats it.
+    for (const name of ['Pixel 8', 'Browser', 'Laptop', 'NAS', 'cellar']) {
+      expect(card(name).textContent, name).not.toMatch(/Container|Desktop app|Android app|Browser extension|Server/);
+    }
     for (const name of ['nas', 'Laptop', 'NAS', 'cellar', 'Pixel 8', 'Browser']) {
       expect(card(name).querySelector('img'), name).not.toBeNull();
     }
@@ -278,7 +277,7 @@ describe('Instances', () => {
   it('opens the rest about an instance in a window', async () => {
     serve({ ...noGroup, active: true }, [cellar]);
     await draw();
-    expect(buttons(card('cellar'))).toEqual(['Server', 'Open', 'Details', 'Remove']);
+    expect(buttons(card('cellar'))).toEqual(['Server', 'Details', 'Remove', 'Open']);
     // This instance has nothing more to say about itself and cannot be taken out.
     expect(buttons(card('nas'))).toEqual(['Open']);
 
@@ -546,7 +545,7 @@ describe('Instances', () => {
     expect(away.textContent).toContain('Not reachable');
     expect(away.textContent).not.toContain('Inactive');
     expect(away.textContent).toContain('Last seen');
-    expect(away.textContent).toContain('Desktop app');
+    expect(away.textContent).not.toContain('Desktop app');
     expect(away.textContent).not.toContain('Not connected');
     expect(kindName(away)).toBe('Desktop app');
     // Nothing to open or count while it is closed.
