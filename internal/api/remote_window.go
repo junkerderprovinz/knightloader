@@ -56,10 +56,13 @@ const (
 	// windows or the page around it.
 	remoteSandbox = "allow-scripts allow-forms allow-downloads allow-popups"
 	// windowIdle and windowLife are how long a window's key lives unused and
-	// at most, and maxWindows how many keys stand at once.
-	windowIdle = 30 * time.Minute
-	windowLife = 12 * time.Hour
-	maxWindows = 64
+	// at most, and maxWindows how many keys stand at once. A phone says when
+	// its window closes, so its key lives unused only as long as a phone
+	// that went away without saying so may leave it standing.
+	windowIdle      = 30 * time.Minute
+	phoneWindowIdle = 5 * time.Minute
+	windowLife      = 12 * time.Hour
+	maxWindows      = 64
 )
 
 // remoteHeadersIn are the request headers that reach the member. Cookies and
@@ -142,24 +145,37 @@ type remoteWindows struct {
 	busy map[string]chan struct{}
 }
 
-// remoteWindow is what a window's key opens: the member it shows, what keeps
-// it open, and when it was made and last used.
+// remoteWindow is what a window's key opens: the member it shows, the phone
+// it was made for, "" for a browser, what keeps it open, and when it was made
+// and last used.
 type remoteWindow struct {
-	member     string
-	lasts      func() bool
-	made, used time.Time
+	member, phone string
+	lasts         func() bool
+	made, used    time.Time
 }
 
 func (w *remoteWindow) stale(now time.Time) bool {
-	return now.Sub(w.used) > windowIdle || now.Sub(w.made) > windowLife
+	idle := windowIdle
+	if w.phone != "" {
+		idle = phoneWindowIdle
+	}
+	return now.Sub(w.used) > idle || now.Sub(w.made) > windowLife
 }
 
 func registerRemoteWindows(reg *Registry, a *app.App) {
 	reg.windows = &remoteWindows{a: a, reg: reg}
 	reg.Add(http.MethodPost, "/api/connect/members/{id}/window",
 		"open the whole web interface of an approved instance of the group in a window here; only for a browser, "+
-			"signed in where there is a password; answers the window's path below the base path, or a refusal code",
+			"signed in where there is a password, or a phone of the group; answers the window's path below the base path, "+
+			"or a refusal code",
 		reg.windows.open)
+	reg.Add(http.MethodPost, "/api/connect/members/{id}/window/{key}",
+		"one request of the window key opens on member {id}, as the phone it was opened for carries it: the request "+
+			"as JSON with its body in base64, answered with the window's head and body in one frame",
+		reg.windows.fromPhone)
+	reg.Add(http.MethodDelete, "/api/connect/members/{id}/window/{key}",
+		"close the window key opens on member {id}; only for the phone it was opened for",
+		reg.windows.closeForPhone)
 	// The group sends a read once more on another way when the first one
 	// failed, which a change must never be, so a change travels as a POST.
 	for _, method := range []string{http.MethodGet, http.MethodPost} {
@@ -170,10 +186,10 @@ func registerRemoteWindows(reg *Registry, a *app.App) {
 	}
 }
 
-// issue makes the key of a new window on member, which stays open while lasts
-// reports true and the window is in use. The least used one gives way once
-// there are as many as may be.
-func (o *remoteWindows) issue(member string, lasts func() bool, now time.Time) string {
+// issue makes the key of a new window on member for phone, "" for a browser,
+// which stays open while lasts reports true and the window is in use. The
+// least used one gives way once there are as many as may be.
+func (o *remoteWindows) issue(member, phone string, lasts func() bool, now time.Time) string {
 	o.mu.Lock()
 	defer o.mu.Unlock()
 	if o.keys == nil {
@@ -194,19 +210,20 @@ func (o *remoteWindows) issue(member string, lasts func() bool, now time.Time) s
 		delete(o.keys, least)
 	}
 	key := rand.Text()
-	o.keys[key] = &remoteWindow{member: member, lasts: lasts, made: now, used: now}
+	o.keys[key] = &remoteWindow{member: member, phone: phone, lasts: lasts, made: now, used: now}
 	return key
 }
 
-// opens reports whether key opens a window on member, and counts it as used.
-func (o *remoteWindows) opens(key, member string, now time.Time) bool {
+// opens reports whether key opens a window on member for phone, "" for a
+// browser, and counts it as used.
+func (o *remoteWindows) opens(key, member, phone string, now time.Time) bool {
 	o.mu.Lock()
 	w := o.keys[key]
 	if w != nil && w.stale(now) {
 		delete(o.keys, key)
 		w = nil
 	}
-	if w == nil || w.member != member {
+	if w == nil || w.member != member || w.phone != phone {
 		o.mu.Unlock()
 		return false
 	}
@@ -224,6 +241,15 @@ func (o *remoteWindows) close(key string) {
 	o.mu.Lock()
 	defer o.mu.Unlock()
 	delete(o.keys, key)
+}
+
+// closeFor closes the window key opens on member, once it was made for phone.
+func (o *remoteWindows) closeFor(key, member, phone string) {
+	o.mu.Lock()
+	defer o.mu.Unlock()
+	if w := o.keys[key]; w != nil && w.member == member && w.phone == phone {
+		delete(o.keys, key)
+	}
 }
 
 // endAll closes every window, once the kit ended a way in here.
@@ -260,25 +286,33 @@ func guarded(a *app.App) bool {
 	return closed(a) || buildinfo.Deployment == "desktop"
 }
 
-// windowLasts is what keeps a window r opens open: the sign-in session r
-// carries, or, where nobody needs to sign in, that this stays so. A token
-// and a page opened through the fortress open no window.
-func windowLasts(a *app.App, r *http.Request) (func() bool, bool) {
+// windowLasts is what keeps a window r opens open, and the phone it is for,
+// "" for a browser: the phone's place in the group, the sign-in session r
+// carries, or, where nobody needs to sign in, that this stays so. A token, a
+// page opened through the fortress and the other members of the group open
+// no window.
+func windowLasts(a *app.App, r *http.Request) (string, func() bool, bool) {
+	if c, ok := memberOf(r); ok {
+		if c.Kind != member.KindMobile {
+			return "", nil, false
+		}
+		return c.ID, func() bool { return a.Federation.StillMember(c.ID) }, true
+	}
 	if tokenSecret(r) != "" {
-		return nil, false
+		return "", nil, false
 	}
 	if _, opened := kitfortress.Opened(r); opened {
-		return nil, false
+		return "", nil, false
 	}
 	if !closed(a) {
-		return func() bool { return !closed(a) }, true
+		return "", func() bool { return !closed(a) }, true
 	}
 	v, ok := signin.From(r.Context())
 	if !ok || v.Via == signin.ViaToken || v.Session() == "" {
-		return nil, false
+		return "", nil, false
 	}
 	session := v.Session()
-	return func() bool { return a.SignIn.Alive(context.Background(), session) }, true
+	return "", func() bool { return a.SignIn.Alive(context.Background(), session) }, true
 }
 
 // open opens a window on member {id} for the browser that asks and answers
@@ -286,9 +320,9 @@ func windowLasts(a *app.App, r *http.Request) (func() bool, bool) {
 // page first, so an instance that cannot be opened says why here rather than
 // in the window.
 func (o *remoteWindows) open(w http.ResponseWriter, r *http.Request) {
-	lasts, ok := windowLasts(o.a, r)
+	phone, lasts, ok := windowLasts(o.a, r)
 	if !ok {
-		writeRefusal(w, http.StatusForbidden, "noBrowserSession", "only a browser opens another instance in a window", nil)
+		writeRefusal(w, http.StatusForbidden, "noBrowserSession", "only a browser or a phone of the group opens another instance in a window", nil)
 		return
 	}
 	id := r.PathValue("id")
@@ -296,8 +330,11 @@ func (o *remoteWindows) open(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
-	key := o.issue(id, lasts, time.Now())
+	key := o.issue(id, phone, lasts, time.Now())
 	probe := remoteAsk{Method: http.MethodHead, Target: "/", Header: http.Header{"Accept": {"text/html"}}, Prefix: windowBase(r, id, key), Guarded: guarded(o.a)}
+	if phone != "" {
+		probe.Prefix, probe.Guarded = phoneBase(id, key), true
+	}
 	answer, _, ok := o.ask(r.Context(), w, g, id, probe, nil)
 	if ok && answer.Status != http.StatusOK {
 		writeRefusal(w, http.StatusBadGateway, "instanceSilent", "the other instance did not show its interface", nil)
@@ -342,6 +379,12 @@ func windowBase(r *http.Request, id, key string) string {
 	return requestBasePath(r) + remotePrefix + id + "/" + key + "/"
 }
 
+// phoneBase is the path a phone shows member id's interface under in the
+// window key opens. The phone serves the window itself, on no base path.
+func phoneBase(id, key string) string {
+	return remotePrefix + id + "/" + key + "/"
+}
+
 // front serves the windows' paths, which check the key in their path, ahead
 // of the sign-in, the guard and the origin checks, which would turn away the
 // requests of a page in an origin of its own.
@@ -362,20 +405,10 @@ func (o *remoteWindows) serve(w http.ResponseWriter, r *http.Request) {
 	if under, ok := w.(redirectsUnderBase); ok {
 		w = under.ResponseWriter
 	}
-	h := w.Header()
-	// Only this interface frames a window, and the page inside runs in an
-	// origin of its own, also when it is opened on its own.
-	h.Set("Content-Security-Policy", "sandbox "+remoteSandbox+"; frame-ancestors 'self'")
-	h.Set("X-Frame-Options", "SAMEORIGIN")
-	h.Set("Referrer-Policy", "no-referrer")
-	h.Set("X-Content-Type-Options", "nosniff")
-	if r.Header.Get("Origin") == "null" {
-		h.Set("Access-Control-Allow-Origin", "null")
-	}
-	h.Add("Vary", "Origin")
+	windowHeaders(w.Header(), r.Header.Get("Origin"))
 	id, rest, _ := strings.Cut(strings.TrimPrefix(r.URL.EscapedPath(), remotePrefix), "/")
 	key, rest, inside := strings.Cut(rest, "/")
-	if !inside || !o.opens(key, id, time.Now()) {
+	if !inside || !o.opens(key, id, "", time.Now()) {
 		writeRefusal(w, http.StatusGone, "windowClosed", "this window is closed, open the instance again", nil)
 		return
 	}
@@ -419,24 +452,43 @@ func (o *remoteWindows) serve(w http.ResponseWriter, r *http.Request) {
 	}
 }
 
+// windowHeaders are the headers every answer of a window carries, to a page
+// that asks from origin. Only this interface frames a window, and the page
+// inside runs in an origin of its own, also when it is opened on its own.
+func windowHeaders(h http.Header, origin string) {
+	h.Set("Content-Security-Policy", "sandbox "+remoteSandbox+"; frame-ancestors 'self'")
+	h.Set("X-Frame-Options", "SAMEORIGIN")
+	h.Set("Referrer-Policy", "no-referrer")
+	h.Set("X-Content-Type-Options", "nosniff")
+	if origin == "null" {
+		h.Set("Access-Control-Allow-Origin", "null")
+	}
+	h.Add("Vary", "Origin")
+}
+
 // remotePreflight answers the browser's question before a window's page sends
-// a change: the methods and headers that reach the member, nothing else.
+// a change.
 func remotePreflight(w http.ResponseWriter, r *http.Request) {
+	preflightHeaders(w.Header(), r.Header.Get("Access-Control-Request-Headers"))
+	w.WriteHeader(http.StatusNoContent)
+}
+
+// preflightHeaders allow the methods and, of the headers requested, those
+// that reach the member, nothing else.
+func preflightHeaders(h http.Header, requested string) {
 	var allowed []string
-	for _, name := range strings.Split(r.Header.Get("Access-Control-Request-Headers"), ",") {
+	for _, name := range strings.Split(requested, ",") {
 		name = http.CanonicalHeaderKey(strings.TrimSpace(name))
 		if slices.Contains(remoteHeadersIn, name) {
 			allowed = append(allowed, name)
 		}
 	}
-	h := w.Header()
 	h.Set("Access-Control-Allow-Methods", "GET, HEAD, POST, PUT, PATCH, DELETE")
 	if len(allowed) > 0 {
 		h.Set("Access-Control-Allow-Headers", strings.Join(allowed, ", "))
 	}
 	h.Set("Access-Control-Max-Age", "600")
 	h.Set("Cache-Control", "no-store")
-	w.WriteHeader(http.StatusNoContent)
 }
 
 // ask sends one request of a window to member id and returns its answer, or
@@ -476,10 +528,15 @@ func (o *remoteWindows) ask(ctx context.Context, w http.ResponseWriter, g federa
 	return answer, content, true
 }
 
-// writeRemoteHead writes the member's status and headers. An address it sends
-// the browser to stays inside its window.
+// writeRemoteHead writes the member's status and headers.
 func writeRemoteHead(w http.ResponseWriter, a remoteAnswer, prefix string) {
-	h := w.Header()
+	remoteHead(w.Header(), a, prefix)
+	w.WriteHeader(a.Status)
+}
+
+// remoteHead puts the member's headers that reach the browser into h. An
+// address it sends the browser to stays inside its window.
+func remoteHead(h http.Header, a remoteAnswer, prefix string) {
 	for name, values := range onlyHeaders(a.Header, remoteHeadersOut) {
 		h[name] = values
 	}
@@ -492,7 +549,6 @@ func writeRemoteHead(w http.ResponseWriter, a remoteAnswer, prefix string) {
 			h.Set("Location", prefix+strings.TrimPrefix(loc, "/"))
 		}
 	}
-	w.WriteHeader(a.Status)
 }
 
 // writeRemoteFailure answers a call to the member that got no answer, or one
