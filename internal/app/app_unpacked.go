@@ -379,21 +379,20 @@ func (a *App) ownOutputsLocked(t *core.Task, gone map[string]bool) []core.Unpack
 }
 
 func (a *App) outputUsedByOtherLocked(path string, gone map[string]bool) bool {
-	holds := func(p string) bool { return samePath(p, path) || within(p, path) }
 	for id, t := range a.tasks {
-		if gone[id] {
-			continue
-		}
-		if holds(t.File) || mayBeOneFile(t.File, path) {
+		if !gone[id] && usesOutput(t, path) {
 			return true
-		}
-		for _, o := range t.Unpacked {
-			if holds(o.Path) {
-				return true
-			}
 		}
 	}
 	return false
+}
+
+// usesOutput reports whether t's file or something t unpacked is path or lies
+// inside it.
+func usesOutput(t *core.Task, path string) bool {
+	holds := func(p string) bool { return samePath(p, path) || within(p, path) }
+	return holds(t.File) || mayBeOneFile(t.File, path) ||
+		slices.ContainsFunc(t.Unpacked, func(o core.UnpackOutput) bool { return holds(o.Path) })
 }
 
 // spared is what o's path holds now and why it stays there: it was kept by a
@@ -432,41 +431,4 @@ func dropUnpacked(o core.UnpackOutput, taskID string) {
 	if err := os.RemoveAll(o.Path); err != nil {
 		log.Printf("could not delete %s: %v%s", o.Path, err, taskTag(taskID))
 	}
-}
-
-// UnpackedWeight is how many files and bytes of what unpacking wrote a removal
-// of ids with their files would delete, taking them in that order as
-// RemoveTasks does.
-func (a *App) UnpackedWeight(ids []string) (files int, bytes int64) {
-	a.mu.Lock()
-	gone := map[string]bool{}
-	var doomed []core.UnpackOutput
-	for _, id := range ids {
-		t := a.tasks[id]
-		if t == nil || gone[id] {
-			continue
-		}
-		gone[id] = true
-		doomed = append(doomed, a.ownOutputsLocked(t, gone)...)
-	}
-	a.mu.Unlock()
-
-	// Outer folders first, so what lies inside one that goes is counted once.
-	slices.SortFunc(doomed, func(x, y core.UnpackOutput) int { return len(x.Path) - len(y.Path) })
-	var counted []string
-	for _, o := range doomed {
-		if slices.ContainsFunc(counted, func(p string) bool { return samePath(o.Path, p) || within(o.Path, p) }) {
-			continue
-		}
-		now, ok, why := spared(o)
-		if !ok || why != "" {
-			continue
-		}
-		counted = append(counted, o.Path)
-		for _, size := range now.Files {
-			files++
-			bytes += size
-		}
-	}
-	return files, bytes
 }

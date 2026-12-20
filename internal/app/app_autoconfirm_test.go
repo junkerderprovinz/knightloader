@@ -228,7 +228,7 @@ func TestRemovingRowsOutsideTheCollectorLeavesTheCountdownAsleep(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if _, err := a.Cleanup(CleanupFinished, false, CleanupDigest(finished)); err != nil {
+	if _, _, err := a.Cleanup(CleanupFinished, false, CleanupDigest(finished)); err != nil {
 		t.Fatal(err)
 	}
 

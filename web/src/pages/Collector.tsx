@@ -163,15 +163,15 @@ export function Collector() {
     });
   }, [selected, reach, toast, t]);
 
-  const removal = useRemoval({ all, selected, base: '/api', drawn, onDone: clearSelection });
-  const removeRows = useCallback((ids: string[]) => void removal.removeNow(ids), [removal.removeNow]);
+  const removal = useRemoval({ selected, base: '/api', drawn, onDone: clearSelection });
+  const removeRows = useCallback((ids: string[]) => void removal.remove(ids), [removal.remove]);
   // Every staged link of a package, rows the filters and facets hide included.
   const members = useCallback((pkg: string) => collected.filter((x) => (x.package || '') === pkg), [collected]);
   const rename = useRename({ all, base: '/api', members, command: 'collector.rename' });
   // The clean-up instance behind the badge row, loaded at once so "clear
   // finished" knows whether it applies. Downloads.tsx draws the same row; the
   // two must hold the same controls.
-  const cleanup = useCleanup(all);
+  const cleanup = useCleanup();
   useEffect(() => {
     void cleanup.load().catch(() => {
       /* The badge's menu reports this when opened; a command does not report twice. */
@@ -443,7 +443,7 @@ export function Collector() {
               selection={selection}
               profile="collector"
               // As in Downloads.tsx: one removal question for the whole page.
-              onRemovePackage={removal.ask}
+              onRemovePackage={removeRows}
               onRemove={removeRows}
               rename={rename}
               stopMark={queueVerbs.stopMark}

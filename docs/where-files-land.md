@@ -27,7 +27,13 @@ and only links still waiting follow the new category's folder.
 
 ## Removing a download with its files
 
-"Remove and delete files" (Shift+Del) deletes what was downloaded and what
+"Remove" (Del) looks for the files first. If some are still on disk, a window
+says how many and how big they are and offers "Only from the list" and "Delete
+the files too". If none are left, the row goes at once and the message offers
+an undo. "Remove finished" and the Android app work the same way. While
+the list shows another instance of your group, "Remove" keeps every file.
+
+"Delete the files too" (or Shift+Del) deletes what was downloaded and what
 unpacking it wrote: the folder the archive was unpacked into, or the files it
 put into a folder that was already there, wherever "Move the unpacked files to"
 took them. The folder you unpack into and the files that were in it before stay.
@@ -35,8 +41,7 @@ For an archive in several parts the unpacked files go with the last part still
 in the list, and while another download's unpacking wrote into the same folder,
 that folder stays until both are removed. A folder that holds more than the
 unpacking left in it, such as subtitles fetched later, stays, and the
-download's log says so. The confirmation counts the unpacked files into what
-goes. "Remove" (Del) keeps every file.
+download's log says so. The window counts the unpacked files in.
 
 ## Never in the data folder
 

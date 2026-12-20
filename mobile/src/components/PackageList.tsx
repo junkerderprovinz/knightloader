@@ -14,7 +14,6 @@ import {
 import TaskRow, { STATE_KEYS, StatusWord } from './TaskRow';
 import DragList, { type DragRow } from './DragList';
 import IconBadge, { Folder, More, Power, Trash } from './IconBadge';
-import { ConfirmDialog } from './ConfirmDialog';
 import { EmptyState, NotchLabel } from './glim';
 import { useAppearance } from '../theme/AppearanceContext';
 import { NUM, TYPE } from '../theme/tokens';
@@ -222,14 +221,6 @@ export default function PackageList({
     }
   }
 
-  /**
-   * The package the removal window is asking about, or null. The question is
-   * what warns, and it is the only thing that does: the message names the
-   * count, so the commit button needs no colour (GlimStone 1.12.0).
-   */
-  const [confirming, setConfirming] = useState<Pkg | null>(null);
-  const confirmDelete = (pkg: Pkg) => setConfirming(pkg);
-
   // One flat list of draggable rows. The band is what keeps a drag honest: a
   // package header moves among package headers and a link within its own
   // package. Without it a link could be dropped between two packages, where the
@@ -356,7 +347,7 @@ export default function PackageList({
    * the drag lands on one of them as often as not, since these headers are
    * caption, start and bin edge to edge, and letting go without moving would
    * otherwise arm the drag and press whatever was under the finger, which for
-   * the bin means a confirmation dialog nobody asked for.
+   * the bin means a package gone that nobody wanted gone.
    */
   const renderHeading = (section: Section, auf: boolean, scharf: boolean) => {
     const seeds = onSeeding ? section.tasks.filter(seedingOn) : [];
@@ -472,7 +463,7 @@ export default function PackageList({
             {onDeletePackage && (
               <IconBadge
                 icon={<Trash color={c.textSub} />}
-                onPress={() => scharf || confirmDelete(pkg)}
+                onPress={() => scharf || onDeletePackage(pkg)}
                 accessibilityLabel={t('packages.delete')}
               />
             )}
@@ -511,35 +502,19 @@ export default function PackageList({
   };
 
   return (
-    <>
-      <DragList
-        rows={dragRows}
-        onReorder={applyOrder}
-        contentContainerStyle={styles.list}
-        header={header}
-        lineKey={lineKey}
-        /**
-         * The first thing a new install shows anybody. The sentence is the
-         * caller's, because empty means nothing queued in one tab and nothing
-         * collected in the other, while the shape is the same.
-         */
-        empty={<EmptyState art={emptyArt} glyph={Folder} title={empty} style={styles.empty} />}
-      />
-      <ConfirmDialog
-        visible={confirming !== null}
-        title={t('packages.deleteConfirmTitle')}
-        message={t('packages.deleteConfirmMessage', { n: confirming?.tasks.length ?? 0 })}
-        cancelLabel={t('settings.cancel')}
-        confirmLabel={t('packages.deleteConfirmButton')}
-        confirmIcon={(ink) => <Trash color={ink} />}
-        onCancel={() => setConfirming(null)}
-        onConfirm={() => {
-          const pkg = confirming;
-          setConfirming(null);
-          if (pkg) onDeletePackage?.(pkg);
-        }}
-      />
-    </>
+    <DragList
+      rows={dragRows}
+      onReorder={applyOrder}
+      contentContainerStyle={styles.list}
+      header={header}
+      lineKey={lineKey}
+      /**
+       * The first thing a new install shows anybody. The sentence is the
+       * caller's, because empty means nothing queued in one tab and nothing
+       * collected in the other, while the shape is the same.
+       */
+      empty={<EmptyState art={emptyArt} glyph={Folder} title={empty} style={styles.empty} />}
+    />
   );
 }
 

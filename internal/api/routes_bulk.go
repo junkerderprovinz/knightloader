@@ -34,6 +34,18 @@ type bulkResult struct {
 	Digest string `json:"digest,omitempty"`
 }
 
+// removalDone answers a removal with what it took and the undo, if it has one.
+func removalDone(w http.ResponseWriter, removed []string, undo string) {
+	if removed == nil {
+		removed = []string{}
+	}
+	out := bulkResult{Ids: removed, Count: len(removed), Undo: undo}
+	if undo != "" {
+		out.UndoMs = app.UndoWindow.Milliseconds()
+	}
+	writeJSON(w, out)
+}
+
 func bulkDone(w http.ResponseWriter, ids []string) {
 	if ids == nil {
 		ids = []string{}
@@ -171,18 +183,11 @@ func registerBulk(reg *Registry, a *app.App) {
 			// involved, and the selection can include rows a filter is hiding,
 			// so the answer has to carry enough to offer the undo.
 			removed, undo := a.RemoveTasksUndoable(body.Ids, body.Files)
-			if removed == nil {
-				removed = []string{}
-			}
-			out := bulkResult{Ids: removed, Count: len(removed), Undo: undo}
-			if undo != "" {
-				out.UndoMs = app.UndoWindow.Milliseconds()
-			}
-			writeJSON(w, out)
+			removalDone(w, removed, undo)
 		})
-	// Which of what unpacking wrote a removal takes is the server's rule, so
-	// the confirmation asks instead of working it out again.
-	reg.Add(http.MethodPost, "/api/tasks/unpacked-weight", "how many files and bytes of what unpacking wrote removing a selection with its files would delete",
+	// Only the server sees which files are still there and which of them a
+	// removal takes, so the interface asks before it removes anything.
+	reg.Add(http.MethodPost, "/api/tasks/disk-weight", "how many files and bytes on disk removing a selection with its files would delete, what was unpacked included",
 		func(w http.ResponseWriter, r *http.Request) {
 			var body struct {
 				Ids []string `json:"ids"`
@@ -190,7 +195,7 @@ func registerBulk(reg *Registry, a *app.App) {
 			if !decodeJSON(w, r, &body) || !requireIDs(w, body.Ids) {
 				return
 			}
-			files, bytes := a.UnpackedWeight(body.Ids)
+			files, bytes := a.DiskWeight(body.Ids)
 			writeJSON(w, map[string]any{"files": files, "bytes": bytes})
 		})
 	reg.Add(http.MethodPost, "/api/tasks/undo-delete", "put back the rows one removal took, while its token is still good",
@@ -227,7 +232,7 @@ func registerBulk(reg *Registry, a *app.App) {
 			if !decodeJSON(w, r, &body) {
 				return
 			}
-			ids, err := a.Cleanup(app.CleanupClass(r.PathValue("class")), body.Files, body.Digest)
+			ids, undo, err := a.Cleanup(app.CleanupClass(r.PathValue("class")), body.Files, body.Digest)
 			if errors.Is(err, app.ErrCleanupChanged) {
 				writeRefusal(w, http.StatusConflict, "cleanupChanged", err.Error(), nil)
 				return
@@ -236,6 +241,6 @@ func registerBulk(reg *Registry, a *app.App) {
 				http.Error(w, err.Error(), http.StatusBadRequest)
 				return
 			}
-			bulkDone(w, ids)
+			removalDone(w, ids, undo)
 		})
 }

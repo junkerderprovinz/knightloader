@@ -11,6 +11,7 @@ import (
 
 	"github.com/junkerderprovinz/knightloader/internal/app"
 	"github.com/junkerderprovinz/knightloader/internal/core"
+	"github.com/junkerderprovinz/parleyport/kit/member"
 )
 
 // groupRoutes are the routes a member of this instance's phrase group reaches,
@@ -106,6 +107,7 @@ var groupRoutes = map[string]bool{
 	"POST /api/tasks/backends":           true,
 	"POST /api/tasks/category":           true,
 	"POST /api/tasks/delete":             true,
+	"POST /api/tasks/disk-weight":        true,
 	"POST /api/tasks/enabled":            true,
 	"POST /api/tasks/force":              true,
 	"POST /api/tasks/hold":               true,
@@ -204,16 +206,17 @@ var groupLimits = map[string]func(a *app.App, r *http.Request, body []byte) bool
 	// among the folders the owner set up.
 	"POST /api/links":         insideDownloadFolders,
 	"POST /api/tasks/options": insideDownloadFolders,
-	// Removing rows can be undone; erasing what was downloaded cannot.
-	"POST /api/tasks/delete": func(_ *app.App, _ *http.Request, body []byte) bool {
+	// Removing rows can be undone, erasing what was downloaded cannot. A phone
+	// the owner approved may do it, and asks first.
+	"POST /api/tasks/delete": func(_ *app.App, r *http.Request, body []byte) bool {
 		var b struct {
 			Files bool `json:"files"`
 		}
 		_ = json.NewDecoder(bytes.NewReader(body)).Decode(&b)
-		return !b.Files
+		return !b.Files || fromPhone(r)
 	},
 	"DELETE /api/tasks/{id}": func(_ *app.App, r *http.Request, _ []byte) bool {
-		return r.URL.Query().Get("files") != "1"
+		return r.URL.Query().Get("files") != "1" || fromPhone(r)
 	},
 	// A finished download, unpacked or still being unpacked, is erased before
 	// it is fetched again, and the hoster may no longer have it.
@@ -233,6 +236,13 @@ var groupLimits = map[string]func(a *app.App, r *http.Request, body []byte) bool
 		}
 		return true
 	},
+}
+
+// fromPhone reports whether r comes from a phone of the group. The group serves
+// the calls of approved members alone.
+func fromPhone(r *http.Request) bool {
+	c, ok := memberOf(r)
+	return ok && c.Kind == member.KindMobile
 }
 
 // insideDownloadFolders reports whether the folder a body names, if any, lies

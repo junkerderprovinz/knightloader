@@ -686,14 +686,8 @@ export default function DownloadsScreen({
           });
         }}
         // Both tabs rather than only the collector: a package in the queue is
-        // as likely to be the one somebody wants rid of. The list asks first,
-        // so this runs only on a yes.
-        //
-        // The files stay: this removes the entries rather than what has already
-        // been downloaded, and the line it leaves offers the undo. Erasing the
-        // files is a second, differently dangerous decision, and a folder's bin
-        // badge is not the place to offer it.
-        onDeletePackage={(pkg) => void actions.remove(pkg.tasks.map((x) => x.id))}
+        // as likely to be the one somebody wants rid of.
+        onDeletePackage={(pkg) => void actions.remove(pkg.tasks.map((x) => x.id), true)}
         onActions={actions.open}
         /* Both tabs reorder. A band is every task that is neither done nor
            failed (movable, app_queue.go), a staged one included, and it carries

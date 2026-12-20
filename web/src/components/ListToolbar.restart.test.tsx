@@ -6,7 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Task, TaskStatus } from '../lib/api';
 import { I18nProvider } from '../lib/i18n';
 import { ToastProvider } from '../lib/toast';
-import { ListMenu, type Removal } from './ListToolbar';
+import { ListMenu } from './ListToolbar';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -43,7 +43,7 @@ async function openMenu(task: Task) {
             all={[task]}
             selected={new Set([task.id])}
             base="/api"
-            removal={{ removeNow: async () => {}, ask: () => {} } as unknown as Removal}
+            removal={{ remove: async () => {}, dialog: null }}
             queue={{ choices: [], stopMark: '', mark: async () => {} }}
           />
         </ToastProvider>

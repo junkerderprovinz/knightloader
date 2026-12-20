@@ -187,8 +187,8 @@ function NeedsWindow({ needs, feed, onClose }: { needs: Need[]; feed: NeedsFeed;
   const { toast } = useToast();
   const navigate = useNavigate();
   const [advised, setAdvised] = useState<Task | null>(null);
-  // The row's Remove works as the one on a download's row: at once, with an undo.
-  const removal = useRemoval({ all: [], selected: NOTHING_SELECTED, base: '/api', onDone: () => {} });
+  // The row's Remove works as the one on a download's row.
+  const removal = useRemoval({ selected: NOTHING_SELECTED, base: '/api', onDone: () => {} });
 
   const reveal = (task: Task) => {
     navigate('/downloads');
@@ -336,7 +336,7 @@ function NeedsWindow({ needs, feed, onClose }: { needs: Need[]; feed: NeedsFeed;
   function removeOf(need: Need): ListRowAction | undefined {
     if (need.kind !== 'failed' && need.kind !== 'unpack') return undefined;
     const ids = need.tasks.map((x) => x.id);
-    return { label: t('task.remove'), labelKey: null, glyph: <IconTrash />, onClick: () => void removal.removeNow(ids) };
+    return { label: t('task.remove'), labelKey: null, glyph: <IconTrash />, onClick: () => void removal.remove(ids) };
   }
 
   function menuOf(need: Need, row: Row): ListRowMenu | undefined {
@@ -385,6 +385,7 @@ function NeedsWindow({ needs, feed, onClose }: { needs: Need[]; feed: NeedsFeed;
           onClose={() => setAdvised(null)}
         />
       )}
+      {removal.dialog}
     </>
   );
 }

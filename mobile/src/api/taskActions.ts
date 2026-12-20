@@ -172,12 +172,24 @@ export function actionCall(offer: Offer, priority?: number): Call {
       return { path: '/queue/move', body: { ids, where: 'bottom' } };
     case 'priority':
       return { path: '/queue/priority', body: { ids, priority } };
-    // The rows only. Erasing what was downloaded is refused over the relay, and
-    // a removal that keeps the files is one the instance can still undo.
     case 'remove':
-      return { path: '/tasks/delete', body: { ids, files: false } };
+      return removeCall(ids, false);
   }
 }
+
+/** Takes links off the list. The instance can undo it only while the files stay. */
+export function removeCall(ids: string[], files: boolean): Call {
+  return { path: '/tasks/delete', body: { ids, files } };
+}
+
+/** Asks how much removing the links with their files would erase. */
+export function weighCall(ids: string[]): Call {
+  return { path: '/tasks/disk-weight', body: { ids } };
+}
+
+/** Whether the status a weighing was refused with is how an instance too old
+ *  for it answers. Such an instance erases no files for a phone either. */
+export const cannotWeigh = (status: number): boolean => [403, 404, 405].includes(status);
 
 /** Resets every failed link of the instance: no ids means all of them. */
 export const retryFailedCall: Call = { path: '/tasks/restart', body: { ids: [] } };

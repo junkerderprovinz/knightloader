@@ -7,6 +7,8 @@ import (
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
+	"errors"
+	"io/fs"
 	"net/http"
 	"net/http/httptest"
 	"net/url"
@@ -226,8 +228,8 @@ var groupRefused = []string{
 
 	// Work the phone and the extension do not do: uploads, the history, the
 	// holding area served apart from the task list, cleanup by class,
-	// starting or stopping an unpacking, weighing a removal with files, which a
-	// member may not make, and the web interface's own captcha calls.
+	// starting or stopping an unpacking, and the web interface's own captcha
+	// calls.
 	"POST /api/containers",
 	"GET /api/containers/relay/{token}",
 	"POST /api/torrents/parse",
@@ -238,7 +240,6 @@ var groupRefused = []string{
 	"POST /api/cleanup/{class}",
 	"POST /api/extract/start",
 	"POST /api/extract/{id}/abort",
-	"POST /api/tasks/unpacked-weight",
 	"POST /api/activity/{kind}/abort",
 	"POST /api/captcha/test",
 	"POST /api/captcha/{id}/unanswerable",
@@ -530,21 +531,63 @@ func TestAMemberRetriesAFailedDownloadButCannotRestartAFinishedOne(t *testing.T)
 	}
 }
 
-func TestAMemberCannotEraseWhatWasDownloaded(t *testing.T) {
+func TestAnApprovedPhoneWeighsAndErasesWhatWasDownloaded(t *testing.T) {
+	t.Parallel()
+	film, show := downloadedFile(t, "film.mkv"), downloadedFile(t, "show.mkv")
+	_, _, _, phone, _ := groupServer(t, film, show)
+
+	if status, body := phone(http.MethodPost, "/api/tasks/disk-weight", `{"ids":["film.mkv"]}`); status != http.StatusOK || strings.TrimSpace(string(body)) != `{"bytes":6,"files":1}` {
+		t.Errorf("a phone weighing a removal = %d (%s), want one file of 6 bytes", status, body)
+	}
+	if status, body := phone(http.MethodPost, "/api/tasks/delete", `{"ids":["film.mkv"],"files":true}`); status != http.StatusOK {
+		t.Errorf("a phone deleting with files = %d (%s), want 200", status, body)
+	}
+	if status, body := phone(http.MethodDelete, "/api/tasks/show.mkv?files=1", ""); status >= http.StatusBadRequest {
+		t.Errorf("a phone deleting one task with files = %d (%s), want it done", status, body)
+	}
+	for _, task := range []*core.Task{film, show} {
+		if _, err := os.Stat(task.File); !errors.Is(err, fs.ErrNotExist) {
+			t.Errorf("%s is still there: %v", task.Name, err)
+		}
+	}
+}
+
+// downloadedFile is a finished download of six bytes whose file is on disk.
+// Its id is its name.
+func downloadedFile(t *testing.T, name string) *core.Task {
+	t.Helper()
+	file := filepath.Join(t.TempDir(), name)
+	if err := os.WriteFile(file, []byte("frames"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	return &core.Task{ID: name, URL: "https://host.example/" + name, Name: name, Dir: filepath.Dir(file), File: file,
+		Size: 6, Loaded: 6, Status: core.StatusDone, CreatedAt: time.Now()}
+}
+
+func TestOnlyAPhoneOfTheGroupErasesWhatWasDownloaded(t *testing.T) {
+	t.Parallel()
+	film := downloadedFile(t, "film.mkv")
+	a, _, _, _, _ := groupServer(t, film)
+	for _, kind := range []member.Kind{member.KindInstance, member.KindExtension} {
+		call := signedBody(t, a, "other-"+string(kind), kind)
+		if status, body := call(http.MethodPost, "/api/tasks/delete", []byte(`{"ids":["film.mkv"],"files":true}`)); !refusedForGroup(status, body) {
+			t.Errorf("%s deleting with files = %d (%s), want ownLoginNeeded", kind, status, body)
+		}
+		if status, body := call(http.MethodDelete, "/api/tasks/film.mkv?files=1", nil); !refusedForGroup(status, body) {
+			t.Errorf("%s deleting one task with files = %d (%s), want ownLoginNeeded", kind, status, body)
+		}
+	}
+	if _, err := os.Stat(film.File); err != nil {
+		t.Errorf("the file is gone after the refusals: %v", err)
+	}
+}
+
+func TestRemovingARowKeepsItsFileUnlessTheOwnerSaysSo(t *testing.T) {
 	t.Parallel()
 	a, downloads, _, member, _ := groupServer(t)
 	id := putFile(t, a, downloads, "film.mkv", []byte("frames"))
 	file := filepath.Join(downloads, "film.mkv")
 
-	if status, body := member(http.MethodPost, "/api/tasks/delete", `{"ids":["`+id+`"],"files":true}`); !refusedForGroup(status, body) {
-		t.Errorf("a member deleting with files = %d (%s), want ownLoginNeeded", status, body)
-	}
-	if status, body := member(http.MethodDelete, "/api/tasks/"+id+"?files=1", ""); !refusedForGroup(status, body) {
-		t.Errorf("a member deleting one task with files = %d (%s), want ownLoginNeeded", status, body)
-	}
-	if _, err := os.Stat(file); err != nil {
-		t.Fatalf("the file is gone after the refusals: %v", err)
-	}
 	if status, body := member(http.MethodPost, "/api/tasks/delete", `{"ids":["`+id+`"],"files":false}`); status != http.StatusOK {
 		t.Fatalf("a member removing the row = %d (%s), want 200", status, body)
 	}

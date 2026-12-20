@@ -265,14 +265,14 @@ export function Downloads() {
     });
   }, [selected, reach, toast, t]);
 
-  const removal = useRemoval({ all, selected, base, drawn, onDone: clearSelection });
-  const removeRows = useCallback((ids: string[]) => void removal.removeNow(ids), [removal.removeNow]);
+  const removal = useRemoval({ selected, base, drawn, onDone: clearSelection });
+  const removeRows = useCallback((ids: string[]) => void removal.remove(ids), [removal.remove]);
   // Every link of a package in this list, rows the filters hide included.
   const members = useCallback((pkg: string) => list.filter((x) => (x.package || '') === pkg), [list]);
   const rename = useRename({ all, base, members, command: 'downloads.rename' });
   // The command surface's clean-up instance, loaded at once so "clear finished"
   // knows whether it applies.
-  const cleanup = useCleanup(all);
+  const cleanup = useCleanup();
   useEffect(() => {
     void cleanup.load().catch(() => {
       /* The badge row reports this on click; a command does not report twice. */
@@ -549,7 +549,7 @@ export function Downloads() {
                   selection={selectionIn('downloads')}
                   revealKey={revealRow?.card === 'downloads' ? revealRow.key : undefined}
                   // The same removal path as the selection bar and the context menu.
-                  onRemovePackage={removal.ask}
+                  onRemovePackage={removeRows}
                   onRemove={removeRows}
                   rename={rename}
                   extractions={extractions}
@@ -579,7 +579,7 @@ export function Downloads() {
                       base={base}
                       selection={selectionIn(card)}
                       revealKey={revealRow?.card === card ? revealRow.key : undefined}
-                      onRemovePackage={removal.ask}
+                      onRemovePackage={removeRows}
                       onRemove={removeRows}
                       rename={rename}
                       extractions={extractions}

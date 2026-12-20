@@ -194,8 +194,7 @@ func (a *App) RemoveTasks(ids []string, deleteFiles bool) []string {
 type CleanupClass string
 
 const (
-	// CleanupFinished is every completed download. It never touches files on
-	// disk.
+	// CleanupFinished is every completed download.
 	CleanupFinished CleanupClass = "finished"
 	// CleanupOffline is links the host says are gone.
 	CleanupOffline CleanupClass = "offline"
@@ -238,18 +237,20 @@ func CleanupDigest(ids []string) string {
 // preview showed.
 var ErrCleanupChanged = errors.New("the links in this class changed since the preview; look at the list again")
 
-// Cleanup removes everything in a class and returns what it removed, as long
-// as the class still selects what the confirmed preview showed (digest). A
-// download that finished in between was never shown and is not taken along.
-func (a *App) Cleanup(class CleanupClass, deleteFiles bool, digest string) ([]string, error) {
+// Cleanup removes everything in a class, as long as the class still selects
+// what the confirmed preview showed (digest), and returns what it removed with
+// the undo token of RemoveTasksUndoable. A download that finished in between
+// was never shown and is not taken along.
+func (a *App) Cleanup(class CleanupClass, deleteFiles bool, digest string) (removed []string, token string, err error) {
 	ids, err := a.CleanupPreview(class)
 	if err != nil {
-		return nil, err
+		return nil, "", err
 	}
 	if CleanupDigest(ids) != digest {
-		return nil, ErrCleanupChanged
+		return nil, "", ErrCleanupChanged
 	}
-	return a.RemoveTasks(ids, deleteFiles), nil
+	removed, token = a.RemoveTasksUndoable(ids, deleteFiles)
+	return removed, token, nil
 }
 
 // cleanupTargetsLocked works out the selection for a class. Caller holds a.mu.
