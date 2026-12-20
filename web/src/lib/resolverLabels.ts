@@ -155,6 +155,7 @@ const PRODUCT_NAMES: Record<string, string> = {
   savefiles: 'SaveFiles',
   sharemods: 'ShareMods',
   silkfile: 'SilkFiles',
+  smash: 'Smash',
   streamruby: 'StreamRuby',
   streamwish: 'StreamWish',
   transferit: 'transfer.it',

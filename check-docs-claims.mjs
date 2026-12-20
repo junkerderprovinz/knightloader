@@ -513,6 +513,7 @@ const RESOLVER_NAMES = {
   filesfm: 'Files.fm',
   nexusmods: 'Nexus Mods',
   filemail: 'Filemail',
+  smash: 'Smash',
   krakenfiles: 'Krakenfiles',
   extmatrix: 'ExtMatrix',
   vikingfile: 'VikingFile',

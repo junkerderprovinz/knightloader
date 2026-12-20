@@ -1173,6 +1173,17 @@
       "captcha": true
     },
     {
+      "id": "smash",
+      "name": "Smash",
+      "package": "smash",
+      "domains": [
+        "fromsmash.com",
+        "*.fromsmash.com"
+      ],
+      "login": false,
+      "captcha": false
+    },
+    {
       "id": "streamruby",
       "name": "StreamRuby",
       "package": "xfs",

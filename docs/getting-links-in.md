@@ -1670,6 +1670,26 @@ downloads fails and says so.
 A debrid service that carries Filemail goes first. With **Allow free
 downloads** off, a Filemail link waits for one.
 
+## Smash
+
+A Smash link (`fromsmash.com/…`, also on a company's `….fromsmash.com`
+address and with a name the sender chose) needs no JDownloader. A transfer
+stages one task per file under the transfer's title. Smash's website makes a
+nameless account for every visitor before it shows a transfer, and
+KnightLoader makes the same one when the first Smash link arrives. It stays
+in memory until KnightLoader stops. KnightLoader reads the transfer with it
+and asks for each file's signed link when the download starts.
+
+A transfer locked with a password opens with the **Link password** given in
+the add-links form. If the sender wants an email address from every
+recipient, use the link from Smash's email, which already carries yours. A
+transfer that has expired or was deleted fails as gone. One that Smash has
+suspended, or that has reached its download limit, fails and says so. Links
+on a company's own domain outside `fromsmash.com` are not recognised.
+
+A debrid service that carries Smash goes first. With **Allow free
+downloads** off, a Smash link waits for one.
+
 ## Yandex Disk
 
 A Yandex Disk link (`disk.yandex.ru/d/…`, also on `disk.yandex.com`,
