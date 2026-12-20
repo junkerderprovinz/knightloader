@@ -1,0 +1,75 @@
+{
+	"result": 0,
+	"canupload": false,
+	"candownload": true,
+	"ownerisbusiness": false,
+	"ownerispremium": false,
+	"ownerisme": false,
+	"usercanupload": false,
+	"metadata": {
+		"isshared": false,
+		"icon": "folder",
+		"modified": "Thu, 03 Dec 2020 08:17:13 +0000",
+		"name": "models",
+		"id": "d21721",
+		"folderid": 21721,
+		"created": "Thu, 03 Dec 2020 08:17:13 +0000",
+		"isfolder": true,
+		"thumb": false,
+		"contents": [
+			{
+				"parentfolderid": 21721,
+				"isfolder": false,
+				"name": "readme.txt",
+				"fileid": 618279,
+				"id": "f618279",
+				"size": 12,
+				"contenttype": "text\/plain",
+				"category": 0,
+				"thumb": false,
+				"isshared": false,
+				"created": "Thu, 03 Dec 2020 08:17:13 +0000",
+				"modified": "Thu, 03 Dec 2020 08:17:13 +0000"
+			},
+			{
+				"parentfolderid": 21721,
+				"isfolder": true,
+				"name": "weights",
+				"folderid": 21722,
+				"id": "d21722",
+				"thumb": false,
+				"isshared": false,
+				"created": "Thu, 03 Dec 2020 08:17:13 +0000",
+				"modified": "Thu, 03 Dec 2020 08:17:13 +0000",
+				"contents": [
+					{
+						"parentfolderid": 21722,
+						"isfolder": false,
+						"name": "rife_1_4_converted.pth",
+						"fileid": 618280,
+						"id": "f618280",
+						"size": 42044281,
+						"contenttype": "application\/octet-stream",
+						"category": 0,
+						"thumb": false,
+						"isshared": false,
+						"created": "Thu, 03 Dec 2020 08:17:13 +0000",
+						"modified": "Thu, 03 Dec 2020 08:17:13 +0000"
+					}
+				]
+			},
+			{
+				"parentfolderid": 21721,
+				"isfolder": true,
+				"name": "empty",
+				"folderid": 21723,
+				"id": "d21723",
+				"thumb": false,
+				"isshared": false,
+				"created": "Thu, 03 Dec 2020 08:17:13 +0000",
+				"modified": "Thu, 03 Dec 2020 08:17:13 +0000",
+				"contents": []
+			}
+		]
+	}
+}

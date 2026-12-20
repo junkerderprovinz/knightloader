@@ -117,13 +117,25 @@ func apiError(code int, timeLeft int64) error {
 // call sends one command and decodes its answer into out. folder is the
 // public folder handle the command is about, or "".
 func (c *Client) call(ctx context.Context, folder string, cmd, out any) error {
+	var params url.Values
+	if folder != "" {
+		params = url.Values{"n": {folder}}
+	}
+	return c.Call(ctx, params, cmd, out)
+}
+
+// Call sends one command with params on the request, such as the transfer
+// handle transfer.it asks about its transfers by, and decodes its answer into
+// out. A proof of work MEGA asks for is answered, and a request MEGA wants
+// tried again is.
+func (c *Client) Call(ctx context.Context, params url.Values, cmd, out any) error {
 	body, err := json.Marshal([]any{cmd})
 	if err != nil {
 		return err
 	}
 	var cash string
 	for try := 0; ; try++ {
-		raw, challenge, err := c.post(ctx, folder, body, cash)
+		raw, challenge, err := c.post(ctx, params, body, cash)
 		if err != nil {
 			return err
 		}
@@ -151,10 +163,10 @@ func (c *Client) call(ctx context.Context, folder string, cmd, out any) error {
 
 // post makes one request. A 402 with a challenge comes back as the challenge
 // rather than as an error, so call can answer it.
-func (c *Client) post(ctx context.Context, folder string, body []byte, cash string) ([]byte, string, error) {
+func (c *Client) post(ctx context.Context, params url.Values, body []byte, cash string) ([]byte, string, error) {
 	q := url.Values{"id": {strconv.FormatUint(c.seq.Add(1), 10)}}
-	if folder != "" {
-		q.Set("n", folder)
+	for k, v := range params {
+		q[k] = v
 	}
 	req, err := http.NewRequestWithContext(ctx, http.MethodPost, c.api+"/cs?"+q.Encode(), bytes.NewReader(body))
 	if err != nil {

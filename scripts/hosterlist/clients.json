@@ -710,6 +710,18 @@
       "captcha": true
     },
     {
+      "id": "fourshared",
+      "name": "4shared",
+      "package": "fourshared",
+      "domains": [
+        "4shared.com",
+        "4s.io",
+        "4shared-china.com"
+      ],
+      "login": false,
+      "captcha": false
+    },
+    {
       "id": "gfxfile",
       "name": "GFXFile",
       "package": "yetishare",
@@ -1373,6 +1385,20 @@
       "captcha": false
     },
     {
+      "id": "pcloud",
+      "name": "pCloud",
+      "package": "pcloud",
+      "domains": [
+        "pcloud.com",
+        "pc.cd",
+        "pcloud.link",
+        "*.pcloud.com",
+        "*.pcloud.link"
+      ],
+      "login": false,
+      "captcha": false
+    },
+    {
       "id": "pixeldrain",
       "name": "Pixeldrain",
       "package": "pixeldrain",
@@ -1699,6 +1725,16 @@
       ],
       "login": true,
       "captcha": true
+    },
+    {
+      "id": "transferit",
+      "name": "transfer.it",
+      "package": "transferit",
+      "domains": [
+        "transfer.it"
+      ],
+      "login": false,
+      "captcha": false
     },
     {
       "id": "tstorage",

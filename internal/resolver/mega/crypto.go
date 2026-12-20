@@ -77,6 +77,16 @@ func decryptName(key []byte, attrs string) (string, error) {
 	return a.N, nil
 }
 
+// NodeName opens the name in a node's attributes with the node's own key, 16
+// bytes for a folder and 32 for a file.
+func NodeName(key []byte, attrs string) (string, error) {
+	if len(key) == 32 {
+		fk, _ := splitFileKey(key)
+		key = fk.aes
+	}
+	return decryptName(key, attrs)
+}
+
 // ctrAt is the keystream for a file's content from offset on, which has to
 // sit on a 16-byte boundary.
 func ctrAt(k fileKey, offset int64) (cipher.Stream, error) {

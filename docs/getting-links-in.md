@@ -1438,6 +1438,22 @@ A folder link goes to JDownloader, and so does a Sendspace login. A login
 there and a debrid service that carries Sendspace go first. With **Allow free
 downloads** off, a Sendspace link waits for one of them.
 
+## 4shared
+
+A 4shared file link (`4shared.com/file/�`, and the `audio`, `video`, `mp3`,
+`get` and other forms, also on `4s.io`) needs no JDownloader. The link
+collector shows the name, the size and whether the file is still there. The
+download sits out the page's countdown of about twenty seconds and then takes
+the link the page holds for a free download, with no captcha. When 4shared
+says the address has used up its free traffic, the task waits an hour and
+tries again.
+
+A file locked with a password, or one 4shared lets only signed-in users
+download, fails with that reason. Folder links, the old links with a long
+number in them and a 4shared login go to JDownloader. A login there and a
+debrid service that carries 4shared go first. With **Allow free downloads**
+off, a 4shared link waits for one of them.
+
 ## MoonDL and Anonfile
 
 MoonDL and Anonfile run the newer XFileSharing front end, which builds its
@@ -1554,6 +1570,21 @@ sender allowed, fail as gone.
 A debrid service that carries SwissTransfer goes first. With **Allow free
 downloads** off, a SwissTransfer link waits for one.
 
+## transfer.it
+
+A transfer.it link (`transfer.it/t/…`) needs no JDownloader. transfer.it is
+MEGA's transfer service, and KnightLoader asks MEGA's API about the transfer
+the way transfer.it's own page does. A transfer stages one task per file, and
+the folders it was sent in become packages. MEGA serves each file already
+decrypted, and KnightLoader opens at most five connections for it.
+
+A transfer locked with a password opens with the **Link password** given in
+the add-links form. An expired or deleted transfer fails as gone. When MEGA's
+transfer quota for your address is used up, the task waits as long as MEGA
+says, or half an hour, and tries again. A debrid service that carries
+transfer.it goes first. With **Allow free downloads** off, a transfer.it link
+waits for one.
+
 ## Yandex Disk
 
 A Yandex Disk link (`disk.yandex.ru/d/…`, also on `disk.yandex.com`,
@@ -1566,6 +1597,20 @@ arrives, and a deleted share fails as gone.
 When Yandex says a file has been downloaded too often for the day, the task
 waits an hour and tries again. A debrid service that carries Yandex Disk goes
 first. With **Allow free downloads** off, a Yandex Disk link waits for one.
+
+## pCloud
+
+A pCloud public link (`u.pcloud.link/publink/show?code=…`, also on
+`e.pcloud.link`, `my.pcloud.com` and the other pCloud hosts) needs no
+JDownloader. KnightLoader asks pCloud's public link API, which needs no login
+and no captcha. Links from pCloud's European region go to its European API. A shared folder stages one task per file, and its subfolders become
+packages. The link collector names every file as it arrives, and a deleted or
+expired link fails as gone.
+
+A link locked with a password opens with the **Link password** given in the
+add-links form. When pCloud stops a link for its traffic, the task waits an
+hour and tries again. A debrid service that carries pCloud goes first. With
+**Allow free downloads** off, a pCloud link waits for one.
 
 ## iCloud Drive
 

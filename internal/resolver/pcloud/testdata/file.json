@@ -1,0 +1,28 @@
+{
+	"result": 0,
+	"canupload": false,
+	"candownload": true,
+	"ownerisbusiness": false,
+	"ownerispremium": false,
+	"ownerisme": false,
+	"usercanupload": false,
+	"metadata": {
+		"name": "rife_1_4_converted.pth",
+		"category": 0,
+		"cancreate": false,
+		"thumb": false,
+		"contenttype": "application\/octet-stream",
+		"canread": true,
+		"isfolder": false,
+		"fileid": 26506152786,
+		"hash": 2602918417892520304,
+		"candelete": false,
+		"id": "f26506152786",
+		"created": "Thu, 03 Dec 2020 08:17:13 +0000",
+		"canmodify": false,
+		"modified": "Thu, 03 Dec 2020 08:17:13 +0000",
+		"size": 42044281,
+		"isshared": false,
+		"icon": "file"
+	}
+}
