@@ -1,7 +1,6 @@
 package yetishare
 
 import (
-	"encoding/hex"
 	"html"
 	"math"
 	"net/url"
@@ -291,23 +290,6 @@ func ParseSize(figure, unit string) int64 {
 	}
 	shift := max(strings.IndexByte("BKMGT", strings.ToUpper(unit)[0]), 0)
 	return int64(math.Round(v * math.Pow(1024, float64(shift))))
-}
-
-// xorLink decodes a link a page writes as hex, every byte XORed with one key.
-// The key is the one that turns the first byte into the "h" of "http".
-func xorLink(s string) string {
-	b, err := hex.DecodeString(s)
-	if err != nil || len(b) == 0 {
-		return ""
-	}
-	key := b[0] ^ 'h'
-	for i := range b {
-		b[i] ^= key
-	}
-	if !strings.HasPrefix(string(b), "http") {
-		return ""
-	}
-	return string(b)
 }
 
 // attrs reads the attributes of one tag, names lower-cased.

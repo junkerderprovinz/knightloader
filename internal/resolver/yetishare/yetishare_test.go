@@ -2,7 +2,6 @@ package yetishare
 
 import (
 	"context"
-	"encoding/hex"
 	"encoding/json"
 	"errors"
 	"net/http"
@@ -301,25 +300,6 @@ func TestMegaUpLinkIsPutTogetherAsItsScriptDoes(t *testing.T) {
 	}
 	if got := megaUpLink(`<a class="btn btn-default" href="https://download.megaup.net/x">`); got != "https://download.megaup.net/x" {
 		t.Errorf("got %q for the plain button", got)
-	}
-}
-
-func TestOneCloudFileLinkIsDecodedFromHex(t *testing.T) {
-	link := []byte("https://fs.1cloudfile.example/files/a.zip?download_token=1")
-	for i := range link {
-		link[i] ^= 0x2a
-	}
-	page := `<script>var junk = "` + strings.Repeat("0", 40) + `"; go("` + hex.EncodeToString(link) + `");</script>`
-	if got := oneCloudFileLink(page); got != "https://fs.1cloudfile.example/files/a.zip?download_token=1" {
-		t.Errorf("got %q", got)
-	}
-}
-
-func TestImgPornLinkCarriesTheFileHash(t *testing.T) {
-	hash := strings.Repeat("ab", 32)
-	got := imgPornLink(`<a onclick="triggerFileDownload(77, '` + hash + `'); return false;">`)
-	if got != "/page/direct_download.php?fileHash="+hash+"&fileId=77" {
-		t.Errorf("got %q", got)
 	}
 }
 

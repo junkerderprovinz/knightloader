@@ -99,39 +99,16 @@ const PRODUCT_NAMES: Record<string, string> = {
   sendspace: 'Sendspace',
   icloud: 'iCloud Drive',
   kvs: 'Kernel Video Sharing',
-  moondl: 'MoonDL',
-  anonfile: 'Anonfile',
   sendnow: 'Send.now',
 };
 
 // The hosters on YetiShare, whose free clients go by the same name.
 const YETISHARE_NAMES: Record<string, string> = {
   megaup: 'MegaUp',
-  onecloudfile: '1Cloud File',
-  onefilesharing: '1FileSharing',
   asdocs: 'ASDocs',
-  bippupload: 'BippUpload',
-  bowfile: 'BowFile',
-  cnubis: 'Cnubis',
-  devdrive: 'Devdrive',
-  fhscript: 'FHScript',
-  fileknot: 'FileKnot',
-  fireload: 'Fireload',
-  gfxfile: 'GFXFile',
-  imgporn: 'ImgPorn',
-  iosddl: 'iOSddl',
-  iwarazip: 'iwara.zip',
   loadedfiles: 'LoadedFiles',
-  mediafile: 'Mediafile',
   megadb: 'MegaDB',
-  mundofile: 'MundoFile',
-  sbupload: 'SBUpload',
   shareplace: 'SharePlace',
-  sqzfile: 'SQZFILE',
-  syncsonline: 'Syncs Online',
-  udrop: 'udrop',
-  ultimbox: 'UltimBox',
-  xenupload: 'Xenupload',
 };
 for (const [id, name] of Object.entries(YETISHARE_NAMES)) {
   PRODUCT_NAMES[id] = name;
