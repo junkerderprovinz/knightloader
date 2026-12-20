@@ -547,6 +547,15 @@
       "captcha": true
     },
     {
+      "id": "filecat",
+      "package": "filecat",
+      "domains": [
+        "filecat.net"
+      ],
+      "login": true,
+      "captcha": true
+    },
+    {
       "id": "filedd",
       "name": "Filedd",
       "package": "xfs",

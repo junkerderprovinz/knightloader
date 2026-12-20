@@ -554,6 +554,7 @@ const RESOLVER_NAMES = {
   fuckingfast: 'FuckingFast',
   uploadhaven: 'UploadHaven',
   gigapeta: 'GigaPeta',
+  filecat: 'FileCat',
   upstore: 'Upstore',
   workupload: 'Workupload',
   yandexdisk: 'Yandex Disk',

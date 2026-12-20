@@ -4,6 +4,7 @@ import (
 	"github.com/junkerderprovinz/knightloader/internal/resolver/alfafile"
 	"github.com/junkerderprovinz/knightloader/internal/resolver/buzzheavier"
 	"github.com/junkerderprovinz/knightloader/internal/resolver/extmatrix"
+	"github.com/junkerderprovinz/knightloader/internal/resolver/filecat"
 	"github.com/junkerderprovinz/knightloader/internal/resolver/filefactory"
 	"github.com/junkerderprovinz/knightloader/internal/resolver/filer"
 	"github.com/junkerderprovinz/knightloader/internal/resolver/fuckingfast"
@@ -45,7 +46,7 @@ var hosterLinks = func() []func(string) (string, bool) {
 		gofile.Normalize, pixeldrain.Normalize, mediafire.Normalize, workupload.Normalize,
 		krakenfiles.Normalize, extmatrix.Normalize, vikingfile.Normalize, gigapeta.Normalize,
 		upstore.Normalize, webshare.Normalize, alfafile.Normalize, icerbox.Normalize,
-		yandexdisk.Normalize, filefactory.Normalize, jumploads.Normalize,
+		yandexdisk.Normalize, filefactory.Normalize, filecat.Normalize, jumploads.Normalize,
 		mixdrop.Normalize, streamtape.Normalize, sendspace.Normalize, icloud.Normalize, kvs.Normalize,
 		buzzheavier.Normalize, fuckingfast.Normalize, uploadhaven.Normalize,
 		megaLink,

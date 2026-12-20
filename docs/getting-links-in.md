@@ -475,14 +475,12 @@ have no such waits, so both go first. With **Allow free downloads** off, a
 ## When KnightLoader cannot use a login
 
 Rapidgator, Keep2Share, FileBoom, TezFiles, Nitroflare, filer.net, Turbobit,
-Hitfile, GigaPeta, Upstore, Webshare, Alfafile, IcerBox,
-FileFactory, ddownload, KatFile, Clicknupload, FileSpace and Uploadrar logins
-stay with KnightLoader,
-KnightLoader's own client cannot use one of them, because the hoster answers
-in a way the client does not understand or keeps failing three times in a row
-without saying why, the login goes back to JDownloader, which signs in through
-its own plugin. The login's
-row then shows what JDownloader says about it, with a note that JDownloader
+Hitfile, GigaPeta, Upstore, Webshare, Alfafile, IcerBox, FileFactory, FileCat,
+ddownload, KatFile, Clicknupload, FileSpace and Uploadrar logins stay with
+KnightLoader. When its own client cannot use one of them, because the hoster
+answers in a way the client does not understand or keeps failing three times
+in a row without saying why, the login goes back to JDownloader, which signs in
+through its own plugin. The login's row then shows what JDownloader says about it, with a note that JDownloader
 has taken over, and the hoster's links go to JDownloader again. A download
 that was on its way moves on to the next backend on the priority card instead
 of failing, and its row says why.
@@ -946,6 +944,26 @@ had enough downloads from your address, the task waits an hour. A file
 FileFactory keeps for premium accounts and a file locked with a password fail
 with that reason. The free client ranks below every debrid service and above
 JDownloader's free mode.
+
+## FileCat
+
+A `filecat.net/f/…` link needs no JDownloader. KnightLoader asks FileCat's API
+for the name, the size and whether the file is still there, so the link
+collector shows them right away.
+
+With your FileCat premium login saved under **Hoster accounts**, KnightLoader
+signs in itself with the email address and password, keeps the session and
+downloads over as many connections as the task allows. The login is not
+handed to JDownloader, and its row shows whether FileCat calls the account
+premium and when the plan runs out.
+
+Without a premium login the download is free: FileCat counts down with the
+time on the task's row, then asks for a reCAPTCHA through the phone app or
+your captcha accounts, and the file comes over one connection. When FileCat
+turns a free download down over its daily limit, the task waits a quarter of
+an hour and asks again, up to three times, and after that KnightLoader tries
+again later. A file FileCat keeps for premium accounts waits for a premium
+login or a debrid service.
 
 ## ddownload
 

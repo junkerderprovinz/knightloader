@@ -32,6 +32,7 @@ var sameHosterFile = []struct {
 	{"filer", "https://filer.net/get/abcdefghijklmnop", "https://filer.net/dl/abcdefghijklmnop"},
 	{"turbobit", "https://turbobit.net/k3m9x2p7q1ab/Film.mkv.html", "https://turb.to/k3m9x2p7q1ab.html"},
 	{"hitfile", "https://hitfile.net/Ab3Xy", "https://htfl.net/download/free/Ab3Xy"},
+	{"filecat", "https://filecat.net/f/Qx7mK2pLr9", "http://www.filecat.net/f/Qx7mK2pLr9/Harbour.Lights.mkv"},
 	{"gigapeta", "https://gigapeta.com/dl/1a2b3c4d5e", "http://www.gigapeta.com/dl/1a2b3c4d5e"},
 	{"upstore", "https://upstore.net/Ab3dE7x", "https://upsto.re/Ab3dE7x/Film.mkv"},
 	{"extmatrix", "https://www.extmatrix.com/files/ABCD1234/Film.mkv.html", "https://extmatrix.com/v2/files/ABCD1234/Film.mkv"},
