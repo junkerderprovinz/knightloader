@@ -1,7 +1,6 @@
-// Package fuckingfast downloads FuckingFast files without JDownloader.
-// FuckingFast mirrors the FitGirl repacks, whose parts each carry their file
-// name after the link's #. A file page's download button posts back the way
-// htmx does, and the answer names the file's address in an HX-Redirect
+// Package fuckingfast downloads FuckingFast files without JDownloader. A link
+// carries its file's name after the #. A file page's download button posts back
+// the way htmx does, and the answer names the file's address in an HX-Redirect
 // header. The pages sit behind a Cloudflare check, which the app's hoster
 // window gets past, while the file itself comes without one.
 //

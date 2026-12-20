@@ -120,9 +120,9 @@ export function load() {
   const hosters = clients.hosters.map((h) => {
     const name = names.get(h.id) ?? h.name;
     if (!name) missing.push(`hoster client "${h.id}" has no name, neither in the code nor in PRODUCT_NAMES of web/src/lib/resolverLabels.ts`);
-    const site = h.domains.find((d) => !d.includes('*'));
     // The domains of the KVS client are sites of their own, not one hoster's
-    // aliases, so none of their logos stands for the client.
+    // aliases, so none of them stands for the client: the script's demo site does.
+    const site = h.package === 'kvs' ? 'kvs-demo.com' : h.domains.find((d) => !d.includes('*'));
     const logoDomains = h.package === 'kvs' ? [site] : h.domains;
     return { ...h, name: name ?? h.id, site, url: `https://${site}/`, logo: logoFor(h.id, logoDomains, marks, bundled) };
   });

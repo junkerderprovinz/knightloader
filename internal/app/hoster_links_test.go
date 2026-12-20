@@ -43,10 +43,7 @@ var sameHosterFile = []struct {
 	{"streamtape", "https://streamtape.com/v/x9vek9lxJ4hDpZ/Film.mp4", "https://streamtape.cc/e/x9vek9lxJ4hDpZ"},
 	{"sendspace", "https://www.sendspace.com/file/v765gd", "http://sendspace.com/file/V765GD"},
 	{"icloud", "https://www.icloud.com/iclouddrive/013pnd8NLJa8Ax1c5tcXyPmyQ#Film", "https://icloud.com/iclouddrive/013pnd8NLJa8Ax1c5tcXyPmyQ"},
-	{"kvs", "https://www.kvs-demo.com/video/105/sample-clip/?utm=x", "http://kvs-demo.com/video/105/sample-clip"},
-	{"novafile alias", "https://novafile.org/k3m9x2p7q1ab/Film.mkv", "https://novafile.com/k3m9x2p7q1ab"},
-	{"moondl", "https://moondl.com/k3m9x2p7q1ab/Film.mkv", "https://www.moondl.com/k3m9x2p7q1ab.html"},
-	{"anonfile", "https://anonfile.de/k3m9x2p7q1ab", "http://anonfile.de/K3M9X2P7Q1AB/Film.mkv"},
+	{"kvs", "https://www.boundhub.com/video/105/sample-clip/?utm=x", "http://boundhub.com/video/105/sample-clip"},
 }
 
 // The mirror policy is off, so neither name nor size can tell, only the

@@ -70,7 +70,6 @@ import (
 	"github.com/junkerderprovinz/knightloader/internal/resolver/wetransfer"
 	"github.com/junkerderprovinz/knightloader/internal/resolver/workupload"
 	"github.com/junkerderprovinz/knightloader/internal/resolver/xfs"
-	"github.com/junkerderprovinz/knightloader/internal/resolver/xfsapp"
 	"github.com/junkerderprovinz/knightloader/internal/resolver/yandexdisk"
 	"github.com/junkerderprovinz/knightloader/internal/resolver/ytdlp"
 	"github.com/junkerderprovinz/knightloader/internal/workdir"
@@ -846,10 +845,6 @@ func (a *App) hosterClients(eng hoster.Downloader) map[string]hosterClient {
 			icloud.ResolverID:        {icloud.Resolver{Client: ic}, a.hosterBackend("iCloud Drive", icloud.Site, ic, eng)},
 			kvs.ResolverID:           {kvs.Resolver{Client: kv}, a.hosterBackend("Kernel Video Sharing", "kvs-demo.com", kv, eng)},
 		}
-		for _, s := range xfsapp.Sites {
-			c := xfsapp.NewClient(s, s.Origin(), hc)
-			a.hosters[s.ID] = hosterClient{xfsapp.Resolver{Client: c}, a.hosterBackend(s.Name, s.Host, c, eng)}
-		}
 	}
 	return a.hosters
 }
@@ -865,12 +860,6 @@ var hosterClientIDs = map[string]bool{
 	pcloud.ResolverID: true, transferit.ResolverID: true, fourshared.ResolverID: true,
 	transfernow.ResolverID: true, moddb.ResolverID: true, filemail.ResolverID: true,
 	kvs.ResolverID: true,
-}
-
-func init() {
-	for _, s := range xfsapp.Sites {
-		hosterClientIDs[s.ID] = true
-	}
 }
 
 // hosterClientID reports whether id is the resolver id of one of hosterClients.

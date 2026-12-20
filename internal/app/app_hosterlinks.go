@@ -34,7 +34,6 @@ import (
 	"github.com/junkerderprovinz/knightloader/internal/resolver/vikingfile"
 	"github.com/junkerderprovinz/knightloader/internal/resolver/webshare"
 	"github.com/junkerderprovinz/knightloader/internal/resolver/workupload"
-	"github.com/junkerderprovinz/knightloader/internal/resolver/xfsapp"
 	"github.com/junkerderprovinz/knightloader/internal/resolver/yandexdisk"
 	"github.com/junkerderprovinz/knightloader/internal/resolver/yetishare"
 )
@@ -65,9 +64,6 @@ var hosterLinks = func() []func(string) (string, bool) {
 		out = append(out, s.Normalize)
 	}
 	for _, s := range yetishare.Sites {
-		out = append(out, s.Normalize)
-	}
-	for _, s := range xfsapp.Sites {
 		out = append(out, s.Normalize)
 	}
 	return out

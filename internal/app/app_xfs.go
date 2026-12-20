@@ -20,72 +20,47 @@ import (
 	"github.com/junkerderprovinz/knightloader/internal/hosterauth"
 	"github.com/junkerderprovinz/knightloader/internal/ownlogin"
 	"github.com/junkerderprovinz/knightloader/internal/resolver/abstream"
-	"github.com/junkerderprovinz/knightloader/internal/resolver/anafast"
 	"github.com/junkerderprovinz/knightloader/internal/resolver/apkadmin"
-	"github.com/junkerderprovinz/knightloader/internal/resolver/asfile"
-	"github.com/junkerderprovinz/knightloader/internal/resolver/bigwarp"
 	"github.com/junkerderprovinz/knightloader/internal/resolver/brupload"
 	"github.com/junkerderprovinz/knightloader/internal/resolver/btafile"
 	"github.com/junkerderprovinz/knightloader/internal/resolver/cdnplus"
 	"github.com/junkerderprovinz/knightloader/internal/resolver/clicknupload"
-	"github.com/junkerderprovinz/knightloader/internal/resolver/cloubix"
-	"github.com/junkerderprovinz/knightloader/internal/resolver/cloudghost"
 	"github.com/junkerderprovinz/knightloader/internal/resolver/cosmobox"
 	"github.com/junkerderprovinz/knightloader/internal/resolver/dailyuploads"
 	"github.com/junkerderprovinz/knightloader/internal/resolver/daofile"
 	"github.com/junkerderprovinz/knightloader/internal/resolver/datanodes"
 	"github.com/junkerderprovinz/knightloader/internal/resolver/datavaults"
 	"github.com/junkerderprovinz/knightloader/internal/resolver/ddownload"
-	"github.com/junkerderprovinz/knightloader/internal/resolver/dlfile"
 	"github.com/junkerderprovinz/knightloader/internal/resolver/doodstream"
 	"github.com/junkerderprovinz/knightloader/internal/resolver/dosya"
-	"github.com/junkerderprovinz/knightloader/internal/resolver/downloadani"
 	"github.com/junkerderprovinz/knightloader/internal/resolver/downloadwella"
 	"github.com/junkerderprovinz/knightloader/internal/resolver/downup"
 	"github.com/junkerderprovinz/knightloader/internal/resolver/dupload"
 	"github.com/junkerderprovinz/knightloader/internal/resolver/elitefile"
 	"github.com/junkerderprovinz/knightloader/internal/resolver/exload"
-	"github.com/junkerderprovinz/knightloader/internal/resolver/ezvn"
 	"github.com/junkerderprovinz/knightloader/internal/resolver/fastbit"
 	"github.com/junkerderprovinz/knightloader/internal/resolver/fastdown"
 	"github.com/junkerderprovinz/knightloader/internal/resolver/fastfile"
-	"github.com/junkerderprovinz/knightloader/internal/resolver/fastream"
 	"github.com/junkerderprovinz/knightloader/internal/resolver/fileal"
-	"github.com/junkerderprovinz/knightloader/internal/resolver/fileblade"
-	"github.com/junkerderprovinz/knightloader/internal/resolver/filedd"
 	"github.com/junkerderprovinz/knightloader/internal/resolver/filedot"
 	"github.com/junkerderprovinz/knightloader/internal/resolver/filefox"
-	"github.com/junkerderprovinz/knightloader/internal/resolver/filekeeper"
 	"github.com/junkerderprovinz/knightloader/internal/resolver/fileq"
 	"github.com/junkerderprovinz/knightloader/internal/resolver/fileserve"
 	"github.com/junkerderprovinz/knightloader/internal/resolver/filespace"
 	"github.com/junkerderprovinz/knightloader/internal/resolver/filestoreme"
 	"github.com/junkerderprovinz/knightloader/internal/resolver/filextras"
 	"github.com/junkerderprovinz/knightloader/internal/resolver/filezz"
-	"github.com/junkerderprovinz/knightloader/internal/resolver/filoz"
 	"github.com/junkerderprovinz/knightloader/internal/resolver/florenfile"
-	"github.com/junkerderprovinz/knightloader/internal/resolver/forafile"
 	"github.com/junkerderprovinz/knightloader/internal/resolver/hexload"
 	"github.com/junkerderprovinz/knightloader/internal/resolver/hot4share"
 	"github.com/junkerderprovinz/knightloader/internal/resolver/hotlink"
-	"github.com/junkerderprovinz/knightloader/internal/resolver/hxfile"
 	"github.com/junkerderprovinz/knightloader/internal/resolver/imagetwist"
-	"github.com/junkerderprovinz/knightloader/internal/resolver/imgpv"
 	"github.com/junkerderprovinz/knightloader/internal/resolver/isracloud"
 	"github.com/junkerderprovinz/knightloader/internal/resolver/katfile"
-	"github.com/junkerderprovinz/knightloader/internal/resolver/kenfiles"
 	"github.com/junkerderprovinz/knightloader/internal/resolver/lulustream"
-	"github.com/junkerderprovinz/knightloader/internal/resolver/mediacm"
-	"github.com/junkerderprovinz/knightloader/internal/resolver/mega4up"
 	"github.com/junkerderprovinz/knightloader/internal/resolver/modsbase"
 	"github.com/junkerderprovinz/knightloader/internal/resolver/mp4upload"
-	"github.com/junkerderprovinz/knightloader/internal/resolver/novafile"
-	"github.com/junkerderprovinz/knightloader/internal/resolver/nowplay"
-	"github.com/junkerderprovinz/knightloader/internal/resolver/onevid"
-	"github.com/junkerderprovinz/knightloader/internal/resolver/qtyfiles"
-	"github.com/junkerderprovinz/knightloader/internal/resolver/rapidcloud"
 	"github.com/junkerderprovinz/knightloader/internal/resolver/rapidrar"
-	"github.com/junkerderprovinz/knightloader/internal/resolver/rarlink"
 	"github.com/junkerderprovinz/knightloader/internal/resolver/sakurafile"
 	"github.com/junkerderprovinz/knightloader/internal/resolver/savefiles"
 	"github.com/junkerderprovinz/knightloader/internal/resolver/sendnow"
@@ -93,32 +68,19 @@ import (
 	"github.com/junkerderprovinz/knightloader/internal/resolver/silkfile"
 	"github.com/junkerderprovinz/knightloader/internal/resolver/streamruby"
 	"github.com/junkerderprovinz/knightloader/internal/resolver/streamwish"
-	"github.com/junkerderprovinz/knightloader/internal/resolver/subyshare"
-	"github.com/junkerderprovinz/knightloader/internal/resolver/thefileslocker"
-	"github.com/junkerderprovinz/knightloader/internal/resolver/theuser"
-	"github.com/junkerderprovinz/knightloader/internal/resolver/transfaze"
-	"github.com/junkerderprovinz/knightloader/internal/resolver/tstorage"
 	"github.com/junkerderprovinz/knightloader/internal/resolver/ubiqfile"
 	"github.com/junkerderprovinz/knightloader/internal/resolver/up4ever"
 	"github.com/junkerderprovinz/knightloader/internal/resolver/upbolt"
 	"github.com/junkerderprovinz/knightloader/internal/resolver/upload42"
-	"github.com/junkerderprovinz/knightloader/internal/resolver/uploadao"
-	"github.com/junkerderprovinz/knightloader/internal/resolver/uploadcloud"
-	"github.com/junkerderprovinz/knightloader/internal/resolver/uploadhive"
 	"github.com/junkerderprovinz/knightloader/internal/resolver/uploadrar"
 	"github.com/junkerderprovinz/knightloader/internal/resolver/uploady"
-	"github.com/junkerderprovinz/knightloader/internal/resolver/uplodir"
-	"github.com/junkerderprovinz/knightloader/internal/resolver/upzur"
 	"github.com/junkerderprovinz/knightloader/internal/resolver/uqload"
 	"github.com/junkerderprovinz/knightloader/internal/resolver/usersdrive"
 	"github.com/junkerderprovinz/knightloader/internal/resolver/vidhide"
 	"github.com/junkerderprovinz/knightloader/internal/resolver/vidmoly"
-	"github.com/junkerderprovinz/knightloader/internal/resolver/vidoba"
 	"github.com/junkerderprovinz/knightloader/internal/resolver/vidspeed"
 	"github.com/junkerderprovinz/knightloader/internal/resolver/vipr"
 	"github.com/junkerderprovinz/knightloader/internal/resolver/voe"
-	"github.com/junkerderprovinz/knightloader/internal/resolver/vtube"
-	"github.com/junkerderprovinz/knightloader/internal/resolver/wayshare"
 	"github.com/junkerderprovinz/knightloader/internal/resolver/wetafiles"
 	"github.com/junkerderprovinz/knightloader/internal/resolver/xfs"
 	"github.com/junkerderprovinz/knightloader/internal/resolver/xubster"
@@ -131,22 +93,15 @@ var xfsSites = []*xfs.Site{
 	isracloud.Site, dailyuploads.Site, fileal.Site, rapidrar.Site, filestoreme.Site, filextras.Site,
 	usersdrive.Site, ubiqfile.Site, filedot.Site, hexload.Site, uploady.Site,
 	datavaults.Site, exload.Site, fileq.Site, up4ever.Site, fastbit.Site, fastfile.Site,
-	modsbase.Site, sharemods.Site, elitefile.Site, hot4share.Site, kenfiles.Site, subyshare.Site, upload42.Site,
-	datanodes.Site, filekeeper.Site, uploadhive.Site, dlfile.Site, apkadmin.Site, theuser.Site, cosmobox.Site,
-	cloubix.Site, filezz.Site, filoz.Site,
-	brupload.Site, dosya.Site, fileblade.Site, fileserve.Site, qtyfiles.Site, rapidcloud.Site, sakurafile.Site, transfaze.Site,
-	uploadcloud.Site, xubster.Site,
-	asfile.Site, cloudghost.Site, downloadani.Site, downloadwella.Site, dupload.Site, ezvn.Site, fastdown.Site,
-	btafile.Site, downup.Site, tstorage.Site, filedd.Site, uploadao.Site,
-	rarlink.Site, forafile.Site, mega4up.Site, thefileslocker.Site, silkfile.Site,
-	florenfile.Site, wayshare.Site, daofile.Site,
-	novafile.Site, filefox.Site, hotlink.Site,
-	bigwarp.Site, lulustream.Site, mp4upload.Site, imgpv.Site,
-	streamwish.Site, vidhide.Site, uqload.Site, abstream.Site, anafast.Site, cdnplus.Site,
-	fastream.Site, imagetwist.Site, mediacm.Site, nowplay.Site, onevid.Site,
-	streamruby.Site, vidmoly.Site, vidoba.Site, vipr.Site, vtube.Site, vidspeed.Site,
+	modsbase.Site, sharemods.Site, elitefile.Site, hot4share.Site, upload42.Site,
+	datanodes.Site, apkadmin.Site, cosmobox.Site, filezz.Site,
+	brupload.Site, dosya.Site, fileserve.Site, sakurafile.Site, xubster.Site,
+	downloadwella.Site, dupload.Site, fastdown.Site, btafile.Site, downup.Site,
+	silkfile.Site, florenfile.Site, daofile.Site, filefox.Site, hotlink.Site, wetafiles.Site,
+	lulustream.Site, mp4upload.Site,
+	streamwish.Site, vidhide.Site, uqload.Site, abstream.Site, cdnplus.Site, imagetwist.Site,
+	streamruby.Site, vidmoly.Site, vipr.Site, vidspeed.Site,
 	doodstream.Site, voe.Site, savefiles.Site, upbolt.Site,
-	hxfile.Site, uplodir.Site, upzur.Site, wetafiles.Site,
 }
 
 // hosterSessionService is the accounts.Store service a hoster client's

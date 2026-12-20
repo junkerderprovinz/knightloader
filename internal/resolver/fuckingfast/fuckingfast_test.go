@@ -18,7 +18,7 @@ import (
 	"github.com/junkerderprovinz/knightloader/internal/resolver"
 )
 
-const part = "https://fuckingfast.co/l4kpo9mhuo1v#Lighthouse_Keeper_--_fitgirl-repacks.site_--_.part01.rar"
+const part = "https://fuckingfast.co/l4kpo9mhuo1v#Lighthouse_Keeper_--_field_recordings_--_.part01.rar"
 
 func TestFileLinksAreClaimedAndWrittenWithoutTheirName(t *testing.T) {
 	for raw, want := range map[string]string{
@@ -47,7 +47,7 @@ func TestFileLinksAreClaimedAndWrittenWithoutTheirName(t *testing.T) {
 
 func TestAPartIsNamedAfterItsLinkBeforeAnythingIsAsked(t *testing.T) {
 	res, err := Resolver{}.Resolve(context.Background(), resolver.Request{URL: part})
-	if err != nil || res.DirectURL != part || res.Name != "Lighthouse_Keeper_--_fitgirl-repacks.site_--_.part01.rar" {
+	if err != nil || res.DirectURL != part || res.Name != "Lighthouse_Keeper_--_field_recordings_--_.part01.rar" {
 		t.Errorf("Resolve = %+v, %v", res, err)
 	}
 }
@@ -119,7 +119,7 @@ func TestTheButtonsAnswerBringsThePartWithThePagesSession(t *testing.T) {
 		t.Fatal(err)
 	}
 	page := f.URL + "/l4kpo9mhuo1v"
-	if l.URL != f.URL+"/dl/l4kpo9mhuo1v-signed" || l.Name != "Lighthouse_Keeper_--_fitgirl-repacks.site_--_.part01.rar" || l.Size != 500002980 {
+	if l.URL != f.URL+"/dl/l4kpo9mhuo1v-signed" || l.Name != "Lighthouse_Keeper_--_field_recordings_--_.part01.rar" || l.Size != 500002980 {
 		t.Errorf("link = %+v, want the signed address, the link's name and the page's size", l)
 	}
 	if l.Headers["Referer"] != page || l.Headers["Cookie"] != "ff_session=s-l4kpo9mhuo1v" {
@@ -167,7 +167,7 @@ func TestInspectNamesEveryPartAfterItsLink(t *testing.T) {
 		part, "https://fuckingfast.co/untqjmsy57xu", "https://fuckingfast.co/zz9yx8wv7u6t", "https://example.com/x",
 	})
 	want := []resolver.LinkInfo{
-		{Availability: core.AvailOnline, Name: "Lighthouse_Keeper_--_fitgirl-repacks.site_--_.part01.rar", Size: 500002980},
+		{Availability: core.AvailOnline, Name: "Lighthouse_Keeper_--_field_recordings_--_.part01.rar", Size: 500002980},
 		{Availability: core.AvailOnline, Name: "Setup.exe", Size: 500002980},
 		{Availability: core.AvailOffline},
 		{},

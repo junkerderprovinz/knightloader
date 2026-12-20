@@ -35,6 +35,8 @@ func TestEveryLinkFormIsClaimedAndWrittenTheSameWay(t *testing.T) {
 		{Turbobit, "https://trbt.cc/" + fileID + ".html", "https://turbobit.net/" + fileID + ".html"},
 		{Turbobit, "https://wayupload.com/" + fileID + ".html", "https://turbobit.net/" + fileID + ".html"},
 		{Turbobit, "https://torbobit.net/" + fileID + ".html", "https://turbobit.net/" + fileID + ".html"},
+		{Turbobit, "https://turbobita.net/" + fileID + ".html", "https://turbobit.net/" + fileID + ".html"},
+		{Turbobit, "https://turboget.net/" + fileID + ".html", "https://turbobit.net/" + fileID + ".html"},
 		{Hitfile, "https://hitfile.net/" + hitID, "https://hitfile.net/" + hitID},
 		{Hitfile, "https://hitfile.net/" + hitID + "/Holiday.Clip.mkv.html", "https://hitfile.net/" + hitID},
 		{Hitfile, "https://htfl.net/" + hitID, "https://hitfile.net/" + hitID},
