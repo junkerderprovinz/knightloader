@@ -13,6 +13,7 @@ const SAME_EVERYWHERE = new Set([
   'activity.usenet',
   'collector.filtered.origin.cnl',
   'health.part.ytdlp',
+  'pairing.viaYggdrasil',
   'quickadd.manualPlaceholder',
   'relay.project',
   'settings.about.discord',

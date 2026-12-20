@@ -29,6 +29,7 @@ import (
 	"github.com/junkerderprovinz/knightloader/web"
 	"github.com/junkerderprovinz/parleyport/kit/group"
 	"github.com/junkerderprovinz/parleyport/kit/member"
+	"github.com/junkerderprovinz/parleyport/kit/signin"
 )
 
 // Handler builds the full HTTP handler.
@@ -38,8 +39,13 @@ func Handler(a *app.App) http.Handler {
 
 	mux := http.NewServeMux()
 	reg.attach(mux, spaHandler())
-	a.OnSignInEnded(signInEnded(a))
-	var inner http.Handler = bearerScheme(a.SignIn.Guard(fortressTabs(a, reg.proxySeen.note(sameOrigin(signInRoutes(a, guard(a, reg, mux)))))))
+	end := signInEnded(a)
+	a.OnSignInEnded(func(ctx context.Context, account string, what signin.Ending) error {
+		// A window lasts no longer than the way in that opened it.
+		reg.windows.endAll()
+		return end(ctx, account, what)
+	})
+	var inner http.Handler = reg.windows.front(bearerScheme(a.SignIn.Guard(fortressTabs(a, reg.proxySeen.note(sameOrigin(signInRoutes(a, guard(a, reg, mux))))))))
 	if a.MasterLock != nil {
 		inner = masterGate(a.MasterLock, inner)
 	}

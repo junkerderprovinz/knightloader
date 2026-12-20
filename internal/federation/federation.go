@@ -38,7 +38,7 @@ type Instance struct {
 	// "desktop" (api.instanceKind), so its card can say which it is.
 	Deployment string `json:"deployment,omitempty"`
 
-	direct, viaRelay bool
+	direct, viaRelay, linked bool
 }
 
 // Direct reports whether the member is reachable on this network.
@@ -46,6 +46,10 @@ func (in Instance) Direct() bool { return in.direct }
 
 // ViaRelay reports whether the member is connected to the same relay.
 func (in Instance) ViaRelay() bool { return in.viaRelay }
+
+// Linked reports whether a link punched past the relay carries the member's
+// calls over Yggdrasil.
+func (in Instance) Linked() bool { return in.linked }
 
 // GroupView is the part of *group.Group the Manager lists and calls members
 // through, so tests can stand in for a whole group.
@@ -206,7 +210,7 @@ func (m *Manager) reachable() (map[string]Instance, GroupView) {
 		if mb.Kind != member.KindInstance || mb.State != group.StateApproved || !mb.Online() || !relay.ValidInstanceID(mb.ID) {
 			continue
 		}
-		in := Instance{Name: mb.ID, RelayID: mb.ID, Address: mb.Address, Deployment: mb.Deployment, direct: mb.Direct, viaRelay: mb.Relay}
+		in := Instance{Name: mb.ID, RelayID: mb.ID, Address: mb.Address, Deployment: mb.Deployment, direct: mb.Direct, viaRelay: mb.Relay, linked: mb.Linked}
 		if mb.Name != "" && mb.Name != mb.ID {
 			in.DisplayName = mb.Name
 		}

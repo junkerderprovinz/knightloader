@@ -5,7 +5,7 @@ import type { EventProgramRow } from './eventprograms';
 import type { Channel } from './eventtargets';
 import type { GlyphStyle, Layout, Light, Shape, ToneStrength } from './appearance';
 import type { Theme } from './theme';
-import { socketURL, withBase } from './basePath';
+import { inRemoteWindow, socketURL, withBase } from './basePath';
 import { type LiveStream, type StreamHandlers, openDesktopStream } from './desktop';
 
 export type TaskStatus =
@@ -1314,6 +1314,19 @@ const post = (path: string, body: unknown) =>
 // apiBase returns the API prefix for an instance ('' = this instance).
 export const apiBase = (instance: string): string =>
   instance ? `/api/instances/${encodeURIComponent(instance)}` : '/api';
+
+/** What an instance's card says under its name. */
+export interface InstanceAbout {
+  /** "container", "server" or "desktop". */
+  kind: string;
+  /** The system it runs on, such as "Unraid" or "Windows 11", '' when it cannot tell. */
+  system: string;
+  version: string;
+}
+
+export async function fetchAbout(base = '/api'): Promise<InstanceAbout> {
+  return json<InstanceAbout>(await fetch(`${base}/system/about`));
+}
 
 export async function fetchTasks(base = '/api'): Promise<Task[]> {
   return ((await json<OlderTask[]>(await fetch(`${base}/tasks`))) ?? []).map(parkedAsDisabled);
@@ -4667,6 +4680,8 @@ export interface GroupMember {
   /** On this network, and on the same relay; a member can be both. */
   direct: boolean;
   relay: boolean;
+  /** A link punched past the relay carries its calls over Yggdrasil. */
+  linked?: boolean;
 }
 
 /** An instance of the group as it last announced itself. */
@@ -4960,6 +4975,13 @@ export async function leaveFortress(): Promise<FortressState> {
   return json(await fetch('/api/fortress', { method: 'DELETE' }));
 }
 
+/** openInstanceWindow asks for the one-time address of an instance's remote
+ *  window and returns it from the root. A refusal throws an ApiError. */
+export async function openInstanceWindow(id: string): Promise<string> {
+  const r = await fetch(`/api/connect/members/${encodeURIComponent(id)}/window`, { method: 'POST' });
+  return withBase('/' + (await json<{ path: string }>(r)).path);
+}
+
 /** openFortressMember asks for a tab on a member's web interface and returns
  *  its path below the base path. A refusal throws an ApiError whose code GlimStone's
  *  openRefusalText has words for. */
@@ -5011,6 +5033,12 @@ export function connectWS(
   reportVisibility = false,
   onDown?: () => void,
 ): () => void {
+  // The window's way to the other instance carries no socket, so its lists
+  // poll from the start rather than knock every few seconds.
+  if (inRemoteWindow()) {
+    const down = setTimeout(() => onDown?.(), 0);
+    return () => clearTimeout(down);
+  }
   let stream: LiveStream | null = null;
   let closed = false;
   const sendVisibility = () => {

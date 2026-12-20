@@ -109,6 +109,9 @@ type groupMember struct {
 	// relay; a member can be both.
 	Direct bool `json:"direct"`
 	Relay  bool `json:"relay"`
+	// Linked is true while a link punched past the relay carries its calls
+	// over Yggdrasil.
+	Linked bool `json:"linked"`
 }
 
 type groupApp struct {
@@ -164,7 +167,7 @@ func viewOf(a *app.App) groupView {
 		if name == "" {
 			name = p.Name
 		}
-		v.members = append(v.members, groupMember{ID: p.RelayID, Name: name, Deployment: p.Deployment, Direct: p.Direct(), Relay: p.ViaRelay()})
+		v.members = append(v.members, groupMember{ID: p.RelayID, Name: name, Deployment: p.Deployment, Direct: p.Direct(), Relay: p.ViaRelay(), Linked: p.Linked()})
 	}
 	for _, m := range a.Federation.GroupMembers() {
 		v.awaiting = v.awaiting || m.Awaiting

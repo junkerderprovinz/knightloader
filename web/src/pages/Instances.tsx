@@ -24,6 +24,7 @@ import {
 } from '../lib/api';
 import { useT } from '../lib/i18n';
 import { openExternal, webAddress } from '../lib/external';
+import { inRemoteWindow } from '../lib/basePath';
 import { IconConfirm, IconLink } from '../lib/icons';
 import { PageAction, PageActions } from '../components/PageActions';
 import { fetchFeatures, type Feature } from './settings/features';
@@ -136,7 +137,8 @@ export function Instances({
   const memberOf = (p: Instance) => group?.members.find((m) => m.id === p.relayId);
   const routeOf = (p: Instance) => {
     const member = memberOf(p);
-    return member ? (member.direct ? t('pairing.direct') : t('pairing.viaRelay')) : '';
+    if (!member) return '';
+    return member.direct ? t('pairing.direct') : member.linked ? t('pairing.viaYggdrasil') : t('pairing.viaRelay');
   };
   entryNamed.current = (peer) => {
     const instance = shown.find((p) => p.name === peer || p.relayId === peer);
@@ -246,8 +248,9 @@ export function Instances({
             onOpen={() => navigate('/downloads')}
           />
           {shown.map((p, i) => {
-            // Open goes where the member said its interface is, and without
-            // that shows its downloads here.
+            // Open shows a member that answers in a window here. One that does
+            // not opens where it said its interface is, and without that its
+            // downloads here.
             const address = webAddress(p.address ?? '');
             const entry = entryOf(p);
             const name = p.displayName ?? p.name;
@@ -261,6 +264,8 @@ export function Instances({
                 deployment={p.deployment}
                 route={routeOf(p)}
                 base={`/api/instances/${encodeURIComponent(p.name)}`}
+                // A window never opens inside another.
+                remote={p.relayId && !inRemoteWindow() ? p.relayId : undefined}
                 onOpen={
                   address ? () => openExternal(address) : () => navigate(`/downloads?instance=${encodeURIComponent(p.name)}`)
                 }

@@ -143,6 +143,20 @@ func TestAMemberSaysHowItIsReached(t *testing.T) {
 	}
 }
 
+func TestAMemberSaysWhenYggdrasilCarriesItsCalls(t *testing.T) {
+	m := newManager(t)
+	linked := onRelay(nasID, "NAS")
+	linked.Linked = true
+	m.SetGroup(&fakeGroup{members: []group.Member{linked, onRelay(laptopID, "Laptop")}})
+	got := map[string]bool{}
+	for _, in := range m.List() {
+		got[in.Name] = in.Linked()
+	}
+	if !got[nasID] || got[laptopID] {
+		t.Errorf("linked = %v, want the NAS alone", got)
+	}
+}
+
 func TestSetGroupClosesTheGroupItReplaces(t *testing.T) {
 	m := newManager(t)
 	first := &fakeGroup{}

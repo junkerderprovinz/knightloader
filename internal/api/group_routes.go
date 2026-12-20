@@ -29,6 +29,11 @@ var groupRoutes = map[string]bool{
 	"GET /api/instances":        true,
 	"GET /api/remote-access":    true,
 
+	// A request of a window another instance opened here. The handler
+	// answers an approved instance alone.
+	"GET " + remotePeerPath:  true,
+	"POST " + remotePeerPath: true,
+
 	// The phones and browsers of the group, which the phone app and the
 	// extension list beside the instances.
 	"GET /api/group/apps": true,
@@ -84,6 +89,9 @@ var groupRoutes = map[string]bool{
 	// state, which holds whatever a browser put there.
 	"GET /api/uistate/views": true,
 	"PUT /api/uistate/views": true,
+
+	// What the member's card says under its name.
+	"GET /api/system/about": true,
 
 	// The list and what the rows do. Showing a member's downloads without
 	// being able to stop them would be half a connection.
