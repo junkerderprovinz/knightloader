@@ -676,6 +676,7 @@ const DRAWN_MARKS = {
   'moddb.com': { mark: 'moddb.svg', tile: '#cc0000' },
   'transfer.it': { mark: 'transferit.svg', tile: '#2c83ff' },
   'transfernow.net': { mark: 'transfernow.svg', tile: '#3f51b5' },
+  'fromsmash.com': { mark: 'smash.svg', tile: '#ed525a' },
 };
 
 const update = process.argv[2] === '--update';
