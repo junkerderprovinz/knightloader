@@ -2,6 +2,7 @@ import { useEffect, useState, type CSSProperties, type ReactNode } from 'react';
 import type { GlyphProps } from '../lib/glyphs';
 import logoUrl from '../assets/logo.svg';
 import { ApiError, fetchAbout, fetchTasks, pairedBetweenCalls, type InstanceAbout, type Task } from '../lib/api';
+import { inRemoteWindow } from '../lib/basePath';
 import { fmtDate, fmtSpeed } from '../lib/format';
 import { hueVars } from '../lib/appearance';
 import { useT, type TranslationKey } from '../lib/i18n';
@@ -90,12 +91,14 @@ export function InstanceRow({
   local?: boolean;
 }) {
   const { t } = useT();
-  // This instance answers whoever shows the row, so it has nothing to ask.
-  const stats = usePeerStats(local ? null : base);
-  const online = local || (stats?.online ?? false);
+  // This instance answers whoever shows the row, and a remote window may not
+  // ask another one, so there the list of reachable instances has to do.
+  const known = local || inRemoteWindow();
+  const stats = usePeerStats(known ? null : base);
+  const online = known || (stats?.online ?? false);
   const waiting = !local && (stats?.waiting ?? false);
   const locked = !local && (stats?.locked ?? false);
-  const checking = !local && stats === null;
+  const checking = !known && stats === null;
   const state = online
     ? t('instances.connected')
     : checking
@@ -262,9 +265,10 @@ function StateWithRoute({ route, children }: { route?: string; children: ReactNo
 // useAbout asks an instance once what it is, what it runs on and which release
 // it runs. An instance on a release without the route answers nothing, and its
 // card names it by what it announced to the group.
-function useAbout(base: string): InstanceAbout | null {
+function useAbout(base: string | null): InstanceAbout | null {
   const [about, setAbout] = useState<InstanceAbout | null>(null);
   useEffect(() => {
+    if (base === null) return;
     let alive = true;
     fetchAbout(base)
       .then((got) => alive && setAbout(got))
@@ -344,15 +348,18 @@ export function InstanceCard({
   local?: boolean;
 }) {
   const { t } = useT();
-  const stats = usePeerStats(base);
-  const about = useAbout(base);
+  // A remote window may not ask another instance, and the list that names it
+  // holds only those within reach.
+  const listed = !local && inRemoteWindow();
+  const stats = usePeerStats(listed ? null : base);
+  const about = useAbout(listed ? null : base);
   const [details, setDetails] = useState(false);
   const [windowed, setWindowed] = useState(false);
-  const online = local || (stats?.online ?? false);
+  const online = local || listed || (stats?.online ?? false);
   const open = remote && online ? () => setWindowed(true) : onOpen;
   const waiting = !local && (stats?.waiting ?? false);
   const locked = !local && (stats?.locked ?? false);
-  const answered = stats !== null;
+  const answered = listed || stats !== null;
   useEffect(() => {
     if (answered) onReach?.(online);
   }, [answered, online]);
@@ -372,7 +379,7 @@ export function InstanceCard({
   );
   const kindKey = KINDS[about?.kind || deployment || ''];
   const kind = kindKey ? t(kindKey) : '';
-  const figures = (
+  const figures = !listed && (
     <>
       <Figure value={stats?.active ?? '-'} label={t('instances.metricActive')} />
       <Figure value={stats?.total ?? '-'} label={t('instances.metricTasks')} />
@@ -434,9 +441,11 @@ export function InstanceCard({
             {route && <DetailRow label={t('columns.connection')}>{route}</DetailRow>}
           </dl>
           {waiting && <p className="text-sm text-stone-textSub">{t('instances.notApprovedTip')}</p>}
-          <div className="flex flex-wrap items-baseline gap-x-7 gap-y-3 rounded-[var(--radius-control)] bg-stone-surface2 px-4 py-3">
-            {figures}
-          </div>
+          {figures && (
+            <div className="flex flex-wrap items-baseline gap-x-7 gap-y-3 rounded-[var(--radius-control)] bg-stone-surface2 px-4 py-3">
+              {figures}
+            </div>
+          )}
         </Modal>
       )}
     </>

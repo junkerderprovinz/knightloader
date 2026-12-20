@@ -262,10 +262,15 @@ export function Instances({
                 deployment={p.deployment}
                 route={routeOf(p)}
                 base={`/api/instances/${encodeURIComponent(p.name)}`}
-                // A window never opens inside another.
+                // A window never opens inside another, nor does it reach the
+                // downloads of a third instance.
                 remote={p.relayId && !inRemoteWindow() ? p.relayId : undefined}
                 onOpen={
-                  address ? () => openExternal(address) : () => navigate(`/downloads?instance=${encodeURIComponent(p.name)}`)
+                  address
+                    ? () => openExternal(address)
+                    : inRemoteWindow()
+                      ? undefined
+                      : () => navigate(`/downloads?instance=${encodeURIComponent(p.name)}`)
                 }
                 onReach={(online) => onReach(entry, online)}
                 removal={{ kind: 'member', id: p.name, name }}

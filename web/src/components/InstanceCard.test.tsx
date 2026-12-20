@@ -30,6 +30,7 @@ beforeEach(() => {
 afterEach(() => {
   act(() => root.unmount());
   host.remove();
+  document.head.innerHTML = '';
   vi.unstubAllGlobals();
 });
 
@@ -72,4 +73,17 @@ it('lines up Details, Remove and Open at the end of the row', async () => {
     />,
   );
   expect([...host.querySelectorAll('button')].map((b) => b.textContent?.trim()).filter(Boolean)).toEqual(['Details', 'Remove', 'Open']);
+});
+
+it('goes by the list inside a remote window, where other instances cannot be asked', async () => {
+  document.head.innerHTML = `<base href="/remote/${'0a'.repeat(20)}/${'A'.repeat(26)}/">`;
+  await show(
+    <>
+      <InstanceRow name="Attic" base="/api/instances/attic" />
+      <InstanceCard entry="cellar" name="Cellar" base="/api/instances/cellar" route="Direct" deployment="container" />
+    </>,
+  );
+  expect(asked).toEqual([]);
+  expect(host.textContent?.match(/Connected/g)).toHaveLength(2);
+  expect(host.textContent).not.toContain('Speed');
 });

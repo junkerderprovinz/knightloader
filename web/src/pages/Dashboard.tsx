@@ -48,6 +48,7 @@ import { TorrentCard } from '../components/TorrentCard';
 import { HISTORY_LIMIT, HISTORY_WINDOW_DAYS, OverviewHistory } from '../components/OverviewHistory';
 import { OverviewSummary } from '../components/OverviewSummary';
 import { AppUpdateNotice } from '../components/AppUpdateNotice';
+import { inRemoteWindow } from '../lib/basePath';
 import { TransferFlow } from '../components/pictures/TransferFlow';
 import { PageAction, PageActions } from '../components/PageActions';
 import { Tabs } from '../components/Tabs';
@@ -204,7 +205,7 @@ export function Dashboard() {
                   key={i.name}
                   name={i.displayName ?? i.name}
                   base={`/api/instances/${encodeURIComponent(i.name)}`}
-                  onOpen={() => navigate(`/downloads?instance=${encodeURIComponent(i.name)}`)}
+                  onOpen={inRemoteWindow() ? undefined : () => navigate(`/downloads?instance=${encodeURIComponent(i.name)}`)}
                 />
               ))}
             </div>

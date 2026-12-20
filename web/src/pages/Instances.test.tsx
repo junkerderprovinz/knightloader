@@ -600,4 +600,13 @@ describe('Instances', () => {
       expect(card(name).querySelector('[data-new="card-logo"]')!.parentElement!.className, name).toContain('items-start');
     }
   });
+
+  it('opens another instance from a remote window only at its own address', async () => {
+    document.head.innerHTML = `<base href="/remote/${'0a'.repeat(20)}/${'A'.repeat(26)}/">`;
+    serve({ ...noGroup, active: true }, [cellar, { name: 'id-attic', relayId: 'id-attic', displayName: 'attic' }]);
+    await draw();
+    document.head.innerHTML = '';
+    expect(buttons(card('cellar'))).toContain('Open');
+    expect(buttons(card('attic'))).not.toContain('Open');
+  });
 });
