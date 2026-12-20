@@ -18,7 +18,7 @@ let modules: Record<string, unknown>[];
 const sockets: { onmessage?: (e: { data: string }) => void }[] = [];
 
 beforeEach(() => {
-  stored = { instanceName: 'nas', buttonLabels: 'both', sidebarLabels: 'both', tabLabels: 'both', bottomBarLabels: 'both' };
+  stored = { instanceName: 'nas', buttonLabels: 'both', sidebarLabels: 'both', tabLabels: 'both' };
   modules = [];
   vi.stubGlobal(
     'fetch',

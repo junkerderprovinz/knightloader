@@ -51,7 +51,6 @@ vi.mock('../lib/useTasks', () => ({ useTasks: vi.fn(() => ({})) }));
 vi.mock('../lib/phoneLayout', () => ({
   usePhoneLayout: vi.fn(() => false),
   useTabletLayout: vi.fn(() => false),
-  useNarrowBar: vi.fn(() => false),
 }));
 // The cards that read the server on their own are stood in for by their names.
 vi.mock('../components/SpeedGraph', () => ({ SpeedGraph: () => <div>speed graph</div> }));

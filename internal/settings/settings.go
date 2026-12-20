@@ -399,13 +399,13 @@ type Settings struct {
 	// machine to the next. See settings_appearance.go for what "hover" does,
 	// which is not what the word suggests.
 	//
-	// TabLabels covers the settings rail and the strips of filter chips, and
-	// BottomBarLabels the bar that stands in for the sidebar in the phone
-	// layout, which changes nothing on a wider screen.
-	ButtonLabels    string `json:"buttonLabels"`
-	SidebarLabels   string `json:"sidebarLabels"`
-	TabLabels       string `json:"tabLabels"`
-	BottomBarLabels string `json:"bottomBarLabels"`
+	// TabLabels covers the settings rail and the strips of filter chips. The
+	// bar that stands in for the sidebar in the phone layout has no setting: a
+	// fifth of a phone holds a glyph but not every language's page name, so it
+	// always shows its glyphs alone.
+	ButtonLabels  string `json:"buttonLabels"`
+	SidebarLabels string `json:"sidebarLabels"`
+	TabLabels     string `json:"tabLabels"`
 
 	// TorrentCard takes a package holding a torrent out of the download list
 	// once its downloads are over and into a card of its own below it, where
@@ -865,18 +865,17 @@ func Defaults() Settings {
 		// three that is not, so that confirming a link still starts it.
 		AutoStart: true,
 		// Never ExcludeAndRemove, see confirm.DefaultPolicy.
-		DupesOnStart:    string(confirm.Ask),
-		OfflineOnStart:  string(confirm.Ask),
-		Shape:           DefaultShape,
-		Light:           LightEdge,
-		Glyphs:          GlyphsFilled,
-		Layout:          LayoutCards,
-		ButtonLabels:    LabelsBoth,
-		SidebarLabels:   LabelsBoth,
-		TabLabels:       LabelsBoth,
-		BottomBarLabels: LabelsBoth,
-		TorrentCard:     true,
-		FinishedCard:    true,
+		DupesOnStart:   string(confirm.Ask),
+		OfflineOnStart: string(confirm.Ask),
+		Shape:          DefaultShape,
+		Light:          LightEdge,
+		Glyphs:         GlyphsFilled,
+		Layout:         LayoutCards,
+		ButtonLabels:   LabelsBoth,
+		SidebarLabels:  LabelsBoth,
+		TabLabels:      LabelsBoth,
+		TorrentCard:    true,
+		FinishedCard:   true,
 		// Keep the archive, unpack beside it, and write into the folder that is
 		// already there. The retention is only consulted once somebody switches
 		// disposal to trash.

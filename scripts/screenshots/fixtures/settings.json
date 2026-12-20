@@ -69,7 +69,6 @@
   "buttonLabels": "both",
   "sidebarLabels": "both",
   "tabLabels": "both",
-  "bottomBarLabels": "both",
   "torrentCard": true,
   "finishedCard": true,
   "autoUpdate": true,

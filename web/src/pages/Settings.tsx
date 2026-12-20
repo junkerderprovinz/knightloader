@@ -114,12 +114,12 @@ export function SettingsPage() {
   }, [draft]);
 
   // The sidebar, the tabs and every button draw from the label store, and a
-  // settings import or another tab changes these four in the draft without
+  // settings import or another tab changes these three in the draft without
   // passing the selectors that write the store.
   useEffect(() => {
     if (draft) seedLabelModes(draft);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [draft?.buttonLabels, draft?.sidebarLabels, draft?.tabLabels, draft?.bottomBarLabels]);
+  }, [draft?.buttonLabels, draft?.sidebarLabels, draft?.tabLabels]);
 
   // The places a mounted control shows refusals at, so a refusal nobody shows
   // is raised as a toast rather than lost.

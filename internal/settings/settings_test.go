@@ -100,16 +100,16 @@ func TestSanitizeKeepsLimitsUsable(t *testing.T) {
 	}
 }
 
-// labelAxes reads the four label settings in a fixed order, so a test can
+// labelAxes reads the three label settings in a fixed order, so a test can
 // compare them in one go.
-func labelAxes(s Settings) [4]string {
-	return [4]string{s.ButtonLabels, s.SidebarLabels, s.TabLabels, s.BottomBarLabels}
+func labelAxes(s Settings) [3]string {
+	return [3]string{s.ButtonLabels, s.SidebarLabels, s.TabLabels}
 }
 
 // Every control draws glyph and word until somebody chooses otherwise, and a
 // value no control can draw falls back to that rather than to neither.
 func TestEachLabelSettingKeepsItsModeAndFoldsTheRest(t *testing.T) {
-	both := [4]string{LabelsBoth, LabelsBoth, LabelsBoth, LabelsBoth}
+	both := [3]string{LabelsBoth, LabelsBoth, LabelsBoth}
 	if got := labelAxes(Defaults()); got != both {
 		t.Errorf("a fresh install draws %v, want both everywhere", got)
 	}
@@ -117,12 +117,12 @@ func TestEachLabelSettingKeepsItsModeAndFoldsTheRest(t *testing.T) {
 		t.Errorf("a settings file without the fields gave %v, want both everywhere", got)
 	}
 	for _, mode := range []string{LabelsBoth, LabelsGlyph, LabelsText, LabelsHover} {
-		s := sanitize(Settings{ButtonLabels: mode, SidebarLabels: mode, TabLabels: mode, BottomBarLabels: mode})
-		if got := labelAxes(s); got != [4]string{mode, mode, mode, mode} {
+		s := sanitize(Settings{ButtonLabels: mode, SidebarLabels: mode, TabLabels: mode})
+		if got := labelAxes(s); got != [3]string{mode, mode, mode} {
 			t.Errorf("%q came back as %v", mode, got)
 		}
 	}
-	odd := sanitize(Settings{ButtonLabels: "sideways", SidebarLabels: "follow", TabLabels: "Glyph", BottomBarLabels: "follow"})
+	odd := sanitize(Settings{ButtonLabels: "sideways", SidebarLabels: "follow", TabLabels: "Glyph"})
 	if got := labelAxes(odd); got != both {
 		t.Errorf("unknown modes survived as %v", got)
 	}

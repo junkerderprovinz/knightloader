@@ -128,23 +128,20 @@ func TestATemplateDestinationSurvives(t *testing.T) {
 	}
 }
 
-// The one navLabels setting an earlier build stored becomes the four label
+// The one navLabels setting an earlier build stored becomes the three label
 // settings, so an upgrade draws every control the way it was drawn before.
-func TestNavLabelsSplitsIntoTheFourLabelSettings(t *testing.T) {
+func TestNavLabelsSplitsIntoTheLabelSettings(t *testing.T) {
 	for _, c := range []struct {
 		doc  string
-		want [4]string
+		want [3]string
 	}{
-		// The bar's own default was to follow the sidebar.
-		{`{"navLabels":"glyph"}`, [4]string{LabelsGlyph, LabelsGlyph, LabelsGlyph, LabelsGlyph}},
-		{`{"navLabels":"hover","bottomBarLabels":"follow"}`, [4]string{LabelsHover, LabelsHover, LabelsHover, LabelsHover}},
-		// A bar somebody had set apart keeps its own mode.
-		{`{"navLabels":"text","bottomBarLabels":"glyph"}`, [4]string{LabelsText, LabelsText, LabelsText, LabelsGlyph}},
+		{`{"navLabels":"glyph"}`, [3]string{LabelsGlyph, LabelsGlyph, LabelsGlyph}},
+		{`{"navLabels":"hover","bottomBarLabels":"follow"}`, [3]string{LabelsHover, LabelsHover, LabelsHover}},
 		// A field a later build already wrote is left as it is.
-		{`{"navLabels":"text","sidebarLabels":"hover","tabLabels":""}`, [4]string{LabelsText, LabelsHover, LabelsText, LabelsText}},
+		{`{"navLabels":"text","sidebarLabels":"hover","tabLabels":""}`, [3]string{LabelsText, LabelsHover, LabelsText}},
 		// Nothing to carry over.
-		{`{"bottomBarLabels":"follow"}`, [4]string{LabelsBoth, LabelsBoth, LabelsBoth, LabelsBoth}},
-		{`{"navLabels":"sideways","bottomBarLabels":"follow"}`, [4]string{LabelsBoth, LabelsBoth, LabelsBoth, LabelsBoth}},
+		{`{"bottomBarLabels":"follow"}`, [3]string{LabelsBoth, LabelsBoth, LabelsBoth}},
+		{`{"navLabels":"sideways"}`, [3]string{LabelsBoth, LabelsBoth, LabelsBoth}},
 	} {
 		if got := labelAxes(loadFrom(t, c.doc)); got != c.want {
 			t.Errorf("%s loaded as %v, want %v", c.doc, got, c.want)
@@ -152,12 +149,39 @@ func TestNavLabelsSplitsIntoTheFourLabelSettings(t *testing.T) {
 	}
 }
 
-// After one save the file holds the four settings and neither navLabels nor a
-// bar that follows, so a later load has nothing left to migrate.
+// After one save the file holds the three settings and no navLabels, so a
+// later load has nothing left to migrate.
 func TestNavLabelsIsNotWrittenBack(t *testing.T) {
+	doc := saveOnce(t, `{"navLabels":"glyph"}`)
+	if _, still := doc["navLabels"]; still {
+		t.Error("the saved document still carries navLabels")
+	}
+	for _, key := range []string{"buttonLabels", "sidebarLabels", "tabLabels"} {
+		if doc[key] != LabelsGlyph {
+			t.Errorf("%s = %v, want the migrated glyph", key, doc[key])
+		}
+	}
+}
+
+// The bottom bar has no label setting, so a file that still carries one loads
+// without it and loses it at the next save.
+func TestTheBottomBarLabelSettingIsIgnoredAndDropped(t *testing.T) {
+	doc := saveOnce(t, `{"sidebarLabels":"text","bottomBarLabels":"glyph"}`)
+	if _, still := doc["bottomBarLabels"]; still {
+		t.Error("the saved document still carries bottomBarLabels")
+	}
+	if doc["sidebarLabels"] != LabelsText {
+		t.Errorf("sidebarLabels = %v, want the stored text", doc["sidebarLabels"])
+	}
+}
+
+// saveOnce loads raw as settings.json, saves it unchanged and returns the
+// document that save wrote.
+func saveOnce(t *testing.T, raw string) map[string]any {
+	t.Helper()
 	dir := t.TempDir()
 	path := filepath.Join(dir, "settings.json")
-	if err := os.WriteFile(path, []byte(`{"navLabels":"glyph","bottomBarLabels":"follow"}`), 0o600); err != nil {
+	if err := os.WriteFile(path, []byte(raw), 0o600); err != nil {
 		t.Fatal(err)
 	}
 	s, err := Load(dir)
@@ -167,7 +191,6 @@ func TestNavLabelsIsNotWrittenBack(t *testing.T) {
 	if _, err := s.Set(s.Get()); err != nil {
 		t.Fatal(err)
 	}
-
 	b, err := os.ReadFile(path)
 	if err != nil {
 		t.Fatal(err)
@@ -176,14 +199,7 @@ func TestNavLabelsIsNotWrittenBack(t *testing.T) {
 	if err := json.Unmarshal(b, &doc); err != nil {
 		t.Fatal(err)
 	}
-	if _, still := doc["navLabels"]; still {
-		t.Error("the saved document still carries navLabels")
-	}
-	for _, key := range []string{"buttonLabels", "sidebarLabels", "tabLabels", "bottomBarLabels"} {
-		if doc[key] != LabelsGlyph {
-			t.Errorf("%s = %v, want the migrated glyph", key, doc[key])
-		}
-	}
+	return doc
 }
 
 // The switch for pasted cookie jars is gone with the jars, and the file

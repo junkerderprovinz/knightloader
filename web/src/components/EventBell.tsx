@@ -6,7 +6,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useNavigate } from 'react-router-dom';
 import { Button, EmptyState, SectionTitle, useTooltip } from './ui';
-import { BarBody, barIdle, barSegment, navBase, navCount, navHued, navInactive, NavLabel, useBarMode } from './Sidebar';
+import { BarBody, barIdle, barSegment, navBase, navCount, navHued, navInactive, NavLabel } from './Sidebar';
 import { hueVars } from '../lib/appearance';
 import type { CSSProperties } from 'react';
 import { Tabs, type TabDef } from './Tabs';
@@ -134,10 +134,8 @@ export function EventBell({ hue, bar = false }: { hue: number; bar?: false | 'se
   const { t } = useT();
   const { toast } = useToast();
   const navigate = useNavigate();
-  // The bar's segment follows the bar's own setting, the rail's row the rail's.
-  const railMode = useLabelMode('sidebar');
-  const barMode = useBarMode();
-  const mode = bar ? barMode : railMode;
+  // The rail's row follows the rail's setting; the bar shows glyphs alone.
+  const mode = useLabelMode('sidebar');
   const events = useEventLog();
   const unread = useUnreadEvents();
   const open = useEventsPanelOpen();
@@ -253,8 +251,8 @@ export function EventBell({ hue, bar = false }: { hue: number; bar?: false | 'se
     requestReveal(target.id, () => toast(t('events.jumpGone'), 'fail'));
   }
 
-  // Centred in the same modes as Sidebar's Item.
-  const centred = mode === 'glyph' || mode === 'hover';
+  // Centred on the bar, and on the rail in the same modes as Sidebar's Item.
+  const centred = bar !== false || mode === 'glyph' || mode === 'hover';
   const name = t('events.title');
   // In the button's name rather than an aria-live region, which would announce
   // every event a third time.
@@ -290,7 +288,7 @@ export function EventBell({ hue, bar = false }: { hue: number; bar?: false | 'se
           style={hueVars(hue) as CSSProperties}
         >
           {bar ? (
-            <BarBody icon={<IconNotifications />} label={name} mode={mode} badge={unread} />
+            <BarBody icon={<IconNotifications />} badge={unread} />
           ) : (
             <>
               {mode !== 'text' && <IconNotifications />}
