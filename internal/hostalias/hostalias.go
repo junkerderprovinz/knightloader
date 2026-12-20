@@ -394,6 +394,7 @@ var canonical = map[string]string{
 	"drive.usercontent.google.com": "drive.google.com",
 	"1drv.ms":                      "onedrive.live.com",
 	"we.tl":                        "wetransfer.com",
+	"app.filemail.com":             "filemail.com",
 	"send.cm":                      "send.now",
 	"sendit.cloud":                 "send.now",
 	"usersfiles.com":               "send.now",

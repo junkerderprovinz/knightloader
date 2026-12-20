@@ -14,6 +14,8 @@ import (
 	"github.com/junkerderprovinz/knightloader/internal/resolver/dropbox/dbtest"
 	"github.com/junkerderprovinz/knightloader/internal/resolver/filesfm"
 	"github.com/junkerderprovinz/knightloader/internal/resolver/filesfm/fftest"
+	"github.com/junkerderprovinz/knightloader/internal/resolver/filemail"
+	"github.com/junkerderprovinz/knightloader/internal/resolver/filemail/fmtest"
 	"github.com/junkerderprovinz/knightloader/internal/resolver/googledrive"
 	"github.com/junkerderprovinz/knightloader/internal/resolver/googledrive/gdtest"
 	"github.com/junkerderprovinz/knightloader/internal/resolver/jd"
@@ -41,6 +43,11 @@ type fakeClouds struct {
 
 func useFakeClouds(t *testing.T, a *App) fakeClouds {
 	f := fakeClouds{gd: gdtest.New(t), db: dbtest.New(t), od: odtest.New(t), wt: wttest.New(t), st: sttest.New(t), tn: tntest.New(t), ff: fftest.New(t)}
+	fm *fmtest.Server
+}
+
+func useFakeClouds(t *testing.T, a *App) fakeClouds {
+	f := fakeClouds{gd: gdtest.New(t), db: dbtest.New(t), od: odtest.New(t), wt: wttest.New(t), st: sttest.New(t), fm: fmtest.New(t)}
 	eng := engineHandoff{a.Engine, a}
 	gd := googledrive.NewClient(googledrive.Sites{Drive: f.gd.URL, Content: f.gd.URL, API: f.gd.URL, Docs: f.gd.URL}, f.gd.Client())
 	db := dropbox.NewClient(f.db.URL, f.db.Client())
@@ -49,6 +56,7 @@ func useFakeClouds(t *testing.T, a *App) fakeClouds {
 	st := swisstransfer.NewClient(f.st.URL, f.st.Client())
 	tn := transfernow.NewClient(f.tn.URL, f.tn.Client())
 	ff := filesfm.NewClient(f.ff.URL, f.ff.URL, f.ff.Client())
+	fm := filemail.NewClient(f.fm.URL, f.fm.Client())
 	clients := map[string]hosterClient{
 		googledrive.ResolverID:   {googledrive.Resolver{Client: gd}, a.hosterBackend("Google Drive", "drive.google.com", gd, eng)},
 		dropbox.ResolverID:       {dropbox.Resolver{Client: db}, a.hosterBackend("Dropbox", "dropbox.com", db, eng)},
@@ -57,6 +65,7 @@ func useFakeClouds(t *testing.T, a *App) fakeClouds {
 		swisstransfer.ResolverID: {swisstransfer.Resolver{Client: st}, a.hosterBackend("SwissTransfer", "swisstransfer.com", st, eng)},
 		transfernow.ResolverID:   {transfernow.Resolver{Client: tn}, a.hosterBackend("TransferNow", "transfernow.net", tn, eng)},
 		filesfm.ResolverID:       {filesfm.Resolver{Client: ff}, a.hosterBackend("Files.fm", "files.fm", ff, eng)},
+		filemail.ResolverID:      {filemail.Resolver{Client: fm}, a.hosterBackend("Filemail", "filemail.com", fm, eng)},
 	}
 	a.bmu.Lock()
 	for id, c := range clients {
@@ -79,6 +88,7 @@ var cloudLinks = map[string]struct{ id, link string }{
 	"swisstransfer.com": {swisstransfer.ResolverID, "https://www.swisstransfer.com/dl/01a1a57e-cc7d-7249-ac30-4c3063a223f5"},
 	"transfernow.net":   {transfernow.ResolverID, "https://www.transfernow.net/dl/20261214AbCdEfGh/HmFZ9GYR"},
 	"files.fm":          {filesfm.ResolverID, "https://files.fm/u/6x2qw2baeyhxfc2n"},
+	"filemail.com":      {filemail.ResolverID, "https://www.filemail.com/d/qwertyuiopasdfg"},
 }
 
 func TestTheCloudClientsGoBelowDebridAndAJDLoginAndAboveJDsFreeMode(t *testing.T) {
@@ -117,6 +127,7 @@ func TestTheCloudClientsGoBelowDebridAndAJDLoginAndAboveJDsFreeMode(t *testing.T
 func TestAPlainGetLeavesEveryCloudShareToItsClient(t *testing.T) {
 	a := newCrawlApp(t, false)
 	for _, host := range []string{"drive.google.com", "docs.google.com", "www.dropbox.com", "1drv.ms", "onedrive.live.com", "contoso-my.sharepoint.com", "wetransfer.com", "we.tl", "www.swisstransfer.com", "www.transfernow.net", "files.fm", "es.files.fm", "failiem.lv"} {
+	for _, host := range []string{"drive.google.com", "docs.google.com", "www.dropbox.com", "1drv.ms", "onedrive.live.com", "contoso-my.sharepoint.com", "wetransfer.com", "we.tl", "www.swisstransfer.com", "www.filemail.com", "app.filemail.com"} {
 		if !a.claims.pageOnly(host) {
 			t.Errorf("a plain GET would take links of %s", host)
 		}

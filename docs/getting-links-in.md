@@ -503,7 +503,7 @@ KnightLoader checks it once more and takes it back if its client works with it.
 Some hosters sit behind Cloudflare or DDoS-Guard, which at times answer with
 a browser check ("Just a moment...") that only a browser running the page's
 scripts can pass. For the hosters that are known to do this, such as
-Florenfile, WayShare, Daofile and some Kernel Video Sharing sites,
+Florenfile, WayShare, Daofile, ModDB and some Kernel Video Sharing sites,
 KnightLoader then opens the page in its own browser in the background, lets
 the check run there and reads that hoster's pages through the browser for
 the next half hour. Nothing shows in the web interface, and the downloads,
@@ -1409,6 +1409,20 @@ fails the download and says so. Each key may make 2,500 API requests a day
 and then 100 an hour. When they run out, the task waits until the hour is
 over, with the reason on its row.
 
+## ModDB
+
+A ModDB file link (`moddb.com/mods/…/downloads/…`, the same below a game or
+an addon, and the `moddb.com/downloads/start/…` link of its download button)
+needs no JDownloader. KnightLoader reads the file's page for its name and
+size, then the page that starts the download, and follows the mirror link
+there to the file. ModDB sits behind Cloudflare, so its pages are read
+through KnightLoader's browser when the check comes up (see
+[When a hoster asks for a browser check](#when-a-hoster-asks-for-a-browser-check)).
+A file that was removed fails as gone.
+
+A debrid service that carries ModDB goes first. With **Allow free
+downloads** off, a ModDB link waits for one.
+
 ## Jumploads
 
 A `jumploads.com/file/…` link needs no JDownloader, and neither does one
@@ -1643,6 +1657,25 @@ that has expired or was deleted fails as gone.
 
 A debrid service that carries TransferNow goes first. With **Allow free
 downloads** off, a TransferNow link waits for one.
+
+## Filemail
+
+A Filemail link (`filemail.com/d/…`, also on `app.filemail.com` and the
+`/t/…` links a company account sends) needs no JDownloader. A transfer stages
+one task per file in a package named after the transfer's subject.
+KnightLoader asks the API Filemail's own download page reads, for the
+transfer and its file list, and each file downloads from the link that list
+hands out. A transfer opens into at most 1,000 files, as many as the download
+page lists at once.
+
+A transfer locked with a password opens with the **Link password** given in
+the add-links form. After several wrong passwords Filemail only opens the
+transfer in a browser, past a captcha, and the task fails and says so. An
+expired or deleted transfer fails as gone, and one whose sender closed it to
+downloads fails and says so.
+
+A debrid service that carries Filemail goes first. With **Allow free
+downloads** off, a Filemail link waits for one.
 
 ## Yandex Disk
 

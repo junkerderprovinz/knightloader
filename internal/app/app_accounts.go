@@ -38,6 +38,7 @@ import (
 	"github.com/junkerderprovinz/knightloader/internal/resolver/extmatrix"
 	"github.com/junkerderprovinz/knightloader/internal/resolver/fourshared"
 	"github.com/junkerderprovinz/knightloader/internal/resolver/filesfm"
+	"github.com/junkerderprovinz/knightloader/internal/resolver/filemail"
 	"github.com/junkerderprovinz/knightloader/internal/resolver/gofile"
 	"github.com/junkerderprovinz/knightloader/internal/resolver/googledrive"
 	"github.com/junkerderprovinz/knightloader/internal/resolver/hostheaders"
@@ -50,6 +51,7 @@ import (
 	"github.com/junkerderprovinz/knightloader/internal/resolver/mega"
 	"github.com/junkerderprovinz/knightloader/internal/resolver/mixdrop"
 	"github.com/junkerderprovinz/knightloader/internal/resolver/nexusmods"
+	"github.com/junkerderprovinz/knightloader/internal/resolver/moddb"
 	"github.com/junkerderprovinz/knightloader/internal/resolver/onedrive"
 	"github.com/junkerderprovinz/knightloader/internal/resolver/onefichier"
 	"github.com/junkerderprovinz/knightloader/internal/resolver/pcloud"
@@ -236,8 +238,8 @@ func (a *App) rewireBackends() {
 		a.Registry.Register(xfs.Resolver{Site: site, Client: b.Client(), Premium: b.Premium})
 	}
 
-	// Pixeldrain, Gofile, Mediafire, Krakenfiles, Workupload, ExtMatrix and
-	// VikingFile, for free or with the key a stored Pixeldrain, Gofile or
+	// Pixeldrain, Gofile, Mediafire, Krakenfiles, Workupload, ExtMatrix,
+	// VikingFile and ModDB, for free or with the key a stored Pixeldrain, Gofile or
 	// ExtMatrix login holds, and the shares of Google Drive, Dropbox,
 	// OneDrive, WeTransfer, SwissTransfer, transfer.it, Yandex Disk and
 	// pCloud, and the videos of the Kernel Video Sharing sites.
@@ -792,6 +794,7 @@ func (a *App) hosterClients(eng hoster.Downloader) map[string]hosterClient {
 		em.Key = func() string { return a.hosterSecret("extmatrix.com") }
 		vf := vikingfile.NewClient(vikingfile.DefaultSite, hc)
 		jl := jumploads.NewClient(jumploads.DefaultSite, hc)
+		mdb := moddb.NewClient(moddb.DefaultSite, hc)
 		md := mixdrop.NewClient(mixdrop.DefaultSite, hc)
 		stp := streamtape.NewClient(streamtape.DefaultSite, hc)
 		ss := sendspace.NewClient(sendspace.DefaultSite, hc)
@@ -806,6 +809,7 @@ func (a *App) hosterClients(eng hoster.Downloader) map[string]hosterClient {
 		st := swisstransfer.NewClient(swisstransfer.DefaultSite, hc)
 		ti := transferit.NewClient(transferit.DefaultAPI, hc)
 		tn := transfernow.NewClient(transfernow.DefaultSite, hc)
+		fm := filemail.NewClient(filemail.DefaultAPI, hc)
 		yd := yandexdisk.NewClient(yandexdisk.DefaultAPI, hc)
 		pc := pcloud.NewClient(pcloud.DefaultAPI, pcloud.DefaultEUAPI, hc)
 		ic := icloud.NewClient(icloud.DefaultAPI, hc)
@@ -819,6 +823,7 @@ func (a *App) hosterClients(eng hoster.Downloader) map[string]hosterClient {
 			extmatrix.ResolverID:     {extmatrix.Resolver{Client: em}, a.hosterBackend("ExtMatrix", "extmatrix.com", em, eng)},
 			vikingfile.ResolverID:    {vikingfile.Resolver{Client: vf}, a.hosterBackend("VikingFile", "vikingfile.com", vf, eng)},
 			jumploads.ResolverID:     {jumploads.Resolver{Client: jl}, a.hosterBackend("Jumploads", "jumploads.com", jl, eng)},
+			moddb.ResolverID:         {moddb.Resolver{Client: mdb}, a.hosterBackend("ModDB", moddb.Host, mdb, eng)},
 			mixdrop.ResolverID:       {mixdrop.Resolver{Client: md}, a.hosterBackend("Mixdrop", "mixdrop.ag", md, eng)},
 			streamtape.ResolverID:    {streamtape.Resolver{Client: stp}, a.hosterBackend("Streamtape", "streamtape.com", stp, eng)},
 			sendspace.ResolverID:     {sendspace.Resolver{Client: ss}, a.hosterBackend("Sendspace", "sendspace.com", ss, eng)},
@@ -832,6 +837,7 @@ func (a *App) hosterClients(eng hoster.Downloader) map[string]hosterClient {
 			swisstransfer.ResolverID: {swisstransfer.Resolver{Client: st}, a.hosterBackend("SwissTransfer", "swisstransfer.com", st, eng)},
 			transferit.ResolverID:    {transferit.Resolver{Client: ti}, a.hosterBackend("transfer.it", transferit.Site, ti, eng)},
 			transfernow.ResolverID:   {transfernow.Resolver{Client: tn}, a.hosterBackend("TransferNow", "transfernow.net", tn, eng)},
+			filemail.ResolverID:      {filemail.Resolver{Client: fm}, a.hosterBackend("Filemail", "filemail.com", fm, eng)},
 			yandexdisk.ResolverID:    {yandexdisk.Resolver{Client: yd}, a.hosterBackend("Yandex Disk", yandexdisk.Site, yd, eng)},
 			pcloud.ResolverID:        {pcloud.Resolver{Client: pc}, a.hosterBackend("pCloud", pcloud.Site, pc, eng)},
 			icloud.ResolverID:        {icloud.Resolver{Client: ic}, a.hosterBackend("iCloud Drive", icloud.Site, ic, eng)},
@@ -854,6 +860,7 @@ var hosterClientIDs = map[string]bool{
 	wetransfer.ResolverID: true, swisstransfer.ResolverID: true, yandexdisk.ResolverID: true, icloud.ResolverID: true,
 	pcloud.ResolverID: true, transferit.ResolverID: true, fourshared.ResolverID: true,
 	transfernow.ResolverID: true,
+	moddb.ResolverID: true, filemail.ResolverID: true,
 	kvs.ResolverID: true,
 }
 

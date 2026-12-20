@@ -7,6 +7,7 @@ import (
 	"github.com/junkerderprovinz/knightloader/internal/browsercheck"
 	"github.com/junkerderprovinz/knightloader/internal/hostalias"
 	"github.com/junkerderprovinz/knightloader/internal/resolver/kvs"
+	"github.com/junkerderprovinz/knightloader/internal/resolver/moddb"
 	"github.com/junkerderprovinz/knightloader/internal/resolver/yetishare"
 )
 
@@ -27,6 +28,7 @@ func TestEverySiteBehindABrowserCheckMayShowInTheHostersWindow(t *testing.T) {
 			hosts = append(hosts, s.Domains...)
 		}
 	}
+	hosts = append(hosts, moddb.Host)
 	domains := browserCheckDomains()
 	for _, h := range hosts {
 		if !slices.Contains(domains, h) {
@@ -45,5 +47,15 @@ func TestTheHosterClientsGoThroughTheBrowserCheck(t *testing.T) {
 	}
 	if a.hosterHTTP().Transport != a.hosterHTTP().Transport {
 		t.Error("two hoster clients drive the window each on their own")
+	}
+}
+
+func TestAModDBFileLinkGoesToItsOwnClient(t *testing.T) {
+	a := newCrawlApp(t, false)
+	if got := chainIDs(a, "https://www.moddb.com/mods/brutal-doom/downloads/brutal-doom-v21-beta"); !slices.Contains(got, moddb.ResolverID) {
+		t.Errorf("chain = %v, want ModDB's client in it", got)
+	}
+	if !a.claims.pageOnly("www.moddb.com") {
+		t.Error("a plain GET would save ModDB's file page")
 	}
 }
