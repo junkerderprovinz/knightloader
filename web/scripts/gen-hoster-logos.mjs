@@ -140,6 +140,8 @@ const DRAWN_MARKS = {
   'turbo.to': { mark: 'turbobit.svg', tile: '#f8641c' },
   'turbobif.com': { mark: 'turbobit.svg', tile: '#f8641c' },
   'turbobit.cc': { mark: 'turbobit.svg', tile: '#f8641c' },
+  'turbobita.net': { mark: 'turbobit.svg', tile: '#f8641c' },
+  'turboget.net': { mark: 'turbobit.svg', tile: '#f8641c' },
   'wayupload.com': { mark: 'turbobit.svg', tile: '#f8641c' },
   'up-4ever.net': { mark: 'up4ever.svg', tile: '#8a49fd' },
   'up-4.net': { mark: 'up4ever.svg', tile: '#8a49fd' },
@@ -664,6 +666,16 @@ const DRAWN_MARKS = {
   'rylskyart.com': { mark: 'rylskyart.svg', tile: '#1f7dc6', rest: 'deepen', wordmark: true },
   'wicked.com': { mark: 'wicked.svg', tile: '#000000', rest: 'ink', wordmark: true },
   'xhamster.com': { mark: 'xhamster.svg', tile: '#000000' },
+  'buzzheavier.com': { mark: 'buzzheavier.svg', tile: '#ff6600' },
+  'bzzhr.co': { mark: 'buzzheavier.svg', tile: '#ff6600' },
+  'bzzhr.to': { mark: 'buzzheavier.svg', tile: '#ff6600' },
+  'filemail.com': { mark: 'filemail.svg', tile: '#1377c3' },
+  'files.fm': { mark: 'filesfm.svg', tile: '#f23047' },
+  'failiem.lv': { mark: 'filesfm.svg', tile: '#f23047' },
+  'fuckingfast.co': { mark: 'fuckingfast.svg', tile: '#ff0000' },
+  'moddb.com': { mark: 'moddb.svg', tile: '#cc0000' },
+  'transfer.it': { mark: 'transferit.svg', tile: '#2c83ff' },
+  'transfernow.net': { mark: 'transfernow.svg', tile: '#3f51b5' },
 };
 
 const update = process.argv[2] === '--update';
