@@ -35,7 +35,7 @@ import { selection } from '../theme/light';
 import { TYPE } from '../theme/tokens';
 import { ConfirmDialog } from './ConfirmDialog';
 import { GlimButton, NotchCard } from './glim';
-import IconBadge, { Back, Check, Cross, Minus, Retry, Trash } from './IconBadge';
+import IconBadge, { Back, Check, Cross, Retry, Trash, TrashFiles } from './IconBadge';
 import { NoArrival } from './Moving';
 import { Text } from './Text';
 
@@ -395,11 +395,11 @@ export function useTaskActions({
         cancelLabel={t('settings.cancel')}
         other={{
           label: t('actions.removeFromList'),
-          icon: (ink) => <Minus color={ink} />,
+          icon: (ink) => <Trash color={ink} />,
           onPress: () => answered(false),
         }}
         confirmLabel={t('actions.removeWithFiles')}
-        confirmIcon={(ink) => <Trash color={ink} />}
+        confirmIcon={(ink) => <TrashFiles color={ink} />}
         onCancel={() => setAsking(null)}
         onConfirm={() => answered(true)}
       />

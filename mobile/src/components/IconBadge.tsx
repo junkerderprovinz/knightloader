@@ -368,6 +368,12 @@ export function Paste({ color, size = GLYPH_BOX }: { color: string; size?: numbe
   );
 }
 
+/** Remove with its files, the web interface's IconTrashFiles. */
+export function TrashFiles({ color, size = GLYPH_BOX }: { color: string; size?: number }) {
+  if (useLine()) return <Drawn source={LINE['trash-files']} color={color} size={size} />;
+  return <Drawn source={require('../../assets/trash-files.png')} color={color} size={size} />;
+}
+
 /** Connect and pair: GlimStone's IconLink, two chain links, the drawing the
  *  web interface's pairing wears. */
 export function Connect({ color, size = GLYPH_BOX }: { color: string; size?: number }) {
@@ -526,6 +532,7 @@ const LINE: Record<string, number> = {
   'sun': require('../../assets/line/sun.png'),
   'theme-system': require('../../assets/line/theme-system.png'),
   'trash': require('../../assets/line/trash.png'),
+  'trash-files': require('../../assets/line/trash-files.png'),
   'whats-new': require('../../assets/line/whats-new.png'),
 };
 
