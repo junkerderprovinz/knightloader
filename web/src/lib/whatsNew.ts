@@ -60,6 +60,9 @@ export const RELEASES: Release[] = [
         names: { name: 'instances.title', open: 'instances.open' },
       },
       { id: 'instance-route', to: INSTANCES, text: 'whatsnew.change.instanceRoute', names: { name: 'instances.title' } },
+      { id: 'more-hosters', text: 'whatsnew.change.moreHosters' },
+      { id: 'phone-window', text: 'whatsnew.change.phoneWindow' },
+      { id: 'ask-again', text: 'whatsnew.change.askAgain' },
     ],
   },
   {
