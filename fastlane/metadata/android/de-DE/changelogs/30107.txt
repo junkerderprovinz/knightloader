@@ -1,0 +1,3 @@
+Die App öffnet jetzt jede Instanz deiner Gruppe in einem Fenster, Zugbrücke inklusive. Die Instanz braucht dafür ein Anmeldepasswort.
+
+Beim Entfernen schaut die App zuerst, ob die Dateien noch da sind, und du entscheidest, ob sie auch weg sollen.

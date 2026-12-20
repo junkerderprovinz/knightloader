@@ -79,6 +79,11 @@
   <content_rating type="oars-1.1"/>
 
   <releases>
+    <release version="3.1.7" date="2026-12-20">
+      <description>
+        <p>Opens your paired instances in a window, downloads from thirteen more file hosters such as 4shared, pCloud and Smash without JDownloader, and asks about the files when you remove a download.</p>
+      </description>
+    </release>
     <release version="3.1.6" date="2026-12-19">
       <description>
         <p>Downloads from 141 more file hosters and signs in to 24 more debrid services without JDownloader, asks before a file of the same name is overwritten, backs up at a set time behind a password and counts sizes in steps of 1024.</p>

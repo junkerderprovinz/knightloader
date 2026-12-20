@@ -1,0 +1,3 @@
+The app now opens any instance of your group in a window, drawbridge included. The instance needs a sign-in password for that.
+
+Removing a download checks first whether its files are still there and lets you choose whether they go too.
