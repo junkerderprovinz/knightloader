@@ -51,6 +51,21 @@ const INTEGRATIONS = ['/settings/integrations'];
 /** Every release that brought something new, newest first. */
 export const RELEASES: Release[] = [
   {
+    version: '3.1.7',
+    changes: [
+      {
+        id: 'remote-window',
+        to: INSTANCES,
+        text: 'whatsnew.change.remoteWindow',
+        names: { name: 'instances.title', open: 'instances.open' },
+      },
+      { id: 'instance-route', to: INSTANCES, text: 'whatsnew.change.instanceRoute', names: { name: 'instances.title' } },
+      { id: 'more-hosters', text: 'whatsnew.change.moreHosters' },
+      { id: 'phone-window', text: 'whatsnew.change.phoneWindow' },
+      { id: 'ask-again', text: 'whatsnew.change.askAgain' },
+    ],
+  },
+  {
     version: '3.1.6',
     changes: [
       { id: 'own-hosters', text: 'whatsnew.change.ownHosters' },
@@ -744,7 +759,7 @@ export const RELEASES: Release[] = [
       },
       { id: 'instance-cards', to: INSTANCES, text: 'whatsnew.change.instanceCards' },
       { id: 'net-handover', to: INSTANCES, text: 'whatsnew.change.handover' },
-      { id: 'instance-kind', to: INSTANCES, text: 'whatsnew.change.instanceKind', names: { name: 'instances.title' } },
+      { id: 'instance-kind', text: 'whatsnew.change.instanceKind', names: { name: 'instances.title' } },
       {
         id: 'instance-badges',
         to: INSTANCES,

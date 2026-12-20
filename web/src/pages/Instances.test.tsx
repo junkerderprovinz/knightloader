@@ -67,12 +67,6 @@ const card = (name: string) =>
   [...host.querySelectorAll<HTMLElement>('[data-nk]')].find((c) => !c.closest('svg') && c.textContent?.includes(name))!;
 const buttons = (within: Element) =>
   [...within.querySelectorAll('button')].map((b) => b.textContent || b.getAttribute('aria-label'));
-/** The kind a card's mark beside its state names. */
-const kindOf = (within: Element) => within.querySelector('[data-new="instance-kind"]');
-const kindName = (within: Element) => {
-  const mark = kindOf(within);
-  return mark?.getAttribute('aria-label') ?? mark?.querySelector('button')?.getAttribute('aria-label');
-};
 const button = (within: Element, text: string) => [...within.querySelectorAll('button')].find((b) => b.textContent === text)!;
 
 beforeEach(() => {
@@ -158,7 +152,7 @@ describe('Instances', () => {
     expect(host.textContent).not.toContain('Fleet');
   });
 
-  it('names the kind on every card, marks it beside the state and wears the logo on every card', async () => {
+  it('names the kind of every card under its name and wears the logo on every card', async () => {
     serve(
       {
         ...noGroup,
@@ -175,30 +169,27 @@ describe('Instances', () => {
       ],
     );
     await draw();
-    expect(card('Pixel 8').textContent).toContain('Android app');
-    expect(card('Browser').textContent).toContain('Browser extension');
-    expect(card('Laptop').textContent).toContain('Desktop app');
-    expect(card('NAS').textContent).toContain('Container');
-    expect(card('cellar').textContent).not.toMatch(/Container|Desktop app|Android app/);
+    for (const [name, kind] of [
+      ['Pixel 8', 'Android app'],
+      ['Browser', 'Browser extension'],
+      ['Laptop', 'Desktop app'],
+      ['NAS', 'Container'],
+      ['cellar', 'Server'],
+    ]) {
+      expect(card(name).textContent, name).toContain(kind);
+      expect(card(name).querySelector('[data-new="card-names"]')!.textContent, name).not.toContain(kind);
+    }
+    expect(host.querySelector('[data-new="instance-kind"]')).toBeNull();
     for (const name of ['nas', 'Laptop', 'NAS', 'cellar', 'Pixel 8', 'Browser']) {
       expect(card(name).querySelector('img'), name).not.toBeNull();
     }
-    expect(kindName(card('Pixel 8'))).toBe('Android app');
-    expect(kindName(card('Browser'))).toBe('Browser extension');
-    expect(kindName(card('Laptop'))).toBe('Desktop app');
-    expect(kindName(card('NAS'))).toBe('Container');
-    expect(kindName(card('cellar'))).toBe('Server');
-    // A phone has no details, so its mark is no button.
-    expect(kindOf(card('Pixel 8'))!.querySelector('button')).toBeNull();
-    // The name is never cut short for the badges beside it, and the kind's
-    // label stands on a line of its own.
+    // The name is never cut short for the badges beside it.
     for (const name of ['Pixel 8', 'cellar']) {
       const line = card(name).querySelector('[data-new="card-names"]')!;
       expect(line.textContent, name).toContain(name);
       expect(line.querySelector('[data-new="instance-badges"]'), name).not.toBeNull();
       expect(line.querySelector('.truncate'), name).toBeNull();
     }
-    expect(card('Pixel 8').querySelector('[data-new="card-names"]')!.textContent).not.toContain('Android app');
   });
 
   it('says on each card how the instance is reached', async () => {
@@ -209,16 +200,20 @@ describe('Instances', () => {
         members: [
           { id: 'id-laptop', name: 'Laptop', direct: true, relay: false },
           { id: 'id-nas', name: 'NAS', direct: false, relay: true },
+          { id: 'id-attic', name: 'Attic', direct: false, relay: true, linked: true },
         ],
       },
       [
         { name: 'id-laptop', relayId: 'id-laptop', displayName: 'Laptop' },
         { name: 'id-nas', relayId: 'id-nas', displayName: 'NAS' },
+        { name: 'id-attic', relayId: 'id-attic', displayName: 'Attic' },
       ],
     );
     await draw();
-    expect(card('Laptop').textContent).toContain('Direct');
-    expect(card('NAS').textContent).toContain('Via relay');
+    const route = (name: string) => card(name).querySelector('[data-new="instance-route"]')?.textContent;
+    expect(route('Laptop')).toBe('Direct');
+    expect(route('NAS')).toBe('Via relay');
+    expect(route('Attic')).toBe('Yggdrasil');
   });
 
   it('draws the group as a net above the cards and lights a card with its node', async () => {
@@ -278,7 +273,7 @@ describe('Instances', () => {
   it('opens the rest about an instance in a window', async () => {
     serve({ ...noGroup, active: true }, [cellar]);
     await draw();
-    expect(buttons(card('cellar'))).toEqual(['Server', 'Open', 'Details', 'Remove']);
+    expect(buttons(card('cellar'))).toEqual(['Details', 'Remove', 'Open']);
     // This instance has nothing more to say about itself and cannot be taken out.
     expect(buttons(card('nas'))).toEqual(['Open']);
 
@@ -286,12 +281,6 @@ describe('Instances', () => {
     const window = document.body.querySelector('[role="dialog"]')!;
     expect(window.querySelector('h2')!.textContent).toBe('cellar');
 
-    // The kind's mark opens the same window.
-    const close = [...window.querySelectorAll('button')].find((b) => (b.textContent || b.getAttribute('aria-label')) === 'Close');
-    await act(async () => close!.click());
-    expect(document.body.querySelector('[role="dialog"]')).toBeNull();
-    await act(async () => kindOf(card('cellar'))!.querySelector('button')!.click());
-    expect(document.body.querySelector('[role="dialog"] h2')!.textContent).toBe('cellar');
     expect(document.body.querySelector('[role="dialog"]')!.textContent).not.toContain('192.168.1.9');
   });
 
@@ -323,15 +312,36 @@ describe('Instances', () => {
     expect(calls).toContain('DELETE /api/connect/apps/p1');
   });
 
-  it('shows no address on any card and still opens a member where it answers', async () => {
+  it('shows no address on any card and opens a member that answers in a window here', async () => {
     const open = vi.fn();
-    serve({ ...noGroup, active: true }, [
+    const calls = serve({ ...noGroup, active: true }, [
       { name: 'id-laptop', relayId: 'id-laptop', displayName: 'Laptop', address: 'http://192.168.20.86:8749' },
     ]);
     vi.stubGlobal('open', open);
     await draw();
     expect(host.textContent).not.toContain('192.168.20.86');
     expect(host.textContent).not.toContain(location.host);
+
+    const cards = [...host.querySelectorAll('button')].filter((b) => b.textContent === 'Open');
+    await act(async () => cards[1].click());
+    expect(calls).toContain('POST /api/connect/members/id-laptop/window');
+    expect(open).not.toHaveBeenCalled();
+  });
+
+  it('opens a member that does not answer where it said its interface is', async () => {
+    const open = vi.fn();
+    serve({ ...noGroup, active: true }, [
+      { name: 'id-laptop', relayId: 'id-laptop', displayName: 'Laptop', address: 'http://192.168.20.86:8749' },
+    ]);
+    const answered = fetch as unknown as (url: string, init?: RequestInit) => Promise<Response>;
+    vi.stubGlobal(
+      'fetch',
+      vi.fn((url: string, init?: RequestInit) =>
+        url.startsWith('/api/instances/id-laptop/') ? Promise.resolve(new Response('{}', { status: 502 })) : answered(url, init),
+      ),
+    );
+    vi.stubGlobal('open', open);
+    await draw();
 
     const cards = [...host.querySelectorAll('button')].filter((b) => b.textContent === 'Open');
     await act(async () => cards[1].click());
@@ -527,7 +537,6 @@ describe('Instances', () => {
     expect(away.textContent).toContain('Last seen');
     expect(away.textContent).toContain('Desktop app');
     expect(away.textContent).not.toContain('Not connected');
-    expect(kindName(away)).toBe('Desktop app');
     // Nothing to open or count while it is closed.
     expect(buttons(away)).toEqual(['Remove']);
     const node = host.querySelector('svg.wide g[data-nk="member:id-zath"]')!;

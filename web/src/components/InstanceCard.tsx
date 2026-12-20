@@ -1,7 +1,7 @@
 import { useEffect, useState, type CSSProperties, type ReactNode } from 'react';
 import type { GlyphProps } from '../lib/glyphs';
 import logoUrl from '../assets/logo.svg';
-import { ApiError, fetchTasks, pairedBetweenCalls, type Task } from '../lib/api';
+import { ApiError, fetchAbout, fetchTasks, pairedBetweenCalls, type InstanceAbout, type Task } from '../lib/api';
 import { fmtDate, fmtSpeed } from '../lib/format';
 import { hueVars } from '../lib/appearance';
 import { useT, type TranslationKey } from '../lib/i18n';
@@ -18,6 +18,7 @@ import {
   IconTrash,
 } from '../lib/icons';
 import { StatePill } from './StatePill';
+import { RemoteWindow } from './RemoteWindow';
 
 // What each kind of instance calls itself, keyed by what an instance reports
 // (api.instanceKind) and by what the two clients announce themselves as,
@@ -29,20 +30,6 @@ const KINDS: Record<string, TranslationKey> = {
   server: 'instances.kind.server',
   extension: 'instances.kind.extension',
 };
-
-const KIND_GLYPHS: Record<string, (p: GlyphProps) => ReactNode> = {
-  mobile: IconPhone,
-  desktop: IconTabApp,
-  container: IconContainer,
-  server: IconServer,
-  extension: IconBrowser,
-};
-
-/** kindGlyph is the glyph an instance card shows for a kind of
- *  instance or device, undefined for a kind nobody announced. */
-export function kindGlyph(deployment: string | undefined): ((p: GlyphProps) => ReactNode) | undefined {
-  return deployment ? KIND_GLYPHS[deployment] : undefined;
-}
 
 interface Stats {
   online: boolean;
@@ -148,11 +135,11 @@ export function InstanceRow({
 
 /**
  * Tile is the shape every card of the instance grid shares: the mark at the
- * start edge, the name with its state, what kind it is, one line of facts, the
- * figures in a row and the buttons at the bottom. It is a card of its own on
- * the page, so it owns a place in the palette. The grid gives every card one
- * height, so the buttons line up. Nothing lifts under the pointer, since the
- * card is no control (check-card-hover.mjs).
+ * start edge, the name with its state and the badge of its kind, one line of
+ * facts, the figures in a row and the buttons at the bottom end. It is a card
+ * of its own on the page, so it owns a place in the palette. The grid gives
+ * every card one height, so the buttons line up. Nothing lifts under the
+ * pointer, since the card is no control (check-card-hover.mjs).
  */
 function Tile({
   entry,
@@ -220,8 +207,7 @@ function Tile({
           {figures && <div className="flex flex-wrap items-baseline gap-x-7 gap-y-3">{figures}</div>}
         </div>
       </div>
-      {/* The first button takes the room the others leave. */}
-      {actions && <div className="mx-5 mb-5 mt-auto flex flex-wrap gap-2 [&>button:first-child]:flex-1">{actions}</div>}
+      {actions && <div className="mx-5 mb-5 mt-auto flex flex-wrap items-center justify-end gap-2">{actions}</div>}
     </div>
   );
 }
@@ -258,72 +244,36 @@ export function CheckingState() {
 const lastSeenOf = (t: ReturnType<typeof useT>['t'], unix: number) =>
   t('instances.lastSeen', { time: fmtDate(new Date(unix * 1000).toISOString()) });
 
-// The kind's badge is a square of the state pill's height, corner and quiet
-// ground, so the two read as one pair.
-const KIND_BADGE = `inline-grid h-[22px] w-[22px] shrink-0 place-items-center rounded-[min(6px,var(--radius-pill))]
-  bg-stone-surface3 text-stone-textSub`;
-
-/**
- * KindMark stands beside the state and shows what kind of instance a card is,
- * named in its bubble. On a card with a details window it opens that window;
- * elsewhere it only names the kind.
- */
-function KindMark({ kind, onOpen }: { kind: string; onOpen?: () => void }) {
-  const { t } = useT();
-  const Glyph = kindGlyph(kind);
-  const label = KINDS[kind] ? t(KINDS[kind]) : '';
-  if (!Glyph || !label) return null;
-  const glyph = <Glyph width={14} height={14} />;
-  return onOpen ? (
-    <KindButton label={label} onOpen={onOpen}>
-      {glyph}
-    </KindButton>
-  ) : (
-    <KindSign label={label}>{glyph}</KindSign>
-  );
-}
-
-function KindSign({ label, children }: { label: string; children: ReactNode }) {
-  const tip = useTooltip<HTMLSpanElement>(label);
-  return (
-    <>
-      <span data-new="instance-kind" {...tip.triggerProps} role="img" aria-label={label} className={KIND_BADGE}>
-        {children}
-      </span>
-      {tip.node}
-    </>
-  );
-}
-
-function KindButton({ label, onOpen, children }: { label: string; onOpen: () => void; children: ReactNode }) {
-  const tip = useTooltip<HTMLButtonElement>(label);
-  // A button has its own role and tab stop, which the bubble's must not replace.
-  const { role: _role, tabIndex: _tabIndex, ...hover } = tip.triggerProps;
-  return (
-    <span data-new="instance-kind" className="inline-flex">
-      <button
-        type="button"
-        {...hover}
-        aria-label={label}
-        onClick={onOpen}
-        className={`${KIND_BADGE} outline-none transition-colors hover:bg-hover hover:text-stone-text
-          focus-visible:shadow-[0_0_0_var(--focus-ring-width)_var(--focus-ring)]`}
-      >
-        {children}
-      </button>
-      {tip.node}
-    </span>
-  );
-}
-
-/** The state pill with the kind's badge before it. */
-function StateWithKind({ kind, onOpen, children }: { kind?: string; onOpen?: () => void; children: ReactNode }) {
+/** The state pill with the way to the instance before it: directly, through
+ *  the relay or over Yggdrasil. */
+function StateWithRoute({ route, children }: { route?: string; children: ReactNode }) {
   return (
     <span data-new="instance-badges" className="flex shrink-0 items-center gap-1.5">
-      {kind && <KindMark kind={kind} onOpen={onOpen} />}
+      {route && (
+        <span data-new="instance-route" className="inline-flex">
+          <StatePill label={route} tone="neutral" />
+        </span>
+      )}
       {children}
     </span>
   );
+}
+
+// useAbout asks an instance once what it is, what it runs on and which release
+// it runs. An instance on a release without the route answers nothing, and its
+// card names it by what it announced to the group.
+function useAbout(base: string): InstanceAbout | null {
+  const [about, setAbout] = useState<InstanceAbout | null>(null);
+  useEffect(() => {
+    let alive = true;
+    fetchAbout(base)
+      .then((got) => alive && setAbout(got))
+      .catch(() => {});
+    return () => {
+      alive = false;
+    };
+  }, [base]);
+  return about;
 }
 
 function Figure({ value, label }: { value: ReactNode; label: string }) {
@@ -352,6 +302,7 @@ export function InstanceCard({
   route,
   base,
   onOpen,
+  remote,
   onRemove,
   onReach,
   hot = false,
@@ -371,6 +322,9 @@ export function InstanceCard({
   route?: string;
   base: string;
   onOpen?: () => void;
+  /** The member id whose whole interface Open shows in a window here while the
+   *  instance answers. onOpen stays the way while it does not. */
+  remote?: string;
   /** Opens the question that takes the instance out; without it the card has
    *  no such button, as the card of this instance has none. */
   onRemove?: () => void;
@@ -388,8 +342,11 @@ export function InstanceCard({
 }) {
   const { t } = useT();
   const stats = usePeerStats(base);
+  const about = useAbout(base);
   const [details, setDetails] = useState(false);
+  const [windowed, setWindowed] = useState(false);
   const online = local || (stats?.online ?? false);
+  const open = remote && online ? () => setWindowed(true) : onOpen;
   const waiting = !local && (stats?.waiting ?? false);
   const locked = !local && (stats?.locked ?? false);
   const answered = stats !== null;
@@ -410,13 +367,20 @@ export function InstanceCard({
   ) : (
     <StatePill label={t('instances.notReachable')} tone="fail" />
   );
-  const kind = deployment && KINDS[deployment] ? t(KINDS[deployment]) : '';
+  const kindKey = KINDS[about?.kind || deployment || ''];
+  const kind = kindKey ? t(kindKey) : '';
   const figures = (
     <>
       <Figure value={stats?.active ?? '-'} label={t('instances.metricActive')} />
       <Figure value={stats?.total ?? '-'} label={t('instances.metricTasks')} />
       <Figure value={stats ? fmtSpeed(stats.speed) || '0' : '-'} label={t('instances.metricSpeed')} />
     </>
+  );
+
+  const openButton = open && (
+    <Button kind="secondary" icon={<IconEye />} onClick={open}>
+      {t('instances.open')}
+    </Button>
   );
 
   return (
@@ -428,20 +392,11 @@ export function InstanceCard({
         mark={<CardLogo />}
         name={name}
         eyebrow={isSelf ? t('instances.thisInstance') : undefined}
-        state={
-          <StateWithKind kind={deployment} onOpen={isSelf ? undefined : () => setDetails(true)}>
-            {state}
-          </StateWithKind>
-        }
-        facts={[kind, route ?? '']}
+        state={<StateWithRoute route={route}>{state}</StateWithRoute>}
+        facts={[about?.system ?? '', kind, about?.version ?? '']}
         figures={figures}
         actions={
           <>
-            {onOpen && (
-              <Button kind="secondary" icon={<IconEye />} onClick={onOpen}>
-                {t('instances.open')}
-              </Button>
-            )}
             {!isSelf && (
               <Button kind="secondary" icon={<IconInfo />} onClick={() => setDetails(true)}>
                 {t('instances.details')}
@@ -457,9 +412,18 @@ export function InstanceCard({
                 {t('instances.remove')}
               </Button>
             )}
+            {open &&
+              (remote ? (
+                <span data-new="remote-window" className="inline-flex">
+                  {openButton}
+                </span>
+              ) : (
+                openButton
+              ))}
           </>
         }
       />
+      {windowed && remote && <RemoteWindow memberId={remote} name={name} onClose={() => setWindowed(false)} />}
       {details && (
         <Modal
           title={name}
@@ -535,9 +499,8 @@ export function AppCard({
         </span>
       }
       name={name}
-      eyebrow={KINDS[deployment] ? t(KINDS[deployment]) : undefined}
-      state={<StateWithKind kind={deployment}>{state}</StateWithKind>}
-      facts={[lastSeenOf(t, lastSeen)]}
+      state={<StateWithRoute>{state}</StateWithRoute>}
+      facts={[KINDS[deployment] ? t(KINDS[deployment]) : '', lastSeenOf(t, lastSeen)]}
       actions={
         <Button
           kind="secondary"
@@ -584,9 +547,9 @@ export function AwayCard({
       mark={<CardLogo />}
       name={name}
       state={
-        <StateWithKind kind={deployment}>
+        <StateWithRoute>
           <NotReachableState />
-        </StateWithKind>
+        </StateWithRoute>
       }
       facts={[KINDS[deployment] ? t(KINDS[deployment]) : '', lastSeenOf(t, lastSeen)]}
       actions={

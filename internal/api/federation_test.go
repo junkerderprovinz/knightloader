@@ -386,3 +386,46 @@ func TestAForwardedCallKeepsItsQueryAndRefusesABodyItCannotCarry(t *testing.T) {
 		t.Errorf("the peer has %d tasks after a refused forward, want 2", got)
 	}
 }
+
+func TestAPeersAboutIsForwardedReadOnly(t *testing.T) {
+	t.Parallel()
+	var mu sync.Mutex
+	var asked []string
+	peer := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		mu.Lock()
+		asked = append(asked, r.Method+" "+r.URL.Path)
+		mu.Unlock()
+		_, _ = w.Write([]byte(`{}`))
+	}))
+	defer peer.Close()
+
+	srv, a := testServer(t)
+	defer srv.Close()
+	a.Federation.SetGroup(&servedMember{url: peer.URL})
+
+	call := func(method, rest string) int {
+		req, _ := http.NewRequest(method, srv.URL+"/api/instances/"+nasID+"/"+rest, nil)
+		resp, err := http.DefaultClient.Do(req)
+		if err != nil {
+			t.Fatal(err)
+		}
+		resp.Body.Close()
+		return resp.StatusCode
+	}
+	if code := call(http.MethodGet, "system/about"); code != http.StatusOK {
+		t.Errorf("GET system/about answered %d, want 200", code)
+	}
+	for _, rest := range []string{"system/deployment", "system/restart"} {
+		if code := call(http.MethodGet, rest); code != http.StatusForbidden {
+			t.Errorf("GET %s answered %d, want 403", rest, code)
+		}
+	}
+	if code := call(http.MethodPost, "system/about"); code != http.StatusForbidden {
+		t.Errorf("POST system/about answered %d, want 403", code)
+	}
+	mu.Lock()
+	defer mu.Unlock()
+	if len(asked) != 1 || asked[0] != "GET /api/system/about" {
+		t.Errorf("the peer was asked %v, want only GET /api/system/about", asked)
+	}
+}

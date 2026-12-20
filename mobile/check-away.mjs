@@ -15,7 +15,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const here = dirname(fileURLToPath(import.meta.url));
-const { awayFor, awayList, behindList, followGroup, memberList } = await import(pathToFileURL(join(here, 'src', 'api', 'away.ts')).href);
+const { awayFor, awayList, behindList, followGroup, memberList, routesOf } = await import(pathToFileURL(join(here, 'src', 'api', 'away.ts')).href);
 
 const problems = [];
 const expect = (what, got, want) => {
@@ -37,6 +37,17 @@ expect(
   memberList([{ id: 'lan', name: 'Keller', deployment: 'server', direct: true }, { name: 'x' }]),
   [{ instanceId: 'lan', name: 'Keller', deployment: 'server' }],
 );
+expect(
+  'the way the answering instance reaches each member',
+  routesOf([
+    { id: 'lan', direct: true, relay: true, linked: true },
+    { id: 'far', direct: false, relay: true, linked: true },
+    { id: 'relayed', relay: true },
+    { name: 'no id' },
+  ]),
+  { lan: 'direct', far: 'yggdrasil', relayed: 'relay' },
+);
+expect('an instance that sends no members names no way', routesOf(undefined), {});
 
 expect('an instance from before the fortress sends no behind list', behindList(undefined), []);
 expect(

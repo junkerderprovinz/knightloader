@@ -40,6 +40,7 @@ jobs:
       docs: ${{ github.event_name == 'workflow_dispatch' || steps.filter.outputs.docs == 'true' }}
       queuereach: ${{ github.event_name == 'workflow_dispatch' || steps.filter.outputs.queuereach == 'true' }}
       pins: ${{ github.event_name == 'workflow_dispatch' || steps.filter.outputs.pins == 'true' }}
+      stores: ${{ github.event_name == 'workflow_dispatch' || steps.filter.outputs.stores == 'true' }}
       flatpak: ${{ github.event_name == 'workflow_dispatch' || steps.filter.outputs.flatpak == 'true' }}
     steps:
       # On push, paths-filter diffs with git and needs the history; on
@@ -210,6 +211,9 @@ jobs:
               - 'internal/jre/jre.go'
               - 'Dockerfile'
               - 'desktop/unrar.json'
+              - '.github/workflows/ci.yml'
+            stores:
+              - '.github/scripts/edge-addons*.sh'
               - '.github/workflows/ci.yml'
             # The Flatpak build installs offline from the two source lists, so
             # a dependency update, or an import that loads another module on
@@ -745,6 +749,19 @@ jobs:
       - name: Pin updates
         run: node --test scripts/pins/update-pins.test.mjs
 
+  # The Edge upload against a stand-in for its API, so a release does not find
+  # out how the script takes a review that is still running.
+  stores:
+    needs: changes
+    if: needs.changes.outputs.stores == 'true'
+    runs-on: ${{ (contains(fromJSON('["push", "release", "workflow_dispatch", "schedule"]'), github.event_name) || github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository) && vars.CI_RUNNER || 'ubuntu-latest' }}
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - name: Edge Add-ons upload
+        run: bash .github/scripts/edge-addons.test.sh
+
   mobile:
     needs: changes
     if: needs.changes.outputs.mobile == 'true'
@@ -895,6 +912,9 @@ jobs:
 
       - name: The player's way in
         run: node check-loopback.mjs
+
+      - name: Another instance in a window
+        run: node check-remote-window.mjs
 
       - name: The key of the local network
         run: node check-peer-auth.mjs

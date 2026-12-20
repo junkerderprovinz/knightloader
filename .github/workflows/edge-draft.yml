@@ -1,0 +1,32 @@
+name: Edge draft
+
+# Edge Add-ons takes no submission while it still reviews the one before, so a
+# release then leaves its package there as the draft. This submits that draft
+# once a day until the review is over.
+on:
+  schedule:
+    - cron: "17 6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  submit:
+    runs-on: ${{ (contains(fromJSON('["push", "release", "workflow_dispatch", "schedule"]'), github.event_name) || github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository) && vars.CI_RUNNER || 'ubuntu-latest' }}
+    timeout-minutes: 15
+    if: vars.EDGE_PRODUCT_ID != '' && vars.EDGE_CLIENT_ID != ''
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - name: Submit the waiting draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EDGE_PRODUCT_ID: ${{ vars.EDGE_PRODUCT_ID }}
+          EDGE_CLIENT_ID: ${{ vars.EDGE_CLIENT_ID }}
+          EDGE_API_KEY: ${{ secrets.EDGE_API_KEY }}
+        run: |
+          set -eu
+          tag=$(gh release view --json tagName --jq .tagName)
+          bash .github/scripts/edge-addons.sh --draft \
+            "KnightLoader ${tag#v}. What changed: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases/tag/$tag"

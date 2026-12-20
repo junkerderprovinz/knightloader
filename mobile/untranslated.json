@@ -13,7 +13,8 @@
       "subs.kind.mediathek",
       "subs.mtQuality.hd",
       "subs.sponsorBlockCard",
-      "settings.picker.hex"
+      "settings.picker.hex",
+      "instance.routeYggdrasil"
     ],
     "bg": [
       "addDownload.placeholder",
@@ -27,7 +28,8 @@
       "subs.kind.mediathek",
       "subs.mtQuality.hd",
       "subs.sponsorBlockCard",
-      "settings.picker.hex"
+      "settings.picker.hex",
+      "instance.routeYggdrasil"
     ],
     "ca": [
       "captcha.screenTitle",
@@ -53,7 +55,8 @@
       "subs.mtQuality.normal",
       "subs.sponsorBlockCard",
       "settings.hue.magenta",
-      "settings.picker.hex"
+      "settings.picker.hex",
+      "instance.routeYggdrasil"
     ],
     "cs": [
       "addDownload.placeholder",
@@ -74,7 +77,9 @@
       "subs.video",
       "subs.mediaVideo",
       "subs.sponsorBlockCard",
-      "settings.picker.hex"
+      "settings.picker.hex",
+      "instance.routeYggdrasil",
+      "instance.kindServer"
     ],
     "da": [
       "downloads.start",
@@ -124,7 +129,10 @@
       "settings.hue.orange",
       "settings.hue.magenta",
       "settings.toneStrength.neutral",
-      "settings.picker.hex"
+      "settings.picker.hex",
+      "instance.routeYggdrasil",
+      "instance.kindContainer",
+      "instance.kindServer"
     ],
     "el": [
       "addDownload.placeholder",
@@ -141,7 +149,8 @@
       "subs.kind.mediathek",
       "subs.mtQuality.hd",
       "subs.sponsorBlockCard",
-      "settings.picker.hex"
+      "settings.picker.hex",
+      "instance.routeYggdrasil"
     ],
     "es": [
       "captcha.screenTitle",
@@ -166,7 +175,8 @@
       "subs.sponsorBlockCard",
       "subs.sb.intro",
       "settings.hue.magenta",
-      "settings.picker.hex"
+      "settings.picker.hex",
+      "instance.routeYggdrasil"
     ],
     "et": [
       "addDownload.placeholder",
@@ -191,7 +201,9 @@
       "subs.sponsorBlockCard",
       "subs.sb.sponsor",
       "settings.hue.magenta",
-      "settings.picker.hex"
+      "settings.picker.hex",
+      "instance.routeYggdrasil",
+      "instance.kindServer"
     ],
     "eu": [
       "addDownload.placeholder",
@@ -208,7 +220,8 @@
       "subs.mtQuality.hd",
       "subs.sponsorBlockCard",
       "settings.hue.magenta",
-      "settings.picker.hex"
+      "settings.picker.hex",
+      "instance.routeYggdrasil"
     ],
     "fa": [
       "addDownload.placeholder",
@@ -220,7 +233,8 @@
       "subs.kind.mediathek",
       "subs.mtQuality.hd",
       "subs.sponsorBlockCard",
-      "settings.picker.hex"
+      "settings.picker.hex",
+      "instance.routeYggdrasil"
     ],
     "fi": [
       "addDownload.placeholder",
@@ -241,7 +255,8 @@
       "subs.sponsorBlockCard",
       "subs.sb.intro",
       "settings.hue.magenta",
-      "settings.picker.hex"
+      "settings.picker.hex",
+      "instance.routeYggdrasil"
     ],
     "fr": [
       "edit.destination",
@@ -280,7 +295,8 @@
       "subs.sb.intro",
       "settings.hue.orange",
       "settings.hue.magenta",
-      "settings.picker.hex"
+      "settings.picker.hex",
+      "instance.routeYggdrasil"
     ],
     "gl": [
       "captcha.screenTitle",
@@ -302,7 +318,8 @@
       "subs.mtQuality.hd",
       "subs.mtQuality.normal",
       "subs.sponsorBlockCard",
-      "settings.picker.hex"
+      "settings.picker.hex",
+      "instance.routeYggdrasil"
     ],
     "he": [
       "addDownload.placeholder",
@@ -315,7 +332,8 @@
       "subs.kind.mediathek",
       "subs.mtQuality.hd",
       "subs.sponsorBlockCard",
-      "settings.picker.hex"
+      "settings.picker.hex",
+      "instance.routeYggdrasil"
     ],
     "hi": [
       "addDownload.placeholder",
@@ -328,7 +346,8 @@
       "subs.kind.mediathek",
       "subs.mtQuality.hd",
       "subs.sponsorBlockCard",
-      "settings.picker.hex"
+      "settings.picker.hex",
+      "instance.routeYggdrasil"
     ],
     "hr": [
       "addDownload.placeholder",
@@ -349,7 +368,8 @@
       "subs.mediaVideo",
       "subs.sponsorBlockCard",
       "settings.hue.magenta",
-      "settings.picker.hex"
+      "settings.picker.hex",
+      "instance.routeYggdrasil"
     ],
     "hu": [
       "addDownload.placeholder",
@@ -368,7 +388,8 @@
       "subs.mtQuality.hd",
       "subs.sponsorBlockCard",
       "subs.sb.intro",
-      "settings.picker.hex"
+      "settings.picker.hex",
+      "instance.routeYggdrasil"
     ],
     "id": [
       "edit.folder",
@@ -400,7 +421,9 @@
       "subs.sb.sponsor",
       "subs.sb.intro",
       "settings.hue.magenta",
-      "settings.picker.hex"
+      "settings.picker.hex",
+      "instance.routeYggdrasil",
+      "instance.kindServer"
     ],
     "is": [
       "addDownload.placeholder",
@@ -417,7 +440,8 @@
       "subs.mtQuality.hd",
       "subs.sponsorBlockCard",
       "settings.hue.magenta",
-      "settings.picker.hex"
+      "settings.picker.hex",
+      "instance.routeYggdrasil"
     ],
     "it": [
       "addDownload.placeholder",
@@ -456,7 +480,10 @@
       "settings.layout",
       "settings.hue.magenta",
       "settings.picker.hex",
-      "backup.password"
+      "backup.password",
+      "instance.routeYggdrasil",
+      "instance.kindContainer",
+      "instance.kindServer"
     ],
     "ja": [
       "addDownload.placeholder",
@@ -469,7 +496,8 @@
       "subs.kind.mediathek",
       "subs.mtQuality.hd",
       "subs.sponsorBlockCard",
-      "settings.picker.hex"
+      "settings.picker.hex",
+      "instance.routeYggdrasil"
     ],
     "ko": [
       "addDownload.placeholder",
@@ -484,7 +512,8 @@
       "subs.mtQuality.hd",
       "subs.sponsorBlockCard",
       "settings.picker.hex",
-      "indexerSearch.cat.tv"
+      "indexerSearch.cat.tv",
+      "instance.routeYggdrasil"
     ],
     "lt": [
       "addDownload.placeholder",
@@ -500,7 +529,8 @@
       "subs.kind.mediathek",
       "subs.mtQuality.hd",
       "subs.sponsorBlockCard",
-      "settings.picker.hex"
+      "settings.picker.hex",
+      "instance.routeYggdrasil"
     ],
     "lv": [
       "addDownload.placeholder",
@@ -522,7 +552,8 @@
       "subs.video",
       "subs.mediaVideo",
       "subs.sponsorBlockCard",
-      "settings.picker.hex"
+      "settings.picker.hex",
+      "instance.routeYggdrasil"
     ],
     "ms": [
       "edit.folder",
@@ -554,7 +585,8 @@
       "settings.hue.magenta",
       "settings.toneStrength.neutral",
       "settings.picker.hex",
-      "backup.import"
+      "backup.import",
+      "instance.routeYggdrasil"
     ],
     "nl": [
       "downloads.tabDownloads",
@@ -599,7 +631,11 @@
       "subs.sb.sponsor",
       "subs.sb.intro",
       "settings.hue.magenta",
-      "settings.picker.hex"
+      "settings.picker.hex",
+      "instance.routeRelay",
+      "instance.routeYggdrasil",
+      "instance.kindContainer",
+      "instance.kindServer"
     ],
     "no": [
       "downloads.start",
@@ -636,7 +672,11 @@
       "subs.sb.intro",
       "subs.test",
       "settings.hue.magenta",
-      "settings.picker.hex"
+      "settings.picker.hex",
+      "instance.routeRelay",
+      "instance.routeYggdrasil",
+      "instance.kindContainer",
+      "instance.kindServer"
     ],
     "pl": [
       "edit.folder",
@@ -660,7 +700,8 @@
       "subs.sponsorBlockCard",
       "subs.sb.sponsor",
       "settings.hue.magenta",
-      "settings.picker.hex"
+      "settings.picker.hex",
+      "instance.routeYggdrasil"
     ],
     "pt": [
       "captcha.screenTitle",
@@ -688,7 +729,9 @@
       "subs.mtQuality.normal",
       "subs.sponsorBlockCard",
       "settings.hue.magenta",
-      "settings.picker.hex"
+      "settings.picker.hex",
+      "instance.routeRelay",
+      "instance.routeYggdrasil"
     ],
     "ro": [
       "downloads.queueActive",
@@ -720,7 +763,11 @@
       "subs.sponsorBlockCard",
       "subs.sb.sponsor",
       "settings.hue.magenta",
-      "settings.picker.hex"
+      "settings.picker.hex",
+      "instance.routeDirect",
+      "instance.routeYggdrasil",
+      "instance.kindContainer",
+      "instance.kindServer"
     ],
     "ru": [
       "addDownload.placeholder",
@@ -734,7 +781,8 @@
       "subs.kind.mediathek",
       "subs.mtQuality.hd",
       "subs.sponsorBlockCard",
-      "settings.picker.hex"
+      "settings.picker.hex",
+      "instance.routeYggdrasil"
     ],
     "sk": [
       "addDownload.placeholder",
@@ -757,7 +805,9 @@
       "subs.video",
       "subs.mediaVideo",
       "subs.sponsorBlockCard",
-      "settings.picker.hex"
+      "settings.picker.hex",
+      "instance.routeYggdrasil",
+      "instance.kindServer"
     ],
     "sl": [
       "addDownload.placeholder",
@@ -778,7 +828,8 @@
       "subs.mediaVideo",
       "subs.sponsorBlockCard",
       "settings.hue.magenta",
-      "settings.picker.hex"
+      "settings.picker.hex",
+      "instance.routeYggdrasil"
     ],
     "sr": [
       "addDownload.placeholder",
@@ -792,7 +843,8 @@
       "subs.kind.mediathek",
       "subs.mtQuality.hd",
       "subs.sponsorBlockCard",
-      "settings.picker.hex"
+      "settings.picker.hex",
+      "instance.routeYggdrasil"
     ],
     "sv": [
       "addDownload.placeholder",
@@ -831,7 +883,10 @@
       "settings.hue.orange",
       "settings.hue.magenta",
       "settings.toneStrength.neutral",
-      "settings.picker.hex"
+      "settings.picker.hex",
+      "instance.routeYggdrasil",
+      "instance.kindContainer",
+      "instance.kindServer"
     ],
     "th": [
       "addDownload.placeholder",
@@ -844,7 +899,8 @@
       "subs.kind.mediathek",
       "subs.mtQuality.hd",
       "subs.sponsorBlockCard",
-      "settings.picker.hex"
+      "settings.picker.hex",
+      "instance.routeYggdrasil"
     ],
     "tr": [
       "addDownload.placeholder",
@@ -865,7 +921,8 @@
       "subs.mediaVideo",
       "subs.sponsorBlockCard",
       "subs.sb.sponsor",
-      "settings.picker.hex"
+      "settings.picker.hex",
+      "instance.routeYggdrasil"
     ],
     "uk": [
       "addDownload.placeholder",
@@ -878,7 +935,8 @@
       "subs.kind.mediathek",
       "subs.mtQuality.hd",
       "subs.sponsorBlockCard",
-      "settings.picker.hex"
+      "settings.picker.hex",
+      "instance.routeYggdrasil"
     ],
     "vi": [
       "addDownload.placeholder",
@@ -900,7 +958,9 @@
       "subs.video",
       "subs.mediaVideo",
       "subs.sponsorBlockCard",
-      "settings.picker.hex"
+      "settings.picker.hex",
+      "instance.routeYggdrasil",
+      "instance.kindContainer"
     ],
     "zh": [
       "addDownload.placeholder",
@@ -914,7 +974,8 @@
       "subs.kind.mediathek",
       "subs.mtQuality.hd",
       "subs.sponsorBlockCard",
-      "settings.picker.hex"
+      "settings.picker.hex",
+      "instance.routeYggdrasil"
     ]
   }
 }

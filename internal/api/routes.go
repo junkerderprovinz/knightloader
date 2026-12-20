@@ -49,6 +49,7 @@ func registerAll(reg *Registry, a *app.App) {
 	registerConnect(reg, a)
 	registerFortressMembership(reg, a)
 	registerFortressOpen(reg, a)
+	registerRemoteWindows(reg, a)
 	registerClipWatch(reg, a)
 	registerDiscovery(reg, a)
 	registerFeatures(reg, a)
@@ -141,6 +142,8 @@ type Registry struct {
 	seen map[string]bool
 
 	proxySeen *proxySeen
+	// windows are the windows this interface opened on other instances.
+	windows *remoteWindows
 
 	openOnce   sync.Once
 	openExact  map[string]bool
