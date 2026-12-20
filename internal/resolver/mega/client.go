@@ -292,16 +292,23 @@ type folderAnswer struct {
 	} `json:"f"`
 }
 
-// folder lists the shared folder l belongs to, the whole tree at once.
+func folderID(l Link) string { return l.Handle + "#" + string(l.Key) }
+
+// folder is the tree of the shared folder l belongs to, from a listing up to
+// folderTTL old.
 func (c *Client) folder(ctx context.Context, l Link) (*tree, error) {
-	id := l.Handle + "#" + string(l.Key)
 	c.mu.Lock()
-	cached, ok := c.folders[id]
+	cached, ok := c.folders[folderID(l)]
 	c.mu.Unlock()
 	if ok && time.Since(cached.at) < folderTTL {
 		return cached.tree, nil
 	}
+	return c.listFolder(ctx, l)
+}
 
+// listFolder asks MEGA for the shared folder l belongs to, the whole tree at
+// once.
+func (c *Client) listFolder(ctx context.Context, l Link) (*tree, error) {
 	var ans folderAnswer
 	if err := c.call(ctx, l.Handle, map[string]any{"a": "f", "c": 1, "ca": 1, "r": 1}, &ans); err != nil {
 		return nil, err
@@ -357,7 +364,7 @@ func (c *Client) folder(ctx context.Context, l Link) (*tree, error) {
 	if len(c.folders) >= 64 {
 		clear(c.folders)
 	}
-	c.folders[id] = cachedTree{tree: t, at: time.Now()}
+	c.folders[folderID(l)] = cachedTree{tree: t, at: time.Now()}
 	c.mu.Unlock()
 	return t, nil
 }

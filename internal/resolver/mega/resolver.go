@@ -99,7 +99,8 @@ func (r Resolver) List(ctx context.Context, raw, _ string) ([]Listing, error) {
 	if err != nil || !l.Folder {
 		return nil, err
 	}
-	t, err := r.Client.folder(ctx, l)
+	// A link is often pasted again because the folder has new files.
+	t, err := r.Client.listFolder(ctx, l)
 	if err != nil {
 		return nil, err
 	}

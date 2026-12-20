@@ -169,6 +169,15 @@ func (s *Server) ShareFolder(handle string, nodes ...Node) string {
 	return "https://mega.nz/folder/" + handle + "#" + base64.RawURLEncoding.EncodeToString(key)
 }
 
+// AddToFolder puts nodes into a folder that is already shared, under its old
+// link.
+func (s *Server) AddToFolder(handle string, nodes ...Node) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	f := s.folders[handle]
+	f.nodes = append(f.nodes, nodes...)
+}
+
 // root is the shared folder itself, the folder whose parent is not listed.
 func (f *folder) root() string {
 	listed := map[string]bool{}

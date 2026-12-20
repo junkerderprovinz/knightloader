@@ -121,6 +121,40 @@ func TestAMEGAFolderStagesOneRowPerFileInAPackagePerFolder(t *testing.T) {
 	}
 }
 
+func TestTheNewFilesOfAFinishedFolderJoinItsPackage(t *testing.T) {
+	srv := megatest.New(t)
+	a := newCrawlApp(t, false)
+	useMega(a, srv)
+	link := srv.ShareFolder("HoLiDay1",
+		megatest.Folder("root0001", "owner", "Holiday"),
+		megatest.FileNode("beach001", "root0001", megatest.NewFile("beach.jpg", megatest.Random(3000))),
+	)
+	a.AddLinks([]string{link}, "")
+	ask := confirm.Config{OnDupes: confirm.Ask, OnOffline: confirm.Ask}
+	if _, err := a.Settings.Update(func(s *settings.Settings) bool { s.DupesOnStart = string(confirm.Ask); return true }); err != nil {
+		t.Fatal(err)
+	}
+	a.StartTasksByHand(nil, ask)
+	status := func(name string, want core.Status) func() bool {
+		return func() bool {
+			return slices.ContainsFunc(a.Tasks(), func(x *core.Task) bool {
+				return x.Name == name && x.Package == "Holiday" && x.Status == want
+			})
+		}
+	}
+	waitFor(t, "beach.jpg finishing", status("beach.jpg", core.StatusDone))
+
+	srv.AddToFolder("HoLiDay1", megatest.FileNode("wave0001", "root0001", megatest.NewFile("wave.mp4", megatest.Random(2000))))
+	a.AddLinks([]string{link}, "")
+	if got := a.StartTasksByHand(nil, ask); got.AskDupes != 1 || got.Others != 1 || got.Started != 0 {
+		t.Errorf("the start answered %+v, want a question about the file it has and one other link", got)
+	}
+	if got := a.StartTasksByHand(nil, confirm.Config{OnDupes: confirm.Exclude, OnOffline: confirm.Ask}); got.Started != 1 || got.DupesLeft != 1 {
+		t.Errorf("without the duplicate the start answered %+v, want only the new file started", got)
+	}
+	waitFor(t, "wave.mp4 finishing", status("wave.mp4", core.StatusDone))
+}
+
 func TestAMEGAFileIsNamedAndDownloaded(t *testing.T) {
 	srv := megatest.New(t)
 	a := newCrawlApp(t, false)

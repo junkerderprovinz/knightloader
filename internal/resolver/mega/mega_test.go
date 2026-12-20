@@ -7,6 +7,7 @@ import (
 	"math/rand/v2"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -133,6 +134,23 @@ func TestAFolderOpensIntoItsFilesWithTheirFolders(t *testing.T) {
 		if err != nil || !l.Folder || l.Handle != "HoLiDay1" || l.Node == "" || l.SubFolder {
 			t.Errorf("%s is not a link to a file in the folder: %+v, %v", g.URL, l, err)
 		}
+	}
+}
+
+func TestAFolderOpenedAgainShowsTheFilesAddedToItSince(t *testing.T) {
+	f := megatest.New(t)
+	link := sampleFolder(f)
+	r := Resolver{Client: client(f)}
+	if _, err := r.List(context.Background(), link, ""); err != nil {
+		t.Fatal(err)
+	}
+	f.AddToFolder("HoLiDay1", megatest.FileNode("dunes001", "root0001", megatest.NewFile("dunes.jpg", megatest.Random(1000))))
+	got, err := r.List(context.Background(), link, "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !slices.ContainsFunc(got, func(l Listing) bool { return l.Name == "dunes.jpg" }) {
+		t.Errorf("listed %+v, want the new dunes.jpg among them", got)
 	}
 }
 
