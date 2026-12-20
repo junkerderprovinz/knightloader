@@ -187,6 +187,13 @@ describe('the dots', () => {
     expect(shown.markSeen).toHaveBeenCalledWith(['overview-head']);
   });
 
+  // A ring in one fixed colour shows as a rim on a button lit under the pointer.
+  it('draw no ring round the dot, since what it stands on changes colour', async () => {
+    await draw('/', news([HEAD]), <h2 data-new="overview-head">Head</h2>);
+    const parts = [...dots()[0].querySelectorAll('span')];
+    expect(parts.filter((s) => /\bshadow-/.test(s.className))).toEqual([]);
+  });
+
   it('follow the link on a click on the way', async () => {
     const shown = news([RING]);
     await draw('/', shown);

@@ -4,7 +4,6 @@ import {
   checkButton,
   componentRows,
   designRow,
-  licenseLink,
   numberLink,
   timeAgo,
   updateAction,
@@ -128,21 +127,11 @@ describe('the Components card logic', () => {
   });
 });
 
-describe('the licence of a component', () => {
-  it('is named, and linked to its text where the app knows it', () => {
-    expect(licenseLink({ name: 'age', version: '1.4.0', license: 'BSD-3-Clause', licenseUrl: 'https://example.org/age/LICENSE' })).toEqual({
-      shown: 'BSD-3-Clause',
-      href: 'https://example.org/age/LICENSE',
-    });
-    expect(licenseLink({ name: '7-Zip', version: '26.01', license: 'LGPL-2.1' })).toEqual({ shown: 'LGPL-2.1' });
-    expect(licenseLink({ name: 'Engine', version: '3.9.2' })).toBeNull();
-  });
-
-  it('of GlimStone is the one it ships under', () => {
-    expect(licenseLink(designRow({ design: 'Design system' } as ComponentsCardText))).toEqual({
-      shown: 'AGPL-3.0',
-      href: 'https://github.com/junkerderprovinz/glimstone/blob/main/LICENSE',
-    });
+describe("GlimStone's row", () => {
+  it('says what GlimStone is and names no licence', () => {
+    const row = designRow({ design: 'The design system the screens are built from.' } as ComponentsCardText);
+    expect(row.hint).toBe('The design system the screens are built from.');
+    expect(Object.keys(row)).not.toContain('license');
   });
 });
 

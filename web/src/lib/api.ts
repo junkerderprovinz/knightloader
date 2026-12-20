@@ -2596,8 +2596,6 @@ export interface KitComponent {
   /** The release the build carries, or the release a fork builds on. */
   version: string;
   repoUrl: string;
-  license: string;
-  licenseUrl: string;
 }
 
 /** Yggdrasil and age, each only where the build carries it. */

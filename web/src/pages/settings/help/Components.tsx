@@ -181,6 +181,7 @@ export function ComponentsCard({ deployment, hue }: { deployment: DeploymentInfo
 
   const results = run?.results ?? {};
   const whole = results.all ? runStatus(t, results.all) : null;
+  const text = componentsCardText(t);
   const installer = deployment.deployment === 'desktop' && !deployment.updatesFromStore && deployment.installer;
   const rows: ComponentsCardRow[] = [
     ytdlpRow(t, tools, results['yt-dlp']),
@@ -188,13 +189,10 @@ export function ComponentsCard({ deployment, hue }: { deployment: DeploymentInfo
       'data-new': 'component-licences',
       hint: t('componentsCard.about.ffmpeg'),
       releasePage: 'https://ffmpeg.org/download.html',
-      ...ffmpegLicense(tools?.ffmpeg, deployment),
     }),
     toolRow(t, 'Deno', tools?.deno, results.deno, {
       hint: t('componentsCard.about.deno'),
       repoUrl: 'https://github.com/denoland/deno',
-      license: 'MIT',
-      licenseUrl: 'https://github.com/denoland/deno/blob/main/LICENSE.md',
     }),
     ...(jd?.runtime ? [javaRow(t, jd, results.java)] : []),
     jdRow(t, locale, jd, results.jdownloader, () => void onRetrySetup()),
@@ -205,11 +203,9 @@ export function ComponentsCard({ deployment, hue }: { deployment: DeploymentInfo
           {
             name: 'PommelPorter',
             kind: 'installer' as const,
-            hint: t('componentsCard.installer'),
+            hint: text.installer,
             version: installer,
             repoUrl: 'https://github.com/junkerderprovinz/pommelporter',
-            license: 'AGPL-3.0',
-            licenseUrl: 'https://github.com/junkerderprovinz/pommelporter/blob/main/LICENSE',
           },
         ]
       : []),
@@ -218,7 +214,7 @@ export function ComponentsCard({ deployment, hue }: { deployment: DeploymentInfo
   return (
     <InfoComponentsCard
       hue={hue}
-      text={componentsCardText(t)}
+      text={text}
       name="KnightLoader"
       rows={rows}
       autoUpdate={cfg.componentsAutoUpdate}
@@ -300,8 +296,6 @@ function ytdlpRow(t: Translate, tools: MediaToolsStatus | null, result?: Compone
     hint: t('componentsCard.about.ytdlp'),
     version: ytdlp?.found ? (ytdlp.version ?? '') : '',
     repoUrl: 'https://github.com/yt-dlp/yt-dlp',
-    license: 'Unlicense',
-    licenseUrl: 'https://github.com/yt-dlp/yt-dlp/blob/master/LICENSE',
     ...status(s),
   };
 }
@@ -312,23 +306,11 @@ function toolRow(
   name: string,
   tool: MediaTool | undefined,
   result: ComponentResult | undefined,
-  where: Pick<ComponentsCardRow, 'hint' | 'repoUrl' | 'releasePage' | 'license' | 'licenseUrl' | 'data-new'>,
+  where: Pick<ComponentsCardRow, 'hint' | 'repoUrl' | 'releasePage' | 'data-new'>,
 ): ComponentsCardRow {
   let s = runStatus(t, result);
   if (!s && tool && !tool.found) s = { text: t('settings.resolvers.toolsNotFound'), tone: 'fail' };
   return { name, version: tool?.found ? (tool.version ?? '') : '', ...where, ...status(s) };
-}
-
-/**
- * ffmpegLicense is the licence of the FFmpeg that runs: the fetched builds are
- * the LGPL ones, and the container's own is Alpine's, built with the GPL
- * parts. One the desktop finds on its PATH could be either, so it names none.
- */
-function ffmpegLicense(tool: MediaTool | undefined, deployment: DeploymentInfo): Pick<ComponentsCardRow, 'license' | 'licenseUrl'> {
-  const licenseUrl = 'https://ffmpeg.org/legal.html';
-  if (tool?.source === 'managed') return { license: 'LGPL-2.1-or-later', licenseUrl };
-  if (deployment.deployment === 'container') return { license: 'GPL-2.0-or-later', licenseUrl };
-  return {};
 }
 
 /** What each program ParleyPort brings along does, behind the (i) beside its name. */
@@ -348,8 +330,6 @@ function kitRow(t: Translate, c: KitComponent): ComponentsCardRow[] {
       hint: t(hint),
       version: c.version,
       repoUrl: c.repoUrl,
-      license: c.license,
-      licenseUrl: c.licenseUrl,
     },
   ];
 }
@@ -367,8 +347,6 @@ function javaRow(t: Translate, jd: JDStatus, result?: ComponentResult): Componen
     hint: t('componentsCard.about.java'),
     version: jd.runtime?.version ?? '',
     releasePage: 'https://adoptium.net/temurin/releases/',
-    license: 'GPL-2.0 WITH Classpath-exception-2.0',
-    licenseUrl: 'https://openjdk.org/legal/gplv2+ce.html',
     ...status(s),
   };
 }
@@ -418,8 +396,6 @@ function jdRow(t: Translate, locale: string, jd: JDStatus | null, result: Compon
     hint: t('componentsCard.about.jd'),
     version: jd?.configured && jd.reachable && jd.version ? String(jd.version) : '',
     releasePage: 'https://jdownloader.org/',
-    license: 'GPL-3.0-or-later',
-    licenseUrl: 'https://www.gnu.org/licenses/gpl-3.0.html',
     ...status(s),
     actions: jd?.setup === 'failed' && (
       <Button kind="secondary" icon={<IconRetry />} title={t('common.retry')} aria-label={t('common.retry')} onClick={onRetry} />
@@ -510,8 +486,6 @@ function useQBittorrentRow(): ComponentsCardRow {
     hint: t('componentsCard.about.qbit'),
     version: st?.state === 'running' ? (st.version ?? '') : '',
     releasePage: 'https://www.qbittorrent.org/news',
-    license: 'GPL-3.0-or-later',
-    licenseUrl: 'https://github.com/qbittorrent/qBittorrent/blob/master/COPYING',
     ...status(qbitStatus(t, st)),
     actions: (stopped || picks) && (
       <>

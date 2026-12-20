@@ -133,8 +133,8 @@ export function componentsCardText(t: Translate): ComponentsCardText {
     auto: t('componentsCard.auto'),
     autoHint: t('settings.info.componentsAutoHint'),
     update: t('componentsCard.update'),
-    design: t('componentsCard.design'),
-    installer: t('componentsCard.installer'),
+    design: t('componentsCard.about.design'),
+    installer: t('componentsCard.about.installer'),
     unreleased: (version) => t('componentsCard.unreleased', { version }),
   };
 }
@@ -235,10 +235,6 @@ export interface ComponentRow {
   hint?: string;
   /** Where the newest release is told about, for a project that publishes no releases in its repository. */
   releasePage?: string;
-  /** The licence's short name, an SPDX identifier where there is one, such as "MIT". */
-  license?: string;
-  /** The licence text the name opens. */
-  licenseUrl?: string;
   /** A short state before the number, such as "Done" or "Not found". */
   status?: string;
   tone?: UpdateTone;
@@ -289,16 +285,8 @@ export function designRow(text: ComponentsCardText): ComponentRow {
     hint: text.design,
     version: GLIMSTONE_VERSION,
     repoUrl: GLIMSTONE_REPO,
-    license: 'AGPL-3.0',
-    licenseUrl: `${GLIMSTONE_REPO}/blob/main/LICENSE`,
     kind: 'design',
   };
-}
-
-/** The licence a row names, and the text it opens where the app knows one. */
-export function licenseLink(row: ComponentRow): { shown: string; href?: string } | null {
-  if (!row.license) return null;
-  return row.licenseUrl ? { shown: row.license, href: row.licenseUrl } : { shown: row.license };
 }
 
 /** The tag behind a running version string: for `v8.3.1+feature.59b73a6` it is the part before the build metadata. */
