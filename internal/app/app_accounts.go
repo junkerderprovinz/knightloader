@@ -60,6 +60,7 @@ import (
 	"github.com/junkerderprovinz/knightloader/internal/resolver/pixeldrain"
 	"github.com/junkerderprovinz/knightloader/internal/resolver/remotefs"
 	"github.com/junkerderprovinz/knightloader/internal/resolver/sendspace"
+	"github.com/junkerderprovinz/knightloader/internal/resolver/smash"
 	"github.com/junkerderprovinz/knightloader/internal/resolver/streamtape"
 	"github.com/junkerderprovinz/knightloader/internal/resolver/swisstransfer"
 	"github.com/junkerderprovinz/knightloader/internal/resolver/torbox"
@@ -809,6 +810,7 @@ func (a *App) hosterClients(eng hoster.Downloader) map[string]hosterClient {
 		ti := transferit.NewClient(transferit.DefaultAPI, hc)
 		tn := transfernow.NewClient(transfernow.DefaultSite, hc)
 		fm := filemail.NewClient(filemail.DefaultAPI, hc)
+		sm := smash.NewClient(smash.DefaultSites, hc)
 		yd := yandexdisk.NewClient(yandexdisk.DefaultAPI, hc)
 		pc := pcloud.NewClient(pcloud.DefaultAPI, pcloud.DefaultEUAPI, hc)
 		ic := icloud.NewClient(icloud.DefaultAPI, hc)
@@ -840,6 +842,7 @@ func (a *App) hosterClients(eng hoster.Downloader) map[string]hosterClient {
 			transferit.ResolverID:    {transferit.Resolver{Client: ti}, a.hosterBackend("transfer.it", transferit.Site, ti, eng)},
 			transfernow.ResolverID:   {transfernow.Resolver{Client: tn}, a.hosterBackend("TransferNow", "transfernow.net", tn, eng)},
 			filemail.ResolverID:      {filemail.Resolver{Client: fm}, a.hosterBackend("Filemail", "filemail.com", fm, eng)},
+			smash.ResolverID:         {smash.Resolver{Client: sm}, a.hosterBackend("Smash", smash.Site, sm, eng)},
 			yandexdisk.ResolverID:    {yandexdisk.Resolver{Client: yd}, a.hosterBackend("Yandex Disk", yandexdisk.Site, yd, eng)},
 			pcloud.ResolverID:        {pcloud.Resolver{Client: pc}, a.hosterBackend("pCloud", pcloud.Site, pc, eng)},
 			icloud.ResolverID:        {icloud.Resolver{Client: ic}, a.hosterBackend("iCloud Drive", icloud.Site, ic, eng)},
@@ -858,7 +861,7 @@ var hosterClientIDs = map[string]bool{
 	googledrive.ResolverID: true, dropbox.ResolverID: true, onedrive.ResolverID: true,
 	wetransfer.ResolverID: true, swisstransfer.ResolverID: true, yandexdisk.ResolverID: true, icloud.ResolverID: true,
 	pcloud.ResolverID: true, transferit.ResolverID: true, fourshared.ResolverID: true,
-	transfernow.ResolverID: true, moddb.ResolverID: true, filemail.ResolverID: true,
+	transfernow.ResolverID: true, moddb.ResolverID: true, filemail.ResolverID: true, smash.ResolverID: true,
 	kvs.ResolverID: true,
 }
 
