@@ -49,11 +49,9 @@ var hosterLinks = func() []func(string) (string, bool) {
 		gofile.Normalize, pixeldrain.Normalize, mediafire.Normalize, workupload.Normalize,
 		krakenfiles.Normalize, extmatrix.Normalize, vikingfile.Normalize, gigapeta.Normalize,
 		upstore.Normalize, webshare.Normalize, alfafile.Normalize, icerbox.Normalize,
-		yandexdisk.Normalize, pcloud.Normalize, filefactory.Normalize, jumploads.Normalize,
+		yandexdisk.Normalize, pcloud.Normalize, filefactory.Normalize, filecat.Normalize, jumploads.Normalize,
 		mixdrop.Normalize, streamtape.Normalize, sendspace.Normalize, icloud.Normalize, kvs.Normalize,
 		transferit.Normalize, fourshared.Normalize,
-		yandexdisk.Normalize, filefactory.Normalize, filecat.Normalize, jumploads.Normalize,
-		mixdrop.Normalize, streamtape.Normalize, sendspace.Normalize, icloud.Normalize, kvs.Normalize,
 		buzzheavier.Normalize, fuckingfast.Normalize, uploadhaven.Normalize,
 		megaLink,
 	}

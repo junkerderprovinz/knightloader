@@ -37,9 +37,9 @@ import (
 	"github.com/junkerderprovinz/knightloader/internal/resolver/debrid"
 	"github.com/junkerderprovinz/knightloader/internal/resolver/dropbox"
 	"github.com/junkerderprovinz/knightloader/internal/resolver/extmatrix"
-	"github.com/junkerderprovinz/knightloader/internal/resolver/fourshared"
-	"github.com/junkerderprovinz/knightloader/internal/resolver/filesfm"
 	"github.com/junkerderprovinz/knightloader/internal/resolver/filemail"
+	"github.com/junkerderprovinz/knightloader/internal/resolver/filesfm"
+	"github.com/junkerderprovinz/knightloader/internal/resolver/fourshared"
 	"github.com/junkerderprovinz/knightloader/internal/resolver/fuckingfast"
 	"github.com/junkerderprovinz/knightloader/internal/resolver/gofile"
 	"github.com/junkerderprovinz/knightloader/internal/resolver/googledrive"
@@ -52,8 +52,8 @@ import (
 	"github.com/junkerderprovinz/knightloader/internal/resolver/mediafire"
 	"github.com/junkerderprovinz/knightloader/internal/resolver/mega"
 	"github.com/junkerderprovinz/knightloader/internal/resolver/mixdrop"
-	"github.com/junkerderprovinz/knightloader/internal/resolver/nexusmods"
 	"github.com/junkerderprovinz/knightloader/internal/resolver/moddb"
+	"github.com/junkerderprovinz/knightloader/internal/resolver/nexusmods"
 	"github.com/junkerderprovinz/knightloader/internal/resolver/onedrive"
 	"github.com/junkerderprovinz/knightloader/internal/resolver/onefichier"
 	"github.com/junkerderprovinz/knightloader/internal/resolver/pcloud"
@@ -241,11 +241,8 @@ func (a *App) rewireBackends() {
 		a.Registry.Register(xfs.Resolver{Site: site, Client: b.Client(), Premium: b.Premium})
 	}
 
-	// Pixeldrain, Gofile, Mediafire, Krakenfiles, Workupload, ExtMatrix,
-	// VikingFile and ModDB, for free or with the key a stored Pixeldrain, Gofile or
-	// ExtMatrix login holds, and the shares of Google Drive, Dropbox,
-	// OneDrive, WeTransfer, SwissTransfer, transfer.it, Yandex Disk and
-	// pCloud, and the videos of the Kernel Video Sharing sites.
+	// The hosters and file shares with a client of their own, for free or with
+	// the key a stored login holds.
 	for _, h := range a.hosterClients(eng) {
 		a.Registry.Register(h.res)
 	}
@@ -776,11 +773,8 @@ type hosterClient struct {
 	be *hoster.Backend
 }
 
-// hosterClients returns the app's clients for Pixeldrain, Gofile, Mediafire,
-// Krakenfiles, Workupload, Jumploads, ExtMatrix, VikingFile, Mixdrop,
-// Streamtape, Sendspace, 4shared, Google Drive, Dropbox, OneDrive,
-// WeTransfer, SwissTransfer, transfer.it, Yandex Disk, pCloud, iCloud Drive
-// and the video sites built on Kernel Video Sharing, made on first use.
+// hosterClients returns the clients for hosters, file shares and video sites
+// that share one backend, made on first use.
 func (a *App) hosterClients(eng hoster.Downloader) map[string]hosterClient {
 	a.bmu.Lock()
 	defer a.bmu.Unlock()
@@ -869,8 +863,7 @@ var hosterClientIDs = map[string]bool{
 	googledrive.ResolverID: true, dropbox.ResolverID: true, onedrive.ResolverID: true,
 	wetransfer.ResolverID: true, swisstransfer.ResolverID: true, yandexdisk.ResolverID: true, icloud.ResolverID: true,
 	pcloud.ResolverID: true, transferit.ResolverID: true, fourshared.ResolverID: true,
-	transfernow.ResolverID: true,
-	moddb.ResolverID: true, filemail.ResolverID: true,
+	transfernow.ResolverID: true, moddb.ResolverID: true, filemail.ResolverID: true,
 	kvs.ResolverID: true,
 }
 

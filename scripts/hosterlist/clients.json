@@ -143,6 +143,18 @@
       "captcha": true
     },
     {
+      "id": "buzzheavier",
+      "name": "BuzzHeavier",
+      "package": "buzzheavier",
+      "domains": [
+        "buzzheavier.com",
+        "bzzhr.co",
+        "bzzhr.to"
+      ],
+      "login": false,
+      "captcha": false
+    },
+    {
       "id": "cdnplus",
       "name": "CDNPlus",
       "package": "xfs",
@@ -535,6 +547,15 @@
       "captcha": true
     },
     {
+      "id": "filecat",
+      "package": "filecat",
+      "domains": [
+        "filecat.net"
+      ],
+      "login": true,
+      "captcha": true
+    },
+    {
       "id": "filedd",
       "name": "Filedd",
       "package": "xfs",
@@ -639,6 +660,18 @@
       "captcha": true
     },
     {
+      "id": "filesfm",
+      "name": "Files.fm",
+      "package": "filesfm",
+      "domains": [
+        "files.fm",
+        "failiem.lv",
+        "*.files.fm"
+      ],
+      "login": false,
+      "captcha": false
+    },
+    {
       "id": "filespace",
       "name": "FileSpace",
       "package": "xfs",
@@ -728,6 +761,16 @@
         "4shared.com",
         "4s.io",
         "4shared-china.com"
+      ],
+      "login": false,
+      "captcha": false
+    },
+    {
+      "id": "fuckingfast",
+      "name": "FuckingFast",
+      "package": "fuckingfast",
+      "domains": [
+        "fuckingfast.co"
       ],
       "login": false,
       "captcha": false
@@ -1332,6 +1375,16 @@
       "captcha": true
     },
     {
+      "id": "nexusmods",
+      "name": "Nexus Mods",
+      "package": "nexusmods",
+      "domains": [
+        "nexusmods.com"
+      ],
+      "login": true,
+      "captcha": false
+    },
+    {
       "id": "nitroflare",
       "package": "nitroflare",
       "domains": [
@@ -1758,6 +1811,16 @@
       "captcha": false
     },
     {
+      "id": "transfernow",
+      "name": "TransferNow",
+      "package": "transfernow",
+      "domains": [
+        "transfernow.net"
+      ],
+      "login": false,
+      "captcha": false
+    },
+    {
       "id": "tstorage",
       "name": "TStorage",
       "package": "xfs",
@@ -1870,6 +1933,16 @@
         "uploadcloud.pro"
       ],
       "login": true,
+      "captcha": true
+    },
+    {
+      "id": "uploadhaven",
+      "name": "UploadHaven",
+      "package": "uploadhaven",
+      "domains": [
+        "uploadhaven.com"
+      ],
+      "login": false,
       "captcha": true
     },
     {

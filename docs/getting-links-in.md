@@ -1495,7 +1495,7 @@ downloads** off, a Sendspace link waits for one of them.
 
 ## 4shared
 
-A 4shared file link (`4shared.com/file/…`, and the `audio`, `video`, `mp3`,
+A 4shared file link (`4shared.com/file/â€¦`, and the `audio`, `video`, `mp3`,
 `get` and other forms, also on `4s.io`) needs no JDownloader. The link
 collector shows the name, the size and whether the file is still there. The
 download sits out the page's countdown of about twenty seconds and then takes
