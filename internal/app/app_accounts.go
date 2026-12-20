@@ -37,6 +37,7 @@ import (
 	"github.com/junkerderprovinz/knightloader/internal/resolver/dropbox"
 	"github.com/junkerderprovinz/knightloader/internal/resolver/extmatrix"
 	"github.com/junkerderprovinz/knightloader/internal/resolver/fourshared"
+	"github.com/junkerderprovinz/knightloader/internal/resolver/filesfm"
 	"github.com/junkerderprovinz/knightloader/internal/resolver/gofile"
 	"github.com/junkerderprovinz/knightloader/internal/resolver/googledrive"
 	"github.com/junkerderprovinz/knightloader/internal/resolver/hostheaders"
@@ -48,6 +49,7 @@ import (
 	"github.com/junkerderprovinz/knightloader/internal/resolver/mediafire"
 	"github.com/junkerderprovinz/knightloader/internal/resolver/mega"
 	"github.com/junkerderprovinz/knightloader/internal/resolver/mixdrop"
+	"github.com/junkerderprovinz/knightloader/internal/resolver/nexusmods"
 	"github.com/junkerderprovinz/knightloader/internal/resolver/onedrive"
 	"github.com/junkerderprovinz/knightloader/internal/resolver/onefichier"
 	"github.com/junkerderprovinz/knightloader/internal/resolver/pcloud"
@@ -58,6 +60,7 @@ import (
 	"github.com/junkerderprovinz/knightloader/internal/resolver/swisstransfer"
 	"github.com/junkerderprovinz/knightloader/internal/resolver/torbox"
 	"github.com/junkerderprovinz/knightloader/internal/resolver/transferit"
+	"github.com/junkerderprovinz/knightloader/internal/resolver/transfernow"
 	"github.com/junkerderprovinz/knightloader/internal/resolver/vikingfile"
 	"github.com/junkerderprovinz/knightloader/internal/resolver/wetransfer"
 	"github.com/junkerderprovinz/knightloader/internal/resolver/workupload"
@@ -793,12 +796,16 @@ func (a *App) hosterClients(eng hoster.Downloader) map[string]hosterClient {
 		stp := streamtape.NewClient(streamtape.DefaultSite, hc)
 		ss := sendspace.NewClient(sendspace.DefaultSite, hc)
 		fs := fourshared.NewClient(fourshared.DefaultSite, hc)
+		ff := filesfm.NewClient(filesfm.DefaultSite, filesfm.DefaultAPI, hc)
+		nm := nexusmods.NewClient(nexusmods.DefaultAPI, hc)
+		nm.Key = func() string { return a.hosterSecret(nexusmods.Site) }
 		gd := googledrive.NewClient(googledrive.DefaultSites, hc)
 		db := dropbox.NewClient(dropbox.DefaultSite, hc)
 		od := onedrive.NewClient("", hc)
 		wt := wetransfer.NewClient(wetransfer.DefaultSite, hc)
 		st := swisstransfer.NewClient(swisstransfer.DefaultSite, hc)
 		ti := transferit.NewClient(transferit.DefaultAPI, hc)
+		tn := transfernow.NewClient(transfernow.DefaultSite, hc)
 		yd := yandexdisk.NewClient(yandexdisk.DefaultAPI, hc)
 		pc := pcloud.NewClient(pcloud.DefaultAPI, pcloud.DefaultEUAPI, hc)
 		ic := icloud.NewClient(icloud.DefaultAPI, hc)
@@ -816,12 +823,15 @@ func (a *App) hosterClients(eng hoster.Downloader) map[string]hosterClient {
 			streamtape.ResolverID:    {streamtape.Resolver{Client: stp}, a.hosterBackend("Streamtape", "streamtape.com", stp, eng)},
 			sendspace.ResolverID:     {sendspace.Resolver{Client: ss}, a.hosterBackend("Sendspace", "sendspace.com", ss, eng)},
 			fourshared.ResolverID:    {fourshared.Resolver{Client: fs}, a.hosterBackend("4shared", fourshared.Site, fs, eng)},
+			filesfm.ResolverID:       {filesfm.Resolver{Client: ff}, a.hosterBackend("Files.fm", "files.fm", ff, eng)},
+			nexusmods.ResolverID:     {nexusmods.Resolver{Client: nm}, a.hosterBackend("Nexus Mods", nexusmods.Site, nm, eng)},
 			googledrive.ResolverID:   {googledrive.Resolver{Client: gd}, a.hosterBackend("Google Drive", "drive.google.com", gd, eng)},
 			dropbox.ResolverID:       {dropbox.Resolver{Client: db}, a.hosterBackend("Dropbox", "dropbox.com", db, eng)},
 			onedrive.ResolverID:      {onedrive.Resolver{Client: od}, a.hosterBackend("OneDrive", "onedrive.live.com", od, eng)},
 			wetransfer.ResolverID:    {wetransfer.Resolver{Client: wt}, a.hosterBackend("WeTransfer", "wetransfer.com", wt, eng)},
 			swisstransfer.ResolverID: {swisstransfer.Resolver{Client: st}, a.hosterBackend("SwissTransfer", "swisstransfer.com", st, eng)},
 			transferit.ResolverID:    {transferit.Resolver{Client: ti}, a.hosterBackend("transfer.it", transferit.Site, ti, eng)},
+			transfernow.ResolverID:   {transfernow.Resolver{Client: tn}, a.hosterBackend("TransferNow", "transfernow.net", tn, eng)},
 			yandexdisk.ResolverID:    {yandexdisk.Resolver{Client: yd}, a.hosterBackend("Yandex Disk", yandexdisk.Site, yd, eng)},
 			pcloud.ResolverID:        {pcloud.Resolver{Client: pc}, a.hosterBackend("pCloud", pcloud.Site, pc, eng)},
 			icloud.ResolverID:        {icloud.Resolver{Client: ic}, a.hosterBackend("iCloud Drive", icloud.Site, ic, eng)},
@@ -839,10 +849,11 @@ func (a *App) hosterClients(eng hoster.Downloader) map[string]hosterClient {
 var hosterClientIDs = map[string]bool{
 	pixeldrain.ResolverID: true, gofile.ResolverID: true, mediafire.ResolverID: true,
 	krakenfiles.ResolverID: true, workupload.ResolverID: true, jumploads.ResolverID: true, extmatrix.ResolverID: true, vikingfile.ResolverID: true,
-	mixdrop.ResolverID: true, streamtape.ResolverID: true, sendspace.ResolverID: true,
+	mixdrop.ResolverID: true, streamtape.ResolverID: true, sendspace.ResolverID: true, filesfm.ResolverID: true, nexusmods.ResolverID: true,
 	googledrive.ResolverID: true, dropbox.ResolverID: true, onedrive.ResolverID: true,
 	wetransfer.ResolverID: true, swisstransfer.ResolverID: true, yandexdisk.ResolverID: true, icloud.ResolverID: true,
 	pcloud.ResolverID: true, transferit.ResolverID: true, fourshared.ResolverID: true,
+	transfernow.ResolverID: true,
 	kvs.ResolverID: true,
 }
 

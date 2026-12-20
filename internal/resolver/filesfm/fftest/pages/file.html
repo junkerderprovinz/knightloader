@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>{{.Name}}</title>
+<link rel="stylesheet" type="text/css" media="all" href="https://failiem.lv/f/{{.Hash}}?set_visited_cookie_and_exit=1&upload_hash={{.Folder}}&file_hash={{.Hash}}" />
+</head>
+<body>
+<div id="content">
+<script type="text/javascript">
+    var bolIsOwner = Boolean();
+    var bolCanEdit = Boolean();
+    var bolLoggedIn = Boolean();
+    var bolCanDelete = Boolean();
+
+    var bolCloseGalleryIfHashRemoved = false;
+
+    var objMainShareParams = {"show_type_select":false,"type":"one_file","can_share":false,"can_send_email":false,"one_file":{"item_info":{"file_view_hash":"{{.Hash}}","upload_hash":"{{.Folder}}","file_name":{{.NameJSON}},"item_name":{{.NameJSON}},"extension":"{{.Ext}}"},"view_url":"https:\/\/files.fm\/f\/{{.Hash}}"}};
+</script>
+<a class="top_button_download" href="https://fv5-2.files.fm/down.php?i={{.Hash}}&n={{.NameQuery}}">Download</a>
+<script type="text/javascript">
+		var objFilesData = {"{{.ID}}":{"id":"item_{{.Hash}}","hash":"{{.Hash}}","ratio":1,"width":null,"file_unordered_index":0,"display_name":{{.NameJSON}},"views":"62","downloads":"20","size":"{{.Size}}","modified_date":"2026-08-03 21:48:43","file_comments":"0","file_votes":"0","date_created":"2026-08-03 18:48:32","file_order":0,"ext":"{{.Ext}}"}};
+</script>
+</div>
+</body>
+</html>

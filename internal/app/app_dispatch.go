@@ -35,6 +35,7 @@ import (
 	"github.com/junkerderprovinz/knightloader/internal/resolver/jd"
 	"github.com/junkerderprovinz/knightloader/internal/resolver/keep2share"
 	"github.com/junkerderprovinz/knightloader/internal/resolver/mega"
+	"github.com/junkerderprovinz/knightloader/internal/resolver/nexusmods"
 	"github.com/junkerderprovinz/knightloader/internal/resolver/nitroflare"
 	"github.com/junkerderprovinz/knightloader/internal/resolver/onefichier"
 	"github.com/junkerderprovinz/knightloader/internal/resolver/rapidgator"
@@ -69,6 +70,10 @@ func (a *App) modeForLocked(t *core.Task, resolverID string) core.DownloadMode {
 	// A debrid service is itself the account, and a hoster KnightLoader signs
 	// in to itself downloads on the user's premium login only.
 	if _, _, ok := a.accountForResolverLocked(resolverID); ok || ownSites[resolverID] != "" {
+		return core.ModePremium
+	}
+	// Nexus Mods' API hands out download links to premium members only.
+	if resolverID == nexusmods.ResolverID {
 		return core.ModePremium
 	}
 	// MEGA's own client logs in to nothing and lives on the free transfer

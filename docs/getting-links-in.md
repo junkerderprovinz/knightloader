@@ -1386,6 +1386,29 @@ time. KnightLoader follows a `vikingfile.com` link there, but leaves a link
 written with a mirror domain to the other backends. A VikingFile login stays
 with JDownloader, and a debrid service that carries VikingFile goes first.
 
+## Nexus Mods
+
+Nexus Mods links need no JDownloader with a premium membership. Add a Nexus
+Mods login under **Hoster accounts** on the Accounts page with the personal
+API key from the API access tab of your Nexus Mods account as the password.
+The user name does not matter. The key stays with KnightLoader and is not
+handed to JDownloader.
+
+A file link (`nexusmods.com/…/mods/…?tab=files&file_id=…`) downloads from the
+server you put first in your Nexus Mods download settings, and the link
+collector shows its name and size. A mod link (`nexusmods.com/…/mods/…`)
+stages one task per current file of the mod under the mod's name, leaving out
+old and archived versions as the mod page does. With a key stored, Nexus Mods
+links rank where the login's row sits on the priority card.
+
+Nexus Mods hands out download links through its API to premium members only,
+and a free member starts each download on the website. With a free account,
+leave the key out: the links then go to a debrid service that carries Nexus
+Mods or to JDownloader. A key Nexus Mods refuses, or a free member's key,
+fails the download and says so. Each key may make 2,500 API requests a day
+and then 100 an hour. When they run out, the task waits until the hour is
+over, with the reason on its row.
+
 ## Jumploads
 
 A `jumploads.com/file/…` link needs no JDownloader, and neither does one
@@ -1453,6 +1476,26 @@ download, fails with that reason. Folder links, the old links with a long
 number in them and a 4shared login go to JDownloader. A login there and a
 debrid service that carries 4shared go first. With **Allow free downloads**
 off, a 4shared link waits for one of them.
+
+## Files.fm
+
+A Files.fm file link (`files.fm/f/…`) or folder link (`files.fm/u/…`) needs
+no JDownloader, and neither do the same links on `failiem.lv` or on a
+language address such as `es.files.fm`. The link collector reads each file's
+page for its name, its size and whether it is still there. A folder stages
+one task per file, subfolders included, and each subfolder becomes a package
+of its own. Files.fm's listing does not name the folder itself, so its
+package carries the folder's code from the link. A file comes over one
+connection, with no captcha and no wait.
+
+For visitors without an account, Files.fm holds back each listing request
+for about two seconds, so a folder with many subfolders takes a moment to
+open. A folder its owner keeps private or locks with a password fails and
+says so, since only Files.fm's website can open it. A link that holds
+nothing any more fails as gone.
+
+A debrid service that carries Files.fm goes first. With **Allow free
+downloads** off, a Files.fm link waits for one.
 
 ## MoonDL and Anonfile
 
@@ -1584,6 +1627,22 @@ transfer quota for your address is used up, the task waits as long as MEGA
 says, or half an hour, and tries again. A debrid service that carries
 transfer.it goes first. With **Allow free downloads** off, a transfer.it link
 waits for one.
+
+## TransferNow
+
+A TransferNow link (`transfernow.net/dl/…`, also on a sender's own
+`….transfernow.net` address and in the older `dltransfer?utm_source=…` form
+of TransferNow's emails) needs no JDownloader. A transfer stages one task per
+file under the transfer's name. TransferNow's pages sit behind a browser
+check and its API does not, so KnightLoader reads the transfer from the API
+and asks it for each file's signed link when the download starts.
+
+A transfer locked with a password lists its files without one, and they
+download with the **Link password** given in the add-links form. A transfer
+that has expired or was deleted fails as gone.
+
+A debrid service that carries TransferNow goes first. With **Allow free
+downloads** off, a TransferNow link waits for one.
 
 ## Yandex Disk
 
