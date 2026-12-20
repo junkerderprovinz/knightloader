@@ -1,7 +1,10 @@
 // Primitives of the GlimStone design language. Everything is expressed through
 // the shared tokens in index.css, so a sibling app inherits the look by adopting
 // that file.
-import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import type { ConfirmVerb } from '@glimstone/core';
+import { componentText } from '@glimstone/core/componentTexts';
+import { ConfirmButton as GlimConfirmButton } from '@glimstone/react/ConfirmButton';
 import { EmptyState as GlimEmptyState } from '@glimstone/react/EmptyState';
 import { EmptyPicture, type EmptyKind } from './pictures/emptyArt';
 import { createPortal } from 'react-dom';
@@ -309,6 +312,67 @@ function TipBox({ tip, children }: { tip: TooltipHandle<HTMLButtonElement>; chil
       className="inline-flex shrink-0 rounded-[var(--radius-pill)]"
     >
       {children}
+    </span>
+  );
+}
+
+/**
+ * ConfirmButton is the button of an action that cannot be undone. Its first
+ * press turns its words into GlimStone's question for the verb, such as
+ * "Really delete?", in the app's language, and only the second press does it.
+ * At rest it looks like the buttons beside it. Only the answer of a window
+ * wears the accent.
+ */
+export function ConfirmButton({
+  verb,
+  question,
+  label,
+  icon,
+  disabled,
+  compact,
+  tone = 'neutral',
+  hue,
+  shake = 0,
+  onConfirm,
+}: {
+  verb?: ConfirmVerb;
+  /** A question of the caller's own, where none of the verbs fits. */
+  question?: string;
+  label: string;
+  icon: ReactNode;
+  disabled?: boolean;
+  /** Its glyph alone at rest, for a row short of room, and its question in words. */
+  compact?: boolean;
+  tone?: 'neutral' | 'accent';
+  /** Its own palette position, as on IconBadge. */
+  hue?: number;
+  /** The caller's failure counter, as on Button. */
+  shake?: number;
+  onConfirm: () => void;
+}) {
+  const { lang } = useT();
+  const text = useMemo(() => componentText(lang).confirmButton, [lang]);
+  const box = useRef<HTMLSpanElement>(null);
+  const shakeRef = useShake<HTMLButtonElement>(shake);
+  // GlimStone's button hands out no ref, so the shake finds it in the box.
+  useLayoutEffect(() => {
+    shakeRef.current = box.current?.querySelector('button') ?? null;
+  });
+  return (
+    <span ref={box} className={hue === undefined ? 'contents' : 'glim-hue contents'} style={hueStyle(hue)}>
+      <GlimConfirmButton
+        label={label}
+        labelKey={null}
+        glyph={icon}
+        verb={verb}
+        question={question}
+        text={text}
+        fit
+        compact={compact}
+        disabled={disabled}
+        className={tone === 'neutral' ? 'glim-confirm-button--quiet' : undefined}
+        onConfirm={onConfirm}
+      />
     </span>
   );
 }

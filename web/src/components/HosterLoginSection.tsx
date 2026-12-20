@@ -33,7 +33,7 @@ import { type SignInWays, nextStep, siteForHost, signedIn, sourceNote, stateNote
 import { useToast } from '../lib/toast';
 import { Button, LabelBadge, Modal, TextInput } from './ui';
 import { type AccountTraffic, ADD_HUE, LIST_HUE, ServiceConnection, TrafficLine, placeLine, planLine, switchAction } from './AccountConnection';
-import { IconBack, IconCheck, IconClose, IconSave, IconSignIn, IconTrash } from '../lib/icons';
+import { IconBack, IconCheck, IconClose, IconSave, IconSignIn } from '../lib/icons';
 import { BrandPicker, type Brand } from './BrandPicker';
 import { catalogBrands } from './CatalogTiles';
 import { ownLogo, ownTile } from './OwnLogos';
@@ -63,9 +63,7 @@ export type HosterWindow =
   | { kind: 'edit'; login: HosterLogin }
   | { kind: 'site'; site: SiteLogin }
   | { kind: 'browseSite'; site: SiteLogin }
-  | { kind: 'browseLogin'; login: HosterLogin }
-  | { kind: 'removeLogin'; login: HosterLogin }
-  | { kind: 'removeSite'; site: SiteLogin };
+  | { kind: 'browseLogin'; login: HosterLogin };
 
 /** HosterLogins is the logins, the sites signed into through the browser and the host list. */
 export interface HosterLogins {
@@ -233,7 +231,7 @@ export function HosterLoginRows({ data }: { data: HosterLogins }) {
           login={login}
           onToggle={(v) => void data.toggle(login, v)}
           onEdit={() => setOpen({ kind: 'edit', login })}
-          onRemove={() => setOpen({ kind: 'removeLogin', login })}
+          onRemove={() => void data.remove(login.host)}
           onSignInHere={browserHere && login.signInSite ? () => setOpen({ kind: 'browseLogin', login }) : undefined}
         />
       ))}
@@ -247,7 +245,7 @@ export function HosterLoginRows({ data }: { data: HosterLogins }) {
             ways={data.ways}
             onChanged={data.putSite}
             onEdit={() => data.openSite(site)}
-            onRemove={() => setOpen({ kind: 'removeSite', site })}
+            onRemove={() => void data.removeSite(site)}
             onSignInHere={browserHere ? () => setOpen({ kind: 'browseSite', site }) : undefined}
           />
         ))}
@@ -282,28 +280,6 @@ export function HosterLoginWindows({ data }: { data: HosterLogins }) {
       return <SignInBrowserWindow site={open.site} hue={LIST_HUE} onChanged={data.putSite} onClose={close} />;
     case 'browseLogin':
       return <SignInBrowserWindow site={signInPageOf(open.login)} hue={LIST_HUE} onChanged={() => void data.load()} onClose={close} />;
-    case 'removeLogin':
-      return (
-        <ConfirmRemoveLogin
-          name={open.login.host}
-          onCancel={close}
-          onConfirm={() => {
-            close();
-            void data.remove(open.login.host);
-          }}
-        />
-      );
-    case 'removeSite':
-      return (
-        <ConfirmRemoveLogin
-          name={open.site.name}
-          onCancel={close}
-          onConfirm={() => {
-            close();
-            void data.removeSite(open.site);
-          }}
-        />
-      );
     default:
       return null;
   }
@@ -315,38 +291,6 @@ function byHost(a: HosterLogin, b: HosterLogin): number {
 
 function byName(a: SiteLogin, b: SiteLogin): number {
   return a.name.localeCompare(b.name, pageLang(), { sensitivity: 'base' });
-}
-
-/** ConfirmRemoveLogin asks first, since a stored password or session cannot be read back. */
-function ConfirmRemoveLogin({
-  name,
-  onCancel,
-  onConfirm,
-}: {
-  name: string;
-  onCancel: () => void;
-  onConfirm: () => void;
-}) {
-  const { t } = useT();
-  return (
-    <Modal
-      title={t('accounts.remove')}
-      hue={LIST_HUE}
-      onClose={onCancel}
-      footer={
-        <>
-          {/* Matches the debrid card's confirmation footer. */}
-          <span className="flex-1" />
-          <Button kind="secondary" labelled icon={<IconClose />} title={t('common.cancel')} onClick={onCancel} />
-          <Button kind="secondary" icon={<IconTrash width={16} height={16} />} onClick={onConfirm}>
-            {t('accounts.remove')}
-          </Button>
-        </>
-      }
-    >
-      <p className="text-sm text-stone-text">{t('accounts.removeConfirm', { name })}</p>
-    </Modal>
-  );
 }
 
 /**

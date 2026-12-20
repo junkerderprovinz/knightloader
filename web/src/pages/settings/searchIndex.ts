@@ -615,8 +615,9 @@ export const SETTINGS_INDEX: Record<string, SettingsCard[]> = {
       title: 'instances.title',
       hint: 'pairing.groupHint',
       rows: [],
-      // How a member of the group is reached, and the state of one that is away.
-      also: ['pairing.direct', 'pairing.viaRelay', 'instances.notReachable'],
+      // The devices that wait for approval, and the (i) beside them.
+      also: ['pairing.pendingTitle'],
+      body: ['pairing.pendingTip'],
     },
     {
       title: 'settings.access.identity.title',

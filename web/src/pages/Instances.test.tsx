@@ -284,7 +284,7 @@ describe('Instances', () => {
     expect(document.body.querySelector('[role="dialog"]')!.textContent).not.toContain('192.168.1.9');
   });
 
-  it('takes an instance or a phone out only after the window asks', async () => {
+  it('takes an instance or a phone out on the second press of its Remove, which asks first', async () => {
     const calls = serve(
       { ...noGroup, active: true, apps: [{ id: 'p1', name: 'Pixel 8', deployment: 'mobile', connected: true, lastSeen: 1 }] },
       [
@@ -293,22 +293,21 @@ describe('Instances', () => {
       ],
     );
     await draw();
-    const window = () => document.body.querySelector('[role="dialog"]');
-    const confirm = () => button(window()!, 'Remove');
+    const remove = async (name: string) => {
+      await act(async () => button(card(name), 'Remove').click());
+      await act(async () => button(card(name), 'Really remove?').click());
+    };
 
     await act(async () => button(card('Laptop'), 'Remove').click());
-    expect(window()!.textContent).toContain('Laptop');
+    expect(document.body.querySelector('[role="dialog"]')).toBeNull();
     expect(calls.some((c) => c.startsWith('DELETE'))).toBe(false);
-    await act(async () => confirm().click());
+    await act(async () => button(card('Laptop'), 'Really remove?').click());
     expect(calls).toContain('DELETE /api/connect/members/id-laptop');
-    expect(window()).toBeNull();
 
-    await act(async () => button(card('cellar'), 'Remove').click());
-    await act(async () => confirm().click());
+    await remove('cellar');
     expect(calls).toContain('DELETE /api/connect/members/id-cellar');
 
-    await act(async () => button(card('Pixel 8'), 'Remove').click());
-    await act(async () => confirm().click());
+    await remove('Pixel 8');
     expect(calls).toContain('DELETE /api/connect/apps/p1');
   });
 
@@ -544,7 +543,7 @@ describe('Instances', () => {
     expect(node.textContent).toContain('Not reachable');
 
     await act(async () => button(away, 'Remove').click());
-    await act(async () => button(document.body.querySelector('[role="dialog"]')!, 'Remove').click());
+    await act(async () => button(away, 'Really remove?').click());
     expect(calls).toContain('DELETE /api/connect/members/id-zath');
   });
 

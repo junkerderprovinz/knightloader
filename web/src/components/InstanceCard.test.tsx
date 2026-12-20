@@ -61,7 +61,15 @@ it('names the way to another instance in the badge beside its state', async () =
 
 it('lines up Details, Remove and Open at the end of the row', async () => {
   await show(
-    <InstanceCard entry="attic" name="Attic" base="/api/instances/attic" route="Direct" onOpen={() => {}} onRemove={() => {}} />,
+    <InstanceCard
+      entry="attic"
+      name="Attic"
+      base="/api/instances/attic"
+      route="Direct"
+      onOpen={() => {}}
+      removal={{ kind: 'member', id: 'attic', name: 'Attic' }}
+      onRemoved={() => {}}
+    />,
   );
   expect([...host.querySelectorAll('button')].map((b) => b.textContent?.trim()).filter(Boolean)).toEqual(['Details', 'Remove', 'Open']);
 });

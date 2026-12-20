@@ -3,6 +3,7 @@ import { PickerGroups, TileMarkView, catalogBrands } from '../../../components/C
 import {
   Button,
   Card,
+  ConfirmButton,
   EmptyState,
   IconBadge,
   InfoBubble,
@@ -110,7 +111,6 @@ export function McpCard() {
   const [failed, setFailed] = useState(false);
   const [picking, setPicking] = useState(false);
   const [viewing, setViewing] = useState<McpClientRow | null>(null);
-  const [removing, setRemoving] = useState<McpClientRow | null>(null);
   const [busy, setBusy] = useState(false);
   // A client added in this visit, until its window closes: the card asks for
   // its first call while the window waits for it.
@@ -146,7 +146,6 @@ export function McpCard() {
     setBusy(true);
     try {
       await removeMcpClient(row.id);
-      setRemoving(null);
       await load();
     } catch (e) {
       toast(t('settings.access.mcp.removeFailed', { error: String(e).replace(/^Error:\s*/, '') }), 'fail');
@@ -224,13 +223,13 @@ export function McpCard() {
                       aria-label={t('settings.access.mcp.config')}
                       onClick={() => setViewing(row)}
                     />
-                    <IconBadge
-                      labelled
-                      hue={HUE}
+                    <ConfirmButton
+                      verb="remove"
+                      label={t('settings.access.mcp.remove')}
                       icon={<IconTrash width={16} height={16} />}
-                      title={t('settings.access.mcp.remove')}
-                      aria-label={t('settings.access.mcp.remove')}
-                      onClick={() => setRemoving(row)}
+                      hue={HUE}
+                      disabled={busy}
+                      onConfirm={() => void doRemove(row)}
                     />
                   </div>
                 </div>
@@ -281,38 +280,6 @@ export function McpCard() {
         </Modal>
       )}
 
-      {removing && (
-        <Modal
-          title={t('settings.access.mcp.removeTitle')}
-          hue={HUE}
-          onClose={() => setRemoving(null)}
-          footer={
-            <>
-              <span className="flex-1" />
-              <Button
-                kind="secondary"
-                labelled
-                icon={<IconClose />}
-                title={t('common.cancel')}
-                onClick={() => setRemoving(null)}
-                disabled={busy}
-              />
-              <Button
-                kind="secondary"
-                icon={<IconTrash width={16} height={16} />}
-                onClick={() => void doRemove(removing)}
-                disabled={busy}
-              >
-                {t('settings.access.mcp.remove')}
-              </Button>
-            </>
-          }
-        >
-          <p className="text-sm text-stone-text">
-            {t('settings.access.mcp.removeConfirm', { name: nameOf(clientById(removing.kind)) })}
-          </p>
-        </Modal>
-      )}
     </>
   );
 }

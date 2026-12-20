@@ -14,7 +14,8 @@
 //             index under that page, or in EXCLUDED with a reason. A
 //             `<ModuleToggle id="x">` or `<ModuleCard id="x">` draws
 //             settings.module.x as its switch's label, and a ModuleCard draws
-//             it as its title too unless it is given a `title`.
+//             it as its title too unless it is given a `title`. A
+//             ConfirmButton's `label` is a button caption and is skipped.
 //   reverse   every indexed key exists in en.ts and still appears in one of
 //             its page's sources.
 //   expiry    an EXCLUDED entry waiting on a key fails once that key is in en.ts.
@@ -266,13 +267,33 @@ function moduleToggles(text) {
   }));
 }
 
+/**
+ * The opening tag of every `<ConfirmButton`, as [start, end]. Its `label` is
+ * the caption of a delete or remove button inside a dialog, not a row.
+ */
+function confirmButtonTags(text) {
+  const out = [];
+  for (const m of text.matchAll(/<ConfirmButton\b/g)) {
+    let i = m.index + '<ConfirmButton'.length;
+    while (i < text.length && text[i] !== '>') {
+      if (text[i] === '{') i = balanced(text, i);
+      i++;
+    }
+    out.push([m.index, i]);
+  }
+  return out;
+}
+
 /** Everything one source file says, in source order, bucketed by card. */
 function scanFile(entry) {
   const text = src(entry.file);
   const titles = [...sectionTitles(text), ...moduleCardTitles(text)].sort((a, b) => a.at - b.at);
+  const buttons = confirmButtonTags(text);
+  const onButton = (at) => buttons.some(([start, end]) => at > start && at < end);
   const rows = [];
   for (const attr of ['label', 'hint', 'titleHint']) {
     for (const { at, span, tag } of attrSpans(text, attr)) {
+      if (onButton(at)) continue;
       for (const key of keysIn(span)) rows.push({ at, key, kind: attr, tag });
     }
   }

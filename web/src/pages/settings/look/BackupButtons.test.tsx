@@ -174,6 +174,7 @@ describe('backup and transfer', () => {
     expect(dialog()!.textContent).toContain(en['settings.system.restorePasswordLabel']);
     await type(passwordFields()[0], 'one-password');
     await press(en['settings.system.confirmProceed']);
+    await press('Really overwrite?');
     const sent = calls.filter((c) => c.path === '/api/system/restore').pop()!;
     expect((sent.init?.body as FormData).get('backupPassword')).toBe('one-password');
   });

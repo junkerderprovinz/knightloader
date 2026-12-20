@@ -88,9 +88,11 @@ const button = (text: string) =>
 /** A site's connection row. */
 const row = (label: string) => host.querySelector<HTMLElement>(`[data-glim="ConnectionRow"][aria-label="${label}"]`) ?? undefined;
 
-/** A button at the end of a site's row: test, edit or remove. */
-const rowButton = (label: string, which: 'sign-in-here' | 'test' | 'edit' | 'remove') =>
-  row(label)?.querySelector<HTMLButtonElement>(`[data-connection="${which}"]`) ?? undefined;
+/** A button at the end of a site's row: test, edit or remove. Remove's hook is the box around it. */
+const rowButton = (label: string, which: 'sign-in-here' | 'test' | 'edit' | 'remove') => {
+  const hook = row(label)?.querySelector(`[data-connection="${which}"]`);
+  return (hook instanceof HTMLButtonElement ? hook : hook?.querySelector('button')) ?? undefined;
+};
 
 /** The badge at the top of a row that says its sign-in does not work. */
 const failBadge = (label: string) => row(label)?.querySelector('.glim-connection-badges .bg-statusFailBg') ?? null;
@@ -255,7 +257,7 @@ it('tests a session from its row and turns the button green while the site still
   await act(async () => rowButton('Patreon', 'test')!.click());
   expect(calls.some((c) => c.url === '/api/sitelogins/patreon/check' && c.method === 'POST')).toBe(true);
   expect(rowButton('Patreon', 'test')!.className).toContain('bg-statusOkWash');
-  expect(row('Patreon')?.querySelector('[role="status"]')?.textContent).toBe('Signed in as Jane Doe');
+  expect(row('Patreon')?.querySelector('.glim-connection-foot > [role="status"]')?.textContent).toBe('Signed in as Jane Doe');
 });
 
 it('turns the test red and puts the badge on the row once the site no longer takes the session', async () => {
@@ -333,18 +335,19 @@ it('offers no Open button in a container, also where the extension may read the 
   expect(button('Open Patreon')).toBeUndefined();
 });
 
-it('forgets a session the extension passed on from its row, after asking', async () => {
+it('forgets a session the extension passed on from its row on a second press', async () => {
   await renderCard();
   await act(async () => rowButton('YouTube', 'remove')!.click());
   expect(calls.some((c) => c.url.endsWith('/remove'))).toBe(false);
-  await act(async () => button('Remove')!.click());
+  expect(rowButton('YouTube', 'remove')!.textContent).toBe('Really remove?');
+  await act(async () => rowButton('YouTube', 'remove')!.click());
   expect(calls.some((c) => c.url === '/api/sitelogins/youtube/remove' && c.method === 'POST')).toBe(true);
 });
 
-it('removes a session read from the browser from its row too, after asking, and the row goes', async () => {
+it('removes a session read from the browser from its row too, and the row goes', async () => {
   await renderCard();
   await act(async () => rowButton('Patreon', 'remove')!.click());
-  await act(async () => button('Remove')!.click());
+  await act(async () => rowButton('Patreon', 'remove')!.click());
   expect(calls.some((c) => c.url === '/api/sitelogins/patreon/remove' && c.method === 'POST')).toBe(true);
   expect(row('Patreon')).toBeUndefined();
   expect(document.body.textContent).toContain('Removed.');
@@ -356,7 +359,7 @@ it('removes a site nobody is signed in to from its row as well', async () => {
   const remove = rowButton('Patreon', 'remove');
   expect(remove).toBeDefined();
   await act(async () => remove!.click());
-  await act(async () => button('Remove')!.click());
+  await act(async () => remove!.click());
   expect(calls.some((c) => c.url === '/api/sitelogins/patreon/remove' && c.method === 'POST')).toBe(true);
 });
 

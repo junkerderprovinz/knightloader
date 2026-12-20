@@ -3,6 +3,7 @@ import { ContextMenu, anchorBelow, anchorFromEvent, useContextMenu } from '../..
 import {
   Button,
   Card,
+  ConfirmButton,
   EmptyState,
   IconBadge,
   InfoBubble,
@@ -142,17 +143,17 @@ export function VpnCard({ hue, routesHue }: { hue: number; routesHue: number }) 
               <>
                 <span className="flex-1" />
                 <Button kind="secondary" labelled icon={<IconClose />} title={t('common.cancel')} onClick={() => setRemoving(null)} />
-                <Button
-                  kind="secondary"
+                <ConfirmButton
+                  verb="remove"
+                  label={t('accounts.remove')}
                   icon={<IconTrash width={16} height={16} />}
-                  onClick={() => {
+                  tone="accent"
+                  onConfirm={() => {
                     const id = removing.id;
                     setRemoving(null);
                     void act(() => forgetVpn(id));
                   }}
-                >
-                  {t('accounts.remove')}
-                </Button>
+                />
               </>
             }
           >

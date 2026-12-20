@@ -82,8 +82,19 @@ const tiles = () => [...host.querySelectorAll<HTMLButtonElement>('button[data-ch
 const tile = (title: string) => tiles().find((b) => b.textContent?.startsWith(title))!;
 const dialog = () => document.body.querySelector('[role="dialog"]');
 const button = (text: string) => [...host.querySelectorAll('button')].find((b) => b.textContent === text)!;
-const rows = () => [...host.querySelectorAll('[data-testid="members"] > li')];
-const net = () => host.querySelector('[data-testid="group-net"]');
+const rows = () => [...host.querySelectorAll('[data-testid="members"] [data-glim="ConnectionRow"]')];
+/** A row's parts in words: its name, the badges beside it, the line under it and its buttons. */
+const parts = (row: Element) => ({
+  name: row.getAttribute('aria-label'),
+  badges: [...row.querySelectorAll('.glim-connection-head .glim-badge')].map((b) => b.textContent),
+  about: [...row.querySelectorAll('.glim-connection-about :is(.glim-badge, p)')].map((b) => b.textContent),
+  buttons: [...row.querySelectorAll('button')].map((b) => b.textContent),
+});
+/** The button with these words in the row of `name`. */
+const lineButton = (name: string, text: string) =>
+  [...host.querySelectorAll(`[data-glim="ConnectionRow"][aria-label="${name}"] button`)].find(
+    (b) => b.textContent === text,
+  ) as HTMLButtonElement;
 const WORDS = 'orbit wagon lemon crisp absent tunnel galaxy harbor pencil ribbon velvet yellow';
 
 function answer(body: object) {
@@ -107,8 +118,7 @@ describe('PairingGroup', () => {
     expect(titles[0]).toContain('Generate phrase');
     expect(titles[1]).toContain('Enter phrase');
     expect(dialog()).toBeNull();
-    expect(rows().map((li) => li.textContent)).toEqual(['nasThis instance']);
-    expect(net()).toBeNull();
+    expect(rows().map(parts)).toEqual([{ name: 'nas', badges: ['This instance'], about: [], buttons: [] }]);
   });
 
   it('keeps a generated phrase on the card, with the way to the other instance', async () => {
@@ -296,91 +306,76 @@ describe('PairingGroup', () => {
     expect(dialog()!.querySelector('.glim-notice')).toBeNull();
   });
 
-  it('lists this instance, the other instances and every phone, one row each', () => {
+  it('lists every instance and app as a connection, with its way beside the name and its kind under it', () => {
     draw({
       joinedAgo: 500,
       memberSeen: true,
-      members: [{ id: 'b', name: 'office', direct: false, relay: true }],
+      members: [
+        { id: 'b', name: 'office', direct: false, relay: true, deployment: 'container' },
+        { id: 'c', name: 'attic', direct: true, relay: true, deployment: 'server' },
+        { id: 'd', name: 'cabin', direct: false, relay: true, linked: true, deployment: 'desktop' },
+      ],
       apps: [
         { id: 'p', name: 'Pixel 8', deployment: 'mobile', connected: true, approved: true, lastSeen: 1 },
-        { id: 'q', name: 'Old phone', deployment: 'mobile', connected: false, approved: true, lastSeen: 1 },
         { id: 'e', name: 'Firefox', deployment: 'extension', connected: false, approved: true, lastSeen: 1 },
       ],
     });
-    expect(rows().map((li) => li.textContent)).toEqual([
-      'nasThis instancePaired',
-      'officePaired·Via relayRemove',
-      'Pixel 8Android appConnectedRemove',
-      'Old phoneAndroid appNot reachableRemove',
-      'FirefoxBrowser extensionPairedRemove',
+    expect(rows().map(parts)).toEqual([
+      { name: 'nas', badges: ['This instance'], about: [], buttons: [] },
+      { name: 'office', badges: ['Via the relay'], about: ['Container'], buttons: ['Remove'] },
+      { name: 'attic', badges: ['Direct on the same network'], about: ['Server'], buttons: ['Remove'] },
+      { name: 'cabin', badges: ['Direct via Yggdrasil'], about: ['Desktop app'], buttons: ['Remove'] },
+      { name: 'Pixel 8', badges: ['Via the relay'], about: ['Android app'], buttons: ['Remove'] },
+      { name: 'Firefox', badges: [], about: ['Browser extension'], buttons: ['Remove'] },
     ]);
-    // The row without a button is as high as those with one.
-    expect(rows().map((li) => li.classList.contains('min-h-11'))).toEqual([true, true, true, true, true]);
   });
 
-  it('lists an instance of the group that is away as not reachable and dims its node', () => {
+  it('says of one that is away that it cannot be reached and when it was last there', () => {
+    const lastSeen = Math.floor(Date.now() / 1000) - 3 * 3600;
     draw({
       joinedAgo: 500,
       memberSeen: true,
-      members: [{ id: 'b', name: 'office', direct: false, relay: true, deployment: 'container' }],
-      away: [{ id: 'z', name: 'Zathallia', deployment: 'desktop', lastSeen: 1 }],
+      away: [{ id: 'z', name: 'Zathallia', deployment: 'desktop', lastSeen }],
+      apps: [{ id: 'q', name: 'Old phone', deployment: 'mobile', connected: false, approved: true, lastSeen }],
     });
-    expect(rows().map((li) => li.textContent)).toEqual([
-      'nasThis instancePaired',
-      'officePaired·Via relayRemove',
-      'ZathalliaNot reachableRemove',
+    const about = (kind: string) => [kind, 'Not reachable', 'Last seen 3 hours ago'];
+    expect(rows().slice(1).map(parts)).toEqual([
+      { name: 'Zathallia', badges: [], about: about('Desktop app'), buttons: ['Remove'] },
+      { name: 'Old phone', badges: [], about: about('Android app'), buttons: ['Remove'] },
     ]);
-    const spokes = [...net()!.querySelectorAll('svg.wide g[data-nk]')];
-    expect(spokes.map((g) => g.getAttribute('data-nk'))).toEqual(['member:b', 'member:z', 'self']);
-    expect(spokes.map((g) => g.classList.contains('dim'))).toEqual([false, true, false]);
-    // Each node wears its kind in a badge on the shield.
-    expect(spokes.map((g) => g.querySelectorAll('.kl-net-badge').length)).toEqual([1, 1, 0]);
   });
 
-  it('draws the group as a net and lights a row together with its node', () => {
-    draw({
-      joinedAgo: 500,
-      memberSeen: true,
-      members: [{ id: 'b', name: 'office', direct: true, relay: false }],
-      apps: [{ id: 'q', name: 'Old phone', deployment: 'mobile', connected: false, approved: true, lastSeen: 1 }],
-    });
-    const wide = net()!.querySelector('svg.wide')!;
-    const spokes = [...wide.querySelectorAll('g[data-nk]')];
-    expect(spokes.map((g) => g.getAttribute('data-nk'))).toEqual(['member:b', 'app:q', 'self']);
-    // A phone that is away stands dimmed.
-    expect(spokes.map((g) => g.classList.contains('dim'))).toEqual([false, true, false]);
-    expect(wide.textContent).toContain('officeDirect');
-
-    const row = rows().find((li) => li.getAttribute('data-nk') === 'member:b')!;
-    act(() => {
-      row.dispatchEvent(new MouseEvent('pointerover', { bubbles: true }));
-    });
-    expect(spokes[0].classList.contains('hot')).toBe(true);
-    expect(wide.classList.contains('picked')).toBe(true);
-
-    act(() => {
-      spokes[1].querySelector('[role="button"]')!.dispatchEvent(new FocusEvent('focusin', { bubbles: true }));
-    });
-    expect(rows().find((li) => li.getAttribute('data-nk') === 'app:q')!.className).toContain('shadow-');
-    expect(row.className).not.toContain('shadow-');
+  it('shows the kind on the tile and leaves the picture of the group to the Instances page', () => {
+    draw({ joinedAgo: 500, memberSeen: true, members: [{ id: 'b', name: 'office', direct: true, relay: false, deployment: 'container' }] });
+    const tile = rows()[1].querySelector('.glim-connection-tile')!;
+    expect(tile.querySelector('[data-glim="KindGlyph"], svg')).not.toBeNull();
+    expect(host.querySelector('[data-testid="group-net"]')).toBeNull();
   });
 
-  it('takes a phone out of the group only after the window asks', async () => {
+  it('takes a phone out of the group on the second press of its Remove, without a window', async () => {
     const calls = answer([]);
     draw({
       joinedAgo: 500,
       memberSeen: true,
       apps: [{ id: 'q', name: 'Old phone', deployment: 'mobile', connected: false, approved: true, lastSeen: 1 }],
     });
-    const bin = host.querySelector<HTMLButtonElement>('[aria-label="Remove Old phone"]')!;
-    await act(async () => bin.click());
-    expect(dialog()?.textContent).toContain('twelve words');
+    await act(async () => lineButton('Old phone', 'Remove').click());
+    expect(dialog()).toBeNull();
     expect(calls.some((c) => c.startsWith('DELETE'))).toBe(false);
 
-    const confirm = [...dialog()!.querySelectorAll('button')].find((b) => b.textContent === 'Remove')!;
-    await act(async () => confirm.click());
+    await act(async () => lineButton('Old phone', 'Really remove?').click());
     expect(calls).toContain('DELETE /api/connect/apps/q');
-    expect(dialog()).toBeNull();
+  });
+
+  it('lets a Remove that asks fall back on Escape without taking anything out', async () => {
+    const calls = answer([]);
+    draw({ joinedAgo: 500, memberSeen: true, members: [{ id: 'b', name: 'office', direct: false, relay: true }] });
+    await act(async () => lineButton('office', 'Remove').click());
+    act(() => {
+      lineButton('office', 'Really remove?').dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    });
+    expect(lineButton('office', 'Remove')).toBeDefined();
+    expect(calls.some((c) => c.startsWith('DELETE'))).toBe(false);
   });
 
   it('names the devices that did not come along into the fortress by name and kind, and takes one out', async () => {
@@ -396,51 +391,42 @@ describe('PairingGroup', () => {
     });
     const behind = host.querySelector('[data-testid="behind"]')!;
     expect(behind.textContent).toContain("Didn't come along");
-    const lines = [...behind.querySelectorAll('li')].map((li) => li.textContent);
-    expect(lines).toEqual(['AtticContainerRemove', 'Old phoneAndroid appRemove']);
+    expect([...behind.querySelectorAll('[data-glim="ConnectionRow"]')].map(parts)).toEqual([
+      { name: 'Attic', badges: [], about: ['Container'], buttons: ['Remove'] },
+      { name: 'Old phone', badges: [], about: ['Android app'], buttons: ['Remove'] },
+    ]);
     expect(rows().map((r) => r.textContent)).not.toContainEqual(expect.stringContaining('Attic'));
 
-    await act(async () => host.querySelector<HTMLButtonElement>('[aria-label="Remove Attic"]')!.click());
-    const confirm = [...dialog()!.querySelectorAll('button')].find((b) => b.textContent === 'Remove')!;
-    await act(async () => confirm.click());
+    await act(async () => lineButton('Attic', 'Remove').click());
+    await act(async () => lineButton('Attic', 'Really remove?').click());
     expect(calls).toContain('DELETE /api/connect/members/a');
   });
 
-  it('takes another instance out of the group only after the window says it waits for approval to come back', async () => {
+  it('takes another instance out of the group on the second press of its Remove', async () => {
     const calls = answer([]);
     draw({
       joinedAgo: 500,
       memberSeen: true,
       members: [{ id: 'b', name: 'office', direct: false, relay: true }],
     });
-    await act(async () => host.querySelector<HTMLButtonElement>('[aria-label="Remove office"]')!.click());
-    expect(dialog()?.textContent).toContain('waits for approval');
+    await act(async () => lineButton('office', 'Remove').click());
     expect(calls.some((c) => c.startsWith('DELETE'))).toBe(false);
 
-    const confirm = [...dialog()!.querySelectorAll('button')].find((b) => b.textContent === 'Remove')!;
-    await act(async () => confirm.click());
+    await act(async () => lineButton('office', 'Really remove?').click());
     expect(calls).toContain('DELETE /api/connect/members/b');
-    expect(dialog()).toBeNull();
   });
 
-  it("leaves the relay to the relay card and ends this instance's row with the stage", () => {
+  it("leaves the relay to the relay card", () => {
     for (const connected of [true, false]) {
       draw({ joinedAgo: 12, connected });
       expect(host.textContent).not.toMatch(/Connected|Not connected|No relay/);
-      const own = host.querySelector('[data-testid="pair-state"]')!;
-      expect(own.parentElement!.lastElementChild).toBe(own);
     }
-    draw({ joinedAgo: 75 });
-    const own = host.querySelector('[data-testid="pair-state"]')!;
-    expect(own.textContent).toBe('Still alone');
-    expect(own.parentElement!.lastElementChild).toBe(own);
   });
 
-  it('says Paired once another instance is there, and Searching again when it is gone', () => {
+  it('leaves out that the group is paired, and says Searching once the others are gone', () => {
     draw({ joinedAgo: 500, memberSeen: true, members: [{ id: 'b', name: 'office', direct: false, relay: true }] });
     expect(stage()).toBe('paired');
-    expect(state()).toBe('Paired');
-    expect(host.textContent).toContain('office');
+    expect(state()).toBe('');
 
     draw({ joinedAgo: 500, memberSeen: true, members: [] });
     expect(stage()).toBe('gone');
@@ -466,22 +452,25 @@ describe('PairingGroup', () => {
     expect(pending.textContent).toContain('Android app');
     expect(pending.textContent).toContain('Key 3fa2 9c01 77be 0d45');
     expect(host.querySelector('[data-testid="members"]')!.textContent).not.toContain('Pixel 8');
-    const actions = [...pending.querySelectorAll('button')].map((b) => b.textContent);
-    expect(actions).toEqual(['Refuse', 'Approve']);
+    const row = pending.querySelector('[data-glim="ConnectionRow"]')!;
+    expect(parts(row).buttons).toEqual(['Refuse', 'Approve']);
+    // Neither answer is filled, so neither reads as the one to take.
+    expect(row.querySelector('.bg-accent')).toBeNull();
 
     await act(async () => [...pending.querySelectorAll('button')].find((b) => b.textContent === 'Approve')!.click());
     expect(calls).toContain('POST /api/connect/devices/p/approve');
   });
 
-  it('refuses a waiting device only after the window asks', async () => {
+  it('refuses a waiting device on the second press of Refuse, which asks first', async () => {
     const calls = answer({});
     draw({ joinedAgo: 500, memberSeen: true, pending: [{ id: 'x', name: '', kind: 'instance', fingerprint: 'aaaa bbbb cccc dddd' }] });
     const pending = host.querySelector('[data-testid="pending"]')!;
-    await act(async () => [...pending.querySelectorAll('button')].find((b) => b.textContent === 'Refuse')!.click());
-    expect(dialog()?.textContent).toContain('twelve words');
+    const press = (text: string) =>
+      act(async () => [...pending.querySelectorAll('button')].find((b) => b.textContent === text)!.click());
+    await press('Refuse');
+    expect(dialog()).toBeNull();
     expect(calls.some((c) => c.includes('/refuse'))).toBe(false);
-    const confirm = [...dialog()!.querySelectorAll('button')].find((b) => b.textContent === 'Refuse')!;
-    await act(async () => confirm.click());
+    await press('Really refuse?');
     expect(calls).toContain('POST /api/connect/devices/x/refuse');
   });
 

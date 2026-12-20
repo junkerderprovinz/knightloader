@@ -29,7 +29,11 @@ afterEach(() => {
 
 const text = { test: 'Test', edit: 'Edit', remove: 'Remove' };
 const tile = () => host.querySelector<HTMLElement>('.glim-connection-tile')!;
-const button = (which: string) => host.querySelector<HTMLButtonElement>(`[data-connection="${which}"]`);
+// Remove's hook stands on the box around GlimStone's button, which takes no attributes of its own.
+const button = (which: string) => {
+  const hook = host.querySelector(`[data-connection="${which}"]`);
+  return hook instanceof HTMLButtonElement ? hook : (hook?.querySelector('button') ?? null);
+};
 
 function render(props: { test?: ConnectionTest; onTest?: () => void; onEdit?: () => void; onRemove?: () => void } = {}) {
   act(() =>
@@ -86,7 +90,9 @@ describe('a connection row', () => {
         />,
       ),
     );
-    const order = [...host.querySelectorAll('.glim-connection-actions button')].map((b) => b.getAttribute('data-connection'));
+    const order = [...host.querySelectorAll('.glim-connection-actions button')].map((b) =>
+      b.closest('[data-connection]')!.getAttribute('data-connection'),
+    );
     expect(order).toEqual(['again', 'test', 'edit', 'remove']);
   });
 
@@ -129,7 +135,34 @@ describe('a connection row', () => {
     render({ onEdit: () => {}, onRemove: () => {} });
     expect(button('edit')!.textContent).toBe('');
     expect(button('edit')!.getAttribute('aria-label')).toBe('Edit');
-    expect(button('remove')!.getAttribute('aria-label')).toBe('Remove');
+    expect(button('remove')!.querySelector('.glim-btn-label')).toBeNull();
+    expect(button('remove')!.textContent).toBe('Remove');
+  });
+
+  it('removes only on a second press of Remove, which asks first', () => {
+    const removed = vi.fn();
+    render({ onRemove: removed });
+    act(() => button('remove')!.click());
+    expect(removed).not.toHaveBeenCalled();
+    expect(button('remove')!.textContent).toBe('Really remove?');
+    act(() => button('remove')!.click());
+    expect(removed).toHaveBeenCalledOnce();
+  });
+
+  it('lets Remove fall back on Escape or a press elsewhere', () => {
+    const removed = vi.fn();
+    render({ onEdit: () => {}, onRemove: removed });
+    act(() => button('remove')!.click());
+    act(() => {
+      button('remove')!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    });
+    expect(button('remove')!.textContent).toBe('Remove');
+    act(() => button('remove')!.click());
+    act(() => {
+      button('edit')!.dispatchEvent(new Event('pointerdown', { bubbles: true }));
+    });
+    expect(button('remove')!.textContent).toBe('Remove');
+    expect(removed).not.toHaveBeenCalled();
   });
 });
 

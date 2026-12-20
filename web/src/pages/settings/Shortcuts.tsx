@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Button, Card, EmptyState, Modal, SectionTitle } from '../../components/ui';
+import { Button, Card, ConfirmButton, EmptyState, InfoBubble, Modal, SectionTitle } from '../../components/ui';
 import { IconClose, IconPencil, IconRefresh } from '../../lib/icons';
 import { useT, type TranslationKey } from '../../lib/i18n';
 import { en } from '../../lib/locales/en';
@@ -41,7 +41,6 @@ export function Shortcuts() {
   const { t } = useT();
   const [overrides, setOverrides] = useShortcutOverrides();
   const [captureFor, setCaptureFor] = useState<Command | null>(null);
-  const [confirmResetAll, setConfirmResetAll] = useState(false);
 
   // The command arrays are module-level constants.
   const commands = useMemo(() => allCommands().filter((c) => !!c.defaultShortcut), []);
@@ -58,11 +57,6 @@ export function Shortcuts() {
     const next = { ...overrides };
     delete next[id];
     setOverrides(next);
-  }
-
-  function resetAll() {
-    setOverrides({});
-    setConfirmResetAll(false);
   }
 
   return (
@@ -83,16 +77,16 @@ export function Shortcuts() {
               <SectionTitle
                 right={
                   i === 0 && (
-                    <Button
-                      icon={<IconRefresh />}
-                      kind="secondary"
-                      className="shrink-0"
-                      disabled={!hasOverrides}
-                      hint={t('settings.shortcuts.subtitle')}
-                      onClick={() => setConfirmResetAll(true)}
-                    >
-                      {t('settings.shortcuts.resetAll')}
-                    </Button>
+                    <span className="flex shrink-0 items-center gap-1">
+                      <ConfirmButton
+                        question={t('settings.shortcuts.resetAllAsk')}
+                        label={t('settings.shortcuts.resetAll')}
+                        icon={<IconRefresh />}
+                        disabled={!hasOverrides}
+                        onConfirm={() => setOverrides({})}
+                      />
+                      <InfoBubble tip={t('settings.shortcuts.subtitle')} />
+                    </span>
                   )
                 }
               >
@@ -129,29 +123,6 @@ export function Shortcuts() {
         />
       )}
 
-      {confirmResetAll && (
-        <Modal
-          title={t('settings.shortcuts.resetAllConfirmTitle')}
-          onClose={() => setConfirmResetAll(false)}
-          footer={
-            <>
-              <span className="flex-1" />
-              <Button
-                kind="secondary"
-                labelled
-                icon={<IconClose />}
-                title={t('common.cancel')}
-                onClick={() => setConfirmResetAll(false)}
-              />
-              <Button kind="secondary" icon={<IconRefresh />} onClick={resetAll}>
-                {t('settings.shortcuts.resetAllConfirm')}
-              </Button>
-            </>
-          }
-        >
-          <p className="text-sm text-stone-text">{t('settings.shortcuts.resetAllConfirmBody')}</p>
-        </Modal>
-      )}
     </div>
   );
 }

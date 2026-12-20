@@ -27,15 +27,14 @@ export function pairStage(
   return createdHere ? 'new' : 'searching';
 }
 
-/** What this instance's row says in each stage once there is a group. A stage
- *  that still waits for somebody takes the tone with the live dot. */
-export const STAGE_PILL = {
-  new: { key: 'pairing.stateNew', tone: 'run' },
-  searching: { key: 'pairing.stateSearching', tone: 'run' },
-  gone: { key: 'pairing.stateSearching', tone: 'run' },
+/** What this instance's row says in each stage once there is a group. A paired
+ *  one says nothing, since the others stand below it. */
+export const STAGE_BADGE = {
+  new: { key: 'pairing.stateNew', tone: 'active' },
+  searching: { key: 'pairing.stateSearching', tone: 'neutral' },
+  gone: { key: 'pairing.stateSearching', tone: 'neutral' },
   alone: { key: 'pairing.stateAlone', tone: 'warn' },
-  paired: { key: 'pairing.paired', tone: 'ok' },
-} as const satisfies Record<Exclude<PairStage, 'unpaired'>, { key: string; tone: string }>;
+} as const satisfies Record<Exclude<PairStage, 'unpaired' | 'paired'>, { key: string; tone: string }>;
 
 /** clock writes seconds as minutes and seconds, 75 as "1:15". */
 export function clock(seconds: number): string {

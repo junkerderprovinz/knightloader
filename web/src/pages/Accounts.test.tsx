@@ -712,6 +712,38 @@ it('offers an account’s options as buttons on its row, Remove last', async () 
   expect(windowTitle()).toContain('TorBox');
 });
 
+it('removes a stored account on the second press of its Remove, which asks first', async () => {
+  const posted: unknown[] = [];
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(async (url: string, init?: RequestInit) => {
+      if (url === '/api/accounts' && init?.method === 'POST') {
+        posted.push(JSON.parse(String(init.body)));
+        return reply({});
+      }
+      if (url === '/api/accounts/catalogue') return reply(services);
+      if (url === '/api/accounts') {
+        return reply([
+          { id: 'torbox', service: 'torbox', account: '', label: '', enabled: true, configured: true, fromEnv: false, ok: true, detail: 'ok', hosts: 0, tier: 'premium' },
+        ]);
+      }
+      if (url === '/api/settings') return reply({ premiumOnly: false });
+      if (url === '/api/features') return reply({ modules: [], pages: [] });
+      return reply([]);
+    }),
+  );
+  await act(async () => root.render(page));
+  const remove = () =>
+    list()!.querySelector<HTMLButtonElement>('[data-glim="ConnectionRow"][aria-label="TorBox"] [data-connection="remove"] button')!;
+
+  await act(async () => remove().click());
+  expect(posted).toEqual([]);
+  expect(remove().textContent).toBe('Really remove?');
+  expect(document.querySelector('[role="dialog"]')).toBeNull();
+  await act(async () => remove().click());
+  expect(posted).toEqual([{ service: 'torbox', account: '' }]);
+});
+
 describe('every connected service as a connection row', () => {
   const later = '2027-06-08T12:00:00Z';
   const account = (extra: Record<string, unknown>) => ({
@@ -823,7 +855,7 @@ describe('every connected service as a connection row', () => {
     await act(async () => row('Real-Debrid').querySelector<HTMLButtonElement>('[data-connection="test"]')!.click());
     const test = row('Real-Debrid').querySelector<HTMLButtonElement>('[data-connection="test"]')!;
     expect(test.className).toContain('bg-statusFailWash');
-    expect(row('Real-Debrid').querySelector('[role="status"]')?.textContent).toBe('The key was refused (401)');
+    expect(row('Real-Debrid').querySelector('.glim-connection-foot > [role="status"]')?.textContent).toBe('The key was refused (401)');
   });
 
   it('keeps an account from the environment and says where it is set', async () => {

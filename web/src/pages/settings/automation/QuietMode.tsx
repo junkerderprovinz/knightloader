@@ -2,8 +2,8 @@ import { useCallback, useEffect, useState } from 'react';
 import {
   Button,
   Card,
+  ConfirmButton,
   EmptyState,
-  IconBadge,
   Modal,
   NumberInput,
   SectionTitle,
@@ -179,7 +179,6 @@ function PlaybackPanel({
   const [draft, setDraft] = useState<Draft | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
-  const [confirming, setConfirming] = useState<PlaybackServer | null>(null);
 
   const reload = useCallback(() => {
     void fetchPlayback().then(setView, () => {
@@ -351,13 +350,18 @@ function PlaybackPanel({
                     run={() => test(s)}
                     resetKey={s.url}
                   />
-                  <IconBadge
+                  <ConfirmButton
+                    verb="delete"
+                    label={t('settings.playback.delete')}
                     icon={<IconTrash width={16} height={16} />}
                     hue={i}
-                    title={t('settings.playback.delete')}
-                    aria-label={`${t('settings.playback.delete')} · ${s.name || KIND_NAMES[s.kind]}`}
+                    compact
                     disabled={busy}
-                    onClick={() => setConfirming(s)}
+                    onConfirm={() =>
+                      void run(async () => {
+                        await deletePlaybackServer(s.id);
+                      })
+                    }
                   />
                 </div>
                 <p dir="auto" className="text-meta text-stone-textMuted">
@@ -417,43 +421,6 @@ function PlaybackPanel({
         />
       )}
 
-      {confirming && (
-        <Modal
-          title={t('settings.playback.delete')}
-          onClose={() => setConfirming(null)}
-          footer={
-            <>
-              <span className="flex-1" />
-              <Button
-                kind="secondary"
-                labelled
-                icon={<IconClose />}
-                title={t('common.cancel')}
-                disabled={busy}
-                onClick={() => setConfirming(null)}
-              />
-              <Button
-                icon={<IconTrash />}
-                kind="secondary"
-                disabled={busy}
-                onClick={() => {
-                  const id = confirming.id;
-                  setConfirming(null);
-                  void run(async () => {
-                    await deletePlaybackServer(id);
-                  });
-                }}
-              >
-                {t('settings.playback.delete')}
-              </Button>
-            </>
-          }
-        >
-          <p className="text-sm text-stone-textSub">
-            {t('settings.playback.deleteConfirm', { name: confirming.name || KIND_NAMES[confirming.kind] })}
-          </p>
-        </Modal>
-      )}
     </div>
   );
 }

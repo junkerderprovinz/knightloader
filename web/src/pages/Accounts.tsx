@@ -52,7 +52,6 @@ import {
   IconCompressAuto,
   IconExternalLink,
   IconSave,
-  IconTrash,
 } from '../lib/icons';
 import { BrandPicker, siteOf, type Brand } from '../components/BrandPicker';
 import { PriorityCard, PriorityLadder } from '../components/PriorityLadder';
@@ -116,7 +115,6 @@ export function Accounts() {
   const [loadError, setLoadError] = useState(false);
   const [dialog, setDialog] = useState<DialogState | null>(null);
   // The row awaiting confirmation; the only path to removeAccountCredential.
-  const [confirming, setConfirming] = useState<Account | null>(null);
   const [loginHosts, setLoginHosts] = useState('');
   // Bumped on every change to the Usenet servers, whose row on the priority
   // card comes and goes with them.
@@ -167,9 +165,7 @@ export function Accounts() {
     }
   }
 
-  // Confirmed first, since the key cannot be put back.
   async function doRemove(a: Account) {
-    setConfirming(null);
     try {
       await removeAccountCredential(a.service, a.account);
       toast(t('accounts.removed'), 'info');
@@ -217,12 +213,12 @@ export function Accounts() {
     catalogue: byId,
     onRefresh,
     onToggle: (a: Account, enabled: boolean) => void onToggle([a], enabled),
-    onRemove: (a: Account) => setConfirming(a),
+    onRemove: (a: Account) => void doRemove(a),
     onEdit,
   };
 
   // An own server is named by its hostname; two accounts of one service by
-  // their ids, as the removal question names them.
+  // their ids, as their rows name them.
   const switchable = (rows: Account[]): SwitchableAccount[] =>
     rows.map((a) => {
       const svc = byId.get(a.service);
@@ -400,37 +396,6 @@ export function Accounts() {
         />
       )}
 
-      {confirming && (
-        <Modal
-          title={t('accounts.remove')}
-          hue={LIST_HUE}
-          onClose={() => setConfirming(null)}
-          footer={
-            <>
-              {/* The spacer puts the pair at the end, the commit last; JSX order,
-                  so it mirrors in right-to-left languages. */}
-              <span className="flex-1" />
-              <Button
-                kind="secondary"
-                labelled
-                icon={<IconClose />}
-                title={t('common.cancel')}
-                onClick={() => setConfirming(null)}
-              />
-              <Button kind="secondary" icon={<IconTrash width={16} height={16} />} onClick={() => void doRemove(confirming)}>
-                {t('accounts.remove')}
-              </Button>
-            </>
-          }
-        >
-          <p className="text-sm text-stone-text">
-            {/* The account id tells two rows of one service apart. */}
-            {t('accounts.removeConfirm', {
-              name: confirming.account ? `${labelOf(confirming)} · ${confirming.account}` : labelOf(confirming),
-            })}
-          </p>
-        </Modal>
-      )}
     </div>
   );
 }
@@ -502,7 +467,7 @@ function AccountRow({
   const server = svc?.group === 'remoteServer';
   const solver = svc?.group === 'captchaSolver';
   const label = svc?.label ?? a.service;
-  // The account id tells two accounts of one service apart, as the removal question does.
+  // The account id tells two accounts of one service apart.
   const name = server ? a.account : a.account ? `${label} · ${a.account}` : label;
   const failed = !server && !!a.detail && !a.ok;
 

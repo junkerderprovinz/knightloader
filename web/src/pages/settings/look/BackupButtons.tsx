@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { Button, FieldError, Modal, PasswordInput, TextInput } from '../../../components/ui';
+import { Button, ConfirmButton, FieldError, Modal, PasswordInput, TextInput } from '../../../components/ui';
 import { IconClose, IconConfirm, IconDownload, IconUpload } from '../../../lib/icons';
 import { useT, type TranslationKey } from '../../../lib/i18n';
 import { ApiError, checkRestore, downloadBackup, uploadRestore, type RestoreKeys, type RestoreReport } from '../../../lib/api';
@@ -247,15 +247,15 @@ export function BackupButtons({ locked, onShutdown }: { locked: boolean; onShutd
                 onClick={() => setPendingFile(null)}
                 disabled={restoring}
               />
-              <Button
+              <ConfirmButton
+                verb="overwrite"
+                label={restoring ? t('settings.system.restoring') : t('settings.system.confirmProceed')}
                 icon={<IconConfirm />}
+                tone="accent"
                 shake={restoreShake}
-                kind="secondary"
-                onClick={() => void confirmRestore()}
+                onConfirm={() => void confirmRestore()}
                 disabled={restoring}
-              >
-                {restoring ? t('settings.system.restoring') : t('settings.system.confirmProceed')}
-              </Button>
+              />
             </>
           }
         >

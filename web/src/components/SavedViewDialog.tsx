@@ -2,7 +2,7 @@
 import { useState } from 'react';
 import { useT } from '../lib/i18n';
 import { IconClose, IconSave, IconTrash } from '../lib/icons';
-import { Button, Modal, TextInput } from './ui';
+import { Button, ConfirmButton, Modal, TextInput } from './ui';
 import { MAX_VIEW_NAME } from '../lib/savedViews';
 import type { SavedView } from '../lib/listNarrowing';
 import { SettingRow } from '../pages/settings/controls';
@@ -95,10 +95,7 @@ export function ViewDeleteDialog({
         <>
           <span className="flex-1" />
           <Button kind="secondary" labelled icon={<IconClose />} title={t('common.cancel')} onClick={onClose} />
-          {/* Neutral rather than red; the body text carries the warning. */}
-          <Button kind="secondary" icon={<IconTrash />} onClick={onConfirm}>
-            {t('views.deleteConfirm')}
-          </Button>
+          <ConfirmButton verb="delete" label={t('views.deleteConfirm')} icon={<IconTrash />} tone="accent" onConfirm={onConfirm} />
         </>
       }
     >

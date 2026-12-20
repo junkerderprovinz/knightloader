@@ -57,7 +57,7 @@ import { useCategories } from '../lib/useCategories';
 import { useT, type TranslationKey } from '../lib/i18n';
 import { readShortcutOverrides } from '../lib/commands/overrides';
 import { formatShortcut } from '../lib/commands/shortcuts';
-import { Button, IconBadge, Modal, NumberInput, TextInput, ToggleRow } from './ui';
+import { Button, ConfirmButton, IconBadge, Modal, NumberInput, TextInput, ToggleRow } from './ui';
 import { PathInput } from './FolderPicker';
 import { PackageMoveDialog } from './PackageActions';
 import { RenameLinkDialog, RenamePackageDialog } from './RenameDialog';
@@ -377,9 +377,13 @@ function ConfirmRemove({
               label engine; the answer is words that follow the switch. */}
           <span className="flex-1" />
           <Button kind="secondary" labelled icon={<IconClose />} title={t('common.cancel')} onClick={onCancel} />
-          <Button kind="secondary" icon={erase ? <IconTrashFiles /> : <IconTrash />} onClick={() => onConfirm(erase)}>
-            {t(erase ? 'remove.withFiles' : 'remove.fromList')}
-          </Button>
+          <ConfirmButton
+            verb={erase ? 'delete' : 'remove'}
+            label={t(erase ? 'remove.withFiles' : 'remove.fromList')}
+            icon={erase ? <IconTrashFiles /> : <IconTrash />}
+            tone="accent"
+            onConfirm={() => onConfirm(erase)}
+          />
         </>
       }
     >
