@@ -251,6 +251,7 @@ export function BackupButtons({ locked, onShutdown }: { locked: boolean; onShutd
                 verb="overwrite"
                 label={restoring ? t('settings.system.restoring') : t('settings.system.confirmProceed')}
                 icon={<IconConfirm />}
+                tone="accent"
                 shake={restoreShake}
                 onConfirm={() => void confirmRestore()}
                 disabled={restoring}

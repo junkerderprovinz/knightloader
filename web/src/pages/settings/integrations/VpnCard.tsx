@@ -147,6 +147,7 @@ export function VpnCard({ hue, routesHue }: { hue: number; routesHue: number }) 
                   verb="remove"
                   label={t('accounts.remove')}
                   icon={<IconTrash width={16} height={16} />}
+                  tone="accent"
                   onConfirm={() => {
                     const id = removing.id;
                     setRemoving(null);

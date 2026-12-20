@@ -27,7 +27,7 @@ afterEach(() => {
 const button = () => host.querySelector<HTMLButtonElement>('button')!;
 const words = () => button().querySelector('.glim-btn-label, .glim-sr-only')?.textContent;
 
-const draw = (onConfirm: () => void, props: { compact?: boolean } = {}) =>
+const draw = (onConfirm: () => void, props: { compact?: boolean; tone?: 'neutral' | 'accent' } = {}) =>
   act(async () => {
     root.render(
       <I18nProvider>
@@ -83,4 +83,11 @@ it('asks in the language the app is set to', async () => {
   await draw(() => {});
   act(() => button().click());
   expect(words()).toBe('Wirklich entfernen?');
+});
+
+it('rests like the buttons beside it and fills only as a window\'s answer', async () => {
+  await draw(() => {});
+  expect(button().classList.contains('glim-confirm-button--quiet')).toBe(true);
+  await draw(() => {}, { tone: 'accent' });
+  expect(button().classList.contains('glim-confirm-button--quiet')).toBe(false);
 });

@@ -345,7 +345,6 @@ export const en = {
   'pairing.checkAgain': 'Check again',
   'pairing.pendingTitle': 'Waiting for approval',
   'pairing.pendingTip': "These devices entered the twelve words but can't do anything in the group until you approve them. Only approve devices you recognize. Your decision applies on every instance in the group.",
-  'pairing.pendingInstance': 'Instance',
   'pairing.behindTitle': "Didn't come along",
   'pairing.behindTip': "These devices were paired before the move into the fortress, but didn't follow within 30 days, so the old pairing has closed. To bring one along, enter the fortress phrase on it. If you don't use it anymore, just remove it.",
   'pairing.fingerprint': 'Key {fingerprint}',

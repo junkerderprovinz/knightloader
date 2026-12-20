@@ -5,6 +5,7 @@ import { useState } from 'react';
 import { refuseDevice, removeApp, removeMember } from '../lib/api';
 import { useT } from '../lib/i18n';
 import { IconReject, IconTrash } from '../lib/icons';
+import { usePhoneLayout } from '../lib/phoneLayout';
 import { useToast } from '../lib/toast';
 import { ConfirmButton } from './ui';
 
@@ -16,15 +17,19 @@ export type Removal = { kind: 'app' | 'member' | 'refuse'; id: string; name: str
 export function RemovalButton({
   removal,
   disabled,
+  inRow = false,
   onRemoved,
 }: {
   removal: Removal;
   disabled?: boolean;
+  /** Stands at the end of a row, where a phone shows its glyph alone. */
+  inRow?: boolean;
   /** Called once the server has taken it out, to load the lists again. */
   onRemoved: () => void;
 }) {
   const { t } = useT();
   const { toast } = useToast();
+  const phone = usePhoneLayout();
   const [busy, setBusy] = useState(false);
   const [shake, setShake] = useState(0);
 
@@ -55,6 +60,7 @@ export function RemovalButton({
       label={refuse ? t('pairing.refuse') : t('instances.remove')}
       icon={refuse ? <IconReject /> : <IconTrash />}
       disabled={busy || disabled}
+      compact={inRow && phone}
       shake={shake}
       onConfirm={() => void remove()}
     />

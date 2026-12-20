@@ -300,7 +300,6 @@ export const ms: Dict = {
   'pairing.checkAgain': 'Semak semula',
   'pairing.pendingTitle': 'Menunggu kelulusan',
   'pairing.pendingTip': 'Peranti ini telah memasukkan dua belas perkataan, tetapi tidak dapat berbuat apa-apa dalam kumpulan sehingga anda meluluskannya. Luluskan hanya peranti yang anda kenali. Keputusan anda terpakai pada setiap instans dalam kumpulan.',
-  'pairing.pendingInstance': 'Instans',
   'pairing.behindTitle': 'Tidak ikut serta',
   'pairing.behindTip': 'Peranti ini digandingkan sebelum berpindah ke kubu, tetapi tidak menyusul dalam masa 30 hari, jadi gandingan lama telah ditutup. Untuk membawa salah satunya, masukkan frasa kubu pada peranti itu. Jika anda tidak menggunakannya lagi, alih keluar sahaja.',
   'pairing.fingerprint': 'Kunci {fingerprint}',

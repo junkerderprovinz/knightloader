@@ -3897,6 +3897,12 @@ div:has(> .kl-net-wide) {
 .glim-connection .glim-btn-subtle:not(:disabled):is(:hover, :focus-visible) {
   background-color: var(--hover);
 }
+/* GlimStone's own badge, lifted off the well as the ones above. */
+.glim-connection-badges .glim-badge--ok { background: linear-gradient(var(--status-ok-bg), var(--status-ok-bg)) var(--stone-surface); }
+.glim-connection-badges .glim-badge--active { background: linear-gradient(var(--accent-soft), var(--accent-soft)) var(--stone-surface); }
+.glim-connection-badges .glim-badge--warn { background: linear-gradient(var(--status-warn-bg), var(--status-warn-bg)) var(--stone-surface); }
+.glim-connection-badges .glim-badge--neutral { background-color: color-mix(in srgb, var(--stone-surface2), var(--stone-surface3)); }
+.glim-connection-about > .glim-connection-badges { justify-content: flex-start; }
 .glim-connection-about {
   display: flex;
   flex: 1 1 12rem;
@@ -10741,11 +10747,10 @@ a.glim-version-license {
 /* GlimStone's confirm button (@glimstone/react's ConfirmButton), the answer of
    a window for what cannot be undone, its rules taken from its tokens.css. */
 @layer components {
-  /* It rests in the accent like every button. Armed by its first press it
-     takes the solid danger hue, so the next press plainly does it, and a
-     deeper fill drains over the time it waits before it falls back. The
-     deeper fill moves away from the words, darker under light ones and
-     lighter under dark ones, so they keep their contrast on it. */
+  /* Armed by its first press it takes the solid danger hue, so the next press
+     plainly does it, and a deeper fill drains over the time it waits before it
+     falls back. The deeper fill moves away from the words, darker under light
+     ones and lighter under dark ones, so they keep their contrast on it. */
   .glim-confirm-button-wrap { display: contents; }
   .glim-confirm-button {
     --confirm-button-armed: 4000ms;
@@ -10772,6 +10777,25 @@ a.glim-version-license {
     from { background-size: 100% 100%; }
     to { background-size: 0% 100%; }
   }
+}
+/* A quiet one rests and hovers as a .glim-btn-subtle does in the same place. */
+.glim-confirm-button--quiet:not(.glim-confirm-button--armed):not(:disabled) {
+  background-color: var(--stone-surface2);
+  background-image: none;
+  color: var(--stone-text);
+  box-shadow: none;
+}
+:is(.glim-connection, .glim-subcard, .glim-well) .glim-confirm-button--quiet:not(.glim-confirm-button--armed):not(:disabled) {
+  background-color: var(--stone-surface3);
+}
+:is(.glim-overlay, .glim-toast, .glim-toast-card, .glim-popover, .glim-hovercard, .glim-fpanel) .glim-confirm-button--quiet:not(.glim-confirm-button--armed):not(:disabled) {
+  background-color: light-dark(var(--stone-surface2), var(--stone-surface3));
+}
+.glim-btn.glim-confirm-button--quiet:not(.glim-confirm-button--armed):not(:disabled):is(:hover, :focus-visible) {
+  background-color: var(--hover);
+}
+.glim-confirm-button--quiet:not(.glim-confirm-button--armed):not(:disabled):is(:hover, :focus-visible) > .glim-btn-glyph {
+  color: var(--accent-glyph);
 }
 /* Its wrapper keeps it out of reach of the foot's rules for the buttons beside
    it, so in a window's foot it takes their height and wrapping here. */

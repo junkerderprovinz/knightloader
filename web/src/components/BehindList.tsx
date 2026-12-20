@@ -2,52 +2,32 @@
 // fortress before the group on the old phrase closed, each with what it is and
 // the button that takes it out. The owner knows them by name, so no address
 // shows.
+import { SubCard } from '../pages/settings/controls';
 import type { BehindDevice } from '../lib/api';
-import { useT, type TranslationKey } from '../lib/i18n';
-import { IconBrowser, IconFleet, IconPhone } from '../lib/icons';
+import { useT } from '../lib/i18n';
+import { InstanceRow } from './InstanceRow';
 import { RemovalButton } from './InstanceRemoval';
-import { InfoBubble } from './ui';
-
-const KIND: Record<string, TranslationKey> = {
-  mobile: 'instances.kind.mobile',
-  extension: 'instances.kind.extension',
-  container: 'instances.kind.container',
-  server: 'instances.kind.server',
-  desktop: 'instances.kind.desktop',
-};
-
-/** kindOf is what the device is: the app for a phone or browser, the build for an instance. */
-export function kindOf(d: BehindDevice): TranslationKey {
-  return KIND[d.kind === 'instance' ? d.deployment : d.kind] ?? 'pairing.pendingInstance';
-}
 
 export function BehindList({ devices, onRemoved }: { devices: BehindDevice[]; onRemoved: () => void }) {
   const { t } = useT();
   if (devices.length === 0) return null;
   return (
-    <section className="flex flex-col gap-2" data-testid="behind" aria-label={t('pairing.behindTitle')}>
-      <span className="flex items-center gap-1.5 text-xs font-semibold text-stone-textSub">
-        {t('pairing.behindTitle')}
-        <InfoBubble tip={t('pairing.behindTip')} />
-      </span>
-      <ul className="flex flex-col gap-2">
+    <div data-testid="behind">
+      <SubCard label={t('pairing.behindTitle')} hint={t('pairing.behindTip')} className="gap-3">
         {devices.map((d) => {
           const name = d.name || d.id;
           return (
-            <li
+            <InstanceRow
               key={d.id}
-              className="flex min-h-11 flex-wrap items-center gap-x-2.5 gap-y-0.5 rounded-[var(--radius-control)] bg-stone-surface2 px-3 py-1.5"
-            >
-              <span className="shrink-0 text-stone-textMuted [&>svg]:h-4.5 [&>svg]:w-4.5">
-                {d.kind === 'mobile' ? <IconPhone /> : d.kind === 'extension' ? <IconBrowser /> : <IconFleet />}
-              </span>
-              <span className="min-w-24 flex-1 truncate text-sm font-medium text-stone-text">{name}</span>
-              <span className="glim-eyebrow shrink-0 tracking-[.12em]">{t(kindOf(d))}</span>
-              <RemovalButton removal={{ kind: d.kind === 'instance' ? 'member' : 'app', id: d.id, name }} onRemoved={onRemoved} />
-            </li>
+              name={name}
+              deployment={d.kind === 'instance' ? d.deployment : d.kind}
+              buttons={
+                <RemovalButton removal={{ kind: d.kind === 'instance' ? 'member' : 'app', id: d.id, name }} inRow onRemoved={onRemoved} />
+              }
+            />
           );
         })}
-      </ul>
-    </section>
+      </SubCard>
+    </div>
   );
 }

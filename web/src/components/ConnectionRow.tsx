@@ -53,6 +53,7 @@ export function ConnectionRow({
   test,
   text,
   actions,
+  buttons: ownButtons,
   onTest,
   onEdit,
   onRemove,
@@ -74,6 +75,8 @@ export function ConnectionRow({
   test?: ConnectionTest;
   text: ConnectionRowText;
   actions?: ConnectionAction[];
+  /** Buttons that ask or report in their own way, at the row's end. */
+  buttons?: ReactNode;
   onTest?: () => void;
   onEdit?: () => void;
   /** Called on Remove's second press. */
@@ -111,11 +114,12 @@ export function ConnectionRow({
             {status && <p className="glim-connection-status">{status}</p>}
             {children}
           </div>
-          {(buttons.length > 0 || onRemove) && (
+          {(buttons.length > 0 || ownButtons || onRemove) && (
             <span className="glim-connection-actions">
               {buttons.map((b) => (
                 <RowButton key={b.id} button={b} compact={compact} />
               ))}
+              {ownButtons}
               {onRemove && (
                 <span data-connection="remove" className="contents">
                   <ConfirmButton verb="remove" label={text.remove} icon={<IconTrash />} compact={compact} onConfirm={onRemove} />
@@ -139,7 +143,7 @@ export function ConnectionRow({
  * turns green with a check or red with a cross, and every failure that comes
  * back shakes it once more.
  */
-function RowButton({ button: b, compact }: { button: ConnectionAction; compact: boolean }) {
+export function RowButton({ button: b, compact }: { button: ConnectionAction; compact: boolean }) {
   const tone = b.busy ? undefined : b.tone;
   const [shake, setShake] = useState(0);
   useEffect(() => {

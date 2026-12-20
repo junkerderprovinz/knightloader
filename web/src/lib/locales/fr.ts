@@ -294,7 +294,6 @@ export const fr: Dict = {
   'pairing.checkAgain': 'Vérifier à nouveau',
   'pairing.pendingTitle': 'En attente d’approbation',
   'pairing.pendingTip': 'Ces appareils ont saisi les douze mots, mais ne peuvent rien faire dans le groupe tant que vous ne les avez pas approuvés. N’approuvez que les appareils que vous reconnaissez. Votre décision s’applique sur chaque instance du groupe.',
-  'pairing.pendingInstance': 'Instance',
   'pairing.behindTitle': 'Pas venus',
   'pairing.behindTip': "Ces appareils étaient appairés avant le passage à la forteresse, mais ne l'ont pas suivie dans les 30 jours, donc l'ancien appairage est fermé. Pour en faire venir un, saisissez sur cet appareil la phrase de la forteresse. Si vous ne l'utilisez plus, supprimez-le simplement.",
   'pairing.fingerprint': 'Clé {fingerprint}',

@@ -716,6 +716,7 @@ function ImportPanel({
               verb="overwrite"
               label={t('settings.reconnect.importUse', { n: mapped.length })}
               icon={<IconApply />}
+              tone="accent"
               disabled={refused || mapped.length === 0}
               onConfirm={() => onUse(mapped)}
             />

@@ -294,7 +294,6 @@ export const pt: Dict = {
   'pairing.checkAgain': 'Verificar novamente',
   'pairing.pendingTitle': 'À espera de aprovação',
   'pairing.pendingTip': 'Estes dispositivos introduziram as doze palavras, mas não podem fazer nada no grupo até os aprovar. Aprove apenas dispositivos que reconheça. A sua decisão vale em todas as instâncias do grupo.',
-  'pairing.pendingInstance': 'Instância',
   'pairing.behindTitle': 'Não vieram',
   'pairing.behindTip': 'Estes dispositivos estavam emparelhados antes da mudança para a fortaleza, mas não a seguiram em 30 dias, por isso o emparelhamento antigo foi fechado. Para trazer um, introduza nele a frase da fortaleza. Se já não o usa, basta removê-lo.',
   'pairing.fingerprint': 'Chave {fingerprint}',

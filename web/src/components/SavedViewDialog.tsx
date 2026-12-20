@@ -95,7 +95,7 @@ export function ViewDeleteDialog({
         <>
           <span className="flex-1" />
           <Button kind="secondary" labelled icon={<IconClose />} title={t('common.cancel')} onClick={onClose} />
-          <ConfirmButton verb="delete" label={t('views.deleteConfirm')} icon={<IconTrash />} onConfirm={onConfirm} />
+          <ConfirmButton verb="delete" label={t('views.deleteConfirm')} icon={<IconTrash />} tone="accent" onConfirm={onConfirm} />
         </>
       }
     >

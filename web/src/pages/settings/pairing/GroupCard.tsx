@@ -1,138 +1,36 @@
 // GroupCard lists who is in the group: the devices that wait for approval,
-// this instance with the stage it is in and its key, the other instances and
-// every phone and browser extension, each with the button that takes it out,
-// and the devices that did not follow the pairing into the fortress. Beside
-// the list the same group stands as a net, and a row and its node light up
-// together.
-import { useEffect, useState, type ReactNode } from 'react';
+// those that did not follow the pairing into the fortress, this instance with
+// the stage it is in and its key, the other instances and every phone and
+// browser extension, each with the button that takes it out.
+import { useEffect, useState } from 'react';
+import { Badge } from '@glimstone/react/Badge';
+import { Notice } from '@glimstone/react/Notice';
 import { BehindList } from '../../../components/BehindList';
-import { GroupNet, SELF_KEY, useNetHover, type NetNode } from '../../../components/GroupNet';
+import { RowButton } from '../../../components/ConnectionRow';
+import { AwayBadge, InstanceRow, RouteBadge } from '../../../components/InstanceRow';
 import { RemovalButton, type Removal } from '../../../components/InstanceRemoval';
-import { OkState, StatePill } from '../../../components/StatePill';
-import { Button, Card, InfoBubble, SectionTitle } from '../../../components/ui';
-import {
-  approveDevice,
-  fetchDeploymentInfo,
-  pairedBetweenCalls,
-  type ConnectInfo,
-  type GroupApp,
-  type GroupMember,
-  type PendingDevice,
-} from '../../../lib/api';
-import { useT, type TranslationKey } from '../../../lib/i18n';
-import { IconBrowser, IconConfirm, IconFleet, IconPhone } from '../../../lib/icons';
+import { Card, InfoBubble, SectionTitle } from '../../../components/ui';
+import { approveDevice, fetchDeploymentInfo, pairedBetweenCalls, type ConnectInfo, type GroupMember } from '../../../lib/api';
+import { useT } from '../../../lib/i18n';
+import { IconConfirm } from '../../../lib/icons';
+import { usePhoneLayout } from '../../../lib/phoneLayout';
 import { useToast } from '../../../lib/toast';
+import { SubCard } from '../controls';
 import { refusalText } from './PhraseCard';
-import { STAGE_PILL, clock, type PairStage } from './pairStage';
+import { STAGE_BADGE, clock, type PairStage } from './pairStage';
 
-type T = ReturnType<typeof useT>['t'];
-
-const APP_KIND: Record<string, TranslationKey> = {
-  mobile: 'instances.kind.mobile',
-  extension: 'instances.kind.extension',
-};
-
-/** Row is one member of the group: a glyph, its name, what it is, how it
- *  stands and, for one that can be taken out here, the button that does it.
- *  Rows share one height, so one without a button lines up with the rest. */
-function Row({
-  entry,
-  hot,
-  glyph,
-  name,
-  tag,
-  state,
-  action,
-}: {
-  /** The key the row shares with its node in the net. */
-  entry: string;
-  hot: boolean;
-  glyph: ReactNode;
-  name: string;
-  tag?: string;
-  state?: ReactNode;
-  action?: ReactNode;
-}) {
-  return (
-    <li
-      data-nk={entry}
-      className={`flex min-h-11 flex-wrap items-center gap-x-2.5 gap-y-0.5 rounded-[var(--radius-control)] bg-stone-surface2 px-3 py-1.5 ${
-        hot ? 'shadow-[inset_0_0_0_2px_var(--accent)]' : ''
-      }`}
-    >
-      <span className="shrink-0 text-accentGlyph [&>svg]:h-4.5 [&>svg]:w-4.5">{glyph}</span>
-      <span className="min-w-24 flex-1 truncate text-sm font-medium text-stone-text">{name}</span>
-      {tag && <span className="glim-eyebrow shrink-0 tracking-[.12em]">{tag}</span>}
-      {state}
-      {action}
-    </li>
-  );
-}
-
-function reached(on: boolean, t: T, route?: string): ReactNode {
-  return on ? (
-    <OkState parts={route ? [t('instances.connected'), route] : [t('instances.connected')]} />
-  ) : (
-    <StatePill label={t('instances.notReachable')} tone="fail" />
-  );
-}
-
-/** PendingRow is a device that entered the words and waits for approval, with
- *  the key to compare it by and the two answers. */
-function PendingRow({
-  device,
-  busy,
-  onApprove,
-  onRefused,
-  t,
-}: {
-  device: PendingDevice;
-  busy: boolean;
-  onApprove: () => void;
-  onRefused: () => void;
-  t: T;
-}) {
-  const glyph = device.kind === 'mobile' ? <IconPhone /> : device.kind === 'extension' ? <IconBrowser /> : <IconFleet />;
-  return (
-    <li className="flex min-h-11 flex-wrap items-center gap-x-2.5 gap-y-1.5 rounded-[var(--radius-control)] bg-stone-surface2 px-3 py-1.5">
-      <span className="shrink-0 text-accentGlyph [&>svg]:h-4.5 [&>svg]:w-4.5">{glyph}</span>
-      <span className="flex min-w-24 flex-1 flex-col">
-        <span className="truncate text-sm font-medium text-stone-text">{device.name || device.id}</span>
-        <span className="glim-num text-xs text-stone-textMuted">{t('pairing.fingerprint', { fingerprint: device.fingerprint })}</span>
-      </span>
-      <span className="glim-eyebrow shrink-0 tracking-[.12em]">
-        {APP_KIND[device.kind] ? t(APP_KIND[device.kind]) : t('pairing.pendingInstance')}
-      </span>
-      <span className="flex shrink-0 items-center gap-2">
-        <RemovalButton
-          removal={{ kind: 'refuse', id: device.id, name: device.name || device.id }}
-          disabled={busy}
-          onRemoved={onRefused}
-        />
-        <Button
-          kind="primary"
-          icon={<IconConfirm width={14} height={14} />}
-          className="px-2.5 text-xs"
-          disabled={busy}
-          onClick={onApprove}
-        >
-          {t('pairing.approve')}
-        </Button>
-      </span>
-    </li>
-  );
-}
+const routeOf = (m: GroupMember) => (m.direct ? 'lan' : m.linked ? 'yggdrasil' : 'relay');
 
 function WaitRow({ text, seconds }: { text: string; seconds?: number }) {
   return (
-    <div className="flex items-center gap-1.5 rounded-[var(--radius-control)] bg-stone-surface2 px-3 py-2.5 text-sm text-stone-textSub">
-      <span className="me-1.5 flex shrink-0 gap-1.5" aria-hidden="true">
+    <div className="flex items-center gap-3 border-t border-stone-border/60 pt-3 text-sm text-stone-textSub">
+      <span className="flex shrink-0 gap-1" aria-hidden="true">
         {[0, 1, 2].map((i) => (
           <span key={i} className="glim-live h-1.5 w-1.5 rounded-full bg-accentInk" style={{ animationDelay: `${i * 200}ms` }} />
         ))}
       </span>
       <span>{text}</span>
-      {seconds !== undefined && <span className="glim-num">{clock(seconds)}</span>}
+      {seconds !== undefined && <span className="glim-num ms-auto text-xs text-stone-textMuted">{clock(seconds)}</span>}
     </div>
   );
 }
@@ -154,9 +52,8 @@ export function GroupCard({
 }) {
   const { t } = useT();
   const { toast } = useToast();
-  const net = useNetHover<HTMLDivElement>();
+  const compact = usePhoneLayout();
   const [approving, setApproving] = useState(false);
-  // Which build this instance is, for the badge on its node.
   const [ownKind, setOwnKind] = useState('');
 
   useEffect(() => {
@@ -165,7 +62,7 @@ export function GroupCard({
       .catch(() => {});
   }, []);
 
-  const removeButton = (r: Removal) => <RemovalButton removal={r} onRemoved={onRefresh} />;
+  const removeButton = (r: Removal) => <RemovalButton removal={r} disabled={approving} inRow onRemoved={onRefresh} />;
 
   async function approve(id: string) {
     setApproving(true);
@@ -179,166 +76,115 @@ export function GroupCard({
     }
   }
 
-  const route = (m: GroupMember) => (m.direct ? t('pairing.direct') : t('pairing.viaRelay'));
-  const kind = (a: GroupApp) => (APP_KIND[a.deployment] ? t(APP_KIND[a.deployment]) : undefined);
-
-  // A device waiting for approval is listed once, under the approval, and is
-  // no member of the net until it has one.
+  // A device waiting for approval is listed once, under the approval.
   const waiting = new Set(group.pending.map((p) => p.id));
   const members = group.members.filter((m) => !waiting.has(m.id));
   const apps = group.apps.filter((a) => !waiting.has(a.id));
   const away = group.away.filter((m) => !members.some((there) => there.id === m.id));
-  const notReachable = <StatePill label={t('instances.notReachable')} tone="neutral" />;
-
-  const nodes: NetNode[] = [
-    ...members.map(
-      (m): NetNode => ({
-        key: `member:${m.id}`,
-        deployment: m.deployment,
-        name: m.name || m.id,
-        sub: route(m),
-        relay: !m.direct,
-      }),
-    ),
-    ...away.map(
-      (m): NetNode => ({
-        key: `member:${m.id}`,
-        deployment: m.deployment,
-        name: m.name || m.id,
-        sub: t('instances.notReachable'),
-        dim: true,
-      }),
-    ),
-    ...apps.map(
-      (a): NetNode => ({
-        key: `app:${a.id}`,
-        deployment: a.deployment,
-        name: a.name || a.id,
-        sub: kind(a) ?? '',
-        dim: !a.connected && !pairedBetweenCalls(a),
-        // A phone and an extension reach the group through the relay alone.
-        relay: true,
-      }),
-    ),
-  ];
-
-  const pill = stage === 'unpaired' ? null : STAGE_PILL[stage];
-  const own =
-    pill &&
-    (pill.tone === 'ok' ? <OkState parts={[t(pill.key)]} /> : <StatePill label={t(pill.key)} tone={pill.tone} />);
-
-  const list = (
-    <div className="flex min-w-0 flex-col gap-2">
-      {group.awaiting && <WaitRow text={t('pairing.awaiting')} />}
-      {group.pending.length > 0 && (
-        <section className="flex flex-col gap-2" data-testid="pending">
-          <span className="flex items-center gap-1.5 text-xs font-semibold text-stone-textSub">
-            {t('pairing.pendingTitle')}
-            <InfoBubble tip={t('pairing.pendingTip')} />
-          </span>
-          <ul className="flex flex-col gap-2">
-            {group.pending.map((p) => (
-              <PendingRow
-                key={p.id}
-                device={p}
-                busy={approving}
-                t={t}
-                onApprove={() => void approve(p.id)}
-                onRefused={onRefresh}
-              />
-            ))}
-          </ul>
-        </section>
-      )}
-      <ul className="flex flex-col gap-2" data-testid="members" data-new="pairing-group">
-        <Row
-          entry={SELF_KEY}
-          hot={net.hot === SELF_KEY}
-          glyph={<IconFleet />}
-          name={group.name}
-          tag={t('instances.thisInstance')}
-          state={own && <span data-testid="pair-state" className="inline-flex">{own}</span>}
-        />
-        {members.map((m) => (
-          <Row
-            key={m.id}
-            entry={`member:${m.id}`}
-            hot={net.hot === `member:${m.id}`}
-            glyph={<IconFleet />}
-            name={m.name || m.id}
-            state={<OkState parts={[t('pairing.paired'), route(m)]} />}
-            action={removeButton({ kind: 'member', id: m.id, name: m.name || m.id })}
-          />
-        ))}
-        {away.map((m) => (
-          <Row
-            key={m.id}
-            entry={`member:${m.id}`}
-            hot={net.hot === `member:${m.id}`}
-            glyph={<IconFleet />}
-            name={m.name || m.id}
-            state={notReachable}
-            action={removeButton({ kind: 'member', id: m.id, name: m.name || m.id })}
-          />
-        ))}
-        {apps.map((a) => (
-          <Row
-            key={a.id}
-            entry={`app:${a.id}`}
-            hot={net.hot === `app:${a.id}`}
-            glyph={a.deployment === 'extension' ? <IconBrowser /> : <IconPhone />}
-            name={a.name || a.id}
-            tag={kind(a)}
-            state={
-              pairedBetweenCalls(a) ? (
-                <span className="inline-flex items-center gap-1.5">
-                  <OkState parts={[t('instances.paired')]} />
-                  <InfoBubble tip={t('instances.extensionPairedTip')} />
-                </span>
-              ) : a.connected ? (
-                reached(true, t)
-              ) : (
-                notReachable
-              )
-            }
-            action={removeButton({ kind: 'app', id: a.id, name: a.name || a.id })}
-          />
-        ))}
-      </ul>
-      <BehindList devices={group.behind} onRemoved={onRefresh} />
-      {group.fingerprint && (
-        <p className="flex items-center gap-1.5 px-3 text-xs text-stone-textMuted" data-testid="own-key">
-          <span className="glim-num">{t('pairing.ownKey', { fingerprint: group.fingerprint })}</span>
-          <InfoBubble tip={t('pairing.ownKeyTip')} />
-        </p>
-      )}
-      {stage === 'new' ? (
-        <WaitRow text={t('pairing.waitNext')} />
-      ) : stage === 'searching' ? (
-        <WaitRow text={t('pairing.searching')} seconds={joinedAgo} />
-      ) : stage === 'gone' ? (
-        <WaitRow text={t('pairing.searching')} />
-      ) : null}
-    </div>
-  );
+  const badge = stage !== 'unpaired' && stage !== 'paired' ? STAGE_BADGE[stage] : null;
 
   return (
-    <Card hue={hue} className="flex flex-col gap-4">
+    <Card hue={hue} className="flex flex-col gap-5">
       <SectionTitle hint={t('pairing.groupHint')}>{t('instances.title')}</SectionTitle>
-      {nodes.length > 0 ? (
-        <div {...net.scope} className="grid grid-cols-1 items-center gap-x-7 gap-y-3 min-[1101px]:grid-cols-[minmax(0,1fr)_minmax(0,24rem)]">
-          {list}
-          <GroupNet
-            self={{ name: group.name, sub: t('instances.thisInstance'), deployment: ownKind }}
-            nodes={nodes}
-            hot={net.hot}
-            onPick={net.pick}
-            alt={t('pairing.netAlt')}
-          />
+      {group.awaiting && (
+        <div role="status">
+          <Notice tone="warn">{t('pairing.awaiting')}</Notice>
         </div>
-      ) : (
-        list
       )}
+      {group.pending.length > 0 && (
+        <div data-testid="pending">
+          <SubCard label={t('pairing.pendingTitle')} hint={t('pairing.pendingTip')} className="gap-3">
+            {group.pending.map((p) => (
+              <InstanceRow
+                key={p.id}
+                name={p.name || p.id}
+                deployment={p.kind === 'instance' ? group.members.find((m) => m.id === p.id)?.deployment : p.kind}
+                note={t('pairing.fingerprint', { fingerprint: p.fingerprint })}
+                buttons={
+                  <>
+                    {removeButton({ kind: 'refuse', id: p.id, name: p.name || p.id })}
+                    <RowButton
+                      compact={compact}
+                      button={{
+                        id: 'approve',
+                        label: t('pairing.approve'),
+                        icon: <IconConfirm />,
+                        disabled: approving,
+                        onClick: () => void approve(p.id),
+                      }}
+                    />
+                  </>
+                }
+              />
+            ))}
+          </SubCard>
+        </div>
+      )}
+      <BehindList devices={group.behind} onRemoved={onRefresh} />
+      <div className="flex min-w-0 flex-col gap-3">
+        <div className="flex min-w-0 flex-col gap-3" data-testid="members" data-new="pairing-group">
+          <InstanceRow
+            name={group.name}
+            deployment={ownKind}
+            badges={<Badge>{t('instances.thisInstance')}</Badge>}
+            state={
+              badge && (
+                <span data-testid="pair-state" className="inline-flex">
+                  <Badge tone={badge.tone}>{t(badge.key)}</Badge>
+                </span>
+              )
+            }
+            note={
+              group.fingerprint && (
+                <span className="inline-flex items-center gap-1.5" data-testid="own-key">
+                  <span className="glim-num">{t('pairing.ownKey', { fingerprint: group.fingerprint })}</span>
+                  <InfoBubble tip={t('pairing.ownKeyTip')} />
+                </span>
+              )
+            }
+          />
+          {members.map((m) => (
+            <InstanceRow
+              key={m.id}
+              name={m.name || m.id}
+              deployment={m.deployment}
+              badges={<RouteBadge route={routeOf(m)} />}
+              buttons={removeButton({ kind: 'member', id: m.id, name: m.name || m.id })}
+            />
+          ))}
+          {away.map((m) => (
+            <InstanceRow
+              key={m.id}
+              name={m.name || m.id}
+              deployment={m.deployment}
+              state={<AwayBadge />}
+              lastSeen={m.lastSeen}
+              buttons={removeButton({ kind: 'member', id: m.id, name: m.name || m.id })}
+            />
+          ))}
+          {apps.map((a) => {
+            // An extension is there only while it makes a call.
+            const gone = !a.connected && !pairedBetweenCalls(a);
+            return (
+              <InstanceRow
+                key={a.id}
+                name={a.name || a.id}
+                deployment={a.deployment}
+                // A phone and an extension reach the group through the relay alone.
+                badges={a.connected && <RouteBadge route="relay" />}
+                state={gone && <AwayBadge />}
+                lastSeen={gone ? a.lastSeen : undefined}
+                buttons={removeButton({ kind: 'app', id: a.id, name: a.name || a.id })}
+              />
+            );
+          })}
+        </div>
+        {stage === 'new' ? (
+          <WaitRow text={t('pairing.waitNext')} />
+        ) : stage !== 'paired' && stage !== 'unpaired' ? (
+          <WaitRow text={t('pairing.searching')} seconds={stage === 'searching' ? joinedAgo : undefined} />
+        ) : null}
+      </div>
     </Card>
   );
 }

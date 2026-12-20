@@ -320,6 +320,8 @@ function TipBox({ tip, children }: { tip: TooltipHandle<HTMLButtonElement>; chil
  * ConfirmButton is the button of an action that cannot be undone. Its first
  * press turns its words into GlimStone's question for the verb, such as
  * "Really delete?", in the app's language, and only the second press does it.
+ * At rest it looks like the buttons beside it. Only the answer of a window
+ * wears the accent.
  */
 export function ConfirmButton({
   verb,
@@ -328,6 +330,7 @@ export function ConfirmButton({
   icon,
   disabled,
   compact,
+  tone = 'neutral',
   hue,
   shake = 0,
   onConfirm,
@@ -340,6 +343,7 @@ export function ConfirmButton({
   disabled?: boolean;
   /** Its glyph alone at rest, for a row short of room, and its question in words. */
   compact?: boolean;
+  tone?: 'neutral' | 'accent';
   /** Its own palette position, as on IconBadge. */
   hue?: number;
   /** The caller's failure counter, as on Button. */
@@ -366,6 +370,7 @@ export function ConfirmButton({
         fit
         compact={compact}
         disabled={disabled}
+        className={tone === 'neutral' ? 'glim-confirm-button--quiet' : undefined}
         onConfirm={onConfirm}
       />
     </span>

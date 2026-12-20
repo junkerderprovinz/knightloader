@@ -300,7 +300,6 @@ export const gl: Dict = {
   'pairing.checkAgain': 'Comprobar de novo',
   'pairing.pendingTitle': 'Agardando aprobación',
   'pairing.pendingTip': 'Estes dispositivos introduciron as doce palabras, pero non poden facer nada no grupo ata que os aprobes. Aproba só dispositivos que recoñezas. A túa decisión vale en todas as instancias do grupo.',
-  'pairing.pendingInstance': 'Instancia',
   'pairing.behindTitle': 'Non viñeron',
   'pairing.behindTip': 'Estes dispositivos estaban emparellados antes do traslado á fortaleza, pero non a seguiron en 30 días, así que o emparellamento antigo pechouse. Para levar un contigo, introduce nel a frase da fortaleza. Se xa non o usas, simplemente quítao.',
   'pairing.fingerprint': 'Chave {fingerprint}',

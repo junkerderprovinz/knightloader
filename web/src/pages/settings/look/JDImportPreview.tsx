@@ -108,6 +108,7 @@ export function JDImportPreviewDialog({
               verb="overwrite"
               label={applyLabel}
               icon={<IconApply />}
+              tone="accent"
               onConfirm={() => onApply([...picked])}
               disabled={busy}
             />

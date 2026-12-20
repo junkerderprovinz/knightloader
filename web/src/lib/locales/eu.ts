@@ -300,7 +300,6 @@ export const eu: Dict = {
   'pairing.checkAgain': 'Egiaztatu berriro',
   'pairing.pendingTitle': 'Onarpenaren zain',
   'pairing.pendingTip': 'Gailu hauek hamabi hitzak sartu dituzte, baina ezin dute ezer egin taldean zuk onartu arte. Onartu ezagutzen dituzun gailuak bakarrik. Zure erabakia taldeko instantzia guztietan da baliozkoa.',
-  'pairing.pendingInstance': 'Instantzia',
   'pairing.behindTitle': 'Ez dira etorri',
   'pairing.behindTip': 'Gailu hauek gotorlekura joan aurretik zeuden parekatuta, baina ez dute 30 egunean jarraitu, eta beraz parekatze zaharra itxi egin da. Bat ekartzeko, idatzi bertan gotorlekuaren esaldia. Gehiago erabiltzen ez baduzu, kendu besterik ez.',
   'pairing.fingerprint': 'Gakoa {fingerprint}',

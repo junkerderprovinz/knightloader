@@ -300,7 +300,6 @@ export const zh: Dict = {
   'pairing.checkAgain': '重新检查',
   'pairing.pendingTitle': '等待批准',
   'pairing.pendingTip': '这些设备已输入十二个词，但在你批准之前无法在组内做任何事。只批准你认得的设备。你的决定对组内每个实例都有效。',
-  'pairing.pendingInstance': '实例',
   'pairing.behindTitle': '没有跟过来',
   'pairing.behindTip': '这些设备在迁入堡垒之前已配对，但没有在 30 天内跟过来，所以旧的配对已关闭。要带上其中一台，请在它上面输入堡垒口令。如果你不再使用它，直接移除即可。',
   'pairing.fingerprint': '密钥 {fingerprint}',

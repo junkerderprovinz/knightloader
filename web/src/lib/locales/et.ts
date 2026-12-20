@@ -300,7 +300,6 @@ export const et: Dict = {
   'pairing.checkAgain': 'Kontrolli uuesti',
   'pairing.pendingTitle': 'Ootab kinnitust',
   'pairing.pendingTip': 'Need seadmed sisestasid kaksteist sõna, kuid ei saa grupis midagi teha enne, kui sa need kinnitad. Kinnita ainult seadmeid, mida tunned. Sinu otsus kehtib grupi igas eksemplaris.',
-  'pairing.pendingInstance': 'Eksemplar',
   'pairing.behindTitle': 'Ei tulnud kaasa',
   'pairing.behindTip': 'Need seadmed olid enne kindlusesse kolimist seotud, kuid ei järgnenud 30 päeva jooksul, seega vana sidumine on suletud. Ühe kaasa võtmiseks sisesta sellel kindluse fraas. Kui sa seda enam ei kasuta, eemalda see lihtsalt.',
   'pairing.fingerprint': 'Võti {fingerprint}',

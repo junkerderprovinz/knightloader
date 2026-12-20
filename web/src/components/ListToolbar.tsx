@@ -381,6 +381,7 @@ function ConfirmRemove({
             verb={erase ? 'delete' : 'remove'}
             label={t(erase ? 'remove.withFiles' : 'remove.fromList')}
             icon={erase ? <IconTrashFiles /> : <IconTrash />}
+            tone="accent"
             onConfirm={() => onConfirm(erase)}
           />
         </>
