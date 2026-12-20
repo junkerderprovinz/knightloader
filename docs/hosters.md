@@ -200,7 +200,7 @@ KnightLoader downloads from these 104 hosters with clients of its own and unlock
 | StreamWish | `embedwish.com`, `audinifer.com`, `auvexiug.com`, `awish.pro`, `cloudwish.xyz`, `davioad.com`, `dumbalag.com`, `dwish.pro`, `gdplry.online`, `guxhag.com`, `habetar.com`, `hailindihg.com`, `hanerix.com`, `haxloppd.com`, `hgcloud.to`, `hglamioz.com`, `hglink.to`, `hgplaycdn.com`, `hgplayer.sbs`, `hlsflex.com`, `huntrexus.com`, `jwplayerhls.com`, `kravaxxa.com`, `masukestin.com`, `medixiru.com`, `niramirus.com`, `playerwish.com`, `playnixes.com`, `rapidplayers.com`, `recordplay.biz`, `streamhg.com`, `streamwish.com`, `streamwish.to`, `swiftplayers.com`, `tryzendm.com`, `ultpreplayer.com`, `vibuxer.com`, `vidcloud.top`, `wishembed.pro`, `wishonly.site`, `xenolyzb.com`, `yuguaab.com`, `zuvioeb.com` | No | No |
 | SwissTransfer | `swisstransfer.com` | No | No |
 | TezFiles | `tezfiles.com`, `publish2.me` | Yes | Yes |
-| Turbobit | `turbobit.net`, `torbobit.net`, `tourbobit.net`, `trbbt.net`, `trbt.cc`, `turb.cc`, `turb.pw`, `turb.to`, `turbo.to`, `turbobif.com`, `turbobit.cc`, `wayupload.com` | Yes | Yes |
+| Turbobit | `turbobit.net`, `torbobit.net`, `tourbobit.net`, `trbbt.net`, `trbt.cc`, `turb.cc`, `turb.pw`, `turb.to`, `turbo.to`, `turbobif.com`, `turbobit.cc`, `turbobita.net`, `turboget.net`, `wayupload.com` | Yes | Yes |
 | UbiqFile | `ubiqfile.com` | Yes | Yes |
 | Up-4ever | `up-4ever.net`, `up-4.net`, `up-4ever.com`, `up-4ever.org`, `upload-4ever.com` | Yes | Yes |
 | Upbolt | `upbolt.to` | No | No |

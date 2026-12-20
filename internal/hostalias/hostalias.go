@@ -188,6 +188,8 @@ var canonical = map[string]string{
 	"turbobif.com":  "turbobit.net",
 	"torbobit.net":  "turbobit.net",
 	"tourbobit.net": "turbobit.net",
+	"turbobita.net": "turbobit.net",
+	"turboget.net":  "turbobit.net",
 	"wayupload.com": "turbobit.net",
 
 	"hil.to":   "hitfile.net",

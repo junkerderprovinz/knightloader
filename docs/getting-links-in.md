@@ -788,9 +788,9 @@ JDownloader. KnightLoader signs in the way the site's own pages do, asks for
 the download link and fetches the file over as many connections as you have
 set. Turbobit links work under `turbobit.net`, `turbobit.cc`, `turb.to`,
 `turb.cc`, `turb.pw`, `turbo.to`, `trbt.cc`, `trbbt.net`, `turbobif.com`,
-`torbobit.net`, `tourbobit.net` and `wayupload.com`, Hitfile links under
-`hitfile.net`, `hil.to`, `hitf.to`, `hitf.cc`, `htfl.net`, `htfl.to` and
-`htfl.cc`. The login stays with KnightLoader and is not handed to
+`torbobit.net`, `tourbobit.net`, `turbobita.net`, `turboget.net` and
+`wayupload.com`, Hitfile links under `hitfile.net`, `hil.to`, `hitf.to`,
+`hitf.cc`, `htfl.net`, `htfl.to` and `htfl.cc`. The login stays with KnightLoader and is not handed to
 JDownloader. KnightLoader keeps the session for as long as the site accepts
 it, because signing in too often makes the site ask for a captcha. When it
 does, the phone app or one of your captcha accounts can answer it. The
