@@ -279,6 +279,15 @@ TLS-ALPN-01: no reverse proxy, no certbot, no renewal cron, and no port 80. The
 challenge completes inside a handshake on 443, so the firewall in front of it
 opens one port.
 
+The project relay carries up to 5 MB/s and 2 GB a day for each group, since
+all groups share it. Only what goes through the relay counts. Instances on one
+network use none of it, and neither do instances that connect to each other
+straight through their routers. KnightLoader needs little of the allowance:
+its instances exchange lists, links and the pages of a remote window, and each
+one fetches its downloads itself. Your own relay has no limit unless you set
+one with `PARLEYPORT_BRIDGE_RATE`, `PARLEYPORT_BRIDGE_DAILY` or
+`PARLEYPORT_BRIDGE_MONTHLY`.
+
 `PARLEYPORT_DOMAIN` takes a comma-separated list, and the certificate covers
 every name in it. That is for one situation and it is worth knowing before you
 need it: moving a relay to a new address. Old clients keep dialling the old
