@@ -483,9 +483,9 @@ func TestUndoingARemovalFromTheListLetsTheSharedFolderGoAgain(t *testing.T) {
 	}
 }
 
-// The confirmation asks the server what a removal with files would take of
-// what the selection unpacked, and that is what the removal deletes.
-func TestTheUnpackedWeightIsWhatARemovalWithFilesDeletes(t *testing.T) {
+// What the confirmation counts of what the selection unpacked is what the
+// removal deletes.
+func TestUnpackedFilesWeighWhatARemovalWithFilesDeletes(t *testing.T) {
 	collect := t.TempDir()
 	a, base := unpackedApp(t, t.TempDir(), func(s *settings.Settings, _ string) {
 		s.ExtractTo, s.ExtractCollision = collect, "overwrite"
@@ -494,6 +494,11 @@ func TestTheUnpackedWeightIsWhatARemovalWithFilesDeletes(t *testing.T) {
 	downloadedZip(t, a, "2", filepath.Join(base, "second", "release.zip"), "two.txt")
 	downloadedZip(t, a, "3", filepath.Join(base, "third", "other.zip"), "three.txt")
 	unpack(t, a, "1", "2", "3")
+	for _, archive := range []string{"first/release.zip", "second/release.zip", "third/other.zip"} {
+		if err := os.Remove(filepath.Join(base, archive)); err != nil {
+			t.Fatal(err)
+		}
+	}
 	size := func(path string) int64 {
 		fi, err := os.Stat(path)
 		if err != nil {
@@ -516,18 +521,18 @@ func TestTheUnpackedWeightIsWhatARemovalWithFilesDeletes(t *testing.T) {
 		{"in either order", []string{"2", "1"}, 2, one + two},
 		{"a folder of its own goes", []string{"3"}, 1, three},
 	} {
-		if files, bytes := a.UnpackedWeight(c.ids); files != c.files || bytes != c.bytes {
+		if files, bytes := a.DiskWeight(c.ids); files != c.files || bytes != c.bytes {
 			t.Errorf("%s: %v weighs %d files, %d bytes, want %d, %d", c.name, c.ids, files, bytes, c.files, c.bytes)
 		}
 	}
 
 	fileBytes(t, filepath.Join(collect, "other", "mine.txt"), 3)
-	if files, _ := a.UnpackedWeight([]string{"3"}); files != 0 {
+	if files, _ := a.DiskWeight([]string{"3"}); files != 0 {
 		t.Errorf("a folder holding a file of the user's weighs %d files, want none: it stays", files)
 	}
 
 	downloadedZip(t, a, "4", filepath.Join(collect, "release", "next.zip"), "four.txt")
-	if files, bytes := a.UnpackedWeight([]string{"1", "2"}); files != 1 || bytes != two {
+	if files, bytes := a.DiskWeight([]string{"1", "2"}); files != 1 || bytes != two {
 		t.Errorf("with another download's file in the folder, %d files, %d bytes go, want only two.txt: the folder stays", files, bytes)
 	}
 }

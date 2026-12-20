@@ -162,7 +162,7 @@ export function useCommandContext(surface: CommandSurface): CommandContext {
       selection: list ? [...list.selected] : [],
       visible: list ? [...list.visible] : [],
       setSelection: page?.setSelection ?? (() => {}),
-      removeSelected: page?.removal ? page.removal.removeNow : () => {},
+      removeSelected: page?.removal ? page.removal.remove : () => {},
       cleanup: page?.cleanup ? { classes: page.cleanup.classes, preview: page.cleanup.preview } : NO_CLEANUP,
       openFilePicker: page?.openFilePicker ?? (() => {}),
       openSearch: page?.openSearch ?? (() => {}),

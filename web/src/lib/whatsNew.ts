@@ -63,6 +63,7 @@ export const RELEASES: Release[] = [
       { id: 'more-hosters', text: 'whatsnew.change.moreHosters' },
       { id: 'phone-window', text: 'whatsnew.change.phoneWindow' },
       { id: 'ask-again', text: 'whatsnew.change.askAgain' },
+      { id: 'remove-files', text: 'whatsnew.change.removeFiles' },
     ],
   },
   {

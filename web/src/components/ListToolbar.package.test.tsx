@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { Task } from '../lib/api';
 import { I18nProvider } from '../lib/i18n';
-import { ListMenu, type Removal } from './ListToolbar';
+import { ListMenu } from './ListToolbar';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -58,7 +58,7 @@ describe('moving downloads into a package from the list menu', () => {
             all={[task]}
             selected={new Set([task.id])}
             base="/api/instances/nas"
-            removal={{ removeNow: async () => {}, ask: () => {} } as unknown as Removal}
+            removal={{ remove: async () => {}, dialog: null }}
             queue={{ choices: [], stopMark: '', mark: async () => {} }}
           />
         </I18nProvider>,

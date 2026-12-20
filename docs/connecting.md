@@ -361,9 +361,10 @@ that instance's own web interface"; a path no route serves answers 404.
 
 Some things stay with the instance's owner even on the allowed routes. A
 member picks a download folder only inside the download folder or a
-category's folder, removes rows but never erases the files behind them, and
-reads the tasks without their archive and download passwords, without a
-sign-in or a passkey inside a link, and with each tracker cut to its host.
+category's folder, removes rows but erases the files behind them only from an
+approved phone, where the app asks first, and reads the tasks without their
+archive and download passwords, without a sign-in or a passkey inside a link,
+and with each tracker cut to its host.
 Approving, refusing and removing a device start on an instance's own Pairing
 page. The other instances take such a decision only from an instance that
 signs with an approved key, so a phone or the extension cannot approve,

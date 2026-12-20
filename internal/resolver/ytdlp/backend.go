@@ -2070,13 +2070,29 @@ func Discard(taskID string, folders, paths []string, inUse func(taskID, path str
 		if inUse != nil && inUse(taskID, p) {
 			continue
 		}
-		gone := append([]string{p, p + ".part", p + ".ytdl", tempPath(p)}, fragmentFiles(p)...)
-		for _, f := range gone {
+		for _, f := range writtenFor(p) {
 			if err := os.Remove(f); err != nil && !errors.Is(err, fs.ErrNotExist) {
 				log.Printf("could not delete %s: %v (task %s)", f, err, taskID)
 			}
 		}
 	}
+}
+
+// Leftovers lists what Discard deletes for the same folders and paths, whether
+// or not it is on disk.
+func Leftovers(folders, paths []string) []string {
+	var out []string
+	for _, p := range paths {
+		if slices.ContainsFunc(folders, func(f string) bool { return inFolder(f, p) }) {
+			out = append(out, writtenFor(p)...)
+		}
+	}
+	return out
+}
+
+// writtenFor is p and what yt-dlp writes beside it on the way there.
+func writtenFor(p string) []string {
+	return append([]string{p, p + ".part", p + ".ytdl", tempPath(p)}, fragmentFiles(p)...)
 }
 
 // tempPath is the name yt-dlp's post-processors write to before replacing p.

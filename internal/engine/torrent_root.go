@@ -103,9 +103,24 @@ func placeOf(dir, root string) torrentRoot {
 // inside the torrent. Only those files go, finished or still being written,
 // with the folders they leave empty.
 func DeleteTorrentFiles(dir, root string, paths []string) {
-	if root == "" {
-		return
+	if root != "" {
+		leftAt(dir, root, paths).remove()
 	}
+}
+
+// TorrentFiles lists the files DeleteTorrentFiles deletes for the same
+// arguments, whether or not they are on disk.
+func TorrentFiles(dir, root string, paths []string) []string {
+	r := leftAt(dir, root, paths)
+	var out []string
+	for _, rel := range r.files {
+		out = append(out, r.onDisk(rel)...)
+	}
+	return out
+}
+
+// leftAt is the place of a torrent that landed at root, with its files.
+func leftAt(dir, root string, paths []string) torrentRoot {
 	r := placeOf(dir, root)
 	if fi, err := os.Lstat(root); err == nil && fi.IsDir() {
 		for _, p := range paths {
@@ -114,7 +129,14 @@ func DeleteTorrentFiles(dir, root string, paths []string) {
 	} else {
 		r.files = []string{filepath.Base(root)}
 	}
-	r.remove()
+	return r
+}
+
+// onDisk is where the file rel of the torrent is, finished or still being
+// written.
+func (r torrentRoot) onDisk(rel string) []string {
+	p := filepath.Join(r.dir, filepath.FromSlash(rel))
+	return []string{p, p + ".part"}
 }
 
 // expectedName is the name a torrent's folder or file will have, as far as
@@ -299,7 +321,7 @@ func (r torrentRoot) remove() {
 	folders := map[string]bool{}
 	for _, rel := range r.files {
 		p := filepath.Join(r.dir, filepath.FromSlash(rel))
-		for _, f := range []string{p, p + ".part"} {
+		for _, f := range r.onDisk(rel) {
 			if err := removeSoon(f); err != nil {
 				log.Printf("could not delete %s: %v", f, err)
 			}

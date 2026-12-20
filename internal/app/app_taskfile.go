@@ -95,19 +95,24 @@ func (a *App) ownFileLocked(t *core.Task) leftover {
 			shared = append(shared, sidecarsOf(other)...)
 		}
 	}
-	size := t.Size
-	// A server that sent no length leaves Size unknown, and a finished
-	// download's byte count is then the length of its file.
-	if size == 0 && t.Status == core.StatusDone {
-		size = t.Loaded
-	}
-	l := leftover{path: t.File, size: size, empty: size == 0 && t.Status == core.StatusDone}
+	l := leftoverOf(t)
 	for _, s := range sidecarsOf(t) {
 		if !slices.ContainsFunc(shared, func(o string) bool { return mayBeOneFile(o, s) }) {
 			l.sidecars = append(l.sidecars, s)
 		}
 	}
 	return l
+}
+
+// leftoverOf is t's recorded file without its sidecars, whoever else uses it.
+func leftoverOf(t *core.Task) leftover {
+	size := t.Size
+	// A server that sent no length leaves Size unknown, and a finished
+	// download's byte count is then the length of its file.
+	if size == 0 && t.Status == core.StatusDone {
+		size = t.Loaded
+	}
+	return leftover{path: t.File, size: size, empty: size == 0 && t.Status == core.StatusDone}
 }
 
 // sidecarsOf lists the files that describe t's recorded file (see
@@ -134,13 +139,18 @@ func (a *App) usedByOther(id, path string) bool {
 
 // usedByOtherLocked is usedByOther for a caller that holds a.mu.
 func (a *App) usedByOtherLocked(id, path string) bool {
-	same := func(p string) bool { return mayBeOneFile(p, path) }
 	for other, t := range a.tasks {
-		if other != id && (same(t.File) || slices.ContainsFunc(t.WorkFiles, same)) {
+		if other != id && uses(t, path) {
 			return true
 		}
 	}
 	return false
+}
+
+// uses reports whether path is t's file or among what yt-dlp wrote for it.
+func uses(t *core.Task, path string) bool {
+	same := func(p string) bool { return mayBeOneFile(p, path) }
+	return same(t.File) || slices.ContainsFunc(t.WorkFiles, same)
 }
 
 // intact reports whether the file at the leftover's path is still the one its
@@ -237,18 +247,32 @@ func (a *App) torrentLeftoverLocked(t *core.Task) torrentLeftover {
 // none, so of it only a single file goes, never a folder that could hold
 // anything else.
 func (l torrentLeftover) drop() {
+	if l.root != "" {
+		engine.DeleteTorrentFiles(l.dir, l.root, l.named())
+	}
+}
+
+// files lists what drop deletes.
+func (l torrentLeftover) files() []string {
 	if l.root == "" {
-		return
+		return nil
 	}
-	paths := l.paths
-	if paths == nil {
-		if md, err := (torrent.Resolver{}).Describe(l.uri); err == nil {
-			for _, f := range md.Files {
-				paths = append(paths, f.Path)
-			}
-		}
+	return engine.TorrentFiles(l.dir, l.root, l.named())
+}
+
+func (l torrentLeftover) named() []string {
+	if l.paths != nil {
+		return l.paths
 	}
-	engine.DeleteTorrentFiles(l.dir, l.root, paths)
+	md, err := (torrent.Resolver{}).Describe(l.uri)
+	if err != nil {
+		return nil
+	}
+	var paths []string
+	for _, f := range md.Files {
+		paths = append(paths, f.Path)
+	}
+	return paths
 }
 
 // usenetPartLocked is the part file of a task from the own Usenet servers, for

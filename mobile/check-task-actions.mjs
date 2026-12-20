@@ -14,7 +14,18 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const actions = await import(pathToFileURL(join(here, 'src', 'api', 'taskActions.ts')).href);
-const { offeredActions, actionCall, retryFailedCall, undoCall, sharedPriority, ACTION_LABELS, PRIORITY_KEYS } = actions;
+const {
+  offeredActions,
+  actionCall,
+  cannotWeigh,
+  removeCall,
+  retryFailedCall,
+  undoCall,
+  weighCall,
+  sharedPriority,
+  ACTION_LABELS,
+  PRIORITY_KEYS,
+} = actions;
 
 const problems = [];
 const expect = (what, got, want) => {
@@ -121,6 +132,10 @@ expect('to the top', call('moveTop'), { path: '/queue/move', body: { ids, where:
 expect('to the bottom', call('moveBottom'), { path: '/queue/move', body: { ids, where: 'bottom' } });
 expect('a priority', call('priority', 3), { path: '/queue/priority', body: { ids, priority: 3 } });
 expect('remove keeps the files', call('remove'), { path: '/tasks/delete', body: { ids, files: false } });
+expect('removing with the files says so', removeCall(ids, true), { path: '/tasks/delete', body: { ids, files: true } });
+expect('the weighing names the links', weighCall(ids), { path: '/tasks/disk-weight', body: { ids } });
+expect('an instance without the weighing keeps its files', [403, 404, 405].map(cannotWeigh), [true, true, true]);
+expect('a weighing that failed is an error', [401, 409, 500, 502].map(cannotWeigh), [false, false, false, false]);
 expect('reset failed names no link, which means all failed', retryFailedCall, { path: '/tasks/restart', body: { ids: [] } });
 expect('undo', undoCall('tok'), { path: '/tasks/undo-delete', body: { token: 'tok' } });
 
@@ -131,6 +146,8 @@ const calls = [
   ...Object.keys(ACTION_LABELS).map((id) => actionCall({ id, ids }, 0)),
   retryFailedCall,
   undoCall('tok'),
+  removeCall(ids, true),
+  weighCall(ids),
 ];
 for (const c of calls) {
   if (!allowed.has(`POST /api${c.path}`)) problems.push(`POST /api${c.path} is not on the relay's allow-list`);
@@ -140,8 +157,8 @@ for (const status of ['StatusDone', 'StatusExtracting']) {
     problems.push(`group_routes.go lets a member restart a link in ${status}, which the app relies on the instance refusing`);
   }
 }
-if (!/"POST \/api\/tasks\/delete": func[\s\S]*?return !b\.Files/.test(routes)) {
-  problems.push('group_routes.go lets a member erase files with a removal, which the app relies on the relay refusing');
+if (!/"POST \/api\/tasks\/delete": func[\s\S]*?return !b\.Files \|\| fromPhone\(r\)/.test(routes)) {
+  problems.push('group_routes.go has to let a phone, and no other member, erase files with a removal');
 }
 
 // The state sets are the web's, which check-queue-reach.mjs holds to the server.

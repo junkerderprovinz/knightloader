@@ -1755,19 +1755,19 @@ export const startSeeding = async (ids: string[], base = '/api') =>
 export const deleteTasks = async (ids: string[], withFiles = false, base = '/api') =>
   json<BulkResult>(await ok(await post(`${base}/tasks/delete`, { ids, files: withFiles })));
 
-/** UnpackedWeight is how much of what unpacking wrote a removal with files erases. */
-export interface UnpackedWeight {
+/** DiskWeight is how much a removal with files erases. */
+export interface DiskWeight {
   files: number;
   bytes: number;
 }
 
 /**
- * unpackedWeight asks what removing a selection with its files would erase of
- * what unpacking wrote. Which of it stays is the server's rule, so the
- * confirmation counts by this answer rather than working it out again.
+ * diskWeight asks what removing a selection with its files would erase, which
+ * only the server can see: the files may have been moved or deleted by hand,
+ * and some may belong to another download as well.
  */
-export const unpackedWeight = async (ids: string[], base = '/api') =>
-  json<UnpackedWeight>(await ok(await post(`${base}/tasks/unpacked-weight`, { ids })));
+export const diskWeight = async (ids: string[], base = '/api') =>
+  json<DiskWeight>(await ok(await post(`${base}/tasks/disk-weight`, { ids })));
 
 /**
  * undoDelete puts back the rows one removal took. An expired or spent token

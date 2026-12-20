@@ -17,6 +17,7 @@ import {
   PRIORITY_KEYS,
   actionCall,
   offeredActions,
+  removeCall,
   retryFailedCall,
   sharedPriority,
   undoCall,
@@ -24,7 +25,8 @@ import {
   type Offer,
   type PriorityChoice,
 } from '../api/taskActions';
-import { fetchPriorities, sendCall, type BulkResult } from '../api/taskCalls';
+import { fmtBytes } from '../api/stats';
+import { fetchDiskWeight, fetchPriorities, sendCall, type BulkResult, type DiskWeight } from '../api/taskCalls';
 import type { ServerConnection, Task } from '../api/types';
 import { useT } from '../i18n/I18nContext';
 import { FloatingPalette, useAppearance } from '../theme/AppearanceContext';
@@ -33,7 +35,7 @@ import { selection } from '../theme/light';
 import { TYPE } from '../theme/tokens';
 import { ConfirmDialog } from './ConfirmDialog';
 import { GlimButton, NotchCard } from './glim';
-import IconBadge, { Back, Check, Cross, Retry, Trash } from './IconBadge';
+import IconBadge, { Back, Check, Cross, Minus, Retry, Trash } from './IconBadge';
 import { NoArrival } from './Moving';
 import { Text } from './Text';
 
@@ -200,8 +202,9 @@ function Notice({ line, onUndo, onClose }: { line: string; onUndo?: () => void; 
 
 /**
  * useTaskActions is what the download screen hands its rows: `open` raises
- * the sheet for a link or a package, `remove` takes links off the list with
- * the undo, `retryFailed` is the button that resets every failed link, and
+ * the sheet for a link or a package, `remove` takes links off the list, with
+ * the undo when none of their files are left and a question when some are,
+ * `retryFailed` is the button that resets every failed link, and
  * `layer` is the sheet, its confirmation and the undo line, drawn over the
  * screen.
  *
@@ -227,13 +230,14 @@ export function useTaskActions({
   extraGroups?: (chosen: Task[], where: { pkg: boolean }) => ActionGroup[];
 }): {
   open: (chosen: Task[], title: string, where: { settled: boolean; pkg: boolean }) => void;
-  remove: (ids: string[]) => Promise<void>;
+  remove: (ids: string[], pkg: boolean) => Promise<void>;
   retryFailed: ReactNode;
   layer: ReactNode;
 } {
   const { t } = useT();
   const [menu, setMenu] = useState<{ ids: Set<string>; title: string; settled: boolean; pkg: boolean } | null>(null);
-  const [asking, setAsking] = useState<{ ids: string[]; pkg: boolean } | null>(null);
+  const [asking, setAsking] = useState<{ ids: string[]; pkg: boolean; weight: DiskWeight } | null>(null);
+  const weighing = useRef(false);
   const [notice, setNotice] = useState<{ line: string; token?: string; ms: number; at: number } | null>(null);
   const [priorities, setPriorities] = useState<PriorityChoice[]>([]);
   // Which instance the priorities were read from. They are the same on every
@@ -267,8 +271,35 @@ export function useTaskActions({
     }
   };
 
-  const remove = async (ids: string[]) => {
-    const r = await run(actionCall({ id: 'remove', ids }));
+  const remove = async (ids: string[], pkg: boolean) => {
+    // An instance behind this one lets nobody but its owner erase files, so
+    // there is nothing to choose there.
+    if (base !== '/api') {
+      await removeNow(ids, false);
+      return;
+    }
+    if (weighing.current) return;
+    weighing.current = true;
+    onError('');
+    try {
+      const weight = await fetchDiskWeight(conn, ids);
+      if (weight.files > 0) setAsking({ ids, pkg, weight });
+      else await removeNow(ids, false);
+    } catch (e) {
+      onError(errorText(t, e));
+    } finally {
+      weighing.current = false;
+    }
+  };
+
+  const answered = (withFiles: boolean) => {
+    const a = asking;
+    setAsking(null);
+    if (a) void removeNow(a.ids, withFiles);
+  };
+
+  const removeNow = async (ids: string[], withFiles: boolean) => {
+    const r = await run(removeCall(ids, withFiles));
     if (!r) return;
     setNotice({
       line: t('actions.removed', { n: r.count }),
@@ -324,7 +355,7 @@ export function useTaskActions({
     }
     if (offer.id === 'remove') {
       const pkg = !!menu?.pkg;
-      return { id: offer.id, label, onPress: () => setAsking({ ids: offer.ids, pkg }) };
+      return { id: offer.id, label, onPress: () => void remove(offer.ids, pkg) };
     }
     return { id: offer.id, label, onPress: () => void run(actionCall(offer)) };
   };
@@ -357,16 +388,20 @@ export function useTaskActions({
       <ConfirmDialog
         visible={asking !== null}
         title={t(asking?.pkg ? 'packages.deleteConfirmTitle' : 'actions.removeLinkTitle')}
-        message={asking?.pkg ? t('packages.deleteConfirmMessage', { n: asking.ids.length }) : t('actions.removeLinkMessage')}
+        message={t('actions.removeOnDisk', {
+          files: asking?.weight.files ?? 0,
+          size: fmtBytes(asking?.weight.bytes ?? 0),
+        })}
         cancelLabel={t('settings.cancel')}
-        confirmLabel={t('packages.deleteConfirmButton')}
+        other={{
+          label: t('actions.removeFromList'),
+          icon: (ink) => <Minus color={ink} />,
+          onPress: () => answered(false),
+        }}
+        confirmLabel={t('actions.removeWithFiles')}
         confirmIcon={(ink) => <Trash color={ink} />}
         onCancel={() => setAsking(null)}
-        onConfirm={() => {
-          const a = asking;
-          setAsking(null);
-          if (a) void remove(a.ids);
-        }}
+        onConfirm={() => answered(true)}
       />
       {notice && (
         <Notice
