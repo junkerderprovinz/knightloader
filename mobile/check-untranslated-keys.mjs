@@ -15,6 +15,7 @@ const dir = join(dirname(fileURLToPath(import.meta.url)), 'src/i18n');
 const SAME_EVERYWHERE = new Set([
   'addDownload.placeholder',
   'collector.filtered.origin.cnl',
+  'instance.routeYggdrasil',
   'settings.aboutDiscord',
   'settings.aboutGithub',
   'settings.aboutPaypal',

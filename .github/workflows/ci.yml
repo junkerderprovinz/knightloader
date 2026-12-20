@@ -913,6 +913,9 @@ jobs:
       - name: The player's way in
         run: node check-loopback.mjs
 
+      - name: Another instance in a window
+        run: node check-remote-window.mjs
+
       - name: The key of the local network
         run: node check-peer-auth.mjs
 

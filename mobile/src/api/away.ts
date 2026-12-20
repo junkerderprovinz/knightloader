@@ -37,6 +37,20 @@ export function behindList(raw: unknown): BehindDevice[] {
     }));
 }
 
+/** How the instance that answered reaches another one of its group. */
+export type Route = 'direct' | 'relay' | 'yggdrasil';
+
+/** routesOf reads how the instance that answered reaches each instance it says is there. */
+export function routesOf(raw: unknown): Record<string, Route> {
+  if (!Array.isArray(raw)) return {};
+  const out: Record<string, Route> = {};
+  for (const m of raw) {
+    if (!m || typeof m.id !== 'string') continue;
+    out[m.id] = m.direct === true ? 'direct' : m.linked === true ? 'yggdrasil' : 'relay';
+  }
+  return out;
+}
+
 /** memberList reads the instances an answer says are there, null where it sends none. */
 export function memberList(raw: unknown): RelaySibling[] | null {
   if (!Array.isArray(raw)) return null;

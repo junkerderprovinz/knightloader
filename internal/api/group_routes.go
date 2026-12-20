@@ -33,6 +33,12 @@ var groupRoutes = map[string]bool{
 	// answers an approved instance alone.
 	"GET " + remotePeerPath:  true,
 	"POST " + remotePeerPath: true,
+	// A phone's window on another instance of the group: opening it, its
+	// requests and closing it. The handlers answer a phone alone, and a
+	// window's key only the phone it was made for.
+	"POST /api/connect/members/{id}/window":         true,
+	"POST /api/connect/members/{id}/window/{key}":   true,
+	"DELETE /api/connect/members/{id}/window/{key}": true,
 
 	// The phones and browsers of the group, which the phone app and the
 	// extension list beside the instances.

@@ -39,10 +39,10 @@ func closed(a *app.App) bool { return !a.SignIn.Anyone() }
 // an API token is what let the request in, since only a token is narrowed by
 // scopes. A member of the group already holds the phrase that reaches every
 // instance in it, so a second credential would protect nothing, and guard
-// holds such calls to groupRoutes. A window another instance opened here
-// comes with the sign-in of that instance's owner.
+// holds such calls to groupRoutes. A window a browser opened on another
+// instance comes with the sign-in of that instance's owner.
 func caller(a *app.App, r *http.Request) (tok *apitoken.Token, ok bool) {
-	if fromGroup(r) || windowed(r) {
+	if fromGroup(r) || ownersWindow(r) {
 		return nil, true
 	}
 	if v, ok := signin.From(r.Context()); ok {
@@ -147,7 +147,7 @@ func signInEpoch(a *app.App) uint64 {
 // stillAdmitted reports whether the way in that let r in still would: a
 // reset or a sign-out may have ended it while the request was under way.
 func stillAdmitted(a *app.App, r *http.Request) bool {
-	if fromGroup(r) || windowed(r) {
+	if fromGroup(r) || ownersWindow(r) {
 		return true
 	}
 	v, ok := signin.From(r.Context())
@@ -345,11 +345,11 @@ func signInRoutes(a *app.App, next http.Handler) http.Handler {
 		}
 		r = r.Clone(r.Context())
 		r.URL.Path, r.URL.RawPath = base+p, ""
-		// A page opened through the fortress sits in a sandboxed frame,
-		// whose browser calls every request cross-site. The fortress
-		// already bound the tab to the opener's session, so here it counts
-		// as this site.
-		if _, opened := kitfortress.Opened(r); opened {
+		// A page opened through the fortress, or in a phone's window, sits
+		// in a sandbox whose browser calls every request cross-site. The
+		// fortress bound the tab to the opener's session and the window's
+		// key to the phone that opened it, so here it counts as this site.
+		if _, opened := kitfortress.Opened(r); opened || windowPhone(r) != "" {
 			r.Header.Set("Sec-Fetch-Site", "same-origin")
 			r.Header.Del("Origin")
 		}

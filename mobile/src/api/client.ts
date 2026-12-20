@@ -42,6 +42,24 @@ export async function request<T>(conn: ServerConnection, base: string, path: str
   return JSON.parse(r.body) as T;
 }
 
+/** What an instance says it is on its card, as the web interface's card reads it. */
+export interface InstanceAbout {
+  /** "container", "server" or "desktop". */
+  kind: string;
+  /** The system it runs on, such as "Unraid", '' when it cannot tell. */
+  system: string;
+  version: string;
+}
+
+export async function fetchAbout(conn: ServerConnection): Promise<InstanceAbout> {
+  return request<InstanceAbout>(conn, '/api', '/system/about');
+}
+
+/** requestBytes is a call's answer as the bytes it came in, for an answer that is no JSON. */
+export async function requestBytes(conn: ServerConnection, base: string, path: string, init?: RequestInit): Promise<Uint8Array> {
+  return (await answer(conn, base, path, init)).bytes;
+}
+
 /** answer is a call's answer as it came, refused unless it is a 2xx. */
 async function answer(saved: ServerConnection, base: string, path: string, init?: RequestInit): Promise<RelayProxyResult> {
   const conn = currentConnection(saved);

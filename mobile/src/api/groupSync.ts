@@ -1,14 +1,22 @@
 import { relayClientOf } from './client';
 import { currentConnection } from './moved';
-import { followGroup, type AwayInstance, type BehindDevice } from './away';
+import { followGroup, type AwayInstance, type BehindDevice, type Route } from './away';
 import { fetchGroupRoster, type GroupApp, type GroupRoster } from './groupApps';
 import type { ServerConnection } from './types';
 import { followGroupChange, listConnections, listDismissed, newConnectionId } from '../storage/connections';
+
+/** How the phone sees an instance from another one of its group, which opens its window. */
+export interface Reach {
+  opener: ServerConnection;
+  route: Route;
+}
 
 export interface GroupsView {
   apps: GroupApp[];
   away: AwayInstance[];
   behind: BehindDevice[];
+  /** By instance id, for every instance another one of its group reaches. */
+  reach: Record<string, Reach>;
   /** Whether the saved list changed. */
   changed: boolean;
 }
@@ -40,6 +48,7 @@ export async function followGroups(read: ServerConnection[], answering: ServerCo
   const dismissed = await listDismissed();
   const away: AwayInstance[] = [];
   const behind: BehindDevice[] = [];
+  const reach: Record<string, Reach> = {};
   const added: ServerConnection[] = [];
   const dropped: string[] = [];
   const renamed = new Map<string, string>();
@@ -53,6 +62,8 @@ export async function followGroups(read: ServerConnection[], answering: ServerCo
         : await fetchGroupRoster(reachable.filter((c) => groupOf(c) === key));
     away.push(...(roster.away ?? []));
     behind.push(...roster.behind);
+    const opener = roster.from;
+    if (opener) for (const [id, route] of Object.entries(roster.routes)) reach[id] = { opener, route };
     const client = await relayClientOf(keyed, keyed.relayFrameKey);
     const change = followGroup({
       saved: mine,
@@ -82,5 +93,5 @@ export async function followGroups(read: ServerConnection[], answering: ServerCo
   }
   const changed = added.length > 0 || dropped.length > 0 || renamed.size > 0;
   if (changed) await followGroupChange(added, dropped, renamed);
-  return { apps: first.apps, away, behind, changed };
+  return { apps: first.apps, away, behind, reach, changed };
 }
