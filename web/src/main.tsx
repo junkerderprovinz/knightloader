@@ -17,6 +17,7 @@ import { applyDisco } from './lib/disco';
 import { applyCachedSpeedLines } from './lib/speedLines';
 import { listenForPageHue } from './lib/pageHue';
 import { sendApiCallsUnderBase, settleUnderBase, withBase } from './lib/basePath';
+import { keepPageInHistory } from './lib/remoteHistory';
 import { followWindowGround } from './lib/desktop';
 import { watchSystemAccent } from './lib/systemAccent';
 import { setStoragePrefix } from '@glimstone/core';
@@ -33,6 +34,7 @@ setGlyphResolver(glyphFor);
 sendApiCallsUnderBase();
 askBeforeStaleChanges();
 settleUnderBase();
+keepPageInHistory();
 
 // Apply persisted preferences before first paint (no flash). Disco starts from
 // the rainbow state, so it comes after it.
