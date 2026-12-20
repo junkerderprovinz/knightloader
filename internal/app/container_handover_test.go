@@ -69,4 +69,3 @@ func TestTheHandoverAddressIsKnownWhateverTheCaseOfItsHost(t *testing.T) {
 		t.Fatalf("staged %s, the handover address, as a link", tasks[0].URL)
 	}
 }
-

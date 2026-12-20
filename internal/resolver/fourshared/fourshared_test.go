@@ -57,16 +57,16 @@ func newClient(srv *httptest.Server, slept *time.Duration) *Client {
 
 func TestFileLinksAreClaimedAndWrittenTheSameWay(t *testing.T) {
 	for raw, want := range map[string]string{
-		"https://www.4shared.com/file/A9rxrrTt":                                       fileLink,
-		"http://www.4shared.com/audio/A9rxrrTt/01Chahargah-Mastiye_Asheghan-T.htm":    fileLink,
-		"http://www.4shared.com/get/A9rxrrTt/01Chahargah-Mastiye_Asheghan-T.htm":      fileLink,
-		"https://4shared.com/account/video/hO2HRB0Z/clip.html":                        "https://www.4shared.com/file/hO2HRB0Z",
-		"https://www.4s.io/mp3/E_cXqDno/song.htm":                                     "https://www.4shared.com/file/E_cXqDno",
-		"https://www.4shared-china.com/rar/t0YTy9Et/pack.html?locale=de":              "https://www.4shared.com/file/t0YTy9Et",
+		"https://www.4shared.com/file/A9rxrrTt":                                     fileLink,
+		"http://www.4shared.com/audio/A9rxrrTt/01Chahargah-Mastiye_Asheghan-T.htm":  fileLink,
+		"http://www.4shared.com/get/A9rxrrTt/01Chahargah-Mastiye_Asheghan-T.htm":    fileLink,
+		"https://4shared.com/account/video/hO2HRB0Z/clip.html":                      "https://www.4shared.com/file/hO2HRB0Z",
+		"https://www.4s.io/mp3/E_cXqDno/song.htm":                                   "https://www.4shared.com/file/E_cXqDno",
+		"https://www.4shared-china.com/rar/t0YTy9Et/pack.html?locale=de":            "https://www.4shared.com/file/t0YTy9Et",
 		"http://www.4shared.com/file/109571739/5be926a4/Shqiperia_po_ndryshon.html": "",
-		"https://www.4shared.com/folder/AbCdEf12/stuff.html":                          "",
-		"https://dc716.4shared.com/download/A9rxrrTt/x.wma":                           "",
-		"https://example.com/file/A9rxrrTt":                                           "",
+		"https://www.4shared.com/folder/AbCdEf12/stuff.html":                        "",
+		"https://dc716.4shared.com/download/A9rxrrTt/x.wma":                         "",
+		"https://example.com/file/A9rxrrTt":                                         "",
 	} {
 		got, ok := Normalize(raw)
 		if got != want || ok != (want != "") {
