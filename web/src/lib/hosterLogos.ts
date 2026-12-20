@@ -269,6 +269,7 @@ export const HOSTER_LOGOS: ReadonlyMap<string, LogoTile> = new Map<string, LogoT
   ['freediscussions.com', { tile: '#ee6808', ink: '#ffffff', lit: true }],
   ['freedl.ink', { tile: '#4b84f8', ink: '#ffffff' }],
   ['freepornvideos.xxx', { tile: '#0062f8', ink: '#ffffff', lit: true, overCatalog: true }],
+  ['fromsmash.com', { tile: '#ed525a', ink: '#ffffff' }],
   ['fshare.vn', { tile: '#ff8f00', ink: '#ffffff' }],
   ['fuckingfast.co', { tile: '#ff0000', ink: '#ffffff', rest: 'lift' }],
   ['fullpornxxx.net', { tile: '#0062f8', ink: '#ffffff', lit: true, overCatalog: true }],
