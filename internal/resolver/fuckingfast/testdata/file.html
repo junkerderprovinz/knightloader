@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="title" content="{{.Name}}">
+<title>{{.Name}}</title>
+<script src="/static/htmx.min.js"></script>
+</head>
+<body>
+<div class="card">
+  <h1 class="text-xl">{{.Name}}</h1>
+  <span class="text-gray-400">Size: {{.Size}} | Downloads: 1834</span>
+  <button class="link-button text-5xl" hx-post="/f/{{.ID}}/go" hx-swap="none">DOWNLOAD</button>
+</div>
+</body>
+</html>

@@ -27,6 +27,7 @@ import (
 	"github.com/junkerderprovinz/knightloader/internal/ownlogin"
 	"github.com/junkerderprovinz/knightloader/internal/resolver"
 	"github.com/junkerderprovinz/knightloader/internal/resolver/alfafile"
+	"github.com/junkerderprovinz/knightloader/internal/resolver/filecat"
 	"github.com/junkerderprovinz/knightloader/internal/resolver/filefactory"
 	"github.com/junkerderprovinz/knightloader/internal/resolver/filer"
 	"github.com/junkerderprovinz/knightloader/internal/resolver/gigapeta"
@@ -102,7 +103,7 @@ func (a *App) newOwnFree(id, site string, res resolver.Resolver, f *ownlogin.Fre
 func ownFreeID(id string) bool {
 	switch id {
 	case rapidgator.FreeResolverID, filer.FreeResolverID, gigapeta.FreeResolverID, upstore.FreeResolverID, webshare.FreeResolverID,
-		filefactory.FreeResolverID:
+		filefactory.FreeResolverID, filecat.FreeResolverID:
 		return true
 	}
 	for _, h := range keep2share.Hosts {
@@ -131,6 +132,7 @@ var ownSites = func() map[string]string {
 		gigapeta.ResolverID: gigapeta.Site, upstore.ResolverID: upstore.Site,
 		webshare.ResolverID: webshare.Site, alfafile.ResolverID: alfafile.Site,
 		icerbox.ResolverID: icerbox.Site, filefactory.ResolverID: filefactory.Site,
+		filecat.ResolverID: filecat.Site,
 	}
 	for _, h := range keep2share.Hosts {
 		m[h.ID] = h.Site
@@ -252,6 +254,12 @@ func (a *App) ownHosters(eng ownlogin.Downloader) []*ownHoster {
 	a.own = append(a.own, &ownHoster{id: filefactory.ResolverID, site: filefactory.Site,
 		normalize: filefactory.Normalize, be: ff, res: filefactory.Resolver{Backend: ff},
 		free: a.newOwnFree(filefactory.FreeResolverID, filefactory.Site, filefactory.FreeResolver{}, ffFree.Free, ffFree, ff.Handed)})
+	fc := filecat.NewBackend(filecat.NewClient(filecat.DefaultSite, filecat.DefaultAPI, hc), eng, a.onUpdate)
+	fc.Checked, fc.Moved, fc.Saved = a.refreshPremiumHolds, a.ownLoginMoved, a.keepOwnSession(filecat.Site)
+	fcFree := filecat.NewFreeBackend(filecat.NewClient(filecat.DefaultSite, filecat.DefaultAPI, hc), eng, a.onUpdate)
+	a.own = append(a.own, &ownHoster{id: filecat.ResolverID, site: filecat.Site,
+		normalize: filecat.Normalize, be: fc, res: filecat.Resolver{Backend: fc},
+		free: a.newOwnFree(filecat.FreeResolverID, filecat.Site, filecat.FreeResolver{}, fcFree.Free, fcFree, fc.Handed)})
 	a.addYetiShare(eng, hc)
 	return a.own
 }

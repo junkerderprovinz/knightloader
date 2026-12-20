@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title> UploadHaven - File Sharing Made Simple </title>
+</head>
+<body id="page-top">
+<div class="container mt-2">
+  <p>Your download will start shortly.</p>
+  <iframe id="downloadFile" style="display:none"></iframe>
+</div>
+<script>
+    $(document).ready(function() {
+        $("#downloadFile").attr("src", "{{.Link}}");
+    });
+</script>
+</body>
+</html>

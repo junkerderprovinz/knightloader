@@ -475,14 +475,12 @@ have no such waits, so both go first. With **Allow free downloads** off, a
 ## When KnightLoader cannot use a login
 
 Rapidgator, Keep2Share, FileBoom, TezFiles, Nitroflare, filer.net, Turbobit,
-Hitfile, GigaPeta, Upstore, Webshare, Alfafile, IcerBox,
-FileFactory, ddownload, KatFile, Clicknupload, FileSpace and Uploadrar logins
-stay with KnightLoader,
-KnightLoader's own client cannot use one of them, because the hoster answers
-in a way the client does not understand or keeps failing three times in a row
-without saying why, the login goes back to JDownloader, which signs in through
-its own plugin. The login's
-row then shows what JDownloader says about it, with a note that JDownloader
+Hitfile, GigaPeta, Upstore, Webshare, Alfafile, IcerBox, FileFactory, FileCat,
+ddownload, KatFile, Clicknupload, FileSpace and Uploadrar logins stay with
+KnightLoader. When its own client cannot use one of them, because the hoster
+answers in a way the client does not understand or keeps failing three times
+in a row without saying why, the login goes back to JDownloader, which signs in
+through its own plugin. The login's row then shows what JDownloader says about it, with a note that JDownloader
 has taken over, and the hoster's links go to JDownloader again. A download
 that was on its way moves on to the next backend on the priority card instead
 of failing, and its row says why.
@@ -946,6 +944,26 @@ had enough downloads from your address, the task waits an hour. A file
 FileFactory keeps for premium accounts and a file locked with a password fail
 with that reason. The free client ranks below every debrid service and above
 JDownloader's free mode.
+
+## FileCat
+
+A `filecat.net/f/…` link needs no JDownloader. KnightLoader asks FileCat's API
+for the name, the size and whether the file is still there, so the link
+collector shows them right away.
+
+With your FileCat premium login saved under **Hoster accounts**, KnightLoader
+signs in itself with the email address and password, keeps the session and
+downloads over as many connections as the task allows. The login is not
+handed to JDownloader, and its row shows whether FileCat calls the account
+premium and when the plan runs out.
+
+Without a premium login the download is free: FileCat counts down with the
+time on the task's row, then asks for a reCAPTCHA through the phone app or
+your captcha accounts, and the file comes over one connection. When FileCat
+turns a free download down over its daily limit, the task waits a quarter of
+an hour and asks again, up to three times, and after that KnightLoader tries
+again later. A file FileCat keeps for premium accounts waits for a premium
+login or a debrid service.
 
 ## ddownload
 
@@ -1510,6 +1528,52 @@ nothing any more fails as gone.
 
 A debrid service that carries Files.fm goes first. With **Allow free
 downloads** off, a Files.fm link waits for one.
+
+## BuzzHeavier
+
+A `buzzheavier.com/…` link needs no JDownloader, and neither does one written
+with `bzzhr.co` or `bzzhr.to`. BuzzHeavier's pages sit behind a Cloudflare
+check, so KnightLoader reads them through its own browser (see
+[When a hoster asks for a browser check](#when-a-hoster-asks-for-a-browser-check)).
+The link collector shows the name and whether the file is still there. The
+download asks no captcha and no wait: KnightLoader takes the link of the
+page's faster server, and the file comes straight from BuzzHeavier's download
+server. When BuzzHeavier says it gets too many requests from your address, the
+task waits ten minutes.
+
+A folder link is not opened. A debrid service that carries BuzzHeavier goes
+first, and with **Allow free downloads** off a BuzzHeavier link waits for one.
+
+## FuckingFast
+
+A `fuckingfast.co/…` link needs no JDownloader. FitGirl's repacks often come
+as a long list of these links, one per part, with the part's file name after
+the `#`. KnightLoader names every part after its link as soon as it arrives,
+before it asks the site anything, and the link collector then shows the size
+and whether the part is still there. FuckingFast's pages sit behind a
+Cloudflare check, so KnightLoader reads them through its own browser (see
+[When a hoster asks for a browser check](#when-a-hoster-asks-for-a-browser-check)).
+There is no captcha. KnightLoader presses the page's download button the way
+the page does and hands the file's address to the download engine. When
+FuckingFast says the address sends too many requests, the task waits five
+minutes and tries again.
+
+A debrid service that carries FuckingFast goes first, and with **Allow free
+downloads** off a FuckingFast link waits for one.
+
+## UploadHaven
+
+An `uploadhaven.com/download/…` link needs no JDownloader. The link collector
+shows the name, the size and whether the file is still there. A free download
+starts with a Cloudflare Turnstile captcha, which the phone app or one of your
+captcha accounts can answer, and a countdown of some fifteen seconds. The file
+then comes over one connection. UploadHaven makes an address wait between free
+downloads by running the countdown longer. When it runs past two minutes, the
+task waits that long and tries again.
+
+An UploadHaven login stays with JDownloader. A login there and a debrid
+service that carries UploadHaven go first, and with **Allow free downloads**
+off an UploadHaven link waits for one of them.
 
 ## MoonDL and Anonfile
 

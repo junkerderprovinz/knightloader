@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="title" content="{{.Name}}">
+<title>{{.Name}}</title>
+</head>
+<body>
+<div class="card">
+  <span class="text-gray-400">Size: {{.Size}} | Downloads: 52</span>
+  <button class="link-button text-5xl" onclick="download()">DOWNLOAD</button>
+</div>
+<script>
+function download() {
+  window.open("{{.Direct}}")
+}
+</script>
+</body>
+</html>

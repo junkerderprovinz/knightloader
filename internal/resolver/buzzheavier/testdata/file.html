@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>{{.Name}}</title>
+</head>
+<body>
+<main class="container">
+  <div class="file-card">
+    <h1 class="file-name" title="{{.Name}}">{{.Name}}</h1>
+    <p class="file-size">{{.Size}}</p>
+    <p>Uploaded December 14, 2026</p>
+    <a class="link-button gay-button" hx-get="/{{.ID}}/download?t={{.Token}}&amp;alt=true" hx-swap="none">Download (slow server)</a>
+    <a class="link-button gay-button download-btn" hx-get="/{{.ID}}/download?t={{.Token}}" hx-swap="none">Download</a>
+  </div>
+</main>
+<script src="/static/js/htmx.min.js"></script>
+</body>
+</html>

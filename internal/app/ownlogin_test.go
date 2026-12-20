@@ -382,8 +382,8 @@ func TestAFreeFilerLinkGoesToTheFreeClientBelowTheDebridServicesAndAboveJD(t *te
 	}
 }
 
-func TestGigaPetaUpstoreAndExtMatrixLoginsStayWithKnightLoaderUnderEachOfTheirDomains(t *testing.T) {
-	for _, host := range []string{"gigapeta.com", "www.gigapeta.com", "upstore.net", "upsto.re", "extmatrix.com", "www.extmatrix.com"} {
+func TestAnOwnHosterLoginStaysWithKnightLoaderUnderEachOfItsDomains(t *testing.T) {
+	for _, host := range []string{"gigapeta.com", "www.gigapeta.com", "upstore.net", "upsto.re", "extmatrix.com", "www.extmatrix.com", "filecat.net"} {
 		if !ownLogin(host) {
 			t.Errorf("a %s login would go to JDownloader", host)
 		}
@@ -391,7 +391,7 @@ func TestGigaPetaUpstoreAndExtMatrixLoginsStayWithKnightLoaderUnderEachOfTheirDo
 	if ownLogin("vikingfile.com") {
 		t.Error("a VikingFile login would stay with KnightLoader, which does not sign in there")
 	}
-	for _, id := range []string{"gigapeta-free", "upstore-free"} {
+	for _, id := range []string{"gigapeta-free", "upstore-free", "filecat-free"} {
 		if !ownFreeID(id) {
 			t.Errorf("%s is not known as a free client", id)
 		}
