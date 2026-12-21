@@ -1,7 +1,6 @@
 package api
 
 import (
-	"context"
 	"encoding/json"
 	"errors"
 	"net/http"
@@ -11,13 +10,12 @@ import (
 	"time"
 
 	"github.com/junkerderprovinz/knightloader/internal/app"
+	"github.com/junkerderprovinz/knightloader/internal/captcha"
 )
 
-// Without a JDownloader backend, answering or skipping a captcha is refused
-// with a code the interface can word, and the English names the module the
-// way every page does.
-func TestACaptchaWithoutJDIsRefusedWithACode(t *testing.T) {
-	t.Setenv("KL_JD", "")
+// An answer to a captcha that has gone comes back as too late, and skipping it
+// is no error.
+func TestACaptchaThatHasGoneIsAnsweredTooLate(t *testing.T) {
 	a := testApp(t)
 	reg := newRegistry()
 	registerCaptcha(reg, a)
@@ -25,23 +23,16 @@ func TestACaptchaWithoutJDIsRefusedWithACode(t *testing.T) {
 	mux := http.NewServeMux()
 	reg.attach(mux, http.NotFoundHandler())
 
-	for path, body := range map[string]string{
-		"/api/captcha/c1/answer": `{"text":"abcd"}`,
-		"/api/captcha/c1/skip":   `{"scope":"skip-once"}`,
-	} {
-		rec := httptest.NewRecorder()
-		mux.ServeHTTP(rec, jsonRequest(http.MethodPost, path, body))
-		var got struct{ Error, Code string }
-		if err := json.Unmarshal(rec.Body.Bytes(), &got); err != nil {
-			t.Errorf("%s answered %d with %q, want a JSON refusal", path, rec.Code, rec.Body.String())
-			continue
-		}
-		if rec.Code != http.StatusServiceUnavailable || got.Code != "noJD" {
-			t.Errorf("%s answered %d %+v, want 503 noJD", path, rec.Code, got)
-		}
-		if !strings.Contains(got.Error, "JDownloader backend") {
-			t.Errorf("%s says %q, which does not name the JDownloader backend", path, got.Error)
-		}
+	rec := httptest.NewRecorder()
+	mux.ServeHTTP(rec, jsonRequest(http.MethodPost, "/api/captcha/c1/answer", `{"text":"abcd"}`))
+	var got struct{ StillValid bool }
+	if err := json.Unmarshal(rec.Body.Bytes(), &got); err != nil || rec.Code != http.StatusOK || got.StillValid {
+		t.Errorf("the answer to a gone captcha came back %d %q, want 200 and not stillValid", rec.Code, rec.Body.String())
+	}
+	rec = httptest.NewRecorder()
+	mux.ServeHTTP(rec, jsonRequest(http.MethodPost, "/api/captcha/c1/skip", `{"scope":"skip-once"}`))
+	if rec.Code != http.StatusNoContent {
+		t.Errorf("skipping a gone captcha answered %d %q, want 204", rec.Code, rec.Body.String())
 	}
 }
 
@@ -50,19 +41,17 @@ func TestACaptchaWithoutJDIsRefusedWithACode(t *testing.T) {
 // the windows out of the count or the other way round. A viewer without a
 // path of its own records nothing.
 func TestEachViewerSaysItCannotLoadACaptchaOnItsOwnPath(t *testing.T) {
-	jd, _ := fakeJDWithHCaptcha(t)
-	t.Setenv("KL_JD", jd.URL)
 	a := testApp(t)
 	reg := newRegistry()
 	registerCaptcha(reg, a)
 	mux := http.NewServeMux()
 	reg.attach(mux, http.NotFoundHandler())
 
-	pending := a.RefreshCaptchas(context.Background())
-	if len(pending) != 1 {
-		t.Fatalf("pending = %+v, want the one hCaptcha", pending)
+	c, err := a.CreateTestCaptcha(captcha.VendorHCaptcha, false)
+	if err != nil {
+		t.Fatal(err)
 	}
-	id := pending[0].ID
+	id := c.ID
 	marked := func() string {
 		var by []string
 		for _, v := range []app.CaptchaViewer{app.CaptchaWindow, app.CaptchaPhone} {
@@ -97,7 +86,6 @@ func TestEachViewerSaysItCannotLoadACaptchaOnItsOwnPath(t *testing.T) {
 // for the kinds it lists when it lists them; the web interface reads with
 // watch=0, since its socket reports that already.
 func TestReadingTheCaptchaListCountsAsWatchingUnlessAskedNotTo(t *testing.T) {
-	t.Setenv("KL_JD", "")
 	read := func(path string) *app.App {
 		a := testApp(t)
 		reg := newRegistry()
@@ -131,7 +119,6 @@ func TestReadingTheCaptchaListCountsAsWatchingUnlessAskedNotTo(t *testing.T) {
 // The captcha window asks whether a phone app that shows a Turnstile checked
 // in lately, since a Turnstile waits for one.
 func TestTheCaptchaWindowLearnsWhetherAPhoneForTurnstileCheckedIn(t *testing.T) {
-	t.Setenv("KL_JD", "")
 	a := testApp(t)
 	reg := newRegistry()
 	registerCaptcha(reg, a)
@@ -161,7 +148,6 @@ func TestTheCaptchaWindowLearnsWhetherAPhoneForTurnstileCheckedIn(t *testing.T) 
 // A test captcha is put up and answered over the same routes as a real one,
 // with no JDownloader backend, and the answer says whether it was right.
 func TestATestCaptchaIsAnsweredOverTheCaptchaRoutes(t *testing.T) {
-	t.Setenv("KL_JD", "")
 	a := testApp(t)
 	reg := newRegistry()
 	registerCaptcha(reg, a)
@@ -195,31 +181,17 @@ func TestATestCaptchaIsAnsweredOverTheCaptchaRoutes(t *testing.T) {
 	}
 }
 
-// Captchas cannot be switched off, with a JDownloader backend or without one.
-// Without one the row says that JDownloader's captchas need it.
+// Captchas cannot be switched off.
 func TestCaptchasHaveNoSwitch(t *testing.T) {
-	jd, _ := fakeJDWithHCaptcha(t)
-	for _, tc := range []struct {
-		name   string
-		jd     string
-		reason string
-	}{
-		{name: "without JDownloader", reason: "captchaNoJD"},
-		{name: "with JDownloader", jd: jd.URL, reason: "captchaAlways"},
-	} {
-		t.Run(tc.name, func(t *testing.T) {
-			t.Setenv("KL_JD", tc.jd)
-			a := testApp(t)
-			if row := featureRow(t, a, "captcha"); row.Switch != SwitchNone || !row.Enabled || row.ReasonCode != tc.reason {
-				t.Errorf("the row is %+v, want on without a switch and the reason %s", row, tc.reason)
-			}
-			if err := setFeature(a, "captcha", false); !errors.Is(err, errNoSwitch) {
-				t.Errorf("switching captchas off answered %v, want errNoSwitch", err)
-			}
-			if a.Settings.Get().ModuleOff("captcha") {
-				t.Error("the refused switch still stored captchas as off")
-			}
-		})
+	a := testApp(t)
+	if row := featureRow(t, a, "captcha"); row.Switch != SwitchNone || !row.Enabled || row.ReasonCode != "captchaAlways" {
+		t.Errorf("the row is %+v, want on without a switch and the reason captchaAlways", row)
+	}
+	if err := setFeature(a, "captcha", false); !errors.Is(err, errNoSwitch) {
+		t.Errorf("switching captchas off answered %v, want errNoSwitch", err)
+	}
+	if a.Settings.Get().ModuleOff("captcha") {
+		t.Error("the refused switch still stored captchas as off")
 	}
 }
 
@@ -257,7 +229,6 @@ func TestATestCaptchaRefusalSaysWhatStandsInTheWay(t *testing.T) {
 // Each widget kind of test captcha goes up on its vendor's test key and loads
 // on the phone under the neutral page, and a token answers it.
 func TestAWidgetTestCaptchaLoadsOnThePhoneAndATokenAnswersIt(t *testing.T) {
-	t.Setenv("KL_JD", "")
 	a := testApp(t)
 	reg := newRegistry()
 	registerCaptcha(reg, a)
@@ -317,7 +288,6 @@ func TestATestCaptchaOfAnUnknownKindIsABadRequest(t *testing.T) {
 // A background watch only compares which captchas wait, so with payload=0 the
 // list leaves out each picture and widget and stays a few bytes per captcha.
 func TestTheCaptchaListLeavesThePicturesOutWhenAskedTo(t *testing.T) {
-	t.Setenv("KL_JD", "")
 	a := testApp(t)
 	reg := newRegistry()
 	registerCaptcha(reg, a)

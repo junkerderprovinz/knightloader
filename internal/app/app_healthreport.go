@@ -583,11 +583,6 @@ func (a *App) relaySubsystem(cfg settings.Settings) Subsystem {
 // is behind it has stopped.
 func (a *App) captchaSubsystem() Subsystem {
 	row := Subsystem{ID: SubsystemCaptcha}
-	if strings.TrimSpace(os.Getenv("KL_JD")) == "" {
-		// The JD sidecar is the only captcha source.
-		row.State = StateUnused
-		return row
-	}
 	// A test captcha holds up no download.
 	for _, c := range a.CaptchaChallenges() {
 		if !c.Test {

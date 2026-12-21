@@ -2,7 +2,6 @@ package app
 
 import (
 	"bytes"
-	"context"
 	"os"
 	"slices"
 	"strings"
@@ -349,9 +348,7 @@ func TestAKrakenfilesDownloadAsksItsTurnstileCheckThroughTheCaptchaPrompts(t *te
 	if !ok || c.Host != "krakenfiles.com" || w.Vendor != captcha.VendorTurnstile || w.SiteKey != kftest.SiteKey || w.SiteURL != "https://krakenfiles.com/view/DP3nGKJNsX/file.html" {
 		t.Fatalf("the prompt got %+v with %+v, want the file page's Turnstile check", c, c.Payload)
 	}
-	if _, err := a.AnswerCaptcha(context.Background(), c.ID, kftest.Token); err != nil {
-		t.Fatal(err)
-	}
+	a.AnswerCaptcha(c.ID, kftest.Token)
 	var file string
 	waitFor(t, "the download finishing", func() bool {
 		a.mu.Lock()

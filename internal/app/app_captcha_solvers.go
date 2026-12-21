@@ -300,9 +300,7 @@ func (a *App) solveCaptchaWith(solvers []captcha.NamedSolver, c captcha.Challeng
 		ledger.markSent(c.ID, time.Now())
 		text, err := s.Solve(ctx, c)
 		if err == nil {
-			if _, err := a.answerCaptcha(ctx, c.ID, text, s.Label); err != nil {
-				log.Printf("captcha: %s answered %s but submitting it failed: %v", s.Label, c.ID, err)
-			}
+			a.answerCaptcha(c.ID, text, s.Label)
 			return
 		}
 		if ctx.Err() != nil {

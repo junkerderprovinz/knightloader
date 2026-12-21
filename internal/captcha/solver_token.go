@@ -28,8 +28,7 @@ const (
 
 // recaptchaV3MinScore is the worker score a v3 task asks for. 2Captcha and
 // Anti-Captcha require one and the payload does not say what the hoster checks against, so
-// it is 0.3, the lowest Anti-Captcha accepts and what JD's own Anti-Captcha
-// solver sends.
+// it is 0.3, the lowest Anti-Captcha accepts.
 const recaptchaV3MinScore = 0.3
 
 // tokenFields are the createTask fields a token task adds to an image task's.
@@ -53,8 +52,8 @@ func tokenTask(c Challenge) (string, tokenFields, error) {
 		return "", tokenFields{}, nil
 	}
 	f := tokenFields{WebsiteURL: p.SiteURL, WebsiteKey: p.SiteKey}
-	// JD's contextUrl is only the scheme and host of the page, which 2Captcha
-	// and Anti-Captcha accept when the full address is missing.
+	// ContextURL is only the scheme and host of the page, which 2Captcha and
+	// Anti-Captcha accept when the full address is missing.
 	if f.WebsiteURL == "" {
 		f.WebsiteURL = p.ContextURL
 	}

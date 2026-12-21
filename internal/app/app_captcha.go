@@ -7,16 +7,13 @@ package app
 //
 // Which challenge a task waits on lives in captcha.Store (indexed by task id),
 // not on core.Task. The only task field touched is Reason, set to
-// core.ReasonCaptcha while a challenge is pending; Status stays whatever the JD
-// backend's poll says.
+// core.ReasonCaptcha while a challenge is pending.
 //
 // The state lives in a package-level map keyed by *App.
 
 import (
 	"context"
 	"errors"
-	"log"
-	"os"
 	"path/filepath"
 	"slices"
 	"strings"
@@ -25,22 +22,15 @@ import (
 
 	"github.com/junkerderprovinz/knightloader/internal/captcha"
 	"github.com/junkerderprovinz/knightloader/internal/core"
-	"github.com/junkerderprovinz/knightloader/internal/resolver/jd"
 )
 
 // captchaPollInterval is how often pending challenges are listed: often enough
-// that a solved or expired challenge clears within seconds, coarser than the
-// JD download poll because nothing here needs sub-second precision.
+// that an expired challenge clears within seconds.
 const captchaPollInterval = 2 * time.Second
-
-// captchaCallTimeout bounds one answer or abort round trip to the JD sidecar,
-// so a wedged sidecar cannot hang the HTTP handler.
-const captchaCallTimeout = 15 * time.Second
 
 // captchaState is one App's captcha wiring.
 type captchaState struct {
-	source captcha.Source
-	tests  *captcha.TestSource
+	tests *captcha.TestSource
 	// asks holds the captchas KnightLoader's own hoster clients wait on, and
 	// desk puts those clients' captchas to the solvers and the prompts.
 	asks  *captcha.AskSource
@@ -52,7 +42,7 @@ type captchaState struct {
 
 	startOnce sync.Once
 	// pollMu serialises poll passes, so a manual refresh and a tick do not
-	// both ask JD for the same list.
+	// publish the same arrival twice.
 	pollMu sync.Mutex
 
 	paid paidLedger
@@ -77,7 +67,6 @@ func (a *App) captchaStateFor() *captchaState {
 	st, ok := captchaReg[a]
 	if !ok {
 		st = &captchaState{store: captcha.NewStore(), tests: captcha.NewTestSource()}
-		st.source = captcha.NewJDSource(jdBaseEnv, a.resolveJDTask)
 		st.asks = captcha.NewAskSource()
 		// A client waiting on a captcha should not wait for the next tick
 		// as well.
@@ -96,10 +85,6 @@ func (a *App) captchaStateFor() *captchaState {
 	return st
 }
 
-// jdBaseEnv reads KL_JD on every call, so a changed variable or a JD that
-// comes up later is picked up without a restart.
-func jdBaseEnv() string { return os.Getenv("KL_JD") }
-
 // ensureCaptchaPoller starts the poll loop once per App. It is called from
 // dispatchLocked, which runs at start-up and on nearly every task change, and
 // is cheap after the first call.
@@ -108,9 +93,7 @@ func (a *App) ensureCaptchaPoller() {
 	st.startOnce.Do(func() { a.spawn(a.captchaPollLoop) })
 }
 
-// captchaPollLoop runs until a.ctx is done. It waits for the first tick rather
-// than polling at once, which without KL_JD would only find
-// ErrJDNotConfigured anyway.
+// captchaPollLoop runs until a.ctx is done.
 func (a *App) captchaPollLoop() {
 	st := a.captchaStateFor()
 	tick := time.NewTicker(captchaPollInterval)
@@ -131,27 +114,7 @@ func (a *App) pollCaptchasOnce(st *captchaState) []captcha.Challenge {
 	st.pollMu.Lock()
 	defer st.pollMu.Unlock()
 
-	list, err := st.source.List(a.ctx)
-	if err != nil {
-		if !errors.Is(err, captcha.ErrJDNotConfigured) {
-			log.Printf("captcha: listing challenges failed (will retry): %v", err)
-		}
-		// A failed list is not "everything resolved": the JD challenges stay
-		// as they were, or every open prompt would close. The test captchas
-		// and those of KnightLoader's own clients do not depend on JD and
-		// still come and go.
-		list = list[:0]
-		for _, c := range st.store.List() {
-			if !captcha.IsTest(c.ID) && !captcha.IsAsked(c.ID) {
-				list = append(list, c)
-			}
-		}
-	}
-
-	added, changed, removed := st.store.Sync(slices.Concat(list, st.tests.List(), st.asks.List()))
-	if err != nil && len(added) == 0 && len(removed) == 0 {
-		return st.store.List()
-	}
+	added, changed, removed := st.store.Sync(slices.Concat(st.tests.List(), st.asks.List()))
 	for _, c := range added {
 		a.Hub.Broadcast("captcha", c)
 		// Fired on arrival only, or a script would be notified every two
@@ -177,9 +140,10 @@ func (a *App) pollCaptchasOnce(st *captchaState) []captcha.Challenge {
 		a.settleCaptcha(c, reason)
 	}
 	current := st.store.List()
-	// A failing poll returned above unless a test captcha came or went, so it
-	// does not rebroadcast an unchanged count.
-	a.setActivityGauge(ActivityCaptcha, len(current))
+	// Only a change is published, or every tick would rebroadcast the count.
+	if len(added) > 0 || len(removed) > 0 {
+		a.setActivityGauge(ActivityCaptcha, len(current))
+	}
 	return current
 }
 
@@ -377,7 +341,8 @@ func (a *App) ReportCaptchaUnanswerable(id string, by CaptchaViewer) bool {
 // WithdrawCaptchaUnanswerable takes back ReportCaptchaUnanswerable once the
 // viewer has loaded the challenge after all, so those viewers hold the solvers
 // back again. A solver already at work on it carries on: the provider may bill
-// the task whatever happens, and JD takes whichever answer reaches it first.
+// the task whatever happens, and the client takes whichever answer reaches it
+// first.
 func (a *App) WithdrawCaptchaUnanswerable(id string, by CaptchaViewer) {
 	st := a.captchaStateFor()
 	st.unanswerableMu.Lock()
@@ -397,8 +362,7 @@ func (a *App) CaptchaUnanswerable(id string, by CaptchaViewer) bool {
 	return st.unanswerable[id][by]
 }
 
-// RefreshCaptchas polls right away instead of waiting for the next tick. A
-// failed poll returns the last good snapshot.
+// RefreshCaptchas polls right away instead of waiting for the next tick.
 func (a *App) RefreshCaptchas(_ context.Context) []captcha.Challenge {
 	a.ensureCaptchaPoller()
 	return a.pollCaptchasOnce(a.captchaStateFor())
@@ -406,22 +370,22 @@ func (a *App) RefreshCaptchas(_ context.Context) []captcha.Challenge {
 
 // CaptchaAnswer is what became of an answer.
 type CaptchaAnswer struct {
-	// StillValid is the source's own verdict on whether the challenge was
-	// still live, which callers trust over any client-side countdown.
+	// StillValid is whether the challenge was still live, which callers trust
+	// over any client-side countdown.
 	StillValid bool `json:"stillValid"`
 	// Test is set for a test captcha answered in time.
 	Test *TestCaptchaResult `json:"test,omitempty"`
 }
 
 // AnswerCaptcha submits text as a person's solution to id.
-func (a *App) AnswerCaptcha(ctx context.Context, id, text string) (CaptchaAnswer, error) {
-	return a.answerCaptcha(ctx, id, text, "")
+func (a *App) AnswerCaptcha(id, text string) CaptchaAnswer {
+	return a.answerCaptcha(id, text, "")
 }
 
 // answerCaptcha submits text as the solution to id. solver is the captcha
 // account it came from, empty for a person, and is only reported for a test
 // captcha.
-func (a *App) answerCaptcha(ctx context.Context, id, text, solver string) (CaptchaAnswer, error) {
+func (a *App) answerCaptcha(id, text, solver string) CaptchaAnswer {
 	st := a.captchaStateFor()
 	ch, known := st.store.Get(id)
 
@@ -431,65 +395,39 @@ func (a *App) answerCaptcha(ctx context.Context, id, text, solver string) (Captc
 			if known {
 				a.settleCaptcha(ch, "expired")
 			}
-			return CaptchaAnswer{}, nil
+			return CaptchaAnswer{}
 		}
 		res := &TestCaptchaResult{Correct: correct, Want: want, Given: strings.TrimSpace(text), Solver: solver,
 			Widget: known && ch.Kind == captcha.KindWidget}
 		if known {
 			a.endCaptcha(ch, CaptchaResolution{Reason: "solved", Test: res})
 		}
-		return CaptchaAnswer{StillValid: true, Test: res}, nil
+		return CaptchaAnswer{StillValid: true, Test: res}
 	}
-	if captcha.IsAsked(id) {
-		live := st.asks.Answer(id, text)
-		if known {
-			reason := "expired"
-			if live {
-				reason = "solved"
-			}
-			a.settleCaptcha(ch, reason)
-		}
-		return CaptchaAnswer{StillValid: live}, nil
-	}
-
-	cctx, cancel := context.WithTimeout(ctx, captchaCallTimeout)
-	defer cancel()
-	stillValid, err := st.source.Answer(cctx, id, text)
-	if err != nil {
-		return CaptchaAnswer{}, err
-	}
+	live := st.asks.Answer(id, text)
 	if known {
 		reason := "expired"
-		if stillValid {
+		if live {
 			reason = "solved"
 		}
 		a.settleCaptcha(ch, reason)
 	}
-	return CaptchaAnswer{StillValid: stillValid}, nil
+	return CaptchaAnswer{StillValid: live}
 }
 
-// AbortCaptcha tells the source the user declined to answer id, at the given
-// scope (see captcha.AbortScope).
-func (a *App) AbortCaptcha(ctx context.Context, id string, scope captcha.AbortScope) error {
+// AbortCaptcha tells the client waiting on id that the user declined to
+// answer it.
+func (a *App) AbortCaptcha(id string) {
 	st := a.captchaStateFor()
 	ch, known := st.store.Get(id)
-
-	switch {
-	case captcha.IsTest(id):
+	if captcha.IsTest(id) {
 		st.tests.Abort(id)
-	case captcha.IsAsked(id):
+	} else {
 		st.asks.Abort(id)
-	default:
-		cctx, cancel := context.WithTimeout(ctx, captchaCallTimeout)
-		defer cancel()
-		if err := st.source.Abort(cctx, id, scope); err != nil {
-			return err
-		}
 	}
 	if known {
 		a.settleCaptcha(ch, "aborted")
 	}
-	return nil
 }
 
 // captchaWaitingLocked reports whether taskID is blocked on a known captcha.
@@ -497,47 +435,4 @@ func (a *App) AbortCaptcha(ctx context.Context, id string, scope captcha.AbortSc
 func (a *App) captchaWaitingLocked(taskID string) bool {
 	_, ok := a.captchaStateFor().store.ByTask(taskID)
 	return ok
-}
-
-// resolveJDTask maps a JD download-link id to the task it blocks, for
-// captcha.NewJDSource, which cannot see app state. It repeats the JD backend's
-// package name format ("KL-" + taskID), so the two must change together. Only
-// active tasks routed through JD are asked, and it stops at the first match;
-// it only runs while a captcha is pending.
-func (a *App) resolveJDTask(jdLinkID int64) (string, bool) {
-	base := strings.TrimSpace(os.Getenv("KL_JD"))
-	if base == "" {
-		return "", false
-	}
-	client := jd.NewClient(base)
-	for _, taskID := range a.jdRoutedActiveTaskIDs() {
-		puuid, err := client.PackageUUID("KL-" + taskID)
-		if err != nil || puuid == 0 {
-			continue
-		}
-		links, err := client.QueryDownloads(puuid)
-		if err != nil {
-			continue
-		}
-		for _, l := range links {
-			if l.UUID == jdLinkID {
-				return taskID, true
-			}
-		}
-	}
-	return "", false
-}
-
-// jdRoutedActiveTaskIDs returns every dispatched task whose backend is JD, in
-// no particular order.
-func (a *App) jdRoutedActiveTaskIDs() []string {
-	a.mu.Lock()
-	defer a.mu.Unlock()
-	out := make([]string, 0, len(a.active))
-	for id := range a.active {
-		if t := a.tasks[id]; t != nil && t.Resolver == "jd" {
-			out = append(out, id)
-		}
-	}
-	return out
 }

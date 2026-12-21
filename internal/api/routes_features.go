@@ -963,20 +963,12 @@ func offDetail(off bool, whenOff, whenOn line) line {
 }
 
 // captchaFeature has no switch: a captcha nobody is shown runs out, and its
-// download fails with it. Without a JD backend only the links KnightLoader
-// downloads without JD bring captchas.
+// download fails with it.
 func captchaFeature(a *app.App) Feature {
 	f := Feature{ID: "captcha", Verdict: VerdictShipped, Page: "accounts", Enabled: true, Switch: SwitchNone}
 	reason := line{
 		text: "captchas cannot be switched off; they always show in the web interface and the phone app",
 		code: "captchaAlways",
-	}
-	if !a.ContainerBackendConfigured() {
-		reason = line{
-			text: "JDownloader's captchas need the JDownloader backend, and none is configured (KL_JD); " +
-				"captchas from links KnightLoader downloads without it still show",
-			code: "captchaNoJD",
-		}
 	}
 	return withDetail(withReason(f, reason), captchaDetail(a))
 }

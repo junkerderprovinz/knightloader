@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"log"
+	"os"
 	"strings"
 	"sync/atomic"
 	"time"
@@ -26,7 +27,7 @@ var (
 
 // reachableJD returns a client for the JD in KL_JD once it has answered.
 func reachableJD() (*jd.Client, error) {
-	base := strings.TrimSpace(jdBaseEnv())
+	base := strings.TrimSpace(os.Getenv("KL_JD"))
 	if base == "" {
 		return nil, fmt.Errorf("%w: KL_JD is not set", ErrJDUnreachable)
 	}

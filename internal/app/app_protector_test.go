@@ -239,9 +239,7 @@ func TestAFolderPasswordIsAskedThroughTheCaptchaPrompt(t *testing.T) {
 	if c.Kind != captcha.KindPassword || !ok || p.Folder != "Example Folder" || !p.Wrong || c.Host != "filecrypt.cc" {
 		t.Fatalf("prompt = %+v", c)
 	}
-	if _, err := a.AnswerCaptcha(context.Background(), c.ID, "secret"); err != nil {
-		t.Fatal(err)
-	}
+	a.AnswerCaptcha(c.ID, "secret")
 	if pw := <-got; pw != "secret" {
 		t.Errorf("password = %q", pw)
 	}
@@ -367,9 +365,7 @@ func TestSkippingTheBrowserPromptGivesUpOnThePage(t *testing.T) {
 		got <- err
 	}()
 	c := browserPrompt(t, a)
-	if err := a.AbortCaptcha(context.Background(), c.ID, captcha.AbortSkipOnce); err != nil {
-		t.Fatal(err)
-	}
+	a.AbortCaptcha(c.ID)
 	if err := <-got; !errors.Is(err, protector.ErrCaptcha) {
 		t.Errorf("err = %v", err)
 	}

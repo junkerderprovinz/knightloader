@@ -64,9 +64,8 @@ func answerTurnstile(t *testing.T, a *App, pageURL string) captcha.Challenge {
 	if c.Host != ddownload.Site.Host || c.Kind != captcha.KindWidget || w.Vendor != captcha.VendorTurnstile || w.SiteKey != ddltest.SiteKey {
 		t.Errorf("the prompt got %+v with %+v, want ddownload's Turnstile check", c, w)
 	}
-	got, err := a.AnswerCaptcha(context.Background(), c.ID, ddltest.Token)
-	if err != nil || !got.StillValid {
-		t.Fatalf("answering the captcha = %+v, %v", got, err)
+	if got := a.AnswerCaptcha(c.ID, ddltest.Token); !got.StillValid {
+		t.Fatalf("answering the captcha = %+v", got)
 	}
 	return c
 }
@@ -321,9 +320,7 @@ func TestAKatFileLoginIsSignedInByKnightLoaderAndRanksItsLinksAboveDebrid(t *tes
 	if w := c.Payload.(*captcha.WidgetPayload); c.Host != "katfile.com" || w.Vendor != captcha.VendorTurnstile || w.SiteKey != xfstest.SiteKey {
 		t.Errorf("the prompt got %+v with %+v, want KatFile's Turnstile check", c, w)
 	}
-	if _, err := a.AnswerCaptcha(context.Background(), c.ID, xfstest.Token); err != nil {
-		t.Fatal(err)
-	}
+	a.AnswerCaptcha(c.ID, xfstest.Token)
 	waitFor(t, "the login checked", b.Premium)
 	if got := chainIDs(a, link); got[0] != katfile.Site.ID {
 		t.Errorf("chain = %v, want the KatFile client on the premium login first", got)

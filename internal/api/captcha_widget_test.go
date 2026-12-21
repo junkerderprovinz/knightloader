@@ -11,7 +11,6 @@ import (
 	"regexp"
 	"slices"
 	"strings"
-	"sync"
 	"testing"
 
 	"github.com/dop251/goja"
@@ -560,49 +559,9 @@ func TestCaptchaWidgetCSPAppliesOnlyToThisRoute(t *testing.T) {
 	}
 }
 
-// fakeJDWithHCaptcha is a JD sidecar holding one hCaptcha, id 5, that records
-// what it was asked to solve it with.
-func fakeJDWithHCaptcha(t *testing.T) (*httptest.Server, func() []string) {
-	t.Helper()
-	var mu sync.Mutex
-	var solvedWith []string
-	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		switch r.URL.Path {
-		case "/captcha/list":
-			_, _ = w.Write([]byte(`{"data":[{"id":5,"hoster":"hoster.example","type":"HCaptchaChallenge",` +
-				`"challengeType":"HCaptchaChallenge","remaining":60000}]}`))
-		case "/captcha/get":
-			if r.URL.RawQuery != "5&"+url.QueryEscape(`"rawtoken"`) {
-				t.Errorf("captcha/get asked with %q, want the rawtoken format", r.URL.RawQuery)
-			}
-			_, _ = w.Write([]byte(`{"data":{"siteKey":"10000000-ffff-ffff-ffff-000000000001",` +
-				`"siteUrl":"https://hoster.example/file","contextUrl":"https://hoster.example","type":"NORMAL"}}`))
-		case "/captcha/solve":
-			mu.Lock()
-			for _, p := range strings.Split(r.URL.RawQuery, "&") {
-				v, _ := url.QueryUnescape(p)
-				solvedWith = append(solvedWith, v)
-			}
-			mu.Unlock()
-			_, _ = w.Write([]byte(`{"data":true}`))
-		default:
-			_, _ = w.Write([]byte(`{"data":null}`))
-		}
-	}))
-	t.Cleanup(srv.Close)
-	return srv, func() []string {
-		mu.Lock()
-		defer mu.Unlock()
-		return append([]string(nil), solvedWith...)
-	}
-}
-
-// An hCaptcha JD holds arrives named as one, renders as one, and the token the
-// widget hands back reaches JD's solve call as a raw token, the way a
-// reCAPTCHA token does.
-func TestAnHCaptchaTokenGoesBackToJD(t *testing.T) {
-	jd, solvedWith := fakeJDWithHCaptcha(t)
-	t.Setenv("KL_JD", jd.URL)
+// An hCaptcha arrives named as one, renders as one, and the token the widget
+// hands back is taken as the answer.
+func TestAnHCaptchaRendersAndTakesItsToken(t *testing.T) {
 	a := testApp(t)
 	reg := newRegistry()
 	registerCaptcha(reg, a)
@@ -611,6 +570,9 @@ func TestAnHCaptchaTokenGoesBackToJD(t *testing.T) {
 	reg.attach(mux, http.NotFoundHandler())
 	srv := httptest.NewServer(mux)
 	t.Cleanup(srv.Close)
+	if _, err := a.CreateTestCaptcha(captcha.VendorHCaptcha, false); err != nil {
+		t.Fatal(err)
+	}
 
 	resp, err := http.Post(srv.URL+"/api/captcha/refresh", "application/json", strings.NewReader(`{}`))
 	if err != nil {
@@ -646,13 +608,12 @@ func TestAnHCaptchaTokenGoesBackToJD(t *testing.T) {
 	defer answer.Body.Close()
 	var got struct {
 		StillValid bool `json:"stillValid"`
+		Test       *struct {
+			Correct bool `json:"correct"`
+		} `json:"test"`
 	}
-	if err := json.NewDecoder(answer.Body).Decode(&got); err != nil || !got.StillValid {
-		t.Fatalf("answer = %+v (%v), want stillValid", got, err)
-	}
-	want := []string{"5", `"` + token + `"`, `"rawtoken"`}
-	if s := solvedWith(); strings.Join(s, " ") != strings.Join(want, " ") {
-		t.Errorf("JD was asked to solve with %q, want %q", s, want)
+	if err := json.NewDecoder(answer.Body).Decode(&got); err != nil || !got.StillValid || got.Test == nil || !got.Test.Correct {
+		t.Fatalf("answer = %+v (%v), want stillValid and the token taken", got, err)
 	}
 }
 
@@ -708,21 +669,23 @@ func pagePolicy(t *testing.T, page string) string {
 // The page carries its policy itself, without 'self', which would be the
 // hoster, and without frame-ancestors, which a meta element cannot carry.
 func TestThePhoneGetsTheWidgetPageWithTheHostersAddress(t *testing.T) {
-	jd, _ := fakeJDWithHCaptcha(t)
-	t.Setenv("KL_JD", jd.URL)
 	srv, a := captchaServer(t)
+	c, err := a.CreateTestCaptcha(captcha.VendorHCaptcha, false)
+	if err != nil {
+		t.Fatal(err)
+	}
 	a.RefreshCaptchas(context.Background())
 
-	status, page, body := getPhoneWidget(t, srv, "5", "de")
+	status, page, body := getPhoneWidget(t, srv, c.ID, "de")
 	if status != http.StatusOK {
 		t.Fatalf("the phone's page answered %d: %s", status, body)
 	}
-	if page.BaseURL != "https://hoster.example/file" {
-		t.Errorf("the page loads under %q, want the hoster's page", page.BaseURL)
+	if page.BaseURL != captcha.TestPage {
+		t.Errorf("the page loads under %q, want the captcha's page %q", page.BaseURL, captcha.TestPage)
 	}
 	w := parseRenderedWidget(t, page.HTML)
 	if w.global != "hcaptcha" || w.params["sitekey"] != "10000000-ffff-ffff-ffff-000000000001" || w.script.Query().Get("hl") != "de" {
-		t.Errorf("the phone's page renders %+v, want hCaptcha with JD's key in German", w)
+		t.Errorf("the phone's page renders %+v, want hCaptcha with the captcha's key in German", w)
 	}
 	csp := cspDirectives(pagePolicy(t, page.HTML))
 	for name, sources := range csp {
@@ -737,7 +700,7 @@ func TestThePhoneGetsTheWidgetPageWithTheHostersAddress(t *testing.T) {
 		t.Errorf("the page's own policy is not hCaptcha's: %v", csp)
 	}
 
-	_, web := getCaptchaWidget(t, captchaWidgetURL(srv, "5", url.Values{"vendor": {"hcaptcha"}, "siteKey": {"k"}}))
+	_, web := getCaptchaWidget(t, captchaWidgetURL(srv, c.ID, url.Values{"vendor": {"hcaptcha"}, "siteKey": {"k"}}))
 	if metaCSP.Match(web) {
 		t.Error("the web UI's page carries a policy of its own besides its header")
 	}

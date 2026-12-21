@@ -47,10 +47,9 @@ func testResults(f *activityFakeConn, id string) []*TestCaptchaResult {
 	return out
 }
 
-func TestATestCaptchaArrivesAndEndsLikeOneFromJD(t *testing.T) {
+func TestATestCaptchaArrivesAndEndsLikeAHostersCaptcha(t *testing.T) {
 	a := newCaptchaTestApp(t)
 	viewer := addViewer(t, a)
-	jd := answeringTo(a)
 
 	c, err := a.CreateTestCaptcha(captcha.TestImage, false)
 	if err != nil {
@@ -61,15 +60,9 @@ func TestATestCaptchaArrivesAndEndsLikeOneFromJD(t *testing.T) {
 	}
 	waitFor(t, "the test captcha's arrival", func() bool { return broadcastOf(viewer, "captcha", c.ID) })
 
-	res, err := a.AnswerCaptcha(context.Background(), c.ID, "wrong")
-	if err != nil {
-		t.Fatal(err)
-	}
+	res := a.AnswerCaptcha(c.ID, "wrong")
 	if !res.StillValid || res.Test == nil || res.Test.Correct || len(res.Test.Want) != 5 || res.Test.Given != "wrong" {
 		t.Fatalf("the answer came back %+v with %+v, want a wrong answer and the five drawn characters", res, res.Test)
-	}
-	if got := jd.got(); len(got) != 0 {
-		t.Errorf("JD was sent %q for a test captcha", got)
 	}
 	if a.captchaPending(c.ID) {
 		t.Error("the answered test captcha is still pending")
@@ -80,37 +73,19 @@ func TestATestCaptchaArrivesAndEndsLikeOneFromJD(t *testing.T) {
 	}
 }
 
-func TestATestCaptchaStaysOutOfJDsWayWhenSkipped(t *testing.T) {
+func TestASkippedTestCaptchaDoesNotComeBack(t *testing.T) {
 	a := newCaptchaTestApp(t)
 
 	c, err := a.CreateTestCaptcha(captcha.TestImage, false)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if err := a.AbortCaptcha(t.Context(), c.ID, captcha.AbortSkipOnce); err != nil {
-		t.Fatalf("skipping a test captcha without JD failed: %v", err)
-	}
+	a.AbortCaptcha(c.ID)
 	if a.captchaPending(c.ID) {
 		t.Error("the skipped test captcha is still pending")
 	}
 	if got := a.RefreshCaptchas(t.Context()); len(got) != 0 {
 		t.Errorf("the skipped test captcha came back with the next poll: %+v", got)
-	}
-}
-
-func TestATestCaptchaShowsWhileJDCannotBeAsked(t *testing.T) {
-	a := newCaptchaTestApp(t)
-	pending(a, imageChallenge("c1"))
-
-	c, err := a.CreateTestCaptcha(captcha.TestImage, false)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if !a.captchaPending(c.ID) {
-		t.Error("the test captcha did not arrive while JD could not be asked")
-	}
-	if !a.captchaPending("c1") {
-		t.Error("the JD captcha was dropped when the test captcha arrived")
 	}
 }
 
@@ -126,7 +101,6 @@ func TestCaptchasStayOnWhenTheSettingsFileListsThemAsOff(t *testing.T) {
 		t.Fatal(err)
 	}
 	t.Cleanup(func() { a.Close() })
-	pending(a, imageChallenge("c1"))
 
 	c, err := a.CreateTestCaptcha(captcha.TestImage, false)
 	if err != nil {
@@ -134,9 +108,6 @@ func TestCaptchasStayOnWhenTheSettingsFileListsThemAsOff(t *testing.T) {
 	}
 	if !a.captchaPending(c.ID) {
 		t.Error("the test captcha was not published")
-	}
-	if !a.captchaPending("c1") {
-		t.Error("the open captcha was closed")
 	}
 
 	ctx, cancel := context.WithCancel(context.Background())
@@ -206,7 +177,6 @@ func TestNoTestCaptchaForTheCaptchaAccountsWhileNoneHasAKey(t *testing.T) {
 
 func TestAWaitingTestCaptchaLeavesTheCaptchaHealthAlone(t *testing.T) {
 	a := newCaptchaTestApp(t)
-	t.Setenv("KL_JD", "http://127.0.0.1:1")
 
 	if _, err := a.CreateTestCaptcha(captcha.TestImage, false); err != nil {
 		t.Fatal(err)
@@ -250,10 +220,7 @@ func TestAWidgetTestCaptchaIsAnsweredByItsToken(t *testing.T) {
 	if c.Kind != captcha.KindWidget || !a.captchaPending(c.ID) {
 		t.Fatalf("challenge %+v, want a pending widget", c)
 	}
-	res, err := a.AnswerCaptcha(context.Background(), c.ID, "10000000-aaaa-bbbb-cccc-000000000001")
-	if err != nil {
-		t.Fatal(err)
-	}
+	res := a.AnswerCaptcha(c.ID, "10000000-aaaa-bbbb-cccc-000000000001")
 	if res.Test == nil || !res.Test.Correct || !res.Test.Widget || res.Test.Want != "hCaptcha" {
 		t.Errorf("the answer came back %+v, want a right hCaptcha widget", res.Test)
 	}

@@ -53,8 +53,7 @@ func registerCaptcha(reg *Registry, a *app.App) {
 			}{a.TurnstileAppSeen(turnstileAppWindow)})
 		})
 
-	// A POST because it makes a live call to the JD sidecar, like every other
-	// "ask again now" route.
+	// A POST, like every other "ask again now" route.
 	reg.Add(http.MethodPost, "/api/captcha/refresh", "poll the captcha source right now instead of waiting for the next automatic check",
 		func(w http.ResponseWriter, r *http.Request) {
 			writeJSON(w, a.RefreshCaptchas(r.Context()))
@@ -73,15 +72,7 @@ func registerCaptcha(reg *Registry, a *app.App) {
 			if !decodeJSON(w, r, &body) {
 				return
 			}
-			res, err := a.AnswerCaptcha(r.Context(), id, body.Text)
-			if err != nil {
-				if errors.Is(err, captcha.ErrJDNotConfigured) {
-					writeRefusal(w, http.StatusServiceUnavailable, "noJD", err.Error(), nil)
-					return
-				}
-				http.Error(w, err.Error(), http.StatusBadRequest)
-				return
-			}
+			res := a.AnswerCaptcha(id, body.Text)
 			// Answered directly as well as broadcast, so the submitting
 			// browser learns at once whether the answer came too late, and
 			// for a test captcha whether it was right.
