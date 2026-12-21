@@ -1802,7 +1802,6 @@ export const fi: Dict = {
   'settings.info.manualOpen': 'Avaa',
   'settings.info.bugReport': 'Virheraportti',
   'settings.info.bugReportDownload': 'Lataa',
-  'settings.info.summaryCopied': 'Yhteenveto kopioitu',
   'settings.scripts.add': 'Lisää skripti',
   'settings.scripts.empty': 'Ei vielä skriptejä',
   'settings.scripts.emptyHint':

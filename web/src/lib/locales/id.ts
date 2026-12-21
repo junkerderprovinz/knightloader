@@ -1802,7 +1802,6 @@ export const id: Dict = {
   'settings.info.manualOpen': 'Buka',
   'settings.info.bugReport': 'Laporan bug',
   'settings.info.bugReportDownload': 'Unduh',
-  'settings.info.summaryCopied': 'Ringkasan disalin',
   'settings.scripts.add': 'Tambah skrip',
   'settings.scripts.empty': 'Belum ada skrip',
   'settings.scripts.emptyHint':

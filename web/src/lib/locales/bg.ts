@@ -1803,7 +1803,6 @@ export const bg: Dict = {
   'settings.info.manualOpen': 'Отвори',
   'settings.info.bugReport': 'Доклад за грешка',
   'settings.info.bugReportDownload': 'Изтегли',
-  'settings.info.summaryCopied': 'Обобщението е копирано',
 
   'settings.scripts.add': 'Добави скрипт',
   'settings.scripts.empty': 'Все още няма скриптове',

@@ -3900,11 +3900,6 @@ export async function fetchDiagnosticsBundle(): Promise<Blob> {
   return (await ok(await fetch('/api/diagnostics/bundle'))).blob();
 }
 
-/** GET /api/diagnostics/summary: the short text from the top of the bug report, to paste into an issue. */
-export async function fetchDiagnosticsSummary(): Promise<string> {
-  return (await json<{ summary: string }>(await fetch('/api/diagnostics/summary'))).summary;
-}
-
 // The start report, the log, the file owners and the self-test answer the
 // questions asked while the diagnostics page is still open.
 

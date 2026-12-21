@@ -223,33 +223,18 @@ describe('the Info tile', () => {
     return saved;
   }
 
-  it('copies the summary and downloads the bundle with one click on Bug report', async () => {
+  it('downloads the whole bundle with one click on Bug report and copies nothing', async () => {
     const writeText = vi.fn().mockResolvedValue(undefined);
     Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
-    answers['/api/diagnostics/summary'] = { summary: '## KnightLoader diagnostics' };
     answers['/api/diagnostics/bundle'] = {};
     const saved = catchDownloads();
     await draw();
     const report = button(card('Help'), 'Bug report');
     expect(report.textContent).toContain('Download');
     await act(async () => report.click());
-    expect(writeText).toHaveBeenCalledWith('## KnightLoader diagnostics');
-    expect(asked.indexOf('/api/diagnostics/summary')).toBeLessThan(asked.indexOf('/api/diagnostics/bundle'));
     expect(saved).toHaveLength(1);
     expect(saved[0]).toMatch(/^knightloader-diagnostics-\d{8}T\d{6}Z\.zip$/);
-    expect(report.textContent).toContain('Summary copied');
-  });
-
-  it('still downloads the bundle when the server refuses the summary', async () => {
-    const writeText = vi.fn().mockResolvedValue(undefined);
-    Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
-    answers['/api/diagnostics/bundle'] = {};
-    const saved = catchDownloads();
-    await draw();
-    const report = button(card('Help'), 'Bug report');
-    await act(async () => report.click());
+    expect(asked).not.toContain('/api/diagnostics/summary');
     expect(writeText).not.toHaveBeenCalled();
-    expect(saved).toHaveLength(1);
-    expect(report.textContent).not.toContain('Summary copied');
   });
 });
