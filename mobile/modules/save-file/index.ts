@@ -6,6 +6,11 @@ declare class KnightSaveFileModule extends NativeModule {
   pickTargetAsync(name: string, mime: string, initialUri: string | null): Promise<string | null>;
   /** Writes text over the picked file and resolves the path the files app shows. */
   writeAsync(uri: string, text: string): Promise<string>;
+  /** Writes bytes over the picked file, as writeAsync does text. */
+  writeBytesAsync(uri: string, bytes: Uint8Array): Promise<string>;
 }
 
 export const KnightSaveFile = requireNativeModule<KnightSaveFileModule>('KnightSaveFile');
+
+/** The Download folder, where the "save as" window opens. */
+export const DOWNLOAD_FOLDER = 'content://com.android.externalstorage.documents/document/primary%3ADownload';

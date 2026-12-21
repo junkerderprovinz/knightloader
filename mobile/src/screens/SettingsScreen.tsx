@@ -49,7 +49,6 @@ import IconBadge, {
   BraveMark,
   ChromeMark,
   CoffeeArt,
-  Copy,
   CornerLeaf,
   CornerRound,
   CornerSoft,
@@ -68,6 +67,7 @@ import IconBadge, {
   OperaMark,
   ParleyPortMark,
   PayPal,
+  Save,
   Sun,
   ThemeSystem,
   Trash,
@@ -94,6 +94,7 @@ import { NotificationsCard } from '../components/NotificationsCard';
 import { CnlCard } from '../components/CnlCard';
 import { SubscriptionsCard } from '../components/SubscriptionsCard';
 import { BackupCard } from '../components/BackupCard';
+import { saveBugReport } from '../api/bugReportFile';
 
 const GITHUB_URL = 'https://github.com/junkerderprovinz/knightloader';
 const REPO_URL = GITHUB_URL;
@@ -403,33 +404,18 @@ export default function SettingsScreen({
           light: t('settings.theme.light'),
         })
       : undefined;
-  /** The same group swells when the instance took the write, and the copy
-   *  button below when the report reached the clipboard. */
+  /** The same group swells when the instance took the write, and the bug
+   *  report button below once its file is written. */
   const { style: paletteBestaetigtStil, confirm: paletteBestaetigen } = useConfirm();
-  const { style: kopiertStil, confirm: kopiertBestaetigen } = useConfirm();
-  /** True for a moment after the report reached the clipboard, so the button
-   *  can say so in its own label.
-   *
-   *  A clipboard write is invisible, and this screen has no toast, snackbar or
-   *  status line of its own; paletteError is the one message it owns and it
-   *  belongs to the colour rows. Without the label swap the button looks dead
-   *  on every press. */
-  const [copied, setCopied] = useState(false);
-  const copiedTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  // The timer has to die with the screen: its callback calls setCopied, and a
-  // press followed straight away by a back tap would otherwise land that call
-  // on a component that is gone.
-  useEffect(
-    () => () => {
-      if (copiedTimer.current) clearTimeout(copiedTimer.current);
-    },
-    [],
-  );
+  const { style: gespeichertStil, confirm: gespeichertBestaetigen } = useConfirm();
+  const [reporting, setReporting] = useState(false);
+  /** Where the bug report went, or why it did not, in the line under its button. */
+  const [reportSaid, setReportSaid] = useState('');
 
-  // What a bug report needs and nothing more. No address and no token: an
-  // address is somebody's home network and a token is a credential, and both
-  // would be pasted into a public issue by anybody who trusted this button.
-  const report = [
+  // The phone's part of the bug report. No address and no token: an address
+  // is somebody's home network and a token is a credential, and the file goes
+  // into a public issue.
+  const phoneFacts = [
     `app:      ${Constants.expoConfig?.version ?? '?'} (versionCode ${Constants.expoConfig?.android?.versionCode ?? '?'})`,
     `platform: ${Platform.OS} ${Platform.Version}`,
     `language: ${lang}`,
@@ -1149,49 +1135,31 @@ export default function SettingsScreen({
                 onPress={() => Linking.openURL(DISCORD_URL)}
               />
             </View>
-            <View style={[styles.report, styles.afterControls, { backgroundColor: c.surface2, ...corners.control }]}>
-              <Text style={[styles.reportText, { color: c.textSub }]} selectable>
-                {report}
-              </Text>
-            </View>
-            {/* One button, and it copies. Share.share opens the system share sheet
-                and asks the person to pick a target app for a block of plain text
-                they are about to paste into a GitHub issue or a mail anyway; the
-                clipboard is that target. The extension has copied since it shipped,
-                so the three surfaces agree on the verb, the label and the glyph.
-
-                GitHub and Discord stand above, so a third door here hard-wired to
-                one of them would be a second answer to the same question.
-
-                GlimStone's copy glyph, two sheets, as on the web's copy buttons:
-                the clipboard means the opposite direction and stays with the relay
-                screen's Paste. */}
-            <View style={styles.buttonRow}>
-              <Animated.View style={kopiertStil}>
+            {/* The instance's ZIP with the phone's facts in it, the file the
+                web's Bug report downloads. The line under the button changes
+                only once the file is written, and Back leaves it as it was. */}
+            <View style={[styles.buttonRow, styles.afterControls]}>
+              <Animated.View style={gespeichertStil}>
                 <GlimButton
                   hue={0}
-                  label={copied ? t('settings.problemsCopied') : t('settings.problemsCopy')}
-                  icon={(ink) => <Copy color={ink} />}
+                  label={t('settings.bugReport')}
+                  icon={(ink) => <Save color={ink} />}
+                  busy={reporting}
                   onPress={() => {
-                    // Confirm only once the write has landed, so the label never
-                    // claims a copy that did not happen.
-                    void Clipboard.setStringAsync(report)
-                      .then(() => {
-                        setCopied(true);
-                        kopiertBestaetigen();
-                        if (copiedTimer.current) clearTimeout(copiedTimer.current);
-                        copiedTimer.current = setTimeout(() => setCopied(false), 2000);
+                    setReporting(true);
+                    void saveBugReport(phoneFacts)
+                      .then((where) => {
+                        if (!where) return;
+                        setReportSaid(t('backup.exported', { path: where }));
+                        gespeichertBestaetigen();
                       })
-                      // Swallowed, and the label stays as it was: the report sits
-                      // selectable in the box above this button, so a failed
-                      // clipboard write leaves the person where an error message
-                      // would have sent them. Left unhandled it would be a red
-                      // unhandled-rejection warning over the screen.
-                      .catch(() => undefined);
+                      .catch((e: unknown) => setReportSaid(e instanceof Error ? e.message : String(e)))
+                      .finally(() => setReporting(false));
                   }}
                 />
               </Animated.View>
             </View>
+            {reportSaid ? <Text style={[styles.aboutText, { color: c.textSub }]}>{reportSaid}</Text> : null}
           </NotchCard>
 
           {/* The About card says who made the app and offers the ways to give. It
@@ -1387,8 +1355,6 @@ const styles = StyleSheet.create({
   dimmed: { opacity: 0.4 },
   options: { gap: 4 },
   input: { paddingHorizontal: 14, paddingVertical: 12, fontSize: TYPE.body },
-  report: { padding: 12, marginBottom: 10 },
-  reportText: { fontSize: TYPE.meta, lineHeight: 17, fontFamily: Platform.OS === 'ios' ? 'Menlo' : 'monospace' },
   buttonRow: { flexDirection: 'row', gap: 8, marginBottom: 10 },
   // The README's own gap between its buttons, 13 on its 16.
   readmeRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 13, marginBottom: 10 },

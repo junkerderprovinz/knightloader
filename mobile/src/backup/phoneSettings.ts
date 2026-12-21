@@ -1,7 +1,7 @@
 import { getRandomBytes } from 'expo-crypto';
 import { getDocumentAsync } from 'expo-document-picker';
 import { File } from 'expo-file-system';
-import { KnightSaveFile } from '../../modules/save-file';
+import { DOWNLOAD_FOLDER, KnightSaveFile } from '../../modules/save-file';
 import type { ServerConnection } from '../api/types';
 import { chosenDeviceName, loadDeviceName, setDeviceName } from '../api/deviceName';
 import { getDefaultConnectionId, listConnections, listDismissed, replaceConnections } from '../storage/connections';
@@ -16,8 +16,6 @@ import { SETTINGS_NAME, lockSecrets, settingsFile, splitKeys, type FiledLook, ty
 // the one file and need no storage permission. The download folder
 // for saved files stays out of the backup: its grant ends with the install, so
 // the picker asks for it again on the first save.
-
-const DOWNLOAD = 'content://com.android.externalstorage.documents/document/primary%3ADownload';
 
 /**
  * backupText is this phone's settings as a backup file, with the keys of the
@@ -48,7 +46,7 @@ export async function backupText(look: FiledLook, password: string): Promise<{ t
  * or null when the window was closed.
  */
 export async function writeBackup(look: FiledLook, password: string): Promise<string | null> {
-  const target = await KnightSaveFile.pickTargetAsync(SETTINGS_NAME, 'application/json', DOWNLOAD);
+  const target = await KnightSaveFile.pickTargetAsync(SETTINGS_NAME, 'application/json', DOWNLOAD_FOLDER);
   if (!target) return null;
   return KnightSaveFile.writeAsync(target, (await backupText(look, password)).text);
 }

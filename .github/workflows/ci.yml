@@ -904,6 +904,9 @@ jobs:
       - name: Saving a file to the phone
         run: node check-save.mjs
 
+      - name: The bug report ZIP
+        run: node check-bug-report.mjs
+
       - name: Keeping the app awake for a reader
         run: node check-serving.mjs
 
