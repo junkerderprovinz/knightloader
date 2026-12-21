@@ -8785,6 +8785,22 @@ a.glim-version-number {
     background-color: var(--accent-raised);
     color: var(--accent-contrast);
   }
+  /* A row that cannot be undone asks in place, as a ConfirmButton does. The
+     class is doubled so the question outranks the lit row it also is. */
+  .glim-menu .glim-menu-item.glim-menu-item--asking.glim-menu-item--asking:not(:disabled) {
+    background-color: var(--status-fail-solid);
+    color: var(--stone-surface);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    :root:not([data-motion='off']) .glim-menu-item--asking {
+      --confirm-button-drain: light-dark(color-mix(in oklab, var(--status-fail-solid), black 22%), color-mix(in oklab, var(--status-fail-solid), white 30%));
+      background-image: linear-gradient(var(--confirm-button-drain), var(--confirm-button-drain));
+      background-repeat: no-repeat;
+      background-position: left center;
+      animation: glim-confirm-button-drain 4000ms linear forwards;
+    }
+    :root:not([data-motion='off']) [dir='rtl'] .glim-menu-item--asking { background-position: right center; }
+  }
   .glim-menu-item:disabled {
     color: color-mix(in oklab, var(--stone-text) 38%, transparent);
     cursor: default;

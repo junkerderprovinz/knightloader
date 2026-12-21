@@ -2634,9 +2634,6 @@ export const bg: Dict = {
   'views.rename': 'Преименувай',
   'views.renameTitle': 'Преименувай този изглед',
   'views.delete': 'Изтрий',
-  'views.deleteTitle': 'Да се изтрие ли изгледът „{name}“?',
-  'views.deleteBody': 'Изгледът е само име на едно търсене и няколко филтъра. Изтриването му не променя нищо в списъка и не маха нито една връзка.',
-  'views.deleteConfirm': 'Изтрий изгледа',
   'views.clearAll': 'Изчисти търсенето и всички филтри',
   'views.clearAllHint': 'Търсенето и филтрите остават зададени, когато напуснеш тази страница и се върнеш, така че виждаш пак списъка, който си оставил. Това връща целия списък. Запазените изгледи остават непокътнати.',
 
@@ -4452,7 +4449,6 @@ export const bg: Dict = {
   'settings.vpn.portToForward': 'Порт за пренасочване: {port}',
   'settings.vpn.portToForwardHint': '{name} пренасочва този порт едва след като го заявиш в акаунта си. KnightLoader не може да провери дали си го направил.',
   'settings.vpn.use': 'Използвай {name}',
-  'settings.vpn.removeConfirm': 'Да се премахне ли {name} и запазените за него данни за вход?',
   'settings.vpn.routesTitle': 'Какво минава през VPN',
   'settings.vpn.routesHint': 'Всеки включен вид минава само през VPN и чака, докато той е прекъснат. Останалите използват собствената ти връзка.',
   'settings.vpn.route.torrents': 'Торенти',

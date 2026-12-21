@@ -2635,9 +2635,6 @@ export const no: Dict = {
   'views.rename': 'Gi nytt navn',
   'views.renameTitle': 'Gi denne visningen nytt navn',
   'views.delete': 'Slett',
-  'views.deleteTitle': 'Slette visningen «{name}»?',
-  'views.deleteBody': 'En visning er bare et navn på et søk og et sett filtre. Å slette den endrer ingenting i lista, og ingen lenker forsvinner.',
-  'views.deleteConfirm': 'Slett visning',
   'views.clearAll': 'Tøm søket og alle filtrene',
   'views.clearAllHint': 'Søket og filtrene blir stående når du forlater siden og kommer tilbake, så du ser igjen den lista du forlot. Dette henter hele lista tilbake. Lagrede visninger røres ikke.',
 
@@ -4454,7 +4451,6 @@ export const no: Dict = {
   'settings.vpn.portToForward': 'Port som skal videresendes: {port}',
   'settings.vpn.portToForwardHint': '{name} videresender denne porten først når du ber om den i kontoen din. KnightLoader kan ikke sjekke om du har gjort det.',
   'settings.vpn.use': 'Bruk {name}',
-  'settings.vpn.removeConfirm': 'Fjerne {name} og innloggingen som er lagret for den?',
   'settings.vpn.routesTitle': 'Hva som går gjennom VPN-en',
   'settings.vpn.routesHint': 'Hver type som er slått på går bare gjennom VPN-en og venter mens den er nede. De andre bruker din egen forbindelse.',
   'settings.vpn.route.torrents': 'Torrenter',

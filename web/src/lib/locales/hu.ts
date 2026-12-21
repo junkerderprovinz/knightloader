@@ -2633,9 +2633,6 @@ export const hu: Dict = {
   'views.rename': 'Átnevezés',
   'views.renameTitle': 'A nézet átnevezése',
   'views.delete': 'Törlés',
-  'views.deleteTitle': 'Törlöd a(z) „{name}” nézetet?',
-  'views.deleteBody': 'A nézet csak egy név egy kereséshez és néhány szűrőhöz. A törlésével semmi nem változik a listában, és egyetlen link sem tűnik el.',
-  'views.deleteConfirm': 'Nézet törlése',
   'views.clearAll': 'A keresés és minden szűrő törlése',
   'views.clearAllHint': 'A keresés és a szűrők akkor is beállítva maradnak, ha elhagyod ezt az oldalt, és visszajössz, tehát azt a listát látod megint, amelyet otthagytál. Ezzel az egész listát hozod vissza. A mentett nézetekhez nem nyúl.',
 
@@ -4452,7 +4449,6 @@ export const hu: Dict = {
   'settings.vpn.portToForward': 'Továbbítandó port: {port}',
   'settings.vpn.portToForwardHint': 'A(z) {name} csak akkor továbbítja ezt a portot, ha kéred a fiókodban. A KnightLoader nem tudja ellenőrizni, hogy megtetted-e.',
   'settings.vpn.use': '{name} használata',
-  'settings.vpn.removeConfirm': 'Eltávolítod a(z) {name} szolgáltatót és a hozzá mentett belépést?',
   'settings.vpn.routesTitle': 'Mi megy a VPN-en át',
   'settings.vpn.routesHint': 'Minden bekapcsolt fajta csak a VPN-en keresztül megy, és vár, amíg az megszakadt. A többi a saját kapcsolatodat használja.',
   'settings.vpn.route.torrents': 'Torrentek',

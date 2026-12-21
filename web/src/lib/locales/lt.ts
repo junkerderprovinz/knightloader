@@ -2634,9 +2634,6 @@ export const lt: Dict = {
   'views.rename': 'Pervadinti',
   'views.renameTitle': 'Pervadinti šį rodinį',
   'views.delete': 'Ištrinti',
-  'views.deleteTitle': 'Ištrinti rodinį „{name}“?',
-  'views.deleteBody': 'Rodinys tėra pavadinimas paieškai ir keliems filtrams. Jį ištrynus sąraše niekas nepasikeičia ir nedingsta nė viena nuoroda.',
-  'views.deleteConfirm': 'Ištrinti rodinį',
   'views.clearAll': 'Išvalyti paiešką ir visus filtrus',
   'views.clearAllHint': 'Paieška ir filtrai lieka nustatyti, kai išeini iš šio puslapio ir grįžti, tad matai tą patį sąrašą, kurį palikai. Šitas grąžina visą sąrašą. Įrašyti rodiniai lieka nepaliesti.',
 
@@ -4453,7 +4450,6 @@ export const lt: Dict = {
   'settings.vpn.portToForward': 'Peradresuotinas prievadas: {port}',
   'settings.vpn.portToForwardHint': '{name} šį prievadą peradresuoja tik tada, kai paprašote jo savo paskyroje. KnightLoader negali patikrinti, ar paprašėte.',
   'settings.vpn.use': 'Naudoti {name}',
-  'settings.vpn.removeConfirm': 'Pašalinti {name} ir jam išsaugotą prisijungimą?',
   'settings.vpn.routesTitle': 'Kas eina per VPN',
   'settings.vpn.routesHint': 'Kiekviena įjungta rūšis eina tik per VPN ir laukia, kol jo nėra. Kitos naudoja tavo paties ryšį.',
   'settings.vpn.route.torrents': 'Torentai',

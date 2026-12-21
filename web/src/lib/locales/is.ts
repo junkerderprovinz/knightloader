@@ -2630,9 +2630,6 @@ export const is: Dict = {
   'views.rename': 'Endurnefna',
   'views.renameTitle': 'Endurnefna þetta yfirlit',
   'views.delete': 'Eyða',
-  'views.deleteTitle': 'Eyða yfirlitinu „{name}“?',
-  'views.deleteBody': 'Yfirlit er aðeins heiti á leit og nokkrum síum. Að eyða því breytir engu í listanum og fjarlægir engan tengil.',
-  'views.deleteConfirm': 'Eyða yfirliti',
   'views.clearAll': 'Hreinsa leitina og allar síur',
   'views.clearAllHint': 'Leitin og síurnar standa áfram þegar þú ferð af síðunni og kemur aftur, þú sérð því aftur listann sem þú skildir við. Hér nærðu öllum listanum til baka. Vistuð yfirlit standa óhreyfð.',
 
@@ -4447,7 +4444,6 @@ export const is: Dict = {
   'settings.vpn.portToForward': 'Gátt til að áframsenda: {port}',
   'settings.vpn.portToForwardHint': '{name} áframsendir þessa gátt aðeins þegar þú biður um hana á aðganginum þínum. KnightLoader getur ekki athugað hvort þú hafir gert það.',
   'settings.vpn.use': 'Nota {name}',
-  'settings.vpn.removeConfirm': 'Fjarlægja {name} og innskráninguna sem er vistuð fyrir það?',
   'settings.vpn.routesTitle': 'Hvað fer í gegnum VPN',
   'settings.vpn.routesHint': 'Hver tegund sem kveikt er á fer aðeins í gegnum VPN og bíður á meðan það liggur niðri. Hinar nota þína eigin tengingu.',
   'settings.vpn.route.torrents': 'Torrent',

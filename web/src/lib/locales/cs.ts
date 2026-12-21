@@ -2643,9 +2643,6 @@ export const cs: Dict = {
   'views.rename': 'Přejmenovat',
   'views.renameTitle': 'Přejmenovat tenhle pohled',
   'views.delete': 'Smazat',
-  'views.deleteTitle': 'Smazat pohled „{name}“?',
-  'views.deleteBody': 'Pohled je jen název pro hledání a pár filtrů. Smazáním se v seznamu nic nezmění a nezmizí žádný odkaz.',
-  'views.deleteConfirm': 'Smazat pohled',
   'views.clearAll': 'Vymazat hledání a všechny filtry',
   'views.clearAllHint': 'Hledání a filtry zůstanou nastavené, i když stránku opustíš a vrátíš se. Uvidíš tedy zase ten seznam, který jsi opustil. Tímhle si vrátíš celý seznam. Uložených pohledů se to nedotkne.',
 
@@ -4461,7 +4458,6 @@ export const cs: Dict = {
   'settings.vpn.portToForward': 'Port k přesměrování: {port}',
   'settings.vpn.portToForwardHint': '{name} přesměruje tento port, až když si ho vyžádáš ve svém účtu. KnightLoader nemůže zjistit, zda už je vyžádaný.',
   'settings.vpn.use': 'Použít {name}',
-  'settings.vpn.removeConfirm': 'Odebrat {name} a přihlášení, které je pro ni uložené?',
   'settings.vpn.routesTitle': 'Co jde přes VPN',
   'settings.vpn.routesHint': 'Každý zapnutý druh jde jen přes VPN a čeká, dokud je odpojená. Ostatní používají tvoje vlastní připojení.',
   'settings.vpn.route.torrents': 'Torrenty',

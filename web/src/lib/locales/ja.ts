@@ -2633,9 +2633,6 @@ export const ja: Dict = {
   'views.rename': '名前を変更',
   'views.renameTitle': 'ビューの名前を変更',
   'views.delete': '削除',
-  'views.deleteTitle': 'ビュー「{name}」を削除しますか？',
-  'views.deleteBody': 'ビューは、検索といくつかのフィルターに付けた名前にすぎません。削除しても一覧は何も変わらず、リンクが消えることもありません。',
-  'views.deleteConfirm': 'ビューを削除',
   'views.clearAll': '検索とすべてのフィルターを消す',
   'views.clearAllHint': 'ページを離れて戻ってきても、検索とフィルターは設定したまま残ります。だから、離れたときの一覧がまた出てきます。これを押すと一覧全体が戻ります。保存したビューはそのままです。',
 
@@ -4448,7 +4445,6 @@ export const ja: Dict = {
   'settings.vpn.portToForward': '転送するポート: {port}',
   'settings.vpn.portToForwardHint': '{name} は、アカウントで申請するまでこのポートを転送しません。申請したかどうかは KnightLoader では確認できません。',
   'settings.vpn.use': '{name} を使う',
-  'settings.vpn.removeConfirm': '{name} と保存されたログイン情報を削除しますか？',
   'settings.vpn.routesTitle': 'VPN を通すもの',
   'settings.vpn.routesHint': 'オンにした種類は VPN だけを通り、切れている間は待機します。それ以外はあなた自身の接続を使います。',
   'settings.vpn.route.torrents': 'トレント',

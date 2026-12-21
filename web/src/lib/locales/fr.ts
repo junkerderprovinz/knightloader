@@ -2621,9 +2621,6 @@ export const fr: Dict = {
   'views.rename': 'Renommer',
   'views.renameTitle': 'Renommer cette vue',
   'views.delete': 'Supprimer',
-  'views.deleteTitle': 'Supprimer la vue « {name} » ?',
-  'views.deleteBody': 'Une vue n’est qu’un nom pour une recherche et quelques filtres. La supprimer ne change rien à la liste et n’enlève aucun lien.',
-  'views.deleteConfirm': 'Supprimer la vue',
   'views.clearAll': 'Effacer la recherche et tous les filtres',
   'views.clearAllHint': 'La recherche et les filtres restent réglés quand vous quittez cette page et que vous y revenez : vous retrouvez donc la liste que vous aviez laissée. Ceci ramène la liste entière. Les vues enregistrées ne sont pas touchées.',
 
@@ -4440,7 +4437,6 @@ export const fr: Dict = {
   'settings.vpn.portToForward': 'Port à rediriger : {port}',
   'settings.vpn.portToForwardHint': '{name} ne redirige ce port que lorsque tu le demandes dans ton compte. KnightLoader ne peut pas vérifier si c’est fait.',
   'settings.vpn.use': 'Utiliser {name}',
-  'settings.vpn.removeConfirm': 'Supprimer {name} et les identifiants enregistrés pour lui ?',
   'settings.vpn.routesTitle': 'Ce qui passe par le VPN',
   'settings.vpn.routesHint': 'Chaque type activé passe uniquement par le VPN et attend tant qu’il est coupé. Les autres utilisent votre propre connexion.',
   'settings.vpn.route.torrents': 'Torrents',

@@ -2633,9 +2633,6 @@ export const sv: Dict = {
   'views.rename': 'Byt namn',
   'views.renameTitle': 'Byt namn på vyn',
   'views.delete': 'Ta bort',
-  'views.deleteTitle': 'Ta bort vyn ”{name}”?',
-  'views.deleteBody': 'En vy är bara ett namn på en sökning och några filter. Att ta bort den ändrar ingenting i listan, och ingen länk försvinner.',
-  'views.deleteConfirm': 'Ta bort vy',
   'views.clearAll': 'Rensa sökningen och alla filter',
   'views.clearAllHint': 'Sökningen och filtren står kvar när du lämnar sidan och kommer tillbaka, så du ser listan du lämnade. Det här tar tillbaka hela listan. Sparade vyer rörs inte.',
 
@@ -4451,7 +4448,6 @@ export const sv: Dict = {
   'settings.vpn.portToForward': 'Port att vidarebefordra: {port}',
   'settings.vpn.portToForwardHint': '{name} vidarebefordrar den här porten först när du begär den i ditt konto. KnightLoader kan inte kontrollera om du har gjort det.',
   'settings.vpn.use': 'Använd {name}',
-  'settings.vpn.removeConfirm': 'Ta bort {name} och inloggningen som sparats för den?',
   'settings.vpn.routesTitle': 'Vad som går genom VPN:et',
   'settings.vpn.routesHint': 'Varje typ som är påslagen går bara genom VPN:et och väntar medan det är nere. De andra använder din egen anslutning.',
   'settings.vpn.route.torrents': 'Torrenter',

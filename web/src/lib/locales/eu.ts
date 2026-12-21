@@ -2628,9 +2628,6 @@ export const eu: Dict = {
   'views.rename': 'Berrizendatu',
   'views.renameTitle': 'Berrizendatu ikuspegi hau',
   'views.delete': 'Ezabatu',
-  'views.deleteTitle': '«{name}» ikuspegia ezabatu?',
-  'views.deleteBody': 'Ikuspegi bat bilaketa baten eta iragazki batzuen izena besterik ez da. Ezabatzean ez da ezer aldatzen zerrendan, eta ez da estekarik kentzen.',
-  'views.deleteConfirm': 'Ezabatu ikuspegia',
   'views.clearAll': 'Garbitu bilaketa eta iragazki guztiak',
   'views.clearAllHint': 'Bilaketa eta iragazkiak ezarrita geratzen dira orritik atera eta itzultzean, beraz utzi zenuen zerrenda bera aurkitzen duzu. Honek zerrenda osoa ekartzen du berriro. Gordetako ikuspegiak dauden bezala geratzen dira.',
 
@@ -4447,7 +4444,6 @@ export const eu: Dict = {
   'settings.vpn.portToForward': 'Birbideratzeko ataka: {port}',
   'settings.vpn.portToForwardHint': '{name} zerbitzuak ataka hau zure kontuan eskatzen duzunean bakarrik birbideratzen du. KnightLoaderek ezin du egiaztatu eskatu duzun.',
   'settings.vpn.use': 'Erabili {name}',
-  'settings.vpn.removeConfirm': '{name} eta harentzat gordetako saio-hasiera kendu?',
   'settings.vpn.routesTitle': 'VPNaren bidez doana',
   'settings.vpn.routesHint': 'Aktibatutako mota bakoitza VPNaren bidez bakarrik doa eta itxaron egiten du erorita dagoen bitartean. Gainerakoek zure konexioa erabiltzen dute.',
   'settings.vpn.route.torrents': 'Torrentak',

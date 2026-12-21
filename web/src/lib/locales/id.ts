@@ -2633,9 +2633,6 @@ export const id: Dict = {
   'views.rename': 'Ganti nama',
   'views.renameTitle': 'Ganti nama tampilan ini',
   'views.delete': 'Hapus',
-  'views.deleteTitle': 'Hapus tampilan “{name}”?',
-  'views.deleteBody': 'Sebuah tampilan hanyalah nama untuk sebuah pencarian dan sekumpulan filter. Menghapusnya tidak mengubah apa pun di daftar dan tidak menghilangkan satu tautan pun.',
-  'views.deleteConfirm': 'Hapus tampilan',
   'views.clearAll': 'Setel ulang pencarian dan semua filter',
   'views.clearAllHint': 'Pencarian dan filter tetap tersetel saat kamu meninggalkan halaman ini lalu kembali, jadi kamu melihat lagi daftar yang kamu tinggalkan. Ini mengembalikan seluruh daftarnya. Tampilan tersimpan dibiarkan apa adanya.',
 
@@ -4451,7 +4448,6 @@ export const id: Dict = {
   'settings.vpn.portToForward': 'Port yang harus diteruskan: {port}',
   'settings.vpn.portToForwardHint': '{name} baru meneruskan port ini setelah kamu memintanya di akunmu. KnightLoader tidak bisa memeriksa apakah kamu sudah melakukannya.',
   'settings.vpn.use': 'Pakai {name}',
-  'settings.vpn.removeConfirm': 'Hapus {name} dan login yang tersimpan untuknya?',
   'settings.vpn.routesTitle': 'Apa yang lewat VPN',
   'settings.vpn.routesHint': 'Setiap jenis yang aktif hanya lewat VPN dan menunggu selama VPN terputus. Sisanya memakai koneksi Anda sendiri.',
   'settings.vpn.route.torrents': 'Torrent',

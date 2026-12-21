@@ -2632,9 +2632,6 @@ export const ms: Dict = {
   'views.rename': 'Namakan semula',
   'views.renameTitle': 'Namakan semula paparan ini',
   'views.delete': 'Padam',
-  'views.deleteTitle': 'Padam paparan “{name}”?',
-  'views.deleteBody': 'Satu paparan hanyalah nama untuk satu carian dan satu set penapis. Memadamnya tidak mengubah apa-apa dalam senarai dan tidak membuang sebarang pautan.',
-  'views.deleteConfirm': 'Padam paparan',
   'views.clearAll': 'Kosongkan carian dan setiap penapis',
   'views.clearAllHint': 'Carian dan penapis kekal ditetapkan apabila anda meninggalkan halaman ini dan kembali, jadi anda kembali kepada senarai yang anda tinggalkan. Ini mengembalikan senarai penuh. Paparan tersimpan tidak disentuh.',
 
@@ -4451,7 +4448,6 @@ export const ms: Dict = {
   'settings.vpn.portToForward': 'Port untuk dimajukan: {port}',
   'settings.vpn.portToForwardHint': '{name} hanya memajukan port ini selepas anda memintanya dalam akaun anda. KnightLoader tidak dapat menyemak sama ada anda sudah berbuat demikian.',
   'settings.vpn.use': 'Guna {name}',
-  'settings.vpn.removeConfirm': 'Buang {name} dan log masuk yang disimpan untuknya?',
   'settings.vpn.routesTitle': 'Apa yang melalui VPN',
   'settings.vpn.routesHint': 'Setiap jenis yang dihidupkan hanya melalui VPN dan menunggu semasa ia terputus. Yang lain menggunakan sambungan anda sendiri.',
   'settings.vpn.route.torrents': 'Torrent',

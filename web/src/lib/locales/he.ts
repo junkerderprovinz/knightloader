@@ -2650,9 +2650,6 @@ export const he: Dict = {
   'views.rename': 'שנה שם',
   'views.renameTitle': 'שנה את שם התצוגה',
   'views.delete': 'מחק',
-  'views.deleteTitle': 'למחוק את התצוגה „{name}”?',
-  'views.deleteBody': 'תצוגה היא רק שם לחיפוש ולכמה מסננים. מחיקתה לא משנה דבר ברשימה ולא מסירה שום קישור.',
-  'views.deleteConfirm': 'מחק תצוגה',
   'views.clearAll': 'נקה את החיפוש ואת כל המסננים',
   'views.clearAllHint': 'החיפוש והמסננים נשארים קבועים כשאתה עוזב את העמוד הזה וחוזר אליו, ולכן אתה רואה שוב את הרשימה שעזבת. זה מחזיר את הרשימה כולה. תצוגות שמורות נשארות כמו שהן.',
 
@@ -4468,7 +4465,6 @@ export const he: Dict = {
   'settings.vpn.portToForward': 'פורט להעברה: {port}',
   'settings.vpn.portToForwardHint': '{name} מעביר את הפורט הזה רק אחרי שתבקש אותו בחשבון שלך. KnightLoader לא יכול לבדוק אם עשית זאת.',
   'settings.vpn.use': 'שימוש ב-{name}',
-  'settings.vpn.removeConfirm': 'להסיר את {name} ואת פרטי הכניסה ששמורים עבורו?',
   'settings.vpn.routesTitle': 'מה עובר דרך ה-VPN',
   'settings.vpn.routesHint': 'כל סוג מופעל עובר רק דרך ה-VPN וממתין כל עוד הוא מנותק. השאר משתמשים בחיבור שלך.',
   'settings.vpn.route.torrents': 'טורנטים',
