@@ -1449,7 +1449,7 @@ div:has(> .kl-net-wide) {
   text-transform: none;
   font-weight: 400;
   text-align: start;
-  white-space: normal;
+  white-space: pre-line;
 }
 
 /* Rainbow: the accent in its plural form.
@@ -3921,6 +3921,9 @@ div:has(> .kl-net-wide) {
   .glim-connection-mark { width: 2rem; height: 2rem; }
   .glim-connection-mark--wordmark { width: calc(100% - 0.75rem); }
   .glim-connection-main { padding-inline: 0.75rem; }
+  /* One or two buttons leave the status enough room to stand beside it. A
+     third would break an address in two, and a space meter needs the width. */
+  .glim-connection-foot:not(:has(.glim-connection-actions > :nth-child(3), .glim-meter-space)) > .glim-connection-about { flex-basis: 5rem; }
 }
 
 /* A choice tile: one of a few large ways forward, such as a first start's
@@ -6517,28 +6520,63 @@ a.glim-version-number {
   .glim-fortress-grid:empty {
     display: none;
   }
+  /* One instance, or one app with a row per instance, built as a connected
+     service is: the app's logo on a tile the card's whole height at its start,
+     the name with its badges, the facts, the rows and the actions beside it.
+     The head's wrapper steps aside, so the tile, the head, the rows and the
+     foot share one grid. The tile takes the card's hue over the raised
+     surface, so a logo in any colour stands off it. */
   .glim-instance {
-    --instance-mark: 5.5rem;
+    --instance-tile: 5.5rem;
+    --instance-logo: 3rem;
     container: instance / inline-size;
-    display: flex;
-    flex-direction: column;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-rows: auto auto 1fr;
     min-width: 0;
     overflow: hidden;
   }
   .glim-instance-top {
-    display: flex;
-    align-items: flex-start;
-  }
-  .glim-instance-top:last-child {
-    flex: 1;
+    display: contents;
   }
   .glim-instance-mark {
-    flex: none;
-    width: var(--instance-mark);
-    height: var(--instance-mark);
-    margin-block: var(--space-8) var(--space-7);
-    margin-inline-start: var(--space-8);
+    grid-column: 1;
+    grid-row: 1 / -1;
+    align-self: stretch;
+    box-sizing: border-box;
+    width: var(--instance-tile);
+    height: auto;
+    min-height: calc(var(--instance-logo) + 2 * var(--space-6));
+    margin: 0;
+    padding: var(--space-6) calc((var(--instance-tile) - var(--instance-logo)) / 2);
+    background: linear-gradient(var(--item-hue-soft, var(--accent-soft)), var(--item-hue-soft, var(--accent-soft))) var(--stone-surface2);
     object-fit: contain;
+  }
+  span.glim-instance-mark {
+    display: grid;
+    place-items: center;
+  }
+  span.glim-instance-mark > svg {
+    width: var(--instance-logo);
+    height: var(--instance-logo);
+  }
+  .glim-instance-main,
+  .glim-instance-body,
+  .glim-instance > .glim-instance-acts {
+    grid-column: 2;
+  }
+  /* Without rows the head fills the card, so its foot stands at the bottom
+     of a card a taller neighbour stretches. With rows only the foot moves down. */
+  .glim-instance-top:last-child > .glim-instance-main {
+    grid-row: 1 / -1;
+  }
+  .glim-instance > .glim-instance-acts {
+    align-self: end;
+  }
+  /* A badge stays a size below the buttons, as on a connected service. */
+  .glim-instance-badges .glim-badge {
+    --badge-h: 1.5rem;
+    --badge-px: 0.625rem;
   }
   .glim-instance-main {
     flex: 1;
@@ -8255,6 +8293,8 @@ a.glim-version-number {
     --num-unit-end: var(--space-12);
     --num-unit-room: 2.75rem;
   }
+  /* Arabic writes the kilobyte out, and its kB/s needs nearly 4rem. */
+  .glim-num-wrap:has(> .glim-num-unit):lang(ar) { --num-unit-room: 4rem; }
   .glim-num-unit {
     position: absolute;
     inset-block-start: 50%;
@@ -8994,10 +9034,8 @@ a.glim-version-number {
 @layer components {
   @container instance (max-width: 30rem) {
     .glim-instance-mark {
-      width: 3.75rem;
-      height: 3.75rem;
-      margin-block: var(--space-7) var(--space-6);
-      margin-inline-start: var(--space-7);
+      --instance-tile: 4.5rem;
+      --instance-logo: 2.5rem;
     }
     .glim-instance-main {
       padding: var(--space-7) var(--space-7) var(--space-6);
@@ -10041,6 +10079,9 @@ a.glim-version-number {
   /* A grid row can be sized while a line under a field still wraps, and the
      field would then give up the height the line takes. */
   .glim-relay-control > * { flex: none; }
+  /* The error line's basis asks for a row's full width, which in this column
+     would be its full height. */
+  .glim-relay-control > .glim-field-error { flex-basis: auto; }
   .glim-relay-control > label,
   .glim-relay-label {
     font-size: var(--text-subline);
