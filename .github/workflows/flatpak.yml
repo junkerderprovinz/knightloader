@@ -6,6 +6,11 @@ name: Flatpak build
 on:
   workflow_dispatch:
   workflow_call:
+    secrets:
+      KL_DLC_KEY:
+        required: false
+      KL_DLC_IV:
+        required: false
 
 permissions:
   contents: read
@@ -47,6 +52,23 @@ jobs:
       - name: Check the metainfo
         run: flatpak-builder-lint appstream flatpak/io.github.junkerderprovinz.knightloader.metainfo.xml
 
+      # The DLC key reaches the build through a file the manifest reads, so it
+      # stands neither in the manifest nor in the log. Without the secrets, as
+      # in a fork, the file is absent and the app refuses a .dlc.
+      - name: DLC key
+        env:
+          KL_DLC_KEY: ${{ secrets.KL_DLC_KEY }}
+          KL_DLC_IV: ${{ secrets.KL_DLC_IV }}
+        run: |
+          set -eu
+          if [ -z "$KL_DLC_KEY" ] || [ -z "$KL_DLC_IV" ]; then exit 0; fi
+          if [ ${#KL_DLC_KEY} -ne 16 ] || [ ${#KL_DLC_IV} -ne 16 ]; then
+            echo "::error::the DLC key and IV must be 16 characters each"
+            exit 1
+          fi
+          pkg=github.com/junkerderprovinz/knightloader/internal/container
+          printf '%s' "-X $pkg.dlcKey=$KL_DLC_KEY -X $pkg.dlcIV=$KL_DLC_IV" > flatpak/.dlc-ldflags
+
       # The image ships the SDK in its system installation, and updating it there
       # fails across the overlay layers, so the build installs its own copy per user.
       - name: Build
@@ -55,6 +77,18 @@ jobs:
           flatpak-builder --user --disable-rofiles-fuse --install-deps-from=flathub --force-clean \
             --state-dir=flatpak/.state --repo=flatpak/.repo \
             flatpak/.build flatpak/io.github.junkerderprovinz.knightloader.yml
+
+      # A key that missed the build would only show when somebody opens a .dlc.
+      - name: Check the DLC key went in
+        env:
+          KL_DLC_KEY: ${{ secrets.KL_DLC_KEY }}
+        run: |
+          set -eu
+          if [ ! -s flatpak/.dlc-ldflags ]; then exit 0; fi
+          if ! grep -qF "$KL_DLC_KEY" flatpak/.build/files/bin/knightloader; then
+            echo "::error::the Flatpak was built without the DLC key"
+            exit 1
+          fi
 
       # The runtime comes from Flathub, which the bundle names, so installing
       # the file pulls it in.

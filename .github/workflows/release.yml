@@ -108,11 +108,12 @@ jobs:
       KL_DLC_KEY: ${{ secrets.KL_DLC_KEY }}
       KL_DLC_IV: ${{ secrets.KL_DLC_IV }}
 
-  # Built from the same manifest Flathub builds, which has no DLC key, so the
-  # Flatpak cannot open a .dlc.
   flatpak:
     needs: tag
     uses: ./.github/workflows/flatpak.yml
+    secrets:
+      KL_DLC_KEY: ${{ secrets.KL_DLC_KEY }}
+      KL_DLC_IV: ${{ secrets.KL_DLC_IV }}
 
   # Android identifies an app by package name and signing certificate, so the
   # key can never change without an uninstall. expo prebuild signs release
