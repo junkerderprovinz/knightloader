@@ -4,6 +4,7 @@ import (
 	"archive/zip"
 	"bytes"
 	"compress/gzip"
+	"context"
 	"encoding/hex"
 	"encoding/json"
 	"io"
@@ -25,6 +26,8 @@ import (
 	"github.com/junkerderprovinz/knightloader/internal/proxycfg"
 	"github.com/junkerderprovinz/knightloader/internal/reconnect"
 	"github.com/junkerderprovinz/knightloader/internal/settings"
+	"github.com/junkerderprovinz/parleyport/kit/group"
+	"github.com/junkerderprovinz/parleyport/kit/member"
 )
 
 func init() {
@@ -377,21 +380,29 @@ func TestTheBundleCarriesEveryLineTheRingKeeps(t *testing.T) {
 	t.Fatal("the bundle has no log.txt")
 }
 
-func TestTheBundleIsRefusedToAPairedSessionAndAnUnsignedVisitor(t *testing.T) {
+func TestTheBundleGoesToAPairedPhoneAlone(t *testing.T) {
 	gate, reached := gateOnly(t, testApp(t))
 	const path = "/api/diagnostics/bundle"
 	w := httptest.NewRecorder()
 	gate.ServeHTTP(w, groupCall(http.MethodGet, path, ""))
+	if w.Code != http.StatusNoContent {
+		t.Errorf("a paired phone got %d (%s), want the bundle", w.Code, w.Body)
+	}
+	instance := httptest.NewRequest(http.MethodGet, path, nil)
+	instance.Host = "127.0.0.1:8080"
+	c := group.Caller{ID: idAs("office", member.KindInstance), Kind: member.KindInstance}
+	w = httptest.NewRecorder()
+	gate.ServeHTTP(w, instance.WithContext(context.WithValue(instance.Context(), memberCallKey{}, c)))
 	if !refusedForGroup(w.Code, w.Body.Bytes()) {
-		t.Errorf("a paired phone got %d (%s), want 403 with ownLoginNeeded", w.Code, w.Body)
+		t.Errorf("another instance of the group got %d (%s), want 403 with ownLoginNeeded", w.Code, w.Body)
 	}
 	w = httptest.NewRecorder()
 	gate.ServeHTTP(w, httptest.NewRequest(http.MethodGet, path, nil))
 	if w.Code != http.StatusUnauthorized {
 		t.Errorf("a visitor without a session got %d, want 401", w.Code)
 	}
-	if *reached != 0 {
-		t.Errorf("%d of those calls reached a route", *reached)
+	if *reached != 1 {
+		t.Errorf("%d calls reached the route, want the phone's alone", *reached)
 	}
 }
 
