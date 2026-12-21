@@ -27,7 +27,7 @@ const baseName = (path: string): string => path.slice(Math.max(path.lastIndexOf(
  * already in its folder, as GlimStone's conflict sides: the file in the folder
  * on the left and the new download on the right. The incoming file has none of
  * its own date before it is fetched, so the moment its link was added stands
- * for it.
+ * for it, and its size is not known until the hoster names it.
  */
 export function ConflictCard({ task, conflict: c, base, hue }: { task: Task; conflict: FileConflict; base: string; hue?: number }) {
   const { t, lang } = useT();
@@ -78,7 +78,7 @@ export function ConflictCard({ task, conflict: c, base, hue }: { task: Task; con
 
       <ConflictSides
         left={{ size: c.size, modified: new Date(c.modified), name: baseName(c.path), place: folderOf(c.path) }}
-        right={{ size: task.size, modified: new Date(task.createdAt), name: task.name, place: hostOf(task) || undefined }}
+        right={{ size: task.size > 0 ? task.size : undefined, modified: new Date(task.createdAt), name: task.name, place: hostOf(task) || undefined }}
         onKeep={(keep) => void decide(keep)}
         busy={busy}
         text={text}

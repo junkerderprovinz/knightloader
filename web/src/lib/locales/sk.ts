@@ -2643,9 +2643,6 @@ export const sk: Dict = {
   'views.rename': 'Premenovať',
   'views.renameTitle': 'Premenovať toto zobrazenie',
   'views.delete': 'Odstrániť',
-  'views.deleteTitle': 'Odstrániť zobrazenie „{name}“?',
-  'views.deleteBody': 'Zobrazenie je len názov pre hľadanie a zopár filtrov. Jeho odstránením sa v zozname nič nezmení a nezmizne žiadny odkaz.',
-  'views.deleteConfirm': 'Odstrániť zobrazenie',
   'views.clearAll': 'Vymazať hľadanie a všetky filtre',
   'views.clearAllHint': 'Hľadanie a filtre zostávajú nastavené, aj keď túto stránku opustíš a vrátiš sa. Uvidíš teda znova ten zoznam, ktorý si opustil. Týmto si vrátiš celý zoznam. Uložených zobrazení sa to nedotkne.',
 
@@ -4461,7 +4458,6 @@ export const sk: Dict = {
   'settings.vpn.portToForward': 'Port na presmerovanie: {port}',
   'settings.vpn.portToForwardHint': '{name} presmeruje tento port, až keď si ho vyžiadaš vo svojom účte. KnightLoader nevie overiť, či už je vyžiadaný.',
   'settings.vpn.use': 'Použiť {name}',
-  'settings.vpn.removeConfirm': 'Odstrániť {name} a prihlásenie, ktoré je preň uložené?',
   'settings.vpn.routesTitle': 'Čo ide cez VPN',
   'settings.vpn.routesHint': 'Každý zapnutý druh ide iba cez VPN a čaká, kým je odpojená. Ostatné používajú tvoje vlastné pripojenie.',
   'settings.vpn.route.torrents': 'Torrenty',

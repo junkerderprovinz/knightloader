@@ -2626,9 +2626,6 @@ export const et: Dict = {
   'views.rename': 'Nimeta ümber',
   'views.renameTitle': 'Nimeta see vaade ümber',
   'views.delete': 'Kustuta',
-  'views.deleteTitle': 'Kas kustutada vaade „{name}“?',
-  'views.deleteBody': 'Vaade on ainult nimi ühele otsingule ja mõnele filtrile. Kustutamine ei muuda loendis midagi ega eemalda ühtki linki.',
-  'views.deleteConfirm': 'Kustuta vaade',
   'views.clearAll': 'Tühjenda otsing ja kõik filtrid',
   'views.clearAllHint': 'Otsing ja filtrid jäävad seatuks, kui sa lehelt lahkud ja tagasi tuled, nii et sa näed jälle seda loendit, mille juurest lahkusid. Sellega saad terve loendi tagasi. Salvestatud vaateid see ei puuduta.',
 
@@ -4442,7 +4439,6 @@ export const et: Dict = {
   'settings.vpn.portToForward': 'Suunatav port: {port}',
   'settings.vpn.portToForwardHint': '{name} suunab selle pordi alles siis, kui taotled seda oma kontol. KnightLoader ei saa kontrollida, kas oled seda teinud.',
   'settings.vpn.use': 'Kasuta teenust {name}',
-  'settings.vpn.removeConfirm': 'Kas eemaldada {name} ja selle jaoks salvestatud sisselogimine?',
   'settings.vpn.routesTitle': 'Mis käib läbi VPN-i',
   'settings.vpn.routesHint': 'Iga sisse lülitatud liik käib ainult VPN-i kaudu ja ootab, kuni see on maas. Ülejäänud kasutavad sinu enda ühendust.',
   'settings.vpn.route.torrents': 'Torrentid',

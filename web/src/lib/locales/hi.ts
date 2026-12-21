@@ -2634,9 +2634,6 @@ export const hi: Dict = {
   'views.rename': 'नाम बदलें',
   'views.renameTitle': 'इस दृश्य का नाम बदलें',
   'views.delete': 'मिटाएँ',
-  'views.deleteTitle': 'दृश्य “{name}” मिटाएँ?',
-  'views.deleteBody': 'दृश्य सिर्फ़ एक खोज और कुछ फ़िल्टरों का नाम है। उसे मिटाने से सूची में कुछ नहीं बदलता और कोई लिंक नहीं हटता।',
-  'views.deleteConfirm': 'दृश्य मिटाएँ',
   'views.clearAll': 'खोज और सारे फ़िल्टर हटाएँ',
   'views.clearAllHint': 'पन्ना छोड़कर लौटने पर भी खोज और फ़िल्टर लगे रहते हैं, इसलिए आपको वही सूची मिलती है जो आप छोड़कर गए थे। इससे पूरी सूची वापस आ जाती है। सहेजे गए दृश्यों को इससे कुछ नहीं होता।',
 
@@ -4452,7 +4449,6 @@ export const hi: Dict = {
   'settings.vpn.portToForward': 'फ़ॉरवर्ड करने के लिए पोर्ट: {port}',
   'settings.vpn.portToForwardHint': '{name} इस पोर्ट को तभी फ़ॉरवर्ड करता है जब आप इसे अपने खाते में माँगते हैं। KnightLoader जाँच नहीं सकता कि आपने माँगा है या नहीं।',
   'settings.vpn.use': '{name} इस्तेमाल करें',
-  'settings.vpn.removeConfirm': '{name} और उसके लिए सहेजा गया लॉगिन हटाएँ?',
   'settings.vpn.routesTitle': 'VPN से क्या जाता है',
   'settings.vpn.routesHint': 'हर चालू प्रकार सिर्फ़ VPN से होकर जाता है और उसके बंद रहने तक रुका रहता है। बाकी आपका अपना कनेक्शन इस्तेमाल करते हैं।',
   'settings.vpn.route.torrents': 'टोरेंट',

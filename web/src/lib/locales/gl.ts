@@ -2630,9 +2630,6 @@ export const gl: Dict = {
   'views.rename': 'Renomear',
   'views.renameTitle': 'Renomear esta vista',
   'views.delete': 'Eliminar',
-  'views.deleteTitle': 'Eliminar a vista «{name}»?',
-  'views.deleteBody': 'Unha vista só é un nome para unha busca e un conxunto de filtros. Eliminala non cambia nada na lista e non quita ningunha ligazón.',
-  'views.deleteConfirm': 'Eliminar a vista',
   'views.clearAll': 'Limpar a busca e todos os filtros',
   'views.clearAllHint': 'A busca e os filtros seguen postos cando saes desta páxina e volves, así que atopas a mesma lista que deixaches. Isto devolve a lista enteira. As vistas gardadas non se tocan.',
 
@@ -4448,7 +4445,6 @@ export const gl: Dict = {
   'settings.vpn.portToForward': 'Porto para reenviar: {port}',
   'settings.vpn.portToForwardHint': '{name} só reenvía este porto cando o pides na túa conta. KnightLoader non pode comprobar se xa o fixeches.',
   'settings.vpn.use': 'Usar {name}',
-  'settings.vpn.removeConfirm': 'Quitar {name} e o inicio de sesión gardado para ela?',
   'settings.vpn.routesTitle': 'Que pasa pola VPN',
   'settings.vpn.routesHint': 'Cada tipo activado pasa só pola VPN e agarda mentres está caída. Os demais usan a túa propia conexión.',
   'settings.vpn.route.torrents': 'Torrents',

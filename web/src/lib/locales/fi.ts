@@ -2633,9 +2633,6 @@ export const fi: Dict = {
   'views.rename': 'Nimeä uudelleen',
   'views.renameTitle': 'Nimeä tämä näkymä uudelleen',
   'views.delete': 'Poista',
-  'views.deleteTitle': 'Poistetaanko näkymä ”{name}”?',
-  'views.deleteBody': 'Näkymä on vain nimi haulle ja joukolle suodattimia. Sen poistaminen ei muuta listassa mitään eikä poista yhtään linkkiä.',
-  'views.deleteConfirm': 'Poista näkymä',
   'views.clearAll': 'Tyhjennä haku ja kaikki suodattimet',
   'views.clearAllHint': 'Haku ja suodattimet jäävät voimaan, kun poistut sivulta ja palaat takaisin, joten näet taas sen listan, jonka jätit. Tämä palauttaa koko listan. Tallennettuihin näkymiin ei kosketa.',
 
@@ -4452,7 +4449,6 @@ export const fi: Dict = {
   'settings.vpn.portToForward': 'Uudelleenohjattava portti: {port}',
   'settings.vpn.portToForwardHint': '{name} ohjaa tämän portin vain, kun pyydät sitä tilissäsi. KnightLoader ei voi tarkistaa, oletko pyytänyt.',
   'settings.vpn.use': 'Käytä palvelua {name}',
-  'settings.vpn.removeConfirm': 'Poistetaanko {name} ja sille tallennettu kirjautuminen?',
   'settings.vpn.routesTitle': 'Mikä kulkee VPN:n kautta',
   'settings.vpn.routesHint': 'Jokainen päälle kytketty laji kulkee vain VPN:n kautta ja odottaa, kun se on poikki. Muut käyttävät omaa yhteyttäsi.',
   'settings.vpn.route.torrents': 'Torrentit',

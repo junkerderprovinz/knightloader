@@ -2632,9 +2632,6 @@ export const ar: Dict = {
   'views.rename': 'إعادة تسمية',
   'views.renameTitle': 'أعد تسمية هذا العرض',
   'views.delete': 'حذف',
-  'views.deleteTitle': 'أيُحذف العرض «{name}»؟',
-  'views.deleteBody': 'العرض ليس إلا اسمًا لبحث ولطائفة من المرشّحات. وحذفه لا يغيّر شيئًا في القائمة ولا يزيل أي رابط.',
-  'views.deleteConfirm': 'احذف العرض',
   'views.clearAll': 'امسح البحث وكل المرشّحات',
   'views.clearAllHint': 'يبقى البحث والمرشّحات مضبوطة حين تغادر هذه الصفحة وتعود، فترى القائمة نفسها التي تركتها. وهذا يعيد القائمة كاملة. أما العروض المحفوظة فتبقى كما هي.',
 
@@ -4449,7 +4446,6 @@ export const ar: Dict = {
   'settings.vpn.portToForward': 'المنفذ المطلوب إعادة توجيهه: {port}',
   'settings.vpn.portToForwardHint': 'لا يعيد {name} توجيه هذا المنفذ إلا بعد أن تطلبه في حسابك. لا يستطيع KnightLoader التحقق من ذلك.',
   'settings.vpn.use': 'استخدام {name}',
-  'settings.vpn.removeConfirm': 'إزالة {name} وبيانات الدخول المحفوظة له؟',
   'settings.vpn.routesTitle': 'ما يمر عبر الـ VPN',
   'settings.vpn.routesHint': 'كل نوع مفعّل يمر عبر الـ VPN فقط وينتظر ما دام منقطعًا. الأنواع الأخرى تستخدم اتصالك الخاص.',
   'settings.vpn.route.torrents': 'التورنت',

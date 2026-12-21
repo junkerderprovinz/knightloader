@@ -2642,9 +2642,6 @@ export const ro: Dict = {
   'views.rename': 'Redenumește',
   'views.renameTitle': 'Redenumește această vedere',
   'views.delete': 'Șterge',
-  'views.deleteTitle': 'Ștergi vederea „{name}”?',
-  'views.deleteBody': 'O vedere este doar un nume pentru o căutare și un set de filtre. Ștergerea ei nu schimbă nimic în listă și nu elimină niciun link.',
-  'views.deleteConfirm': 'Șterge vederea',
   'views.clearAll': 'Șterge căutarea și toate filtrele',
   'views.clearAllHint': 'Căutarea și filtrele rămân stabilite când părăsești pagina și te întorci, deci revii la lista pe care ai lăsat-o. Cu asta aduci înapoi lista întreagă. Vederile salvate rămân neatinse.',
 
@@ -4460,7 +4457,6 @@ export const ro: Dict = {
   'settings.vpn.portToForward': 'Port de redirecționat: {port}',
   'settings.vpn.portToForwardHint': '{name} redirecționează acest port abia după ce îl ceri în cont. KnightLoader nu poate verifica dacă ai făcut-o.',
   'settings.vpn.use': 'Folosește {name}',
-  'settings.vpn.removeConfirm': 'Elimini {name} și datele de conectare salvate pentru el?',
   'settings.vpn.routesTitle': 'Ce trece prin VPN',
   'settings.vpn.routesHint': 'Fiecare tip activat trece doar prin VPN și așteaptă cât timp acesta e căzut. Celelalte folosesc conexiunea ta.',
   'settings.vpn.route.torrents': 'Torrente',

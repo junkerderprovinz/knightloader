@@ -31,6 +31,7 @@ import {
   IconBolt,
   IconBook,
   IconCheck,
+  IconConflict,
   IconCube,
   IconDisc,
   IconFile,
@@ -1092,6 +1093,9 @@ function StatusCell({
           Only when there is no note: a backend's sentence about what it is
           doing right now is more specific than our reason for not having
           started it, and two greys on one line stop the cell being readable. */}
+      {!note && !task.takeover && !task.browserCheck && task.waiting === 'conflict' && (
+        <IconConflict width={13} height={13} className="shrink-0 text-statusWarn" data-waiting="conflict" aria-hidden="true" />
+      )}
       {!note && !task.takeover && !task.browserCheck && task.waiting && !queueWideWaiting.has(task.waiting) && (
         // A bubble for the same reason task.note has one: this column is narrow
         // by default and several of these reasons are longer in German than the

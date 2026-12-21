@@ -3,6 +3,7 @@ import { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { I18nProvider } from '../lib/i18n';
 import { ContextMenu, type MenuGroup } from './ContextMenu';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -177,6 +178,67 @@ describe('a menu opened from the keyboard', () => {
     key(menu, 'ArrowDown');
     key(menu, 'ArrowRight');
     expect(document.activeElement).toBe(row('Standard'));
+  });
+});
+
+describe('a row that cannot be undone', () => {
+  let removed = vi.fn<() => void>();
+
+  function openAsking() {
+    removed = vi.fn<() => void>();
+    const asking: MenuGroup[] = [
+      { id: 'act', items: [{ id: 'rename', label: 'Rename', icon: glyph, onSelect: () => {} }] },
+      { id: 'gone', items: [{ id: 'remove', label: 'Remove', icon: glyph, shortcut: 'Del', ask: { verb: 'remove' }, onSelect: removed }] },
+    ];
+    act(() => root.render(<ContextMenu anchor={{ x: 10, y: 10 }} label="Package" groups={asking} onClose={onClose} />));
+  }
+
+  it('asks in place on the first press and keeps the menu open', () => {
+    openAsking();
+    act(() => row('Remove').click());
+    expect(removed).not.toHaveBeenCalled();
+    expect(onClose).not.toHaveBeenCalled();
+    const asked = row('Really remove?');
+    expect(asked.classList.contains('glim-menu-item--asking')).toBe(true);
+    expect(asked.querySelector('kbd')).toBeNull();
+    expect(document.activeElement).toBe(asked);
+  });
+
+  it('runs on the second press and closes the menu', () => {
+    openAsking();
+    act(() => row('Remove').click());
+    act(() => row('Really remove?').click());
+    expect(removed).toHaveBeenCalledOnce();
+    expect(onClose).toHaveBeenCalledOnce();
+  });
+
+  it('falls back on Escape without closing the menu', () => {
+    openAsking();
+    act(() => row('Remove').click());
+    key(row('Really remove?'), 'Escape');
+    expect(row('Remove').classList.contains('glim-menu-item--asking')).toBe(false);
+    expect(onClose).not.toHaveBeenCalled();
+    expect(removed).not.toHaveBeenCalled();
+  });
+
+  it('asks in the language the app is set to', () => {
+    localStorage.setItem('kl-lang', 'de');
+    removed = vi.fn<() => void>();
+    act(() =>
+      root.render(
+        <I18nProvider>
+          <ContextMenu
+            anchor={{ x: 10, y: 10 }}
+            label="Paket"
+            groups={[{ id: 'gone', items: [{ id: 'remove', label: 'Entfernen', ask: { verb: 'remove' }, onSelect: removed }] }]}
+            onClose={onClose}
+          />
+        </I18nProvider>,
+      ),
+    );
+    act(() => row('Entfernen').click());
+    expect(row('Wirklich entfernen?')).toBeTruthy();
+    localStorage.clear();
   });
 });
 

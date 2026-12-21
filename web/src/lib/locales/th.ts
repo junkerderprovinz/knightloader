@@ -2632,9 +2632,6 @@ export const th: Dict = {
   'views.rename': 'เปลี่ยนชื่อ',
   'views.renameTitle': 'เปลี่ยนชื่อมุมมองนี้',
   'views.delete': 'ลบ',
-  'views.deleteTitle': 'ลบมุมมอง “{name}” ไหม',
-  'views.deleteBody': 'มุมมองเป็นแค่ชื่อของการค้นหาและชุดตัวกรองชุดหนึ่ง การลบมันไม่เปลี่ยนอะไรในรายการ และไม่ได้เอาลิงก์ใดออกไป',
-  'views.deleteConfirm': 'ลบมุมมอง',
   'views.clearAll': 'ล้างการค้นหาและตัวกรองทั้งหมด',
   'views.clearAllHint': 'การค้นหาและตัวกรองยังคงตั้งอยู่เมื่อคุณออกจากหน้านี้แล้วกลับมา คุณจึงเห็นรายการเดิมที่คุณทิ้งไว้ ปุ่มนี้เอารายการทั้งหมดกลับคืนมา ส่วนมุมมองที่บันทึกไว้ไม่ถูกแตะต้อง',
 
@@ -4450,7 +4447,6 @@ export const th: Dict = {
   'settings.vpn.portToForward': 'พอร์ตที่ต้องส่งต่อ: {port}',
   'settings.vpn.portToForwardHint': '{name} จะส่งต่อพอร์ตนี้ก็ต่อเมื่อคุณขอในบัญชีของคุณแล้วเท่านั้น KnightLoader ตรวจสอบไม่ได้ว่าคุณขอแล้วหรือยัง',
   'settings.vpn.use': 'ใช้ {name}',
-  'settings.vpn.removeConfirm': 'ลบ {name} และข้อมูลเข้าสู่ระบบที่บันทึกไว้หรือไม่',
   'settings.vpn.routesTitle': 'สิ่งที่ผ่าน VPN',
   'settings.vpn.routesHint': 'แต่ละประเภทที่เปิดไว้จะผ่าน VPN เท่านั้นและรอระหว่างที่ VPN ขาด ประเภทอื่นใช้การเชื่อมต่อของคุณเอง',
   'settings.vpn.route.torrents': 'ทอร์เรนต์',

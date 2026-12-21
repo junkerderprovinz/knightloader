@@ -2632,9 +2632,6 @@ export const tr: Dict = {
   'views.rename': 'Yeniden adlandır',
   'views.renameTitle': 'Görünümü yeniden adlandır',
   'views.delete': 'Sil',
-  'views.deleteTitle': '“{name}” görünümü silinsin mi?',
-  'views.deleteBody': 'Görünüm, bir arama ile birkaç süzgece verilmiş bir addan başka bir şey değildir. Silmek listede hiçbir şeyi değiştirmez ve hiçbir bağlantıyı kaldırmaz.',
-  'views.deleteConfirm': 'Görünümü sil',
   'views.clearAll': 'Aramayı ve bütün süzgeçleri temizle',
   'views.clearAllHint': 'Sayfadan çıkıp geri döndüğünde arama ve süzgeçler ayarlı kalır, yani bıraktığın listeye dönersin. Bu, listenin tamamını geri getirir. Kaydedilmiş görünümlere dokunulmaz.',
 
@@ -4450,7 +4447,6 @@ export const tr: Dict = {
   'settings.vpn.portToForward': 'Yönlendirilecek port: {port}',
   'settings.vpn.portToForwardHint': '{name} bu portu ancak sen hesabında isteyince yönlendirir. KnightLoader bunu yapıp yapmadığını kontrol edemez.',
   'settings.vpn.use': '{name} kullan',
-  'settings.vpn.removeConfirm': '{name} ve onun için kayıtlı giriş bilgileri kaldırılsın mı?',
   'settings.vpn.routesTitle': 'VPN üzerinden gidenler',
   'settings.vpn.routesHint': 'Açık olan her tür yalnızca VPN üzerinden gider ve VPN koptuğu sürece bekler. Diğerleri kendi bağlantını kullanır.',
   'settings.vpn.route.torrents': 'Torrentler',

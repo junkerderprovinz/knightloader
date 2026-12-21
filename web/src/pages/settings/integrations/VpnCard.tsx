@@ -3,11 +3,9 @@ import { ContextMenu, anchorBelow, anchorFromEvent, useContextMenu } from '../..
 import {
   Button,
   Card,
-  ConfirmButton,
   EmptyState,
   IconBadge,
   InfoBubble,
-  Modal,
   SectionTitle,
   Toggle,
   ToggleRow,
@@ -24,7 +22,7 @@ import {
 } from '../../../lib/api';
 import { useT, type TranslationKey } from '../../../lib/i18n';
 import { copyToClipboard } from '../../../lib/clipboard';
-import { IconAdd, IconClose, IconCopy, IconGear, IconTrash } from '../../../lib/icons';
+import { IconAdd, IconCopy, IconGear } from '../../../lib/icons';
 import { useToast } from '../../../lib/toast';
 import { refusalText } from '../tx';
 import { VpnMark, VpnStateBadge, failureOf } from './VpnMark';
@@ -55,7 +53,6 @@ export function VpnCard({ hue, routesHue }: { hue: number; routesHue: number }) 
   const [vpn, setVpn] = useState<VpnState | null>(null);
   const [retry, setRetry] = useState(0);
   const [picking, setPicking] = useState<{ editing?: string } | null>(null);
-  const [removing, setRemoving] = useState<VpnProvider | null>(null);
 
   const connecting = vpn?.providers.some((p) => p.state === 'connecting') ?? false;
   useEffect(() => {
@@ -114,7 +111,7 @@ export function VpnCard({ hue, routesHue }: { hue: number; routesHue: number }) 
               active={vpn?.active ?? ''}
               onUse={(p, on) => void act(() => (on ? connectVpn(p.id, {}) : disconnectVpn()))}
               onEdit={(p) => setPicking({ editing: p.id })}
-              onRemove={setRemoving}
+              onRemove={(p) => void act(() => forgetVpn(p.id))}
             />
             {active?.state === 'failed' && (
               <p role="status" className="text-sm text-statusFail">
@@ -134,32 +131,6 @@ export function VpnCard({ hue, routesHue }: { hue: number; routesHue: number }) 
           />
         )}
 
-        {removing && (
-          <Modal
-            title={t('accounts.remove')}
-            hue={hue}
-            onClose={() => setRemoving(null)}
-            footer={
-              <>
-                <span className="flex-1" />
-                <Button kind="secondary" labelled icon={<IconClose />} title={t('common.cancel')} onClick={() => setRemoving(null)} />
-                <ConfirmButton
-                  verb="remove"
-                  label={t('accounts.remove')}
-                  icon={<IconTrash width={16} height={16} />}
-                  tone="accent"
-                  onConfirm={() => {
-                    const id = removing.id;
-                    setRemoving(null);
-                    void act(() => forgetVpn(id));
-                  }}
-                />
-              </>
-            }
-          >
-            <p className="text-sm text-stone-text">{t('settings.vpn.removeConfirm', { name: removing.name })}</p>
-          </Modal>
-        )}
       </Card>
 
       {vpn && setUp.length > 0 && (
@@ -308,7 +279,17 @@ function VpnTable({
           }}
           groups={[
             { id: 'edit', items: [{ id: 'edit', label: t('accounts.edit'), onSelect: () => onEdit(open) }] },
-            { id: 'remove', items: [{ id: 'remove', label: t('accounts.remove'), onSelect: () => onRemove(open) }] },
+            {
+              id: 'remove',
+              items: [
+                {
+                  id: 'remove',
+                  label: t('accounts.remove'),
+                  ask: { verb: 'remove' },
+                  onSelect: () => onRemove(open),
+                },
+              ],
+            },
           ]}
         />
       )}

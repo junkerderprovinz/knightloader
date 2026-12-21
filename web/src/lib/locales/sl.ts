@@ -2633,9 +2633,6 @@ export const sl: Dict = {
   'views.rename': 'Preimenuj',
   'views.renameTitle': 'Preimenuj ta pogled',
   'views.delete': 'Izbriši',
-  'views.deleteTitle': 'Izbrišem pogled »{name}«?',
-  'views.deleteBody': 'Pogled je le ime za iskanje in nekaj filtrov. Z brisanjem se na seznamu ne spremeni nič in nobena povezava ne izgine.',
-  'views.deleteConfirm': 'Izbriši pogled',
   'views.clearAll': 'Počisti iskanje in vse filtre',
   'views.clearAllHint': 'Iskanje in filtri ostanejo nastavljeni, ko stran zapustiš in se vrneš, zato spet vidiš seznam, ki si ga zapustil. S tem dobiš nazaj cel seznam. Shranjeni pogledi ostanejo, kakršni so.',
 
@@ -4450,7 +4447,6 @@ export const sl: Dict = {
   'settings.vpn.portToForward': 'Vrata za posredovanje: {port}',
   'settings.vpn.portToForwardHint': '{name} ta vrata posreduje šele, ko zanje zaprosiš v svojem računu. KnightLoader ne more preveriti, ali si to storil.',
   'settings.vpn.use': 'Uporabi {name}',
-  'settings.vpn.removeConfirm': 'Odstranim {name} in prijavo, shranjeno zanj?',
   'settings.vpn.routesTitle': 'Kaj gre prek VPN-ja',
   'settings.vpn.routesHint': 'Vsaka vklopljena vrsta gre le prek VPN-ja in čaka, dokler je ta prekinjen. Ostale uporabljajo tvojo lastno povezavo.',
   'settings.vpn.route.torrents': 'Torrenti',

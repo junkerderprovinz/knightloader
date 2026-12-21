@@ -2633,9 +2633,6 @@ export const vi: Dict = {
   'views.rename': 'Đổi tên',
   'views.renameTitle': 'Đổi tên chế độ xem này',
   'views.delete': 'Xóa',
-  'views.deleteTitle': 'Xóa chế độ xem “{name}”?',
-  'views.deleteBody': 'Một chế độ xem chỉ là cái tên cho một lần tìm kiếm và vài bộ lọc. Xóa nó thì danh sách không đổi gì, và không có liên kết nào biến mất.',
-  'views.deleteConfirm': 'Xóa chế độ xem',
   'views.clearAll': 'Xóa tìm kiếm và mọi bộ lọc',
   'views.clearAllHint': 'Phần tìm kiếm và các bộ lọc vẫn được giữ khi bạn rời trang này rồi quay lại, nên bạn thấy lại đúng danh sách mà bạn đã rời đi. Nút này lấy lại toàn bộ danh sách. Các chế độ xem đã lưu thì vẫn nguyên.',
 
@@ -4451,7 +4448,6 @@ export const vi: Dict = {
   'settings.vpn.portToForward': 'Cổng cần chuyển tiếp: {port}',
   'settings.vpn.portToForwardHint': '{name} chỉ chuyển tiếp cổng này khi bạn yêu cầu trong tài khoản. KnightLoader không thể kiểm tra bạn đã yêu cầu chưa.',
   'settings.vpn.use': 'Dùng {name}',
-  'settings.vpn.removeConfirm': 'Xóa {name} và thông tin đăng nhập đã lưu cho nó?',
   'settings.vpn.routesTitle': 'Những gì đi qua VPN',
   'settings.vpn.routesHint': 'Mỗi loại được bật chỉ đi qua VPN và chờ khi VPN bị ngắt. Các loại khác dùng kết nối riêng của bạn.',
   'settings.vpn.route.torrents': 'Torrent',
