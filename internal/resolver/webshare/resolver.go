@@ -1,8 +1,7 @@
-// Package webshare downloads Webshare.cz links through Webshare's own API,
-// so they need no JDownloader: on the user's VIP login, which KnightLoader
-// signs in with itself, and for free otherwise, where the API hands out a
-// slower link without a captcha. The same API names the files in the link
-// collector without a login.
+// Package webshare downloads Webshare.cz links through Webshare's own API: on
+// the user's VIP login, which KnightLoader signs in with itself, and for free
+// otherwise, where the API hands out a slower link without a captcha. The same
+// API names the files in the link collector without a login.
 //
 // The calls and their codes follow what the API answered when asked, and
 // JDownloader's WebShareCz plugin (GPLv3) where nothing could be asked
@@ -34,12 +33,10 @@ const (
 // Webshare login is stored under.
 const Site = "webshare.cz"
 
-// prio is that of a premium login in JDownloader (jd.ActiveLoginPrio), which
-// this login replaces, above every debrid service.
+// prio ranks a premium login above every debrid service.
 const prio = 60
 
-// freePrio puts the free client below every debrid service (43 and up) and
-// above JDownloader's own free mode (41).
+// freePrio puts the free client below every debrid service (43 and up).
 const freePrio = 42
 
 var (

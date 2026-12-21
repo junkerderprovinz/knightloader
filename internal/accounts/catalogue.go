@@ -48,7 +48,7 @@ type Service struct {
 	// generates the credential.
 	WhereURL string `json:"whereUrl"`
 	// Domain is the service's own domain where WhereURL is on a subdomain, so
-	// JD's entry for it is recognised as this service.
+	// an imported account for it is recognised as this service.
 	Domain string `json:"domain,omitempty"`
 	// UserLabel and PassLabel name the two fields of a KindUsernamePassword
 	// service whose fields are not a website login, such as an API user and an

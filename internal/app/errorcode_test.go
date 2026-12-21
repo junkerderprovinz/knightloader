@@ -26,7 +26,7 @@ func TestCodeFor(t *testing.T) {
 		want core.ErrorCode
 	}{
 		{"a dead link", failure{text: "http request fail, code:404"}, core.CodeGone},
-		{"a host refusing the request", failure{text: "jd /downloads/add: HTTP 403: no"}, core.CodeAccessDenied},
+		{"a host refusing the request", failure{text: "torbox /requestdl: HTTP 403: no"}, core.CodeAccessDenied},
 		{"a host that only serves paid accounts", failure{text: "HTTP 403: premium only"}, core.CodePremiumNeeded},
 		{"a debrid service naming a paid plan", failure{text: "neodebrid: this file hoster needs a premium account"}, core.CodePremiumNeeded},
 		{"a service called premiumize", failure{text: "premiumize /transfer/directdl: the call failed"}, ""},

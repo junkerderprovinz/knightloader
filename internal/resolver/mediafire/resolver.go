@@ -1,8 +1,7 @@
-// Package mediafire downloads Mediafire files and folders itself, so they
-// need no JDownloader. The name, size and state of a file come from
-// Mediafire's public API, a folder opens through the same API, and the
-// download link is the button on the file's page. A debrid service that
-// carries Mediafire and a Mediafire login in JDownloader stay ahead of it.
+// Package mediafire downloads Mediafire files and folders itself. The name,
+// size and state of a file come from Mediafire's public API, a folder opens
+// through the same API, and the download link is the button on the file's page.
+// A debrid service that carries Mediafire stays ahead of it.
 //
 // The link forms, the page patterns and the error numbers follow the
 // MediafireCom plugins of JDownloader (GPLv3).
@@ -25,15 +24,13 @@ import (
 // ResolverID is the routing id of the resolver and its backend.
 const ResolverID = "mediafire"
 
-// prio puts the client below every debrid service (43 and up) and a
-// Mediafire login in JDownloader (jd.ActiveLoginPrio), and above
-// JDownloader's own free mode (41).
+// prio puts the client below every debrid service (43 and up).
 const prio = 42
 
 // site is the domain every link is written out with.
 const site = "www.mediafire.com"
 
-// infoBatch is how many files one info request names, as JDownloader asks.
+// infoBatch is how many files one info request names.
 const infoBatch = 100
 
 // A folder is walked no deeper than this, and one link stages no more files

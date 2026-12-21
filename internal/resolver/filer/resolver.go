@@ -1,8 +1,7 @@
 // Package filer downloads filer.net links on the user's own premium login
-// through filer.net's API, so they need no JDownloader, and names the files
-// in the link collector through the same API, which answers without a login.
-// A link without a premium login stays with JDownloader's free mode, which
-// answers filer.net's captcha.
+// through filer.net's API, and names the files in the link collector through
+// the same API, which answers without a login. A link without a premium login
+// goes to the free client in free.go.
 //
 // The calls and their answers follow filer.net's API documentation at
 // https://filer.net/api. The link forms, the connection limit and the code
@@ -29,8 +28,7 @@ const ResolverID = "filer"
 // login is stored under.
 const Site = "filer.net"
 
-// prio is that of a premium login in JDownloader (jd.ActiveLoginPrio), which
-// this login replaces, above every debrid service.
+// prio ranks a premium login above every debrid service.
 const prio = 60
 
 // conns is the one connection JDownloader's plugin opens on a download,

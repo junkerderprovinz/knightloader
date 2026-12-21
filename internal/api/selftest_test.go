@@ -29,7 +29,6 @@ type wireRun struct {
 func selfTestServer(t *testing.T) (*httptest.Server, *Registry) {
 	t.Helper()
 	t.Setenv("KL_YTDLP", filepath.Join(t.TempDir(), "no-such-yt-dlp"))
-	t.Setenv("KL_JD", "")
 	reg := newRegistry()
 	registerSelfTest(reg, testApp(t))
 	mux := http.NewServeMux()

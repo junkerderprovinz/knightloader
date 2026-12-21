@@ -357,7 +357,7 @@ func TestADeadLinkDoesNotWaitOutItsBackoff(t *testing.T) {
 	first, _ := mirrorPair(t, a)
 	// Not spent: the link has its whole budget left, and a 404 makes spending it
 	// pointless.
-	killTask(t, a, first[0].ID, false, "jd /downloads: HTTP 404")
+	killTask(t, a, first[0].ID, false, "torbox /requestdl: HTTP 404")
 
 	if releasedMirror(t, a) == nil {
 		t.Fatal("a link the host says is gone waited out its backoff instead of handing over")

@@ -69,9 +69,7 @@ func registeredIDs(a *App) map[string]bool {
 // wired for real.
 func newSlotApp(t *testing.T, host string) *App {
 	t.Helper()
-	// A JD sidecar or a container-supplied key would add unrelated entries to
-	// the chain.
-	t.Setenv("KL_JD", "")
+	// A container-supplied key would add unrelated entries to the chain.
 	t.Setenv("KL_ALLDEBRID", "")
 	t.Setenv("KL_REALDEBRID", "")
 	a := newAccountsTestApp(t)
@@ -254,7 +252,7 @@ func TestAccountForResolverReadsTheAccountOutOfTheSlotID(t *testing.T) {
 
 	// Resolvers without a stored debrid credential have no tracked account; a
 	// captcha solver has a credential but routes nothing.
-	for _, id := range []string{"jd", "ytdlp", "direct", "http", "torrent", "2captcha", ""} {
+	for _, id := range []string{"ytdlp", "direct", "http", "torrent", "2captcha", ""} {
 		if _, _, ok := a.accountForResolverLocked(id); ok {
 			t.Errorf("accountForResolverLocked(%q) ok = true, want false", id)
 		}

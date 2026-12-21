@@ -15,7 +15,7 @@ import (
 // answers a wrong login with code 1 and a missing session with code 2.
 
 const (
-	highwayTestUser = "knight-jd"
+	highwayTestUser = "knight-dl"
 	highwayTestPass = "s3cret-pass"
 )
 

@@ -1,8 +1,7 @@
-// Package yandexdisk downloads public Yandex Disk links through Yandex's
-// public Disk API, so they need no JDownloader. The API answers without a
-// login and without the captcha the website shows, names every file and
-// opens a shared folder into one row per file. A debrid service that
-// carries Yandex Disk stays ahead of it.
+// Package yandexdisk downloads public Yandex Disk links through Yandex's public
+// Disk API. The API answers without a login and without the captcha the website
+// shows, names every file and opens a shared folder into one row per file. A
+// debrid service that carries Yandex Disk stays ahead of it.
 //
 // The calls follow Yandex's REST API documentation for public resources at
 // https://yandex.com/dev/disk/api/reference/public.html.
@@ -25,16 +24,15 @@ import (
 // ResolverID is the routing id of the resolver and its backend.
 const ResolverID = "yandexdisk"
 
-// Site is the domain Yandex Disk is known by, as JDownloader names it.
+// Site is the domain Yandex Disk is known by.
 const Site = "disk.yandex.net"
 
 // linkHost is the domain every link is written out with, the one Yandex
 // hands out.
 const linkHost = "disk.yandex.ru"
 
-// prio puts the client below every debrid service (43 and up) and above
-// JDownloader's own free mode (41), as every free client of KnightLoader's
-// own.
+// prio puts the client below every debrid service (43 and up), as every free
+// client of KnightLoader's own.
 const prio = 42
 
 // A share is /d/ for files and folders and /i/ for a single picture, each

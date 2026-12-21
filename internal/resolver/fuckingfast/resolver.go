@@ -1,8 +1,8 @@
-// Package fuckingfast downloads FuckingFast files without JDownloader. A link
-// carries its file's name after the #. A file page's download button posts back
-// the way htmx does, and the answer names the file's address in an HX-Redirect
-// header. The pages sit behind a Cloudflare check, which the app's hoster
-// window gets past, while the file itself comes without one.
+// Package fuckingfast downloads FuckingFast files. A link carries its file's
+// name after the #. A file page's download button posts back the way htmx does,
+// and the answer names the file's address in an HX-Redirect header. The pages
+// sit behind a Cloudflare check, which the app's hoster window gets past, while
+// the file itself comes without one.
 //
 // The page and its htmx exchange follow the FuckingFast client of Hydra
 // Launcher, and the older page with the link in its script JDownloader's
@@ -24,8 +24,8 @@ import (
 // ResolverID is the routing id of the resolver and its backend.
 const ResolverID = "fuckingfast"
 
-// prio puts the client below every debrid service (43 and up) and above
-// JDownloader's own free mode (41), as the other free clients of our own.
+// prio puts the client below every debrid service (43 and up), as the other
+// free clients of our own.
 const prio = 42
 
 // Site is FuckingFast's domain.

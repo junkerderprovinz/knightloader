@@ -257,8 +257,7 @@ func (b *Boxbit) subscription(ctx context.Context) (*boxbitSubscription, error) 
 
 // Hosts reads the hosters of the current subscription and looks up their
 // domains in /filehosts/domains, which keys them by the same identifier. A
-// hoster Boxbit does not mark as working is left out, as JDownloader leaves
-// it.
+// hoster Boxbit does not mark as working is left out.
 func (b *Boxbit) Hosts(ctx context.Context) (map[string]bool, error) {
 	sub, err := b.subscription(ctx)
 	if err != nil {
@@ -294,8 +293,7 @@ func (b *Boxbit) Hosts(ctx context.Context) (map[string]bool, error) {
 }
 
 // HostLimit satisfies HostLimiter with the max_chunks of the host's last
-// unlock. Before the first one a host gets one connection, JDownloader's
-// default here.
+// unlock. Before the first one a host gets one connection.
 func (b *Boxbit) HostLimit(host string) int {
 	b.capMu.Lock()
 	defer b.capMu.Unlock()

@@ -1,8 +1,7 @@
-// Package rapidgator downloads Rapidgator links on the user's own premium
-// login through Rapidgator's API, so they need no JDownloader, and names the
-// files in the link collector, through the API with the login and from the
-// public file page without one. A link without a premium login stays with
-// JDownloader's free mode, which answers Rapidgator's captcha.
+// Package rapidgator downloads Rapidgator links on the user's own premium login
+// through Rapidgator's API, and names the files in the link collector, through
+// the API with the login and from the public file page without one. A link
+// without a premium login goes to the free client in free.go.
 //
 // The API's errors and the page patterns follow JDownloader's RapidGatorNet
 // plugin (GPLv3).
@@ -28,8 +27,7 @@ const ResolverID = "rapidgator"
 // Rapidgator login is stored under.
 const Site = "rapidgator.net"
 
-// prio is that of a premium login in JDownloader (jd.ActiveLoginPrio), which
-// this login replaces, above every debrid service.
+// prio ranks a premium login above every debrid service.
 const prio = 60
 
 // maxConns is as many connections as JDownloader's plugin opens on a premium

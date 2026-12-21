@@ -55,7 +55,7 @@ func TestAccountForResolverMapping(t *testing.T) {
 			t.Errorf("accountForResolverLocked(%q) ok = false, want true", id)
 		}
 	}
-	for _, id := range []string{"jd", "ytdlp", "direct", "http", ""} {
+	for _, id := range []string{"ytdlp", "direct", "http", ""} {
 		if _, _, ok := a.accountForResolverLocked(id); ok {
 			t.Errorf("accountForResolverLocked(%q) ok = true, want false since this resolver has no tracked account", id)
 		}

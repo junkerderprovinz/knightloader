@@ -161,7 +161,7 @@ func (d *DailyLeech) call(ctx context.Context, endpoint string, params map[strin
 }
 
 // Hosts reads the public host list. A host DailyLeech marks offline is left
-// out, as JDownloader leaves it.
+// out.
 func (d *DailyLeech) Hosts(ctx context.Context) (map[string]bool, error) {
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, d.base+"/hosts.php", nil)
 	if err != nil {
@@ -283,9 +283,9 @@ func (d *DailyLeech) await(ctx context.Context, id string) (string, error) {
 	}
 }
 
-// Account reads me.php. premium_until is in UTC+7, the zone JDownloader
-// reads it in. The quota is only the traffic left, which has no ceiling to set
-// it against, so Traffic is filled only for a premium account without one.
+// Account reads me.php. premium_until is in UTC+7. The quota is only the
+// traffic left, which has no ceiling to set it against, so Traffic is filled
+// only for a premium account without one.
 func (d *DailyLeech) Account(ctx context.Context) (AccountInfo, error) {
 	data, err := d.call(ctx, "me.php", nil, "")
 	if err != nil {

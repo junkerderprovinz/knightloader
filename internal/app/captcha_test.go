@@ -329,8 +329,8 @@ func TestAProviderGivingUpOnATakenTaskEndsTheWalk(t *testing.T) {
 	}
 }
 
-// JD keeps its captchas across a restart of this app, so a captcha is written
-// down before a solver is asked, and the next process does not send it again.
+// A challenge can outlive a restart of this app, so a captcha is written down
+// before a solver is asked, and the next process does not send it again.
 func TestACaptchaSentToASolverIsNotSentAgainAfterARestart(t *testing.T) {
 	a := newCaptchaTestApp(t)
 	restart := func() *paidLedger { return &paidLedger{path: filepath.Join(a.DataDir, paidLedgerFile)} }
@@ -366,8 +366,8 @@ func TestACaptchaHeldBackAtARestartIsStillSolved(t *testing.T) {
 	}
 }
 
-// JD can list a challenge again after it dropped out of one poll; the solvers
-// must not be paid for it twice.
+// A source can list a challenge again after it dropped out of one poll; the
+// solvers must not be paid for it twice.
 func TestTheSameCaptchaIsNeverSentToTheSolversTwice(t *testing.T) {
 	a := newCaptchaTestApp(t)
 	s := &fakeSolver{err: &captcha.Refusal{Code: "ERROR_CAPTCHA_UNSOLVABLE"}}
@@ -382,7 +382,7 @@ func TestTheSameCaptchaIsNeverSentToTheSolversTwice(t *testing.T) {
 }
 
 // A captcha held back for a watcher went to nobody, so when it drops out of one
-// poll and JD lists it again, the solvers still take it once nobody watches.
+// poll and comes back, the solvers still take it once nobody watches.
 func TestAHeldCaptchaThatComesBackIsStillSolved(t *testing.T) {
 	a := newCaptchaTestApp(t)
 	onlyUnwatched(t, a)
@@ -406,7 +406,7 @@ func TestAHeldCaptchaThatComesBackIsStillSolved(t *testing.T) {
 	a.solveCaptchaWith(paid(s), pending(a, c))
 
 	if s.calls.Load() != 1 {
-		t.Errorf("solver called %d times for the captcha JD listed again, want 1", s.calls.Load())
+		t.Errorf("solver called %d times for the captcha that came back, want 1", s.calls.Load())
 	}
 }
 
@@ -434,7 +434,7 @@ func TestACaptchaListedAgainAsItsWaitEndsIsStillSolved(t *testing.T) {
 	a.solveCaptchaWith(paid(s), c)
 
 	// Holding the ledger stops the wait between seeing the captcha gone and
-	// giving up its claim, which is where JD lists it again.
+	// giving up its claim, which is where it comes back.
 	ledger.mu.Lock()
 	a.captchaStateFor().store.Sync(nil)
 	waitForGoroutineIn(t, "(*paidLedger).release")
@@ -444,7 +444,7 @@ func TestACaptchaListedAgainAsItsWaitEndsIsStillSolved(t *testing.T) {
 	a.Hub.SetVisible(viewer, false)
 	<-done
 	if s.calls.Load() != 1 {
-		t.Errorf("solver called %d times for the captcha JD listed again, want 1", s.calls.Load())
+		t.Errorf("solver called %d times for the captcha that came back, want 1", s.calls.Load())
 	}
 }
 

@@ -617,9 +617,9 @@ func (cd cond) match(c Candidate) bool {
 	return false
 }
 
-// matchSize tests a size, where 0 is one not known yet. No condition holds
-// for that, as in JDownloader, or a filter on small files would take every
-// link whose size has not come in.
+// matchSize tests a size, where 0 is one not known yet. No condition holds for
+// that, or a filter on small files would take every link whose size has not
+// come in.
 func (cd cond) matchSize(n int64) bool {
 	if n == 0 {
 		return false

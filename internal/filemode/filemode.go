@@ -44,8 +44,8 @@ func Parse(s string) (fs.FileMode, error) {
 }
 
 // Apply makes value, the UMASK setting, this process's umask. Children such as
-// yt-dlp, ffmpeg and JDownloader inherit it. An empty value keeps the mask the
-// process started with; one Parse refuses changes nothing and is returned.
+// yt-dlp and ffmpeg inherit it. An empty value keeps the mask the process
+// started with; one Parse refuses changes nothing and is returned.
 //
 // It belongs at the top of main: the mask is process-wide, and a file created
 // by another goroutine while it changes would get one mask or the other.

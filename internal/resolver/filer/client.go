@@ -31,7 +31,7 @@ const maxBatch = 100
 var (
 	ErrGone       = errors.New("filer.net: the file has been deleted or never existed")
 	ErrNoLogin    = errors.New("filer.net: no filer.net login is stored")
-	ErrNotPremium = errors.New("filer.net: the login has no premium, and KnightLoader downloads filer.net only on premium, leaving free downloads to JDownloader")
+	ErrNotPremium = errors.New("filer.net: the login has no premium, and KnightLoader downloads filer.net only on premium")
 	ErrTraffic    = errors.New("filer.net: the account has no traffic left")
 	ErrPassword   = errors.New("filer.net: the file sits in a folder locked with a password")
 	ErrDenied     = errors.New("filer.net: filer.net refuses the download for this account or address")

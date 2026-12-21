@@ -1,9 +1,8 @@
-// Package sendspace downloads Sendspace files itself, so they need no
-// JDownloader. The file page names the file and holds its download link on
-// the page's own button, with no captcha and no wait in front of it.
-// Sendspace limits how much an address may fetch for free; the page says
-// when the next download may start, and the task waits until then. A debrid
-// service that carries Sendspace stays ahead of it.
+// Package sendspace downloads Sendspace files itself. The file page names the
+// file and holds its download link on the page's own button, with no captcha
+// and no wait in front of it. Sendspace limits how much an address may fetch
+// for free; the page says when the next download may start, and the task waits
+// until then. A debrid service that carries Sendspace stays ahead of it.
 //
 // The page's refusals follow JDownloader's SendspaceCom plugin (GPLv3).
 package sendspace
@@ -32,9 +31,8 @@ import (
 // ResolverID is the routing id of the resolver and its backend.
 const ResolverID = "sendspace"
 
-// prio puts the client below every debrid service and a login in
-// JDownloader, and above JDownloader's own free mode, as the other free
-// clients of our own.
+// prio puts the client below every debrid service, as the other free clients of
+// our own.
 const prio = 42
 
 // DefaultSite is where Sendspace's file pages answer.

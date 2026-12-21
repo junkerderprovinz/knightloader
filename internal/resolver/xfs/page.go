@@ -177,9 +177,8 @@ var (
 )
 
 // codeForm is the form of a page after the password that takes a second
-// factor's code, and the field the code goes in, as JDownloader's
-// XFileSharingProBasic finds them. It is nil for a page without one. The
-// sign-in form's captcha is a code field too, but beside the password.
+// factor's code, and the field the code goes in. It is nil for a page without
+// one. The sign-in form's captcha is a code field too, but beside the password.
 func (p page) codeForm() (*Form, string) {
 	for i, f := range p.forms {
 		if f.Password != "" {

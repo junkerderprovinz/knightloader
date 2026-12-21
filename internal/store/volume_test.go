@@ -103,7 +103,7 @@ func TestVolumeMonthsAreOneBucketPerCalendarMonth(t *testing.T) {
 	feb := time.Date(2026, 2, 10, 12, 0, 0, 0, time.Local)
 	mar := time.Date(2026, 3, 2, 12, 0, 0, 0, time.Local)
 	finished(t, s, "f1", "one.example", "direct", 100, feb)
-	finished(t, s, "f2", "two.example", "jd", 200, feb)
+	finished(t, s, "f2", "two.example", "ytdlp", 200, feb)
 	finished(t, s, "m1", "one.example", "ytdlp", 400, mar)
 
 	got, err := s.VolumeBuckets(time.Date(2026, 1, 1, 0, 0, 0, 0, time.Local), VolumeMonth)
@@ -120,7 +120,7 @@ func TestVolumeMonthsAreOneBucketPerCalendarMonth(t *testing.T) {
 	if feb26.ByHost["one.example"] != 100 || feb26.ByHost["two.example"] != 200 {
 		t.Errorf("February by host = %v, want 100 and 200", feb26.ByHost)
 	}
-	if feb26.ByResolver["direct"] != 100 || feb26.ByResolver["jd"] != 200 {
+	if feb26.ByResolver["direct"] != 100 || feb26.ByResolver["ytdlp"] != 200 {
 		t.Errorf("February by backend = %v, want 100 and 200", feb26.ByResolver)
 	}
 	if mar26 := bucketOf(t, got, "2026-03"); mar26.ByResolver["ytdlp"] != 400 {

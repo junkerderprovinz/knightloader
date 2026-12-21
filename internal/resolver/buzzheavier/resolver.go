@@ -1,7 +1,7 @@
-// Package buzzheavier downloads BuzzHeavier files without JDownloader. A file
-// page holds an htmx link whose answer names the file's address in an
-// HX-Redirect header. The pages sit behind a Cloudflare check, which the app's
-// hoster window gets past, while the download servers need none.
+// Package buzzheavier downloads BuzzHeavier files. A file page holds an htmx
+// link whose answer names the file's address in an HX-Redirect header. The
+// pages sit behind a Cloudflare check, which the app's hoster window gets past,
+// while the download servers need none.
 //
 // The page and its htmx exchange follow the BuzzHeavier crawler of
 // cyberdrop-dl (GPLv3).
@@ -23,8 +23,8 @@ import (
 // ResolverID is the routing id of the resolver and its backend.
 const ResolverID = "buzzheavier"
 
-// prio puts the client below every debrid service (43 and up) and above
-// JDownloader's own free mode (41), as the other free clients of our own.
+// prio puts the client below every debrid service (43 and up), as the other
+// free clients of our own.
 const prio = 42
 
 // Site is the domain every link is written out with. bzzhr.co and bzzhr.to

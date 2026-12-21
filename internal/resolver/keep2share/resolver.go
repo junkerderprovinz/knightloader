@@ -1,9 +1,8 @@
 // Package keep2share downloads the links of the Keep2Share family, which is
 // Keep2Share itself, FileBoom and TezFiles, on the user's own premium login
-// through their shared API v2, so they need no JDownloader. It names the
-// files in the link collector through the same API, which answers without a
-// login. A link without a premium login stays with JDownloader's free mode,
-// which answers the captcha.
+// through their shared API v2. It names the files in the link collector through
+// the same API, which answers without a login. A link without a premium login
+// goes to the free client in free.go.
 //
 // The API's errors, the link forms and the domains follow JDownloader's
 // K2SApi, Keep2ShareCc and FileBoomMe plugins (GPLv3).
@@ -46,8 +45,7 @@ var (
 	Hosts = []Host{Keep2Share, FileBoom, TezFiles}
 )
 
-// prio is that of a premium login in JDownloader (jd.ActiveLoginPrio), which
-// this login replaces, above every debrid service.
+// prio ranks a premium login above every debrid service.
 const prio = 60
 
 // maxConns is as many connections as JDownloader's plugin opens on a premium

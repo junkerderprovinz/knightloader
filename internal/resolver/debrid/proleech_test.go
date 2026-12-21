@@ -106,7 +106,7 @@ func TestProLeechHostsKeepsThePublicListWhenTheDomainMapIsRefused(t *testing.T) 
 	}
 }
 
-// JD guards against the list coming back as null.
+// The list has come back as null.
 func TestProLeechHostsRefusesAnEmptyList(t *testing.T) {
 	srv := proleechServer(t, func(q url.Values) string {
 		if q.Has("hosts") {
@@ -136,7 +136,7 @@ func TestProLeechUnlockReadsLinkNameSizeAndChunks(t *testing.T) {
 	p := proleechAt(srv.URL)
 
 	if got := p.HostLimit("rapidgator.net"); got != 1 {
-		t.Fatalf("HostLimit before any unlock = %d, want JD's default of 1", got)
+		t.Fatalf("HostLimit before any unlock = %d, want 1", got)
 	}
 	got, err := p.Unlock(context.Background(), link)
 	if err != nil {

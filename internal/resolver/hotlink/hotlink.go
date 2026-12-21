@@ -5,7 +5,7 @@
 // visitor before the page, which the client passes the way the script does.
 //
 // The page patterns and the check follow JDownloader's HotlinkCc plugin
-// (GPLv3). The login stays with JDownloader.
+// (GPLv3). There is no own login.
 package hotlink
 
 import (

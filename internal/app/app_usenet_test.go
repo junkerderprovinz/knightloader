@@ -7,7 +7,6 @@ import (
 )
 
 func TestADeepbridAccountTakesNZBsAndTorrents(t *testing.T) {
-	t.Setenv("KL_JD", "")
 	a := newAccountsTestApp(t)
 	slotTestHosts(t, "deepbrid-wired.example")
 	seedAccount(t, a, "deepbrid", "", "deepbrid-key")

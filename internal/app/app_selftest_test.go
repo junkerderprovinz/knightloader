@@ -30,7 +30,6 @@ func newSelfTestApp(t *testing.T) *App {
 
 	// A path that cannot exist, so a real yt-dlp on PATH does not matter.
 	t.Setenv("KL_YTDLP", filepath.Join(t.TempDir(), "no-such-yt-dlp"))
-	t.Setenv("KL_JD", "")
 
 	prevVersion := ytdlpVersionOutput
 	ytdlpVersionOutput = func(context.Context, string) (string, error) {

@@ -30,9 +30,8 @@ import (
 // ResolverID is the routing id of the resolver and its backend.
 const ResolverID = "onedrive"
 
-// prio puts the client below every debrid service (43 and up) and above
-// JDownloader's own free mode (41), as every free client of KnightLoader's
-// own.
+// prio puts the client below every debrid service (43 and up), as every free
+// client of KnightLoader's own.
 const prio = 42
 
 // A share link names the kind of item in its path: /f/ on 1drv.ms or /:f:/

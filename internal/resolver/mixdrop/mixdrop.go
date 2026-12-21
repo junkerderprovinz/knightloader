@@ -1,9 +1,8 @@
-// Package mixdrop downloads Mixdrop files itself, so they need no
-// JDownloader. The file page names the file, and its download page trades a
-// reCAPTCHA token for a ticket that holds the link to the video server. The
-// site moves between many domains, so every link is asked at mixdrop.ag,
-// which sends it on to wherever the site lives now. A debrid service that
-// carries Mixdrop stays ahead of it.
+// Package mixdrop downloads Mixdrop files itself. The file page names the file,
+// and its download page trades a reCAPTCHA token for a ticket that holds the
+// link to the video server. The site moves between many domains, so every link
+// is asked at mixdrop.ag, which sends it on to wherever the site lives now. A
+// debrid service that carries Mixdrop stays ahead of it.
 //
 // The link forms and the ticket follow JDownloader's MixdropCo plugin
 // (GPLv3).
@@ -35,9 +34,8 @@ import (
 // ResolverID is the routing id of the resolver and its backend.
 const ResolverID = "mixdrop"
 
-// prio puts the client below every debrid service and a login in
-// JDownloader, and above JDownloader's own free mode, as the other free
-// clients of our own.
+// prio puts the client below every debrid service, as the other free clients of
+// our own.
 const prio = 42
 
 // DefaultSite is where Mixdrop's file pages answer.

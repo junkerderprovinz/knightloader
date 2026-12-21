@@ -121,6 +121,6 @@ func TestTheFreeClientClaimsEveryFileLink(t *testing.T) {
 		t.Error("the free client claims the wrong links")
 	}
 	if r.Info().Prio != 42 {
-		t.Errorf("prio = %d, want 42, below the debrid services and above JDownloader's free mode", r.Info().Prio)
+		t.Errorf("prio = %d, want 42, below the debrid services", r.Info().Prio)
 	}
 }

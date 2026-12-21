@@ -121,7 +121,7 @@ func (c *ComprarPremium) loginLocked(ctx context.Context) error {
 	}
 	answer = strings.TrimSpace(answer)
 	if c.key() == "" || strings.Contains(answer, "senha inválida") {
-		// JDownloader reads an answer of 6 as a banned address.
+		// An answer of 6 is a banned address.
 		if answer == "6" {
 			return errors.New("comprarpremium: the site has banned this IP address")
 		}

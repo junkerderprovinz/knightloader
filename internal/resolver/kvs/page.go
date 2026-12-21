@@ -469,8 +469,7 @@ var (
 	notFoundURL = regexp.MustCompile(`(?i)^/(?:4(?:04|10)\.php.*)?$`)
 )
 
-// privateTexts are what a page says in place of a private video, as
-// JDownloader lists them.
+// privateTexts are what a page says in place of a private video.
 var privateTexts = []string{
 	"This video is a private video uploaded by",
 	"Only active members can watch private videos",

@@ -1,8 +1,8 @@
-// Package gigapeta downloads GigaPeta links itself, on the user's own
-// premium login and for free, so they need no JDownloader. GigaPeta has no
-// API, so the client reads the site's pages: the file page for the name, the
-// size and the state of a file, the sign-in form on the home page, and the
-// file page's form with its image captcha for a free download.
+// Package gigapeta downloads GigaPeta links itself, on the user's own premium
+// login and for free. GigaPeta has no API, so the client reads the site's
+// pages: the file page for the name, the size and the state of a file, the
+// sign-in form on the home page, and the file page's form with its image
+// captcha for a free download.
 //
 // The flow follows JDownloader's GigaPetaCom plugin (GPLv3).
 package gigapeta
@@ -26,8 +26,7 @@ const ResolverID = "gigapeta"
 // login is stored under.
 const Site = "gigapeta.com"
 
-// prio is that of a premium login in JDownloader (jd.ActiveLoginPrio), which
-// this login replaces, above every debrid service.
+// prio ranks a premium login above every debrid service.
 const prio = 60
 
 // conns is the six connections JDownloader's plugin opens on a premium

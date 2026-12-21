@@ -1,7 +1,7 @@
 // Package turbobit downloads the links of Turbobit and Hitfile, one company's
-// two sites on one web app, without JDownloader: on the user's premium login
-// and, without one, for free with the site's captcha and countdown. It names
-// the files in the link collector through the sites' public link checker.
+// two sites on one web app: on the user's premium login and, without one, for
+// free with the site's captcha and countdown. It names the files in the link
+// collector through the sites' public link checker.
 //
 // The calls and their answers are the ones the sites' own web app makes, as
 // its scripts at turbobit.net and hitfile.net send and read them.
@@ -44,8 +44,7 @@ var (
 	Hosts = []Host{Turbobit, Hitfile}
 )
 
-// prio is that of a premium login in JDownloader (jd.ActiveLoginPrio), which
-// this login replaces, above every debrid service.
+// prio ranks a premium login above every debrid service.
 const prio = 60
 
 // filePath is a file page, with or without the file's name after the id, or

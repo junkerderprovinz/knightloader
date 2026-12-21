@@ -268,7 +268,7 @@ func (p *ProLeech) Unlock(ctx context.Context, link string) (Direct, error) {
 	if err := p.call(ctx, "unlock", query, &d); err != nil {
 		return Direct{}, err
 	}
-	// JD likewise takes a "link" that is not an http URL as no link at all.
+	// A "link" that is not an http URL is no link at all.
 	if u, err := url.Parse(d.Link); err != nil || (u.Scheme != "http" && u.Scheme != "https") {
 		return Direct{}, errors.New("proleech: no direct link returned")
 	}
@@ -292,9 +292,8 @@ func (p *ProLeech) rememberChunks(link string, chunks int) {
 	p.chunkCaps[NormalizeHost(u.Hostname())] = chunks
 }
 
-// HostLimit satisfies HostLimiter. A hoster gets one connection, the default
-// JD downloads ProLeech links with, until an unlock answer raises it with
-// max_chunks.
+// HostLimit satisfies HostLimiter. A hoster gets one connection until an unlock
+// answer raises it with max_chunks.
 func (p *ProLeech) HostLimit(host string) int {
 	p.capMu.Lock()
 	defer p.capMu.Unlock()
@@ -377,9 +376,9 @@ var textUnits = map[string]float64{
 	"TB": 1 << 40, "TIB": 1 << 40,
 }
 
-// textSize reads a byte count sent as a number, as digits or as text such
-// as "10.15 MB". Units step by 1024, as JD reads ProLeech's sizes, so text
-// gives an estimate until the download reports its own length.
+// textSize reads a byte count sent as a number, as digits or as text such as
+// "10.15 MB". Units step by 1024, so text gives an estimate until the download
+// reports its own length.
 func textSize(raw json.RawMessage) int64 {
 	var f float64
 	if json.Unmarshal(raw, &f) == nil {

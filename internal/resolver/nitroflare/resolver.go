@@ -1,8 +1,7 @@
-// Package nitroflare downloads Nitroflare links on the user's own premium
-// login through Nitroflare's API v2, so they need no JDownloader, and names
-// the files in the link collector through the same API, which answers
-// without a login. A link without a premium login stays with JDownloader's
-// free mode, which answers Nitroflare's captcha.
+// Package nitroflare downloads Nitroflare links on the user's own premium login
+// through Nitroflare's API v2, and names the files in the link collector
+// through the same API, which answers without a login. A link without a premium
+// login goes to a debrid service that carries the hoster.
 //
 // The API's calls and errors, the link forms and the domains follow
 // JDownloader's NitroFlareCom plugin and pyLoad's NitroflareCom plugins
@@ -30,8 +29,7 @@ const ResolverID = "nitroflare"
 // Nitroflare login is stored under.
 const Site = "nitroflare.com"
 
-// prio is that of a premium login in JDownloader (jd.ActiveLoginPrio), which
-// this login replaces, above every debrid service.
+// prio ranks a premium login above every debrid service.
 const prio = 60
 
 // filePath is a file page. The ids are upper-case, as JDownloader's plugin

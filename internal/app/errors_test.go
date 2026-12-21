@@ -13,9 +13,10 @@ import (
 	"github.com/junkerderprovinz/knightloader/internal/core"
 )
 
-// Each input is a value or sentence this build really produces (Gopeed, JD,
-// yt-dlp, Go's transport errors), so a backend that changes its wording breaks
-// this test instead of silently classifying everything as unknown.
+// Each input is a value or sentence this build really produces (Gopeed, yt-dlp,
+// the debrid clients, Go's transport errors), so a backend that changes its
+// wording breaks this test instead of silently classifying everything as
+// unknown.
 func TestClassify(t *testing.T) {
 	cases := []struct {
 		name string
@@ -28,7 +29,7 @@ func TestClassify(t *testing.T) {
 
 		{"credentials refused", failure{status: 403}, core.ReasonAuth},
 		{"a proxy wanting credentials", failure{status: 407}, core.ReasonAuth},
-		{"JD reporting a 401", failure{text: "jd /downloads/add: HTTP 401: no"}, core.ReasonAuth},
+		{"a debrid service reporting a 401", failure{text: "torbox /requestdl: HTTP 401: no"}, core.ReasonAuth},
 
 		{"throttled", failure{status: 429}, core.ReasonLimit},
 		{"the hoster bandwidth code", failure{status: 509}, core.ReasonLimit},
@@ -49,7 +50,7 @@ func TestClassify(t *testing.T) {
 
 		{"nothing claims the link", failure{text: "yt-dlp: Unsupported URL: https://x.example/p"}, core.ReasonUnsupported},
 
-		{"a human is being asked", failure{text: "jd: waiting for captcha input"}, core.ReasonCaptcha},
+		{"a human is being asked", failure{text: "rapidgator: waiting for the captcha answer"}, core.ReasonCaptcha},
 
 		{"called off from this side", failure{err: context.Canceled}, core.ReasonCancelled},
 
@@ -111,7 +112,7 @@ func TestClassifyCallerStatusWins(t *testing.T) {
 
 func TestStatusIn(t *testing.T) {
 	cases := map[string]int{
-		"jd /downloads: HTTP 403":                    403,
+		"torbox /requestdl: HTTP 403":                403,
 		"http request fail, code:404":                404,
 		"connection 0 failed: retries=3, status=503": 503,
 		"offline (HTTP 429)":                         429,

@@ -2,9 +2,8 @@
 // for free downloads. Its file page holds the second form straight away,
 // names the file in a dialog, writes the exact size in its forum code, and
 // says when the address has used up the day's free downloads without saying
-// for how long. A Send.now login stays with JDownloader, whose plugin signs in
-// with a key of the site's API or a code sent by mail, which KnightLoader's
-// sign-in does not carry.
+// for how long. There is no own login: the site signs in with a key of its
+// API or a code sent by mail, which KnightLoader's sign-in does not carry.
 //
 // The domains and the patterns follow the SendNow plugin of JDownloader
 // (GPLv3).

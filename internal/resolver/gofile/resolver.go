@@ -1,8 +1,7 @@
-// Package gofile downloads Gofile files and folders itself, so they need no
-// JDownloader. It reads a folder the way Gofile's website does, with a guest
-// account and the website's own signing script, or with the account token of
-// a stored Gofile login. A debrid service that carries Gofile and a Gofile
-// login in JDownloader stay ahead of it.
+// Package gofile downloads Gofile files and folders itself. It reads a folder
+// the way Gofile's website does, with a guest account and the website's own
+// signing script, or with the account token of a stored Gofile login. A debrid
+// service that carries Gofile stays ahead of it.
 //
 // The guest account, the password hash and the cookie the download servers
 // want follow the GofileIo plugins of JDownloader (GPLv3) and Gofile's own
@@ -28,9 +27,8 @@ import (
 // ResolverID is the routing id of the resolver and its backend.
 const ResolverID = "gofile"
 
-// prio puts the client without an account token below every debrid service
-// (43 and up) and above JDownloader's own free mode (41). With a token it
-// ranks at the login's row, see Resolver.LoginHost.
+// prio puts the client without an account token below every debrid service (43
+// and up). With a token it ranks at the login's row, see Resolver.LoginHost.
 const prio = 42
 
 // site is the domain every link is written out with.
@@ -116,8 +114,8 @@ func (Resolver) Resolve(_ context.Context, req resolver.Request) (resolver.Resul
 	return resolver.Result{DirectURL: link, Name: req.URL, Connections: maxConns}, nil
 }
 
-// inspectPause spaces the requests of one Inspect, as JDownloader spaces its
-// own, since Gofile turns bursts away. Tests shorten it.
+// inspectPause spaces the requests of one Inspect, since Gofile turns bursts
+// away. Tests shorten it.
 var inspectPause = 350 * time.Millisecond
 
 // Inspect asks for each link's content, one after the other, for the name

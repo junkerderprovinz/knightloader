@@ -1,8 +1,7 @@
 // Package alfafile downloads Alfafile links on the user's own premium login
-// through Alfafile's documented API, so they need no JDownloader, and names
-// the files in the link collector through the site's link checker, which
-// answers without a login. A link without a premium login stays with
-// JDownloader's free mode, which answers Alfafile's captcha.
+// through Alfafile's documented API, and names the files in the link collector
+// through the site's link checker, which answers without a login. A link
+// without a premium login goes to a debrid service that carries the hoster.
 //
 // The calls and their answers follow Alfafile's API documentation at
 // https://alfafile.net/api/doc. The connection limit and the waits of a
@@ -27,8 +26,7 @@ const ResolverID = "alfafile"
 // Alfafile login is stored under.
 const Site = "alfafile.net"
 
-// prio is that of a premium login in JDownloader (jd.ActiveLoginPrio), which
-// this login replaces, above every debrid service.
+// prio ranks a premium login above every debrid service.
 const prio = 60
 
 // conns is the most connections JDownloader's plugin opens on a premium

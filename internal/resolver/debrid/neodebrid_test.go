@@ -266,8 +266,8 @@ func TestNeoDebridUnlockLogsInAgainOnlyOnce(t *testing.T) {
 }
 
 // A dead file, an unsupported host and a spent quota must not read alike.
-// NeoDebrid's wording for a dead file is not known, so it stands for any
-// reason JD does not list, which reaches the user unchanged.
+// NeoDebrid's wording for a dead file is not known, so it stands for any reason
+// not listed, which reaches the user unchanged.
 func TestNeoDebridUnlockErrorsSayWhatWentWrong(t *testing.T) {
 	cases := []struct {
 		name   string

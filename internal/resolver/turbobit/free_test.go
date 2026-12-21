@@ -149,6 +149,6 @@ func TestTheFreeClientClaimsEveryFileLinkOfItsSite(t *testing.T) {
 		t.Error("the free client claims the wrong links")
 	}
 	if r.Info().ID != "hitfile-free" || r.Info().Prio != 42 {
-		t.Errorf("info = %+v, want hitfile-free at 42, below the debrid services and above JDownloader's free mode", r.Info())
+		t.Errorf("info = %+v, want hitfile-free at 42, below the debrid services", r.Info())
 	}
 }

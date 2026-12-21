@@ -12,9 +12,9 @@ import (
 	"time"
 )
 
-// testdata/linksvip-host-support.html is cut from the live page. The home
-// pages are made up around the two lines JDownloader's LinksvipNet reads,
-// since a logged-in page needs an account; the login refusal is the live one.
+// testdata/linksvip-host-support.html is cut from the live page. The home pages
+// are made up around the two lines the client reads, since a logged-in page
+// needs an account; the login refusal is the live one.
 
 const (
 	linksvipTestUser = "knight"

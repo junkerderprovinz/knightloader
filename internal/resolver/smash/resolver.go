@@ -1,8 +1,7 @@
-// Package smash downloads Smash transfers itself, so they need no
-// JDownloader. A transfer opens into one row per file from the listing
-// Smash's API gives its website, and each file comes from the signed link
-// the API hands out for it. A debrid service that carries Smash stays ahead
-// of it.
+// Package smash downloads Smash transfers itself. A transfer opens into one row
+// per file from the listing Smash's API gives its website, and each file comes
+// from the signed link the API hands out for it. A debrid service that carries
+// Smash stays ahead of it.
 //
 // The API calls follow Smash's published SDK (the @smash-sdk packages), its
 // website's script and the FromsmashCom plugins of JDownloader (GPLv3).
@@ -23,9 +22,8 @@ import (
 // ResolverID is the routing id of the resolver and its backend.
 const ResolverID = "smash"
 
-// prio puts the client below every debrid service (43 and up) and above
-// JDownloader's own free mode (41), as every free client of KnightLoader's
-// own.
+// prio puts the client below every debrid service (43 and up), as every free
+// client of KnightLoader's own.
 const prio = 42
 
 // Site is the domain of Smash's links. A company's links use a subdomain of

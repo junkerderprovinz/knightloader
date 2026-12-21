@@ -139,7 +139,7 @@ func readPage(page string) (string, error) {
 	case outagePattern.MatchString(page):
 		return "", &hoster.WaitError{Wait: outageWait, Why: "Mediafire has the file unavailable for the moment", Reason: core.ReasonUnavailable}
 	case passwordPattern.MatchString(page):
-		return "", &hoster.Refusal{Reason: core.ReasonAuth, Msg: "mediafire: the file is protected by a password, which only JDownloader's Mediafire plugin can enter"}
+		return "", &hoster.Refusal{Reason: core.ReasonAuth, Msg: "mediafire: the file is protected by a password, which KnightLoader cannot enter"}
 	case captchaPattern.MatchString(page):
 		return "", &hoster.Refusal{Reason: core.ReasonLimit, Msg: "mediafire: Mediafire wants a captcha from this address, which only its website shows"}
 	case malwarePattern.MatchString(page):

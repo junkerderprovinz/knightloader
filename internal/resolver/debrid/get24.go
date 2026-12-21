@@ -158,8 +158,7 @@ func (g *GeT24) Hosts(ctx context.Context) (map[string]bool, error) {
 }
 
 // HostLimit satisfies HostLimiter with the max_chunks of the host's last
-// unlock. Before the first one a host gets one connection, JDownloader's
-// default here.
+// unlock. Before the first one a host gets one connection.
 func (g *GeT24) HostLimit(host string) int {
 	g.capMu.Lock()
 	defer g.capMu.Unlock()

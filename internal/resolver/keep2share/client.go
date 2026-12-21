@@ -32,7 +32,7 @@ var (
 	ErrGone       = errors.New("the file has been deleted or never existed")
 	ErrBlocked    = errors.New("the file has been blocked")
 	ErrNoLogin    = errors.New("no login is stored")
-	ErrNotPremium = errors.New("the login has no premium, and KnightLoader downloads from here only on premium, leaving free downloads to JDownloader")
+	ErrNotPremium = errors.New("the login has no premium, and KnightLoader downloads from here only on premium")
 	// ErrRestricted is a file only some accounts may download, such as a
 	// private one.
 	ErrRestricted = errors.New("this account may not download the file")

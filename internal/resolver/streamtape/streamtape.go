@@ -1,10 +1,9 @@
-// Package streamtape downloads Streamtape videos itself, so they need no
-// JDownloader. The video page names the video and its size, and its script
-// puts the download link together from pieces of strings, a step at a time,
-// so that a page read without running the script holds only a decoy. The
-// client joins the pieces the way the browser would. Streamtape asks no
-// captcha and no wait. A debrid service that carries Streamtape stays ahead
-// of it.
+// Package streamtape downloads Streamtape videos itself. The video page names
+// the video and its size, and its script puts the download link together from
+// pieces of strings, a step at a time, so that a page read without running the
+// script holds only a decoy. The client joins the pieces the way the browser
+// would. Streamtape asks no captcha and no wait. A debrid service that carries
+// Streamtape stays ahead of it.
 //
 // The link forms follow JDownloader's StreamtapeCom plugin (GPLv3).
 package streamtape
@@ -33,9 +32,8 @@ import (
 // ResolverID is the routing id of the resolver and its backend.
 const ResolverID = "streamtape"
 
-// prio puts the client below every debrid service and a login in
-// JDownloader, and above JDownloader's own free mode, as the other free
-// clients of our own.
+// prio puts the client below every debrid service, as the other free clients of
+// our own.
 const prio = 42
 
 // DefaultSite is where Streamtape's video pages answer.

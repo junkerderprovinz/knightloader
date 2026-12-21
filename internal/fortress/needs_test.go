@@ -158,14 +158,14 @@ func TestHealthPartsLeaveOutWhatOtherNeedsSay(t *testing.T) {
 			{ID: "relay", State: "degraded", Remedy: "relay.down"},
 			{ID: "captcha", State: "degraded", Remedy: "captcha.waiting"},
 			{ID: "disk", State: "failed", Remedy: "disk.low"},
-			{ID: "jd", State: "failed", Remedy: "jd.unreachable"},
+			{ID: "usenet", State: "failed", Remedy: "usenet.unreachable"},
 			{ID: "ytdlp", State: "unused", Remedy: "ytdlp.missing"},
 			{ID: "accounts", State: "failed", Remedy: "accounts.invalid"},
 		},
 		Accounts: []Account{{ID: "a1", Name: "X", Enabled: true, Configured: true, Detail: "bad"}},
 	}
 	got := ids(needs(in))
-	want := []string{"account:a1", "health:jd:jd.unreachable", "health:relay:relay.down"}
+	want := []string{"account:a1", "health:usenet:usenet.unreachable", "health:relay:relay.down"}
 	if len(got) != len(want) {
 		t.Fatalf("needs = %q, want %q", got, want)
 	}
@@ -177,9 +177,9 @@ func TestHealthPartsLeaveOutWhatOtherNeedsSay(t *testing.T) {
 }
 
 func TestHealthCodesAreSpelledAsTheContractWants(t *testing.T) {
-	ns := needs(Inputs{Now: now, Parts: []Part{{ID: "jd", State: "degraded", Remedy: "jd.notWired"}}})
-	if ns[0].code != "jd.not_wired" {
-		t.Errorf("code = %q, want jd.not_wired", ns[0].code)
+	ns := needs(Inputs{Now: now, Parts: []Part{{ID: "relay", State: "degraded", Remedy: "relay.notSetUp"}}})
+	if ns[0].code != "relay.not_set_up" {
+		t.Errorf("code = %q, want relay.not_set_up", ns[0].code)
 	}
 }
 

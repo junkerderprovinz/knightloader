@@ -1,9 +1,9 @@
-// Package filefactory downloads FileFactory files itself, so they need no
-// JDownloader: on the user's own premium login, and for free otherwise. The
-// file page carries the name, the size and a request token, and the site's
-// download API turns the token into the download link, after a countdown for
-// a free download. Signing in goes through the site's auth route, and the
-// account is read from the Convex backend the site runs on.
+// Package filefactory downloads FileFactory files itself: on the user's own
+// premium login, and for free otherwise. The file page carries the name, the
+// size and a request token, and the site's download API turns the token into
+// the download link, after a countdown for a free download. Signing in goes
+// through the site's auth route, and the account is read from the Convex
+// backend the site runs on.
 //
 // The link forms, the sign-in and the account fields follow JDownloader's
 // FileFactory plugin (GPLv3). The page, the download API and its countdown
@@ -35,16 +35,14 @@ const (
 const Site = "filefactory.com"
 
 const (
-	// prio is that of a premium login in JDownloader (jd.ActiveLoginPrio),
-	// which this login replaces, above every debrid service.
+	// prio ranks a premium login above every debrid service.
 	prio = 60
-	// freePrio puts the free client below every debrid service (43 and up)
-	// and above JDownloader's own free mode (41).
+	// freePrio puts the free client below every debrid service (43 and up).
 	freePrio = 42
 )
 
-// filePath is a file page. The trafficshare links of the old site stay with
-// JDownloader.
+// filePath is a file page. The trafficshare links of the old site are not
+// taken.
 var filePath = regexp.MustCompile(`^/(?:file|image|preview|stream)/([A-Za-z0-9]+)(?:/.*)?$`)
 
 // Normalize writes a FileFactory file link as

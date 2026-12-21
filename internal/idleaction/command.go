@@ -211,10 +211,10 @@ const (
 	// ProblemEmpty is no program configured at all.
 	ProblemEmpty Problem = "empty"
 	// ProblemNotFound is a program that does not resolve. In a container this
-	// is the overwhelmingly common answer and the interface says so
-	// separately: the image ships ca-certificates, yt-dlp, ffmpeg, tzdata and
-	// a JRE on alpine (Dockerfile), so systemctl, curl, ssh, sudo and bash
-	// are all simply absent.
+	// is the overwhelmingly common answer and the interface says so separately:
+	// the image ships ca-certificates, yt-dlp, ffmpeg and tzdata on alpine
+	// (Dockerfile), so systemctl, curl, ssh, sudo and bash are all simply
+	// absent.
 	ProblemNotFound Problem = "notFound"
 	// ProblemNotExecutable is a file that is there and cannot be executed:
 	// the execute bit, or a file the running user cannot read. In the

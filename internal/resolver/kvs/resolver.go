@@ -24,8 +24,8 @@ import (
 // ResolverID is the routing id of the resolver and its backend.
 const ResolverID = "kvs"
 
-// prio puts the client below every debrid service (43 and up) and above
-// JDownloader's own free mode (41), as the other free clients of our own.
+// prio puts the client below every debrid service (43 and up), as the other
+// free clients of our own.
 const prio = 42
 
 // Resolver claims the video pages of the sites and answers what is behind

@@ -1,7 +1,7 @@
-// Package fourshared downloads 4shared files itself, so they need no
-// JDownloader. The file page names the file and holds its download link for
-// a free download behind a short countdown, with no captcha in front of it.
-// A debrid service that carries 4shared stays ahead of it.
+// Package fourshared downloads 4shared files itself. The file page names the
+// file and holds its download link for a free download behind a short
+// countdown, with no captcha in front of it. A debrid service that carries
+// 4shared stays ahead of it.
 //
 // The page's refusals follow JDownloader's FourSharedCom plugin (GPLv3).
 package fourshared
@@ -32,9 +32,8 @@ const ResolverID = "fourshared"
 // Site is 4shared's main domain.
 const Site = "4shared.com"
 
-// prio puts the client below every debrid service and a login in
-// JDownloader, and above JDownloader's own free mode, as the other free
-// clients of our own.
+// prio puts the client below every debrid service, as the other free clients of
+// our own.
 const prio = 42
 
 // DefaultSite is where 4shared's file pages answer.
@@ -47,8 +46,7 @@ const maxAnswer = 2 << 20
 // its free traffic, as the page does not say for how long.
 const limitWait = time.Hour
 
-// countdown is the wait before a free download when the page names none,
-// the one JDownloader falls back to.
+// countdown is the wait before a free download when the page names none.
 const countdown = 20 * time.Second
 
 // kinds are the path words 4shared files a link under by the file's type.
@@ -59,8 +57,8 @@ var kinds = map[string]bool{
 
 var idPattern = regexp.MustCompile(`^[A-Za-z0-9_-]+$`)
 
-// fileID is the id of a 4shared file link, "" for anything else. The links
-// of the old numeric ids stay with JDownloader.
+// fileID is the id of a 4shared file link, "" for anything else. The links of
+// the old numeric ids are not taken.
 func fileID(raw string) string {
 	u, err := url.Parse(strings.TrimSpace(raw))
 	if err != nil || (u.Scheme != "http" && u.Scheme != "https") || hostalias.Canonical(u.Hostname()) != Site {

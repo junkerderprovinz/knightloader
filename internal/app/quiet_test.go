@@ -69,9 +69,9 @@ func tick(a *App) {
 	a.applySchedule(schedule.Compile(a.Settings.Get().Schedule).At(time.Now(), a.scheduleBase()))
 }
 
-// a.limitInForce is the number applyBudget shares out between the engine, JD and
-// yt-dlp, and the schedule writes it at every boundary. A quiet mode that pushed
-// its limit straight onto the throttle or the three meters would be undone at
+// a.limitInForce is the number applyBudget shares out between the engine and
+// yt-dlp, and the schedule writes it at every boundary. A quiet mode that
+// pushed its limit straight onto the throttle or the meters would be undone at
 // the next window edge, with the turtle still lit on screen.
 func TestQuietModeSurvivesAScheduleBoundary(t *testing.T) {
 	a := newTurtleApp(t, loudAndQuiet())

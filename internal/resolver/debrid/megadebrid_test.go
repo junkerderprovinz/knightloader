@@ -32,7 +32,7 @@ func megadebridServe(t *testing.T, answer func(w http.ResponseWriter, r *http.Re
 }
 
 // megadebridLogin answers connectUser with the documented fields, vip_end as a
-// string as JDownloader expects it.
+// string.
 func megadebridLogin(w io.Writer, token string, vipEnd int64) {
 	_, _ = fmt.Fprintf(w, `{"response_code":"ok","response_text":"User logged","token":%q,"vip_end":"%d","email":"amy@example.com"}`, token, vipEnd)
 }
@@ -179,7 +179,7 @@ func TestMegaDebridUnlockGivesUpAfterOneFreshLogin(t *testing.T) {
 }
 
 // Only TOKEN_ERROR and UNALLOWED_IP are known codes. The other texts are the
-// ones JDownloader matches, sent here under a neutral code because the real
+// ones the open clients match, sent here under a neutral code because the real
 // one is not documented; the quota and ban wordings are assumed.
 func TestMegaDebridUnlockRefusalsReadDifferently(t *testing.T) {
 	cases := []struct {

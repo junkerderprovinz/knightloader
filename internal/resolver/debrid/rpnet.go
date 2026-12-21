@@ -122,8 +122,8 @@ func (r *RPNet) call(ctx context.Context, action string, q url.Values) (json.Raw
 		Error json.RawMessage `json:"error"`
 	}
 	if json.Unmarshal(raw, &top) != nil {
-		// JDownloader looks for the ban sentence in the raw body, so it may
-		// come without the JSON wrapper.
+		// The ban sentence is looked for in the raw body, since it may come
+		// without the JSON wrapper.
 		if s := rpnetBanSentence(raw); s != "" {
 			return nil, rpnetNoAnswer{rpnetRefusal(s)}
 		}
@@ -226,8 +226,8 @@ type rpnetEntry struct {
 	MaxConnections json.RawMessage `json:"max_connections"`
 }
 
-// rpnetFirst decodes the first entry of a list that RPNet sends as an array
-// or, as JDownloader also accepts, as a single object.
+// rpnetFirst decodes the first entry of a list that RPNet sends as an array or
+// as a single object.
 func rpnetFirst(raw json.RawMessage) (rpnetEntry, bool) {
 	var many []rpnetEntry
 	if json.Unmarshal(raw, &many) == nil {
@@ -298,8 +298,8 @@ func (r *RPNet) awaitQueue(ctx context.Context, link, id string) (Direct, error)
 	for {
 		raw, err := r.call(ctx, "downloadsInformation", url.Values{"type": {"queue"}, "ids[]": {id}})
 		if err != nil {
-			// As in JDownloader, a poll without a JSON answer keeps the entry
-			// and a refusal starts over.
+			// A poll without a JSON answer keeps the entry and a refusal starts
+			// over.
 			var none rpnetNoAnswer
 			if !errors.As(err, &none) {
 				r.forget(link)
@@ -321,7 +321,7 @@ func (r *RPNet) awaitQueue(ctx context.Context, link, id string) (Direct, error)
 		}
 		status := rpnetText(e.TextStatus)
 		pct, known := rpnetPercent(status)
-		// JDownloader takes a bracketed 100 for done as well.
+		// A bracketed 100 is done as well.
 		if strings.EqualFold(status, "completed") || (known && pct == 100) {
 			r.forget(link)
 			if e.RPNetLink == "" {
@@ -351,10 +351,10 @@ func (r *RPNet) forget(link string) {
 	r.mu.Unlock()
 }
 
-// rememberCap records max_connections for link's host, which JDownloader
-// obeys as the chunk limit. The smallest value wins: too few chunks only slow
-// a download, too many can get it refused. Zero or less means no limit to
-// JDownloader and is left out, so it cannot hide a real figure seen later.
+// rememberCap records max_connections for link's host, the chunk limit. The
+// smallest value wins: too few chunks only slow a download, too many can get it
+// refused. Zero or less means no limit and is left out, so it cannot hide a
+// real figure seen later.
 func (r *RPNet) rememberCap(link string, raw json.RawMessage) {
 	n := looseInt(raw)
 	if n <= 0 {
@@ -380,8 +380,7 @@ func (r *RPNet) HostLimit(host string) int {
 	return r.caps[NormalizeHost(host)]
 }
 
-// rpnetPercent reads the progress of a queue entry, which JDownloader parses
-// as a number inside brackets.
+// rpnetPercent reads the progress of a queue entry, a number inside brackets.
 func rpnetPercent(status string) (int, bool) {
 	n, err := strconv.Atoi(strings.Trim(status, "[]()% "))
 	if err != nil || n < 0 || n > 100 {
