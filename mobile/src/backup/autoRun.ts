@@ -3,7 +3,7 @@ import { Directory, File } from 'expo-file-system';
 import * as SecureStore from 'expo-secure-store';
 import { storedLook } from '../theme/AppearanceContext';
 import { storedMotion } from '../theme/MotionContext';
-import { AUTO_DEFAULTS, copyName, nextRun, pruned, type AutoPrefs } from './autoBackup';
+import { AUTO_DEFAULTS, copiesIn, copyName, nextRun, pruned, type AutoPrefs } from './autoBackup';
 import { backupText } from './phoneSettings';
 
 // The automatic settings backup runs on the watch's passes: the app's check
@@ -55,7 +55,17 @@ async function copyNow(prefs: AutoPrefs): Promise<Partial<AutoPrefs>> {
   const files = folder.list().filter((f) => f instanceof File);
   const old = new Set(pruned(files.map((f) => f.name), prefs.keep));
   for (const f of files) if (old.has(f.name)) f.delete();
-  return { made: now.getTime(), digest };
+  return { made: now.getTime(), digest, stored: storedIn(folder) };
+}
+
+/** storedIn counts the copies a folder holds. */
+export function storedIn(folder: Directory): number {
+  return copiesIn(
+    folder
+      .list()
+      .filter((f) => f instanceof File)
+      .map((f) => f.name),
+  );
 }
 
 let running: Promise<void> | null = null;

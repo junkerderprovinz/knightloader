@@ -4,8 +4,8 @@ import { PhraseError, frameKeyFromPhrase, keyFromPhrase, peerAuthFromPhrase } fr
 import { splitPhrase } from '../api/phraseWords';
 import { toHex } from '../api/sha256';
 import { DamagedAge, WrongPassword } from '../backup/age';
-import { countOf, folderLabel, nextRun, type AutoPrefs } from '../backup/autoBackup';
-import { backupBeforeImport, backupPassword, keysPassword, loadAuto, saveAuto, setBackupPassword } from '../backup/autoRun';
+import { countOf, folderLabel, nextRun, slots, type AutoPrefs } from '../backup/autoBackup';
+import { backupBeforeImport, backupPassword, keysPassword, loadAuto, saveAuto, setBackupPassword, storedIn } from '../backup/autoRun';
 import { pickBackup, restoreBackup, writeBackup } from '../backup/phoneSettings';
 import { pickFolder } from '../api/saveFile';
 import {
@@ -23,6 +23,7 @@ import type { TranslationKey } from '../i18n/en';
 import { useT } from '../i18n/I18nContext';
 import { AVAILABLE } from '../i18n/index';
 import { useAppearance } from '../theme/AppearanceContext';
+import { softOn } from '../theme/appearance';
 import { useMotion } from '../theme/MotionContext';
 import { asMotion } from '../theme/motion';
 import { NUM, TYPE } from '../theme/tokens';
@@ -216,7 +217,7 @@ function nextLine(t: (key: TranslationKey, vars?: Record<string, string>) => str
  */
 export function BackupCard({ hue, onRestored }: { hue: number; onRestored: (language: string | null) => void }) {
   const { t, lang } = useT();
-  const { c, corners } = useAppearance();
+  const { c, card, corners, accent, accentSoft, accentInk } = useAppearance();
   const backup = useSettingsBackup(onRestored);
   const [prefs, setPrefs] = useState<AutoPrefs | null>(null);
   const [days, setDays] = useState('');
@@ -239,7 +240,7 @@ export function BackupCard({ hue, onRestored }: { hue: number; onRestored: (lang
 
   const chooseFolder = async (): Promise<string | null> => {
     const folder = await pickFolder();
-    if (folder) await change({ folder: folder.uri, failed: null, failedAt: null });
+    if (folder) await change({ folder: folder.uri, stored: storedIn(folder), failed: null, failedAt: null });
     return folder?.uri ?? null;
   };
 
@@ -263,60 +264,83 @@ export function BackupCard({ hue, onRestored }: { hue: number; onRestored: (lang
     .filter(Boolean)
     .join(' · ');
 
+  const tile = [styles.tile, corners.control, { backgroundColor: card.surface2 }];
   return (
     <NotchCard title={t('backup.autoTitle')} hue={hue} info={t('backup.autoHint')}>
-      <GlimRow
-        label={prefs.on ? t('backup.stateOn') : t('backup.stateOff')}
-        sub={prefs.on ? state : undefined}
-        control={<GlimToggle value={prefs.on} onChange={(on) => void switchTo(on)} hue={hue} label={t('backup.autoSwitch')} />}
-      />
+      <View style={[styles.band, corners.control, { backgroundColor: card.surface2 }]}>
+        <View style={styles.bandText}>
+          <Text style={[styles.state, { color: c.text }]}>{prefs.on ? t('backup.stateOn') : t('backup.stateOff')}</Text>
+          <Text style={[styles.line, { color: c.textSub }]}>{state}</Text>
+        </View>
+        <GlimToggle value={prefs.on} onChange={(on) => void switchTo(on)} hue={hue} label={t('backup.autoSwitch')} />
+        {prefs.folder ? (
+          <View style={styles.bar}>
+            <View style={styles.slots}>
+              {slots(prefs.stored, prefs.keep, prefs.on).map((slot, i) => (
+                <View
+                  key={i}
+                  style={[
+                    styles.slot,
+                    slot === 'kept'
+                      ? { backgroundColor: accent }
+                      : slot === 'next'
+                        ? { borderWidth: 2, borderStyle: 'dashed', borderColor: accent }
+                        : { backgroundColor: softOn(c.text, 0.14) },
+                  ]}
+                />
+              ))}
+            </View>
+            <Text style={[styles.line, NUM, { color: c.textSub }]}>
+              {t('backup.kept', { count: Math.min(prefs.stored, prefs.keep), keep: prefs.keep })}
+            </Text>
+          </View>
+        ) : null}
+      </View>
       {prefs.on && prefs.failed ? (
         <Text style={[styles.said, { color: c.statusFailText }]}>{t('backup.failed', { error: prefs.failed })}</Text>
       ) : null}
       {prefs.on ? (
-        <>
-          <GlimRow
-            label={t('backup.every')}
-            control={
-              <NumberField
-                value={days}
-                onChange={(x) => typed(x, setDays, 'days')}
-                fits={(x) => countOf(x) !== 'refused'}
-                onBlur={() => setDays(String(prefs.days))}
-                label={t('backup.every')}
-                unit={prefs.days === 1 ? t('backup.day') : t('backup.days')}
-              />
-            }
-          />
-          <GlimRow
-            label={t('backup.at')}
-            info={t('backup.atHint')}
-            control={
-              <Pressable
-                onPress={() => setTimeOpen(true)}
-                accessibilityRole="button"
-                accessibilityLabel={`${t('backup.at')} ${prefs.at}`}
-                style={[styles.time, corners.control, { backgroundColor: c.field, boxShadow: c.fieldSink }]}
-              >
-                <Glyph name="schedules" color={c.textSub} size={16} />
-                <Text style={[styles.timeText, NUM, { color: c.text }]}>{prefs.at}</Text>
-              </Pressable>
-            }
-          />
-          <GlimRow
-            label={t('backup.keep')}
-            info={t('backup.keepHint')}
-            control={
-              <NumberField
-                value={keep}
-                onChange={(x) => typed(x, setKeep, 'keep')}
-                fits={(x) => countOf(x) !== 'refused'}
-                onBlur={() => setKeep(String(prefs.keep))}
-                label={t('backup.keep')}
-              />
-            }
-          />
-        </>
+        <View style={styles.tiles}>
+          <View style={tile}>
+            <Text style={[styles.tileLabel, { color: c.text }]}>{t('backup.every')}</Text>
+            <NumberField
+              value={days}
+              onChange={(x) => typed(x, setDays, 'days')}
+              fits={(x) => countOf(x) !== 'refused'}
+              onBlur={() => setDays(String(prefs.days))}
+              label={t('backup.every')}
+              unit={prefs.days === 1 ? t('backup.day') : t('backup.days')}
+            />
+          </View>
+          <View style={tile}>
+            <View style={styles.tileName}>
+              <Text style={[styles.tileLabel, { color: c.text }]}>{t('backup.at')}</Text>
+              <InfoTip text={t('backup.atHint')} />
+            </View>
+            <Pressable
+              onPress={() => setTimeOpen(true)}
+              accessibilityRole="button"
+              accessibilityLabel={`${t('backup.at')} ${prefs.at}`}
+              style={[styles.time, corners.control, { backgroundColor: c.field, boxShadow: c.fieldSink }]}
+            >
+              <Glyph name="schedules" color={c.textSub} size={16} />
+              <Text style={[styles.timeText, NUM, { color: c.text }]}>{prefs.at}</Text>
+            </Pressable>
+          </View>
+          <View style={tile}>
+            <View style={styles.tileName}>
+              <Text style={[styles.tileLabel, { color: c.text }]}>{t('backup.keep')}</Text>
+              <InfoTip text={t('backup.keepHint')} />
+            </View>
+            <NumberField
+              value={keep}
+              onChange={(x) => typed(x, setKeep, 'keep')}
+              fits={(x) => countOf(x) !== 'refused'}
+              onBlur={() => setKeep(String(prefs.keep))}
+              label={t('backup.keep')}
+            />
+          </View>
+        </View>
       ) : null}
       <RowList>
         <Row
@@ -326,36 +350,53 @@ export function BackupCard({ hue, onRestored }: { hue: number; onRestored: (lang
           onPress={() => void chooseFolder()}
         />
       </RowList>
-      <View style={[styles.note, corners.control, { backgroundColor: sealed ? c.statusOkWash : c.statusWarnWash }]}>
-        <Glyph name={sealed ? 'shieldOn' : 'unlock'} color={sealed ? c.statusOkText : c.statusWarnText} size={20} />
-        <Text style={[styles.noteText, { color: c.text }]}>{sealed ? t('backup.sealed') : t('backup.open')}</Text>
-        <InfoTip text={t('backup.passwordInfo')} />
-        {sealed ? (
-          <GlimButton
-            tone="quiet"
-            label={t('actions.remove')}
-            ask={t('ask.remove')}
-            icon={(ink) => <Glyph name="keyRevoke" color={ink} size={18} />}
-            onPress={() => void setBackupPassword('').then(() => setSealed(false))}
-            style={styles.noteButton}
+      {/* The tint sits over the well, so the band reads as one of the card's wells in the accent's light. */}
+      <View style={[corners.control, styles.guardGround, { backgroundColor: card.surface2 }]}>
+        <View style={[styles.guard, { backgroundColor: accentSoft }]}>
+          <View style={styles.guardHead}>
+            <Glyph name={sealed ? 'shieldOn' : 'unlock'} color={accentInk} size={20} />
+            <View style={styles.bandText}>
+              <Text style={[styles.guardTitle, { color: c.text }]}>{sealed ? t('backup.sealed') : t('backup.open')}</Text>
+              <Text style={[styles.line, { color: c.textSub }]}>
+                {sealed ? (prefs.keys ? t('backup.carried') : t('backup.keysOut')) : t('backup.openHint')}
+              </Text>
+            </View>
+            <InfoTip text={t('backup.passwordInfo')} />
+          </View>
+          <GlimRow
+            label={t('backup.withKeys')}
+            info={t('backup.withKeysHint')}
+            sub={sealed ? undefined : t('backup.credentialsWaiting')}
+            control={
+              <GlimToggle
+                value={sealed && prefs.keys}
+                onChange={(keys) => void change({ keys })}
+                hue={hue}
+                label={t('backup.withKeys')}
+                refused={sealed ? undefined : t('backup.credentialsWaiting')}
+              />
+            }
           />
-        ) : (
-          <GlimButton
-            tone="quiet"
-            label={t('backup.setPassword')}
-            icon={(ink) => <Glyph name="key" color={ink} size={18} />}
-            onPress={() => setPasswordOpen(true)}
-            style={styles.noteButton}
-          />
-        )}
+          {sealed ? (
+            <GlimButton
+              tone="quiet"
+              label={t('backup.removePassword')}
+              ask={t('ask.remove')}
+              icon={(ink) => <Glyph name="keyRevoke" color={ink} size={18} />}
+              onPress={() => void setBackupPassword('').then(() => setSealed(false))}
+              style={styles.guardButton}
+            />
+          ) : (
+            <GlimButton
+              tone="quiet"
+              label={t('backup.setPassword')}
+              icon={(ink) => <Glyph name="key" color={ink} size={18} />}
+              onPress={() => setPasswordOpen(true)}
+              style={styles.guardButton}
+            />
+          )}
+        </View>
       </View>
-      {sealed ? (
-        <GlimRow
-          label={t('backup.withKeys')}
-          info={t('backup.withKeysHint')}
-          control={<GlimToggle value={prefs.keys} onChange={(keys) => void change({ keys })} hue={hue} />}
-        />
-      ) : null}
       <View style={styles.actions}>
         <GlimButton
           grow
@@ -401,11 +442,24 @@ export function BackupCard({ hue, onRestored }: { hue: number; onRestored: (lang
 }
 
 const styles = StyleSheet.create({
+  band: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 10, padding: 12, marginTop: 4 },
+  bandText: { flex: 1, minWidth: 0 },
+  state: { fontSize: TYPE.status, fontWeight: '600' },
+  line: { fontSize: TYPE.subline, marginTop: 3 },
+  bar: { flexBasis: '100%', alignItems: 'flex-end', gap: 4 },
+  slots: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'flex-end', gap: 5 },
+  slot: { width: 10, height: 22, borderRadius: 3 },
+  tiles: { gap: 6, marginTop: 8 },
+  tile: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 4, paddingVertical: 6, paddingHorizontal: 12 },
+  tileName: { flexDirection: 'row', alignItems: 'center', gap: 3 },
+  tileLabel: { fontSize: TYPE.subline },
+  guardGround: { marginTop: 8, overflow: 'hidden' },
+  guard: { padding: 12, gap: 4 },
+  guardHead: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  guardTitle: { fontSize: TYPE.body, fontWeight: '600' },
+  guardButton: { alignSelf: 'flex-end' },
   actions: { flexDirection: 'row', gap: 8, marginTop: 12 },
   said: { fontSize: TYPE.body, lineHeight: 20, marginTop: 10 },
   time: { flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 40, paddingHorizontal: 12, direction: 'ltr' },
   timeText: { fontSize: TYPE.body, fontWeight: '500' },
-  note: { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 44, paddingVertical: 8, paddingStart: 12, paddingEnd: 4, marginTop: 6 },
-  noteText: { fontSize: TYPE.body, flexShrink: 1 },
-  noteButton: { marginStart: 'auto' },
 });

@@ -11,7 +11,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const here = dirname(fileURLToPath(import.meta.url));
-const { AUTO_DEFAULTS, copyName, countOf, folderLabel, nextRun, pruned } = await import(
+const { AUTO_DEFAULTS, copiesIn, copyName, countOf, folderLabel, nextRun, pruned, slots } = await import(
   pathToFileURL(join(here, 'src', 'backup', 'autoBackup.ts')).href
 );
 
@@ -79,6 +79,12 @@ expect('a count field takes digits up to the most', ['', '7', '365', '366', '3a'
   null, 7, 365, 'refused', 'refused', 'refused', 'refused',
 ]);
 expect('and holds no zero', countOf('0'), null);
+
+expect('only the copies count, never a hand-made export', copiesIn(['knightloader-settings.json', 'notes.txt', ...copies]), copies.length);
+expect('the bar has a pill per copy kept, the next dashed', slots(2, 5, true), ['kept', 'kept', 'next', 'free', 'free']);
+expect('switched off, nothing is next', slots(2, 4, false), ['kept', 'kept', 'free', 'free']);
+expect('a full folder fills the bar', slots(9, 3, true), ['kept', 'kept', 'kept']);
+expect('past thirty kept the bar stays thirty long and fills in proportion', [slots(50, 60, true).length, slots(50, 60, true).filter((x) => x === 'kept').length], [30, 25]);
 
 if (problems.length) {
   console.error(problems.join('\n'));

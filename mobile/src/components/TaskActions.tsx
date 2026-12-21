@@ -384,6 +384,7 @@ export function useTaskActions({
         }}
         confirmLabel={t('actions.removeWithFiles')}
         confirmIcon={(ink) => <TrashFiles color={ink} />}
+        confirmAsk={t('ask.remove')}
         onCancel={() => setAsking(null)}
         onConfirm={() => answered(true)}
       />

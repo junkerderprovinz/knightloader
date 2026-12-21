@@ -25,6 +25,7 @@ export function ConfirmDialog({
   confirmLabel,
   confirmIcon,
   other,
+  confirmAsk,
   onCancel,
   onConfirm,
 }: {
@@ -37,6 +38,8 @@ export function ConfirmDialog({
   confirmIcon: (ink: string) => ReactNode;
   /** The milder answer, between the way out and the one that goes ahead. */
   other?: { label: string; icon: (ink: string) => ReactNode; onPress: () => void };
+  /** The question the confirm button asks once more, for an answer that cannot be undone. */
+  confirmAsk?: string;
   onCancel: () => void;
   onConfirm: () => void;
 }) {
@@ -50,7 +53,7 @@ export function ConfirmDialog({
         <View style={[styles.actions, other && styles.stacked]}>
           <GlimButton tone="quiet" grow={!other} label={cancelLabel} icon={(ink) => <Cross color={ink} />} onPress={onCancel} />
           {other && <GlimButton tone="quiet" label={other.label} icon={other.icon} onPress={other.onPress} />}
-          <GlimButton grow={!other} label={confirmLabel} icon={confirmIcon} onPress={onConfirm} />
+          <GlimButton grow={!other} label={confirmLabel} ask={confirmAsk} icon={confirmIcon} onPress={onConfirm} />
         </View>
       }
     >

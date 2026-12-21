@@ -139,7 +139,7 @@ export interface Tab<K extends string> {
   count?: number;
 }
 
-/** The bar of tabs at the foot of the screen, each a glyph with its count. */
+/** The bar of tabs at the foot of the screen, each a glyph with its count, its name only spoken. */
 export function NavBar<K extends string>({
   tabs,
   current,
@@ -172,7 +172,7 @@ export function NavBar<K extends string>({
                 on ? { backgroundColor: accent } : pressed && { backgroundColor: c.hover },
               ]}
             >
-              <Glyph name={tab.glyph} size={22} color={on ? accentContrast : c.textMuted} />
+              <Glyph name={tab.glyph} size={28} color={on ? accentContrast : c.textMuted} />
               {tab.count ? (
                 <View style={[styles.cnt, { backgroundColor: c.surface3 }]}>
                   <Text style={[styles.cntText, NUM, { color: c.text }]}>{tab.count}</Text>
@@ -360,13 +360,14 @@ const styles = StyleSheet.create({
   subTitle: { flexShrink: 1, fontSize: 18, lineHeight: 23, fontWeight: '600', letterSpacing: -0.18 },
   tools: { marginStart: 'auto', flexDirection: 'row', alignItems: 'center' },
   shell: { paddingHorizontal: 8, paddingBottom: 8 },
-  nav: { flexDirection: 'row', gap: 2, padding: 3, height: 58 },
+  // GlimStone's bar: glyphs alone, 28 high, in a strip fixed at 48.
+  nav: { flexDirection: 'row', gap: 2, padding: 4, height: 48 },
   tab: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   cnt: {
     position: 'absolute',
-    top: 8,
+    top: 1,
     left: '50%',
-    marginLeft: 7,
+    marginLeft: 9,
     minWidth: 16,
     height: 16,
     paddingHorizontal: 4,

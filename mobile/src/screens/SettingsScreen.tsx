@@ -620,6 +620,19 @@ export default function SettingsScreen({
               }
             />
 
+            {/* How strongly the ground takes the tone sits with the theme and
+                OLED, since all three set the ground; the tone's colours stay
+                with the accent below. */}
+            <View style={styles.options}>
+              <Text style={[styles.axisLabel, { color: c.textSub }]}>{t('settings.toneStrength')}</Text>
+              <WellSelector
+                options={TONE_STRENGTHS.map((s) => ({ value: s, label: t(`settings.toneStrength.${s}`) }))}
+                value={toneStrength}
+                hue={6}
+                onPick={setToneStrength}
+              />
+            </View>
+
             {/* A switch rather than a link that appears once something is
                 overridden: following the instance is a state, and a state gets the
                 control every state in this family gets. Off snapshots the current
@@ -718,13 +731,6 @@ export default function SettingsScreen({
                 <InfoTip text={t('settings.toneHint')} />
               </View>
               <ToneChoice label={t('settings.tone')} />
-              <Text style={[styles.axisLabel, { color: c.textSub }]}>{t('settings.toneStrength')}</Text>
-              <WellSelector
-                options={TONE_STRENGTHS.map((s) => ({ value: s, label: t(`settings.toneStrength.${s}`) }))}
-                value={toneStrength}
-                hue={6}
-                onPick={setToneStrength}
-              />
 
               {/* A switch rather than a read-only line. Only on and off are local:
                   the palette and the seed come from the instance either way, so two

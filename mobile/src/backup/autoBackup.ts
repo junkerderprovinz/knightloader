@@ -21,6 +21,8 @@ export interface AutoPrefs {
   made: number | null;
   /** The digest of what the newest copy holds, to skip one that would hold the same. */
   digest: string | null;
+  /** How many copies the folder held after the last write or pick. */
+  stored: number;
   failedAt: number | null;
   failed: string | null;
 }
@@ -36,6 +38,7 @@ export const AUTO_DEFAULTS: AutoPrefs = {
   checked: null,
   made: null,
   digest: null,
+  stored: 0,
   failedAt: null,
   failed: null,
 };
@@ -89,6 +92,27 @@ export function pruned(names: string[], keep: number): string[] {
     .sort()
     .reverse()
     .slice(keep);
+}
+
+/** copiesIn counts the copies among `names`, leaving every other file out. */
+export function copiesIn(names: string[]): number {
+  return names.filter((n) => COPY.test(n)).length;
+}
+
+export type Slot = 'kept' | 'next' | 'free';
+
+/** The longest the bar of copies grows before it fills in proportion instead. */
+const MAX_SLOTS = 30;
+
+/**
+ * slots is the bar of copies kept, a pill each: filled for those there and
+ * dashed for the next while the switch is on, as GlimStone's backupSlots.
+ */
+export function slots(stored: number, keep: number, on: boolean): Slot[] {
+  const there = Math.min(stored, keep);
+  const length = Math.min(keep, MAX_SLOTS);
+  const filled = keep > MAX_SLOTS ? Math.round((there / keep) * length) : there;
+  return Array.from({ length }, (_, i) => (i < filled ? 'kept' : i === filled && on ? 'next' : 'free'));
 }
 
 /** folderLabel reads a folder grant as the path a files app shows. */
