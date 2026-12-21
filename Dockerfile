@@ -45,10 +45,10 @@ RUN --mount=type=secret,id=kl_dlc_key --mount=type=secret,id=kl_dlc_iv \
 # glibc. The licence allows UnRAR inside other software and goes into the image
 # with it.
 FROM alpine:3.25@sha256:69447917796609cfd4bc55d0e4989e311549510ca3c5ee4eb768e25dce5f78bc AS unrar
-# unrarsrc-7.2.7 is UnRAR 7.23, the release the desktop builds ship
+# unrarsrc-7.3.3 is UnRAR 7.30, the release the desktop builds ship
 # (desktop/unrar.json).
-ARG UNRAR_VERSION=7.2.7
-ARG UNRAR_SHA256=01d903a7dcf413cb2925696d7796e48e38d471f79bfe7ef3ad2aebf6c12dbefd
+ARG UNRAR_VERSION=7.3.3
+ARG UNRAR_SHA256=d4221a218c58be33154e0aba4249b6f5eb022e9f72fa7ba3d61906f63be8c970
 # rarlab.com is a single host that times out now and then, so the fetch
 # retries and falls back to the Internet Archive's copy, which the sum below
 # holds to the same bytes.
