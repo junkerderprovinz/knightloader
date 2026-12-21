@@ -1034,4 +1034,6 @@ export const he: Dict = {
   'backup.withKeysHint': 'בלעדיהם, שחזור יבקש את שתים־עשרה המילים של כל קבוצה.',
   'backup.failed': 'לא ניתן היה לכתוב את הגיבוי האחרון: {error}',
   'ask.remove': 'להסיר באמת?',
+  'downloads.runningTitle': 'פועל עכשיו',
+  'connections.madeDefault': 'בהפעלה האפליקציה פותחת את {name}.',
 };

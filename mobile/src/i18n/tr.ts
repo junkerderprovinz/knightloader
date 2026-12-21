@@ -1038,4 +1038,6 @@ export const tr: Dict = {
   'backup.withKeysHint': 'Onlar olmadan geri yükleme her grubun on iki kelimesini ister.',
   'backup.failed': 'Son yedek yazılamadı: {error}',
   'ask.remove': 'Gerçekten kaldırılsın mı?',
+  'downloads.runningTitle': 'Şu an çalışıyor',
+  'connections.madeDefault': 'Uygulama açılışta {name} ile başlar.',
 };

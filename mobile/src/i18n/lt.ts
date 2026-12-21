@@ -1038,4 +1038,6 @@ export const lt: Dict = {
   'backup.withKeysHint': 'Be jų atkuriant prašoma kiekvienos grupės dvylikos žodžių.',
   'backup.failed': 'Nepavyko įrašyti paskutinės atsarginės kopijos: {error}',
   'ask.remove': 'Tikrai pašalinti?',
+  'downloads.runningTitle': 'Vyksta dabar',
+  'connections.madeDefault': 'Paleista programėlė atidaro {name}.',
 };

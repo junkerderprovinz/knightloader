@@ -1038,4 +1038,6 @@ export const hi: Dict = {
   'backup.withKeysHint': 'इनके बिना रीस्टोर करते समय हर ग्रुप के बारह शब्द माँगे जाते हैं।',
   'backup.failed': 'पिछला बैकअप लिखा नहीं जा सका: {error}',
   'ask.remove': 'सच में हटाएँ?',
+  'downloads.runningTitle': 'अभी चल रहा है',
+  'connections.madeDefault': 'शुरू होने पर ऐप {name} खोलता है।',
 };

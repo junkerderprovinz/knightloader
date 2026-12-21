@@ -1040,4 +1040,6 @@ export const es: Dict = {
   'backup.withKeysHint': 'Sin ellas, al restaurar se piden las doce palabras de cada grupo.',
   'backup.failed': 'No se pudo escribir la última copia: {error}',
   'ask.remove': '¿Quitar de verdad?',
+  'downloads.runningTitle': 'En curso',
+  'connections.madeDefault': 'Al iniciarse, la app abre {name}.',
 };

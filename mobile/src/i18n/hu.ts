@@ -1038,4 +1038,6 @@ export const hu: Dict = {
   'backup.withKeysHint': 'Nélkülük a visszaállítás minden csoport tizenkét szavát kéri.',
   'backup.failed': 'Az utolsó mentést nem sikerült kiírni: {error}',
   'ask.remove': 'Biztosan eltávolítod?',
+  'downloads.runningTitle': 'Most fut',
+  'connections.madeDefault': 'Indításkor az alkalmazás ezt nyitja meg: {name}.',
 };

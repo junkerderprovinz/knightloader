@@ -1035,4 +1035,6 @@ export const ar: Dict = {
   'backup.withKeysHint': 'من دونها تطلب الاستعادة الكلمات الاثنتي عشرة لكل مجموعة.',
   'backup.failed': 'تعذّرت كتابة آخر نسخة احتياطية: {error}',
   'ask.remove': 'هل تريد الإزالة فعلًا؟',
+  'downloads.runningTitle': 'قيد التشغيل الآن',
+  'connections.madeDefault': 'يفتح التطبيق {name} عند بدء تشغيله.',
 };

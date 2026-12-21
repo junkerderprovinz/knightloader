@@ -1041,4 +1041,6 @@ export const el: Dict = {
   'backup.withKeysHint': 'Χωρίς αυτά, η επαναφορά ζητά τις δώδεκα λέξεις κάθε ομάδας.',
   'backup.failed': 'Το τελευταίο αντίγραφο δεν γράφτηκε: {error}',
   'ask.remove': 'Σίγουρα αφαίρεση;',
+  'downloads.runningTitle': 'Εκτελείται τώρα',
+  'connections.madeDefault': 'Κατά την εκκίνηση η εφαρμογή ανοίγει το {name}.',
 };

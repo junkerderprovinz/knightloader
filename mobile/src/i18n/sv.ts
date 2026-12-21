@@ -1039,4 +1039,6 @@ export const sv: Dict = {
   'backup.withKeysHint': 'Utan dem frågar en återställning efter de tolv orden för varje grupp.',
   'backup.failed': 'Den senaste säkerhetskopian kunde inte skrivas: {error}',
   'ask.remove': 'Ta bort på riktigt?',
+  'downloads.runningTitle': 'Pågår nu',
+  'connections.madeDefault': 'Vid start öppnar appen {name}.',
 };

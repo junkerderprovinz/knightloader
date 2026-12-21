@@ -339,9 +339,6 @@ function Shell() {
                         navigation.navigate('Downloads', {});
                       }}
                       onAddPress={() => navigation.navigate('RelayConnect')}
-                      // The one door to Settings in the whole app. Settings are not
-                      // a property of one instance, and a gear inside one would
-                      // suggest they were.
                       onOpenSettings={() => navigation.navigate('Settings')}
                       onRestored={() => {
                         setConn(null);
@@ -383,10 +380,7 @@ function Shell() {
                         onTab={(next) => navigation.setParams({ tab: next })}
                         onCounts={setListCounts}
                         onAddPress={() => navigation.navigate('AddDownload', { peer: route.params?.peer })}
-                        onSwitchConnection={async () => {
-                          await setActiveConnectionId(null);
-                          navigation.popTo('Connections');
-                        }}
+                        onOpenSettings={() => navigation.navigate('Settings')}
                         onOpenCaptchas={() => navigation.navigate('Captchas')}
                         isDefault={standard?.id === conn.id}
                         onReached={() => {

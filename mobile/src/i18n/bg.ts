@@ -1038,4 +1038,6 @@ export const bg: Dict = {
   'backup.withKeysHint': 'Без тях възстановяването иска дванадесетте думи на всяка група.',
   'backup.failed': 'Последното копие не можа да се запише: {error}',
   'ask.remove': 'Наистина ли да се премахне?',
+  'downloads.runningTitle': 'Тече в момента',
+  'connections.madeDefault': 'При стартиране приложението отваря {name}.',
 };

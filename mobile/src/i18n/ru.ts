@@ -1038,4 +1038,6 @@ export const ru: Dict = {
   'backup.withKeysHint': 'Без них при восстановлении нужно ввести двенадцать слов каждой группы.',
   'backup.failed': 'Не удалось записать последнюю копию: {error}',
   'ask.remove': 'Точно удалить?',
+  'downloads.runningTitle': 'Сейчас идёт',
+  'connections.madeDefault': 'При запуске приложение открывает {name}.',
 };

@@ -1033,4 +1033,6 @@ export const th: Dict = {
   'backup.withKeysHint': 'หากไม่มีคีย์ การกู้คืนจะขอสิบสองคำของแต่ละกลุ่ม',
   'backup.failed': 'เขียนข้อมูลสำรองล่าสุดไม่ได้: {error}',
   'ask.remove': 'ลบจริงหรือ?',
+  'downloads.runningTitle': 'กำลังทำงาน',
+  'connections.madeDefault': 'แอปจะเปิด {name} เมื่อเริ่มทำงาน',
 };

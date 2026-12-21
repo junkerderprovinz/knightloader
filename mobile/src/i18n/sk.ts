@@ -1037,4 +1037,6 @@ export const sk: Dict = {
   'backup.withKeysHint': 'Bez nich si obnovenie vypýta dvanásť slov každej skupiny.',
   'backup.failed': 'Poslednú zálohu sa nepodarilo zapísať: {error}',
   'ask.remove': 'Naozaj odstrániť?',
+  'downloads.runningTitle': 'Práve beží',
+  'connections.madeDefault': 'Po spustení aplikácia otvorí {name}.',
 };

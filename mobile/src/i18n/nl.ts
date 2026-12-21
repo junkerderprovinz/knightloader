@@ -1040,4 +1040,6 @@ export const nl: Dict = {
   'backup.withKeysHint': 'Zonder sleutels vraagt een herstel om de twaalf woorden van elke groep.',
   'backup.failed': 'De laatste back-up kon niet worden geschreven: {error}',
   'ask.remove': 'Echt verwijderen?',
+  'downloads.runningTitle': 'Nu bezig',
+  'connections.madeDefault': 'Bij het starten opent de app {name}.',
 };

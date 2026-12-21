@@ -1038,4 +1038,6 @@ export const sl: Dict = {
   'backup.withKeysHint': 'Brez njih obnovitev zahteva dvanajst besed vsake skupine.',
   'backup.failed': 'Zadnje varnostne kopije ni bilo mogoče zapisati: {error}',
   'ask.remove': 'Res odstranim?',
+  'downloads.runningTitle': 'Poteka zdaj',
+  'connections.madeDefault': 'Ob zagonu aplikacija odpre {name}.',
 };

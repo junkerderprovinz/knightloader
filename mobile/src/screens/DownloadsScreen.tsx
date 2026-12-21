@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ActivityIndicator, StyleSheet, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, StyleSheet, View } from 'react-native';
 import { fetchListCards, fetchQueue, fetchSpeedHistory, pollTasks, setQueueHalted, stopAll, type Polling } from '../api/client';
 import { splitByCard, unpackingByTask, type CardSwitches } from '../api/taskState';
 import { needsAddingAgain, type ExtractJob, type Instance, type QueueState, type ServerConnection, type Task } from '../api/types';
@@ -9,15 +9,14 @@ import PackageList from '../components/PackageList';
 import { useTaskActions } from '../components/TaskActions';
 import { TaskEdit } from '../components/TaskEdit';
 import type { EditTarget } from '../api/taskEdit';
-import { GlimButton } from '../components/glim';
+import { GlimButton, NotchCard } from '../components/glim';
+import { AppHead, Fab, HeadIcon, useToast } from '../components/shell';
 import type { ListTab } from '../routes';
 import { useCaptchas } from '../components/CaptchaWatch';
 import { useAppearance } from '../theme/AppearanceContext';
-import { useScreenTop } from '../theme/layout';
 import { TYPE } from '../theme/tokens';
 import { useT } from '../i18n/I18nContext';
-import IconBadge, { Back, SpeedLimit, Trash } from '../components/IconBadge';
-import { Tip } from '../components/InfoTip';
+import IconBadge, { SpeedLimit } from '../components/IconBadge';
 import SpeedGraph from '../components/SpeedGraph';
 import { uploadOf } from '../components/speedPlot';
 import {
@@ -42,7 +41,6 @@ import { heldOf, type Held, type SkippedLink } from '../api/notAdded';
 import { clearHeld, clearSkipped, fetchSkipped, fetchViews, putViews, restoreHeld } from '../api/listActions';
 import { sanitiseViews, type SavedViewLists } from '../api/savedViews';
 import { SavedViews } from '../components/SavedViews';
-import { usePress } from '../theme/MotionContext';
 
 // peer, when set, means this screen is showing a federation peer of conn rather
 // than conn's own queue, so base becomes the proxy prefix (/api/instances/{name},
@@ -54,7 +52,7 @@ export default function DownloadsScreen({
   onTab,
   onCounts,
   onAddPress,
-  onSwitchConnection,
+  onOpenSettings,
   onBackToOwn,
   onRemoveConnection,
   onOpenCaptchas,
@@ -70,7 +68,7 @@ export default function DownloadsScreen({
   /** What the tab bar counts: downloads running and links waiting in the collector. */
   onCounts: (counts: { running: number; collected: number }) => void;
   onAddPress: () => void;
-  onSwitchConnection: () => void;
+  onOpenSettings: () => void;
   onBackToOwn?: () => void;
   /** Undefined for a federation peer: a peer is not a saved connection, so
    *  there is nothing here to remove. */
@@ -85,8 +83,7 @@ export default function DownloadsScreen({
   onReached?: () => void;
 }) {
   const { t } = useT();
-  const { c, card, accent, accentInk, accentContrast, corners } = useAppearance();
-  const top = useScreenTop();
+  const { c, accentInk, corners } = useAppearance();
   // The watch follows the connection, so a peer's queue shows none of them.
   const { list: captchas } = useCaptchas();
   const waiting = peer ? [] : captchas;
@@ -163,7 +160,7 @@ export default function DownloadsScreen({
   const listed = tab === 'collector' ? collected : queued;
   const listedShown =
     tab === 'collector' ? collectedShown.length : parts.downloads.length + parts.finished.length + parts.torrents.length;
-  const fabPress = usePress();
+  const toast = useToast();
   const [editing, setEditing] = useState<EditTarget | null>(null);
 
   /** The live handle, kept so an action that just changed something on the
@@ -322,61 +319,21 @@ export default function DownloadsScreen({
 
   return (
     <View style={[styles.container, { backgroundColor: c.bg }]}>
-      <View style={[styles.topBar, { paddingTop: top }]}>
-        {/* The way out is a badge to the left of the name, as in Settings. A
-            text button naming a destination is a second shape for the one
-            meaning this app already draws one way. */}
-        <IconBadge icon={<Back color={c.textSub} />} onPress={peer && onBackToOwn ? onBackToOwn : onSwitchConnection} accessibilityLabel={t('settings.back')} />
-        <View style={styles.topBarLeft}>
-          <Text style={[styles.title, { color: c.text }]}>{peer ? (peer.displayName ?? peer.name) : conn.name}</Text>
-          {/* Only while it is not connected. Connected is the ordinary case, so
-              a label saying so is one nobody reads. Still connecting, or
-              dropped, is worth saying, though not for a connection that will
-              never connect, or one the instance answered with a refusal,
-              since both say why below. */}
-          {!connected && !needsAddingAgain(conn) && !refused && (
-            <Text style={[styles.connState, { color: c.statusWarnSolid }]}>
-              {t('downloads.connecting')}
+      <AppHead
+        title={peer ? (peer.displayName ?? peer.name) : conn.name}
+        sub={
+          // Only while it is not connected: still connecting, or refused by an
+          // instance that answered. A connection that will never connect says
+          // why in the list.
+          !connected && !needsAddingAgain(conn) ? (
+            <Text style={[styles.connState, { color: refused ? c.textSub : c.statusWarnSolid }]} numberOfLines={2}>
+              {refused ? errorText(t, refused) : t('downloads.connecting')}
             </Text>
-          )}
-          {!connected && !needsAddingAgain(conn) && refused && (
-            <Text style={[styles.connState, { color: c.textSub }]}>{errorText(t, refused)}</Text>
-          )}
-        </View>
-        <View style={styles.topBarRight}>
-          {/* Removing this connection belongs here, on the thing being removed.
-              On the overview it would sit on every row of a list somebody taps
-              to open, which is a mis-tap waiting to happen.
-
-              Settings are not a property of one instance, so the gear lives
-              on the overview alone. */}
-          {/* Filled while this is the default, so the badge says what the
-              instance is and a press on it changes nothing. */}
-          {!peer && onMakeDefault && (
-            <Tip
-              text={t('connections.default')}
-              label={isDefault ? undefined : t('connections.makeDefault')}
-              onPress={() => {
-                if (!isDefault) onMakeDefault();
-              }}
-            >
-              <IconBadge
-                symbol={isDefault ? '★' : '☆'}
-                accent={isDefault}
-                onPress={() => {}}
-                accessibilityLabel=""
-              />
-            </Tip>
-          )}
-          {!peer && onRemoveConnection && (
-            <IconBadge
-              icon={<Trash color={c.textSub} />}
-              onPress={onRemoveConnection}
-              accessibilityLabel={t('connections.remove')}
-            />
-          )}
-        </View>
-      </View>
+          ) : undefined
+        }
+        tools={peer && onBackToOwn ? <HeadIcon glyph="back" label={t('settings.back')} onPress={onBackToOwn} /> : undefined}
+        onSettings={onOpenSettings}
+      />
 
       {/* Grouped into packages rather than one row per link. A container is one
           thing somebody added, and a flat list of its hundred files says
@@ -442,73 +399,75 @@ export default function DownloadsScreen({
                 on a tablet the two stand side by side. The overview's summary
                 card holds both in one box, and this is the same reading of the
                 same instance. */}
-            <Arrive style={[styles.queueCard, { backgroundColor: card.surface, ...corners.card }]}>
-              <View style={styles.queueBar}>
-                <Text style={[styles.queueLabel, { color: c.textMuted }]}>
-                  {queue ? (queue.halted ? t('downloads.queueHalted') : t('downloads.queueRunning')) : '-'}
-                  {queue && queue.running > 0 ? ` · ${t('downloads.queueActive', { n: queue.running })}` : ''}
-                </Text>
-                {/* BOTH options, always on screen, with only the one in force
-                    filled - the same control the overview's own summary card
-                    uses, and the same one the browser extension has drawn since
-                    it shipped (shared.js: start and stop as two separate
-                    actions).
+            <NotchCard title={t('downloads.runningTitle')} hue={3}>
+              <View style={styles.running}>
+                <View style={styles.queueBar}>
+                  <Text style={[styles.queueLabel, { color: c.textMuted }]}>
+                    {queue ? (queue.halted ? t('downloads.queueHalted') : t('downloads.queueRunning')) : '-'}
+                    {queue && queue.running > 0 ? ` · ${t('downloads.queueActive', { n: queue.running })}` : ''}
+                  </Text>
+                  {/* BOTH options, always on screen, with only the one in force
+                      filled - the same control the overview's own summary card
+                      uses, and the same one the browser extension has drawn since
+                      it shipped (shared.js: start and stop as two separate
+                      actions).
 
-                    It was ONE badge whose glyph flipped with the state, and the
-                    argument written here for it - that such a badge can never
-                    offer the thing that is already true - is the argument the
-                    design language answers directly: the person is then asked
-                    to infer the alternative from a glyph that is not on the
-                    screen, which is fine for a preference and not for anything
-                    with a consequence. Stopping a download queue has one. Two
-                    surfaces of one product also disagreed about it, which is
-                    how it was found.
+                      It was ONE badge whose glyph flipped with the state, and the
+                      argument written here for it - that such a badge can never
+                      offer the thing that is already true - is the argument the
+                      design language answers directly: the person is then asked
+                      to infer the alternative from a glyph that is not on the
+                      screen, which is fine for a preference and not for anything
+                      with a consequence. Stopping a download queue has one. Two
+                      surfaces of one product also disagreed about it, which is
+                      how it was found.
 
-                    Filled means "this is what the queue is doing", not "press
-                    me": a two-option pair is a selector with icon-only
-                    segments, and in a selector the fill marks the value that is
-                    in force. Pressing the filled one is a no-op. Stopping is
-                    the HARD stop: see toggleHalted. */}
-                {queueBusy ? (
-                  <ActivityIndicator color={accentInk} size="small" />
-                ) : (
-                  <View style={styles.queueActions}>
-                    {/* How fast and how many, beside the switch they qualify,
-                        on the instance's own list alone. */}
-                    {!peer && (
+                      Filled means "this is what the queue is doing", not "press
+                      me": a two-option pair is a selector with icon-only
+                      segments, and in a selector the fill marks the value that is
+                      in force. Pressing the filled one is a no-op. Stopping is
+                      the HARD stop: see toggleHalted. */}
+                  {queueBusy ? (
+                    <ActivityIndicator color={accentInk} size="small" />
+                  ) : (
+                    <View style={styles.queueActions}>
+                      {/* How fast and how many, beside the switch they qualify,
+                          on the instance's own list alone. */}
+                      {!peer && (
+                        <IconBadge
+                          icon={<SpeedLimit color={accentInk} />}
+                          onPress={() => setLimitsOpen(true)}
+                          accessibilityLabel={t('quick.title')}
+                        />
+                      )}
                       <IconBadge
-                        icon={<SpeedLimit color={accentInk} />}
-                        onPress={() => setLimitsOpen(true)}
-                        accessibilityLabel={t('quick.title')}
+                        symbol="▶"
+                        accent={queue?.halted === false}
+                        onPress={() => queue?.halted && toggleHalted(false)}
+                        accessibilityLabel={t('downloads.start')}
                       />
-                    )}
-                    <IconBadge
-                      symbol="▶"
-                      accent={queue?.halted === false}
-                      onPress={() => queue?.halted && toggleHalted(false)}
-                      accessibilityLabel={t('downloads.start')}
-                    />
-                    <IconBadge
-                      symbol="■"
-                      accent={queue?.halted === true}
-                      onPress={() => queue?.halted === false && toggleHalted(true)}
-                      accessibilityLabel={t('downloads.stop')}
-                    />
-                  </View>
-                )}
-              </View>
+                      <IconBadge
+                        symbol="■"
+                        accent={queue?.halted === true}
+                        onPress={() => queue?.halted === false && toggleHalted(true)}
+                        accessibilityLabel={t('downloads.stop')}
+                      />
+                    </View>
+                  )}
+                </View>
 
-              {/* Always drawn, as on the web's Downloads page: an idle instance
-                  shows the flat ground, which is an answer too. */}
-              <SpeedGraph
-                key={base}
-                speed={speed}
-                upload={upload}
-                limit={queue?.limit ?? 0}
-                uploadLimit={queue?.uploadLimit ?? 0}
-                seed={peer ? undefined : seedGraph}
-              />
-            </Arrive>
+                {/* Always drawn, as on the web's Downloads page: an idle instance
+                    shows the flat ground, which is an answer too. */}
+                <SpeedGraph
+                  key={base}
+                  speed={speed}
+                  upload={upload}
+                  limit={queue?.limit ?? 0}
+                  uploadLimit={queue?.uploadLimit ?? 0}
+                  seed={peer ? undefined : seedGraph}
+                />
+              </View>
+            </NotchCard>
 
             {/* Why the last start or stop did not take. One line, in the fail
                 colour, only when there is something to say. Outside the card,
@@ -722,14 +681,26 @@ export default function DownloadsScreen({
         />
       )}
 
-      <TouchableOpacity
-        style={[styles.fab, { backgroundColor: accent, ...corners.pill, transform: [{ scale: fabPress.scale }] }]}
-        onPress={onAddPress}
-        onPressIn={fabPress.onPressIn}
-        onPressOut={fabPress.onPressOut}
-      >
-        <Text style={[styles.fabText, { color: accentContrast }]}>+</Text>
-      </TouchableOpacity>
+      <Fab
+        actions={[
+          ...(!peer && onMakeDefault && !isDefault
+            ? [
+                {
+                  label: t('connections.makeDefault'),
+                  glyph: 'pin' as const,
+                  onPress: () => {
+                    onMakeDefault();
+                    toast(t('connections.madeDefault', { name: conn.name }));
+                  },
+                },
+              ]
+            : []),
+          ...(!peer && onRemoveConnection
+            ? [{ label: t('connections.remove'), glyph: 'trash' as const, ask: t('ask.remove'), onPress: onRemoveConnection }]
+            : []),
+          { label: t('addDownload.title'), glyph: 'add', onPress: onAddPress },
+        ]}
+      />
 
       {startAsk && (
         <StartQuestion
@@ -748,33 +719,11 @@ export default function DownloadsScreen({
 
 // Colours and radii are applied inline from the resolved tokens rather than
 // baked in here: a stylesheet is built once and cannot follow a theme change.
-//
-// One column stretched across a tablet is a card 900 points wide with its text
-// at one edge and its badge at the other. A cap plus centring costs a phone
-// nothing, since 640 is wider than every phone, and makes a tablet readable.
-const capped = { width: '100%' as const, maxWidth: 640, alignSelf: 'center' as const };
 
 const styles = StyleSheet.create({
   container: { flex: 1 },
-  topBar: { ...capped,
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    // Centre rather than flex-start: the back badge and the title share this
-    // row, and a badge top-aligned against a 20px line reads as a mistake.
-    alignItems: 'center',
-    gap: 12,
-    padding: 16,
-  },
-  topBarLeft: { flex: 1, minWidth: 0 },
-  topBarRight: { flexDirection: 'row', gap: 12, alignItems: 'center' },
-  title: { fontSize: TYPE.status, fontWeight: '600' },
   connState: { fontSize: TYPE.subline, marginTop: 2 },
-  // No horizontal margin: these live inside the list's own content container,
-  // which carries the padding, the cap and the centring, and a margin here
-  // would inset them from the cards by another 16. Same padding and gap as the
-  // overview's summary card, so the two readings of one instance are drawn in
-  // one box on both screens.
-  queueCard: { padding: 14, gap: 10, marginBottom: 12 },
+  running: { gap: 10 },
   captchaCard: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14, marginBottom: 12 },
   captchaText: { flex: 1, minWidth: 0, gap: 2 },
   captchaTitle: { fontSize: TYPE.body, fontWeight: '600' },
@@ -788,19 +737,4 @@ const styles = StyleSheet.create({
   queueLabel: { fontSize: TYPE.meta, fontVariant: ['tabular-nums'] },
   queueError: { marginBottom: 8, fontSize: TYPE.subline },
   empty: { textAlign: 'center', marginTop: 48 },
-  fab: {
-    position: 'absolute',
-    // The trailing edge rather than right: under a right-to-left language the
-    // whole layout mirrors while a physical edge stays put, leaving the button
-    // on the side the thumb has stopped expecting.
-
-    insetInlineEnd: 20,
-    bottom: 32,
-    width: 56,
-    height: 56,
-    alignItems: 'center',
-    justifyContent: 'center',
-    elevation: 4,
-  },
-  fabText: { fontSize: 28, lineHeight: 30, fontWeight: '400' },
 });

@@ -1039,4 +1039,6 @@ export const da: Dict = {
   'backup.withKeysHint': 'Uden dem beder en gendannelse om de tolv ord for hver gruppe.',
   'backup.failed': 'Den seneste sikkerhedskopi kunne ikke skrives: {error}',
   'ask.remove': 'Vil du virkelig fjerne?',
+  'downloads.runningTitle': 'Kører nu',
+  'connections.madeDefault': 'Ved start åbner appen {name}.',
 };

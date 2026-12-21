@@ -1039,4 +1039,6 @@ export const is: Dict = {
   'backup.withKeysHint': 'Án þeirra biður endurheimt um tólf orð hvers hóps.',
   'backup.failed': 'Ekki tókst að skrifa síðasta afrit: {error}',
   'ask.remove': 'Fjarlægja í alvöru?',
+  'downloads.runningTitle': 'Í gangi núna',
+  'connections.madeDefault': 'Við ræsingu opnar appið {name}.',
 };

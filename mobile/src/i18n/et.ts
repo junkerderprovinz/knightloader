@@ -1038,4 +1038,6 @@ export const et: Dict = {
   'backup.withKeysHint': 'Ilma nendeta küsib taastamine iga grupi kaksteist sõna.',
   'backup.failed': 'Viimast varukoopiat ei õnnestunud kirjutada: {error}',
   'ask.remove': 'Kas tõesti eemaldada?',
+  'downloads.runningTitle': 'Praegu käimas',
+  'connections.madeDefault': 'Käivitamisel avab rakendus {name}.',
 };

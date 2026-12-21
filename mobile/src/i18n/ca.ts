@@ -1040,4 +1040,6 @@ export const ca: Dict = {
   'backup.withKeysHint': 'Sense elles, una restauració demana les dotze paraules de cada grup.',
   'backup.failed': 'No s\'ha pogut escriure l\'última còpia: {error}',
   'ask.remove': 'Segur que vols treure-ho?',
+  'downloads.runningTitle': 'En curs',
+  'connections.madeDefault': 'En iniciar-se, l\'app obre {name}.',
 };

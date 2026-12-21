@@ -1027,4 +1027,6 @@ export const ja: Dict = {
   'backup.withKeysHint': '鍵がないと、復元時に各グループの12語を求められます。',
   'backup.failed': '前回のバックアップを書き込めませんでした: {error}',
   'ask.remove': '本当に削除しますか？',
+  'downloads.runningTitle': '実行中',
+  'connections.madeDefault': '起動時に {name} を開きます。',
 };

@@ -1039,4 +1039,6 @@ export const id: Dict = {
   'backup.withKeysHint': 'Tanpa kunci, pemulihan meminta dua belas kata setiap grup.',
   'backup.failed': 'Cadangan terakhir tidak bisa ditulis: {error}',
   'ask.remove': 'Yakin hapus?',
+  'downloads.runningTitle': 'Sedang berjalan',
+  'connections.madeDefault': 'Saat dimulai, aplikasi membuka {name}.',
 };

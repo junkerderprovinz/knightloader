@@ -1039,4 +1039,6 @@ export const ro: Dict = {
   'backup.withKeysHint': 'Fără ele, restaurarea cere cele douăsprezece cuvinte ale fiecărui grup.',
   'backup.failed': 'Ultima copie nu a putut fi scrisă: {error}',
   'ask.remove': 'Sigur elimini?',
+  'downloads.runningTitle': 'În desfășurare',
+  'connections.madeDefault': 'La pornire, aplicația deschide {name}.',
 };

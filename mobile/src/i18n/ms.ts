@@ -1041,4 +1041,6 @@ export const ms: Dict = {
   'backup.withKeysHint': 'Tanpanya, pemulihan meminta dua belas perkataan setiap kumpulan.',
   'backup.failed': 'Sandaran terakhir tidak dapat ditulis: {error}',
   'ask.remove': 'Betul-betul buang?',
+  'downloads.runningTitle': 'Sedang berjalan',
+  'connections.madeDefault': 'Apabila dimulakan, aplikasi membuka {name}.',
 };

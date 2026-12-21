@@ -1038,4 +1038,6 @@ export const vi: Dict = {
   'backup.withKeysHint': 'Không có khóa, khi khôi phục sẽ cần mười hai từ của mỗi nhóm.',
   'backup.failed': 'Không ghi được bản sao lưu gần nhất: {error}',
   'ask.remove': 'Thật sự gỡ bỏ?',
+  'downloads.runningTitle': 'Đang chạy',
+  'connections.madeDefault': 'Khi khởi động, ứng dụng sẽ mở {name}.',
 };

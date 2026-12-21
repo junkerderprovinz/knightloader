@@ -1039,4 +1039,6 @@ export const de: Dict = {
   'backup.withKeysHint': 'Ohne sie fragt eine Wiederherstellung nach den zwölf Wörtern jeder Gruppe.',
   'backup.failed': 'Die letzte Sicherung ließ sich nicht schreiben: {error}',
   'ask.remove': 'Wirklich entfernen?',
+  'downloads.runningTitle': 'Läuft gerade',
+  'connections.madeDefault': 'Beim Start öffnet die App {name}.',
 };

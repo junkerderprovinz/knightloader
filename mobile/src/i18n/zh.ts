@@ -1021,4 +1021,6 @@ export const zh: Dict = {
   'backup.withKeysHint': '没有密钥时，恢复需要输入每个组的十二个词。',
   'backup.failed': '无法写入上次备份：{error}',
   'ask.remove': '确定移除？',
+  'downloads.runningTitle': '正在进行',
+  'connections.madeDefault': '应用启动时会打开 {name}。',
 };

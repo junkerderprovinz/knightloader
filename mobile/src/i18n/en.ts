@@ -1039,6 +1039,8 @@ export const en = {
   'backup.withKeysHint': 'Without them, a restore asks for each group\'s twelve words.',
   'backup.failed': 'The last backup couldn\'t be written: {error}',
   'ask.remove': 'Really remove?',
+  'downloads.runningTitle': 'Running now',
+  'connections.madeDefault': 'The app opens on {name} when it starts.',
 } as const;
 
 export type Dict = { [K in keyof typeof en]: string };

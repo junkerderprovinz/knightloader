@@ -1040,4 +1040,6 @@ export const gl: Dict = {
   'backup.withKeysHint': 'Sen elas, unha restauración pide as doce palabras de cada grupo.',
   'backup.failed': 'Non se puido escribir a última copia: {error}',
   'ask.remove': 'Quitar de verdade?',
+  'downloads.runningTitle': 'En curso',
+  'connections.madeDefault': 'Ao iniciarse, a app abre {name}.',
 };

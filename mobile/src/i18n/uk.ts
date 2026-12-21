@@ -1038,4 +1038,6 @@ export const uk: Dict = {
   'backup.withKeysHint': 'Без них під час відновлення треба ввести дванадцять слів кожної групи.',
   'backup.failed': 'Не вдалося записати останню копію: {error}',
   'ask.remove': 'Справді видалити?',
+  'downloads.runningTitle': 'Зараз триває',
+  'connections.madeDefault': 'Під час запуску застосунок відкриває {name}.',
 };

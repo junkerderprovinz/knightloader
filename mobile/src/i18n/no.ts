@@ -1040,4 +1040,6 @@ export const no: Dict = {
   'backup.withKeysHint': 'Uten dem ber en gjenoppretting om de tolv ordene for hver gruppe.',
   'backup.failed': 'Den siste sikkerhetskopien kunne ikke skrives: {error}',
   'ask.remove': 'Vil du virkelig fjerne?',
+  'downloads.runningTitle': 'Kjører nå',
+  'connections.madeDefault': 'Ved oppstart åpner appen {name}.',
 };

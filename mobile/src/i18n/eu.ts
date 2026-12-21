@@ -1041,4 +1041,6 @@ export const eu: Dict = {
   'backup.withKeysHint': 'Gakorik gabe, leheneratzeak talde bakoitzaren hamabi hitzak eskatzen ditu.',
   'backup.failed': 'Ezin izan da azken babeskopia idatzi: {error}',
   'ask.remove': 'Benetan kendu?',
+  'downloads.runningTitle': 'Martxan orain',
+  'connections.madeDefault': 'Abiaraztean, aplikazioak {name} irekitzen du.',
 };

@@ -1038,4 +1038,6 @@ export const fa: Dict = {
   'backup.withKeysHint': 'بدون آن‌ها، بازیابی دوازده واژهٔ هر گروه را می‌خواهد.',
   'backup.failed': 'آخرین پشتیبان نوشته نشد: {error}',
   'ask.remove': 'واقعاً حذف شود؟',
+  'downloads.runningTitle': 'در حال اجرا',
+  'connections.madeDefault': 'برنامه هنگام شروع {name} را باز می‌کند.',
 };

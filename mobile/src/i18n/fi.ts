@@ -1038,4 +1038,6 @@ export const fi: Dict = {
   'backup.withKeysHint': 'Ilman niitä palautus kysyy kunkin ryhmän kaksitoista sanaa.',
   'backup.failed': 'Viimeisintä varmuuskopiota ei voitu kirjoittaa: {error}',
   'ask.remove': 'Poistetaanko varmasti?',
+  'downloads.runningTitle': 'Käynnissä nyt',
+  'connections.madeDefault': 'Käynnistyessään sovellus avaa kohteen {name}.',
 };

@@ -1026,4 +1026,6 @@ export const ko: Dict = {
   'backup.withKeysHint': '키가 없으면 복원할 때 그룹마다 열두 단어를 물어봅니다.',
   'backup.failed': '마지막 백업을 쓰지 못했습니다: {error}',
   'ask.remove': '정말 제거할까요?',
+  'downloads.runningTitle': '지금 진행 중',
+  'connections.madeDefault': '앱을 시작하면 {name}이(가) 열립니다.',
 };

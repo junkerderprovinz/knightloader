@@ -1038,4 +1038,6 @@ export const lv: Dict = {
   'backup.withKeysHint': 'Bez tām atjaunošana prasa katras grupas divpadsmit vārdus.',
   'backup.failed': 'Pēdējo dublējumu neizdevās ierakstīt: {error}',
   'ask.remove': 'Tiešām noņemt?',
+  'downloads.runningTitle': 'Notiek tagad',
+  'connections.madeDefault': 'Startējot lietotne atver {name}.',
 };

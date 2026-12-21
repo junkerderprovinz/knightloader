@@ -1039,4 +1039,6 @@ export const pl: Dict = {
   'backup.withKeysHint': 'Bez nich przywracanie poprosi o dwanaście słów każdej grupy.',
   'backup.failed': 'Nie udało się zapisać ostatniej kopii: {error}',
   'ask.remove': 'Na pewno usunąć?',
+  'downloads.runningTitle': 'Trwa teraz',
+  'connections.madeDefault': 'Po uruchomieniu aplikacja otwiera {name}.',
 };

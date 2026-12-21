@@ -1038,4 +1038,6 @@ export const sr: Dict = {
   'backup.withKeysHint': 'Без њих враћање тражи дванаест речи сваке групе.',
   'backup.failed': 'Последњу копију није било могуће уписати: {error}',
   'ask.remove': 'Стварно уклонити?',
+  'downloads.runningTitle': 'Тренутно у току',
+  'connections.madeDefault': 'При покретању апликација отвара {name}.',
 };
