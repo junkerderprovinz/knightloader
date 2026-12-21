@@ -1032,4 +1032,8 @@ export const is: Dict = {
   'ask.remove': 'Fjarlægja í alvöru?',
   'downloads.runningTitle': 'Í gangi núna',
   'connections.madeDefault': 'Við ræsingu opnar appið {name}.',
+  'settings.general': 'Almennt',
+  'settings.backups': 'Afrit',
+  'settings.apps': 'Forrit',
+  'settings.info': 'Upplýsingar',
 };

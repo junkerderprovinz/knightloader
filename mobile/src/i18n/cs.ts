@@ -1030,4 +1030,8 @@ export const cs: Dict = {
   'ask.remove': 'Opravdu odebrat?',
   'downloads.runningTitle': 'Právě běží',
   'connections.madeDefault': 'Po spuštění aplikace otevře {name}.',
+  'settings.general': 'Obecné',
+  'settings.backups': 'Zálohy',
+  'settings.apps': 'Aplikace',
+  'settings.info': 'Informace',
 };

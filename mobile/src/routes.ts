@@ -58,3 +58,11 @@ export function tabStep(from: Tab | null, to: Tab): TabStep {
   if (from === 'Captchas') return { kind: 'popTo', name: 'Downloads', params };
   return { kind: 'push', name: 'Downloads', params };
 }
+
+/** The pages the settings open from their first page, the more page. */
+export const SETTINGS_PAGES = ['subscriptions', 'cnl', 'general', 'look', 'notifications', 'backups', 'apps', 'info'] as const;
+export type SettingsPage = (typeof SETTINGS_PAGES)[number];
+
+/** The pages reached often sit on top as squares, the rest follow as tiles. */
+export const SETTINGS_SQUARES: SettingsPage[] = ['subscriptions', 'cnl'];
+export const SETTINGS_TILES: SettingsPage[] = ['general', 'look', 'notifications', 'backups', 'apps', 'info'];

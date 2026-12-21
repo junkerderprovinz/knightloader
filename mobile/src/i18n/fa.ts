@@ -1031,4 +1031,8 @@ export const fa: Dict = {
   'ask.remove': 'واقعاً حذف شود؟',
   'downloads.runningTitle': 'در حال اجرا',
   'connections.madeDefault': 'برنامه هنگام شروع {name} را باز می‌کند.',
+  'settings.general': 'عمومی',
+  'settings.backups': 'پشتیبان‌ها',
+  'settings.apps': 'برنامه‌ها',
+  'settings.info': 'اطلاعات',
 };

@@ -1034,4 +1034,8 @@ export const fr: Dict = {
   'ask.remove': 'Vraiment supprimer ?',
   'downloads.runningTitle': 'En cours',
   'connections.madeDefault': 'Au démarrage, l’app ouvre {name}.',
+  'settings.general': 'Général',
+  'settings.backups': 'Sauvegardes',
+  'settings.apps': 'Applications',
+  'settings.info': 'Infos',
 };

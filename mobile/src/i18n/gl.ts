@@ -1033,4 +1033,8 @@ export const gl: Dict = {
   'ask.remove': 'Quitar de verdade?',
   'downloads.runningTitle': 'En curso',
   'connections.madeDefault': 'Ao iniciarse, a app abre {name}.',
+  'settings.general': 'Xeral',
+  'settings.backups': 'Copias de seguranza',
+  'settings.apps': 'Aplicacións',
+  'settings.info': 'Información',
 };

@@ -1030,4 +1030,8 @@ export const sk: Dict = {
   'ask.remove': 'Naozaj odstrániť?',
   'downloads.runningTitle': 'Práve beží',
   'connections.madeDefault': 'Po spustení aplikácia otvorí {name}.',
+  'settings.general': 'Všeobecné',
+  'settings.backups': 'Zálohy',
+  'settings.apps': 'Aplikácie',
+  'settings.info': 'Informácie',
 };

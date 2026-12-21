@@ -1031,4 +1031,8 @@ export const et: Dict = {
   'ask.remove': 'Kas tõesti eemaldada?',
   'downloads.runningTitle': 'Praegu käimas',
   'connections.madeDefault': 'Käivitamisel avab rakendus {name}.',
+  'settings.general': 'Üldine',
+  'settings.backups': 'Varukoopiad',
+  'settings.apps': 'Rakendused',
+  'settings.info': 'Teave',
 };

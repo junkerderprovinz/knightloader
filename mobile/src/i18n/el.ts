@@ -1034,4 +1034,8 @@ export const el: Dict = {
   'ask.remove': 'Σίγουρα αφαίρεση;',
   'downloads.runningTitle': 'Εκτελείται τώρα',
   'connections.madeDefault': 'Κατά την εκκίνηση η εφαρμογή ανοίγει το {name}.',
+  'settings.general': 'Γενικά',
+  'settings.backups': 'Αντίγραφα ασφαλείας',
+  'settings.apps': 'Εφαρμογές',
+  'settings.info': 'Πληροφορίες',
 };

@@ -1031,4 +1031,8 @@ export const uk: Dict = {
   'ask.remove': 'Справді видалити?',
   'downloads.runningTitle': 'Зараз триває',
   'connections.madeDefault': 'Під час запуску застосунок відкриває {name}.',
+  'settings.general': 'Загальні',
+  'settings.backups': 'Резервні копії',
+  'settings.apps': 'Застосунки',
+  'settings.info': 'Відомості',
 };

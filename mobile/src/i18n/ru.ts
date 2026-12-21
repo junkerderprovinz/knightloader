@@ -1031,4 +1031,8 @@ export const ru: Dict = {
   'ask.remove': 'Точно удалить?',
   'downloads.runningTitle': 'Сейчас идёт',
   'connections.madeDefault': 'При запуске приложение открывает {name}.',
+  'settings.general': 'Общие',
+  'settings.backups': 'Резервные копии',
+  'settings.apps': 'Приложения',
+  'settings.info': 'Сведения',
 };

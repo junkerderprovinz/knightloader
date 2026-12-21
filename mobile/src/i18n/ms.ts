@@ -1034,4 +1034,8 @@ export const ms: Dict = {
   'ask.remove': 'Betul-betul buang?',
   'downloads.runningTitle': 'Sedang berjalan',
   'connections.madeDefault': 'Apabila dimulakan, aplikasi membuka {name}.',
+  'settings.general': 'Umum',
+  'settings.backups': 'Sandaran',
+  'settings.apps': 'Aplikasi',
+  'settings.info': 'Maklumat',
 };

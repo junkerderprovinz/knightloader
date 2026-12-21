@@ -1031,4 +1031,8 @@ export const bg: Dict = {
   'ask.remove': 'Наистина ли да се премахне?',
   'downloads.runningTitle': 'Тече в момента',
   'connections.madeDefault': 'При стартиране приложението отваря {name}.',
+  'settings.general': 'Общи',
+  'settings.backups': 'Резервни копия',
+  'settings.apps': 'Приложения',
+  'settings.info': 'Информация',
 };

@@ -1019,4 +1019,8 @@ export const ko: Dict = {
   'ask.remove': '정말 제거할까요?',
   'downloads.runningTitle': '지금 진행 중',
   'connections.madeDefault': '앱을 시작하면 {name}이(가) 열립니다.',
+  'settings.general': '일반',
+  'settings.backups': '백업',
+  'settings.apps': '앱',
+  'settings.info': '정보',
 };

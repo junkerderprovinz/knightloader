@@ -1032,4 +1032,8 @@ export const pt: Dict = {
   'ask.remove': 'Remover mesmo?',
   'downloads.runningTitle': 'Em andamento',
   'connections.madeDefault': 'Ao iniciar, o app abre {name}.',
+  'settings.general': 'Geral',
+  'settings.backups': 'Cópias de segurança',
+  'settings.apps': 'Aplicações',
+  'settings.info': 'Informações',
 };

@@ -1032,4 +1032,8 @@ export const de: Dict = {
   'ask.remove': 'Wirklich entfernen?',
   'downloads.runningTitle': 'Läuft gerade',
   'connections.madeDefault': 'Beim Start öffnet die App {name}.',
+  'settings.general': 'Allgemein',
+  'settings.backups': 'Sicherungen',
+  'settings.apps': 'Apps',
+  'settings.info': 'Info',
 };

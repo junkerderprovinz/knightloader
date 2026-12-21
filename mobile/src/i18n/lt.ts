@@ -1031,4 +1031,8 @@ export const lt: Dict = {
   'ask.remove': 'Tikrai pašalinti?',
   'downloads.runningTitle': 'Vyksta dabar',
   'connections.madeDefault': 'Paleista programėlė atidaro {name}.',
+  'settings.general': 'Bendra',
+  'settings.backups': 'Atsarginės kopijos',
+  'settings.apps': 'Programėlės',
+  'settings.info': 'Informacija',
 };

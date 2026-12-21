@@ -1034,4 +1034,8 @@ export const eu: Dict = {
   'ask.remove': 'Benetan kendu?',
   'downloads.runningTitle': 'Martxan orain',
   'connections.madeDefault': 'Abiaraztean, aplikazioak {name} irekitzen du.',
+  'settings.general': 'Orokorra',
+  'settings.backups': 'Babeskopiak',
+  'settings.apps': 'Aplikazioak',
+  'settings.info': 'Informazioa',
 };

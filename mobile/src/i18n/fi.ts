@@ -1031,4 +1031,8 @@ export const fi: Dict = {
   'ask.remove': 'Poistetaanko varmasti?',
   'downloads.runningTitle': 'Käynnissä nyt',
   'connections.madeDefault': 'Käynnistyessään sovellus avaa kohteen {name}.',
+  'settings.general': 'Yleiset',
+  'settings.backups': 'Varmuuskopiot',
+  'settings.apps': 'Sovellukset',
+  'settings.info': 'Tietoja',
 };

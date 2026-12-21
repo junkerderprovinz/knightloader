@@ -1032,4 +1032,8 @@ export const id: Dict = {
   'ask.remove': 'Yakin hapus?',
   'downloads.runningTitle': 'Sedang berjalan',
   'connections.madeDefault': 'Saat dimulai, aplikasi membuka {name}.',
+  'settings.general': 'Umum',
+  'settings.backups': 'Cadangan',
+  'settings.apps': 'Aplikasi',
+  'settings.info': 'Info',
 };

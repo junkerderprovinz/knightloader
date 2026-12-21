@@ -1020,4 +1020,8 @@ export const ja: Dict = {
   'ask.remove': '本当に削除しますか？',
   'downloads.runningTitle': '実行中',
   'connections.madeDefault': '起動時に {name} を開きます。',
+  'settings.general': '一般',
+  'settings.backups': 'バックアップ',
+  'settings.apps': 'アプリ',
+  'settings.info': '情報',
 };

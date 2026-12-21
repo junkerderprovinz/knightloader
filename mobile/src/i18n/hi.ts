@@ -1031,4 +1031,8 @@ export const hi: Dict = {
   'ask.remove': 'सच में हटाएँ?',
   'downloads.runningTitle': 'अभी चल रहा है',
   'connections.madeDefault': 'शुरू होने पर ऐप {name} खोलता है।',
+  'settings.general': 'सामान्य',
+  'settings.backups': 'बैकअप',
+  'settings.apps': 'ऐप्स',
+  'settings.info': 'जानकारी',
 };

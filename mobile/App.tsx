@@ -41,7 +41,7 @@ import { onBatteryAsk, useOpenRequests, useWatch } from './src/watch/watch';
 import { takeCnl } from './src/cnl/listener';
 import { useCnl } from './src/cnl/useCnl';
 import { KnightWatch, type OpenRequest } from './modules/watch';
-import { instanceStack, onScreen, tabOf, tabStep, type ListTab, type Tab } from './src/routes';
+import { instanceStack, onScreen, tabOf, tabStep, type ListTab, type SettingsPage, type Tab } from './src/routes';
 import { useAppLock } from './src/lock/useAppLock';
 import { LockScreen } from './src/lock/LockScreen';
 
@@ -51,7 +51,7 @@ type RootStackParamList = {
   Downloads: { peer?: Instance; tab?: ListTab } | undefined;
   AddDownload: { peer?: Instance } | undefined;
   Captchas: undefined;
-  Settings: undefined;
+  Settings: { page?: SettingsPage } | undefined;
   LanguagePicker: undefined;
   Subscriptions: { conn: ServerConnection };
   // `at` tells two shares of the same text apart, so the second one is sent too.
@@ -456,8 +456,10 @@ function Shell() {
                 </Stack.Screen>
 
                 <Stack.Screen name="Settings">
-                  {({ navigation }) => (
+                  {({ navigation, route }) => (
                     <SettingsScreen
+                      page={route.params?.page}
+                      onOpenPage={(page) => navigation.push('Settings', { page })}
                       onBack={() => navigation.goBack()}
                       onOpenLanguagePicker={() => navigation.navigate('LanguagePicker')}
                       onOpenSubscriptions={(c) => navigation.navigate('Subscriptions', { conn: c })}

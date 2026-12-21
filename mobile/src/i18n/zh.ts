@@ -1014,4 +1014,8 @@ export const zh: Dict = {
   'ask.remove': '确定移除？',
   'downloads.runningTitle': '正在进行',
   'connections.madeDefault': '应用启动时会打开 {name}。',
+  'settings.general': '常规',
+  'settings.backups': '备份',
+  'settings.apps': '应用',
+  'settings.info': '信息',
 };

@@ -1032,4 +1032,8 @@ export const ro: Dict = {
   'ask.remove': 'Sigur elimini?',
   'downloads.runningTitle': 'În desfășurare',
   'connections.madeDefault': 'La pornire, aplicația deschide {name}.',
+  'settings.general': 'General',
+  'settings.backups': 'Copii de rezervă',
+  'settings.apps': 'Aplicații',
+  'settings.info': 'Informații',
 };

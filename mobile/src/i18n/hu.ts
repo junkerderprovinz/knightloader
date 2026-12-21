@@ -1031,4 +1031,8 @@ export const hu: Dict = {
   'ask.remove': 'Biztosan eltávolítod?',
   'downloads.runningTitle': 'Most fut',
   'connections.madeDefault': 'Indításkor az alkalmazás ezt nyitja meg: {name}.',
+  'settings.general': 'Általános',
+  'settings.backups': 'Biztonsági mentések',
+  'settings.apps': 'Alkalmazások',
+  'settings.info': 'Információ',
 };

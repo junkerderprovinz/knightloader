@@ -1033,4 +1033,8 @@ export const ca: Dict = {
   'ask.remove': 'Segur que vols treure-ho?',
   'downloads.runningTitle': 'En curs',
   'connections.madeDefault': 'En iniciar-se, l\'app obre {name}.',
+  'settings.general': 'General',
+  'settings.backups': 'Còpies de seguretat',
+  'settings.apps': 'Aplicacions',
+  'settings.info': 'Informació',
 };

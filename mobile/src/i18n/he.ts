@@ -1027,4 +1027,8 @@ export const he: Dict = {
   'ask.remove': 'להסיר באמת?',
   'downloads.runningTitle': 'פועל עכשיו',
   'connections.madeDefault': 'בהפעלה האפליקציה פותחת את {name}.',
+  'settings.general': 'כללי',
+  'settings.backups': 'גיבויים',
+  'settings.apps': 'אפליקציות',
+  'settings.info': 'מידע',
 };

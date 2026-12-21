@@ -1028,4 +1028,8 @@ export const ar: Dict = {
   'ask.remove': 'هل تريد الإزالة فعلًا؟',
   'downloads.runningTitle': 'قيد التشغيل الآن',
   'connections.madeDefault': 'يفتح التطبيق {name} عند بدء تشغيله.',
+  'settings.general': 'عام',
+  'settings.backups': 'النسخ الاحتياطية',
+  'settings.apps': 'التطبيقات',
+  'settings.info': 'معلومات',
 };

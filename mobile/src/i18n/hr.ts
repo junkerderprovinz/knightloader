@@ -1031,4 +1031,8 @@ export const hr: Dict = {
   'ask.remove': 'Stvarno ukloniti?',
   'downloads.runningTitle': 'Trenutačno u tijeku',
   'connections.madeDefault': 'Pri pokretanju aplikacija otvara {name}.',
+  'settings.general': 'Općenito',
+  'settings.backups': 'Sigurnosne kopije',
+  'settings.apps': 'Aplikacije',
+  'settings.info': 'Informacije',
 };

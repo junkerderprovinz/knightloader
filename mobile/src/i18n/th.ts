@@ -1026,4 +1026,8 @@ export const th: Dict = {
   'ask.remove': 'ลบจริงหรือ?',
   'downloads.runningTitle': 'กำลังทำงาน',
   'connections.madeDefault': 'แอปจะเปิด {name} เมื่อเริ่มทำงาน',
+  'settings.general': 'ทั่วไป',
+  'settings.backups': 'ข้อมูลสำรอง',
+  'settings.apps': 'แอป',
+  'settings.info': 'ข้อมูล',
 };

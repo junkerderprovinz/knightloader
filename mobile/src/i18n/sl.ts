@@ -1031,4 +1031,8 @@ export const sl: Dict = {
   'ask.remove': 'Res odstranim?',
   'downloads.runningTitle': 'Poteka zdaj',
   'connections.madeDefault': 'Ob zagonu aplikacija odpre {name}.',
+  'settings.general': 'Splošno',
+  'settings.backups': 'Varnostne kopije',
+  'settings.apps': 'Aplikacije',
+  'settings.info': 'Informacije',
 };

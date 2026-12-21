@@ -1031,4 +1031,8 @@ export const vi: Dict = {
   'ask.remove': 'Thật sự gỡ bỏ?',
   'downloads.runningTitle': 'Đang chạy',
   'connections.madeDefault': 'Khi khởi động, ứng dụng sẽ mở {name}.',
+  'settings.general': 'Chung',
+  'settings.backups': 'Sao lưu',
+  'settings.apps': 'Ứng dụng',
+  'settings.info': 'Thông tin',
 };

@@ -1031,4 +1031,8 @@ export const tr: Dict = {
   'ask.remove': 'Gerçekten kaldırılsın mı?',
   'downloads.runningTitle': 'Şu an çalışıyor',
   'connections.madeDefault': 'Uygulama açılışta {name} ile başlar.',
+  'settings.general': 'Genel',
+  'settings.backups': 'Yedekler',
+  'settings.apps': 'Uygulamalar',
+  'settings.info': 'Bilgi',
 };

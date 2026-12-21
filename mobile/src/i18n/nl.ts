@@ -1033,4 +1033,8 @@ export const nl: Dict = {
   'ask.remove': 'Echt verwijderen?',
   'downloads.runningTitle': 'Nu bezig',
   'connections.madeDefault': 'Bij het starten opent de app {name}.',
+  'settings.general': 'Algemeen',
+  'settings.backups': 'Back-ups',
+  'settings.apps': 'Apps',
+  'settings.info': 'Info',
 };

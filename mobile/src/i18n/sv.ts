@@ -1032,4 +1032,8 @@ export const sv: Dict = {
   'ask.remove': 'Ta bort på riktigt?',
   'downloads.runningTitle': 'Pågår nu',
   'connections.madeDefault': 'Vid start öppnar appen {name}.',
+  'settings.general': 'Allmänt',
+  'settings.backups': 'Säkerhetskopior',
+  'settings.apps': 'Appar',
+  'settings.info': 'Info',
 };

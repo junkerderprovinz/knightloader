@@ -1033,4 +1033,8 @@ export const es: Dict = {
   'ask.remove': '¿Quitar de verdad?',
   'downloads.runningTitle': 'En curso',
   'connections.madeDefault': 'Al iniciarse, la app abre {name}.',
+  'settings.general': 'General',
+  'settings.backups': 'Copias de seguridad',
+  'settings.apps': 'Aplicaciones',
+  'settings.info': 'Información',
 };

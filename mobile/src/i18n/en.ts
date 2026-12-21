@@ -1032,6 +1032,10 @@ export const en = {
   'ask.remove': 'Really remove?',
   'downloads.runningTitle': 'Running now',
   'connections.madeDefault': 'The app opens on {name} when it starts.',
+  'settings.general': 'General',
+  'settings.backups': 'Backups',
+  'settings.apps': 'Apps',
+  'settings.info': 'Info',
 } as const;
 
 export type Dict = { [K in keyof typeof en]: string };

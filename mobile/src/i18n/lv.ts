@@ -1031,4 +1031,8 @@ export const lv: Dict = {
   'ask.remove': 'Tiešām noņemt?',
   'downloads.runningTitle': 'Notiek tagad',
   'connections.madeDefault': 'Startējot lietotne atver {name}.',
+  'settings.general': 'Vispārīgi',
+  'settings.backups': 'Rezerves kopijas',
+  'settings.apps': 'Lietotnes',
+  'settings.info': 'Informācija',
 };

@@ -1033,4 +1033,8 @@ export const no: Dict = {
   'ask.remove': 'Vil du virkelig fjerne?',
   'downloads.runningTitle': 'Kjører nå',
   'connections.madeDefault': 'Ved oppstart åpner appen {name}.',
+  'settings.general': 'Generelt',
+  'settings.backups': 'Sikkerhetskopier',
+  'settings.apps': 'Apper',
+  'settings.info': 'Info',
 };

@@ -56,7 +56,8 @@
       "subs.sponsorBlockCard",
       "settings.hue.magenta",
       "settings.picker.hex",
-      "instance.routeYggdrasil"
+      "instance.routeYggdrasil",
+      "settings.general"
     ],
     "cs": [
       "addDownload.placeholder",
@@ -132,7 +133,9 @@
       "settings.picker.hex",
       "instance.routeYggdrasil",
       "instance.kindContainer",
-      "instance.kindServer"
+      "instance.kindServer",
+      "settings.apps",
+      "settings.info"
     ],
     "el": [
       "addDownload.placeholder",
@@ -176,7 +179,8 @@
       "subs.sb.intro",
       "settings.hue.magenta",
       "settings.picker.hex",
-      "instance.routeYggdrasil"
+      "instance.routeYggdrasil",
+      "settings.general"
     ],
     "et": [
       "addDownload.placeholder",
@@ -424,7 +428,8 @@
       "settings.hue.magenta",
       "settings.picker.hex",
       "instance.routeYggdrasil",
-      "instance.kindServer"
+      "instance.kindServer",
+      "settings.info"
     ],
     "is": [
       "addDownload.placeholder",
@@ -484,7 +489,8 @@
       "backup.password",
       "instance.routeYggdrasil",
       "instance.kindContainer",
-      "instance.kindServer"
+      "instance.kindServer",
+      "settings.info"
     ],
     "ja": [
       "addDownload.placeholder",
@@ -636,7 +642,9 @@
       "instance.routeRelay",
       "instance.routeYggdrasil",
       "instance.kindContainer",
-      "instance.kindServer"
+      "instance.kindServer",
+      "settings.apps",
+      "settings.info"
     ],
     "no": [
       "downloads.start",
@@ -677,7 +685,8 @@
       "instance.routeRelay",
       "instance.routeYggdrasil",
       "instance.kindContainer",
-      "instance.kindServer"
+      "instance.kindServer",
+      "settings.info"
     ],
     "pl": [
       "edit.folder",
@@ -768,7 +777,8 @@
       "instance.routeDirect",
       "instance.routeYggdrasil",
       "instance.kindContainer",
-      "instance.kindServer"
+      "instance.kindServer",
+      "settings.general"
     ],
     "ru": [
       "addDownload.placeholder",
@@ -887,7 +897,8 @@
       "settings.picker.hex",
       "instance.routeYggdrasil",
       "instance.kindContainer",
-      "instance.kindServer"
+      "instance.kindServer",
+      "settings.info"
     ],
     "th": [
       "addDownload.placeholder",
