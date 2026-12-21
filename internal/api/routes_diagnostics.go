@@ -17,8 +17,9 @@ import (
 	"github.com/junkerderprovinz/knightloader/internal/startupcheck"
 )
 
-// Diagnostics is everything GET /api/diagnostics answers. The page's preview
-// and its download button read the same document.
+// Diagnostics is everything GET /api/diagnostics answers, which the Health
+// page shows. The bug report is GET /api/diagnostics/bundle, which carries
+// this document's settings, sizes and ownership as members of its own.
 type Diagnostics struct {
 	GeneratedAt time.Time `json:"generatedAt"`
 	Version     string    `json:"version"`
@@ -97,6 +98,12 @@ func registerDiagnostics(reg *Registry, a *app.App) {
 		func(w http.ResponseWriter, r *http.Request) {
 			writeJSON(w, buildDiagnostics(a))
 		})
+	reg.Add(http.MethodGet, "/api/diagnostics/bundle",
+		"the bug report as a zip: a summary to paste, the system, the process with a five second CPU profile, the tools, the state, the redacted settings and the recent log",
+		serveDiagnosticsBundle(a))
+	reg.Add(http.MethodGet, "/api/diagnostics/summary",
+		"the short summary from the top of the bug report, to paste into an issue",
+		serveDiagnosticsSummary(a))
 	// A POST because the checks write a test file into every configured
 	// folder, and a GET would fire on any prefetch or link scanner. It is on
 	// neither the relay allowlist nor the federation forwarder, because a

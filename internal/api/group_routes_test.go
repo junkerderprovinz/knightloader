@@ -207,6 +207,8 @@ var groupRefused = []string{
 	"POST /api/system/update-install",
 	"POST /api/system/update-restart",
 	"GET /api/diagnostics",
+	"GET /api/diagnostics/bundle",
+	"GET /api/diagnostics/summary",
 	"GET /api/diagnostics/log",
 	"GET /api/diagnostics/logfile",
 	"GET /api/diagnostics/logfile/{gen}",

@@ -122,6 +122,8 @@ var routeScopes = map[string]apitoken.Scope{
 	// The log names hosts, folders and addresses, and the bundle carries the
 	// settings.
 	"GET /api/diagnostics":               apitoken.ScopeAdmin,
+	"GET /api/diagnostics/bundle":        apitoken.ScopeAdmin,
+	"GET /api/diagnostics/summary":       apitoken.ScopeAdmin,
 	"GET /api/diagnostics/log":           apitoken.ScopeAdmin,
 	"GET /api/diagnostics/logfile":       apitoken.ScopeAdmin,
 	"GET /api/diagnostics/logfile/{gen}": apitoken.ScopeAdmin,
