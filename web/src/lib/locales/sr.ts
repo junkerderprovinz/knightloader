@@ -1802,6 +1802,7 @@ export const sr: Dict = {
   'settings.info.manualOpen': 'Отвори',
   'settings.info.bugReport': 'Извештај о грешци',
   'settings.info.bugReportDownload': 'Преузми',
+  'settings.info.summary': 'Резиме',
 
   'settings.scripts.add': 'Додај скрипту',
   'settings.scripts.empty': 'Још нема скрипти',

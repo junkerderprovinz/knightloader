@@ -1803,6 +1803,7 @@ export const lv: Dict = {
   'settings.info.manualOpen': 'Atvērt',
   'settings.info.bugReport': 'Kļūdas ziņojums',
   'settings.info.bugReportDownload': 'Lejupielādēt',
+  'settings.info.summary': 'Kopsavilkums',
   'settings.scripts.add': 'Pievienot skriptu',
   'settings.scripts.empty': 'Vēl nav skriptu',
   'settings.scripts.emptyHint':

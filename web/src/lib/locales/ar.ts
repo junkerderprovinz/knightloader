@@ -1804,6 +1804,7 @@ export const ar: Dict = {
   'settings.info.manualOpen': 'فتح',
   'settings.info.bugReport': 'تقرير خطأ',
   'settings.info.bugReportDownload': 'تنزيل',
+  'settings.info.summary': 'ملخص',
   'settings.scripts.add': 'إضافة سكربت',
   'settings.scripts.empty': 'لا سكربتات بعد',
   'settings.scripts.emptyHint':

@@ -1803,6 +1803,7 @@ export const el: Dict = {
   'settings.info.manualOpen': 'Άνοιγμα',
   'settings.info.bugReport': 'Αναφορά σφάλματος',
   'settings.info.bugReportDownload': 'Λήψη',
+  'settings.info.summary': 'Σύνοψη',
   'settings.scripts.add': 'Προσθήκη σεναρίου',
   'settings.scripts.empty': 'Δεν υπάρχουν ακόμη σενάρια',
   'settings.scripts.emptyHint':

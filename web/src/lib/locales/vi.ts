@@ -1802,6 +1802,7 @@ export const vi: Dict = {
   'settings.info.manualOpen': 'Mở',
   'settings.info.bugReport': 'Báo cáo lỗi',
   'settings.info.bugReportDownload': 'Tải xuống',
+  'settings.info.summary': 'Tóm tắt',
   'settings.scripts.add': 'Thêm tập lệnh',
   'settings.scripts.empty': 'Chưa có tập lệnh nào',
   'settings.scripts.emptyHint':

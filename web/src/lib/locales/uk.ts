@@ -1803,6 +1803,7 @@ export const uk: Dict = {
   'settings.info.manualOpen': 'Відкрити',
   'settings.info.bugReport': 'Звіт про помилку',
   'settings.info.bugReportDownload': 'Завантажити',
+  'settings.info.summary': 'Зведення',
 
   'settings.scripts.add': 'Додати скрипт',
   'settings.scripts.empty': 'Скриптів поки немає',

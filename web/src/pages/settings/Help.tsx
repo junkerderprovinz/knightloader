@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useT } from '../../lib/i18n';
 import { Card, ErrorCard, SectionTitle } from '../../components/ui';
 import { IconDiagnostics, IconDiscord, IconGithub } from '../../lib/icons';
@@ -9,7 +9,8 @@ import { CoffeeDialog } from '../../components/CoffeeDialog';
 import { CryptoDonateDialog } from '../../components/CryptoDonateDialog';
 import { PaypalDialog } from '../../components/PaypalDialog';
 import { PAYPAL_PAGE } from '../../lib/donate';
-import { fetchDeploymentInfo } from '../../lib/api';
+import { fetchDeploymentInfo, fetchDiagnosticsSummary } from '../../lib/api';
+import { copyToClipboard } from '../../lib/clipboard';
 import { openExternal, popupsWork } from '../../lib/external';
 import { useResource } from '../../lib/useResource';
 import { useToast } from '../../lib/toast';
@@ -100,7 +101,7 @@ export function About({ hue }: { hue: number }) {
 /**
  * Report holds the ways to report something: the repository, the Discord
  * server, the manual and the diagnostics bundle as a file to attach to an
- * issue. The sentence sits directly above the buttons it asks for. The glyphs
+ * issue, with its summary to paste there. The sentence sits directly above the buttons it asks for. The glyphs
  * are drawn tight, so they fill the mark's box as the book does, which comes
  * cropped to its ink.
  */
@@ -108,12 +109,38 @@ function Report({ hue }: { hue: number }) {
   const { t } = useT();
   const { toast } = useToast();
 
+  // The summary segment says "Copied" for a moment after a copy, as the
+  // other copy buttons do.
+  const [copied, setCopied] = useState(false);
+  const [copies, setCopies] = useState(0);
+  useEffect(() => {
+    if (!copied) return;
+    const id = setTimeout(() => setCopied(false), 1800);
+    return () => clearTimeout(id);
+  }, [copied]);
+
   async function onBugReport() {
     try {
       await saveDiagnostics();
     } catch (e) {
       toast(t('settings.diagnostics.downloadFailed', { error: String(e).replace(/^(Error|ApiError):\s*/, '') }), 'fail');
     }
+  }
+
+  async function onSummary() {
+    let summary: string;
+    try {
+      summary = await fetchDiagnosticsSummary();
+    } catch (e) {
+      toast(String(e).replace(/^(Error|ApiError):\s*/, ''), 'fail');
+      return;
+    }
+    if (!(await copyToClipboard(summary))) {
+      toast(t('detail.copyFailed'), 'fail');
+      return;
+    }
+    setCopied(true);
+    setCopies((n) => n + 1);
   }
 
   return (
@@ -143,7 +170,8 @@ function Report({ hue }: { hue: number }) {
           mark={<BrandMark svg={MANUAL_SVG} />}
           markClass="glim-docs-mark"
         />
-        {/* The file goes with an issue on GitHub, so it lights up beside it. */}
+        {/* The file goes with an issue on GitHub, so it lights up beside it,
+            and its summary is pasted into the same issue. */}
         <ReadmeButton
           brand="github"
           parts={[
@@ -152,8 +180,15 @@ function Report({ hue }: { hue: number }) {
               sub: t('settings.info.bugReportDownload'),
               onClick: () => void onBugReport(),
             },
+            {
+              name: t('settings.info.summary'),
+              sub: copied ? t('common.copied') : t('common.copy'),
+              onClick: () => void onSummary(),
+            },
           ]}
           mark={<IconDiagnostics tight />}
+          note={copied}
+          confirm={copies}
         />
       </div>
     </Card>

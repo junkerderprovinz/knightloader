@@ -1803,6 +1803,7 @@ export const lt: Dict = {
   'settings.info.manualOpen': 'Atverti',
   'settings.info.bugReport': 'Klaidos ataskaita',
   'settings.info.bugReportDownload': 'Atsisiųsti',
+  'settings.info.summary': 'Santrauka',
   'settings.scripts.add': 'Pridėti skriptą',
   'settings.scripts.empty': 'Skriptų dar nėra',
   'settings.scripts.emptyHint':

@@ -1802,6 +1802,7 @@ export const fa: Dict = {
   'settings.info.manualOpen': 'باز کردن',
   'settings.info.bugReport': 'گزارش خطا',
   'settings.info.bugReportDownload': 'دانلود',
+  'settings.info.summary': 'خلاصه',
   'settings.scripts.add': 'افزودن اسکریپت',
   'settings.scripts.empty': 'هنوز اسکریپتی نیست',
   'settings.scripts.emptyHint':

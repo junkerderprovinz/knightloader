@@ -1797,6 +1797,7 @@ export const es: Dict = {
   'settings.info.manualOpen': 'Abrir',
   'settings.info.bugReport': 'Informe de error',
   'settings.info.bugReportDownload': 'Descargar',
+  'settings.info.summary': 'Resumen',
 
   'settings.scripts.add': 'Añadir script',
   'settings.scripts.empty': 'Aún no hay scripts',

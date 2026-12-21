@@ -1802,6 +1802,7 @@ export const hr: Dict = {
   'settings.info.manualOpen': 'Otvori',
   'settings.info.bugReport': 'Izvješće o grešci',
   'settings.info.bugReportDownload': 'Preuzmi',
+  'settings.info.summary': 'Sažetak',
 
   'settings.scripts.add': 'Dodaj skriptu',
   'settings.scripts.empty': 'Još nema skripti',

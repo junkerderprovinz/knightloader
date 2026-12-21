@@ -1803,6 +1803,7 @@ export const hu: Dict = {
   'settings.info.manualOpen': 'Megnyitás',
   'settings.info.bugReport': 'Hibajelentés',
   'settings.info.bugReportDownload': 'Letöltés',
+  'settings.info.summary': 'Összegzés',
   'settings.scripts.add': 'Szkript hozzáadása',
   'settings.scripts.empty': 'Még nincsenek szkriptek',
   'settings.scripts.emptyHint':

@@ -1795,6 +1795,7 @@ export const ru: Dict = {
   'settings.info.manualOpen': 'Открыть',
   'settings.info.bugReport': 'Отчёт об ошибке',
   'settings.info.bugReportDownload': 'Скачать',
+  'settings.info.summary': 'Сводка',
 
   'settings.scripts.add': 'Добавить скрипт',
   'settings.scripts.empty': 'Скриптов пока нет',
