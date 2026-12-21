@@ -42,7 +42,7 @@ const WORDS: Record<string, Words> = {
   connectionUnusable: { line: 'failure.connectionUnusable.line', next: 'failure.connectionUnusable.next' },
   captcha: { line: 'failure.captcha.line', next: 'failure.captcha.next' },
   captchaPhone: { line: 'failure.captchaPhone.line', next: 'failure.captchaPhone.next' },
-  jdCaptcha: { line: 'failure.jdCaptcha.line', next: 'failure.jdCaptcha.next' },
+  backendRetired: { line: 'failure.backendRetired.line', next: 'failure.backendRetired.next' },
   cancelled: { line: 'failure.cancelled.line', next: 'failure.cancelled.next' },
   botCheck: { line: 'failure.botCheck.line', next: 'failure.botCheck.next' },
   membersOnly: { line: 'failure.membersOnly.line', next: 'failure.membersOnly.next' },

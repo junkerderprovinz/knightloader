@@ -139,7 +139,7 @@ expect('with both parts switched off everything stays in the download list', spl
 });
 
 // While an archive unpacks, the bar on each of its parts shows how far it has
-// got, as on the web and in JDownloader.
+// got, as on the web.
 const job = (id, status, parts, more = {}) => ({ id, taskId: parts[0], status, parts, ...more });
 const unpackingOf = (id, status, jobs) => unpackProgress({ id, status }, unpackingByTask(jobs));
 const running = job('j', 'running', ['a1', 'a2'], { unpacked: 400, size: 1000 });

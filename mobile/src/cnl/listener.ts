@@ -3,7 +3,7 @@ import TcpSocket from 'react-native-tcp-socket';
 import { KnightWatch } from '../../modules/watch';
 import { answerCnl, cnlRequestOf, type CnlSubmission } from './cnlHttp';
 
-// The port every Click'n'Load button posts to, JDownloader's.
+// The port every Click'n'Load button posts to.
 const PORT = 9666;
 
 // Whether this phone listens. A preference rather than a secret, so

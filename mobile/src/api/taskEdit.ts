@@ -243,7 +243,6 @@ export function nameFault(name: string): TranslationKey | null {
 /** A refused rename's code (app.RenameRefusal) and what the window says for it. */
 const RENAME_REFUSALS: Partial<Record<string, TranslationKey>> = {
   torrent: 'edit.rename.torrent',
-  remote: 'edit.rename.remote',
   unpacking: 'edit.rename.unpacking',
   volume: 'edit.rename.volume',
   empty: 'edit.rename.empty',
@@ -280,7 +279,6 @@ export function editRefusal(
  */
 export function renameNote(task: EditableTask): { key: TranslationKey; blocked: boolean } | null {
   if (task.infoHash) return { key: 'edit.rename.torrent', blocked: true };
-  if (task.resolver === 'jd') return { key: 'edit.rename.remote', blocked: true };
   if (task.status === 'extracting') return { key: 'edit.rename.unpacking', blocked: true };
   if ((task.archivePart ?? 0) > 0) return { key: 'edit.rename.volume', blocked: true };
   if (task.status === 'running') return { key: 'edit.rename.whenDone', blocked: false };

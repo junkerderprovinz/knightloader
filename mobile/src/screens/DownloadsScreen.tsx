@@ -373,8 +373,8 @@ export default function DownloadsScreen({
 
       {/* Grouped into packages rather than one row per link. A container is one
           thing somebody added, and a flat list of its hundred files says
-          nothing about what was added, which is why the web interface and
-          JDownloader group the same way.
+          nothing about what was added, which is why the web interface groups
+          the same way.
 
           Everything above the rows travels as this list's header rather than as
           its siblings. As siblings, each piece carries its own copy of the

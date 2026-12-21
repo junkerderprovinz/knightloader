@@ -2,8 +2,8 @@
 //
 // src/api/captcha.ts holds the rules the screen follows and imports nothing at
 // run time, so node strips its types and these checks call the real functions:
-// the order the cards come in, the countdown, the shape of a click answer JD
-// accepts, the widget page's address and the vendors it runs, which of the
+// the order the cards come in, the countdown, the shape of a click answer the
+// server accepts, the widget page's address and the vendors it runs, which of the
 // page's messages reach the app, who is to blame when the widget does not load,
 // when the instance hears that it did not or that it did after all, and what
 // the banner says about a captcha that came or went.
@@ -29,7 +29,7 @@ const expect = (what, got, want) => {
 };
 
 const at = (iso) => ({ expiresAt: iso });
-const ch = (id, expiresAt, extra = {}) => ({ id, source: 'jd', host: 'example.net', kind: 'image', expiresAt, ...extra });
+const ch = (id, expiresAt, extra = {}) => ({ id, source: 'ask', host: 'example.net', kind: 'image', expiresAt, ...extra });
 
 // Go writes an unknown deadline as the zero time, year 1.
 const ZERO = '0001-01-01T00:00:00Z';
@@ -116,12 +116,7 @@ expect('a wrong answer to a test captcha', notice(cap.testNotice(test, { correct
 });
 expect('an answer to a real captcha has no banner', cap.testNotice(early, undefined), null);
 
-// Stopping the questions for a hoster or everywhere would only skip a test
-// captcha, which has no hoster behind it.
-expect('a real captcha offers to stop asking', cap.offersToStopAsking(early), true);
-expect('a test captcha does not offer to stop asking', cap.offersToStopAsking(test), false);
-
-// JD's ClickedPoint for one point, MultiClickedPoint for several, in the
+// {x, y} for one point, lists of both for several, in the
 // picture's own pixels whatever size the phone drew it at.
 expect('one point', JSON.parse(cap.clickAnswer([{ x: 0.5, y: 0.25 }], 300, 100)), { x: 150, y: 25 });
 expect(
@@ -206,8 +201,7 @@ expect('null is ignored', cap.widgetMessage('null', 'c1'), null);
 expect('a script that never came is the network', cap.widgetFailure(null, 'script'), { by: 'network' });
 expect('a page that never came is the network', cap.widgetFailure(null, null), { by: 'network' });
 expect('a vendor code is the vendor refusing', cap.widgetFailure(null, 'invalid-sitekey'), { by: 'vendor', code: 'invalid-sitekey' });
-// routes_captcha_widget.go answers 400 for a challenge JD sent without a site
-// key, which no amount of network would fix.
+// routes_captcha_widget.go answers 400 for a challenge without a site key, which no amount of network would fix.
 expect('an HTTP error is the instance refusing', cap.widgetFailure(400, null), { by: 'instance', status: 400 });
 // The relay refuses a route an instance does not forward with a bare 403.
 expect('a 403 is an instance too old for the page', cap.widgetFailure(403, null), { by: 'outdated' });
@@ -249,4 +243,4 @@ if (problems.length) {
   for (const p of problems) console.error(`  ${p}`);
   process.exit(1);
 }
-console.log('ok: captchas come nearest deadline first, a click answer is in JD’s shape and the picture’s pixels, the widget page is asked for by id, and a window opens only for a vendor the page runs, only its own messages reach the app, the phone watches only for what it can answer and says when a widget will not load and when it does after all, the solver line explains itself only there, and the banner says what came and went and how a test captcha was answered');
+console.log('ok: captchas come nearest deadline first, a click answer is in the server’s shape and the picture’s pixels, the widget page is asked for by id, and a window opens only for a vendor the page runs, only its own messages reach the app, the phone watches only for what it can answer and says when a widget will not load and when it does after all, the solver line explains itself only there, and the banner says what came and went and how a test captcha was answered');

@@ -91,7 +91,7 @@ const WALL = [
     { name: 'Linksnappy', icon: 'linksnappy.com.png' },
   ],
   [
-    { name: 'JDownloader', sub: 'Hoster plugins', icon: 'jdownloader.png' },
+    { name: 'Keep2Share', sub: 'Own hoster clients', icon: 'keep2share.svg', mark: true },
     { name: 'Sonarr', sub: 'Download client', icon: 'sonarr.svg' },
     { name: 'Radarr', icon: 'radarr.svg' },
     { name: 'YouTube', icon: 'youtube.com.svg' },
