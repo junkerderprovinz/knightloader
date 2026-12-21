@@ -1802,7 +1802,6 @@ export const sl: Dict = {
   'settings.info.manualOpen': 'Odpri',
   'settings.info.bugReport': 'Poročilo o napaki',
   'settings.info.bugReportDownload': 'Prenesi',
-  'settings.info.summaryCopied': 'Povzetek kopiran',
 
   'settings.scripts.add': 'Dodaj skript',
   'settings.scripts.empty': 'Še ni skriptov',

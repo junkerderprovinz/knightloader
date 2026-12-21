@@ -1802,7 +1802,6 @@ export const ko: Dict = {
   'settings.info.manualOpen': '열기',
   'settings.info.bugReport': '버그 보고서',
   'settings.info.bugReportDownload': '다운로드',
-  'settings.info.summaryCopied': '요약을 복사했습니다',
   'settings.scripts.add': '스크립트 추가',
   'settings.scripts.empty': '아직 스크립트가 없습니다',
   'settings.scripts.emptyHint':

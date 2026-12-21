@@ -1802,7 +1802,6 @@ export const tr: Dict = {
   'settings.info.manualOpen': 'Aç',
   'settings.info.bugReport': 'Hata raporu',
   'settings.info.bugReportDownload': 'İndir',
-  'settings.info.summaryCopied': 'Özet kopyalandı',
   'settings.scripts.add': 'Betik ekle',
   'settings.scripts.empty': 'Henüz betik yok',
   'settings.scripts.emptyHint':

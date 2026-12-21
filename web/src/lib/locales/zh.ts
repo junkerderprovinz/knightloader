@@ -1801,7 +1801,6 @@ export const zh: Dict = {
   'settings.info.manualOpen': '打开',
   'settings.info.bugReport': '错误报告',
   'settings.info.bugReportDownload': '下载',
-  'settings.info.summaryCopied': '摘要已复制',
   'settings.scripts.add': '添加脚本',
   'settings.scripts.empty': '还没有脚本',
   'settings.scripts.emptyHint':
