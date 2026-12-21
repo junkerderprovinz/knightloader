@@ -3,7 +3,7 @@
 // pin-updates.yml runs it once per component and turns what it writes to
 // GITHUB_OUTPUT into a pull request.
 //
-//     node scripts/pins/update-pins.mjs temurin|unrar
+//     node scripts/pins/update-pins.mjs unrar
 //
 // Nothing is written when there is nothing to move to. A page or file that
 // reads differently from what this expects stops the run with an error.
@@ -15,13 +15,11 @@ import { fileURLToPath, pathToFileURL } from 'node:url'
 import { gunzipSync } from 'node:zlib'
 
 export const pinFiles = {
-  jre: 'internal/jre/jre.go',
   dockerfile: 'Dockerfile',
   unrar: 'desktop/unrar.json',
 }
 
 export const sources = {
-  adoptium: 'https://api.adoptium.net/v3/assets/latest/21/hotspot?image_type=jre&vendor=eclipse',
   rarDownloads: 'https://www.rarlab.com/download.htm',
   rarExtras: 'https://www.rarlab.com/rar_add.htm',
 }
@@ -40,16 +38,6 @@ export function compareVersions(a, b) {
 export function numbers(version) {
   if (!/^\d+(\.\d+)*$/.test(version)) throw new Error(`${version} is not a version number`)
   return version.split('.').map(Number)
-}
-
-// temurinKey makes "21.0.12.1+1", a respin, rank above every 21.0.12+N and
-// below 21.0.13+1, which comparing the parts one by one would get wrong.
-export function temurinKey(version) {
-  const m = /^(\d+(?:\.\d+)*)\+(\d+)$/.exec(version)
-  if (!m) throw new Error(`${version} is not a Temurin version`)
-  const v = numbers(m[1])
-  while (v.length < 4) v.push(0)
-  return [...v, Number(m[2])]
 }
 
 function find(text, re, what) {
@@ -73,96 +61,6 @@ function upToDate(name, version) {
 function notYet(reason) {
   console.log(`::warning::${reason}`)
   return null
-}
-
-const pinRow = /\{"(OpenJDK21U-jre_[^"]+)", "[0-9a-f]{64}"\}/g
-
-export function currentTemurin(jreGo) {
-  const version = find(jreGo, /\bVersion = "([^"]+)"/, 'the Temurin version in jre.go')
-  const archives = [...new Set([...jreGo.matchAll(pinRow)].map((m) => m[1]))]
-  if (archives.length === 0) throw new Error('cannot find the pinned archives in jre.go')
-  return { version, archives }
-}
-
-const fileVersion = (version) => version.replace('+', '_')
-const releaseTag = (version) => encodeURIComponent(`jdk-${version}`)
-
-// latestTemurin looks up each pinned archive's successor in Adoptium's list of
-// the newest archive per platform. The platforms sometimes lag each other by a
-// few days, and until they agree there is no release to move to.
-export function latestTemurin(assets, current) {
-  const old = fileVersion(current.version)
-  const found = current.archives.map((pinned) => {
-    const [head, tail] = pinned.split(old)
-    const asset = assets.find((a) => {
-      const name = a.binary.package.name
-      const version = a.release_name.replace(/^jdk-/, '')
-      return a.binary.image_type === 'jre' && name === head + fileVersion(version) + tail
-    })
-    if (!asset) throw new Error(`Adoptium lists nothing that follows ${pinned}`)
-    return { old: pinned, asset }
-  })
-  const releases = [...new Set(found.map((f) => f.asset.release_name))]
-  if (releases.length > 1) {
-    return { version: null, reason: `Temurin's platforms are on different releases (${releases.join(', ')}), so the pins wait` }
-  }
-  const version = releases[0].replace(/^jdk-/, '')
-  const base = `https://github.com/adoptium/temurin21-binaries/releases/download/${releaseTag(version)}/`
-  return {
-    version,
-    archives: found.map(({ old, asset }) => {
-      const { name, checksum, checksum_link: sumURL } = asset.binary.package
-      if (sumURL !== `${base}${name}.sha256.txt`) throw new Error(`${name}'s checksum file is at ${sumURL}, not in the release jre.go downloads from`)
-      return { old, name, sha256: checksum, sumURL }
-    }),
-  }
-}
-
-// parseSumFile reads a sha256sum line for name, the format of Adoptium's
-// .sha256.txt files.
-export function parseSumFile(text, name) {
-  const m = /^([0-9a-f]{64}) [ *]?(\S+)\s*$/.exec(text.trim())
-  if (!m || m[2] !== name) throw new Error(`the checksum file for ${name} reads ${JSON.stringify(text.slice(0, 120))}`)
-  return m[1]
-}
-
-export function rewriteJre(src, current, next) {
-  const names = new Map(next.archives.map((a) => [a.old, a]))
-  let out = swap(src, `Version = "${current.version}"`, `Version = "${next.version}"`, 'the Temurin version')
-  out = swap(out, `/${releaseTag(current.version)}"`, `/${releaseTag(next.version)}"`, 'the release page')
-  out = swap(out, `/${releaseTag(current.version)}/`, `/${releaseTag(next.version)}/`, 'the download address')
-  out = out.replace(pinRow, (_, name) => `{"${names.get(name).name}", "${names.get(name).sha256}"}`)
-  for (const stale of [current.version, fileVersion(current.version), releaseTag(current.version)]) {
-    if (out.includes(stale)) throw new Error(`jre.go still names ${stale} after the rewrite`)
-  }
-  return out
-}
-
-export async function updateTemurin(root, get) {
-  const path = join(root, pinFiles.jre)
-  const src = readFileSync(path, 'utf8')
-  const current = currentTemurin(src)
-  const next = latestTemurin(JSON.parse(await get(sources.adoptium)), current)
-  if (!next.version) return notYet(next.reason)
-  if (compareVersions(temurinKey(next.version), temurinKey(current.version)) <= 0) return upToDate('Temurin', current.version)
-  for (const a of next.archives) {
-    const published = parseSumFile((await get(a.sumURL)).toString('utf8'), a.name)
-    if (published !== a.sha256) throw new Error(`${a.name}: Adoptium's API lists ${a.sha256}, its checksum file ${published}`)
-  }
-  writeFileSync(path, rewriteJre(src, current, next))
-  const release = `https://github.com/adoptium/temurin21-binaries/releases/tag/${releaseTag(next.version)}`
-  return {
-    current: current.version,
-    version: next.version,
-    branch: `pins/temurin-${next.version}`,
-    title: `Take Eclipse Temurin ${next.version} for the desktop app`,
-    body: [
-      `Eclipse Temurin ${next.version} is out, so this moves the Java runtime the desktop app fetches up from ${current.version}.`,
-      `Each SHA-256 comes from the .sha256.txt file beside its archive in [the release](${release}) and matches what Adoptium's API lists.`,
-      greeting,
-    ].join(' '),
-    files: [pinFiles.jre],
-  }
 }
 
 // RARLAB names a download after its version without the dot, "723" for 7.23.
@@ -343,7 +241,7 @@ function emit(result) {
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  const updaters = { temurin: updateTemurin, unrar: updateUnrar }
+  const updaters = { unrar: updateUnrar }
   const run = updaters[process.argv[2]]
   if (!run) {
     console.error(`usage: node scripts/pins/update-pins.mjs ${Object.keys(updaters).join('|')}`)

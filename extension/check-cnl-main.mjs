@@ -144,7 +144,7 @@ const cnlUrl = 'http://127.0.0.1:9666/flash/addcrypted2';
   xhr.send('jk=x&crypted=AAAA');
   await tick();
   if (loads !== 1) problems.push(`a caught XHR ran the page's onload ${loads} times`);
-  if (xhr.readyState !== 4 || xhr.responseText !== 'success\r\n') problems.push('a caught XHR did not read as done with JDownloader\'s answer');
+  if (xhr.readyState !== 4 || xhr.responseText !== 'success\r\n') problems.push('a caught XHR did not read as done with the listener answer');
 
   xhr.open('GET', '/api/next');
   xhr.send();

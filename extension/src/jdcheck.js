@@ -1,4 +1,4 @@
-// The answer to a site's "is JDownloader running here" probe.
+// The answer to a site's "is a Click'n'Load listener running here" probe.
 //
 // cnl-main.js already sets these globals, but some sites, filecrypt among them,
 // decide from the script element's onload or onerror, and with nothing on port

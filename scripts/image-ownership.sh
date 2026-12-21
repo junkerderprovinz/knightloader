@@ -24,14 +24,13 @@ fail() {
 
 # start runs one container and leaves its name in c. It is not called in a
 # command substitution, whose subshell would lose the entry in names and leave
-# the container running after cleanup. JDownloader provisioning is off because
-# it downloads for minutes and has nothing to do with ownership.
+# the container running after cleanup.
 start() {
   c=kl-owner-$1-$$
   shift
   names+=("$c")
   docker run -d --name "$c" --cpus=2 --memory=2g --health-interval=2s \
-    -e KL_PROVISION_JD=0 "$@" "$image" >/dev/null
+    "$@" "$image" >/dev/null
 }
 
 healthy() {

@@ -19,8 +19,7 @@ finish-args:
   - --socket=wayland
   - --socket=fallback-x11
   - --device=dri
-  # Hosters, debrid services, Usenet, torrents, and the JDownloader the app
-  # runs beside itself.
+  # Hosters, debrid services, Usenet and torrents.
   - --share=network
   # Downloads go to whichever folder the person picks: anything in the home
   # folder, and the drives and shares mounted under the other three.

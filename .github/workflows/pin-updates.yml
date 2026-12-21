@@ -1,9 +1,9 @@
 name: Pinned components
 
-# The Java runtime the desktop app fetches and RARLAB's UnRAR are pinned by hand
-# with their checksums, where Renovate cannot see them. Once a week this looks
-# for a newer release of each (scripts/pins/update-pins.mjs) and opens a pull
-# request that moves the pins, one branch per component and version. ffmpeg
+# RARLAB's UnRAR is pinned by hand with its checksums, where Renovate cannot
+# see it. Once a week this looks for a newer release
+# (scripts/pins/update-pins.mjs) and opens a pull request that moves the pins,
+# one branch per version. ffmpeg
 # needs nothing here: the app fetches BtbN's rolling build and checks it
 # against that release's own checksums, and the image takes Alpine's.
 #
@@ -30,7 +30,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        component: [temurin, unrar]
+        component: [unrar]
     # While GitHub's runners are all busy, GitHub-Runner sets CI_RUNNER and own
     # events run on its fallback runner. Pull requests from forks never do.
     runs-on: ${{ (contains(fromJSON('["push", "release", "workflow_dispatch", "schedule"]'), github.event_name) || github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository) && vars.CI_RUNNER || 'ubuntu-latest' }}

@@ -113,7 +113,7 @@ image and script elements, and a capture-phase click on plain links. It then
 decodes the payload (`cnl.js`: AES-128-CBC, key equals IV,
 key from `jk`, and both zero and PKCS#7 padding, because both occur in the
 wild) and hands the links to the service worker, which relays them. The page
-gets `success\r\n` back, the same answer a local JDownloader gives. Sites find
+gets `success\r\n` back, the same answer a local Click'n'Load listener gives. Sites find
 a downloader at all because `cnl-main.js` sets `window.jdownloader` at
 `document_start`, before their own `jdcheck.js` looks for it.
 

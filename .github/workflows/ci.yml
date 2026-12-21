@@ -208,7 +208,6 @@ jobs:
             # change to one of them can break the rewrite.
             pins:
               - 'scripts/pins/**'
-              - 'internal/jre/jre.go'
               - 'Dockerfile'
               - 'desktop/unrar.json'
               - '.github/workflows/ci.yml'
