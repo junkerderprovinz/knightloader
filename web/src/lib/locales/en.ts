@@ -2206,6 +2206,7 @@ export const en = {
   'settings.info.manualOpen': 'Open',
   'settings.info.bugReport': 'Bug report',
   'settings.info.bugReportDownload': 'Download',
+  'settings.info.summary': 'Summary',
 
   // The script editor (pages/settings/Scripts.tsx) and its manual-invocation
   // menu entry (components/ScriptActions.tsx), JDownloader's Event Scripter.

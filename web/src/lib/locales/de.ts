@@ -2003,6 +2003,7 @@ export const de: Dict = {
   'settings.info.manualOpen': 'Öffnen',
   'settings.info.bugReport': 'Fehlerbericht',
   'settings.info.bugReportDownload': 'Herunterladen',
+  'settings.info.summary': 'Zusammenfassung',
   'settings.scripts.add': 'Skript hinzufügen',
   'settings.scripts.empty': 'Noch keine Skripte',
   'settings.scripts.emptyHint':

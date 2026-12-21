@@ -1802,6 +1802,7 @@ export const cs: Dict = {
   'settings.info.manualOpen': 'Otevřít',
   'settings.info.bugReport': 'Hlášení chyby',
   'settings.info.bugReportDownload': 'Stáhnout',
+  'settings.info.summary': 'Souhrn',
 
   'settings.scripts.add': 'Přidat skript',
   'settings.scripts.empty': 'Zatím žádné skripty',

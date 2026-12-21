@@ -1802,6 +1802,7 @@ export const ms: Dict = {
   'settings.info.manualOpen': 'Buka',
   'settings.info.bugReport': 'Laporan pepijat',
   'settings.info.bugReportDownload': 'Muat turun',
+  'settings.info.summary': 'Ringkasan',
   'settings.scripts.add': 'Tambah skrip',
   'settings.scripts.empty': 'Belum ada skrip',
   'settings.scripts.emptyHint':

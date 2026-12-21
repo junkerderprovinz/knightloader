@@ -1803,6 +1803,7 @@ export const hi: Dict = {
   'settings.info.manualOpen': 'खोलें',
   'settings.info.bugReport': 'बग रिपोर्ट',
   'settings.info.bugReportDownload': 'डाउनलोड करें',
+  'settings.info.summary': 'सारांश',
   'settings.scripts.add': 'स्क्रिप्ट जोड़ें',
   'settings.scripts.empty': 'अभी कोई स्क्रिप्ट नहीं',
   'settings.scripts.emptyHint':

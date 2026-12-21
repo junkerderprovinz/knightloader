@@ -1802,6 +1802,7 @@ export const ca: Dict = {
   'settings.info.manualOpen': 'Obre',
   'settings.info.bugReport': 'Informe d’error',
   'settings.info.bugReportDownload': 'Baixa',
+  'settings.info.summary': 'Resum',
   'settings.scripts.add': 'Afegeix un script',
   'settings.scripts.empty': 'Encara no hi ha scripts',
   'settings.scripts.emptyHint':

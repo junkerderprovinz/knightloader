@@ -14,6 +14,7 @@ require (
 	github.com/dop251/goja v0.0.0-20261218234239-9cb56fad7b37
 	github.com/dsnet/compress v0.0.2-0.20230904184137-39efe44ab707
 	github.com/go-ole/go-ole v1.3.0
+	github.com/google/pprof v0.0.0-20261016150608-1facf8f91b50
 	github.com/jlaffaye/ftp v0.2.4
 	github.com/junkerderprovinz/parleyport v1.5.6-0.20261221015334-e933d26ff2b4
 	github.com/klauspost/compress v1.21.0
@@ -69,7 +70,6 @@ require (
 	github.com/google/go-querystring v1.2.0 // indirect
 	github.com/google/go-tpm v0.9.8 // indirect
 	github.com/google/jsonschema-go v0.4.3 // indirect
-	github.com/google/pprof v0.0.0-20261016150608-1facf8f91b50 // indirect
 	github.com/google/uuid v1.6.0 // indirect
 	github.com/gorilla/websocket v1.5.4-0.20250319132907-e064f32e3674 // indirect
 	github.com/hashicorp/golang-lru/v2 v2.0.7 // indirect

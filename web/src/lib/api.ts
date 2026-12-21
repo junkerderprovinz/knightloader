@@ -1014,9 +1014,9 @@ export interface Instance {
 }
 
 /**
- * GET /api/diagnostics: everything a bug report needs. The page's preview and
- * its download button both read this shape, so the saved file carries all
- * that the page shows. `settings` is the same redacted document GET
+ * GET /api/diagnostics: what the Health page shows of this instance. The bug
+ * report is the zip from GET /api/diagnostics/bundle, which carries the same
+ * settings, sizes and owners. `settings` is the same redacted document GET
  * /api/settings sends, kept untyped because it is only carried along.
  */
 export interface Diagnostics {
@@ -3890,10 +3890,19 @@ export async function fetchMediaTools(): Promise<MediaToolsStatus> {
 
 /** Deletes the fetched copy and its record and answers the resulting status. */
 
-// fetchDiagnostics is called again right before a download, so the bundle
-// reflects the moment it was pulled.
+// fetchDiagnostics is what the Health page shows of this instance.
 export async function fetchDiagnostics(): Promise<Diagnostics> {
   return json<Diagnostics>(await fetch('/api/diagnostics'));
+}
+
+/** GET /api/diagnostics/bundle: the bug report as a zip, made at the moment it is asked for. */
+export async function fetchDiagnosticsBundle(): Promise<Blob> {
+  return (await ok(await fetch('/api/diagnostics/bundle'))).blob();
+}
+
+/** GET /api/diagnostics/summary: the short text from the top of the bug report, to paste into an issue. */
+export async function fetchDiagnosticsSummary(): Promise<string> {
+  return (await json<{ summary: string }>(await fetch('/api/diagnostics/summary'))).summary;
 }
 
 // The start report, the log, the file owners and the self-test answer the
