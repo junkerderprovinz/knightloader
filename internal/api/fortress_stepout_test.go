@@ -226,3 +226,23 @@ func TestAGroupThatMovedToANewPhraseIsInTheFortressOfItOnceEveryoneFollowed(t *t
 		})
 	}
 }
+
+func TestAnInstanceThatSteppedOutStaysOutWhenItsGroupMovesIntoAnotherFortress(t *testing.T) {
+	t.Parallel()
+	_, srvA, a, _, _ := pairedIn(t)
+	sendFortress(t, http.MethodPost, srvA.URL, "/api/fortress/step-out")
+
+	other, _ := newWords(t)
+	if err := (moveKeeper{a}).Keep(other); err != nil {
+		t.Fatal(err)
+	}
+	if err := regroup(a, nil); err != nil {
+		t.Fatal(err)
+	}
+	if v := standingAt(t, srvA.URL); v.Joined || !v.SteppedOut {
+		t.Errorf("after its group moved the fortress reads %+v, want stepped out", v)
+	}
+	if !bytes.Equal(fortressSecret(a), other) {
+		t.Error("the instance did not keep the phrase of the fortress its group moved into")
+	}
+}
