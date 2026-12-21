@@ -6935,6 +6935,10 @@ a.glim-version-number {
   .glim-input:focus-visible {
     outline: none;
   }
+  /* The membership row and its error line sit on the card like its other rows. */
+  .glim-fortress-membership {
+    display: contents;
+  }
 
   /* The status window of an app without pages of its own: its mark in the
      notch, the state, a short list per section and where its settings are. */
