@@ -16,7 +16,7 @@ require (
 	github.com/go-ole/go-ole v1.3.0
 	github.com/google/pprof v0.0.0-20261016150608-1facf8f91b50
 	github.com/jlaffaye/ftp v0.2.4
-	github.com/junkerderprovinz/parleyport v1.5.6
+	github.com/junkerderprovinz/parleyport v1.5.7
 	github.com/klauspost/compress v1.21.0
 	github.com/modelcontextprotocol/go-sdk v1.9.1
 	github.com/nwaples/rardecode/v2 v2.4.6
