@@ -133,9 +133,12 @@ func TestThePairedInstanceFollowsTheNewPhrase(t *testing.T) {
 		code, _, err := g.Call(ctx, groupID(a), http.MethodGet, "/api/tasks", nil)
 		return err == nil && code == http.StatusOK
 	})
-	if m, _ := memberOfGroup(a, memberKey(b).ID()); m.State != group.StateApproved {
-		t.Errorf("a lists b as %q under the new phrase", m.State)
-	}
+	// Once b followed, a closes the group on the old phrase and comes into
+	// the fortress of the new one, where b turns up a moment later.
+	waitFor(t, "a to list b as approved under the new phrase", func() bool {
+		m, _ := memberOfGroup(a, memberKey(b).ID())
+		return m.State == group.StateApproved
+	})
 }
 
 // In a fortress the fortress phrase changes, the way Change phrase on the
