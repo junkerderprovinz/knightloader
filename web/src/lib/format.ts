@@ -118,7 +118,7 @@ export const fmtUnit = (n: number | string, unit: string): string => ltr(`${n} $
 /**
  * The units a speed is written in, smallest first, each stepping by a round
  * amount of its own, four steps of 256 kB/s to the megabyte. The speed limit
- * fields are GlimStone's rate field (RateInput), which reads in KB/s and MB/s
+ * fields are GlimStone's rate field (RateInput), which reads in kB/s and MB/s
  * and steps by its own marks.
  */
 export const RATE_UNITS = [
