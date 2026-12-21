@@ -41,11 +41,14 @@ BUTTONS = {
     # address goes here once it exists.
     "google-play": None,
     "f-droid": "https://f-droid.org/packages/knightloader.halleluja.design/",
+    # Every release carries the APK twice, with and without its version, so
+    # Obtainium is pointed at the one the APK button links as well.
     "obtainium": "https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/" + quote(json.dumps({
         "id": "knightloader.halleluja.design",
         "url": "https://github.com/junkerderprovinz/knightloader",
         "author": "junkerderprovinz",
         "name": "KnightLoader",
+        "additionalSettings": json.dumps({"apkFilterRegEx": r"^knightloader-android\.apk$"}, separators=(",", ":")),
     }, separators=(",", ":")), safe=""),
     "apk": RELEASE + "knightloader-android.apk",
     # Brave, Opera and Vivaldi install from the Chrome Web Store, so their
