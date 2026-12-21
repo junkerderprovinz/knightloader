@@ -635,6 +635,7 @@ const styles = StyleSheet.create({
   // Two lines, hyphenated, before an ellipsis: a German label in half a row
   // would otherwise lose the word that says what the button does.
   buttonLabel: { fontSize: TYPE.body, fontWeight: '500', flexShrink: 1, textAlign: 'center' },
+  askingLabel: { fontWeight: '600' },
   // The README's proportions: the mark's 32 by 25 box 24 in from the start,
   // the name from 63 to 10 short of the end. A name and a second line wrapped
   // to two lines take 45 of the 46.6.
@@ -840,6 +841,40 @@ export function ThisDeviceBadge() {
   );
 }
 
+/** How long a button keeps asking before it settles back, so a question left
+ *  standing does not turn a later first press into the second. */
+const ASK_MS = 4000;
+
+/**
+ * The two presses of a button that asks before it acts: the first one asks,
+ * the second within ASK_MS acts.
+ */
+export function useAsk(): { asking: boolean; press: (act: () => void) => void } {
+  const [asking, setAsking] = useState(false);
+  useEffect(() => {
+    if (!asking) return;
+    const id = setTimeout(() => setAsking(false), ASK_MS);
+    return () => clearTimeout(id);
+  }, [asking]);
+  return {
+    asking,
+    press: (act) => {
+      if (!asking) {
+        setAsking(true);
+        return;
+      }
+      setAsking(false);
+      act();
+    },
+  };
+}
+
+/** The ink on the asking red, white on the light theme's deep red and near
+ *  black on the dark theme's light one. */
+export function askInk(dark: boolean): string {
+  return dark ? '#161616' : '#FFFFFF';
+}
+
 /**
  * Every labelled button in this app.
  *
@@ -862,18 +897,10 @@ export function ThisDeviceBadge() {
  *     reads as a link rather than a button, and the colour engine is about the
  *     pressable thing carrying the colour.
  *
- * There is no "danger" tone, and its absence is the guard. GlimStone 1.12.0
- * gives a destructive button the colour its siblings take, because what warns
- * is the question: an irreversible action opens a window that states the stakes
- * in words and counts, and somebody who has read that window has been told. Red
- * on every delete in an app teaches people to read past it by the third time
- * they meet it, and 1.13.0 removed the last sanctioned exception. On a phone
- * there is not even a hover to soften a red control into a state somebody is
- * passing over.
- *
- * Absent from the union rather than left unused: a variant that exists comes
- * back, because it can be argued for at any one call site, while a variant that
- * does not is a type error at every call site at once.
+ * There is no "danger" tone. A destructive button takes the colour its
+ * siblings take, and with `ask` the first press turns it red and puts the
+ * question on it, such as "Remove for real?", and only the second press acts.
+ * Red then marks the one moment the question is asked, never the button at rest.
  *
  * The contrast is computed from the fill through the same contrastFor this
  * file's other controls use, never from the flat accent: a palette position can
@@ -889,12 +916,15 @@ export function GlimButton({
   disabled,
   busy,
   grow,
+  ask,
   style,
 }: {
   label: string;
   /** Given the resolved ink colour, so a glyph never has to guess it. */
   icon?: (ink: string) => ReactNode;
   onPress: () => void;
+  /** The question the first press asks; the second press acts. */
+  ask?: string;
   hue?: number;
   tone?: 'solid' | 'quiet';
   disabled?: boolean;
@@ -917,11 +947,11 @@ export function GlimButton({
   // the text colour, never see-through, so an accent button does not turn
   // mustard on the dark ground.
   const off = disabled || busy;
-  const ground = off ? c.disabledWash : tone === 'solid' ? fill : c.quiet;
-  // Two tones, two answers, and no third branch for a destructive one: a quiet
-  // button takes the page's own ink whatever it is about to do.
-  const ink = off ? c.disabledText : tone === 'solid' ? filledInk : c.text;
-  const shadow = off ? undefined : tone === 'solid' ? accentLight(light, fill) : controlShadow(light, dark);
+  const question = useAsk();
+  const asking = ask !== undefined && question.asking && !off;
+  const ground = off ? c.disabledWash : asking ? c.statusFailSolid : tone === 'solid' ? fill : c.quiet;
+  const ink = off ? c.disabledText : asking ? askInk(dark) : tone === 'solid' ? filledInk : c.text;
+  const shadow = off || asking ? undefined : tone === 'solid' ? accentLight(light, fill) : controlShadow(light, dark);
   const press = usePress();
   return (
     <TouchableOpacity
@@ -932,17 +962,21 @@ export function GlimButton({
         style,
         { transform: [{ scale: press.scale }] },
       ]}
-      onPress={onPress}
+      onPress={ask === undefined ? onPress : () => question.press(onPress)}
       onPressIn={press.onPressIn}
       onPressOut={press.onPressOut}
       disabled={disabled || busy}
       accessibilityRole="button"
       accessibilityState={{ disabled: !!(disabled || busy) }}
-      accessibilityLabel={label}
+      accessibilityLabel={asking ? ask : label}
     >
       {busy ? <ActivityIndicator color={ink} /> : icon?.(ink)}
-      <Text style={[styles.buttonLabel, { color: ink }]} numberOfLines={2} android_hyphenationFrequency="normal">
-        {label}
+      <Text
+        style={[styles.buttonLabel, asking && styles.askingLabel, { color: ink }]}
+        numberOfLines={2}
+        android_hyphenationFrequency="normal"
+      >
+        {asking ? ask : label}
       </Text>
     </TouchableOpacity>
   );
