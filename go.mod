@@ -11,7 +11,7 @@ require (
 	github.com/atotto/clipboard v0.1.4
 	github.com/bodgit/sevenzip v1.6.5
 	github.com/coder/websocket v1.8.17
-	github.com/dop251/goja v0.0.0-20261218234239-9cb56fad7b37
+	github.com/dop251/goja v0.0.0-20261220122146-9812e7653544
 	github.com/dsnet/compress v0.0.2-0.20230904184137-39efe44ab707
 	github.com/go-ole/go-ole v1.3.0
 	github.com/google/pprof v0.0.0-20261016150608-1facf8f91b50
