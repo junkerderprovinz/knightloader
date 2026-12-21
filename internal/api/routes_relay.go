@@ -322,8 +322,9 @@ func machineHost(r *http.Request, host string) bool {
 // a reset.
 func servesKey(a *app.App, key string) bool {
 	var served []string
+	// Whoever holds the pairing's phrase is in the fortress of it as well.
 	if secret := groupSecret(a); secret != nil {
-		served = append(served, federation.Domain.GroupKey(secret))
+		served = append(served, federation.Domain.GroupKey(secret), fortress.Domain.GroupKey(secret))
 	}
 	if previous, _ := previousPhrase(a); previous != nil {
 		served = append(served, federation.Domain.GroupKey(previous))
@@ -415,11 +416,21 @@ func regroup(a *app.App, change func() error) error {
 		}
 		var g federation.GroupView
 		var err error
-		if secret := fortressSecret(a); secret != nil {
-			g, err = openFortress(a, secret)
-		} else if pg, perr := openPhraseGroup(a, a.Discovery()); pg != nil {
-			g, err = beside(a, pg), perr
-		} else {
+		secret, own := heldPhrase(a)
+		moving, _ := previousPhrase(a)
+		switch {
+		case secret != nil && steppedOut(a):
+			g, err = openPairingAlone(a, secret, own)
+		// While the group moves to a new phrase it hands that to the members
+		// still on the old one as the group, and comes into the fortress
+		// once they followed.
+		case secret != nil && (!own || moving == nil):
+			g, err = openFortress(a, secret, own)
+		default:
+			pg, perr := openPhraseGroup(a, a.Discovery())
+			if pg != nil {
+				g = beside(a, pg)
+			}
 			err = perr
 		}
 		if changeErr != nil {
@@ -474,14 +485,22 @@ func openPhraseGroup(a *app.App, network *lan.Service) (*group.Group, error) {
 	if err != nil {
 		return nil, err
 	}
-	if len(kept) == 0 {
-		if old, ok := a.Federation.OldGroup(); ok {
-			if err := g.Import(old); err != nil {
-				log.Printf("relay: could not keep the group this instance was in before the update: %v", err)
-			}
+	takeOverOldGroup(a, g, kept)
+	return g, nil
+}
+
+// takeOverOldGroup has g, whose store held kept before it opened, take over
+// what group.json holds from releases before kit/group, when it is the first
+// group opened here.
+func takeOverOldGroup(a *app.App, g *group.Group, kept []byte) {
+	if len(kept) > 0 {
+		return
+	}
+	if old, ok := a.Federation.OldGroup(); ok {
+		if err := g.Import(old); err != nil {
+			log.Printf("relay: could not keep the group this instance was in before the update: %v", err)
 		}
 	}
-	return g, nil
 }
 
 // leaveWhenTakenOut leaves the group on secret once another instance took

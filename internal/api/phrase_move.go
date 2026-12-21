@@ -284,6 +284,9 @@ func (g *movedGroup) moveOn() bool {
 			}
 		}
 		forgetPreviousPhrase(g.a)
+		// With nobody left to hand the new phrase to, the group comes into
+		// the fortress of it.
+		go applyRelay(g.a)
 		return true
 	}
 	secret := groupSecret(g.a)

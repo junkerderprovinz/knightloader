@@ -540,10 +540,10 @@ func TestServingARelayFromInsideAnInstance(t *testing.T) {
 		t.Errorf("proxy = %d %s, want the sibling's own fixed answer", status, body)
 	}
 
-	// This instance's own client and the sibling's.
+	// This instance's pairing and fortress, and the sibling.
 	_, cfg := getRelayConfig(t, srv.URL)
-	if !cfg.Serve || cfg.ServeClients != 2 {
-		t.Errorf("config = %+v, want serve=true and 2 connected clients", cfg)
+	if !cfg.Serve || cfg.ServeClients != 3 {
+		t.Errorf("config = %+v, want serve=true and 3 connected clients", cfg)
 	}
 }
 
@@ -614,7 +614,8 @@ func TestAServedRelayAdmitsTheInstancesPhraseGroup(t *testing.T) {
 	deadline := time.Now().Add(5 * time.Second)
 	for {
 		_, cfg := getRelayConfig(t, srv.URL)
-		if cfg.ServeClients == 2 && len(a.Federation.GroupMembers()) == 1 {
+		// This instance dials as its pairing and as its fortress.
+		if cfg.ServeClients == 3 && len(a.Federation.GroupMembers()) == 1 {
 			return
 		}
 		if time.Now().After(deadline) {
