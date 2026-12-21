@@ -11,7 +11,6 @@ import type { ServerConnection } from '../api/types';
 import { chosenDeviceName, modelName, setDeviceName } from '../api/deviceName';
 import { ownFingerprint } from '../storage/relayIdentity';
 import { useAppearance } from '../theme/AppearanceContext';
-import { useScreenTop } from '../theme/layout';
 import { useConfirm, useMotion, useShake } from '../theme/MotionContext';
 import { MOTION_LEVELS, stormTap, type Motion } from '../theme/motion';
 import {
@@ -79,6 +78,7 @@ import IconBadge, {
   WindowsMark,
   ZipMark,
 } from '../components/IconBadge';
+import { SubHead } from '../components/shell';
 import { InfoTip } from '../components/InfoTip';
 import { KnightAppLock } from '../../modules/app-lock';
 import { setAppLock, useAppLockSetting } from '../lock/lockSetting';
@@ -250,7 +250,6 @@ export default function SettingsScreen({
     followInstance,
     snapshotAsLocal,
   } = useAppearance();
-  const top = useScreenTop();
 
   /** The hidden stone light, found and offered by the leaf's rule. */
   const [stoneFound, setStoneFound] = useState(false);
@@ -458,15 +457,7 @@ export default function SettingsScreen({
 
   return (
     <MovingScroll style={{ backgroundColor: c.bg }} contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
-      <View style={[styles.topBar, { paddingTop: top }]}>
-        {/* A square badge, the one the overview's top bar uses, rather than a
-            bare chevron: a single glyph makes the touchable about 12 by 22
-            points against the 44 both platforms' guidelines call the minimum.
-            hitSlop is not the fix, since it widens the target invisibly while
-            the thing on screen stays a hairline. */}
-        <IconBadge icon={<Back color={c.textSub} />} onPress={onBack} accessibilityLabel={t('settings.back')} />
-        <Text style={[styles.title, { color: c.text }]}>{t('settings.title')}</Text>
-      </View>
+      <SubHead title={t('settings.title')} onBack={onBack} />
 
       {/* Each card owns a rainbow position, 0-based in page order, the same
           equal-member set the web UI's settings cards form. Without the mode
@@ -1255,8 +1246,6 @@ const capped = { width: '100%' as const, maxWidth: 640, alignSelf: 'center' as c
 
 const styles = StyleSheet.create({
   container: { ...capped, paddingHorizontal: 16, paddingBottom: 32 },
-  topBar: { paddingBottom: 4, flexDirection: 'row', alignItems: 'center', gap: 12 },
-  title: { fontSize: TYPE.status, fontWeight: '600' },
   // Half-muted and centred: something to look for rather than something that
   // competes for attention.
   aboutText: { fontSize: TYPE.body, lineHeight: 20, marginBottom: 8 },

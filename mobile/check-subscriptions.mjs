@@ -412,6 +412,7 @@ const view = {
     Trash: 'Trash',
   },
   '../components/InfoTip': { InfoTip: 'InfoTip' },
+  '../components/shell': { SubHead: 'SubHead' },
   '../components/ConfirmDialog': { ConfirmDialog: 'ConfirmDialog' },
   '../components/Moving': { MovingScroll: 'MovingScroll', NoArrival: 'NoArrival' },
   '../components/Text': { Text: 'Text', TextInput: 'TextInput' },

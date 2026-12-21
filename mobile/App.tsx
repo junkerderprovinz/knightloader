@@ -452,7 +452,7 @@ function Shell() {
                 </Stack.Screen>
 
                 <Stack.Screen name="Captchas">
-                  {({ navigation }) => (conn ? <CaptchasScreen conn={conn} onBack={() => navigation.goBack()} /> : null)}
+                  {({ navigation }) => (conn ? <CaptchasScreen conn={conn} onOpenSettings={() => navigation.navigate('Settings')} /> : null)}
                 </Stack.Screen>
 
                 <Stack.Screen name="Settings">

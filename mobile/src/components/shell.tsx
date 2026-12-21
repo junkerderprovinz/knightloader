@@ -97,11 +97,14 @@ export function AppHead({
  *  title needs one, and the page's tools. */
 export function SubHead({
   title,
+  sub,
   info,
   tools,
   onBack,
 }: {
   title: string;
+  /** What the page belongs to, such as the instance whose subscriptions it lists. */
+  sub?: string;
   info?: string;
   tools?: ReactNode;
   onBack: () => void;
@@ -112,9 +115,16 @@ export function SubHead({
   return (
     <View style={[styles.subhead, { paddingTop: top - HEAD_LIFT, backgroundColor: c.bg }]}>
       <HeadIcon glyph="back" label={t('settings.back')} onPress={onBack} size={20} />
-      <Text style={[styles.subTitle, { color: c.text }]} numberOfLines={2}>
-        {title}
-      </Text>
+      <View style={styles.subText}>
+        <Text style={[styles.subTitle, { color: c.text }]} numberOfLines={2}>
+          {title}
+        </Text>
+        {sub ? (
+          <Text style={[styles.subSub, { color: c.textMuted }]} numberOfLines={1}>
+            {sub}
+          </Text>
+        ) : null}
+      </View>
       {info ? <InfoTip text={info} /> : null}
       <View style={styles.tools}>{tools}</View>
     </View>
@@ -345,6 +355,8 @@ const styles = StyleSheet.create({
   headText: { flex: 1, minWidth: 0 },
   appTitle: { fontSize: 26, lineHeight: 31, fontWeight: '600', letterSpacing: -0.26 },
   subhead: { minHeight: 48, flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 8, paddingBottom: 4 },
+  subText: { flexShrink: 1, minWidth: 0 },
+  subSub: { fontSize: TYPE.subline },
   subTitle: { flexShrink: 1, fontSize: 18, lineHeight: 23, fontWeight: '600', letterSpacing: -0.18 },
   tools: { marginStart: 'auto', flexDirection: 'row', alignItems: 'center' },
   shell: { paddingHorizontal: 8, paddingBottom: 8 },
