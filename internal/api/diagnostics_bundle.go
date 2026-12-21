@@ -15,9 +15,6 @@ import (
 	"github.com/junkerderprovinz/knightloader/internal/logring"
 )
 
-// diagLogCap bounds the log member, which zips to a fraction of it.
-const diagLogCap = 1 << 20
-
 // diagFile is one member of the bundle.
 type diagFile struct {
 	Name string
@@ -112,11 +109,7 @@ func buildBundle(a *app.App) []diagFile {
 	})
 	add("ownership.json", map[string]any{"ownership": d.Ownership, "folders": d.OwnedFolders})
 
-	logText := facts.mask.apply(core.RedactText(strings.Join(logring.Lines(), "\n") + "\n"))
-	if len(logText) > diagLogCap {
-		logText = "[older output dropped]\n" + logText[len(logText)-diagLogCap:]
-	}
-	text("log.txt", logText)
+	text("log.txt", facts.mask.apply(core.RedactText(strings.Join(logring.Lines(), "\n")+"\n")))
 
 	body := files
 	files = []diagFile{{Name: "summary.md", Data: []byte(facts.summaryText())}}

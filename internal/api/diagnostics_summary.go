@@ -2,7 +2,6 @@ package api
 
 import (
 	"fmt"
-	"net/http"
 	"runtime"
 	"strconv"
 	"strings"
@@ -285,13 +284,4 @@ func joinSet(parts ...string) string {
 
 func joinSpace(parts ...string) string {
 	return strings.Join(strings.Fields(strings.Join(parts, " ")), " ")
-}
-
-// serveDiagnosticsSummary answers with summary.md alone, over a shorter CPU
-// window, for the copy button beside the download.
-func serveDiagnosticsSummary(a *app.App) http.HandlerFunc {
-	return func(w http.ResponseWriter, r *http.Request) {
-		f := gatherFacts(a, diagSummaryWindow)
-		writeJSON(w, map[string]string{"summary": f.summaryText()})
-	}
 }

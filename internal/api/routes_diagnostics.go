@@ -101,9 +101,6 @@ func registerDiagnostics(reg *Registry, a *app.App) {
 	reg.Add(http.MethodGet, "/api/diagnostics/bundle",
 		"the bug report as a zip: a summary to paste, the system, the process with a five second CPU profile, the tools, the state, the redacted settings and the recent log",
 		serveDiagnosticsBundle(a))
-	reg.Add(http.MethodGet, "/api/diagnostics/summary",
-		"the short summary from the top of the bug report, to paste into an issue",
-		serveDiagnosticsSummary(a))
 	// A POST because the checks write a test file into every configured
 	// folder, and a GET would fire on any prefetch or link scanner. It is on
 	// neither the relay allowlist nor the federation forwarder, because a
