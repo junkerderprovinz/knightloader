@@ -26,6 +26,7 @@ const server = vi.hoisted(() => ({
   throttled: false,
   calls: [] as string[],
   openRefusal: '',
+  stepOutRefusal: '',
   left: [{ app: '', device: 'Cellar' }] as { app: string; device: string }[],
 }));
 
@@ -78,6 +79,17 @@ vi.mock('../../../lib/api', async (importOriginal) => {
       server.view = { ...server.view, joined: false, phrase: false };
       return server.view;
     },
+    stepOutOfFortress: async () => {
+      server.calls.push('step-out');
+      if (server.stepOutRefusal) throw new actual.ApiError(server.stepOutRefusal);
+      server.view = { ...server.view, joined: false, steppedOut: true };
+      return server.view;
+    },
+    rejoinFortress: async () => {
+      server.calls.push('rejoin');
+      server.view = { ...server.view, joined: true, steppedOut: false };
+      return server.view;
+    },
   };
 });
 
@@ -104,6 +116,8 @@ function state(over: Partial<FortressState> = {}): FortressState {
   };
 }
 const joined = (over: Partial<FortressState> = {}) => state({ joined: true, phrase: true, ...over });
+/** In the fortress the pairing's own phrase puts every paired instance in. */
+const byPairing = (over: Partial<FortressState> = {}) => state({ joined: true, ...over });
 const GROUP = { relayMode: 'project', relayUrl: '', projectRelayUrl: 'wss://parleyport.halleluja.design/relay/connect' } as ConnectInfo;
 
 /** The section with the page's state around it, so an answer reaches it, and
@@ -145,6 +159,7 @@ beforeEach(() => {
   server.join = null;
   server.throttled = false;
   server.openRefusal = '';
+  server.stepOutRefusal = '';
   server.left = [{ app: '', device: 'Cellar' }];
   server.calls.length = 0;
   toasts.length = 0;
@@ -464,10 +479,53 @@ describe('FortressSection', () => {
   });
 
   it('offers neither showing nor changing a phrase KnightLoader does not keep', async () => {
-    await draw(joined({ phrase: false }));
+    await draw(byPairing());
     expect(hook('show')).toBeNull();
     expect(hook('open-change')).toBeNull();
-    expect(hook('open-leave')).toBeTruthy();
+  });
+
+  it('steps out of the fortress of the pairing on the second press of Leave fortress', async () => {
+    await draw(byPairing());
+    const card = document.querySelector('[data-glim="FortressPairing"]')!;
+    expect(card.textContent).toContain('Your fortress');
+    expect(card.textContent).toContain('In');
+    expect(hook('open-leave')).toBeNull();
+    await press('stepOut');
+    expect(server.calls).toEqual([]);
+    expect(hook('stepOut')!.textContent).toContain('Really leave?');
+    await press('stepOut');
+    expect(server.calls).toEqual(['step-out', 'refresh']);
+    expect(card.textContent).toContain('Stepped out');
+    expect(hook('stepOut')).toBeNull();
+    expect(document.querySelector('#fortress-device')).toBeNull();
+  });
+
+  it('rejoins from the pairing card without the phrase', async () => {
+    await draw(byPairing({ joined: false, steppedOut: true }));
+    const card = document.querySelector('[data-glim="FortressPairing"]')!;
+    expect(card.textContent).toContain('Stepped out');
+    expect(document.querySelector('[data-glim="Fortress"]')!.textContent).toContain('Stepped out of the fortress');
+    await act(async () => card.querySelector<HTMLElement>('[data-fortress="rejoin"]')!.click());
+    await settle();
+    expect(server.calls).toEqual(['rejoin', 'refresh']);
+    expect(hook('stepOut')).toBeTruthy();
+  });
+
+  it('rejoins from the Fortress card that says KnightLoader stepped out', async () => {
+    await draw(byPairing({ joined: false, steppedOut: true }));
+    expect(hook('open-join')).toBeNull();
+    await act(async () => hook('out')!.querySelector<HTMLElement>('[data-fortress="rejoin"]')!.click());
+    await settle();
+    expect(server.calls).toEqual(['rejoin', 'refresh']);
+  });
+
+  it('says why stepping out failed and stays in', async () => {
+    server.stepOutRefusal = 'the fortress is busy';
+    await draw(byPairing());
+    await press('stepOut');
+    await press('stepOut');
+    expect(alertText()).toBe('the fortress is busy');
+    expect(hook('stepOut')).toBeTruthy();
   });
 
   it('asks before another app goes, then offers the new phrase behind the password', async () => {

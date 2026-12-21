@@ -29,7 +29,7 @@ const USED = [
   'IconSignOut', 'IconInfo', 'IconHelp', 'IconMore', 'IconMenu', 'IconSave', 'IconCompact',
   'IconBack', 'IconForward', 'IconLatest', 'IconFirst', 'IconMoveUp', 'IconMoveDown',
   'IconMove', 'IconExpand', 'IconCollapse', 'IconSelectAll', 'IconClearSelection',
-  'IconKeepBoth',
+  'IconConflict', 'IconKeepBoth',
   'IconMerge', 'IconFilter', 'IconPin', 'IconPriority', 'IconGrip', 'IconExternalLink',
   'IconWarning', 'IconBolt', 'IconSendTest', 'IconShieldOn', 'IconShieldOff',
   'IconCompressAuto', 'IconCode', 'IconMoon', 'IconSun', 'IconThemeSystem',

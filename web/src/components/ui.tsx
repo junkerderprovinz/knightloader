@@ -367,7 +367,7 @@ export function ConfirmButton({
         verb={verb}
         question={question}
         text={text}
-        fit
+        tone={tone}
         compact={compact}
         disabled={disabled}
         className={tone === 'neutral' ? 'glim-confirm-button--quiet' : undefined}

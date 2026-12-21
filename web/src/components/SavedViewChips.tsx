@@ -7,7 +7,7 @@ import { useT } from '../lib/i18n';
 import { IconBadge } from './ui';
 import { FoldChip, Tabs } from './Tabs';
 import { ContextMenu, anchorBelow, useContextMenu, type MenuItem } from './ContextMenu';
-import { ViewDeleteDialog, ViewNameDialog } from './SavedViewDialog';
+import { ViewNameDialog } from './SavedViewDialog';
 import { MAX_VIEWS, useSavedViews } from '../lib/savedViews';
 import {
   NO_NARROWING,
@@ -19,7 +19,7 @@ import {
 import type { QuickFilterId } from './ListToolbar';
 import { IconPencil, IconPin, IconTrash } from '../lib/icons';
 
-type Open = { kind: 'save' } | { kind: 'rename'; view: SavedView } | { kind: 'delete'; view: SavedView };
+type Open = { kind: 'save' } | { kind: 'rename'; view: SavedView };
 
 export function SavedViewChips({
   profile,
@@ -68,7 +68,8 @@ export function SavedViewChips({
     menu.openAt(anchorBelow(el), el ?? undefined);
   }
 
-  // One entry per view, each with a rename and delete submenu.
+  // One entry per view, each with a rename and delete submenu. A view is
+  // neither undone nor deleted often, so Delete asks in its row first.
   const items: MenuItem[] = views.map((v) => ({
     id: v.id,
     label: v.name,
@@ -89,7 +90,8 @@ export function SavedViewChips({
             id: `${v.id}:delete`,
             label: t('views.delete'),
             icon: <IconTrash />,
-            onSelect: () => setOpen({ kind: 'delete', view: v }),
+            ask: { verb: 'delete' },
+            onSelect: () => remove(v.id),
           },
         ],
       },
@@ -228,16 +230,6 @@ export function SavedViewChips({
           duplicates="reject"
           onConfirm={(name) => {
             rename(open.view.id, name);
-            setOpen(null);
-          }}
-          onClose={() => setOpen(null)}
-        />
-      )}
-      {open?.kind === 'delete' && (
-        <ViewDeleteDialog
-          view={open.view}
-          onConfirm={() => {
-            remove(open.view.id);
             setOpen(null);
           }}
           onClose={() => setOpen(null)}

@@ -89,13 +89,17 @@ func TestAFailedProbeLeavesItsReasonOnThePickerRows(t *testing.T) {
 	const url = "https://youtube.com/watch?v=gone0000001"
 	a.AddLinks([]string{url}, "")
 	<-done
-	waitFor(t, "the reason on the video row", func() bool {
+	// The boot's backfill can probe the video row before the other rows
+	// exist, so the wait covers both pickers.
+	waitFor(t, "the reason on the video and audio rows", func() bool {
+		marked := 0
 		for _, x := range tasksSharingURL(a, url) {
-			if kind, _ := variantDecode(x.Variant); kind == ytdlp.VariantVideo {
-				return x.ProbeError != ""
+			kind, _ := variantDecode(x.Variant)
+			if (kind == ytdlp.VariantVideo || kind == ytdlp.VariantAudio) && x.ProbeError != "" {
+				marked++
 			}
 		}
-		return false
+		return marked == 2
 	})
 	for _, x := range tasksSharingURL(a, url) {
 		kind, _ := variantDecode(x.Variant)

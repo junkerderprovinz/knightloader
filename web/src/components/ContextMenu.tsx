@@ -2,8 +2,11 @@
 // callers supplying groups of items. Every panel, the menu and each open
 // submenu, renders into <body> as a sibling so no overflow above can clip it,
 // and is placed against the viewport. The rows are GlimStone's own
-// (.glim-menu, menuRowView), so they light up as its menus do.
-import { focusFirstMenuRow, menuRowView } from '@glimstone/core';
+// (.glim-menu, menuRowView), so they light up as its menus do. A row with
+// `ask` asks in place on its first press, as a ConfirmButton does, and runs on
+// the second.
+import { focusFirstMenuRow, menuQuestion, menuRowView, watchArmed, type ConfirmAsk } from '@glimstone/core';
+import { componentText } from '@glimstone/core/componentTexts';
 import {
   createContext,
   Fragment,
@@ -16,6 +19,7 @@ import {
   type ReactNode,
 } from 'react';
 import { createPortal } from 'react-dom';
+import { useT } from '../lib/i18n';
 import { IconCheck, IconExpand } from '../lib/icons';
 
 /** Where the menu was asked for, in viewport coordinates. */
@@ -38,9 +42,11 @@ export interface MenuItem {
   shortcut?: string;
   /** A figure at the row's end, such as how many rows the entry acts on. */
   count?: number;
-  // No `danger` flag: a destructive entry looks like its neighbours, and the
-  // dialog it opens does the warning.
+  // No `danger` flag: a destructive entry looks like its neighbours until it
+  // asks, or the dialog it opens does the warning.
   disabled?: boolean;
+  /** For an action that cannot be undone: the first press turns the row into the question and the second runs it. */
+  ask?: ConfirmAsk;
   /**
    * Marks the current value in a submenu of choices. Setting it at all turns
    * the group into a radio set, or into checkboxes in a group of `many`; it is
@@ -224,7 +230,10 @@ function Panel({
   const itemRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const [pos, setPos] = useState<{ top: number; left: number } | null>(null);
   const [sub, setSub] = useState<OpenSub | null>(null);
+  // The id of the row that asks right now.
+  const [asking, setAsking] = useState<string | null>(null);
   const panels = useContext(PanelsCtx);
+  const { lang } = useT();
 
   // Empty groups are dropped here so callers need not check.
   const shown = groups.filter((g) => g.items.length > 0);
@@ -298,6 +307,15 @@ function Panel({
     top = Math.max(MARGIN, Math.min(top, window.innerHeight - height - MARGIN));
     setPos({ top, left });
   }, [spot.x, spot.y, spot.flipAt, spot.above, flat.length]);
+
+  useLayoutEffect(() => {
+    if (asking === null) return;
+    const row = itemRefs.current[flat.findIndex((x) => x.id === asking)];
+    if (!row) return;
+    row.focus();
+    return watchArmed(row, () => setAsking(null));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [asking]);
 
   // Once per open, so the arrow keys work at once; re-running on a changed
   // firstEnabled would pull focus back to the top mid-navigation. A menu the
@@ -436,6 +454,7 @@ function Panel({
                   index++;
                   const i = index;
                   const nested = !!item.submenu;
+                  const asks = asking === item.id;
                   const view = menuRowView({
                     label: item.label,
                     glyph: item.icon,
@@ -474,11 +493,17 @@ function Panel({
                           item.onSelect?.();
                           return;
                         }
+                        if (item.ask && !asks) {
+                          setAsking(item.id);
+                          return;
+                        }
                         // Closed first, so a dialog the entry opens is not covered.
                         onClose();
                         item.onSelect?.();
                       }}
-                      className={view.current ? 'glim-menu-item glim-menu-item--current' : 'glim-menu-item'}
+                      className={['glim-menu-item', view.current && 'glim-menu-item--current', asks && 'glim-menu-item--asking']
+                        .filter(Boolean)
+                        .join(' ')}
                     >
                       {view.lead === 'box' ? (
                         <span className="glim-checkbox-box" aria-hidden>
@@ -491,8 +516,10 @@ function Panel({
                           </span>
                         )
                       )}
-                      <span className="glim-menu-label">{item.label}</span>
-                      {view.detail && <span className="glim-menu-detail">{item.detail}</span>}
+                      <span className="glim-menu-label">
+                        {asks ? menuQuestion({ label: item.label, ask: { text: componentText(lang).confirmButton, ...item.ask } }) : item.label}
+                      </span>
+                      {view.detail && !asks && <span className="glim-menu-detail">{item.detail}</span>}
                       {view.end === 'submenu' && (
                         <span className="glim-menu-end glim-menu-caret" aria-hidden>
                           <IconExpand tight />
@@ -503,8 +530,8 @@ function Panel({
                           <IconCheck tight width={14} height={14} />
                         </span>
                       )}
-                      {view.end === 'shortcut' && <kbd className="glim-kbd glim-menu-end">{item.shortcut}</kbd>}
-                      {view.end === 'count' && <span className="glim-menu-end glim-menu-count glim-num">{item.count}</span>}
+                      {view.end === 'shortcut' && !asks && <kbd className="glim-kbd glim-menu-end">{item.shortcut}</kbd>}
+                      {view.end === 'count' && !asks && <span className="glim-menu-end glim-menu-count glim-num">{item.count}</span>}
                     </button>
                   );
                 })}

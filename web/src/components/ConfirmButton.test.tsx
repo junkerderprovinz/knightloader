@@ -91,3 +91,16 @@ it('rests like the buttons beside it and fills only as a window\'s answer', asyn
   await draw(() => {}, { tone: 'accent' });
   expect(button().classList.contains('glim-confirm-button--quiet')).toBe(false);
 });
+
+it("rests in GlimStone's neutral tone and turns to the accent only once it asks", async () => {
+  await draw(() => {});
+  expect(button().classList.contains('glim-btn--neutral')).toBe(true);
+  expect(button().classList.contains('glim-btn--accent')).toBe(false);
+  act(() => button().click());
+  expect(button().classList.contains('glim-btn--accent')).toBe(true);
+});
+
+it("wears the accent at rest as a window's answer", async () => {
+  await draw(() => {}, { tone: 'accent' });
+  expect(button().classList.contains('glim-btn--accent')).toBe(true);
+});
