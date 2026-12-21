@@ -43,6 +43,8 @@ Firefox Add-ons and the app to Google Play, each only when it changed.
 - **Open a paired instance in a window.** On the Instances page, Open shows the whole interface of another instance in a window, also when that instance is only reachable through the relay or Yggdrasil.
 - **The same window on the phone.** The Android app opens any instance of your group the same way. The instance needs a sign-in password for that, so a lost phone does not open it.
 - **Thirteen more file hosters without JDownloader.** KnightLoader now downloads from 4shared, BuzzHeavier, FileCat, Filemail, Files.fm, FuckingFast, ModDB, Nexus Mods, pCloud, Smash, TransferNow, transfer.it and UploadHaven itself. Nexus Mods needs the API key of a premium account.
+- **Every paired instance stands in the fortress.** An instance you pair joins the fortress of its pairing phrase by itself, and instances paired earlier join with the update. Leave fortress asks "Really leave?" on the second press, and Join again brings the instance back.
+- **A fuller bug report.** The Bug report button on the Help card under Settings, Info downloads a ZIP with a short summary, the system, the process with a CPU profile, the tools, the state of pairing, fortress and downloads, the settings without any password and the latest log lines. Summary beside it copies the short summary for pasting into the issue.
 - **Removing a download looks for its files first.** If some are still on disk, a window says how many and how big they are, and you choose whether they go too. If none are left, the row goes at once and you can undo it. The Android app asks the same way, so an approved phone can now delete files.
 
 ### Design
@@ -63,6 +65,7 @@ Firefox Add-ons and the app to Google Play, each only when it changed.
 
 - **New files in a MEGA folder show up.** When you paste a folder link again, KnightLoader asks MEGA for the current files. It used to keep the first list for ten minutes, so files added in between were missing.
 - **The bug report button without its white ring.** The ring belonged to the dot that marks something new.
+- **Videos on the phone play to the end.** The Android app could close the connection to its player before the last bytes went out, so a video stopped short of its end.
 
 ## [3.1.6] - 2026-12-19
 

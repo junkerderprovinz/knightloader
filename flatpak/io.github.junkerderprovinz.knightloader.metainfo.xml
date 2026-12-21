@@ -81,7 +81,7 @@
   <releases>
     <release version="3.1.7" date="2026-12-20">
       <description>
-        <p>Opens your paired instances in a window, downloads from thirteen more file hosters such as 4shared, pCloud and Smash without JDownloader, and asks about the files when you remove a download.</p>
+        <p>Opens your paired instances in a window, puts every paired instance in the fortress, downloads from thirteen more file hosters such as 4shared, pCloud and Smash without JDownloader, asks about the files when you remove a download and writes a fuller bug report.</p>
       </description>
     </release>
     <release version="3.1.6" date="2026-12-19">
