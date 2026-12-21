@@ -1231,7 +1231,7 @@ body {
   text-transform: none;
   font-weight: var(--font-weight-regular);
   text-align: start;
-  white-space: normal;
+  white-space: pre-line;
   animation: glim-fade-in var(--motion-fade-dur) var(--motion-ease);
 }
 
@@ -2620,4 +2620,96 @@ a.glim-version-number {
   justify-content: flex-end;
   gap: var(--space-6);
   margin-inline-start: auto;
+}
+
+/* Browsers without relative colours, such as Chromium before 119 and Firefox
+   before 128, drop every colour above that is mixed from another, which leaves
+   cards clear and text in the browser's own colour. Each of those rules stands
+   here once more with plain values, GlimStone's own. The stone is the default
+   accent's whatever the tone. */
+@supports not (color: oklch(from red l c h)) {
+  :root,
+  [data-theme] {
+    --stone-ground: light-dark(#f8f7f3, #13100b);
+    --stone-sidebar: light-dark(#fefdfb, #1c1914);
+    --stone-surface: light-dark(#fefefd, #201e18);
+    --stone-surface2: light-dark(#f1f0ec, #2e2b25);
+    --stone-surface3: light-dark(#e1dfdb, #403d37);
+    --stone-hover-raised: light-dark(#d3d1cb, #55524c);
+    --surface-overlay: light-dark(#ffffff, #2a2722);
+    --toggle-off: light-dark(#8e8c86, #716e68);
+    --toggle-knob: light-dark(#ffffff, #181610);
+    --stone-border: light-dark(#e1dfdb, #302e28);
+    --stone-text: light-dark(#181612, #f0eeeb);
+    --stone-text-sub: light-dark(#524f49, #c0bdb8);
+    --stone-text-muted: light-dark(#6c6962, #98958e);
+    --sidebar-text: light-dark(#35332d, #dad7d1);
+    --field-placeholder: light-dark(#524f49, #c0bdb8);
+    --accent-ink: light-dark(var(--accent-ink-light, color-mix(in oklab, var(--accent), black 42%)), var(--accent-ink-dark, color-mix(in oklab, var(--accent), white 25%)));
+  }
+
+  [data-oled] {
+    --stone-ground: light-dark(#f8f7f3, #000000);
+    --stone-sidebar: light-dark(#fefdfb, #1d1a15);
+    --stone-surface: light-dark(#fefefd, #1d1a15);
+    --stone-surface2: light-dark(#f1f0ec, #2b2923);
+    --stone-surface3: light-dark(#e1dfdb, #393630);
+    --stone-hover-raised: light-dark(#d3d1cb, #4c4942);
+    --surface-overlay: light-dark(#ffffff, #2b2923);
+    --stone-border: light-dark(#e1dfdb, #2b2923);
+  }
+
+  @media (prefers-contrast: more) {
+    :root,
+    [data-theme] {
+      --stone-border: light-dark(#716e68, #8f8c85);
+      --stone-text-sub: light-dark(#35332d, #dad7d1);
+      --stone-text-muted: light-dark(#524f49, #c0bdb8);
+      --sidebar-text: light-dark(#181612, #f0eeeb);
+      --field-placeholder: light-dark(#35332d, #dad7d1);
+      --accent-ink: light-dark(var(--accent-ink-light, color-mix(in oklab, var(--accent), black 55%)), var(--accent-ink-dark, color-mix(in oklab, var(--accent), white 50%)));
+    }
+  }
+
+  :root[data-contrast="more"],
+  :root[data-contrast="more"] [data-theme] {
+    --stone-border: light-dark(#716e68, #8f8c85);
+    --stone-text-sub: light-dark(#35332d, #dad7d1);
+    --stone-text-muted: light-dark(#524f49, #c0bdb8);
+    --sidebar-text: light-dark(#181612, #f0eeeb);
+    --field-placeholder: light-dark(#35332d, #dad7d1);
+    --accent-ink: light-dark(var(--accent-ink-light, color-mix(in oklab, var(--accent), black 55%)), var(--accent-ink-dark, color-mix(in oklab, var(--accent), white 50%)));
+  }
+
+  :root,
+  [data-theme],
+  [data-rainbow] .glim-hue,
+  [data-oled],
+  [data-oled][data-rainbow] .glim-hue {
+    --hover: light-dark(color-mix(in oklab, var(--stone-surface3), var(--accent) 10%), color-mix(in oklab, var(--stone-surface2), var(--accent) 10%));
+    --hover-raised: light-dark(color-mix(in oklab, var(--stone-hover-raised), var(--accent) 10%), color-mix(in oklab, var(--stone-surface3), var(--accent) 10%));
+  }
+
+  @layer components {
+    :root :is(.glim-hue-own, .glim-hue-own .glim-hue),
+    :root[data-oled] :is(.glim-hue-own, .glim-hue-own .glim-hue) {
+      --hover: light-dark(color-mix(in oklab, var(--stone-surface3), var(--accent) 10%), color-mix(in oklab, var(--stone-surface2), var(--accent) 10%));
+      --hover-raised: light-dark(color-mix(in oklab, var(--stone-hover-raised), var(--accent) 10%), color-mix(in oklab, var(--stone-surface3), var(--accent) 10%));
+    }
+    .glim-art {
+      --art-accent-shade: light-dark(color-mix(in oklab, var(--accent), color-mix(in oklab, var(--accent-ink), black 20%)), color-mix(in oklab, var(--art-accent) 76%, black));
+    }
+    :where([data-oled]) :where(.glim-brand-tile, .glim-connection-tile, .glim-give-coin--own, .glim-give-network--own) {
+      --tile-edge: transparent;
+    }
+    :where(:root[data-layout="flat"]) :is(.glim-card, .glim-panel) {
+      --stone-surface2: light-dark(#ecebe7, #2e2b25);
+    }
+    :where(:root[data-layout="flat"][data-oled]) :is(.glim-card, .glim-panel) {
+      --stone-surface2: light-dark(#ecebe7, #2b2923);
+    }
+    .glim-avatar--toned {
+      color: light-dark(color-mix(in oklab, var(--avatar-tone), black 18%), var(--avatar-tone));
+    }
+  }
 }
