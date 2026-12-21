@@ -1035,4 +1035,5 @@ export const hu: Dict = {
   'settings.backups': 'Biztonsági mentések',
   'settings.apps': 'Alkalmazások',
   'settings.info': 'Információ',
+  'ask.discard': 'Elveted?',
 };

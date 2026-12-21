@@ -1034,4 +1034,5 @@ export const sk: Dict = {
   'settings.backups': 'Zálohy',
   'settings.apps': 'Aplikácie',
   'settings.info': 'Informácie',
+  'ask.discard': 'Zahodiť?',
 };

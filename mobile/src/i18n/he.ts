@@ -1031,4 +1031,5 @@ export const he: Dict = {
   'settings.backups': 'גיבויים',
   'settings.apps': 'אפליקציות',
   'settings.info': 'מידע',
+  'ask.discard': 'לבטל את השינויים?',
 };

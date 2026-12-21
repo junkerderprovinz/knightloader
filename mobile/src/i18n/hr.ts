@@ -1035,4 +1035,5 @@ export const hr: Dict = {
   'settings.backups': 'Sigurnosne kopije',
   'settings.apps': 'Aplikacije',
   'settings.info': 'Informacije',
+  'ask.discard': 'Odbaciti?',
 };

@@ -1036,4 +1036,5 @@ export const id: Dict = {
   'settings.backups': 'Cadangan',
   'settings.apps': 'Aplikasi',
   'settings.info': 'Info',
+  'ask.discard': 'Buang?',
 };

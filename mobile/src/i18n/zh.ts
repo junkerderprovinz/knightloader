@@ -1018,4 +1018,5 @@ export const zh: Dict = {
   'settings.backups': '备份',
   'settings.apps': '应用',
   'settings.info': '信息',
+  'ask.discard': '放弃更改？',
 };

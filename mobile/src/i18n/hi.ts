@@ -1035,4 +1035,5 @@ export const hi: Dict = {
   'settings.backups': 'बैकअप',
   'settings.apps': 'ऐप्स',
   'settings.info': 'जानकारी',
+  'ask.discard': 'छोड़ दें?',
 };

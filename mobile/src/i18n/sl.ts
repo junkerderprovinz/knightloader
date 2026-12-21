@@ -1035,4 +1035,5 @@ export const sl: Dict = {
   'settings.backups': 'Varnostne kopije',
   'settings.apps': 'Aplikacije',
   'settings.info': 'Informacije',
+  'ask.discard': 'Zavržem?',
 };

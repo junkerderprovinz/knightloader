@@ -1036,6 +1036,7 @@ export const en = {
   'settings.backups': 'Backups',
   'settings.apps': 'Apps',
   'settings.info': 'Info',
+  'ask.discard': 'Discard?',
 } as const;
 
 export type Dict = { [K in keyof typeof en]: string };

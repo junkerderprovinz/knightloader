@@ -1030,4 +1030,5 @@ export const th: Dict = {
   'settings.backups': 'ข้อมูลสำรอง',
   'settings.apps': 'แอป',
   'settings.info': 'ข้อมูล',
+  'ask.discard': 'ทิ้งหรือไม่?',
 };

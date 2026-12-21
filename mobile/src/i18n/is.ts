@@ -1036,4 +1036,5 @@ export const is: Dict = {
   'settings.backups': 'Afrit',
   'settings.apps': 'Forrit',
   'settings.info': 'Upplýsingar',
+  'ask.discard': 'Henda?',
 };

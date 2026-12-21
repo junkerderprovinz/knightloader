@@ -1037,4 +1037,5 @@ export const ca: Dict = {
   'settings.backups': 'Còpies de seguretat',
   'settings.apps': 'Aplicacions',
   'settings.info': 'Informació',
+  'ask.discard': 'Vols descartar-ho?',
 };

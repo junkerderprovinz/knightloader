@@ -1035,4 +1035,5 @@ export const fi: Dict = {
   'settings.backups': 'Varmuuskopiot',
   'settings.apps': 'Sovellukset',
   'settings.info': 'Tietoja',
+  'ask.discard': 'Hylätäänkö?',
 };

@@ -1035,4 +1035,5 @@ export const uk: Dict = {
   'settings.backups': 'Резервні копії',
   'settings.apps': 'Застосунки',
   'settings.info': 'Відомості',
+  'ask.discard': 'Скасувати зміни?',
 };

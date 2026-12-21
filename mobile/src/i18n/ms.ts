@@ -1038,4 +1038,5 @@ export const ms: Dict = {
   'settings.backups': 'Sandaran',
   'settings.apps': 'Aplikasi',
   'settings.info': 'Maklumat',
+  'ask.discard': 'Buang?',
 };

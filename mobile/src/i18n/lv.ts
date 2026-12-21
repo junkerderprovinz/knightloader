@@ -1035,4 +1035,5 @@ export const lv: Dict = {
   'settings.backups': 'Rezerves kopijas',
   'settings.apps': 'Lietotnes',
   'settings.info': 'Informācija',
+  'ask.discard': 'Atmest?',
 };

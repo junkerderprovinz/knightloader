@@ -1023,4 +1023,5 @@ export const ko: Dict = {
   'settings.backups': '백업',
   'settings.apps': '앱',
   'settings.info': '정보',
+  'ask.discard': '버릴까요?',
 };

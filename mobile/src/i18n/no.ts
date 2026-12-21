@@ -1037,4 +1037,5 @@ export const no: Dict = {
   'settings.backups': 'Sikkerhetskopier',
   'settings.apps': 'Apper',
   'settings.info': 'Info',
+  'ask.discard': 'Forkast?',
 };

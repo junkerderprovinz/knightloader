@@ -1036,4 +1036,5 @@ export const da: Dict = {
   'settings.backups': 'Sikkerhedskopier',
   'settings.apps': 'Apps',
   'settings.info': 'Info',
+  'ask.discard': 'Kassér?',
 };

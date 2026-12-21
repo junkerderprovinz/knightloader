@@ -1038,4 +1038,5 @@ export const el: Dict = {
   'settings.backups': 'Αντίγραφα ασφαλείας',
   'settings.apps': 'Εφαρμογές',
   'settings.info': 'Πληροφορίες',
+  'ask.discard': 'Απόρριψη;',
 };

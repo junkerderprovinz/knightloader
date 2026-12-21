@@ -1038,4 +1038,5 @@ export const fr: Dict = {
   'settings.backups': 'Sauvegardes',
   'settings.apps': 'Applications',
   'settings.info': 'Infos',
+  'ask.discard': 'Abandonner ?',
 };

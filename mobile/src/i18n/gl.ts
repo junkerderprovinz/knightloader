@@ -1037,4 +1037,5 @@ export const gl: Dict = {
   'settings.backups': 'Copias de seguranza',
   'settings.apps': 'Aplicacións',
   'settings.info': 'Información',
+  'ask.discard': 'Descartar?',
 };

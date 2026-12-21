@@ -1024,4 +1024,5 @@ export const ja: Dict = {
   'settings.backups': 'バックアップ',
   'settings.apps': 'アプリ',
   'settings.info': '情報',
+  'ask.discard': '破棄しますか？',
 };

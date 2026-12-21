@@ -1035,4 +1035,5 @@ export const fa: Dict = {
   'settings.backups': 'پشتیبان‌ها',
   'settings.apps': 'برنامه‌ها',
   'settings.info': 'اطلاعات',
+  'ask.discard': 'کنار گذاشته شود؟',
 };

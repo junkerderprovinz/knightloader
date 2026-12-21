@@ -1036,4 +1036,5 @@ export const ro: Dict = {
   'settings.backups': 'Copii de rezervă',
   'settings.apps': 'Aplicații',
   'settings.info': 'Informații',
+  'ask.discard': 'Renunți?',
 };

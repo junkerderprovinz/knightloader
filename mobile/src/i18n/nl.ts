@@ -1037,4 +1037,5 @@ export const nl: Dict = {
   'settings.backups': 'Back-ups',
   'settings.apps': 'Apps',
   'settings.info': 'Info',
+  'ask.discard': 'Weggooien?',
 };

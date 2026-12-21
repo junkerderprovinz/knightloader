@@ -23,6 +23,7 @@ export function Sheet({
   info,
   onClose,
   onBack,
+  held = false,
   foot,
   children,
 }: {
@@ -32,6 +33,9 @@ export function Sheet({
   onClose: () => void;
   /** Where the back gesture goes instead of closing, such as out of a submenu. */
   onBack?: () => void;
+  /** Holds unsaved work: a tap beside the sheet, a pull or the back gesture
+   *  leaves it open, and only its own buttons close it. */
+  held?: boolean;
   foot?: ReactNode;
   children: ReactNode;
 }) {
@@ -41,7 +45,8 @@ export function Sheet({
   const insets = useSafeAreaInsets();
   const drop = useRef(new Animated.Value(height)).current;
   // The pull is built once, so it reads what changes through here.
-  const live = useRef({ onClose, motion, height });
+  const live = useRef({ onClose, motion, height, held });
+  live.current = { onClose, motion, height, held };
   // A modal's window is covered by the keyboard instead of resized, so the
   // sheet rises by the keyboard's height itself.
   const [keyboard, setKeyboard] = useState(0);
@@ -53,7 +58,6 @@ export function Sheet({
       hidden.remove();
     };
   }, []);
-  live.current = { onClose, motion, height };
 
   useEffect(() => {
     if (!visible) return;
@@ -62,7 +66,11 @@ export function Sheet({
   }, [visible, drop, height, motion]);
 
   const leave = () => {
-    const { onClose: close, motion: m, height: h } = live.current;
+    const { onClose: close, motion: m, height: h, held: kept } = live.current;
+    if (kept) {
+      settle(drop, 0, m);
+      return;
+    }
     if (m === 'off') {
       close();
       return;

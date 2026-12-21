@@ -1036,4 +1036,5 @@ export const pl: Dict = {
   'settings.backups': 'Kopie zapasowe',
   'settings.apps': 'Aplikacje',
   'settings.info': 'Informacje',
+  'ask.discard': 'Odrzucić?',
 };

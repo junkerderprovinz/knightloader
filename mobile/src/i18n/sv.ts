@@ -1036,4 +1036,5 @@ export const sv: Dict = {
   'settings.backups': 'Säkerhetskopior',
   'settings.apps': 'Appar',
   'settings.info': 'Info',
+  'ask.discard': 'Släng?',
 };

@@ -1035,4 +1035,5 @@ export const et: Dict = {
   'settings.backups': 'Varukoopiad',
   'settings.apps': 'Rakendused',
   'settings.info': 'Teave',
+  'ask.discard': 'Kas loobuda?',
 };

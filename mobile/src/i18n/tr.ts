@@ -1035,4 +1035,5 @@ export const tr: Dict = {
   'settings.backups': 'Yedekler',
   'settings.apps': 'Uygulamalar',
   'settings.info': 'Bilgi',
+  'ask.discard': 'Vazgeçilsin mi?',
 };

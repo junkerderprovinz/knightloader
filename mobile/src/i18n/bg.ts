@@ -1035,4 +1035,5 @@ export const bg: Dict = {
   'settings.backups': 'Резервни копия',
   'settings.apps': 'Приложения',
   'settings.info': 'Информация',
+  'ask.discard': 'Да се отхвърли ли?',
 };

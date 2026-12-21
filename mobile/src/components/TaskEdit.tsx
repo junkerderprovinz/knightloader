@@ -9,6 +9,7 @@ import { errorText } from '../api/client';
 import type { ServerConnection } from '../api/types';
 import {
   editRefusal,
+  edited,
   fetchCategories,
   fetchDownloadFolders,
   movePackage,
@@ -119,8 +120,9 @@ export function categoryOptions(categories: Category[], none: string): { value: 
  * link of it.
  *
  * Only what changed is sent, so a box a package's links disagree on opens
- * empty and leaves each link its own value. A press beside the window does not
- * close it, since that would throw away what was typed.
+ * empty and leaves each link its own value. Once something is typed, a press
+ * beside the sheet or a pull leaves it open and Cancel asks first, since
+ * either would throw that away.
  */
 export function TaskEdit({
   conn,
@@ -206,6 +208,7 @@ export function TaskEdit({
   const note = link ? renameNote(link) : null;
   const mixed = (k: EditDraft['mixed'][number]) => (start.mixed.includes(k) ? t('edit.mixed') : undefined);
   const hidden = t('edit.passwordHidden');
+  const changed = edited(start, draft);
   const others = packages.filter((p) => p !== '' && p !== (link?.package ?? '')).slice(0, 12);
 
   return (
@@ -213,9 +216,17 @@ export function TaskEdit({
       visible
       title={t('edit.title')}
       onClose={onClose}
+      held={changed}
       foot={
         <View style={styles.actions}>
-          <GlimButton tone="quiet" grow label={t('edit.cancel')} icon={(ink) => <Cross color={ink} />} onPress={onClose} />
+          <GlimButton
+            tone="quiet"
+            grow
+            label={t('edit.cancel')}
+            ask={changed ? t('ask.discard') : undefined}
+            icon={(ink) => <Cross color={ink} />}
+            onPress={onClose}
+          />
           <GlimButton grow label={t('edit.save')} icon={(ink) => <Check color={ink} />} busy={busy} onPress={save} />
         </View>
       }

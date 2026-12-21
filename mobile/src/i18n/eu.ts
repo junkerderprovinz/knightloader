@@ -1038,4 +1038,5 @@ export const eu: Dict = {
   'settings.backups': 'Babeskopiak',
   'settings.apps': 'Aplikazioak',
   'settings.info': 'Informazioa',
+  'ask.discard': 'Baztertu?',
 };

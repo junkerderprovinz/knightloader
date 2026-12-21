@@ -1035,4 +1035,5 @@ export const vi: Dict = {
   'settings.backups': 'Sao lưu',
   'settings.apps': 'Ứng dụng',
   'settings.info': 'Thông tin',
+  'ask.discard': 'Bỏ thay đổi?',
 };

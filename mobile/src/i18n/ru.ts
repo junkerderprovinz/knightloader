@@ -1035,4 +1035,5 @@ export const ru: Dict = {
   'settings.backups': 'Резервные копии',
   'settings.apps': 'Приложения',
   'settings.info': 'Сведения',
+  'ask.discard': 'Отменить изменения?',
 };

@@ -1035,4 +1035,5 @@ export const lt: Dict = {
   'settings.backups': 'Atsarginės kopijos',
   'settings.apps': 'Programėlės',
   'settings.info': 'Informacija',
+  'ask.discard': 'Atmesti?',
 };

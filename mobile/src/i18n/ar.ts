@@ -1032,4 +1032,5 @@ export const ar: Dict = {
   'settings.backups': 'النسخ الاحتياطية',
   'settings.apps': 'التطبيقات',
   'settings.info': 'معلومات',
+  'ask.discard': 'هل تريد التجاهل؟',
 };

@@ -1037,4 +1037,5 @@ export const it: Dict = {
   'settings.backups': 'Backup',
   'settings.apps': 'App',
   'settings.info': 'Info',
+  'ask.discard': 'Scartare?',
 };
