@@ -50,6 +50,34 @@ expect('so is its captcha list', r.onScreen('Captchas', 'c1'), 'c1');
 expect('the overview shows no instance', r.onScreen('Connections', 'c1'), null);
 expect('nor do the settings', r.onScreen('Settings', 'c1'), null);
 
+// The tab bar: each tab lands on its screen with the overview still below
+// the instance, so Back keeps going where it went before.
+const tabbed = (state, to) => {
+  const step = r.tabStep(r.tabOf(state.routes[state.index].name, state.routes[state.index].params?.tab), to);
+  if (step.kind === 'popTo') return act(state, StackActions.popTo(step.name, step.params));
+  if (step.kind === 'push') return act(state, StackActions.push(step.name, step.params));
+  if (step.kind === 'reset') return act(state, CommonActions.reset(step.state));
+  return act(state, { ...CommonActions.setParams(step.params), source: state.routes[state.index].key });
+};
+const shown = (state) => [names(state), state.routes[state.index].params?.tab ?? 'downloads'];
+
+state = start(r.instanceStack());
+state = tabbed(state, 'Collector');
+expect('the collector tab turns the same screen over', shown(state), [['Connections', 'Downloads'], 'collector']);
+state = tabbed(state, 'Downloads');
+expect('and the downloads tab turns it back', shown(state), [['Connections', 'Downloads'], 'downloads']);
+state = tabbed(state, 'Captchas');
+expect('the captcha tab opens the list over the downloads', names(state), ['Connections', 'Downloads', 'Captchas']);
+state = tabbed(state, 'Collector');
+expect('a tab from the captchas goes back down to the collector', shown(state), [['Connections', 'Downloads'], 'collector']);
+state = tabbed(state, 'Connections');
+expect('the overview tab leaves the instance', names(state), ['Connections']);
+state = tabbed(state, 'Downloads');
+expect('the downloads tab opens the instance again over the overview', names(state), ['Connections', 'Downloads']);
+state = tabbed(start({ index: 0, routes: [{ name: 'Connections' }] }), 'Captchas');
+expect('the captcha tab from the overview opens the list over its instance', names(state), ['Connections', 'Downloads', 'Captchas']);
+expect('the settings belong to no tab', r.tabOf('Settings'), null);
+
 if (problems.length) {
   console.error('Where Back goes:\n' + problems.map((p) => '  ' + p).join('\n'));
   process.exit(1);

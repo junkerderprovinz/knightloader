@@ -104,6 +104,8 @@ const screen = mount(() =>
     onSwitchConnection() {},
     onOpenCaptchas() {},
     onReached: () => reached++,
+    onTab() {},
+    onCounts() {},
   }),
 );
 const words = () => screen.shown().words;

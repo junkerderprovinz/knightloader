@@ -9,7 +9,8 @@ import PackageList from '../components/PackageList';
 import { useTaskActions } from '../components/TaskActions';
 import { TaskEdit } from '../components/TaskEdit';
 import type { EditTarget } from '../api/taskEdit';
-import { GlimButton, WellSelector } from '../components/glim';
+import { GlimButton } from '../components/glim';
+import type { ListTab } from '../routes';
 import { useCaptchas } from '../components/CaptchaWatch';
 import { useAppearance } from '../theme/AppearanceContext';
 import { useScreenTop } from '../theme/layout';
@@ -49,7 +50,9 @@ import { usePress } from '../theme/MotionContext';
 export default function DownloadsScreen({
   conn,
   peer,
-  initialTab = 'downloads',
+  tab = 'downloads',
+  onTab,
+  onCounts,
   onAddPress,
   onSwitchConnection,
   onBackToOwn,
@@ -61,8 +64,11 @@ export default function DownloadsScreen({
 }: {
   conn: ServerConnection;
   peer?: Instance;
-  /** The collector after a share, so the links that came in are what shows. */
-  initialTab?: 'downloads' | 'collector';
+  /** Which half of the list the tab bar has on screen. */
+  tab?: ListTab;
+  onTab: (tab: ListTab) => void;
+  /** What the tab bar counts: downloads running and links waiting in the collector. */
+  onCounts: (counts: { running: number; collected: number }) => void;
   onAddPress: () => void;
   onSwitchConnection: () => void;
   onBackToOwn?: () => void;
@@ -113,10 +119,6 @@ export default function DownloadsScreen({
   } | null>(null);
   const saving = useSaveToPhone(conn, base);
   const loadFiles = useCallback((task: Task) => fetchTorrentFiles(conn, task.id, base), [conn, base]);
-  // Which half of the instance is on screen. The two are one task list with one
-  // status telling them apart, since "collected" means staged and not started,
-  // so this is a filter over what already streams rather than a second request.
-  const [tab, setTab] = useState<'downloads' | 'collector'>(initialTab);
   // Summed from the task list this screen already streams, so there is no
   // second request and no second truth about the same number.
   const speed = tasks.reduce((n, t) => n + (t.speed || 0), 0);
@@ -127,22 +129,22 @@ export default function DownloadsScreen({
   // A link a filter rule rejected is staged too, and waits in a card of its
   // own above the list, as on the web's Collector page.
   const held = heldOf(tasks);
+  // The collector is the same task list, staged and not started, so its tab
+  // filters what already streams rather than asking a second time.
   const collected = tasks.filter((x) => x.status === 'collected' && !x.variantOff && !(x as Held).skipped);
   const queued = tasks.filter((x) => x.status !== 'collected');
   // The instance's own trace: the route is not forwarded to a peer.
   const [skipped, setSkipped] = useState<SkippedLink[]>([]);
-  const collectorHolds = collected.length > 0 || held.length > 0 || (!peer && skipped.length > 0);
-  const shown = tab === 'collector' && collectorHolds ? 'collector' : 'downloads';
   // Each tab keeps its own search and filters, so switching back finds the
   // list as it was left.
   const [narrowings, setNarrowings] = useState<Record<'downloads' | 'collector', Narrowing>>({
     downloads: NOTHING_NARROWED,
     collector: NOTHING_NARROWED,
   });
-  const narrowing = narrowings[shown];
-  const setNarrowing = (n: Narrowing) => setNarrowings((all) => ({ ...all, [shown]: n }));
+  const narrowing = narrowings[tab];
+  const setNarrowing = (n: Narrowing) => setNarrowings((all) => ({ ...all, [tab]: n }));
   const [limitsOpen, setLimitsOpen] = useState(false);
-  const allowed = shown === 'collector' ? COLLECTOR_FILTERS : DOWNLOAD_FILTERS;
+  const allowed = tab === 'collector' ? COLLECTOR_FILTERS : DOWNLOAD_FILTERS;
   // The views the web keeps, null until read and on a peer, whose views are
   // its own instance's business.
   const [views, setViews] = useState<SavedViewLists | null>(null);
@@ -158,9 +160,9 @@ export default function DownloadsScreen({
     torrents: narrow(whole.torrents, narrowings.downloads),
   };
   const collectedShown = narrow(collected, narrowings.collector);
-  const listed = shown === 'collector' ? collected : queued;
+  const listed = tab === 'collector' ? collected : queued;
   const listedShown =
-    shown === 'collector' ? collectedShown.length : parts.downloads.length + parts.finished.length + parts.torrents.length;
+    tab === 'collector' ? collectedShown.length : parts.downloads.length + parts.finished.length + parts.torrents.length;
   const fabPress = usePress();
   const [editing, setEditing] = useState<EditTarget | null>(null);
 
@@ -276,6 +278,11 @@ export default function DownloadsScreen({
     };
   }, [conn, peer, collectorOnScreen, reached]);
 
+  const runningNow = queue?.running ?? 0;
+  const onCountsRef = useRef(onCounts);
+  onCountsRef.current = onCounts;
+  useEffect(() => onCountsRef.current({ running: runningNow, collected: collected.length }), [runningNow, collected.length]);
+
   // try/finally with no catch clears the spinner and sends the rejection
   // nowhere, so a queue call the instance refused looks like a button that was
   // never wired up.
@@ -381,17 +388,17 @@ export default function DownloadsScreen({
           list's width cap, centring and margins, four places to keep in step;
           inside the content container there are none. */}
       <PackageList
-        tasks={shown === 'collector' ? collectedShown : parts.downloads}
+        tasks={tab === 'collector' ? collectedShown : parts.downloads}
         unpacking={unpacking}
         sections={
-          shown === 'collector'
+          tab === 'collector'
             ? []
             : [
                 { key: 'finished', title: t('status.finished'), hue: 1, tasks: parts.finished },
                 { key: 'torrents', title: t('downloads.torrentsTitle'), hue: 2, tasks: parts.torrents },
               ]
         }
-        lineKey={shown}
+        lineKey={tab}
         empty={
           !connected
             ? needsAddingAgain(conn)
@@ -399,7 +406,7 @@ export default function DownloadsScreen({
               : t('downloads.emptyConnecting')
             : listed.length > 0 && isNarrowed(narrowing)
               ? t('downloads.noMatch')
-              : shown === 'collector'
+              : tab === 'collector'
                 ? t('empty.collectorTitle')
                 : t('downloads.empty')
         }
@@ -408,7 +415,7 @@ export default function DownloadsScreen({
             ? undefined
             : listed.length > 0 && isNarrowed(narrowing)
               ? 'search'
-              : shown === 'collector'
+              : tab === 'collector'
                 ? 'collector'
                 : 'downloads'
         }
@@ -513,25 +520,10 @@ export default function DownloadsScreen({
               </Text>
             )}
 
-            {shown === 'downloads' && actions.retryFailed}
+            {tab === 'downloads' && actions.retryFailed}
             {saving.card}
 
-            {/* The strip only appears once there is something staged: a tab
-                that is always empty teaches people to ignore the strip. */}
-            {collectorHolds && (
-              <View style={styles.tabs}>
-                <WellSelector
-                  options={[
-                    { value: 'downloads', label: t('downloads.tabDownloads') },
-                    { value: 'collector', label: `${t('downloads.tabCollector')} (${collected.length})` },
-                  ]}
-                  value={tab}
-                  onPick={(v) => setTab(v)}
-                />
-              </View>
-            )}
-
-            {shown === 'collector' && (
+            {tab === 'collector' && (
               <>
                 <HeldLinks
                   held={held}
@@ -555,26 +547,26 @@ export default function DownloadsScreen({
               </>
             )}
 
-            {(listed.length > 0 || isNarrowed(narrowing) || (views?.[shown].length ?? 0) > 0) && (
+            {(listed.length > 0 || isNarrowed(narrowing) || (views?.[tab].length ?? 0) > 0) && (
               <ListNarrowing
-                key={shown}
+                key={tab}
                 tasks={listed}
                 shown={listedShown}
                 narrowing={narrowing}
                 onChange={setNarrowing}
                 filters={allowed}
-                facets={shown === 'collector' ? ['host', 'fileType', 'package'] : []}
+                facets={tab === 'collector' ? ['host', 'fileType', 'package'] : []}
                 views={
                   views && (
                     <SavedViews
-                      views={views[shown]}
+                      views={views[tab]}
                       narrowing={narrowing}
                       allowed={allowed}
-                      keepFacets={shown === 'collector'}
+                      keepFacets={tab === 'collector'}
                       onApply={setNarrowing}
                       onViews={async (next) => {
                         try {
-                          const v = await putViews(conn, shown, next);
+                          const v = await putViews(conn, tab, next);
                           setViews({ downloads: sanitiseViews(v.downloads), collector: sanitiseViews(v.collector) });
                         } catch (e) {
                           throw new Error(errorText(t, e));
@@ -588,7 +580,7 @@ export default function DownloadsScreen({
           </>
         }
         onStartPackage={
-          shown === 'collector'
+          tab === 'collector'
             ? async (pkg) => {
                 // Straight into the queue and out of this tab. Switching tabs
                 // first would leave somebody looking at a collector one package
@@ -628,7 +620,7 @@ export default function DownloadsScreen({
                       /* the next tick will get it; a failed refresh is not a
                          reason to leave somebody on the wrong tab */
                     });
-                    setTab('downloads');
+                    onTab('downloads');
                   }
                 } catch (e) {
                   setStartError(errorText(t, e));
@@ -795,7 +787,6 @@ const styles = StyleSheet.create({
   // width.
   queueLabel: { fontSize: TYPE.meta, fontVariant: ['tabular-nums'] },
   queueError: { marginBottom: 8, fontSize: TYPE.subline },
-  tabs: { marginBottom: 10 },
   empty: { textAlign: 'center', marginTop: 48 },
   fab: {
     position: 'absolute',
