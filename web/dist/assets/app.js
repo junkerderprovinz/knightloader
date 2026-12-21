@@ -1720,13 +1720,13 @@ Instances of this version refuse a relay call that is not stamped against being 
 
 - **European Portuguese.** The Portuguese translation of the web interface and the phone app follows European Portuguese throughout.
 - **Every line translated.** The lines about skipped links, paused accounts and spent volume are translated in every language.
-`,"3.1.7":`KnightLoader 3.1.7 opens your other instances right where you are, on the web and on the phone. It also learned thirteen more file hosters and dropped 73 sites hardly anybody asked for. Even a castle cleans out its cellar now and then.
+`,"3.1.7":`KnightLoader 3.1.7 opens your other instances right where you are, on the web and on the phone. It also learned thirteen more file hosters, dropped 73 sites hardly anybody asked for and says goodbye to its built-in JDownloader. Even a castle cleans out its cellar now and then.
 
 ## ✨ Added
 
 - **Open a paired instance in a window.** On the Instances page, Open shows the whole interface of another instance in a window, also when that instance is only reachable through the relay or Yggdrasil.
 - **The same window on the phone.** The Android app opens any instance of your group the same way. The instance needs a sign-in password for that, so a lost phone does not open it.
-- **Thirteen more file hosters without JDownloader.** KnightLoader now downloads from 4shared, BuzzHeavier, FileCat, Filemail, Files.fm, FuckingFast, ModDB, Nexus Mods, pCloud, Smash, TransferNow, transfer.it and UploadHaven itself. Nexus Mods needs the API key of a premium account.
+- **Thirteen more file hosters.** KnightLoader now downloads from 4shared, BuzzHeavier, FileCat, Filemail, Files.fm, FuckingFast, ModDB, Nexus Mods, pCloud, Smash, TransferNow, transfer.it and UploadHaven itself. Nexus Mods needs the API key of a premium account.
 - **Every paired instance stands in the fortress.** An instance you pair joins the fortress of its pairing phrase by itself, and instances paired earlier join with the update. Leave fortress asks "Really leave?" on the second press, and Join again brings the instance back.
 - **A fuller bug report.** The Bug report button on the Help card under Settings, Info downloads a ZIP with a short summary, the system, the process with a CPU profile, the tools, the state of pairing, fortress and downloads, the settings without any password and the latest log lines.
 - **Removing a download looks for its files first.** If some are still on disk, a window says how many and how big they are, and you choose whether they go too. If none are left, the row goes at once and you can undo it. The Android app asks the same way, so an approved phone can now delete files.
@@ -1741,9 +1741,15 @@ Instances of this version refuse a relay call that is not stamped against being 
 
 ## ⚡ Improved
 
-- **A shorter hoster list.** 61 small hosters and 12 small video sites are gone from KnightLoader's own list. Their links still go to a debrid service that takes them, to yt-dlp or to JDownloader.
+- **A shorter hoster list.** 61 small hosters and 12 small video sites are gone from KnightLoader's own list. Their links still go to a debrid service that takes them or to yt-dlp.
 - **Two more Turbobit addresses.** Links under turbobita.net and turboget.net download through KnightLoader's Turbobit client.
 - **A faster, smoother loading ring.** The ring turns twice as fast, and its inner arc no longer jumps back once per lap.
+
+## 🗑️ Removed
+
+- **The built-in JDownloader is gone, and Java with it.** KnightLoader no longer sets up its own JDownloader or the Java runtime it needed, so the image is smaller and the desktop app fetches less at its first start. A hoster without a KnightLoader client goes to a debrid service that carries it, and hoster logins are offered only for the hosters KnightLoader downloads from itself.
+- **Downloads left on it fail with a reason.** Retry sends such a download to a debrid service. The old backend's folder in the data folder is removed once at the next start.
+- **A .dlc needs the official key.** The Flatpak and your own builds carry no DLC key, so they refuse a .dlc and say why.
 
 ## 🐛 Fixed
 
@@ -3012,13 +3018,13 @@ Instances of this version refuse a relay call that is not stamped against being 
 
 - **European Portuguese.** The Portuguese translation of the web interface and the phone app follows European Portuguese throughout.
 - **Every line translated.** The lines about skipped links, paused accounts and spent volume are translated in every language.
-`,"3.1.7":`KnightLoader 3.1.7 opens your other instances right where you are, on the web and on the phone. It also learned thirteen more file hosters and dropped 73 sites hardly anybody asked for. Even a castle cleans out its cellar now and then.
+`,"3.1.7":`KnightLoader 3.1.7 opens your other instances right where you are, on the web and on the phone. It also learned thirteen more file hosters, dropped 73 sites hardly anybody asked for and says goodbye to its built-in JDownloader. Even a castle cleans out its cellar now and then.
 
 ## ✨ Added
 
 - **Open a paired instance in a window.** On the Instances page, Open shows the whole interface of another instance in a window, also when that instance is only reachable through the relay or Yggdrasil.
 - **The same window on the phone.** The Android app opens any instance of your group the same way. The instance needs a sign-in password for that, so a lost phone does not open it.
-- **Thirteen more file hosters without JDownloader.** KnightLoader now downloads from 4shared, BuzzHeavier, FileCat, Filemail, Files.fm, FuckingFast, ModDB, Nexus Mods, pCloud, Smash, TransferNow, transfer.it and UploadHaven itself. Nexus Mods needs the API key of a premium account.
+- **Thirteen more file hosters.** KnightLoader now downloads from 4shared, BuzzHeavier, FileCat, Filemail, Files.fm, FuckingFast, ModDB, Nexus Mods, pCloud, Smash, TransferNow, transfer.it and UploadHaven itself. Nexus Mods needs the API key of a premium account.
 - **Every paired instance stands in the fortress.** An instance you pair joins the fortress of its pairing phrase by itself, and instances paired earlier join with the update. Leave fortress asks "Really leave?" on the second press, and Join again brings the instance back.
 - **A fuller bug report.** The Bug report button on the Help card under Settings, Info downloads a ZIP with a short summary, the system, the process with a CPU profile, the tools, the state of pairing, fortress and downloads, the settings without any password and the latest log lines.
 - **Removing a download looks for its files first.** If some are still on disk, a window says how many and how big they are, and you choose whether they go too. If none are left, the row goes at once and you can undo it. The Android app asks the same way, so an approved phone can now delete files.
@@ -3033,9 +3039,15 @@ Instances of this version refuse a relay call that is not stamped against being 
 
 ## ⚡ Improved
 
-- **A shorter hoster list.** 61 small hosters and 12 small video sites are gone from KnightLoader's own list. Their links still go to a debrid service that takes them, to yt-dlp or to JDownloader.
+- **A shorter hoster list.** 61 small hosters and 12 small video sites are gone from KnightLoader's own list. Their links still go to a debrid service that takes them or to yt-dlp.
 - **Two more Turbobit addresses.** Links under turbobita.net and turboget.net download through KnightLoader's Turbobit client.
 - **A faster, smoother loading ring.** The ring turns twice as fast, and its inner arc no longer jumps back once per lap.
+
+## 🗑️ Removed
+
+- **The built-in JDownloader is gone, and Java with it.** KnightLoader no longer sets up its own JDownloader or the Java runtime it needed, so the image is smaller and the desktop app fetches less at its first start. A hoster without a KnightLoader client goes to a debrid service that carries it, and hoster logins are offered only for the hosters KnightLoader downloads from itself.
+- **Downloads left on it fail with a reason.** Retry sends such a download to a debrid service. The old backend's folder in the data folder is removed once at the next start.
+- **A .dlc needs the official key.** The Flatpak and your own builds carry no DLC key, so they refuse a .dlc and say why.
 
 ## 🐛 Fixed
 
