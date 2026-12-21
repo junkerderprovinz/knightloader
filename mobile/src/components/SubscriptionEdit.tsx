@@ -47,7 +47,6 @@ import { useAppearance } from '../theme/AppearanceContext';
 import { useScreenTop } from '../theme/layout';
 import { useMotion } from '../theme/MotionContext';
 import { TYPE, type Palette } from '../theme/tokens';
-import { ConfirmDialog } from './ConfirmDialog';
 import { GlimButton, GlimRow, GlimToggle, NotchCard, WellSelector } from './glim';
 import IconBadge, { Back, Check, Cross, Search, Trash } from './IconBadge';
 import { MovingScroll, NoArrival } from './Moving';
@@ -104,7 +103,6 @@ export function SubscriptionEdit({
   const [testing, setTesting] = useState(false);
   const [result, setResult] = useState<FeedTest | null>(null);
   const [testError, setTestError] = useState('');
-  const [removing, setRemoving] = useState(false);
 
   useEffect(() => {
     setRow(open?.row ?? null);
@@ -178,7 +176,6 @@ export function SubscriptionEdit({
   };
 
   const remove = async () => {
-    setRemoving(false);
     if (open.was === null) return;
     setBusy(true);
     try {
@@ -427,7 +424,13 @@ export function SubscriptionEdit({
             {error ? <Text style={[styles.error, { color: c.statusFailSolid }]}>{error}</Text> : null}
             {stored ? (
               <View style={styles.actions}>
-                <GlimButton tone="quiet" label={t('subs.remove')} icon={(ink) => <Trash color={ink} />} onPress={() => setRemoving(true)} />
+                <GlimButton
+                  tone="quiet"
+                  label={t('subs.remove')}
+                  ask={t('ask.remove')}
+                  icon={(ink) => <Trash color={ink} />}
+                  onPress={() => void remove()}
+                />
               </View>
             ) : null}
             <View style={styles.actions}>
@@ -436,16 +439,6 @@ export function SubscriptionEdit({
             </View>
           </MovingScroll>
 
-          <ConfirmDialog
-            visible={removing}
-            title={t('subs.removeTitle')}
-            message={t('subs.removeBody', { name: nameOf(row) })}
-            cancelLabel={t('subs.cancel')}
-            confirmLabel={t('subs.remove')}
-            confirmIcon={(ink) => <Trash color={ink} />}
-            onCancel={() => setRemoving(false)}
-            onConfirm={remove}
-          />
         </View>
       </NoArrival>
     </Modal>

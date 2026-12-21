@@ -82,7 +82,6 @@ import { SubHead } from '../components/shell';
 import { InfoTip } from '../components/InfoTip';
 import { KnightAppLock } from '../../modules/app-lock';
 import { setAppLock, useAppLockSetting } from '../lock/lockSetting';
-import { ConfirmDialog } from '../components/ConfirmDialog';
 import { AccentChoice, ToneChoice } from '../components/HueChoice';
 import { CryptoDonate } from '../components/CryptoDonate';
 import ColorPicker from '../components/ColorPicker';
@@ -437,7 +436,6 @@ export default function SettingsScreen({
 
   /** Whether the window asking before every connection goes is open. Removing
    *  them cannot be undone, so it asks, and the question states the stakes. */
-  const [confirmingRemoveAll, setConfirmingRemoveAll] = useState(false);
   /** Whether the crypto window is open. */
   const [donating, setDonating] = useState(false);
   /** True for a moment after the docker run command reached the clipboard,
@@ -1167,37 +1165,22 @@ export default function SettingsScreen({
       </NotchCard>
 
       <NotchCard title={t('settings.dangerZone')} hue={4}>
-        {/* Quiet, in the ink every other quiet control on the page takes.
-            GlimStone 1.12.0 keeps the status colour off a destructive control:
-            what warns is the question below, which names what is about to be
-            gone, and a button that is red before the question is asked says it
-            twice and weaker each time. The card's notch still carries its
-            rainbow position, so the heading above is coloured like every
-            other. The bin says what it does in every language. */}
+        {/* Quiet like every other control here: the question on the second
+            press is what warns, and a button that is red before it asks says
+            it twice. */}
         <GlimButton
           tone="quiet"
           label={t('settings.removeAllConnections')}
+          ask={t('ask.remove')}
           icon={(ink) => <Trash color={ink} />}
-          onPress={() => setConfirmingRemoveAll(true)}
+          onPress={async () => {
+            await removeAllConnections();
+            onRemovedAllConnections();
+          }}
         />
       </NotchCard>
 
       <CryptoDonate visible={donating} onClose={() => setDonating(false)} />
-
-      <ConfirmDialog
-        visible={confirmingRemoveAll}
-        title={t('settings.removeAllConfirmTitle')}
-        message={t('settings.removeAllConfirmMessage')}
-        cancelLabel={t('settings.cancel')}
-        confirmLabel={t('settings.removeAllConfirmButton')}
-        confirmIcon={(ink) => <Trash color={ink} />}
-        onCancel={() => setConfirmingRemoveAll(false)}
-        onConfirm={async () => {
-          setConfirmingRemoveAll(false);
-          await removeAllConnections();
-          onRemovedAllConnections();
-        }}
-      />
 
       {/* No version footer: it would say what the About card above says, in
           smaller type outside every card, and page chrome reads as something

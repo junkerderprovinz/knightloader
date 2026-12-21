@@ -413,7 +413,6 @@ const view = {
   },
   '../components/InfoTip': { InfoTip: 'InfoTip' },
   '../components/shell': { SubHead: 'SubHead' },
-  '../components/ConfirmDialog': { ConfirmDialog: 'ConfirmDialog' },
   '../components/Moving': { MovingScroll: 'MovingScroll', NoArrival: 'NoArrival' },
   '../components/Text': { Text: 'Text', TextInput: 'TextInput' },
   '../components/TaskEdit': { EditBox: 'EditBox', EditField: 'EditField', PickChips: 'PickChips' },
@@ -764,10 +763,9 @@ async function editor(open, more = {}) {
     { url: 'https://b.example/feed.xml', intervalMinutes: 0 },
   ];
   const e = await editor({ was: 'https://a.example/feed.xml', row: stored[0] });
-  await e.press('subs.remove');
-  expect('remove asks first', e.of('ConfirmDialog').visible, true);
+  expect('remove asks on its first press', e.of('GlimButton', t('subs.remove'))?.ask, t('ask.remove'));
   calls = [];
-  await e.of('ConfirmDialog').onConfirm();
+  await e.press('subs.remove');
   await e.w.settle();
   expect('and then writes the list without the row', puts()[0]?.body.map((r) => r.url), ['https://b.example/feed.xml']);
   expect('and closes', [e.said.saved.length, e.said.closed], [1, 1]);
