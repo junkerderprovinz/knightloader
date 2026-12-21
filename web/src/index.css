@@ -10677,6 +10677,7 @@ a.glim-version-number {
     text-align: start;
     overflow-wrap: anywhere;
   }
+  .glim-conflict-unknown { color: var(--stone-text-sub); }
   .glim-conflict-differs {
     padding-inline: var(--space-3);
     border-radius: 4px;
