@@ -522,7 +522,7 @@ export const he: Dict = {
   'settings.aboutPaypal': 'PayPal',
   'settings.aboutCrypto': 'קריפטו',
   'settings.cryptoTitle': 'תרומה בקריפטו',
-  'settings.donateAppeal': 'השלך מטבע לאביר שלך: הוא מכסה חלק מהעלויות ושומר על הפרויקט בחיים. כל מה שאני בונה חינמי ובלי פרסומות.',
+  'settings.donateAppealCrypto': 'השלך מטבע דיגיטלי לאביר שלך. זה באמת עוזר ושומר על האש בנפחייה בוערת. כל מה שאני בונה חינמי ובלי פרסומות.',
   'settings.cryptoIntro': 'בחר מטבע דיגיטלי ורשת, ואז סרוק את הקוד או העתק את הכתובת.',
   'settings.cryptoNetworks': 'רשתות',
   'settings.cryptoNoTag': 'אין צורך ב-destination tag ולא ב-memo.',

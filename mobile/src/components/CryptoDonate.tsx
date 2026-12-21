@@ -85,7 +85,7 @@ export function CryptoDonate({ visible, onClose }: { visible: boolean; onClose: 
       foot={<GlimButton tone="quiet" label={t('settings.donateClose')} icon={(ink) => <Cross color={ink} />} onPress={onClose} />}
     >
       <View style={styles.body}>
-        <Text style={[styles.appeal, { color: c.text }]}>{t('settings.donateAppeal')}</Text>
+        <Text style={[styles.appeal, { color: c.text }]}>{t('settings.donateAppealCrypto')}</Text>
         <View style={[styles.code, { backgroundColor: c.surface2, ...corners.card }]}>
           {/* Black on white in both themes: an inverted code is outside
               the standard, and the scanners that refuse it are the wallet

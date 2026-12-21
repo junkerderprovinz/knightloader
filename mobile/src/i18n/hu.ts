@@ -526,7 +526,7 @@ export const hu: Dict = {
   'settings.aboutPaypal': 'PayPal',
   'settings.aboutCrypto': 'Kripto',
   'settings.cryptoTitle': 'Támogatás kriptóval',
-  'settings.donateAppeal': 'Dobj egy érmét a lovagodnak: fedezi a költségek egy részét, és életben tartja a projektet. Minden, amit készítek, ingyenes és reklámmentes.',
+  'settings.donateAppealCrypto': 'Dobj egy kriptovalutát a lovagodnak. Tényleg sokat segít, és ég tőle a tűz a kohóban. Minden, amit készítek, ingyenes és reklámmentes.',
   'settings.cryptoIntro': 'Válassz pénznemet és hálózatot, majd olvasd be a kódot vagy másold ki a címet.',
   'settings.cryptoNetworks': 'Hálózatok',
   'settings.cryptoNoTag': 'Nem kell sem destination tag, sem memo.',

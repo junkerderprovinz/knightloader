@@ -526,7 +526,7 @@ export const lt: Dict = {
   'settings.aboutPaypal': 'PayPal',
   'settings.aboutCrypto': 'Kripto',
   'settings.cryptoTitle': 'Paremti kriptovaliuta',
-  'settings.donateAppeal': 'Mesk monetą savo riteriui: ji padengia dalį išlaidų ir palaiko projektą gyvą. Viskas, ką kuriu, yra nemokama ir be reklamų.',
+  'settings.donateAppealCrypto': 'Mesk valiutą savo riteriui. Tai tikrai padeda ir palaiko ugnį kalvėje. Viskas, ką kuriu, yra nemokama ir be reklamų.',
   'settings.cryptoIntro': 'Pasirink valiutą ir tinklą, tada nuskaityk kodą arba nukopijuok adresą.',
   'settings.cryptoNetworks': 'Tinklai',
   'settings.cryptoNoTag': 'Destination tag ir memo nereikia.',

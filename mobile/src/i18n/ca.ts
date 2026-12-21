@@ -528,7 +528,7 @@ export const ca: Dict = {
   'settings.aboutPaypal': 'PayPal',
   'settings.aboutCrypto': 'Cripto',
   'settings.cryptoTitle': 'Donar amb cripto',
-  'settings.donateAppeal': 'Llança una moneda al teu cavaller: cobreix part dels costos i manté viu el projecte. Tot el que faig és gratuït i sense anuncis.',
+  'settings.donateAppealCrypto': 'Llança una criptomoneda al teu cavaller. Ajuda de debò i manté encès el foc de la farga. Tot el que faig és gratuït i sense anuncis.',
   'settings.cryptoIntro': 'Tria una criptomoneda i una xarxa, després escaneja el codi o copia l\'adreça.',
   'settings.cryptoNetworks': 'Xarxes',
   'settings.cryptoNoTag': 'No calen destination tag ni memo.',

@@ -526,7 +526,7 @@ export const uk: Dict = {
   'settings.aboutPaypal': 'PayPal',
   'settings.aboutCrypto': 'Крипто',
   'settings.cryptoTitle': 'Підтримати криптовалютою',
-  'settings.donateAppeal': 'Кинь монету своєму лицарю: вона покриває частину витрат і тримає проєкт живим. Усе, що я роблю, безкоштовне й без реклами.',
+  'settings.donateAppealCrypto': 'Кинь валюту своєму лицарю. Це справді допомагає й підтримує вогонь у кузні. Усе, що я роблю, безкоштовне й без реклами.',
   'settings.cryptoIntro': 'Обери валюту та мережу, потім скануй код або скопіюй адресу.',
   'settings.cryptoNetworks': 'Мережі',
   'settings.cryptoNoTag': 'Ані тег призначення, ані мемо не потрібні.',

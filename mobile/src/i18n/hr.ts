@@ -526,7 +526,7 @@ export const hr: Dict = {
   'settings.aboutPaypal': 'PayPal',
   'settings.aboutCrypto': 'Kripto',
   'settings.cryptoTitle': 'Doniraj kriptom',
-  'settings.donateAppeal': 'Baci novčić svom vitezu: pokriva dio troškova i održava projekt na životu. Sve što radim besplatno je i bez reklama.',
+  'settings.donateAppealCrypto': 'Baci valutu svom vitezu. Stvarno pomaže i održava vatru u kovačnici. Sve što radim besplatno je i bez reklama.',
   'settings.cryptoIntro': 'Odaberi valutu i mrežu, zatim skeniraj kod ili kopiraj adresu.',
   'settings.cryptoNetworks': 'Mreže',
   'settings.cryptoNoTag': 'Destination tag ni memo nisu potrebni.',

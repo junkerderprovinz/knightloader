@@ -526,7 +526,7 @@ export const et: Dict = {
   'settings.aboutPaypal': 'PayPal',
   'settings.aboutCrypto': 'Krüpto',
   'settings.cryptoTitle': 'Anneta krüptoga',
-  'settings.donateAppeal': 'Viska oma rüütlile münt: see katab osa kuludest ja hoiab projekti elus. Kõik, mida ma teen, on tasuta ja reklaamideta.',
+  'settings.donateAppealCrypto': 'Viska oma rüütlile valuutat. See aitab päriselt ja hoiab sepikoja tule põlemas. Kõik, mida ma teen, on tasuta ja reklaamideta.',
   'settings.cryptoIntro': 'Vali valuuta ja võrk, seejärel skanni kood või kopeeri aadress.',
   'settings.cryptoNetworks': 'Võrgud',
   'settings.cryptoNoTag': 'Destination tag\'i ega memo pole vaja.',

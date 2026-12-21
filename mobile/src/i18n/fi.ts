@@ -526,7 +526,7 @@ export const fi: Dict = {
   'settings.aboutPaypal': 'PayPal',
   'settings.aboutCrypto': 'Krypto',
   'settings.cryptoTitle': 'Lahjoita kryptolla',
-  'settings.donateAppeal': 'Heitä ritarillesi kolikko: se kattaa osan kuluista ja pitää projektin hengissä. Kaikki, mitä teen, on ilmaista ja mainoksetonta.',
+  'settings.donateAppealCrypto': 'Heitä ritarillesi valuuttaa. Se auttaa todella ja pitää ahjon tulen palamassa. Kaikki, mitä teen, on ilmaista ja mainoksetonta.',
   'settings.cryptoIntro': 'Valitse valuutta ja verkko, skannaa sitten koodi tai kopioi osoite.',
   'settings.cryptoNetworks': 'Verkot',
   'settings.cryptoNoTag': 'Destination tagia tai memoa ei tarvita.',

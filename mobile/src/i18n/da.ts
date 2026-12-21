@@ -527,7 +527,7 @@ export const da: Dict = {
   'settings.aboutPaypal': 'PayPal',
   'settings.aboutCrypto': 'Krypto',
   'settings.cryptoTitle': 'Doner med krypto',
-  'settings.donateAppeal': 'Kast en mønt til din ridder: den dækker en del af omkostningerne og holder projektet i live. Alt, hvad jeg laver, er gratis og uden reklamer.',
+  'settings.donateAppealCrypto': 'Kast en valuta til din ridder. Det hjælper virkelig og holder ilden i smedjen brændende. Alt, hvad jeg laver, er gratis og uden reklamer.',
   'settings.cryptoIntro': 'Vælg en valuta og et netværk, og scan så koden eller kopiér adressen.',
   'settings.cryptoNetworks': 'Netværk',
   'settings.cryptoNoTag': 'Hverken destination tag eller memo er nødvendigt.',
