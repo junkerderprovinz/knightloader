@@ -973,6 +973,9 @@ jobs:
       - name: Settings backup and its age lock
         run: node check-settings-backup.mjs
 
+      - name: Automatic settings backups
+        run: node check-auto-backup.mjs
+
       - name: A tap in a window reaches its button while the keyboard is up
         run: node check-keyboard-taps.mjs
 

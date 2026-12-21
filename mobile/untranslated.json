@@ -296,7 +296,8 @@
       "settings.hue.orange",
       "settings.hue.magenta",
       "settings.picker.hex",
-      "instance.routeYggdrasil"
+      "instance.routeYggdrasil",
+      "backup.minute"
     ],
     "gl": [
       "captcha.screenTitle",

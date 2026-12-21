@@ -17,6 +17,7 @@ export function NumberField({
   label,
   decimal,
   width = 52,
+  onBlur,
 }: {
   value: string;
   onChange: (text: string) => void;
@@ -26,6 +27,8 @@ export function NumberField({
   label: string;
   decimal?: boolean;
   width?: number;
+  /** For a field that puts back its saved value when left holding none. */
+  onBlur?: () => void;
 }) {
   const { c, corners } = useAppearance();
   const { style: shaking, shake } = useShake();
@@ -40,6 +43,7 @@ export function NumberField({
         keyboardType={decimal ? 'decimal-pad' : 'number-pad'}
         accessibilityLabel={unit ? `${label}, ${unit}` : label}
         selectTextOnFocus
+        onBlur={onBlur}
       />
       {unit ? <Text style={[styles.unit, { color: c.textSub }]}>{unit}</Text> : null}
     </Animated.View>
