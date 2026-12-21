@@ -1,8 +1,9 @@
 // FortressSection is KnightLoader's place in the fortress, on the Pairing page:
 // the card where KnightLoader steps out of the fortress its pairing put it in
 // and back, or leaves one it joined with the phrase, and where the other apps
-// are switched on, the name of this server, then GlimStone's fortress with the other apps and their
-// permissions, or the twelve words to join one. PhraseRow shows and changes
+// are switched on, the name of this server, then GlimStone's fortress with the
+// other apps and their permissions, or the twelve words to join one, or
+// Rejoin while KnightLoader stepped out. PhraseRow shows and changes
 // the phrase on the group's card. Open on another app's card shows its pages
 // in a new tab through the fortress, or the status of an app without pages of
 // its own. Remove takes another app out, and since the fortress then takes no
