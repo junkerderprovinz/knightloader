@@ -88,8 +88,7 @@ func (a *App) sourcesLocked(t *core.Task, cfg settings.Settings, conns int) func
 // sharesSources reports whether a task on this backend reaches the engine
 // with a link of its own that further links can stand beside: a debrid
 // service's or TorBox's unlock, or a plain file link. The user's own servers
-// and header profiles log in with headers, and JD and yt-dlp fetch for
-// themselves.
+// and header profiles log in with headers, and yt-dlp fetches for itself.
 func sharesSources(resolverID string) bool {
 	service, _ := resolver.SplitSlot(resolverID)
 	return isDebridService(service) || resolverID == "direct" || resolverID == "http"
@@ -145,7 +144,7 @@ func (a *App) parkedCopiesLocked(t *core.Task) []*core.Task {
 
 // copyAskLocked is how a parked copy's link becomes a source: unlocked by the
 // first debrid account that takes it, or as it is when it is a plain file
-// link. A copy only JD or yt-dlp can fetch gives none. Caller holds a.mu.
+// link. A copy only yt-dlp can fetch gives none. Caller holds a.mu.
 func (a *App) copyAskLocked(c *core.Task) (sourceAsk, bool) {
 	chain := a.chainFor(c)
 	for _, res := range chain {

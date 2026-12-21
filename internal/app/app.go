@@ -1,6 +1,6 @@
 // Package app wires the store, engine, resolver registry and WebSocket hub into
-// one coordinator. It owns task state; a download backend (the Gopeed engine or
-// headless JD) reports changes, the app persists them and broadcasts them.
+// one coordinator. It owns task state; a download backend reports changes, the
+// app persists them and broadcasts them.
 //
 // The package is split by subject: this file holds the App and its lifecycle,
 // app_links.go the way a link becomes a task, app_queue.go the wait queue,
@@ -16,7 +16,6 @@ import (
 	"crypto/rand"
 	"encoding/hex"
 	"encoding/json"
-	"github.com/junkerderprovinz/knightloader/internal/browsercheck"
 	"log"
 	"net/http"
 	"net/netip"
@@ -27,6 +26,8 @@ import (
 	"sync"
 	"sync/atomic"
 	"time"
+
+	"github.com/junkerderprovinz/knightloader/internal/browsercheck"
 
 	"github.com/junkerderprovinz/knightloader/internal/access"
 	"github.com/junkerderprovinz/knightloader/internal/accounts"
@@ -50,7 +51,6 @@ import (
 	"github.com/junkerderprovinz/knightloader/internal/httpx"
 	"github.com/junkerderprovinz/knightloader/internal/hub"
 	"github.com/junkerderprovinz/knightloader/internal/idleaction"
-	"github.com/junkerderprovinz/knightloader/internal/jre"
 	"github.com/junkerderprovinz/knightloader/internal/masterkey"
 	"github.com/junkerderprovinz/knightloader/internal/mcpclient"
 	"github.com/junkerderprovinz/knightloader/internal/mediahook"
@@ -65,7 +65,6 @@ import (
 	"github.com/junkerderprovinz/knightloader/internal/resolver"
 	"github.com/junkerderprovinz/knightloader/internal/resolver/debrid"
 	"github.com/junkerderprovinz/knightloader/internal/resolver/hostheaders"
-	"github.com/junkerderprovinz/knightloader/internal/resolver/jd"
 	"github.com/junkerderprovinz/knightloader/internal/resolver/mega"
 	"github.com/junkerderprovinz/knightloader/internal/resolver/onefichier"
 	"github.com/junkerderprovinz/knightloader/internal/resolver/remotefs"
@@ -87,8 +86,8 @@ import (
 	"github.com/junkerderprovinz/parleyport/kit/signin"
 )
 
-// backend is a download backend: the embedded Gopeed engine or headless JD.
-// Both report progress through the app's onUpdate callback.
+// backend is a download backend, such as the embedded Gopeed engine. Every
+// backend reports progress through the app's onUpdate callback.
 type backend interface {
 	Download(taskID, url string, headers map[string]string, conns int)
 	Pause(taskID string)
@@ -238,14 +237,6 @@ type App struct {
 	// starts the version UpdateReady names. It returns false when a shutdown
 	// is already under way.
 	RestartIntoUpdate func() bool
-	// RetryJDSetup, set on the desktop build only, sets up its own
-	// JDownloader again after a try that failed.
-	RetryJDSetup func() error
-	// SwitchJava, set on the desktop build only, restarts its own JD on the
-	// Java runtime the weekly update fetched, or on the old one again, with
-	// ErrJavaRefused, when JD does not start on the new one.
-	SwitchJava func(ctx context.Context) error
-
 	// RequestSuspend, set on the desktop build only, puts the machine to sleep
 	// for the end-of-queue "suspend" action. The per-OS calls live in
 	// desktop/power_*.go.
@@ -311,17 +302,11 @@ type App struct {
 	// the network and every backendFor would wait with it.
 	rewireMu sync.Mutex
 
-	jd    backend // headless-JD backend, nil unless KL_JD is set and reachable
 	ytdlp backend // yt-dlp media backend, nil unless the yt-dlp binary is present
 	// ytdlpRuns is the one yt-dlp backend, which ytdlp is while the binary
 	// runs. Every rewire keeps it, since the downloads it started are paused
 	// and removed through it.
 	ytdlpRuns *ytdlp.Backend
-	// jdRuns is the one JD backend for the address in jdRunsBase, which jd is
-	// while JD answers. A rewire keeps it for the same reason as ytdlpRuns:
-	// its pollers follow the downloads it started.
-	jdRuns     *jd.Backend
-	jdRunsBase string
 	// torbox is the default TorBox account's backend, nil unless configured.
 	// Every TorBox account is also in debrid under its slot id, which
 	// backendFor reads first, so this only answers for a task recorded as the
@@ -529,7 +514,7 @@ type App struct {
 	movedFiles map[string]bool
 	// startNow holds the links "Start now" was pressed for, until their
 	// download ends or somebody pauses, resumes or removes them. They alone
-	// leave a stopped queue, as a forced start does in JDownloader. Forced
+	// leave a stopped queue. Forced
 	// cannot say it, since it is stored: a queue held at boot or by the hard
 	// stop would let every forced link out.
 	startNow map[string]bool
@@ -544,7 +529,7 @@ type App struct {
 	// benchSiteLocked). Under mu.
 	siteBench map[serviceSite]siteBan
 	// quotaHold is a host whose own daily allowance is spent, keyed by its
-	// canonical site. Its own client and JDownloader wait until the time;
+	// canonical site. Its own client waits until the time;
 	// other hosts are not in the map. Under mu.
 	quotaHold map[string]ownQuota
 	// quotaResumed is a host whose downloads were put back once this process
@@ -585,12 +570,6 @@ type App struct {
 	// mediaToolsState describes yt-dlp and ffmpeg on this machine
 	// (app_mediatools.go). It is built on first use.
 	mediaToolsState
-	// jdUpdateState is how the automatic JDownloader update reaches JD
-	// (app_jdupdate.go).
-	jdUpdateState
-	// javaUpdateState is the weekly update of the desktop build's Java
-	// runtime (app_jreupdate.go).
-	javaUpdateState
 	// componentsState is when each component was last asked after, and
 	// how far Update now has come (app_components.go).
 	componentsState
@@ -599,9 +578,6 @@ type App struct {
 	// crossSeedState seeds finished torrents on more trackers
 	// (app_crossseed.go).
 	crossSeedState
-	// jdSetupState is why the desktop build has no JDownloader of its own
-	// yet (app_jdsetup.go).
-	jdSetupState
 	// autoBackup is the backup schedule's run in this process
 	// (app_backup.go).
 	autoBackup autoBackupRunner
@@ -695,10 +671,7 @@ func NewWithKey(dataDir string, key *appkey.Key) (*App, error) {
 	a.updateDeno = func(ctx context.Context, dataDir string) (mediatools.DenoRecord, bool, error) {
 		return mediatools.UpdateDeno(ctx, dataDir, nil)
 	}
-	a.checkJD, a.restartJD = a.CheckJDUpdate, restartJDForUpdate
 	a.initQBit()
-	a.latestJava = func(ctx context.Context) (*jre.Release, error) { return jre.Latest(ctx, jre.AdoptiumAPI) }
-	a.stageJava = func(ctx context.Context, rel *jre.Release) error { return jre.Stage(ctx, a.DataDir, rel) }
 	// Every outbound client comes from internal/httpx, so proxy, user agent,
 	// redirect rule and pooling are one policy. Each subsystem gets its own
 	// client so a router holding connections open cannot starve a crawl.
@@ -706,9 +679,6 @@ func NewWithKey(dataDir string, key *appkey.Key) (*App, error) {
 	a.Probe = httpx.New(httpx.Options{Timeout: probeTimeout, Class: httpx.ClassHosters})
 	a.DebridDrive = a.newDebridDrive()
 	a.ctx, a.cancel = context.WithCancel(context.Background())
-	// JD fetches every hoster on its plugin list, in free mode without a
-	// login, so a plain GET leaves those to it as well.
-	a.claims.hosters.Consult(jd.FileHoster)
 	a.Registry.Register(resolver.Direct{Leave: a.claims.pageOnly})
 	a.Registry.Register(resolver.HTTPFallback{Leave: a.claims.pageOnly})
 	// Torrents need no account, so unlike the resolvers in app_accounts.go this
@@ -974,6 +944,7 @@ func NewWithKey(dataDir string, key *appkey.Key) (*App, error) {
 	a.resumeSeeding()
 	a.startCrossSeed(cfg.Get().Torrent.CrossSeed)
 	a.settleRetiredImport()
+	a.spawn(func() { removeRetiredBackendDir(dataDir) })
 	// idleAction would otherwise see an empty queue and arm its countdown.
 	a.idleAction.Start()
 	// Feeds come up after a.dupes is seeded, unlike drop folders: a poller
@@ -1428,11 +1399,6 @@ func hostOf(raw string) string {
 	return strings.TrimPrefix(strings.ToLower(u.Hostname()), "www.")
 }
 
-// speedLimiter is implemented by backends that can apply a live rate limit.
-type speedLimiter interface {
-	SetSpeedLimit(bytesPerSec int64) error
-}
-
 // titleProber is implemented by a backend that can look up a link's name and
 // available formats without downloading it, the yt-dlp counterpart to the
 // collector's HEAD probe (analyze). It is optional because other backends learn
@@ -1442,8 +1408,8 @@ type titleProber interface {
 }
 
 // ApplySettings persists new settings and applies what can change at runtime:
-// raised limits dispatch waiting tasks immediately, the JD limit is pushed
-// live, and yt-dlp picks the limit up on its next spawn. The embedded engine
+// raised limits dispatch waiting tasks immediately, and yt-dlp picks the limit
+// up on its next spawn. The embedded engine
 // has no rate-limit API (Gopeed v1.9.x), so it is metered through the
 // loopback proxy instead.
 func (a *App) ApplySettings(s settings.Settings) (settings.Settings, error) {
@@ -1542,19 +1508,6 @@ func (a *App) OnSettingsSaved(fn func(settings.Settings)) {
 	a.hookMu.Lock()
 	defer a.hookMu.Unlock()
 	a.savedHooks = append(a.savedHooks, fn)
-}
-
-// pushJDSpeedLimit hands the limit in force to the JD backend, which meters its
-// own downloads because they never touch our loopback proxy.
-func (a *App) pushJDSpeedLimit(limit int64) {
-	a.bmu.RLock()
-	jdBackend := a.jd
-	a.bmu.RUnlock()
-	if sl, ok := jdBackend.(speedLimiter); ok {
-		if err := sl.SetSpeedLimit(limit); err != nil {
-			log.Printf("JD speed limit not applied: %v", err)
-		}
-	}
 }
 
 // ytdlpTitleProber returns the yt-dlp backend as a titleProber, and false when

@@ -3,8 +3,7 @@ package app
 // KnightLoader's own clients for the XFileSharing hosters: a backend per
 // site, the login each signs in with, the session kept across restarts, and
 // the checks that tell the accounts page and routing what the login is worth.
-// A login is stored as a hoster login like any other, and hosterauth leaves
-// the login of a site that signs in itself out of JD (see ownLogin).
+// A login is stored as a hoster login like any other (see ownLogin).
 
 import (
 	"context"
@@ -176,7 +175,6 @@ func (a *App) newXFSBackend(c *xfs.Client, eng xfs.Downloader) *xfs.Backend {
 	// What the client found out may open or close the way down a link held
 	// for premium only.
 	b.OnLogin = func(xfs.LoginState) { a.spawn(a.refreshPremiumHolds) }
-	b.Moved = a.ownLoginMoved
 	return b
 }
 
@@ -217,10 +215,11 @@ func (a *App) checkXFSLogin(site *xfs.Site, signIn bool) {
 }
 
 // StartXFSLogins has every site KnightLoader signs in to itself look at its
-// stored login once, signing in if it has to. It is called from the binaries
-// rather than New, because tests build Apps with New and a sign-in is a real
-// request to the hoster.
+// stored login now and then every loginCheckInterval, signing in if it has
+// to. It is called from the binaries rather than New, because tests build Apps
+// with New and a sign-in is a real request to the hoster.
 func (a *App) StartXFSLogins() {
+	a.spawn(a.watchXFSLogins)
 	for _, site := range xfsSites {
 		if site.OwnLogin {
 			a.spawn(func() { a.checkXFSLogin(site, true) })
@@ -259,8 +258,6 @@ func (a *App) xfsLoginState(site *xfs.Site) hosterauth.OwnState {
 	st, signingIn := b.LoginStatus()
 	own := hosterauth.OwnState{SignInSite: site.ID}
 	switch {
-	case b.Handed():
-		own.Handed = true
 	case signingIn:
 		own.SigningIn = true
 	case st.SignInHere:
@@ -369,8 +366,7 @@ func (a *App) xfsCodeTaker(host string) *xfs.Backend {
 func (a *App) saveXFSLoginWithCode(ctx context.Context, b *xfs.Backend, host, username, password, code string) (hosterauth.LoginState, error) {
 	site := b.Client().Site()
 	user, pass, _ := a.xfsLogin(site)
-	r := a.hosterAuth()
-	if err := r.SetLogin(host, username, password); err != nil {
+	if err := a.hosterAuth().SetLogin(host, username, password); err != nil {
 		return hosterauth.LoginState{}, err
 	}
 	if u, p, _ := a.xfsLogin(site); u != user || p != pass {
@@ -378,11 +374,6 @@ func (a *App) saveXFSLoginWithCode(ctx context.Context, b *xfs.Backend, host, us
 	}
 	b.SignInCode(ctx, code)
 	a.refreshPremiumHolds()
-	a.spawn(func() {
-		if _, err := r.Reconcile(a.ctx); err != nil {
-			log.Printf("hosterauth: reconcile after save failed: %v", err)
-		}
-	})
 	return a.hosterLoginRow(host), nil
 }
 

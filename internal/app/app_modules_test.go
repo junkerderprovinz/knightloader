@@ -100,32 +100,23 @@ func TestAStartedTransferDoesNotResumeInASwitchedOffBackend(t *testing.T) {
 	}
 }
 
-// JDownloader and yt-dlp have no switch, so their ids in ModulesOff hold none
-// of their links.
-func TestJDAndYtdlpTakeTheirLinksWhateverModulesOffSays(t *testing.T) {
-	const host = "modules-always-on.example"
+// yt-dlp has no switch, so its id in ModulesOff holds none of its links.
+func TestYtdlpTakesItsLinksWhateverModulesOffSays(t *testing.T) {
+	const host = "video.modules-always-on.example"
 	a := newQueueApp(t)
 	a.bmu.Lock()
-	a.jd = &stubBackend{got: make(chan string, 8)}
 	a.ytdlp = &stubBackend{got: make(chan string, 8)}
 	a.bmu.Unlock()
-	isolateResolvers(a,
-		fakeResolver{id: "ytdlp", prio: 30, host: "video." + host},
-		fakeResolver{id: "jd", prio: 10, host: host},
-	)
-	switchModulesOff(t, a, "jd", "ytdlp")
+	isolateResolvers(a, fakeResolver{id: "ytdlp", prio: 30, host: host})
+	switchModulesOff(t, a, "ytdlp")
 
-	for id, url := range map[string]string{
-		"jd":    "https://" + host + "/file.bin",
-		"ytdlp": "https://video." + host + "/watch?v=x",
-	} {
-		got := dispatchQueued(a, &core.Task{ID: id, URL: url, Status: core.StatusQueued, Enabled: true})
-		a.mu.Lock()
-		active := a.active[id]
-		a.mu.Unlock()
-		if got.Resolver != id || got.Waiting == core.WaitingModule || !active {
-			t.Errorf("%s: resolver %q, waiting %q, active %v; want it started on %s", url, got.Resolver, got.Waiting, active, id)
-		}
+	url := "https://" + host + "/watch?v=x"
+	got := dispatchQueued(a, &core.Task{ID: "ytdlp", URL: url, Status: core.StatusQueued, Enabled: true})
+	a.mu.Lock()
+	active := a.active["ytdlp"]
+	a.mu.Unlock()
+	if got.Resolver != "ytdlp" || got.Waiting == core.WaitingModule || !active {
+		t.Errorf("%s: resolver %q, waiting %q, active %v; want it started on ytdlp", url, got.Resolver, got.Waiting, active)
 	}
 }
 

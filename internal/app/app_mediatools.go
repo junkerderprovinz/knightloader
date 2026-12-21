@@ -127,7 +127,8 @@ func (a *App) autoUpdateMediaTools() {
 func (a *App) autoUpdateYtdlp() {
 	missing := a.InstallMissingTools && !a.MediaTools().Ytdlp.Found
 	if a.componentDue(componentYtdlp, missing) {
-		a.asked(componentYtdlp, a.updateYtdlpComponent(a.ctx, false))
+		a.updateYtdlpComponent(a.ctx, false)
+		a.asked(componentYtdlp)
 	}
 }
 
@@ -203,7 +204,8 @@ func (a *App) autoUpdateFFmpeg() {
 		a.endFFmpegFetch(false)
 		return
 	}
-	a.asked(componentFFmpeg, a.updateFFmpegComponent(a.ctx))
+	a.updateFFmpegComponent(a.ctx)
+	a.asked(componentFFmpeg)
 }
 
 // updateFFmpegComponent only ever touches a copy it fetched itself: an ffmpeg
@@ -256,7 +258,8 @@ func (a *App) autoUpdateDeno() {
 	_, source := mediatools.ResolveDeno(a.DataDir)
 	missing := a.InstallMissingTools && source == mediatools.SourceNone
 	if a.componentDue(componentDeno, missing) {
-		a.asked(componentDeno, a.updateDenoComponent(a.ctx))
+		a.updateDenoComponent(a.ctx)
+		a.asked(componentDeno)
 	}
 }
 

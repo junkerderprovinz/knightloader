@@ -1728,3 +1728,9 @@ func TestAYoutubeLinkShowsTheSizeOfWhatItDownloads(t *testing.T) {
 		t.Errorf("aac: Ext %q Size %d, want the AAC track's 3449447 in m4a", got.Ext, got.Size)
 	}
 }
+
+func setStatus(a *App, id string, s core.Status) {
+	a.mu.Lock()
+	defer a.mu.Unlock()
+	a.tasks[id].Status = s
+}

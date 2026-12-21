@@ -366,21 +366,15 @@ func TestAPremiumFormThatAsksForACaptchaToo(t *testing.T) {
 // from.
 var noLink = fstest.MapFS{"link.html": {Data: []byte(`<html><body><h2>Download File</h2><p>Your link is on its way</p></body></html>`)}}
 
-func TestASignInPageTheClientCannotReadGivesTheLoginToJDownloader(t *testing.T) {
+func TestASignInPageTheClientCannotReadLeavesTheLoginWithoutPremium(t *testing.T) {
 	srv := xfstest.New(t, site.Host, fstest.MapFS{"login.html": {Data: []byte(`<html><body>New sign-in coming soon</body></html>`)}})
 	srv.AddAccount("fox", xfstest.Account{Password: "badger", Premium: true, Until: time.Now().AddDate(0, 2, 0)})
 	b, _, h := newBackend(srv)
 	h.user, h.pass = "fox", "badger"
-	moved := 0
-	b.Moved = func() { moved++ }
 
 	b.CheckLogin(context.Background(), true)
-	if !b.Handed() || b.Premium() || moved != 1 {
-		t.Errorf("handed %v, premium %v after %d moves, want the login with JDownloader", b.Handed(), b.Premium(), moved)
-	}
-	b.Forget()
-	if b.Handed() {
-		t.Error("a login that was changed stayed with JDownloader")
+	if b.Premium() {
+		t.Error("a sign-in page the client cannot read counted as premium")
 	}
 }
 
@@ -391,12 +385,12 @@ func TestAWrongPasswordStaysWithTheSiteClient(t *testing.T) {
 	h.user, h.pass = "fox", "weasel"
 
 	b.CheckLogin(context.Background(), true)
-	if st, _ := b.LoginStatus(); !st.Refused || b.Handed() {
-		t.Errorf("state %+v, handed %v, want a refusal kept from JDownloader", st, b.Handed())
+	if st, _ := b.LoginStatus(); !st.Refused {
+		t.Errorf("state %+v, want a refusal", st)
 	}
 }
 
-func TestAPremiumDownloadTheClientCannotReadGoesToJDownloaderWithTheLogin(t *testing.T) {
+func TestAPremiumDownloadTheClientCannotReadFails(t *testing.T) {
 	srv := xfstest.New(t, site.Host, noLink)
 	link := srv.Add("k3m9x2p7q1ab", xfstest.File{Name: "a.bin", Body: make([]byte, 1024)})
 	srv.AddAccount("fox", xfstest.Account{Password: "badger", Premium: true, Until: time.Now().AddDate(0, 2, 0), TrafficMB: 51200})
@@ -405,11 +399,11 @@ func TestAPremiumDownloadTheClientCannotReadGoesToJDownloaderWithTheLogin(t *tes
 	b.CheckLogin(context.Background(), true)
 
 	b.Download("t1", link, nil, 1)
-	if u := awaitFailure(t, h); !u.Unsupported || u.Takeover != "Example" {
-		t.Errorf("failed with %+v, want the download handed on with the site named", u)
+	if u := awaitFailure(t, h); u.Unsupported {
+		t.Errorf("failed with %+v, want a plain failure", u)
 	}
-	if !b.Handed() || b.Premium() {
-		t.Error("the login stayed with the site's client")
+	if !b.Premium() {
+		t.Error("one unreadable page took the login's premium away")
 	}
 }
 
@@ -425,7 +419,7 @@ func TestABrowserCheckOnTheFormHandsTheDownloadOnNamingTheSite(t *testing.T) {
 
 		b.Download("t1", link, nil, 1)
 		u := awaitFailure(t, h)
-		if !u.Unsupported || u.BrowserCheck != "Example" || u.Takeover != "" {
+		if !u.Unsupported || u.BrowserCheck != "Example" {
 			t.Errorf("status %d: failed with %+v, want the download handed on for the browser check", status, u)
 		}
 		if want := "Example asks for a browser check KnightLoader cannot pass"; u.Err != want {
@@ -442,9 +436,6 @@ func TestAFreeDownloadTheClientCannotReadLeavesTheLoginAlone(t *testing.T) {
 	b.Download("t1", link, nil, 1)
 	if u := awaitFailure(t, h); u.Unsupported {
 		t.Errorf("failed with %+v, want a plain failure", u)
-	}
-	if b.Handed() {
-		t.Error("a free download handed a login over")
 	}
 }
 
@@ -562,9 +553,6 @@ func TestASignInThatAsksForASecondFactorWaitsForTheCode(t *testing.T) {
 	if st, _ := b.LoginStatus(); st.Code != ownlogin.CodeNeeded || st.SignInHere || b.Premium() {
 		t.Errorf("state %+v, want the login waiting for the code", st)
 	}
-	if b.Handed() {
-		t.Error("the login went to JDownloader, which waits for the same code")
-	}
 	if n := srv.SignIns(); n != 1 {
 		t.Errorf("signed in %d times, want once: the password alone gets no further, and some sites mail a code for every try", n)
 	}
@@ -649,12 +637,9 @@ func TestACodeFormWithACaptchaWaitsForASignInOnTheSitesOwnPage(t *testing.T) {
 	if st, _ := b.LoginStatus(); !st.SignInHere || st.Code != "" || b.Premium() {
 		t.Errorf("state %+v, want the login waiting for a sign-in on the site's page", st)
 	}
-	if b.Handed() {
-		t.Error("the login went to JDownloader, which cannot enter the code either")
-	}
 }
 
-func TestAnAccountNotActivatedYetSaysSoAndStaysWithTheSiteClient(t *testing.T) {
+func TestAnAccountNotActivatedYetSaysSo(t *testing.T) {
 	srv := xfstest.New(t, site.Host, nil)
 	srv.AddAccount("fox", xfstest.Account{Password: "badger", Premium: true, Until: time.Now().AddDate(0, 2, 0), Inactive: true})
 	b, _, h := newBackend(srv)
@@ -664,9 +649,6 @@ func TestAnAccountNotActivatedYetSaysSoAndStaysWithTheSiteClient(t *testing.T) {
 
 	if st, _ := b.LoginStatus(); !st.Activate || !st.Refused || b.Premium() {
 		t.Errorf("state %+v, want an account waiting for its activation", st)
-	}
-	if b.Handed() {
-		t.Error("the login went to JDownloader, which the site would turn down the same")
 	}
 }
 

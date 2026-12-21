@@ -184,11 +184,7 @@ var routeScopes = map[string]apitoken.Scope{
 	"POST /api/idle-action/check":  apitoken.ScopeAdmin,
 	"POST /api/idle-action/run":    apitoken.ScopeAdmin,
 
-	// Updating JDownloader restarts it under every running download.
-	"GET /api/jd/update":  apitoken.ScopeAdmin,
-	"POST /api/jd/update": apitoken.ScopeAdmin,
-	// So does Update now, which updates JDownloader and its Java with the
-	// rest.
+	// Update now replaces the programs the downloads run on.
 	"GET /api/components/update":             apitoken.ScopeAdmin,
 	"POST /api/components/update":            apitoken.ScopeAdmin,
 	"GET /api/components/kit":                apitoken.ScopeAdmin,
@@ -264,8 +260,6 @@ var routeScopes = map[string]apitoken.Scope{
 	"GET /api/relay/config":        apitoken.ScopeAdmin,
 	"PUT /api/relay/config":        apitoken.ScopeAdmin,
 	"GET /api/remote-access":       apitoken.ScopeRead,
-	"GET /api/resolvers/jd":        apitoken.ScopeAdmin,
-	"POST /api/resolvers/jd/setup": apitoken.ScopeAdmin,
 	"GET /api/resolvers/priority":  apitoken.ScopeAdmin,
 	"POST /api/resolvers/priority": apitoken.ScopeAdmin,
 	"GET /api/rules/grammar":       apitoken.ScopeAdmin,

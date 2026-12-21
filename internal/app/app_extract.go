@@ -111,11 +111,6 @@ type unpackState struct {
 	busy  bool
 }
 
-// filesAreLocal reports whether t's bytes landed on this machine; JD downloads
-// live on the JD machine. Every place that opens or renames a finished file
-// asks this rather than checking the resolver itself.
-func filesAreLocal(t *core.Task) bool { return t.Resolver != "jd" }
-
 // extractWanted resolves the unpacking switch: the task's own setting (from a
 // rule or the user), then its category, then the global setting. A category's
 // Extract is a pointer so it can say no against a global yes.
@@ -320,7 +315,7 @@ func (a *App) extractionDueLocked(done *core.Task, cfg settings.Settings) (*core
 // them it starts nothing, since the job would open the old paths. Caller holds
 // a.mu.
 func (a *App) extractNowLocked(done *core.Task, cfg settings.Settings) *core.Task {
-	if done.Status != core.StatusDone || !filesAreLocal(done) || a.relocating[done.ID] || a.usenetHeldLocked(done) {
+	if done.Status != core.StatusDone || a.relocating[done.ID] || a.usenetHeldLocked(done) {
 		return nil
 	}
 	target, path := a.extractionDueLocked(done, cfg)
@@ -823,10 +818,6 @@ func (a *App) StartExtraction(ids []string) error {
 	for _, id := range ids {
 		t := a.tasks[id]
 		if t == nil {
-			continue
-		}
-		if !filesAreLocal(t) {
-			refused = append(refused, fmt.Sprintf("%s was downloaded on another machine", t.Name))
 			continue
 		}
 		if t.Status == core.StatusExtracting {

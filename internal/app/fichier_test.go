@@ -12,7 +12,6 @@ import (
 	"github.com/junkerderprovinz/knightloader/internal/core"
 	"github.com/junkerderprovinz/knightloader/internal/resolver"
 	"github.com/junkerderprovinz/knightloader/internal/resolver/debrid"
-	"github.com/junkerderprovinz/knightloader/internal/resolver/jd"
 	"github.com/junkerderprovinz/knightloader/internal/resolver/onefichier"
 	"github.com/junkerderprovinz/knightloader/internal/resolver/onefichier/fichiertest"
 	"github.com/junkerderprovinz/knightloader/internal/settings"
@@ -28,17 +27,14 @@ func useFichier(a *App, srv *fichiertest.Server) {
 	a.Registry.Register(onefichier.Resolver{Client: b.Client()})
 }
 
-func TestA1fichierLinkGoesToTheOwnClientBelowDebridAndAboveJDsFreeMode(t *testing.T) {
+func TestA1fichierLinkGoesToTheOwnClientBelowDebrid(t *testing.T) {
 	a := newCrawlApp(t, false)
-	a.Registry.Register(jd.Resolver{})
 	// The smaller multihosters share the lowest debrid priority.
 	a.Registry.Register(debrid.Resolver{ServiceID: "zevera", Prio: 43, Hosts: map[string]bool{"1fichier.com": true}})
-	jd.SetKnownHosts([]string{"1fichier.com"})
-	t.Cleanup(func() { jd.SetKnownHosts(nil) })
 	const link = "https://1fichier.com/?k3m9x2p7q1"
 
-	if got := chainIDs(a, link); !slices.Equal(got[:3], []string{"zevera", onefichier.ResolverID, "jd"}) {
-		t.Errorf("chain = %v, want the debrid service, then the 1fichier client, then JD", got)
+	if got := chainIDs(a, link); len(got) < 2 || !slices.Equal(got[:2], []string{"zevera", onefichier.ResolverID}) {
+		t.Errorf("chain = %v, want the debrid service, then the 1fichier client", got)
 	}
 	if be := a.backendFor(onefichier.ResolverID); be == a.Engine {
 		t.Error("1fichier tasks were routed to the engine, which would save the file page")
@@ -51,36 +47,6 @@ func TestA1fichierLinkGoesToTheOwnClientBelowDebridAndAboveJDsFreeMode(t *testin
 	}
 	if rows := a.ResolverPriority(""); !slices.ContainsFunc(rows, func(r resolver.Info) bool { return r.ID == onefichier.ResolverID }) {
 		t.Errorf("the priority card has no row for 1fichier: %v", rows)
-	}
-
-	jd.SetHostActive("1fichier.com", true)
-	t.Cleanup(func() { jd.SetHostActive("1fichier.com", false) })
-	if got := chainIDs(a, link); got[0] != "jd" {
-		t.Errorf("chain = %v, want JD with the 1fichier login first", got)
-	}
-}
-
-// A saved order that names JD keeps the free 1fichier client ahead of JD's free
-// mode, and behind JD once JD downloads on a 1fichier login.
-func TestA1fichierLinkUnderASavedOrderGoesToJDOnlyWithALogin(t *testing.T) {
-	a := newCrawlApp(t, false)
-	a.Registry.Register(jd.Resolver{})
-	a.Registry.Register(debrid.Resolver{ServiceID: "zevera", Prio: 43, Hosts: map[string]bool{"1fichier.com": true}})
-	jd.SetKnownHosts([]string{"1fichier.com"})
-	t.Cleanup(func() { jd.SetKnownHosts(nil) })
-	if _, err := a.SaveResolverOrder([]string{"zevera", "jd"}); err != nil {
-		t.Fatal(err)
-	}
-	const link = "https://1fichier.com/?k3m9x2p7q1"
-
-	if got := chainIDs(a, link); !slices.Equal(got[:3], []string{"zevera", onefichier.ResolverID, "jd"}) {
-		t.Errorf("chain = %v, want the debrid service, then the 1fichier client, then JD", got)
-	}
-
-	jd.SetHostActive("1fichier.com", true)
-	t.Cleanup(func() { jd.SetHostActive("1fichier.com", false) })
-	if got := chainIDs(a, link); !slices.Equal(got[:3], []string{"zevera", "jd", onefichier.ResolverID}) {
-		t.Errorf("chain = %v, want JD on the 1fichier login before the free client", got)
 	}
 }
 

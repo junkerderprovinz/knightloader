@@ -19,7 +19,6 @@ import (
 	"github.com/junkerderprovinz/knightloader/internal/resolver/debrid"
 	"github.com/junkerderprovinz/knightloader/internal/resolver/gofile"
 	"github.com/junkerderprovinz/knightloader/internal/resolver/gofile/gftest"
-	"github.com/junkerderprovinz/knightloader/internal/resolver/jd"
 	"github.com/junkerderprovinz/knightloader/internal/resolver/krakenfiles"
 	"github.com/junkerderprovinz/knightloader/internal/resolver/krakenfiles/kftest"
 	"github.com/junkerderprovinz/knightloader/internal/resolver/mediafire"
@@ -67,7 +66,7 @@ func useFakeHosters(t *testing.T, a *App) fakeHosters {
 	return f
 }
 
-func TestTheOwnHosterClientsGoBelowDebridAndAJDLoginAndAboveJDsFreeMode(t *testing.T) {
+func TestTheOwnHosterClientsGoBelowDebrid(t *testing.T) {
 	for host, c := range map[string]struct{ id, link string }{
 		"pixeldrain.com":  {pixeldrain.ResolverID, "https://pixeldrain.com/u/iniGVSnw"},
 		"gofile.io":       {gofile.ResolverID, "https://gofile.io/d/AMZyDw"},
@@ -78,14 +77,11 @@ func TestTheOwnHosterClientsGoBelowDebridAndAJDLoginAndAboveJDsFreeMode(t *testi
 		t.Run(host, func(t *testing.T) {
 			a := newCrawlApp(t, false)
 			useFakeHosters(t, a)
-			a.Registry.Register(jd.Resolver{})
 			// The smaller multihosters share the lowest debrid priority.
 			a.Registry.Register(debrid.Resolver{ServiceID: "zevera", Prio: 43, Hosts: map[string]bool{host: true}})
-			jd.SetKnownHosts([]string{host})
-			t.Cleanup(func() { jd.SetKnownHosts(nil) })
 
-			if got := chainIDs(a, c.link); !slices.Equal(got[:3], []string{"zevera", c.id, "jd"}) {
-				t.Errorf("chain = %v, want the debrid service, then our own client, then JD", got)
+			if got := chainIDs(a, c.link); len(got) < 2 || !slices.Equal(got[:2], []string{"zevera", c.id}) {
+				t.Errorf("chain = %v, want the debrid service, then our own client", got)
 			}
 			if _, ok := a.backendFor(c.id).(*hoster.Backend); !ok {
 				t.Errorf("%s tasks go to %T, which would save the hoster's page", c.id, a.backendFor(c.id))
@@ -102,18 +98,12 @@ func TestTheOwnHosterClientsGoBelowDebridAndAJDLoginAndAboveJDsFreeMode(t *testi
 			if rows := a.ResolverPriority(""); !slices.ContainsFunc(rows, func(r resolver.Info) bool { return r.ID == c.id }) {
 				t.Errorf("the priority card has no row for %s: %v", c.id, rows)
 			}
-
-			jd.SetHostActive(host, true)
-			t.Cleanup(func() { jd.SetHostActive(host, false) })
-			if got := chainIDs(a, c.link); got[0] != "jd" {
-				t.Errorf("chain = %v, want JD with the login first", got)
-			}
 		})
 	}
 }
 
 // A new client joins the hoster list by naming its sites, or the direct
-// download would take its links whenever JD does not know the host.
+// download would take its links.
 func TestEveryOwnHosterClientNamesItsSites(t *testing.T) {
 	a := newCrawlApp(t, false)
 	for _, res := range a.Registry.List() {
@@ -127,9 +117,8 @@ func TestEveryOwnHosterClientNamesItsSites(t *testing.T) {
 	}
 }
 
-func TestAPlainGetLeavesEveryOwnClientsSiteWithoutJD(t *testing.T) {
+func TestAPlainGetLeavesEveryOwnClientsSite(t *testing.T) {
 	a := newCrawlApp(t, false)
-	jd.SetKnownHosts(nil)
 	for _, host := range []string{
 		"rapidgator.net", "nitroflare.com", "filer.net", "k2s.cc", "fileboom.me", "tezfiles.com",
 		"ddownload.com", "katfile.com", "clicknupload.click", "filespace.com", "uploadrar.com", "send.now",
@@ -277,7 +266,7 @@ func TestAStoredLoginLendsItsKeyUnderAnyOfTheHostersDomainsWhileSwitchedOn(t *te
 	}
 }
 
-func TestAPixeldrainKeyOrGofileTokenStaysWithKnightLoaderAndRanksAtItsLoginRow(t *testing.T) {
+func TestAPixeldrainKeyOrGofileTokenRanksAtItsLoginRow(t *testing.T) {
 	for _, c := range []struct{ host, id, link, secret string }{
 		{"pixeldrain.net", pixeldrain.ResolverID, "https://pixeldrain.com/u/iniGVSnw", pdtest.Key},
 		{"gofile.io", gofile.ResolverID, "https://gofile.io/d/AMZyDw", gftest.PremiumToken},
@@ -285,19 +274,16 @@ func TestAPixeldrainKeyOrGofileTokenStaysWithKnightLoaderAndRanksAtItsLoginRow(t
 		t.Run(c.id, func(t *testing.T) {
 			a := newCrawlApp(t, false)
 			useFakeHosters(t, a)
-			a.Registry.Register(jd.Resolver{})
 			a.Registry.Register(debrid.Resolver{ServiceID: "alldebrid", Prio: 49, Hosts: map[string]bool{hostalias.Canonical(c.host): true}})
-			jd.SetKnownHosts([]string{hostalias.Canonical(c.host)})
-			t.Cleanup(func() { jd.SetKnownHosts(nil) })
 
 			if err := a.SetHosterLogin(c.host, "reader", c.secret); err != nil {
 				t.Fatal(err)
 			}
-			if !ownLogin(c.host) || jd.HostActive(hostalias.Canonical(c.host)) {
-				t.Error("the login would go to JDownloader")
+			if !ownLogin(c.host) {
+				t.Error("the login has no own client to go to")
 			}
-			if got := chainIDs(a, c.link); !slices.Equal(got[:3], []string{c.id, "alldebrid", "jd"}) {
-				t.Errorf("chain = %v, want our own client on the login first, then the debrid service, then JD", got)
+			if got := chainIDs(a, c.link); len(got) < 2 || !slices.Equal(got[:2], []string{c.id, "alldebrid"}) {
+				t.Errorf("chain = %v, want our own client on the login first, then the debrid service", got)
 			}
 			if row, ok := loginRow(a, c.host); !ok || row.Status != hosterauth.StatusActive {
 				t.Errorf("the login's row = %+v, want it active", row)
@@ -307,7 +293,7 @@ func TestAPixeldrainKeyOrGofileTokenStaysWithKnightLoaderAndRanksAtItsLoginRow(t
 				t.Errorf("the priority card = %+v, want the login's row marked as KnightLoader's own", rows)
 			}
 
-			if _, err := a.SaveResolverOrder([]string{"alldebrid", loginRowID(c.host), "jd"}); err != nil {
+			if _, err := a.SaveResolverOrder([]string{"alldebrid", loginRowID(c.host)}); err != nil {
 				t.Fatal(err)
 			}
 			if got := chainIDs(a, c.link); !slices.Equal(got[:2], []string{"alldebrid", c.id}) {

@@ -129,7 +129,7 @@ func cspDirectives(csp string) map[string][]string {
 // Every way a request names reCAPTCHA renders Google's script, with a CSP
 // scoped to Google's origins. An Enterprise key goes through enterprise.js and
 // grecaptcha.enterprise, and a score-based key is not rendered but asked for a
-// token under the hoster's action, which JD writes as a JSON object.
+// token under the hoster's action, which the payload carries as a JSON object.
 func TestCaptchaWidgetRendersRecaptchaFromGoogle(t *testing.T) {
 	t.Parallel()
 	const (
@@ -144,7 +144,7 @@ func TestCaptchaWidgetRendersRecaptchaFromGoogle(t *testing.T) {
 		{"vendor", url.Values{"vendor": {"recaptcha"}, "siteKey": {"6Lc-key"}, "type": {"NORMAL"}}, classic, "", ""},
 		{"enterprise", url.Values{"siteKey": {"6Lc-key"}, "enterprise": {"1"}}, enterprise, "enterprise", ""},
 		{"enterprise-true-spelling", url.Values{"siteKey": {"6Lc-key"}, "enterprise": {"true"}}, enterprise, "enterprise", ""},
-		{"v3Action as JD sends it", url.Values{"siteKey": {"6Lc-key"}, "v3Action": {`{"action":"download"}`}}, classic, "", "download"},
+		{"v3Action as a JSON object", url.Values{"siteKey": {"6Lc-key"}, "v3Action": {`{"action":"download"}`}}, classic, "", "download"},
 		{"v3Action as a bare name", url.Values{"siteKey": {"6Lc-key"}, "v3Action": {"download"}}, classic, "", "download"},
 		{"enterprise v3", url.Values{"vendor": {"recaptcha"}, "siteKey": {"6Lc-key"}, "enterprise": {"1"}, "v3Action": {`{"action":"login/free_download"}`}},
 			enterprise, "enterprise", "login/free_download"},
@@ -207,7 +207,7 @@ func TestCaptchaWidgetRendersRecaptchaFromGoogle(t *testing.T) {
 }
 
 // An invisible reCAPTCHA key only works rendered invisible and started by the
-// page; JD spells the size in capitals.
+// page; the payload spells the size in capitals.
 func TestCaptchaWidgetRendersAnInvisibleRecaptchaInvisible(t *testing.T) {
 	t.Parallel()
 	srv := captchaWidgetServer(t)
@@ -474,7 +474,7 @@ func TestCaptchaWidgetSaysPlainlyWhatItCannotSolve(t *testing.T) {
 	}
 }
 
-// TestCaptchaWidgetEscapesUntrustedFields checks that the fields JD relays from
+// TestCaptchaWidgetEscapesUntrustedFields checks that the fields relayed from
 // a hoster's page cannot break out of their HTML or script context.
 func TestCaptchaWidgetEscapesUntrustedFields(t *testing.T) {
 	t.Parallel()
@@ -719,8 +719,8 @@ func TestThePhoneIsToldWhenACaptchaIsGone(t *testing.T) {
 	}
 }
 
-// The page loads under the hoster's page, or JD's contextUrl when the page is
-// missing, as a paid solver is handed them, and only under a web address.
+// The page loads under the hoster's page, or the challenge's context address
+// when the page is missing, as a paid solver is handed them, and only under a web address.
 func TestThePhonesPageLoadsUnderTheHostersWebAddress(t *testing.T) {
 	cases := []struct {
 		name, site, context, want string

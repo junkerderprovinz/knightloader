@@ -1,7 +1,6 @@
 // Package startupcheck answers, once and out loud, the handful of questions
 // whose wrong answer otherwise only surfaces days later and in the wrong place:
-// is there a Java to open an encrypted container link with, does yt-dlp run, is
-// ffmpeg there to join the separate picture and sound streams most media sites
+// does yt-dlp run, is ffmpeg there to join the separate picture and sound streams most media sites
 // hand out, is every folder a download can land in actually there, and is this
 // process reading the clock a schedule window is written against or silently
 // reading UTC.
@@ -60,18 +59,12 @@ const (
 	VerdictWarn Verdict = "warn"
 	// VerdictFail is "this will not work as configured".
 	VerdictFail Verdict = "fail"
-	// VerdictSkipped is "not needed on this install" and never "switched off":
-	// a box pointing KL_JD at a JDownloader somewhere else starts no Java of
-	// its own, and a red "Java missing" row there is a false alarm about a
-	// deliberate configuration.
-	VerdictSkipped Verdict = "skipped"
 )
 
 // The kinds of thing a row can be about. Stable ids again, and open: an id this
 // build has never heard of still has to draw as a row rather than vanish.
 const (
 	IDData    = "data"
-	IDJava    = "java"
 	IDYtdlp   = "ytdlp"
 	IDFfmpeg  = "ffmpeg"
 	IDFfprobe = "ffprobe"
@@ -247,23 +240,13 @@ type FolderTarget struct {
 // ToolTarget is one binary to look for and run.
 type ToolTarget struct {
 	ID string
-	// Bin is what to look for on PATH. Ignored when Resolve is set.
+	// Bin is what to look for on PATH.
 	Bin string
 	// Args is how this binary is asked for its version, and it differs per
-	// binary in ways that matter: java wants `--version` (two dashes, JDK 9+)
-	// because the one-dash spelling prints to stderr, while ffmpeg and ffprobe
-	// want `-version` with one. Getting it wrong reports "found, version
-	// unknown" for every healthy install.
+	// binary in ways that matter: yt-dlp wants `--version` while ffmpeg and
+	// ffprobe want `-version` with one dash. Getting it wrong reports "found,
+	// version unknown" for every healthy install.
 	Args []string
-	// Resolve overrides the PATH lookup for a tool the app finds its own way.
-	// Java is the one: provision.FindJava prefers JAVA_HOME over PATH, and a
-	// second lookup here that did not would report "not found" on a box where
-	// the app is about to start a JVM perfectly happily.
-	Resolve func() (string, error)
-	// SkipCode, when set, means this install does not need this tool, and this
-	// is the reason. VerdictSkipped, never VerdictFail: one false alarm is
-	// enough for somebody to stop reading the whole report.
-	SkipCode string
 	// Optional downgrades a missing or broken binary from fail to warn, for a
 	// tool nothing important depends on. ffprobe is the only one: it is read
 	// for the length check on a finished video and nothing else.

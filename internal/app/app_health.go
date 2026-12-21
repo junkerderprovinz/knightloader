@@ -44,7 +44,7 @@ func (a *App) acctHealthTracker() *accounts.Tracker {
 
 // accountForResolverLocked maps a resolver id to the (service, account) its
 // credential lives under, or ok=false for resolvers without a tracked account
-// (JD, yt-dlp, the engine's own). The account is part of the id (see
+// (yt-dlp, the engine's own). The account is part of the id (see
 // resolver.SlotID), so one of two keys for a service can be benched alone.
 //
 // "remotefs" is left out: it holds one account per host, and with no host to

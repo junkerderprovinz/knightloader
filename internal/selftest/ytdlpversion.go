@@ -117,7 +117,7 @@ func ParseVersion(out string) (time.Time, bool) {
 //
 // A future date is clamped rather than reported. A nightly built a few hours
 // ahead of this machine's idea of the date, or a clock that is behind, which
-// is itself one of the seven checks, would otherwise produce a negative age,
+// is itself one of the six checks, would otherwise produce a negative age,
 // and "-1 days old" is a bug report about this feature rather than about
 // somebody's yt-dlp. Zero days and "fine" is the reading of a version that is
 // not behind.

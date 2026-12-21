@@ -15,10 +15,6 @@ import (
 	"github.com/junkerderprovinz/knightloader/internal/startupcheck"
 )
 
-// diagProbeTimeout bounds the question to JDownloader, which a dead sidecar
-// can leave unanswered for half a minute.
-var diagProbeTimeout = 3 * time.Second
-
 // diagLibraries are the modules that do KnightLoader's work, as tools.json
 // names them.
 var diagLibraries = []string{
@@ -40,7 +36,6 @@ type diagTools struct {
 	JSRuntimes string   `json:"jsRuntimes,omitempty"`
 	// Managed is the yt-dlp KnightLoader fetched itself, when there is one.
 	Managed *mediatools.ManagedRecord `json:"managed,omitempty"`
-	JD      diagJD                    `json:"jd"`
 	// Libraries are the modules in libraries as path@version, the fork's own
 	// version where KnightLoader links one.
 	Libraries []string `json:"libraries"`
@@ -56,20 +51,6 @@ type diagTool struct {
 	Detail  string `json:"detail,omitempty"`
 }
 
-// diagJD is the JDownloader sidecar and the Java it runs on.
-type diagJD struct {
-	Configured  bool   `json:"configured"`
-	Reachable   bool   `json:"reachable"`
-	Version     int64  `json:"version,omitempty"`
-	Detail      string `json:"detail,omitempty"`
-	Setup       string `json:"setup,omitempty"`
-	Java        string `json:"java,omitempty"`
-	JavaUpdate  string `json:"javaUpdate,omitempty"`
-	UpdateWaits bool   `json:"updateWaits,omitempty"`
-	// Unanswered says JD took longer than diagProbeTimeout.
-	Unanswered bool `json:"unanswered,omitempty"`
-}
-
 type diagStartCheck struct {
 	ID      string `json:"id"`
 	Verdict string `json:"verdict"`
@@ -78,7 +59,7 @@ type diagStartCheck struct {
 
 // toolChecks are the start checks that look at a program.
 var toolChecks = []string{
-	startupcheck.IDJava, startupcheck.IDYtdlp, startupcheck.IDFfmpeg, startupcheck.IDFfprobe, startupcheck.IDDeno,
+	startupcheck.IDYtdlp, startupcheck.IDFfmpeg, startupcheck.IDFfprobe, startupcheck.IDDeno,
 }
 
 func toolsDiagnostics(a *app.App, startup *startupcheck.Report, mask pathMask) diagTools {
@@ -89,7 +70,6 @@ func toolsDiagnostics(a *app.App, startup *startupcheck.Report, mask pathMask) d
 	out := diagTools{
 		Ytdlp: tool(m.Ytdlp), FFmpeg: tool(m.FFmpeg), FFprobe: tool(m.FFprobe), Deno: tool(m.Deno), Unrar: tool(m.Unrar),
 		JSRuntimes: m.JSRuntimes, Managed: m.Managed,
-		JD:          jdDiagnostics(a, mask),
 		Libraries:   linkedLibraries(),
 		StartChecks: []diagStartCheck{},
 	}
@@ -99,26 +79,6 @@ func toolsDiagnostics(a *app.App, startup *startupcheck.Report, mask pathMask) d
 				out.StartChecks = append(out.StartChecks, diagStartCheck{ID: c.ID, Verdict: string(c.Verdict), Detail: mask.apply(c.Detail)})
 			}
 		}
-	}
-	return out
-}
-
-func jdDiagnostics(a *app.App, mask pathMask) diagJD {
-	answer := make(chan app.JDStatus, 1)
-	go func() { answer <- a.JDStatus() }()
-	var st app.JDStatus
-	select {
-	case st = <-answer:
-	case <-time.After(diagProbeTimeout):
-		return diagJD{Configured: true, Unanswered: true}
-	}
-	out := diagJD{
-		Configured: st.Configured, Reachable: st.Reachable, Version: st.Version,
-		Detail: mask.apply(core.RedactText(st.Detail)), Setup: st.Setup,
-		JavaUpdate: st.RuntimeUpdate, UpdateWaits: st.UpdateWaits,
-	}
-	if st.Runtime != nil {
-		out.Java = strings.TrimSpace(st.Runtime.Vendor + " " + st.Runtime.Version)
 	}
 	return out
 }
@@ -154,7 +114,7 @@ type diagState struct {
 	Speed     diagSpeed             `json:"speed"`
 	Transfers []app.TransferReading `json:"transfers"`
 	// Accounts are the debrid and hoster accounts and HosterLogins the
-	// logins JDownloader signs in with, by service alone.
+	// hoster logins, by service alone.
 	Accounts     []diagAccount     `json:"accounts"`
 	HosterLogins []diagHosterLogin `json:"hosterLogins"`
 }

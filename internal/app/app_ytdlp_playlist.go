@@ -73,7 +73,7 @@ func (a *App) ytdlpListing(u, pin string, signIn bool) (ytdlp.Playlist, bool) {
 		return ytdlp.Playlist{}, false
 	}
 	// Only links staging routes to yt-dlp, in the order the priority card set,
-	// so a link a debrid or JD backend takes never reaches a yt-dlp process.
+	// so a link a debrid service takes never reaches a yt-dlp process.
 	if res := a.stagingResolverFor(u, pin); res == nil || res.Info().ID != "ytdlp" {
 		return ytdlp.Playlist{}, false
 	}

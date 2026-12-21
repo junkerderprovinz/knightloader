@@ -36,12 +36,12 @@ func TestWorstRanksByHowMuchAttentionEachDeserves(t *testing.T) {
 	}
 }
 
-// Order and the seven constants must not drift apart. The page draws one
+// Order and the six constants must not drift apart. The page draws one
 // pending row per entry in Order before a result has landed, so an id that is
 // in the list and nowhere else is a row that stays "waiting".
 func TestEveryPlannedCheckHasAnIdAndTheListIsWhatThePageDraws(t *testing.T) {
 	want := map[string]bool{
-		CheckJD: true, CheckYtdlp: true, CheckFolders: true, CheckAccounts: true,
+		CheckYtdlp: true, CheckFolders: true, CheckAccounts: true,
 		CheckRelay: true, CheckClock: true, CheckTorrentPort: true,
 	}
 	if len(Order) != len(want) {

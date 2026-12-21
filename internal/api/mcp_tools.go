@@ -131,7 +131,7 @@ func mcpToolDefs(a *app.App) []mcpToolDef {
 		{
 			tool: actTool("add_container", "Add a link container",
 				"Opens a link container (DLC, RSDF, CCF or a text list) and puts its links into the link collector. "+
-					"An .nzb file and a container only the JDownloader backend can open go through the web interface instead.",
+					"An .nzb file goes through the web interface instead.",
 				objectSchema(map[string]any{
 					"fileName": strProp("The container's file name with its extension, such as links.dlc."),
 					"content":  strProp(fmt.Sprintf("The file, base64 encoded; at most %d bytes before encoding.", container.MaxBytes)),
@@ -571,10 +571,7 @@ func mcpAddContainer(ctx context.Context, a *app.App, args json.RawMessage) *mcp
 		return mcpToolError("not_here", "an .nzb file is added in the web interface")
 	}
 	links, err := container.Open(ctx, name, data)
-	switch {
-	case errors.Is(err, container.ErrNeedsBackend):
-		return mcpToolError("not_here", "this container needs the JDownloader backend; add it in the web interface")
-	case err != nil:
+	if err != nil {
 		return mcpToolError("failed", err.Error())
 	}
 	return mcpOK(mcpAdded(a.AddLinksFrom(links, strings.TrimSpace(in.Package), app.OriginContainer)))

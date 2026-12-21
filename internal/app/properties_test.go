@@ -288,14 +288,6 @@ func TestRenameRefusesWhatItCouldNotCarryOut(t *testing.T) {
 	}{
 		{"a download being unpacked", func(t *core.Task) { t.Status = core.StatusExtracting }, "unpacked"},
 		{"a torrent", func(t *core.Task) { t.InfoHash = "c12fe1c06bba254a9dc9f519b335aa7c1367a88a" }, "torrent"},
-		{"a running JDownloader download", func(t *core.Task) {
-			t.Status = core.StatusRunning
-			t.Resolver = "jd"
-		}, "JDownloader"},
-		{"a JDownloader link still waiting", func(t *core.Task) {
-			t.Status = core.StatusQueued
-			t.Resolver = "jd"
-		}, "JDownloader"},
 	}
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) {

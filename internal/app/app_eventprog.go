@@ -96,7 +96,7 @@ func (a *App) taskWhere(id string, cfg settings.Settings) (file, folder, categor
 		return "", "", ""
 	}
 	category = categoryName(cfg, t.Category)
-	if !filesAreLocal(t) || (t.File == "" && (t.Name == "" || t.Name == t.URL)) {
+	if t.File == "" && (t.Name == "" || t.Name == t.URL) {
 		return "", "", category
 	}
 	file = a.fileOfLocked(t)
@@ -117,9 +117,7 @@ func (a *App) packageWhere(name string, cfg settings.Settings) eventprog.Where {
 		if strings.TrimSpace(t.Package) != name || t.Status != core.StatusDone {
 			continue
 		}
-		if filesAreLocal(t) {
-			folders = append(folders, a.dirFor(t))
-		}
+		folders = append(folders, a.dirFor(t))
 		categories = append(categories, categoryName(cfg, t.Category))
 	}
 	a.mu.Unlock()

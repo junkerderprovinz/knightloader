@@ -43,8 +43,8 @@ func registerSchedule(reg *Registry, a *app.App) {
 				writeJSONStatus(w, http.StatusBadRequest, scheduleValidationError{Errors: errs})
 				return
 			}
-			// PatchSettings re-arms the runner and pushes a limit change to JD
-			// live; writing the store directly would not.
+			// PatchSettings re-arms the runner; writing the store directly
+			// would not.
 			raw, err := json.Marshal(body.Entries)
 			if err != nil {
 				http.Error(w, err.Error(), http.StatusInternalServerError)

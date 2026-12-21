@@ -163,7 +163,7 @@ func (a *App) ResolveConflict(id, keep string) error {
 		a.forgetLinkLocked(t)
 	case KeepNew:
 		// Moved here rather than left to the overwrite policy, which only the
-		// engine honours: JDownloader and yt-dlp name their own files.
+		// engine honours: yt-dlp names its own files.
 		if err := extract.Trash(shown.Path, a.trashRootFor(t)); err != nil {
 			a.mu.Unlock()
 			return fmt.Errorf("could not move %s to the trash: %w", shown.Path, err)

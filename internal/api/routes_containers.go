@@ -4,172 +4,28 @@ package api
 // links, and the .nzb, which goes to a Usenet-capable account.
 //
 // A plain list, an RSDF and a CCF are read here and staged like any paste,
-// since every program that reads RSDF and CCF has their keys built in. A DLC is
-// read here too when the build carries KnightLoader's own key for the DLC
-// service (see internal/container). One that still will not open, and an RSDF
-// or CCF that will not, goes to the headless JDownloader backend.
-//
-// Handing it over is the awkward part, and the shape of this file is entirely
-// about it. JD's API takes links, not files: a filesystem path would have to
-// name a file on JD's own machine, which in the normal deployment is a different
-// container with a different filesystem. So the uploaded bytes are served back
-// out at an address JD can fetch, once, briefly, and JD is given that address.
+// since the keys of both formats are public. A DLC is read here too when the
+// build carries KnightLoader's own key for the DLC service (see
+// internal/container). One that still will not open is refused with the
+// reason.
 
 import (
-	"crypto/rand"
-	"encoding/hex"
 	"errors"
 	"fmt"
 	"io"
 	"log"
-	"net"
 	"net/http"
 	"path"
-	"strconv"
 	"strings"
-	"sync"
-	"time"
 
 	"github.com/junkerderprovinz/knightloader/internal/app"
-	"github.com/junkerderprovinz/knightloader/internal/buildinfo"
 	"github.com/junkerderprovinz/knightloader/internal/container"
 	"github.com/junkerderprovinz/knightloader/internal/core"
 	"github.com/junkerderprovinz/knightloader/internal/usenet"
 )
 
-// relayTTL is how long a handed-over container stays fetchable. Long enough for
-// a busy JD to get to it, short enough that the window in which the address
-// exists at all is measured in minutes.
-//
-// A var rather than a const so a test can shorten it; nothing outside
-// relayTTLForTest reassigns it.
-var relayTTL = 2 * time.Minute
-
-// relayTTLForTest shortens the TTL and returns the function that puts it back.
-// Test-only; production never calls it.
-func relayTTLForTest(d time.Duration) func() {
-	prev := relayTTL
-	relayTTL = d
-	return func() { relayTTL = prev }
-}
-
-// relayed is one container waiting to be collected.
-type relayed struct {
-	name    string
-	data    []byte
-	expires time.Time
-}
-
-// containerRelay hands out one-shot addresses for uploaded containers.
-//
-// The address is the credential, which is why it is 32 bytes from crypto/rand
-// and why the route is exempt from the session check: the fetch comes from JD,
-// on another host, with no cookie and no way to be given one. The token is
-// unguessable, spent on first use, and expires either way.
-type containerRelay struct {
-	mu    sync.Mutex
-	items map[string]relayed
-	// onCount, when set, is told how many containers are still waiting after
-	// every change. Injected rather than reaching for the App directly so the
-	// relay stays testable on its own, the way put/take already are.
-	onCount func(int)
-}
-
-func newContainerRelay() *containerRelay {
-	return &containerRelay{items: map[string]relayed{}}
-}
-
-// publish reports the current count. Called after the lock is released, since
-// the mutex guards a map every handover touches and a broadcast must not hold
-// it.
-func (cr *containerRelay) publish(n int) {
-	if cr.onCount != nil {
-		cr.onCount(n)
-	}
-}
-
-// put stores the bytes and returns the token to fetch them with. The token
-// carries the original extension because that is how JD recognises the format;
-// the name itself is not used as a path component anywhere.
-func (cr *containerRelay) put(name string, data []byte) (string, error) {
-	raw := make([]byte, 32)
-	if _, err := rand.Read(raw); err != nil {
-		return "", err
-	}
-	token := hex.EncodeToString(raw)
-	if ext := containerExt(name); ext != "" {
-		token += "." + ext
-	}
-	cr.mu.Lock()
-	cr.sweepLocked()
-	cr.items[token] = relayed{name: name, data: data, expires: time.Now().Add(relayTTL)}
-	n := len(cr.items)
-	cr.mu.Unlock()
-	cr.publish(n)
-
-	// sweepLocked only runs on the next put or take, so an instance that goes
-	// quiet after a failed handover would leave the strip reading "1 waiting".
-	// One timer per handover is cheaper than a ticker running for the life of
-	// the process to catch a case that is usually empty.
-	time.AfterFunc(relayTTL+time.Second, func() {
-		cr.mu.Lock()
-		cr.sweepLocked()
-		left := len(cr.items)
-		cr.mu.Unlock()
-		cr.publish(left)
-	})
-	return token, nil
-}
-
-// take returns the bytes and forgets them. One fetch is all a backend needs, and
-// an address that keeps working is an address that can be replayed.
-func (cr *containerRelay) take(token string) (relayed, bool) {
-	cr.mu.Lock()
-	cr.sweepLocked()
-	it, ok := cr.items[token]
-	if ok {
-		delete(cr.items, token)
-	}
-	n := len(cr.items)
-	cr.mu.Unlock()
-	// Published even on a miss: sweepLocked above may well have dropped an
-	// expired entry, and that is a change the strip has to hear about too.
-	cr.publish(n)
-	if !ok {
-		return relayed{}, false
-	}
-	return it, true
-}
-
-// sweepLocked drops what nobody collected. Without it a JD that is unreachable
-// leaves every failed handover in memory for the life of the process, and each
-// one is up to eight megabytes.
-func (cr *containerRelay) sweepLocked() {
-	now := time.Now()
-	for k, it := range cr.items {
-		if now.After(it.expires) {
-			delete(cr.items, k)
-		}
-	}
-}
-
-// containerExt is the file's extension, lower-cased, and only when it is one of
-// the container formats. Anything else is dropped rather than echoed into a URL
-// this server hands out.
-func containerExt(name string) string {
-	ext := strings.ToLower(strings.TrimPrefix(path.Ext(name), "."))
-	switch ext {
-	case "dlc", "ccf", "rsdf":
-		return ext
-	}
-	return ""
-}
-
 func registerContainers(reg *Registry, a *app.App) {
-	relay := newContainerRelay()
-	relay.onCount = a.SetContainerActivity
-
-	reg.Add(http.MethodPost, "/api/containers", "upload a link container: a text list, RSDF, CCF or DLC is staged, one that does not open here goes to the JD backend, an .nzb to the own Usenet servers, TorBox, Premiumize.me or Deepbrid",
+	reg.Add(http.MethodPost, "/api/containers", "upload a link container: a text list, RSDF, CCF or DLC is staged, one that does not open here is refused with the reason, an .nzb goes to the own Usenet servers, TorBox, Premiumize.me or Deepbrid",
 		func(w http.ResponseWriter, r *http.Request) {
 			// The cap is on the request, not on the part: without it the multipart
 			// reader will happily buffer whatever is sent before the size of the file
@@ -188,7 +44,7 @@ func registerContainers(reg *Registry, a *app.App) {
 				http.Error(w, "could not read the uploaded file", http.StatusBadRequest)
 				return
 			}
-			takeContainer(w, r, a, relay, name, data, r.FormValue("package"))
+			takeContainer(w, r, a, name, data, r.FormValue("package"))
 		})
 
 	reg.Add(http.MethodPost, "/api/containers/phone",
@@ -198,26 +54,7 @@ func registerContainers(reg *Registry, a *app.App) {
 			if !decodePhoneFile(w, r, &f) {
 				return
 			}
-			takeContainer(w, r, a, relay, path.Base(f.Name), f.Data, f.Package)
-		})
-
-	// The collection address. Open, because the fetch comes from the JD backend
-	// on another host with no session; the token in the path is the
-	// credential. See containerRelay.
-	reg.AddOpen(http.MethodGet, "/api/containers/relay/{token}",
-		"hand an uploaded container to the backend that can decrypt it; the unguessable single-use token is the credential",
-		func(w http.ResponseWriter, r *http.Request) {
-			it, ok := relay.take(r.PathValue("token"))
-			if !ok {
-				http.Error(w, "this handover has already been collected or has expired", http.StatusNotFound)
-				return
-			}
-			// A fixed type and nosniff: the bytes are whatever was uploaded,
-			// and must not decide how a client treats them.
-			w.Header().Set("Content-Type", "application/octet-stream")
-			w.Header().Set("X-Content-Type-Options", "nosniff")
-			w.Header().Set("Content-Disposition", "attachment; filename="+quoteFilename(it.name))
-			_, _ = w.Write(it.data)
+			takeContainer(w, r, a, path.Base(f.Name), f.Data, f.Package)
 		})
 }
 
@@ -253,7 +90,7 @@ func containerLimit(name string) int {
 
 // takeContainer stages, hands on or refuses an uploaded container, however it
 // arrived.
-func takeContainer(w http.ResponseWriter, r *http.Request, a *app.App, relay *containerRelay, name string, data []byte, pkg string) {
+func takeContainer(w http.ResponseWriter, r *http.Request, a *app.App, name string, data []byte, pkg string) {
 	if limit := containerLimit(name); len(data) > limit {
 		tooBig := "a container over %d bytes is not one"
 		if limit == usenet.MaxNZBBytes {
@@ -285,9 +122,11 @@ func takeContainer(w http.ResponseWriter, r *http.Request, a *app.App, relay *co
 			"links":   len(c.Links),
 			"created": shownTasks(r, append([]*core.Task{}, created...)),
 		})
-	case errors.Is(err, container.ErrNeedsBackend):
-		log.Printf("container %q: handing %s to JDownloader: %v", name, kind, err)
-		handToJD(w, r, a, relay, name, data, pkg)
+	case errors.Is(err, container.ErrCannotOpen):
+		// The code lets the upload's toast say it in the reader's language.
+		log.Printf("container %q: %v", name, err)
+		writeJSONStatus(w, http.StatusUnprocessableEntity,
+			map[string]string{"error": err.Error(), "code": "containerUnreadable"})
 	default:
 		// Verbatim: the container package's errors say which check
 		// failed, and a generic failure leaves somebody re-downloading
@@ -296,42 +135,10 @@ func takeContainer(w http.ResponseWriter, r *http.Request, a *app.App, relay *co
 	}
 }
 
-// handToJD publishes the container at a fetchable address and points JD at it.
-func handToJD(w http.ResponseWriter, r *http.Request, a *app.App, relay *containerRelay, name string, data []byte, pkg string) {
-	// Asked before anything is stored, so an instance with no JD says so
-	// instead of leaving a handover nobody will collect. The code lets the
-	// upload's toast say it in the reader's language.
-	if !a.ContainerBackendConfigured() {
-		writeJSONStatus(w, http.StatusServiceUnavailable,
-			map[string]string{"error": app.ErrNoContainerBackend.Error(), "code": "noJD"})
-		return
-	}
-	origin, ok := handoverOrigin(r)
-	if !ok {
-		http.Error(w, "this instance has no network address the JDownloader backend could fetch the container from", http.StatusServiceUnavailable)
-		return
-	}
-	token, err := relay.put(name, data)
-	if err != nil {
-		http.Error(w, "could not prepare the handover", http.StatusInternalServerError)
-		return
-	}
-	url := origin + "/api/containers/relay/" + token
-	if err := a.HandContainerToJD(url, name, pkg); err != nil {
-		_, _ = relay.take(token) // nothing is going to collect it now
-		http.Error(w, "the JDownloader backend refused the container: "+err.Error(), http.StatusBadGateway)
-		return
-	}
-	writeJSONStatus(w, http.StatusAccepted, map[string]any{
-		"kind":      container.Detect(name, data),
-		"handedTo":  "jd",
-		"expiresIn": int(relayTTL.Seconds()),
-	})
-}
-
 // sendNZB queues an uploaded .nzb for a Usenet-capable account. Nothing is
 // staged yet; the files arrive over the websocket once the service has them.
-// The refusal carries a code, like handToJD's, for the upload's toast.
+// The refusal carries a code, as an unreadable container's does, for the
+// upload's toast.
 func sendNZB(w http.ResponseWriter, a *app.App, name string, data []byte, pkg string) {
 	service, ok := a.UsenetService()
 	if !ok {
@@ -350,52 +157,4 @@ func sendNZB(w http.ResponseWriter, a *app.App, name string, data []byte, pkg st
 		// The own servers stage the files at once, so the upload says so.
 		"own": service == a.OwnUsenetServers().Label(),
 	})
-}
-
-// requestOrigin is the address this instance was reached on, which is the
-// address the backend has to fetch from. It is derived from the request rather
-// than configured: a NAS has several, and the one that works is the one the
-// browser just used.
-func requestOrigin(r *http.Request) string {
-	scheme := "http"
-	if r.TLS != nil {
-		scheme = "https"
-	}
-	if fwd := r.Header.Get("X-Forwarded-Proto"); fwd == "https" {
-		scheme = "https"
-	}
-	return scheme + "://" + r.Host
-}
-
-// handoverOrigin is where the JD backend fetches a handed-over container. A
-// browser's upload names the address it reached this instance on. A call from
-// the group carries no Host, so it falls back to this machine's own listener
-// on its first network address, which a backend beside it reaches too.
-func handoverOrigin(r *http.Request) (string, bool) {
-	if r.Host != "" {
-		return requestOrigin(r) + requestBasePath(r), true
-	}
-	ips := localIPv4s()
-	if buildinfo.ListenPort == 0 || len(ips) == 0 {
-		return "", false
-	}
-	return "http://" + net.JoinHostPort(ips[0], strconv.Itoa(buildinfo.ListenPort)) + buildinfo.BasePath, true
-}
-
-// quoteFilename puts a name in a Content-Disposition header without letting it
-// end the header. Anything unusual is dropped rather than escaped: the name is
-// a convenience for the backend, and no part of the app depends on it.
-func quoteFilename(name string) string {
-	var b strings.Builder
-	b.WriteByte('"')
-	for _, r := range name {
-		switch {
-		case r < 32 || r == 127, r == '"', r == '\\':
-		case r > 126:
-		default:
-			b.WriteRune(r)
-		}
-	}
-	b.WriteByte('"')
-	return b.String()
 }

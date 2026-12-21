@@ -20,7 +20,6 @@ import (
 
 	"github.com/junkerderprovinz/knightloader/internal/core"
 	"github.com/junkerderprovinz/knightloader/internal/crawler"
-	"github.com/junkerderprovinz/knightloader/internal/resolver/jd"
 	"github.com/junkerderprovinz/knightloader/internal/resolver/ytdlp"
 	"github.com/junkerderprovinz/knightloader/internal/settings"
 )
@@ -188,22 +187,22 @@ func TestAPlaylistLinkIsOneTaskWhenTheSettingIsOff(t *testing.T) {
 	}
 }
 
-// With JDownloader dragged above yt-dlp on the priority card, a playlist link is
-// JD's like any other link, and no yt-dlp process lists it.
-func TestAPlaylistLinkTheCardGivesToJDIsNotListedByYtdlp(t *testing.T) {
+// With another backend dragged above yt-dlp on the priority card, a playlist
+// link is that backend's like any other link, and no yt-dlp process lists it.
+func TestAPlaylistLinkTheCardGivesToAnotherBackendIsNotListedByYtdlp(t *testing.T) {
 	a, b := playlistApp(t, ytdlp.Playlist{Title: "Greatest Hits", Entries: entries(3)})
-	a.Registry.Register(jd.Resolver{})
-	if _, err := a.SaveResolverOrder([]string{"jd", "ytdlp"}); err != nil {
+	a.Registry.Register(fakeResolver{id: "other", prio: 10, host: "youtube.com"})
+	if _, err := a.SaveResolverOrder([]string{"other", "ytdlp"}); err != nil {
 		t.Fatal(err)
 	}
 
 	created := a.AddLinks([]string{playlistURL}, "")
 
 	if n := len(b.listings()); n != 0 {
-		t.Errorf("yt-dlp was asked for %d listings of a link JD takes", n)
+		t.Errorf("yt-dlp was asked for %d listings of a link another backend takes", n)
 	}
-	if len(created) != 1 || created[0].URL != playlistURL || created[0].Resolver != "jd" {
-		t.Fatalf("created %+v, want the playlist link staged once, on jd", created)
+	if len(created) != 1 || created[0].URL != playlistURL || created[0].Resolver != "other" {
+		t.Fatalf("created %+v, want the playlist link staged once, on the other backend", created)
 	}
 }
 
@@ -216,20 +215,18 @@ func TestOnlyThePlaylistEntriesYtdlpFetchesAreProbed(t *testing.T) {
 		{URL: hoster, Title: "Archive"},
 		{URL: video, Title: "Track"},
 	}})
-	a.Registry.Register(jd.Resolver{})
-	t.Cleanup(func() { jd.SetKnownHosts(nil) })
-	jd.SetKnownHosts([]string{"filehoster.playlist-test.example"})
+	a.Registry.Register(fakeResolver{id: "hosterclient", prio: 41, host: "filehoster.playlist-test.example"})
 
 	created := a.AddLinks([]string{playlistURL}, "")
-	if len(created) != 2 || created[0].Resolver != "jd" || created[1].Resolver != "ytdlp" {
-		t.Fatalf("created %+v, want the hoster entry on jd and the video on ytdlp", created)
+	if len(created) != 2 || created[0].Resolver != "hosterclient" || created[1].Resolver != "ytdlp" {
+		t.Fatalf("created %+v, want the hoster entry on the hoster client and the video on ytdlp", created)
 	}
 
 	// The probes run one at a time in listing order, so once the video's has
 	// run, the hoster's would have run before it.
 	waitFor(t, "the video's probe", func() bool { return slices.Contains(b.probes(), video) })
 	if slices.Contains(b.probes(), hoster) {
-		t.Error("yt-dlp probed an entry staged on jd")
+		t.Error("yt-dlp probed an entry staged on the hoster client")
 	}
 }
 

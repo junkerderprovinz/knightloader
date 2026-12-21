@@ -8,7 +8,6 @@ import (
 	"runtime"
 	"testing"
 
-	"github.com/junkerderprovinz/knightloader/internal/jre"
 	"github.com/junkerderprovinz/knightloader/internal/mediatools"
 	"github.com/junkerderprovinz/knightloader/internal/qbittorrent/nox"
 )
@@ -42,8 +41,6 @@ func TestEachComponentLandsWhereTheAppLooks(t *testing.T) {
 		"yt-dlp":      mediatools.BinaryPath(data),
 		"ffmpeg":      mediatools.FFmpegPath(data),
 		"deno":        mediatools.DenoPath(data),
-		"java":        jre.Java(data),
-		"jdownloader": filepath.Join(data, "jd", "JDownloader.jar"),
 		"qbittorrent": filepath.Join(data, "tools", "qbittorrent", nox.Versions().Default, qbitName),
 	}
 	got := map[string]string{}

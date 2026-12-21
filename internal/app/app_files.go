@@ -29,9 +29,6 @@ const envBrowseRoots = "KL_BROWSE_ROOTS"
 // them differently, so callers branch with errors.Is.
 var (
 	ErrTaskFileNotFound = errors.New("no such task")
-	// ErrTaskFileNotLocal is a task whose file lives in another process's
-	// filesystem, which is the JD backend (see filesAreLocal).
-	ErrTaskFileNotLocal = errors.New("this task's file was not downloaded by this app, so it cannot be reached from here")
 	// ErrTaskFileNoBytes is a task with nothing on disk yet, or a running
 	// download the engine has not yet handed to the library. It is kept apart
 	// from ErrTaskFileEscape because a link that has not started is not an
@@ -70,12 +67,11 @@ type TaskFile struct {
 // SafeTaskFile locates a task's file the way dirFor does and refuses when the
 // result does not check out:
 //
-//  1. The task's files must be local (see filesAreLocal).
-//  2. The stored name must pass usableFilename, the same rule a rename uses.
-//  3. dirFor(t), with every link resolved, must be inside fileServeRoots.
+//  1. The stored name must pass usableFilename, the same rule a rename uses.
+//  2. dirFor(t), with every link resolved, must be inside fileServeRoots.
 //     t.Dir is a client-supplied override with no validation of its own, so
 //     without this a crafted Dir could serve settings.json or the database.
-//  4. The joined file, with every link resolved, must still be inside that
+//  3. The joined file, with every link resolved, must still be inside that
 //     folder, which catches a planted symlink.
 func (a *App) SafeTaskFile(id string) (TaskFile, error) {
 	return a.SafeTaskFileAt(id, -1)
@@ -157,12 +153,9 @@ type fileTarget struct {
 	name, path, realDir, inside string
 }
 
-// fileTarget runs steps 1 to 3 of SafeTaskFile, which need nothing on disk
+// fileTarget runs steps 1 and 2 of SafeTaskFile, which need nothing on disk
 // but the task's folder.
 func (a *App) fileTarget(snap *core.Task, index int) (fileTarget, error) {
-	if !filesAreLocal(snap) {
-		return fileTarget{}, ErrTaskFileNotLocal
-	}
 	name := filename(snap)
 	if name == "" {
 		return fileTarget{}, ErrTaskFileNoBytes

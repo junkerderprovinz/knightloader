@@ -65,7 +65,7 @@ var diagAbout = map[string]string{
 	"cpu-top.txt":    "The functions the CPU profile found busiest.",
 	"goroutines.txt": "Every goroutine with its stack, grouped and counted.",
 	"heap.txt":       "Where the live memory was allocated.",
-	"tools.json":     "The yt-dlp, ffmpeg, ffprobe, Deno, UnRAR, JDownloader and Java versions, the libraries and how the start checks found each program.",
+	"tools.json":     "The yt-dlp, ffmpeg, ffprobe, Deno and UnRAR versions, the libraries and how the start checks found each program.",
 	"state.json":     "Pairing, relay, fortress, network discovery, the timetable, the downloads and their speed, and whether each account works.",
 	"startup.json":   "The start checks as they were taken when the process started.",
 	"settings.json":  "The settings with every secret removed.",

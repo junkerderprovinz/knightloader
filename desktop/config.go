@@ -6,22 +6,22 @@ import (
 	"path/filepath"
 )
 
-// Close-button behaviour, after JD's TrayConfig.OnCloseAction without "ask
-// every time", which the tray menu toggle covers.
+// Close-button behaviour, without "ask every time", which the tray menu toggle
+// covers.
 const (
 	CloseExit = "exit"
 	CloseTray = "tray"
 )
 
-// Minimize-button behaviour (JD's OnMinimizeAction).
+// Minimize-button behaviour.
 const (
 	MinimizeTaskbar = "taskbar"
 	MinimizeTray    = "tray"
 )
 
 // How hard the window asks for attention when a captcha or similar dialog
-// appears while it is hidden or behind others. JD's "Show new Dialogs" has
-// four states; Wails can tell apart only these.
+// appears while it is hidden or behind others. Wails can tell apart only
+// these.
 const (
 	RaiseOff   = "off"
 	RaiseFront = "front"

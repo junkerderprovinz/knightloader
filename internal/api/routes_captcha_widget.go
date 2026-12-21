@@ -16,15 +16,15 @@ package api
 // which would be the hoster, and frame-ancestors, which a meta element cannot
 // carry.
 //
-// The vendor comes from the payload's vendor field, which JDSource fills from
-// JD's challenge class. Without it, Enterprise or a V3Action still prove
+// The vendor comes from the payload's vendor field, which the client that met
+// the captcha fills in. Without it, Enterprise or a V3Action still prove
 // reCAPTCHA; anything else gets the unsolvable page rather than a guess.
 // Cloudflare Turnstile runs only on the phone's page: every Turnstile key runs
 // on the hostnames its owner lists alone, so under this instance's address it
 // gets the unsolvable page and only a paid solver can answer it.
 //
-// JD reports reCAPTCHA v2, v3 and Enterprise under one class and tells them
-// apart in the rawtoken payload: enterprise is set when the hoster loads
+// reCAPTCHA v2, v3 and Enterprise share one kind and are told apart in the
+// payload: enterprise is set when the hoster loads
 // enterprise.js, and v3Action holds the object the hoster passes to execute,
 // {"action":"login"}. An Enterprise key goes through enterprise.js and
 // grecaptcha.enterprise, as on the hoster's page, since a key created in
@@ -191,8 +191,8 @@ func pendingCaptcha(a *app.App, id string) (captcha.Challenge, bool) {
 
 // phoneWidgetRequest is the page request for c as the phone loads it, from the
 // payload the web UI copies into the query string, and the address to load it
-// under: the hoster's page, or failing that JD's contextUrl, which is only its
-// scheme and host, in the order tokenTask hands them to a paid solver.
+// under: the hoster's page, or failing that the challenge's context address,
+// which is only its scheme and host, in the order tokenTask hands them to a paid solver.
 func phoneWidgetRequest(c captcha.Challenge, lang string) (captchaWidgetRequest, string, error) {
 	p, ok := c.Payload.(*captcha.WidgetPayload)
 	if c.Kind != captcha.KindWidget || !ok || p == nil {
@@ -297,7 +297,7 @@ func buildCaptchaWidgetPage(req captchaWidgetRequest) (captchaWidgetPage, error)
 	var csp string
 	switch captchaWidgetVendor(req) {
 	case captcha.VendorHCaptcha:
-		// Always the checkbox, even for a key JD found invisible: hCaptcha
+		// Always the checkbox, even for a key the page runs invisible: hCaptcha
 		// does not tie a key to a size, and a challenge the user closes can
 		// then be opened again.
 		data.Global = "hcaptcha"
@@ -493,7 +493,7 @@ func unsolvableWidgetCSP(nonce string, atHoster bool) string {
 }
 
 // widgetPageData feeds widgetPageTmpl. SiteKey, Host, Prompt and the secure
-// token come from the hoster's page via JD and are untrusted; html/template
+// token come from the hoster's page and are untrusted; html/template
 // escapes each for its context.
 type widgetPageData struct {
 	Nonce, ID, Host, Prompt string
@@ -649,7 +649,7 @@ body{display:flex;align-items:center;justify-content:center;padding:24px;box-siz
 <p>It is a Cloudflare Turnstile check{{if .Host}} for {{.Host}}{{end}}, which this page cannot run. The phone app or a solver from the Captcha settings can answer it.</p>
 {{else}}<p><strong>This captcha cannot be solved in KnightLoader.</strong></p>
 {{if eq .Why "action"}}<p>It is a reCAPTCHA v3 check{{if .Host}} for {{.Host}}{{end}} without the action the hoster asks for, and a token without it would be refused.</p>
-{{else}}<p>JD reported a widget challenge{{if .Host}} for {{.Host}}{{end}} without saying which vendor it is, and this page will not guess.</p>
+{{else}}<p>A widget challenge came in{{if .Host}} for {{.Host}}{{end}} without saying which vendor it is, and this page will not guess.</p>
 {{end}}{{end}}</div>
 <script nonce="{{.Nonce}}">
 window.parent.postMessage({source:"knightloader-captcha-widget",id:{{.ID}},kind:"unsolvable",detail:{{.Why}}}, window.location.origin);

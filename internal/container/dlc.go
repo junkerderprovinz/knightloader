@@ -20,8 +20,8 @@ import (
 
 // dlcKey and dlcIV are KnightLoader's own application key for the DLC
 // service. They are set at build time from the KL_DLC_KEY and KL_DLC_IV
-// secrets with -ldflags -X, and a build without them hands every DLC to the
-// JDownloader backend. See docs/decisions.md.
+// secrets with -ldflags -X, and a build without them cannot open a DLC. See
+// docs/decisions.md.
 var (
 	dlcKey string
 	dlcIV  string
@@ -45,8 +45,8 @@ const dlcRateLimited = "2YVhzRFdjR2dDQy9JL25aVXFjQ1RPZ"
 
 var dlcRC = regexp.MustCompile(`(?s)<rc>(.*?)</rc>`)
 
-// errNoDLCKey is the fallback reason in a build made without the key.
-var errNoDLCKey = errors.New("this build carries no DLC key")
+// ErrNoDLCKey is the reason a build made without the key gives for a DLC.
+var ErrNoDLCKey = errors.New("this build carries no DLC key, so it cannot open a DLC")
 
 // CanOpenDLC reports whether this build can open a DLC itself.
 func CanOpenDLC() bool {
@@ -55,16 +55,16 @@ func CanOpenDLC() bool {
 
 // Open is Links with one difference: a DLC is opened here when this build
 // carries the key. When it does not, or the service or its answer fails, the
-// error is ErrNeedsBackend wrapping the reason, as for an RSDF or CCF that
+// error is ErrCannotOpen wrapping the reason, as for an RSDF or CCF that
 // will not decode.
 func Open(ctx context.Context, name string, data []byte) ([]string, error) {
 	links, err := Links(name, data)
-	if !errors.Is(err, ErrNeedsBackend) || Detect(name, data) != KindDLC {
+	if !errors.Is(err, ErrCannotOpen) || Detect(name, data) != KindDLC {
 		return links, err
 	}
 	links, err = OpenDLC(ctx, data)
 	if err != nil {
-		return nil, fmt.Errorf("%w: %w", ErrNeedsBackend, err)
+		return nil, fmt.Errorf("%w: %w", ErrCannotOpen, err)
 	}
 	return links, nil
 }
@@ -87,7 +87,7 @@ func Read(ctx context.Context, name string, data []byte) (Contents, error) {
 	}
 	dlc, err := OpenDLCContents(ctx, data)
 	if err != nil {
-		return Contents{}, fmt.Errorf("%w: %w", ErrNeedsBackend, err)
+		return Contents{}, fmt.Errorf("%w: %w", ErrCannotOpen, err)
 	}
 	c := Contents{Files: dlc.Files, Package: dlc.Package}
 	for _, f := range dlc.Files {
@@ -120,7 +120,7 @@ func OpenDLCContents(ctx context.Context, data []byte) (DLCContents, error) {
 		return DLCContents{}, err
 	}
 	if !CanOpenDLC() {
-		return DLCContents{}, errNoDLCKey
+		return DLCContents{}, ErrNoDLCKey
 	}
 	body := strings.NewReplacer("\r", "", "\n", "").Replace(strings.TrimSpace(string(data)))
 	keyBlock, payload := body[len(body)-dlcKeyLen:], body[:len(body)-dlcKeyLen]
@@ -143,8 +143,8 @@ func OpenDLCContents(ctx context.Context, data []byte) (DLCContents, error) {
 }
 
 // fetchDLCKey asks the service for the encrypted key of one DLC and returns
-// the content of its <rc> element. There is no retry: a refusal or a dead
-// service is the JDownloader backend's to deal with.
+// the content of its <rc> element. There is no retry, since the service
+// refuses a client that asks too often.
 func fetchDLCKey(ctx context.Context, keyBlock string) (string, error) {
 	ctx, cancel := context.WithTimeout(ctx, dlcTimeout)
 	defer cancel()
@@ -217,8 +217,8 @@ func cbc(key, iv, data []byte) []byte {
 	return out
 }
 
-// decodeLoose decodes base64 the way JDownloader and pyLoad do, skipping
-// whatever is not in the alphabet. That covers line breaks, PKCS#7 and zero
+// decodeLoose decodes base64 leniently, skipping whatever is not in the
+// alphabet. That covers line breaks, PKCS#7 and zero
 // padding behind a decrypted payload, and a missing or partial "=" at the end.
 func decodeLoose(s string) ([]byte, error) {
 	var b strings.Builder

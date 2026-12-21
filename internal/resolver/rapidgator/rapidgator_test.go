@@ -546,7 +546,7 @@ func TestTroubleAtRapidgatorFailsAsUnavailable(t *testing.T) {
 	}
 }
 
-func TestAnAnswerTheClientCannotPlaceGivesTheLoginAndTheDownloadToJDownloader(t *testing.T) {
+func TestAnAnswerTheClientCannotPlaceFailsTheDownload(t *testing.T) {
 	srv := newServer(t, premium())
 	link := srv.Add(fileID, rgtest.File{Name: "a.bin", Body: make([]byte, 4096)})
 	srv.Fail("file/download", http.StatusBadRequest, "Error: Something the API never said before")
@@ -554,22 +554,20 @@ func TestAnAnswerTheClientCannotPlaceGivesTheLoginAndTheDownloadToJDownloader(t 
 	b.SetLogin(email, password)
 
 	b.Download("t1", link, nil, 1)
-	u := awaitSettled(t, ups)
-
-	if !u.Unsupported || u.Takeover != "Rapidgator" {
-		t.Errorf("settled as %+v, want the download handed on with Rapidgator named", u)
+	if u := awaitSettled(t, ups); u.Unsupported || u.Reason != core.ReasonUnknown {
+		t.Errorf("settled as %+v, want a plain failure", u)
 	}
-	if st := b.Status(); !st.Handed || b.Ready() || len(eng.handoffs()) > 0 {
-		t.Errorf("the login reads as %+v, want it with JDownloader and out of routing", st)
+	if !b.Ready() || len(eng.handoffs()) > 0 {
+		t.Error("one answer the client cannot place took the login out of routing")
 	}
 }
 
-func TestAWrongPasswordIsNotHandedToJDownloader(t *testing.T) {
+func TestAWrongPasswordIsRefused(t *testing.T) {
 	srv := newServer(t, premium())
 	b, _, _ := newBackend(srv)
 	b.SetLogin(email, "letmein")
-	if st := b.Check(context.Background()); !st.Refused || st.Handed {
-		t.Errorf("the login reads as %+v, want it refused and kept from JDownloader", st)
+	if st := b.Check(context.Background()); !st.Refused || b.Ready() {
+		t.Errorf("the login reads as %+v, want it refused", st)
 	}
 }
 
@@ -800,9 +798,6 @@ func TestAnEndedTwoFactorSessionAsksForANewCodeRatherThanThePassword(t *testing.
 	}
 	if n := srv.Logins(); n != 1 {
 		t.Errorf("signed in %d times, want only the sign-in with the code", n)
-	}
-	if b.Handed() {
-		t.Error("the login went to JDownloader, which cannot enter a code either")
 	}
 }
 

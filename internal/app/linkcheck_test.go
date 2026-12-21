@@ -9,7 +9,6 @@ import (
 
 	"github.com/junkerderprovinz/knightloader/internal/core"
 	"github.com/junkerderprovinz/knightloader/internal/resolver"
-	"github.com/junkerderprovinz/knightloader/internal/resolver/jd"
 	"github.com/junkerderprovinz/knightloader/internal/settings"
 )
 
@@ -99,66 +98,33 @@ func TestTheOwnClientChecksALinkADebridServiceWouldFetch(t *testing.T) {
 	}
 }
 
-// When JD would fetch a link, a debrid service that takes it too says whether
-// it is there, and JD is not asked.
-func TestADebridServiceChecksALinkJDWouldFetch(t *testing.T) {
+// With no own client for the hoster, the debrid service that takes the link
+// says whether it is there.
+func TestADebridServiceChecksALinkNoOwnClientTakes(t *testing.T) {
 	a, _ := newRuleApp(t, func(*settings.Settings, string) {})
 	const link = "https://batch.example/file/abc"
 	svc := &checkingService{verdicts: map[string]core.Availability{link: core.AvailOffline}}
 	a.Registry.Register(svc)
-	a.Registry.Register(jd.Resolver{})
-	stub := &stubInspector{answers: map[string]jd.LinkInfo{link: {Availability: core.AvailOnline, Name: "movie.mkv"}}}
-	useJD(a, stub)
-	if _, err := a.SaveResolverOrder([]string{"jd", "servicetest"}); err != nil {
-		t.Fatal(err)
-	}
-	id := collectedHosterLink(t, a, link, core.ModeFree)
+	id := collectedHosterLink(t, a, link, core.ModePremium)
 
 	a.RecheckTasks([]string{id})
 
 	live := snapshot(t, a, id)
-	if live.Resolver != "jd" {
-		t.Fatalf("routed to %q, want jd", live.Resolver)
+	if live.Resolver != "servicetest" {
+		t.Fatalf("routed to %q, want servicetest", live.Resolver)
 	}
 	if live.Online != core.AvailOffline || !strings.Contains(live.Error, "servicetest") {
 		t.Errorf("read %q (%q), want offline on the service's word", live.Online, live.Error)
 	}
-	if slices.Contains(stub.asked, link) {
-		t.Error("JD was asked about a link the service had answered for")
+	if !slices.Equal(svc.asked, []string{link}) {
+		t.Errorf("the service was asked about %v, want the link", svc.asked)
 	}
 }
 
-// JD comes last: it answers only for a link nothing before it could judge.
-func TestJDAnswersOnlyWhatNothingElseCould(t *testing.T) {
-	a, _ := newRuleApp(t, func(*settings.Settings, string) {})
-	const known, shy = "https://batch.example/file/known", "https://batch.example/file/shy"
-	svc := &checkingService{verdicts: map[string]core.Availability{known: core.AvailOnline, shy: core.AvailUncheckable}}
-	a.Registry.Register(svc)
-	stub := &stubInspector{answers: map[string]jd.LinkInfo{
-		known: {Availability: core.AvailOffline},
-		shy:   {Availability: core.AvailOffline},
-	}}
-	useJD(a, stub)
-	knownID, shyID := collectedHosterLink(t, a, known, core.ModeFree), collectedHosterLink(t, a, shy, core.ModeFree)
-
-	a.RecheckTasks(nil)
-
-	if live := snapshot(t, a, knownID); live.Online != core.AvailOnline {
-		t.Errorf("the link the service found reads %q, want online", live.Online)
-	}
-	if live := snapshot(t, a, shyID); live.Online != core.AvailOffline || !strings.Contains(live.Error, "jd") {
-		t.Errorf("the link the service could not judge reads %q (%q), want JD's offline", live.Online, live.Error)
-	}
-	if !slices.Equal(stub.asked, []string{shy}) {
-		t.Errorf("JD was asked about %v, want only the link the service could not judge", stub.asked)
-	}
-}
-
-// With neither the hoster's own client, a debrid service nor JD to ask, a
-// link reads neither online nor offline.
+// With neither the hoster's own client nor a debrid service to ask, a link
+// reads neither online nor offline.
 func TestALinkNobodyCanCheckReadsUncheckable(t *testing.T) {
 	a, _ := newRuleApp(t, func(*settings.Settings, string) {})
-	a.Registry.Register(jd.Resolver{})
 	id := collectedHosterLink(t, a, "https://unknown-hoster.example/file/abc", core.ModeFree)
 
 	a.RecheckTasks([]string{id})

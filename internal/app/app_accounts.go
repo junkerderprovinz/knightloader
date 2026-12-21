@@ -30,7 +30,6 @@ import (
 	"github.com/junkerderprovinz/knightloader/internal/hoster"
 	"github.com/junkerderprovinz/knightloader/internal/hosterauth"
 	"github.com/junkerderprovinz/knightloader/internal/httpx"
-	"github.com/junkerderprovinz/knightloader/internal/jre"
 	"github.com/junkerderprovinz/knightloader/internal/mediatools"
 	"github.com/junkerderprovinz/knightloader/internal/resolver"
 	"github.com/junkerderprovinz/knightloader/internal/resolver/buzzheavier"
@@ -45,7 +44,6 @@ import (
 	"github.com/junkerderprovinz/knightloader/internal/resolver/googledrive"
 	"github.com/junkerderprovinz/knightloader/internal/resolver/hostheaders"
 	"github.com/junkerderprovinz/knightloader/internal/resolver/icloud"
-	"github.com/junkerderprovinz/knightloader/internal/resolver/jd"
 	"github.com/junkerderprovinz/knightloader/internal/resolver/jumploads"
 	"github.com/junkerderprovinz/knightloader/internal/resolver/krakenfiles"
 	"github.com/junkerderprovinz/knightloader/internal/resolver/kvs"
@@ -104,7 +102,6 @@ func (a *App) rewireBackends() {
 	if len(torboxAccounts) > 0 {
 		torboxKey = torboxAccounts[0].cred.APIKey
 	}
-	jdBase := os.Getenv("KL_JD")
 
 	// hosterSet is every host a hoster backend claims, TorBox's streaming
 	// sites included, since TorBox can fetch those too.
@@ -116,7 +113,7 @@ func (a *App) rewireBackends() {
 	// torboxFileHosts stays exactly TorBox's own file hosters; it decides what
 	// the TorBox resolver claims while yt-dlp is running.
 	var torboxFileHosts map[string]bool
-	if torboxKey != "" || jdBase != "" {
+	if torboxKey != "" {
 		hosterSet = a.fetchTorboxHosters(torboxKey)
 		ytdlpExclude = a.fetchTorboxHosterOnlyHosts(torboxKey)
 		torboxFileHosts = a.fetchTorboxHosterOnlyHosts(torboxKey)
@@ -293,36 +290,15 @@ func (a *App) rewireBackends() {
 		}
 	}
 
-	// While yt-dlp runs, JD, the direct download and the HTTP fallback leave it
-	// the video sites (see jd.SetMediaHosts and hostClaims).
+	// While yt-dlp runs, the direct download and the HTTP fallback leave it the
+	// video sites (see hostClaims).
 	var media map[string]bool
 	if newYtdlp != nil {
 		media = mediaSites
 	}
-	jd.SetMediaHosts(media)
 	a.claims.setMedia(media)
 	a.claims.hosters.SetServices(claimed)
 	a.claims.setClients(a.Registry.List())
-
-	// Optional headless-JD backend: the lowest-priority catch-all for hoster
-	// links nothing else claims.
-	var newJD backend
-	if jdBase != "" {
-		jb := a.jdBackend(jdBase)
-		if err := jb.Reachable(); err != nil {
-			log.Printf("KL_JD set but JD unreachable (%v); skipping JD backend", err)
-		} else {
-			// JD with an unwritable download folder silently downloads nothing.
-			// A failure is only logged, since a JD run by someone else may
-			// refuse the change and is still useful for containers.
-			if err := jb.SetDownloadFolder(a.defaultDir()); err != nil {
-				log.Printf("could not set JD's download folder to %s (%v); JD downloads may fail", a.defaultDir(), err)
-			}
-			newJD = jb
-			a.Registry.Register(jd.Resolver{})
-			log.Printf("headless JD backend enabled: %s (downloads to %s)", jdBase, a.defaultDir())
-		}
-	}
 
 	// Slots whose credential is gone or switched off stop claiming links. The
 	// sweep walks what is registered, since a single deleted second account is
@@ -333,15 +309,12 @@ func (a *App) rewireBackends() {
 			a.Registry.Unregister(id)
 		}
 	}
-	if newJD == nil {
-		a.Registry.Unregister("jd")
-	}
 	if newYtdlp == nil {
 		a.Registry.Unregister("ytdlp")
 	}
 
 	a.bmu.Lock()
-	a.debrid, a.ytdlp, a.torbox, a.jd = newDebrid, newYtdlp, newTorbox, newJD
+	a.debrid, a.ytdlp, a.torbox = newDebrid, newYtdlp, newTorbox
 	a.bmu.Unlock()
 	a.rewireUsenet()
 
@@ -357,20 +330,6 @@ func (a *App) rewireBackends() {
 	// A new account may be the way down a link held for premium only was
 	// waiting for.
 	a.refreshPremiumHolds()
-}
-
-// jdBackend returns the app's one JD backend for base. Only another address
-// gets a new one.
-func (a *App) jdBackend(base string) *jd.Backend {
-	a.bmu.Lock()
-	defer a.bmu.Unlock()
-	if a.jdRuns == nil || a.jdRunsBase != base {
-		jb := jd.NewBackend(base, a.onUpdate)
-		jb.Dir = a.taskDir
-		jb.FreeName = a.freeName
-		a.jdRuns, a.jdRunsBase = jb, base
-	}
-	return a.jdRuns
 }
 
 // ytdlpBackend returns the app's one yt-dlp backend, set to start bin from
@@ -878,7 +837,7 @@ func (a *App) hosterBackend(name, host string, u hoster.Unlocker, eng hoster.Dow
 
 // hosterSecret is the password of the switched-on hoster login stored for
 // host or one of its other domains, "" for none. Pixeldrain and Gofile take
-// an API key there, as JDownloader does.
+// an API key there.
 func (a *App) hosterSecret(host string) string {
 	store := hosterauth.NewStore(a.Accounts)
 	for _, h := range store.Hosts() {
@@ -1677,69 +1636,6 @@ func (a *App) accountPauses(service, account string) []AccountPause {
 	a.mu.Unlock()
 	slices.SortFunc(out, func(x, y AccountPause) int { return strings.Compare(x.Host, y.Host) })
 	return out
-}
-
-// JDStatus is what the interface shows for the headless-JD sidecar. JD is not
-// an account: KL_JD is a URL, not a secret.
-type JDStatus struct {
-	Configured bool `json:"configured"`
-	Reachable  bool `json:"reachable"`
-	// Version is JDownloader's revision number (see jd.Client.Version), 0 when
-	// not reachable.
-	Version int64  `json:"version,omitempty"`
-	Detail  string `json:"detail,omitempty"`
-	// Setup is one of the JDSetup values while the desktop build's own JD is
-	// not configured, "" when nothing is known. SetupDone and SetupTotal count
-	// the Java runtime's download meanwhile.
-	Setup      string `json:"setup,omitempty"`
-	SetupDone  int64  `json:"setupDone,omitempty"`
-	SetupTotal int64  `json:"setupTotal,omitempty"`
-	// Runtime is the Java runtime the desktop build fetched for JD, nil where
-	// JD runs on a Java of its own.
-	Runtime *jre.Record `json:"runtime,omitempty"`
-	// RuntimeUpdate is the newer Java runtime the weekly question found and
-	// JD does not run on yet (see App.autoUpdateJava).
-	RuntimeUpdate string `json:"runtimeUpdate,omitempty"`
-	// UpdateWaits is whether the automatic question found an update JD has
-	// not installed yet (see App.autoUpdateJD).
-	UpdateWaits bool `json:"updateWaits,omitempty"`
-}
-
-// UseJD points everything that talks to JDownloader at base and wires the
-// backend for it. It is for a JD that answered only after New, such as the
-// desktop app's own, which starts in the background.
-func (a *App) UseJD(base string) {
-	_ = os.Setenv("KL_JD", base)
-	a.clearJDSetup()
-	a.rewireBackends()
-}
-
-// JDStatus asks the sidecar live, so an unreachable JD shows up at once. It
-// uses a fresh jd.Client because the backend interface has no Version method.
-func (a *App) JDStatus() JDStatus {
-	var st JDStatus
-	st.Runtime, _ = jre.Load(a.DataDir)
-	st.RuntimeUpdate = a.javaUpdateWaits()
-	base := os.Getenv("KL_JD")
-	if base == "" {
-		a.jdSetupStatus(&st)
-		return st
-	}
-	st.Configured = true
-	c := jd.NewClient(base)
-	if err := c.Ping(); err != nil {
-		st.Detail = err.Error()
-		return st
-	}
-	st.Reachable = true
-	st.UpdateWaits = a.jdUpdateWaits.Load()
-	v, err := c.Version()
-	if err != nil {
-		st.Detail = err.Error()
-		return st
-	}
-	st.Version = v
-	return st
 }
 
 // linkBackend builds the backend that unlocks svc's hoster links for the

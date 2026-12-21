@@ -124,7 +124,7 @@ func reasonForStatus(code int) core.Reason {
 }
 
 // statusPattern finds an HTTP status inside a failure sentence, since backends
-// report over the update channel as text. It covers "jd /downloads: HTTP 403",
+// report over the update channel as text. It covers "downloads: HTTP 403",
 // Gopeed's "http request fail, code:404" and "retries=3, status=503".
 var statusPattern = regexp.MustCompile(`(?i)\b(?:http|code|status)[ :=/]+([1-5][0-9]{2})\b`)
 
@@ -266,10 +266,7 @@ func codeFor(f failure, r core.Reason) (core.ErrorCode, map[string]string) {
 			return core.CodePremiumNeeded, nil
 		}
 	case core.ReasonCaptcha:
-		switch {
-		case strings.HasPrefix(low, "jd: "):
-			return core.CodeJDCaptcha, nil
-		case strings.Contains(low, strings.ToLower(phoneOnlyCaptcha)):
+		if strings.Contains(low, strings.ToLower(phoneOnlyCaptcha)) {
 			return core.CodeCaptchaPhone, nil
 		}
 	case core.ReasonUnknown:
@@ -297,7 +294,7 @@ var quotaPhrases = []string{
 // leaves the service open for every other one.
 var hostQuotaPhrases = []string{"for this hoster", "for this file hoster"}
 
-// premiumPhrases are how hosters, JDownloader and the debrid services say a
+// premiumPhrases are how hosters and the debrid services say a
 // file needs a paid account. Not the bare word: "premiumize" is a service, and
 // its every error starts with its name.
 var premiumPhrases = []string{

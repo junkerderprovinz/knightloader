@@ -12,9 +12,9 @@ import (
 	"testing"
 )
 
-// An encrypted container nobody can open is refused with a code, so the
-// upload's toast can say why in the reader's language.
-func TestAnEncryptedContainerWithoutJDIsRefusedWithACode(t *testing.T) {
+// An encrypted container KnightLoader cannot open is refused with a code, so
+// the upload's toast can say why in the reader's language.
+func TestAContainerThatWillNotOpenIsRefusedWithACode(t *testing.T) {
 	t.Parallel()
 	a := testApp(t)
 	reg := newRegistry()
@@ -43,8 +43,8 @@ func TestAnEncryptedContainerWithoutJDIsRefusedWithACode(t *testing.T) {
 	if err := json.Unmarshal(rec.Body.Bytes(), &body); err != nil {
 		t.Fatalf("answered %d with %q, want a JSON refusal: %v", rec.Code, rec.Body.String(), err)
 	}
-	if rec.Code != http.StatusServiceUnavailable || body.Code != "noJD" || body.Error == "" {
-		t.Errorf("answered %d %+v, want 503 with the code noJD and the English sentence", rec.Code, body)
+	if rec.Code != http.StatusUnprocessableEntity || body.Code != "containerUnreadable" || body.Error == "" {
+		t.Errorf("answered %d %+v, want 422 with the code containerUnreadable and the English sentence", rec.Code, body)
 	}
 }
 
@@ -52,14 +52,14 @@ func TestAnEncryptedContainerWithoutJDIsRefusedWithACode(t *testing.T) {
 // the format's fixed key.
 const sampleRSDF = "6F59654632575A57447757717573666A61427539393349506F77326A345143357762773348513D3D0D0A2B647A44787A30762F396E756B36666A583679312F3164314A6D616F717463587576796F67673D3D"
 
-func TestAnRSDFIsOpenedHereWithoutJD(t *testing.T) {
+func TestAnRSDFIsOpenedHere(t *testing.T) {
 	t.Parallel()
 	srv, a := testServer(t)
 	defer srv.Close()
 
 	code, body := uploadContainer(t, srv.URL, "release.rsdf", []byte(sampleRSDF))
 	if code != http.StatusOK {
-		t.Fatalf("uploading an RSDF with no JD = %d, want it opened here: %s", code, body)
+		t.Fatalf("uploading an RSDF = %d, want it opened here: %s", code, body)
 	}
 	var got struct {
 		Kind  string

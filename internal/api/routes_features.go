@@ -1028,7 +1028,7 @@ func torrentsOffDetail(a *app.App) line {
 const sampleMagnet = "magnet:?xt=urn:btih:0123456789abcdef0123456789abcdef01234567"
 
 // captchaDetail counts the open challenges. CaptchaChallenges is a cache
-// read, not a JD call.
+// read.
 func captchaDetail(a *app.App) line {
 	return countDetail(len(a.CaptchaChallenges()), "challenges", "challenge waiting right now", "challenges waiting right now")
 }

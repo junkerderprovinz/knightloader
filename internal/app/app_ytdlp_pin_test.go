@@ -6,13 +6,12 @@ import (
 	"testing"
 
 	"github.com/junkerderprovinz/knightloader/internal/core"
-	"github.com/junkerderprovinz/knightloader/internal/resolver/jd"
 	"github.com/junkerderprovinz/knightloader/internal/resolver/ytdlp"
 	"github.com/junkerderprovinz/knightloader/internal/settings"
 )
 
 // archive.org's item pages hold their videos as files with a height and no
-// codec, and JDownloader has a plugin for the host.
+// codec.
 const archiveItem = "https://archive.org/details/BigBuckBunny_124"
 
 var archiveFormats = []ytdlp.FormatEntry{
@@ -20,9 +19,9 @@ var archiveFormats = []ytdlp.FormatEntry{
 	{FormatID: "mp4", Ext: "mp4", Width: 640, Height: 360},
 }
 
-// ytdlpLeavingToJD is an app whose yt-dlp leaves host to JDownloader, as it
-// does with every host JD has a plugin for.
-func ytdlpLeavingToJD(t *testing.T, host string) *App {
+// ytdlpLeaving is an app whose yt-dlp leaves host to a hoster client, as it
+// does with every file hoster, and whose stand-in client takes the host.
+func ytdlpLeaving(t *testing.T, host string) *App {
 	t.Helper()
 	a, _ := newRuleApp(t, func(*settings.Settings, string) {})
 	fake, _ := newFakeYtdlp()
@@ -30,12 +29,12 @@ func ytdlpLeavingToJD(t *testing.T, host string) *App {
 	fake.formats = archiveFormats
 	wireYtdlp(a, fake)
 	a.Registry.Register(ytdlp.Resolver{Leave: func(h string) bool { return h == host }})
-	a.Registry.Register(jd.Resolver{})
+	a.Registry.Register(fakeResolver{id: "hosterclient", prio: 10, host: host})
 	return a
 }
 
-func TestAPinnedProbeAsksYtdlpAboutAHostItLeavesToJD(t *testing.T) {
-	a := ytdlpLeavingToJD(t, "archive.org")
+func TestAPinnedProbeAsksYtdlpAboutAHostItLeaves(t *testing.T) {
+	a := ytdlpLeaving(t, "archive.org")
 	if _, err := a.LinkQualities(context.Background(), archiveItem, false, false); !errors.Is(err, ErrNotAMediaLink) {
 		t.Errorf("unpinned, the probe answers %v, want ErrNotAMediaLink", err)
 	}
@@ -49,11 +48,11 @@ func TestAPinnedProbeAsksYtdlpAboutAHostItLeavesToJD(t *testing.T) {
 }
 
 func TestALinkPinnedToYtdlpStagesEveryRowThereWhileAPasteKeepsItsRouting(t *testing.T) {
-	a := ytdlpLeavingToJD(t, "archive.org")
+	a := ytdlpLeaving(t, "archive.org")
 
 	pasted := a.AddLinks([]string{"https://archive.org/details/another_item"}, "")
-	if len(pasted) != 1 || pasted[0].Resolver != "jd" || pasted[0].ResolverPin != "" {
-		t.Fatalf("a pasted archive.org link staged as %+v, want one unpinned row on jd", pasted)
+	if len(pasted) != 1 || pasted[0].Resolver != "hosterclient" || pasted[0].ResolverPin != "" {
+		t.Fatalf("a pasted archive.org link staged as %+v, want one unpinned row on the hoster client", pasted)
 	}
 
 	choice := &ytdlp.LinkChoice{Variants: []ytdlp.Variant{ytdlp.VariantVideo, ytdlp.VariantDescription}}
@@ -68,13 +67,11 @@ func TestALinkPinnedToYtdlpStagesEveryRowThereWhileAPasteKeepsItsRouting(t *test
 	}
 }
 
-func TestATaskPinnedToYtdlpGoesThereOnAHostJDKnows(t *testing.T) {
-	a := defaultSetupApp(t, true)
-	t.Cleanup(func() { jd.SetKnownHosts(nil) })
-	jd.SetKnownHosts([]string{"archive.org"})
+func TestATaskPinnedToYtdlpGoesThereOnAHostItLeaves(t *testing.T) {
+	a := ytdlpLeaving(t, "archive.org")
 
-	if got := resolverIDOf(a.resolverForTaskLocked(&core.Task{URL: archiveItem})); got != "jd" {
-		t.Errorf("an unpinned archive.org link goes to %q, want jd", got)
+	if got := resolverIDOf(a.resolverForTaskLocked(&core.Task{URL: archiveItem})); got != "hosterclient" {
+		t.Errorf("an unpinned archive.org link goes to %q, want the hoster client", got)
 	}
 	if got := resolverIDOf(a.resolverForTaskLocked(&core.Task{URL: archiveItem, ResolverPin: "ytdlp"})); got != "ytdlp" {
 		t.Errorf("an archive.org link pinned to ytdlp goes to %q, want ytdlp", got)
@@ -82,7 +79,7 @@ func TestATaskPinnedToYtdlpGoesThereOnAHostJDKnows(t *testing.T) {
 }
 
 func TestABatchWithAPinItCannotHaveIsRefused(t *testing.T) {
-	a := ytdlpLeavingToJD(t, "archive.org")
+	a := ytdlpLeaving(t, "archive.org")
 	for name, opts := range map[string]LinkBatchOptions{
 		"an unknown backend":      {Resolver: "nosuch"},
 		"a file from the browser": {Resolver: "ytdlp", File: true},

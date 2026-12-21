@@ -11,12 +11,11 @@ import (
 
 // Tool finds one binary and runs it once for its version.
 //
-// Four answers and not two. "Not on PATH" and "on PATH and will not run" are
+// Three answers and not two. "Not on PATH" and "on PATH and will not run" are
 // different problems with different remedies: a yt-dlp whose Python
 // environment broke prints a traceback and exits non-zero, and CodeNotFound
 // for that sends somebody to install what is already installed. The third is
-// "needed by nobody here" (SkipCode), and the fourth is CodeAppearedLate, a
-// binary that runs now and was not there when this instance started, so
+// CodeAppearedLate, a binary that runs now and was not there when this instance started, so
 // nothing is routed to it and nothing says so.
 //
 // Always under a deadline. ytdlp.Backend.Available runs
@@ -26,22 +25,12 @@ import (
 func Tool(ctx context.Context, t ToolTarget, timeout time.Duration) Check {
 	c := Check{ID: t.ID}
 
-	if t.SkipCode != "" {
-		// Skipped and never failed. A red "Java missing" row on a box that
-		// points KL_JD at a JDownloader running somewhere else is a false
-		// alarm about a chosen configuration, and one false alarm is enough
-		// for an operator to stop reading the report.
-		c.Verdict = VerdictSkipped
-		c.Code = t.SkipCode
-		return c
-	}
-
 	bad := VerdictFail
 	if t.Optional {
 		bad = VerdictWarn
 	}
 
-	path, err := resolveTool(t)
+	path, err := exec.LookPath(strings.TrimSpace(t.Bin))
 	if err != nil {
 		c.Verdict = bad
 		c.Code = CodeNotFound
@@ -62,10 +51,7 @@ func Tool(ctx context.Context, t ToolTarget, timeout time.Duration) Check {
 	runCtx, cancel := context.WithTimeout(ctx, timeout)
 	defer cancel()
 
-	// Both streams, because `java -version` prints to stderr: it is the
-	// two-dash `--version` (JDK 9+) that goes to stdout, and reading stdout
-	// alone would report "found, version unknown" for every healthy JVM in the
-	// shipped image. execx kills the whole tree at the deadline and stops
+	// Both streams, because some builds print their version to stderr. execx kills the whole tree at the deadline and stops
 	// waiting for output a child left open, so a wrapper script whose child
 	// hangs cannot hold the pass, and shutdown with it.
 	out, runErr := execx.Run(runCtx, path, t.Args, nil)
@@ -112,12 +98,4 @@ func Tool(ctx context.Context, t ToolTarget, timeout time.Duration) Check {
 		c.Code = CodeAppearedLate
 	}
 	return c
-}
-
-// resolveTool is the tool's own lookup where it has one, and PATH otherwise.
-func resolveTool(t ToolTarget) (string, error) {
-	if t.Resolve != nil {
-		return t.Resolve()
-	}
-	return exec.LookPath(strings.TrimSpace(t.Bin))
 }

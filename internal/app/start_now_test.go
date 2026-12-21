@@ -9,12 +9,11 @@ import (
 	"time"
 
 	"github.com/junkerderprovinz/knightloader/internal/core"
-	"github.com/junkerderprovinz/knightloader/internal/resolver/jd"
 	"github.com/junkerderprovinz/knightloader/internal/settings"
 )
 
 // newStoppedApp is an instance whose queue was stopped by hand, with one slot
-// and the JDownloader backend replaced by a stub that reports every start.
+// and every link routed to a stub that reports each start.
 func newStoppedApp(t *testing.T) (*App, *stubBackend) {
 	t.Helper()
 	a, err := newApp(t.TempDir())
@@ -23,10 +22,7 @@ func newStoppedApp(t *testing.T) (*App, *stubBackend) {
 	}
 	t.Cleanup(func() { a.Close() })
 	stub := &stubBackend{got: make(chan string, 16)}
-	a.bmu.Lock()
-	a.jd = stub
-	a.bmu.Unlock()
-	a.Registry.Register(jd.Resolver{})
+	useStub(a, stub)
 	if _, err := a.ApplySettings(settings.Settings{
 		MaxConcurrent: 1, MaxPerHost: 1, MaxRetries: 3, DownloadDir: t.TempDir(),
 	}); err != nil {
@@ -41,7 +37,7 @@ func queueLinks(t *testing.T, a *App, forced bool, ids ...string) {
 	t.Helper()
 	for _, id := range ids {
 		putTask(t, a, core.Task{ID: id, URL: "https://h.example/" + id, Name: id,
-			Status: core.StatusQueued, Enabled: true, Resolver: "jd", Forced: forced})
+			Status: core.StatusQueued, Enabled: true, Resolver: anyLinkID, Forced: forced})
 	}
 	a.mu.Lock()
 	a.queue = append(a.queue, ids...)
@@ -94,7 +90,7 @@ func TestStartNowOnAStoppedQueueStartsThreeAtATime(t *testing.T) {
 func TestStartNowStartsADisabledStagedLink(t *testing.T) {
 	a, stub := newStoppedApp(t)
 	putTask(t, a, core.Task{ID: "off", URL: "https://h.example/off", Name: "off",
-		Status: core.StatusCollected, Enabled: false, Resolver: "jd"})
+		Status: core.StatusCollected, Enabled: false, Resolver: anyLinkID})
 
 	a.ForceDownload(Selection{Ids: []string{"off"}})
 

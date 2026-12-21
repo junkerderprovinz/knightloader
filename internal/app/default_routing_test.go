@@ -1,14 +1,11 @@
 package app
 
-// Routing as a fresh container starts: a JDownloader sidecar in KL_JD, yt-dlp,
-// and no account anywhere. TorBox's public host list is fetched then too, for
+// Routing as a fresh container starts: yt-dlp and no account anywhere. TorBox's public host list is fetched then too, for
 // yt-dlp's sake, and it names GitHub, archive.org, Google's and Discord's file
 // servers and Imgur among its file hosters.
 
 import (
 	"encoding/json"
-	"net/http"
-	"net/http/httptest"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -18,8 +15,6 @@ import (
 
 	"github.com/junkerderprovinz/knightloader/internal/accounts"
 	"github.com/junkerderprovinz/knightloader/internal/core"
-	"github.com/junkerderprovinz/knightloader/internal/resolver/jd"
-	"github.com/junkerderprovinz/knightloader/internal/resolver/ytdlp"
 )
 
 // torboxFileHosters is a slice of TorBox's live type:"hoster" entries.
@@ -37,16 +32,11 @@ var plainFiles = []string{
 	"https://i.imgur.com/abc123.png",
 }
 
-// defaultSetupApp starts an App against a JD that answers, with yt-dlp when
-// withYtdlp is set, no account, and TorBox's lists as the last good copy in
-// host_cache.json, since a test never reaches TorBox.
+// defaultSetupApp starts an App with yt-dlp when withYtdlp is set, no account,
+// and TorBox's lists as the last good copy in host_cache.json, since a test
+// never reaches TorBox.
 func defaultSetupApp(t *testing.T, withYtdlp bool) *App {
 	t.Helper()
-	sidecar := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
-		_, _ = w.Write([]byte(`{"data":null}`))
-	}))
-	t.Cleanup(sidecar.Close)
-	t.Setenv("KL_JD", sidecar.URL)
 	for _, svc := range accounts.Catalogue {
 		if svc.Env != "" {
 			t.Setenv(svc.Env, "")
@@ -74,14 +64,8 @@ func defaultSetupApp(t *testing.T, withYtdlp bool) *App {
 	if err != nil {
 		t.Fatal(err)
 	}
-	t.Cleanup(func() {
-		a.Close()
-		jd.SetMediaHosts(nil)
-	})
+	t.Cleanup(func() { a.Close() })
 	ids := registeredIDs(a)
-	if !ids["jd"] {
-		t.Fatal("setup: the JD sidecar was not wired")
-	}
 	if ids["ytdlp"] != withYtdlp {
 		t.Fatalf("setup: yt-dlp wired = %v, want %v", ids["ytdlp"], withYtdlp)
 	}
@@ -124,8 +108,8 @@ func TestPlainFilesGoToTheDirectDownloadWithoutAnAccount(t *testing.T) {
 				}
 			}
 			// The file hosters on the same list stay out of reach of a plain GET.
-			if got := resolverIDOf(a.resolverForTaskLocked(&core.Task{URL: "https://rapidgator.net/file/0a1b2c/movie.mkv"})); got != "jd" {
-				t.Errorf("a rapidgator.net link goes to %q, want jd", got)
+			if got := resolverIDOf(a.resolverForTaskLocked(&core.Task{URL: "https://rapidgator.net/file/0a1b2c/movie.mkv"})); got == "direct" || got == "http" {
+				t.Errorf("a rapidgator.net link goes to %q, a plain GET", got)
 			}
 		})
 	}
@@ -159,66 +143,5 @@ func TestAHostAWiredAccountListsIsLeftToThatAccount(t *testing.T) {
 	}
 	if !a.claims.pageOnly("github.com") {
 		t.Error("with a debrid account that lists github.com the direct download may still take it")
-	}
-}
-
-// JD knows far more file hosters than TorBox lists, and a host missing from
-// TorBox's list is not a video site for that.
-func TestAHosterOnlyJDKnowsGoesToJDWhileYtdlpRuns(t *testing.T) {
-	a := defaultSetupApp(t, true)
-	t.Cleanup(func() { jd.SetKnownHosts(nil) })
-	jd.SetKnownHosts([]string{"uploadgig.com", "rapidgator.net", "youtube.com"})
-
-	named := &core.Task{URL: "https://uploadgig.com/file/download/0a1b2c3d/movie.part1.rar"}
-	bare := &core.Task{URL: "https://uploadgig.com/file/download/0a1b2c3d"}
-	video := &core.Task{URL: "https://www.youtube.com/watch?v=dQw4w9WgXcQ"}
-	check := func(order string) {
-		t.Helper()
-		for _, task := range []*core.Task{named, bare} {
-			if got := resolverIDOf(a.resolverForTaskLocked(task)); got != "jd" {
-				t.Errorf("%s: %s goes to %q, want jd", order, task.URL, got)
-			}
-			after := &core.Task{URL: task.URL, Resolver: "jd"}
-			if next := a.nextResolverLocked(after); next == "direct" || next == "http" {
-				t.Errorf("%s: after jd, %s falls back to %q", order, task.URL, next)
-			}
-		}
-		if got := resolverIDOf(a.resolverForTaskLocked(video)); got != "ytdlp" {
-			t.Errorf("%s: a YouTube link goes to %q, want ytdlp", order, got)
-		}
-	}
-
-	check("automatic order")
-	if _, err := a.SaveResolverOrder([]string{"direct", "ytdlp", "jd"}); err != nil {
-		t.Fatal(err)
-	}
-	check("direct and yt-dlp above JD")
-}
-
-// The priority card lets JD be dragged above yt-dlp so that hoster links reach
-// it before a debrid service. A video link still becomes its variant rows on
-// yt-dlp then, instead of one row JD fetches.
-func TestAVideoLinkStaysWithYtdlpWithJDAboveItOnTheCard(t *testing.T) {
-	a := defaultSetupApp(t, true)
-	if _, err := a.SaveResolverOrder([]string{"jd", "direct", "ytdlp"}); err != nil {
-		t.Fatal(err)
-	}
-	const video = "https://www.youtube.com/watch?v=dQw4w9WgXcQ"
-	a.AddLinks([]string{video}, "")
-
-	a.mu.Lock()
-	defer a.mu.Unlock()
-	rows := 0
-	for _, task := range a.tasks {
-		if task.URL != video {
-			continue
-		}
-		rows++
-		if task.Resolver != "ytdlp" {
-			t.Errorf("the %q row goes to %q, want ytdlp", task.Variant, task.Resolver)
-		}
-	}
-	if rows != len(ytdlp.Variants()) {
-		t.Errorf("the link became %d rows, want one per variant (%d)", rows, len(ytdlp.Variants()))
 	}
 }

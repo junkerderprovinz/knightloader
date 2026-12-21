@@ -30,7 +30,7 @@ const identityPath = "/knightloader"
 const appName = "KnightLoader"
 
 // ErrNotKnightLoader is a port held by a program that is not KnightLoader,
-// usually a running JDownloader, which cannot be asked to let go of it.
+// usually another Click'n'Load downloader, which cannot be asked to let go of it.
 var ErrNotKnightLoader = errors.New("cnl: another program holds the port")
 
 // holderTimeout bounds the question to whatever holds the port, which is a

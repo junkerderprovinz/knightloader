@@ -97,7 +97,7 @@ func TestAWrongAnswerIsTriedOnceAndLeavesTheLoginStanding(t *testing.T) {
 	if len(s.captchas) != 1 {
 		t.Errorf("asked %d captchas, want one", len(s.captchas))
 	}
-	if st := b.Status(); st.Refused || st.Handed || !b.Ready() || len(eng.handoffs()) > 0 {
+	if st := b.Status(); st.Refused || !b.Ready() || len(eng.handoffs()) > 0 {
 		t.Errorf("the login reads as %+v, want it still standing for the next try", st)
 	}
 }
@@ -109,7 +109,7 @@ func TestACaptchaNobodyAnswersFailsAsACaptcha(t *testing.T) {
 	b.SetLogin(email, password)
 
 	st := b.Check(context.Background())
-	if st.Refused || st.Handed || !b.Ready() {
+	if st.Refused || !b.Ready() {
 		t.Errorf("the login reads as %+v, want it standing", st)
 	}
 	if got := srv.Requests(); slices.Contains(got, "POST /api/v2/solveCaptcha") {

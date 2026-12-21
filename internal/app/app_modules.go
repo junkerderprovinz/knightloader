@@ -11,7 +11,7 @@ import (
 )
 
 // resolverModule maps the backends that belong to a switchable module to that
-// module's id in the module registry. JDownloader and yt-dlp have no switch.
+// module's id in the module registry. yt-dlp has no switch.
 var resolverModule = map[string]string{
 	"torrent": "torrents",
 }

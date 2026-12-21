@@ -10,7 +10,6 @@ import (
 
 	"github.com/junkerderprovinz/knightloader/internal/core"
 	"github.com/junkerderprovinz/knightloader/internal/crossseed"
-	"github.com/junkerderprovinz/knightloader/internal/resolver/jd"
 	"github.com/junkerderprovinz/knightloader/internal/settings"
 	"github.com/junkerderprovinz/knightloader/internal/workdir"
 )
@@ -595,10 +594,7 @@ func TestADownloadRunningAtShutdownComesBackQueued(t *testing.T) {
 	}
 	t.Cleanup(func() { a.Close() })
 	stub := &stubBackend{got: make(chan string, 1)}
-	a.bmu.Lock()
-	a.jd = stub
-	a.bmu.Unlock()
-	a.Registry.Register(jd.Resolver{})
+	useStub(a, stub)
 	if _, err := a.ApplySettings(settings.Settings{MaxConcurrent: 1, MaxPerHost: 1, DownloadDir: t.TempDir()}); err != nil {
 		t.Fatal(err)
 	}

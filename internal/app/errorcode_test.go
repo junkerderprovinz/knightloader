@@ -48,7 +48,6 @@ func TestCodeFor(t *testing.T) {
 			core.CodeCaptcha},
 		{"a Turnstile nobody answered", failure{text: "ddownload: nobody answered the captcha: captcha: nobody answered the captcha in time" +
 			" (a Cloudflare Turnstile, which KnightLoader shows only in the phone app)"}, core.CodeCaptchaPhone},
-		{"a captcha JDownloader gave up on", failure{text: "jd: Skipped - Captcha is required"}, core.CodeJDCaptcha},
 		{"a file the system will not open", failure{err: &fs.PathError{Op: "open", Path: "/config/cookies.txt", Err: syscall.EACCES}},
 			core.CodeNoPermission},
 		{"a program the system will not run", failure{err: &fs.PathError{Op: "fork/exec", Path: "/usr/bin/yt-dlp", Err: syscall.EACCES}},
@@ -101,7 +100,6 @@ var codeReasons = map[core.ErrorCode][]core.Reason{
 	core.CodeHostExcluded:     {core.ReasonUnsupported},
 	core.CodeCaptcha:          {core.ReasonCaptcha},
 	core.CodeCaptchaPhone:     {core.ReasonCaptcha},
-	core.CodeJDCaptcha:        {core.ReasonCaptcha},
 	core.CodeCancelled:        {core.ReasonCancelled},
 	core.CodeBotCheck:         {core.ReasonBotCheck},
 	core.CodeMembersOnly:      {core.ReasonMembersOnly},

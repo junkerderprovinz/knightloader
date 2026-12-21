@@ -15,7 +15,6 @@ import (
 	"github.com/junkerderprovinz/knightloader/internal/core"
 	"github.com/junkerderprovinz/knightloader/internal/hosterauth"
 	"github.com/junkerderprovinz/knightloader/internal/resolver/debrid"
-	"github.com/junkerderprovinz/knightloader/internal/resolver/jd"
 	"github.com/junkerderprovinz/knightloader/internal/resolver/rapidgator"
 	"github.com/junkerderprovinz/knightloader/internal/resolver/rapidgator/rgtest"
 )
@@ -25,7 +24,7 @@ const rgFile = "0001234422b3e37d648ea406d833c1d6"
 // useRapidgator points the app's Rapidgator client at srv.
 func useRapidgator(a *App, srv *rgtest.Server) {
 	b := rapidgator.NewBackend(rapidgator.NewClient(srv.URL, srv.Client()), engineHandoff{a.Engine, a}, a.onUpdate)
-	b.Checked, b.Moved, b.Saved = a.refreshPremiumHolds, a.ownLoginMoved, a.keepOwnSession(rapidgator.Site)
+	b.Checked, b.Saved = a.refreshPremiumHolds, a.keepOwnSession(rapidgator.Site)
 	useOwnHoster(a, &ownHoster{id: rapidgator.ResolverID, site: rapidgator.Site, normalize: rapidgator.Normalize,
 		be: b, res: rapidgator.Resolver{Backend: b}})
 }
@@ -44,25 +43,22 @@ func loginRow(a *App, host string) (hosterauth.LoginState, bool) {
 	return a.HosterLogins()[i], true
 }
 
-func TestARapidgatorLoginDownloadsNativelyWhereItsJDLoginSat(t *testing.T) {
+func TestARapidgatorLoginDownloadsAheadOfADebridServiceAtItsLoginRow(t *testing.T) {
 	a := newCrawlApp(t, false)
-	a.Registry.Register(jd.Resolver{})
 	a.Registry.Register(debrid.Resolver{ServiceID: "alldebrid", Prio: 49, Hosts: map[string]bool{"rapidgator.net": true}})
-	jd.SetKnownHosts([]string{"rapidgator.net"})
-	t.Cleanup(func() { jd.SetKnownHosts(nil) })
 	srv := rgServer(t)
 	useRapidgator(a, srv)
 	const link = "https://rg.to/file/" + rgFile + "/a.rar.html"
 
-	if got := chainIDs(a, link); !slices.Equal(got[:2], []string{"alldebrid", "jd"}) {
-		t.Errorf("chain without a login = %v, want the debrid service, then JD's free mode", got)
+	if got := chainIDs(a, link); len(got) == 0 || got[0] != "alldebrid" || slices.Contains(got, rapidgator.ResolverID) {
+		t.Errorf("chain without a login = %v, want the debrid service and no Rapidgator client", got)
 	}
 
 	if err := a.SetHosterLogin("rg.to", "john@example.com", "hunter2"); err != nil {
 		t.Fatal(err)
 	}
-	if got := chainIDs(a, link); !slices.Equal(got[:3], []string{rapidgator.ResolverID, "alldebrid", "jd"}) {
-		t.Errorf("chain = %v, want the login first, then the debrid service, then JD", got)
+	if got := chainIDs(a, link); len(got) < 2 || !slices.Equal(got[:2], []string{rapidgator.ResolverID, "alldebrid"}) {
+		t.Errorf("chain = %v, want the login first, then the debrid service", got)
 	}
 	if be := a.backendFor(rapidgator.ResolverID); be == a.Engine {
 		t.Error("Rapidgator tasks were routed to the engine, which would save the file page")
@@ -83,29 +79,17 @@ func TestARapidgatorLoginDownloadsNativelyWhereItsJDLoginSat(t *testing.T) {
 	if slices.Contains(ids, rapidgator.ResolverID) || !slices.Contains(ids, loginRowID("rg.to")) {
 		t.Errorf("the card shows %v, want the login's row and no second one for the client", ids)
 	}
-	if _, err := a.SaveResolverOrder([]string{"alldebrid", loginRowID("rg.to"), "jd"}); err != nil {
+	if _, err := a.SaveResolverOrder([]string{"alldebrid", loginRowID("rg.to")}); err != nil {
 		t.Fatal(err)
 	}
-	if got := chainIDs(a, link); !slices.Equal(got[:3], []string{"alldebrid", rapidgator.ResolverID, "jd"}) {
+	if got := chainIDs(a, link); len(got) < 2 || !slices.Equal(got[:2], []string{"alldebrid", rapidgator.ResolverID}) {
 		t.Errorf("chain = %v, want the order the card was saved in", got)
-	}
-	if _, err := a.SaveResolverOrder([]string{"jd", "alldebrid"}); err != nil {
-		t.Fatal(err)
-	}
-	if got := chainIDs(a, link); got[0] != rapidgator.ResolverID || got[1] != "jd" {
-		t.Errorf("chain = %v, want a login the order does not name just above JD", got)
-	}
-	if ids := cardIDs(a.ResolverPriority("")); slices.Index(ids, loginRowID("rg.to")) != slices.Index(ids, "jd")-1 {
-		t.Errorf("the card shows %v, want the login right above JD, where its links go", ids)
 	}
 
 	waitFor(t, "Rapidgator's word on the login", func() bool {
 		row, ok := loginRow(a, "rg.to")
 		return ok && row.Status == hosterauth.StatusActive && row.Tier == "premium" && row.TrafficMax == 1<<40
 	})
-	if jd.HostActive("rapidgator.net") {
-		t.Error("routing counts the login as JD's")
-	}
 
 	if err := a.RemoveHosterLogin("rg.to"); err != nil {
 		t.Fatal(err)
@@ -169,15 +153,13 @@ func TestARapidgatorFileIsNamedInTheCollectorAndDownloaded(t *testing.T) {
 func TestARapidgatorLinkWithoutALoginIsNamedFromItsPage(t *testing.T) {
 	srv := rgServer(t)
 	a := newCrawlApp(t, false)
-	a.Registry.Register(jd.Resolver{})
-	jd.SetKnownHosts([]string{"rapidgator.net"})
-	t.Cleanup(func() { jd.SetKnownHosts(nil) })
+	a.Registry.Register(debrid.Resolver{ServiceID: "alldebrid", Prio: 49, Hosts: map[string]bool{"rapidgator.net": true}})
 	useRapidgator(a, srv)
 	live := srv.Add(rgFile, rgtest.File{Name: "Isle of Dogs.mkv", Body: make([]byte, 700<<10)})
 
 	created := a.AddLinks([]string{live, "https://rapidgator.net/file/ffffffffffffffffffffffffffffffff"}, "")
-	if len(created) != 2 || created[0].Resolver != "jd" {
-		t.Fatalf("staged %+v, want both rows with JD's free mode", created)
+	if len(created) != 2 || created[0].Resolver != "alldebrid" {
+		t.Fatalf("staged %+v, want both rows with the debrid service", created)
 	}
 	waitFor(t, "the pages naming the file and finding the other gone", func() bool {
 		a.mu.Lock()

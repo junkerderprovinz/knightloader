@@ -146,7 +146,7 @@ func TestTheCaptchaWindowLearnsWhetherAPhoneForTurnstileCheckedIn(t *testing.T) 
 }
 
 // A test captcha is put up and answered over the same routes as a real one,
-// with no JDownloader backend, and the answer says whether it was right.
+// and the answer says whether it was right.
 func TestATestCaptchaIsAnsweredOverTheCaptchaRoutes(t *testing.T) {
 	a := testApp(t)
 	reg := newRegistry()

@@ -43,7 +43,7 @@ func TestDetect(t *testing.T) {
 	}
 }
 
-func TestContainersThatDoNotOpenHereAskForTheBackend(t *testing.T) {
+func TestContainersThatDoNotOpenSayTheyCannotBeOpened(t *testing.T) {
 	for _, tt := range []struct {
 		file string
 		body string
@@ -53,8 +53,8 @@ func TestContainersThatDoNotOpenHereAskForTheBackend(t *testing.T) {
 		{"film.rsdf", "0123456789abcdef"},
 	} {
 		_, err := Links(tt.file, []byte(tt.body))
-		if !errors.Is(err, ErrNeedsBackend) {
-			t.Errorf("Links(%q) = %v, want ErrNeedsBackend", tt.file, err)
+		if !errors.Is(err, ErrCannotOpen) {
+			t.Errorf("Links(%q) = %v, want ErrCannotOpen", tt.file, err)
 		}
 	}
 }

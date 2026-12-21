@@ -1,6 +1,5 @@
-// Package ownlogin keeps a hoster login KnightLoader signs in with itself,
-// rather than handing it to JDownloader, and runs the downloads that go out on
-// it: the session, what the hoster says about the account, the waits the
+// Package ownlogin keeps a hoster login KnightLoader signs in with itself, and
+// runs the downloads that go out on it: the session, what the hoster says about the account, the waits the
 // hoster asks for and the handover of the download link to the engine. The
 // hoster packages bring the API calls.
 package ownlogin
@@ -46,10 +45,7 @@ type Status struct {
 	CodeMayHelp bool
 	// Code is a refusal that lasts until the user enters the one-time code
 	// of a second factor, and says why.
-	Code CodeAsk
-	// Handed is a login KnightLoader's own client could not use and gave to
-	// JDownloader (see Handback).
-	Handed  bool
+	Code    CodeAsk
 	Premium bool
 	Expiry  time.Time
 	// TrafficLeft and TrafficMax are bytes, as in Account.
@@ -125,8 +121,7 @@ type Signer struct {
 	// Account reads the account behind a token, which also proves the token
 	// still works. A hoster without tokens leaves it nil.
 	Account func(ctx context.Context, token string) (Account, error)
-	// Reason is the cause a failure on the login is reported and weighed
-	// with (see Handback.Fail).
+	// Reason is the cause a failure on the login is reported with.
 	Reason func(error) core.Reason
 	// Expired reports whether an error of Account means the hoster has
 	// forgotten the token.
@@ -152,8 +147,6 @@ type Session struct {
 // Login is the one stored login of a hoster and what the hoster said about
 // it.
 type Login struct {
-	Handback
-
 	// Checked is called when the hoster's word on the login changes what it
 	// can download. Nil calls nothing.
 	Checked func()
@@ -197,36 +190,31 @@ func (l *Login) SetLogin(user, password string) bool {
 	l.current, l.status, l.benched = Session{}, Status{}, time.Time{}
 	l.coded, l.asked = false, nil
 	l.mu.Unlock()
-	l.Reclaim()
 	return true
 }
 
 // Ready reports whether the stored login can be expected to download: there
-// is one, the hoster has not turned it down or called it free, and it is
-// neither benched nor with JDownloader. It takes no lock but the login's, so
-// the app may ask while holding its own.
+// is one, the hoster has not turned it down or called it free, and it is not
+// benched. It takes no lock but the login's, so the app may ask while holding
+// its own.
 func (l *Login) Ready() bool {
 	l.mu.Lock()
 	defer l.mu.Unlock()
 	return l.user != "" && !l.status.Refused && (!l.status.Checked || l.status.Premium) &&
-		time.Now().After(l.benched) && !l.Handed()
+		time.Now().After(l.benched)
 }
 
 // Status is what the hoster made of the stored login.
 func (l *Login) Status() Status {
 	l.mu.Lock()
-	st := l.status
-	l.mu.Unlock()
-	st.Handed = l.Handed()
-	return st
+	defer l.mu.Unlock()
+	return l.status
 }
 
-// Check asks the hoster about the stored login and returns its answer. A
-// login with JDownloader comes back once the answer reads, a refusal
-// included, and a login whose answer does not read goes there.
+// Check asks the hoster about the stored login and returns its answer.
 func (l *Login) Check(ctx context.Context) Status {
-	_, err := l.Session(ctx, false)
-	return l.settle(err)
+	_, _ = l.Session(ctx, false)
+	return l.Status()
 }
 
 // SignIn signs the stored login in afresh with the one-time code of its
@@ -237,24 +225,10 @@ func (l *Login) SignIn(ctx context.Context, code string) Status {
 	l.mu.Lock()
 	user, pass := l.user, l.pass
 	l.mu.Unlock()
-	var err error
-	if user == "" {
-		err = l.s.None
-	} else {
-		_, err = l.signIn(ctx, user, pass, code)
+	if user != "" {
+		_, _ = l.signIn(ctx, user, pass, code)
 	}
 	l.smu.Unlock()
-	return l.settle(err)
-}
-
-// settle weighs what a check came to, as Check describes.
-func (l *Login) settle(err error) Status {
-	var refused *LoginError
-	if err == nil || errors.As(err, &refused) {
-		l.Reclaim()
-	} else {
-		l.Fail(err, l.s.Reason(err))
-	}
 	return l.Status()
 }
 

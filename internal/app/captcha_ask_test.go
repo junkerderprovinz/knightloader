@@ -116,7 +116,7 @@ func TestAPaidSolverAnswersTheCaptchaOfAFreeDownload(t *testing.T) {
 	got := make(handedLinks, 1)
 	fb := filer.NewFreeBackend(filer.NewClient(srv.URL, srv.Client()), got, a.onUpdate)
 	fb.Sleep = func(ctx context.Context, _ time.Duration) error { return ctx.Err() }
-	a.newOwnFree(filer.FreeResolverID, filer.Site, filer.FreeResolver{}, fb.Free, fb, func() bool { return false })
+	a.newOwnFree(filer.FreeResolverID, filer.Site, filer.FreeResolver{}, fb.Free, fb)
 	solver := &fakeSolver{text: filertest.Token, seen: make(chan captcha.Challenge, 1)}
 	useSolvers(a, paid(solver))
 
@@ -150,7 +150,7 @@ func TestAPaidSolverAnswersTurbobitsTurnstileOnTheFreePage(t *testing.T) {
 	got := make(handedLinks, 1)
 	fb := turbobit.NewFreeBackend(h, turbobit.NewClient(h, srv.Client()), got, a.onUpdate)
 	fb.Sleep = func(ctx context.Context, _ time.Duration) error { return ctx.Err() }
-	a.newOwnFree(h.ID+"-free", h.Site, turbobit.FreeResolver{Host: h}, fb.Free, fb, func() bool { return false })
+	a.newOwnFree(h.ID+"-free", h.Site, turbobit.FreeResolver{Host: h}, fb.Free, fb)
 	solver := &fakeSolver{text: turbobittest.Token, seen: make(chan captcha.Challenge, 1)}
 	useSolvers(a, paid(solver))
 

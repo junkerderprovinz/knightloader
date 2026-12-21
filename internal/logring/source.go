@@ -43,14 +43,12 @@ var sources = []source{
 	{"addcrypted", []string{"addcrypted "}},
 	{"Click'n'Load", []string{"Click'n'Load "}},
 	{"captcha", []string{"captcha"}},
-	{"hosterauth", []string{"hosterauth"}},
 	{"account health", []string{"account health"}},
 	{"connection", []string{"connection "}},
 	{"torrent", []string{"torrent "}},
 	{"relay", []string{"relay"}},
 	{"bridge", []string{"bridge"}},
 	{"browsertools", []string{"browsertools"}},
-	{"JD", []string{"JD ", "jd: ", "KL_JD "}},
 	{"script", []string{"script:"}},
 	{"backup", []string{"backup"}},
 	{"reclaim", []string{"reclaim:"}},
@@ -136,7 +134,7 @@ func TrimStamp(line string) string {
 //
 // Anchored to the word, never to the shape of the id. A task id is sixteen hex
 // characters (internal/app.newID), and so is half of what this app logs: a
-// truncated checksum, a torrent infohash, a JD package uuid's first block. A
+// truncated checksum, a torrent infohash, the first block of a uuid. A
 // bare hex match would file all of them under whichever download had the same
 // digits. The literal "task " in front is what every call site that records an
 // id writes.

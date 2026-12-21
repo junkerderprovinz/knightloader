@@ -6,7 +6,7 @@ package api
 // /api/health itself must keep answering {"status":"ok",...} with a 200 while
 // the process is up. The phone app's LAN discovery compares the literal "ok",
 // the Dockerfile's HEALTHCHECK would restart KnightLoader in a loop over a
-// fault in the JD sidecar, and internal/bridge refuses to start on anything
+// fault a restart does not mend, and internal/bridge refuses to start on anything
 // but a 200. The real state lives here instead.
 //
 // Neither route is forwarded to peers (routes_federation.go, group_routes.go),

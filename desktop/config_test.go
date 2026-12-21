@@ -6,9 +6,7 @@ import (
 	"testing"
 )
 
-func TestDefaultConfigMatchesJDDefaults(t *testing.T) {
-	// JD's TrayConfig defaults to EXIT on close and TO_TASKBAR on minimize, and
-	// someone coming from JD should find the same.
+func TestTheWindowClosesAndMinimisesToTheTaskbarByDefault(t *testing.T) {
 	c := defaultConfig()
 	if c.StartHidden {
 		t.Errorf("StartHidden default = true, want false")
@@ -27,7 +25,7 @@ func TestDefaultConfigMatchesJDDefaults(t *testing.T) {
 func TestSanitizeCoercesUnknownValuesToDefault(t *testing.T) {
 	c := Config{
 		StartHidden:      true,
-		OnClose:          "ask", // JD's option that KnightLoader does not offer
+		OnClose:          "ask",
 		OnMinimize:       "bogus",
 		RaiseOnAttention: "",
 	}.sanitize()

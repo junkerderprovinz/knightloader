@@ -243,7 +243,7 @@ type TestCaptchaResult struct {
 var ErrNoCaptchaAccount = errors.New("no captcha account is enabled with a key")
 
 // CreateTestCaptcha puts up a test captcha of kind (see captcha.TestSource.New)
-// and publishes it at once, the way the poll publishes one JD listed: to the
+// and publishes it at once, the way the poll publishes one a client asked: to the
 // windows, the phone app and the event targets. solvers lets the paid solvers
 // take it too, which they bill.
 func (a *App) CreateTestCaptcha(kind string, solvers bool) (captcha.Challenge, error) {
@@ -261,7 +261,7 @@ func (a *App) CreateTestCaptcha(kind string, solvers bool) (captcha.Challenge, e
 }
 
 // CaptchaChallenges lists the challenges this session knows about. It reads
-// the cache only, so a page load never waits on JD.
+// the cache only, so a page load never waits on a source.
 func (a *App) CaptchaChallenges() []captcha.Challenge {
 	a.ensureCaptchaPoller()
 	return a.captchaStateFor().store.List()
