@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"os"
 	"path/filepath"
+	"slices"
 	"testing"
 
 	"github.com/junkerderprovinz/knightloader/internal/extract"
@@ -229,5 +230,25 @@ func TestTheCookieJarSwitchLeavesTheFileAtLoad(t *testing.T) {
 	}
 	if _, ok := doc.Ytdlp["cookies"]; ok {
 		t.Errorf("settings.json still holds ytdlp.cookies: %s", raw)
+	}
+}
+
+// The headless backend that went by "jd" is gone. Its id in a stored order or
+// host rule would rank or prefer a service that never answers.
+func TestTheRetiredBackendLeavesEveryStoredOrder(t *testing.T) {
+	got := loadFrom(t, `{
+		"resolverOrder": ["torbox", "jd", "ytdlp"],
+		"modulesOff": ["jd", "usenet"],
+		"hostRules": {"rapidgator.net": {"prefer": "jd", "exclude": ["jd", "alldebrid"]}}
+	}`)
+	if want := []string{"torbox", "ytdlp"}; !slices.Equal(got.ResolverOrder, want) {
+		t.Errorf("resolverOrder = %v, want %v", got.ResolverOrder, want)
+	}
+	if want := []string{"usenet"}; !slices.Equal(got.ModulesOff, want) {
+		t.Errorf("modulesOff = %v, want %v", got.ModulesOff, want)
+	}
+	rule := got.HostRules["rapidgator.net"]
+	if rule.Prefer != "" || !slices.Equal(rule.Exclude, []string{"alldebrid"}) {
+		t.Errorf("host rule = prefer %q exclude %v, want no prefer and only alldebrid excluded", rule.Prefer, rule.Exclude)
 	}
 }

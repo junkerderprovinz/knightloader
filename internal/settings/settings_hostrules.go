@@ -103,7 +103,7 @@ type RetryPolicy struct {
 // allows two connections and blocks for an hour writes that down in one place.
 type HostRule struct {
 	// Prefer is the service asked first for this host's links, named the way
-	// ResolverOrder names one ("alldebrid", "jd"). Empty leaves the order to
+	// ResolverOrder names one ("alldebrid", "ytdlp"). Empty leaves the order to
 	// ResolverOrder. A preferred service that cannot take a link, or whose
 	// account is benched, is passed over for the next one in the ordinary
 	// order, never for one Exclude names.
@@ -261,7 +261,10 @@ func sanitizeHostRules(n Settings) Settings {
 		}
 		rule.Retry = sanitizeRetryRule(rule.Retry)
 		rule.Prefer = strings.ToLower(strings.TrimSpace(rule.Prefer))
-		rule.Exclude = cleanIDList(rule.Exclude)
+		if rule.Prefer == retiredResolver {
+			rule.Prefer = ""
+		}
+		rule.Exclude = withoutRetired(cleanIDList(rule.Exclude))
 		if slices.Contains(rule.Exclude, rule.Prefer) {
 			// A row asking for a service first and never at once promises one
 			// of the two falsely, and "never" is the one somebody relies on.

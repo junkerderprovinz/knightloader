@@ -187,7 +187,7 @@ func TestSanitizeFoldsTheServicesAndNeverBeatsFirst(t *testing.T) {
 		MaxConcurrent: 4,
 		HostRules: map[string]HostRule{
 			"a.example": {Prefer: "  TorBox ", Exclude: mine},
-			"b.example": {Prefer: "jd", Exclude: []string{"JD"}},
+			"b.example": {Prefer: "premiumize", Exclude: []string{"Premiumize"}},
 		},
 	})
 
@@ -205,7 +205,7 @@ func TestSanitizeFoldsTheServicesAndNeverBeatsFirst(t *testing.T) {
 	if b.Prefer != "" {
 		t.Errorf("Prefer = %q beside an exclusion of the same service, want it dropped", b.Prefer)
 	}
-	if !slices.Equal(b.Exclude, []string{"jd"}) {
+	if !slices.Equal(b.Exclude, []string{"premiumize"}) {
 		t.Errorf("Exclude = %q, want the exclusion kept", b.Exclude)
 	}
 }
