@@ -44,7 +44,9 @@ export function PairingGroup({
 }) {
   const [createdHere, setCreatedHere] = useState(false);
   const joinedAgo = useJoinedAgo(group);
-  const moved = !!fortress?.joined;
+  // Only a fortress joined with its own phrase moves the pairing there. The
+  // one the pairing's phrase puts it in keeps that phrase on this card.
+  const moved = !!fortress?.phrase;
   // The old phrase is forgotten once everybody followed, and the pairing goes
   // on in the fortress all the same.
   const stage = pairStage(moved ? { ...group, active: true } : group, joinedAgo, createdHere);

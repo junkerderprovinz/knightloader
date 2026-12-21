@@ -87,6 +87,7 @@ vi.mock('../../../lib/toast', () => ({ useToast: () => ({ toast: (m: string) => 
 function state(over: Partial<FortressState> = {}): FortressState {
   return {
     joined: false,
+    steppedOut: false,
     phrase: false,
     device: 'nas',
     defaultDevice: 'nas',

@@ -490,8 +490,9 @@ describe('PairingGroup', () => {
 });
 
 describe('PairingGroup in a fortress', () => {
-  const fortress = (left: string[]): FortressState => ({
+  const fortress = (left: string[], over: Partial<FortressState> = {}): FortressState => ({
     joined: true,
+    steppedOut: false,
     phrase: true,
     device: 'nas',
     defaultDevice: 'nas',
@@ -504,13 +505,14 @@ describe('PairingGroup in a fortress', () => {
     removed: [],
     removedHere: false,
     phraseChanged: false,
+    ...over,
   });
-  const drawMoved = (group: Partial<ConnectInfo>, left: string[]) =>
+  const drawMoved = (group: Partial<ConnectInfo>, left: string[], over: Partial<FortressState> = {}) =>
     act(() =>
       root.render(
         <MemoryRouter>
           <I18nProvider>
-            <PairingGroup group={{ ...base, ...group }} fortress={fortress(left)} onGroup={() => {}} onRefresh={() => {}} />
+            <PairingGroup group={{ ...base, ...group }} fortress={fortress(left, over)} onGroup={() => {}} onRefresh={() => {}} />
           </I18nProvider>
         </MemoryRouter>,
       ),
@@ -536,5 +538,11 @@ describe('PairingGroup in a fortress', () => {
     expect(host.textContent).not.toContain('old phrase');
     expect(tiles()).toHaveLength(0);
     expect(host.textContent).toContain('attic');
+  });
+
+  it('keeps the phrase card for an instance its own phrase put in the fortress', () => {
+    drawMoved({ joinedAgo: 500 }, [], { phrase: false });
+    expect(host.textContent).not.toContain(en['pairing.movedTitle']);
+    expect(host.textContent).toContain(en['pairing.phraseTitle']);
   });
 });

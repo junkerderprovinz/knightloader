@@ -4876,8 +4876,14 @@ export interface FortressPermissionState {
 
 /** What GET /api/fortress answers. It never carries the phrase. */
 export interface FortressState {
+  /** In a fortress: one joined with its phrase, or the one the pairing's
+   *  phrase puts every paired instance in. */
   joined: boolean;
-  /** Whether the phrase can be shown and changed here. */
+  /** Stepped out of the fortress the phrase puts it in; the pairing goes on
+   *  alone until it rejoins. */
+  steppedOut: boolean;
+  /** Whether the phrase can be shown and changed here, which is the case in
+   *  a fortress joined with its own phrase. */
   phrase: boolean;
   /** The name the other members know this server by. */
   device: string;
@@ -4967,9 +4973,21 @@ export async function removeFortressMember(id: string): Promise<FortressState> {
   return json(await fetch(`/api/fortress/members/${encodeURIComponent(id)}`, { method: 'DELETE' }));
 }
 
-/** leaveFortress takes this instance out of the fortress; its pairing ends with it. */
+/** leaveFortress takes this instance out of the fortress for good, also after
+ *  stepping out; its pairing ends with it. */
 export async function leaveFortress(): Promise<FortressState> {
   return json(await fetch('/api/fortress', { method: 'DELETE' }));
+}
+
+/** stepOutOfFortress takes this instance out of the fortress until it rejoins.
+ *  The members keep its place, and the pairing goes on. */
+export async function stepOutOfFortress(): Promise<FortressState> {
+  return json(await fetch('/api/fortress/step-out', { method: 'POST' }));
+}
+
+/** rejoinFortress brings this instance back after stepping out, without the phrase. */
+export async function rejoinFortress(): Promise<FortressState> {
+  return json(await fetch('/api/fortress/rejoin', { method: 'POST' }));
 }
 
 /** openInstanceWindow asks for the one-time address of an instance's remote
