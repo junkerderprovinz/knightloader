@@ -1,7 +1,7 @@
 # KnightLoader
 
-A self-hosted download manager that puts debrid services, torrents, yt-dlp and
-a headless JDownloader behind one web interface.
+A self-hosted download manager that puts hosters, debrid services, torrents,
+Usenet and yt-dlp behind one web interface.
 
 ## What makes it different
 
@@ -15,8 +15,7 @@ somebody has to keep alive. Plain file links go to the embedded engine.
 Supported hosters are unlocked through a debrid service you already pay for.
 Magnets and `.torrent` files go to qBittorrent, which KnightLoader runs as
 its torrent engine, or through a debrid service that fetches them for you. Media pages and stream
-playlists go to yt-dlp, and whatever is left goes to a headless JDownloader
-that KnightLoader sets up itself and keeps at arm's length. Your accounts stay
+playlists go to yt-dlp. Your accounts stay
 yours, stored encrypted on your own machine.
 
 It reaches you **from other networks with twelve words**. Read a phrase off one

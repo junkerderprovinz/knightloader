@@ -3,8 +3,8 @@
 ## As a container
 
 Every release tag publishes `ghcr.io/junkerderprovinz/knightloader` for amd64
-and arm64. The image carries yt-dlp, ffmpeg and the Java runtime the headless
-JDownloader needs, so nothing else has to be installed. It also carries
+and arm64. The image carries yt-dlp and ffmpeg, so nothing else has to be
+installed. It also carries
 Chromium for the sign-in browser, which lets you sign in to Patreon and
 YouTube from the web interface ([Getting links in](getting-links-in.md)).
 Chromium and the fonts for it take about 650 MB on disk and add about 260 MB
@@ -221,7 +221,7 @@ decide on a Start menu entry and a desktop shortcut, both on at first, and both
 go to every user. The next install, silent or not, starts from your answer and
 removes a shortcut you left out. On the way it removes an installation for you
 alone under `AppData\Local\Programs`, and it never touches your settings,
-accounts and private JDownloader in `%APPDATA%\KnightLoader`. The
+and accounts in `%APPDATA%\KnightLoader`. The
 `KnightLoader.exe` in the zip is the same program as a portable copy that needs
 no installing.
 
@@ -253,22 +253,10 @@ fetches the official build from
 folder, checked against its published checksum. A Deno on `PATH` or in
 `KL_DENO` is used instead when there is one.
 
-The private JDownloader runs on a Java runtime of KnightLoader's own, whatever
-Java the computer has or lacks. At the first start the desktop app fetches
-[Eclipse Temurin](https://adoptium.net/temurin/) 21 from Adoptium's releases
-on GitHub, checks it against the SHA-256 that KnightLoader carries for this
-version and unpacks it into the `jre` folder of its data folder
-(`%APPDATA%\KnightLoader\jre`, `~/Library/Application Support/KnightLoader/jre`,
-`~/.config/KnightLoader/jre`). That takes a few minutes, which the
-JDownloader row on the Components card shows; a failed download says why there
-and offers to try again. A KnightLoader update that pins a newer runtime
-replaces it at its next start. In between, the app asks Adoptium once a week
-for a newer Temurin 21, fetches it, checks it against Adoptium's SHA-256 and
-moves JDownloader onto it at a moment when none of its downloads runs. The old runtime stays until JDownloader has started on the new
-one, and comes back if it does not. Windows on Arm gets the x64 runtime, which
-Windows runs under its emulation, since Adoptium builds no Arm JRE for it.
-Temurin comes under the GPLv2 with the Classpath Exception. Pointing `KL_JD`
-at a JDownloader that runs elsewhere skips all of this.
+Earlier versions kept a second download backend in the `jd` folder of the
+data folder and its Java runtime in the `jre` folder. KnightLoader removes the
+`jd` folder once at its next start. The `jre` folder is no longer used, and
+you can delete it yourself.
 
 qBittorrent, which KnightLoader runs for torrents, is fetched the same way: the
 installer puts the version KnightLoader pins into `tools/qbittorrent` in the
@@ -333,7 +321,7 @@ flatpak install --user knightloader-linux-amd64.flatpak
 
 Flatpak fetches the GNOME runtime it runs on from Flathub. The app keeps its
 data in `~/.var/app/io.github.junkerderprovinz.knightloader/config/KnightLoader`
-and fetches yt-dlp, ffmpeg and its Java runtime there, as a copy from the zip
+and fetches yt-dlp and ffmpeg there, as a copy from the zip
 does. It can save downloads anywhere in your home folder and on the drives
 under `/media`, `/run/media` and `/mnt`. A download folder anywhere else needs
 an override first:
@@ -345,8 +333,8 @@ flatpak override --user --filesystem=/srv/downloads io.github.junkerderprovinz.k
 The Flatpak never replaces itself, so its switch on the Version card is
 **Check for updates automatically**, which only looks: install the newer
 bundle to update it. It is built from the same sources as the
-other downloads but without the DLC service key, so a `.dlc` file goes to
-JDownloader. It keeps the computer awake through the desktop's Inhibit portal,
+other downloads but without the DLC service key, so it cannot open a `.dlc`
+file. It keeps the computer awake through the desktop's Inhibit portal,
 but cannot put it to sleep once the queue is done, so the Idle card does not
 offer that there. On Wayland the clipboard watch sees a copied link once the
 window is in front, since the runtime has no `wl-paste`.
@@ -417,7 +405,7 @@ maintenance service and Chrome's updater task work the same way. The task
 writes to three places and nowhere else: the installation folder, usually
 `C:\Program Files\KnightLoader`; its entry in the list of installed apps, under
 `HKLM\Software\Microsoft\Windows\CurrentVersion\Uninstall\KnightLoader`; and
-`%ProgramData%\KnightLoader`, for its log. It starts no JDownloader, opens no
+`%ProgramData%\KnightLoader`, for its log. It opens no
 window, listens on no port and reads nothing from any user's profile. The folder
 under ProgramData belongs to the administrators, and only `settings.json` in it
 is open to other users. The installer gives the installation folder the same
@@ -438,25 +426,23 @@ Uninstalling KnightLoader from the list of installed apps asks for an
 administrator and removes the program, its shortcuts and its entry, the
 scheduled task and `%ProgramData%\KnightLoader` with the switch and the log. The
 webview cache of the person uninstalling, `%APPDATA%\KnightLoader.exe`, goes as
-well. Every user's settings, accounts and private JDownloader in
+well. Every user's settings and accounts in
 `%APPDATA%\KnightLoader` stay, so a later install picks them up, and so do the
 files you downloaded.
 
 ### Keeping the components current
 
 KnightLoader itself updates as described above, and through a new image in a
-container. The programs it starts, yt-dlp, ffmpeg, Deno, the desktop app's Java
-and JDownloader, share one switch on the Components card under Settings, Info:
-**Update components automatically**, on from the start. While it is on,
-KnightLoader asks after a newer yt-dlp every day and after the others once a
-week, and downloads only what is newer. Each download is checked against its
-published checksum and started once before it replaces the copy in use, and
-when anything fails the old copy keeps running. ffmpeg's builds change every
-night, so the weekly check fetches a new one most weeks. JDownloader restarts
-to install an update, so it waits until none of its downloads is running.
-qBittorrent is left out of both: private trackers let in only the versions
-on their list, so it stays at the version picked on its row until you pick
-another.
+container. The programs it starts, yt-dlp, ffmpeg and Deno, share one switch on
+the Components card under Settings, Info: **Update components automatically**,
+on from the start. While it is on, KnightLoader asks after a newer yt-dlp every
+day and after the others once a week, and downloads only what is newer. Each
+download is checked against its published checksum and started once before it
+replaces the copy in use, and when anything fails the old copy keeps running.
+ffmpeg's builds change every night, so the weekly check fetches a new one most
+weeks. qBittorrent is left out of both: private trackers let in only the
+versions on their list, so it stays at the version picked on its row until you
+pick another.
 
 **Update components** at the foot of the card does all of this at once,
 whatever the switch says. KnightLoader itself is checked on the Version card

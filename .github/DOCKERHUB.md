@@ -10,10 +10,10 @@
   <a href="https://junkerderprovinz.github.io/knightloader/"><img src="https://img.shields.io/badge/Docs-online-526CFE?style=for-the-badge&logo=materialformkdocs&logoColor=white" alt="Documentation" height="36"></a>
 </p>
 
-A self-hosted download manager that puts debrid services, torrents, yt-dlp and
-a headless JDownloader behind one web interface. The download engine, the API
-and the web UI are one Go binary. The image carries yt-dlp, ffmpeg and the Java
-runtime the headless JDownloader needs, so nothing else has to be installed.
+A self-hosted download manager that puts hosters, debrid services, torrents,
+Usenet and yt-dlp behind one web interface. The download engine, the API and
+the web UI are one Go binary. The image carries yt-dlp and ffmpeg, so nothing
+else has to be installed.
 
 ## Run it
 

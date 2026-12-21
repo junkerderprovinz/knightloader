@@ -70,8 +70,7 @@ When the download folder is named after the package through
 everything already in it: finished files, partial ones and their share of the
 working folder. Downloads still running stop while the folder moves, then carry
 on in the new one from the bytes they already have, whichever backend fetches
-them. JDownloader is told the package's new folder and picks up where it
-stopped. A torrent that is seeding goes on seeding from the new place, but its
+them. A torrent that is seeding goes on seeding from the new place, but its
 seeding goal, a ratio or a time, starts counting again. A folder of unpacked
 files named after the package, from "A folder per package" or a template under
 "Unpack to" or a category's "Extraction folder", moves along with it.

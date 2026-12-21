@@ -20,9 +20,7 @@ the Accounts page. None of them is required.
 | `KL_DEBRIDLINK` | | Debrid-Link API key, as above |
 | `KL_PREMIUMIZE` | | Premiumize.me API key, as above |
 | `KL_OFFCLOUD` | | Offcloud API key, as above |
-| `KL_JD` | | headless JDownloader API URL, e.g. `http://jd:3128`; the catch-all for hoster links nothing else claims |
 | `KL_CNL` | `9666` | Click'n'Load listener port on `127.0.0.1`; `0` disables it. A container opens it only when this is set |
-| `KL_PROVISION_JD` | `1` | provisions a private headless JDownloader on first run and uses it as the hoster catch-all; `0` opts out, and it is skipped whenever `KL_JD` is already set |
 | `KL_QBITTORRENT` | `1` | fetches qBittorrent at the version held under Settings, Info, Components and runs it in the background on `127.0.0.1`, where every torrent runs; `0` opts out, and torrents then fail |
 | `KL_QBITTORRENT_RELEASES` | `junkerderprovinz/knightloader` | the GitHub repository whose KnightLoader releases carry the Windows and macOS builds of qBittorrent, for a fork that builds its own; Linux and the container fetch [userdocs/qbittorrent-nox-static](https://github.com/userdocs/qbittorrent-nox-static) |
 | `UMASK` | the container's own, usually `022` | octal mask for every file and folder KnightLoader and the programs it starts create, read the way linuxserver.io images read it: `000`, `002`, `022`. Downloads are created 0666 and folders 0777 before the mask. `000` is the Unraid convention and lets the SMB account move and delete downloads. A value that is not octal is logged and ignored |

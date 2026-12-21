@@ -1,5 +1,5 @@
 site_name: KnightLoader
-site_description: A self-hosted, cross-platform download manager with debrid services, torrents, yt-dlp and a headless JDownloader behind one web interface.
+site_description: A self-hosted, cross-platform download manager with hosters, debrid services, torrents, Usenet and yt-dlp behind one web interface.
 site_url: https://junkerderprovinz.github.io/knightloader/
 site_author: Junker der Provinz
 

@@ -1,15 +1,15 @@
 # Click'n'Load
 
 Click'n'Load ("CnL") is how a website hands a batch of links straight to a
-download manager. It is a de-facto standard rather than a specification: it is
-whatever JDownloader implemented, and every site that offers a "Click'n'Load"
-button talks to that. KnightLoader answers the same protocol, so those buttons
+download manager. It is a de-facto standard rather than a specification, and
+every site that offers a "Click'n'Load" button talks to the same few
+addresses. KnightLoader answers the same protocol, so those buttons
 work without the site knowing or caring which program is listening.
 
 ## How a site actually does it
 
-Three steps, all aimed at `127.0.0.1:9666`, the port JDownloader has listened on
-for two decades, and which every CnL button hard-codes.
+Three steps, all aimed at `127.0.0.1:9666`, the port download managers have
+listened on for two decades, and which every CnL button hard-codes.
 
 **1. Detection.** The page loads
 
@@ -41,11 +41,9 @@ arbitrary website; running it would be an obvious way to lose the machine.
 `/flash/add` with a `urls` field.
 
 **4. addcrypted (v1).** The oldest variant, from before addcrypted2 existed:
-the site posts a `crypted` field encrypted against JDownloader's own RSA
-public key rather than a key that travels with it, so nobody but a real
-JDownloader can open it. KnightLoader does not hold that key and never will.
-See "Container files" below for the reason behind that choice, and for how it
-is answered anyway when a JD backend is configured.
+the site posts a `crypted` field that is a DLC container in all but name.
+KnightLoader opens it the way it opens an uploaded `.dlc`, see "Container
+files" below. The browser extension cannot open it and says so.
 
 Every one of these four accepts POST only. A GET here would be a browser
 "simple request" (no preflight, no user gesture, no navigation), so
@@ -131,9 +129,7 @@ asks for it in one click.
 `content_scripts` entry could never offer: the two scripts are unregistered
 through `chrome.scripting.unregisterContentScripts`, and
 `chrome.scripting.getRegisteredContentScripts()` returns `[]`. Nothing of this
-extension runs in any page until it is switched back on. (JDownloader's own
-extension requires the same access and registers eight content scripts fixed in
-its manifest, which cannot be switched off at all.)
+extension runs in any page until it is switched back on.
 
 **The bridge.** This is for someone who wants no extension at all, or a browser
 without one. Run the same binary on your own machine in bridge mode. It
@@ -197,7 +193,7 @@ holds it, which answers who it is on `127.0.0.1:9666/knightloader` (a route
 without CORS headers, so no website can read it), and offers Take over. That
 asks the holder through the group to let go of the port and then listens here.
 A KnightLoader outside the group cannot be asked, and a program that is not
-KnightLoader, usually a running JDownloader, is named as such and has to be
+KnightLoader, usually another download manager, is named as such and has to be
 closed by hand. The browser extension never holds the port: it catches
 Click'n'Load inside the page, so there is nothing to take over from it.
 
@@ -225,17 +221,13 @@ browser's network panel and check whether the `OPTIONS` request came back with
 A site's addcrypted (v1) submission is a `.dlc` in all but name, and
 KnightLoader opens both itself (see `internal/container`'s package doc).
 Handing KnightLoader a `.dlc` (`POST /api/containers`) and a site sending
-addcrypted take the same path. A `.ccf` or `.rsdf` opens here too.
+addcrypted take the same path: the DLC service decrypts the container's key
+with the key the official builds carry. A build made from source has no such
+key, since it is added only when a release is built (see `docs/decisions.md`),
+so it opens no `.dlc` at all. A `.ccf` or `.rsdf` opens everywhere.
 
-A file that does not open here goes to the headless JDownloader backend that
-KnightLoader already ships as its catch-all resolver. An addcrypted payload is
-handed to JD as inline content instead of a fetchable URL, because unlike an
-uploaded file it was never a file anywhere to fetch. A build made from source
-opens no `.dlc` itself, since the key it needs is added only when a release is
-built (see `docs/decisions.md`), so there every `.dlc` takes this path.
-
-Without `KL_JD` configured, a container that does not open here is refused
-with an error that states that reason. See the main README's configuration table.
+A container that does not open is refused with an error that states the
+reason.
 
 ## Ambient clipboard watching (bridge only)
 
