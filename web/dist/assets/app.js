@@ -1748,7 +1748,7 @@ Instances of this version refuse a relay call that is not stamped against being 
 ## 🗑️ Removed
 
 - **The built-in JDownloader is gone, and Java with it.** KnightLoader no longer sets up its own JDownloader or the Java runtime it needed, so the image is smaller and the desktop app fetches less at its first start. A hoster without a KnightLoader client goes to a debrid service that carries it, and hoster logins are offered only for the hosters KnightLoader downloads from itself.
-- **Downloads left on it fail with a reason.** Retry sends such a download to a debrid service. The old backend's folder in the data folder is removed once at the next start.
+- **Downloads left on it fail with a reason.** Retry sends such a download to a debrid service. The old backend's folder and its Java runtime are removed from the data folder once at the next start.
 - **A .dlc needs the official key.** The Flatpak and your own builds carry no DLC key, so they refuse a .dlc and say why.
 
 ## 🐛 Fixed
@@ -3046,7 +3046,7 @@ Instances of this version refuse a relay call that is not stamped against being 
 ## 🗑️ Removed
 
 - **The built-in JDownloader is gone, and Java with it.** KnightLoader no longer sets up its own JDownloader or the Java runtime it needed, so the image is smaller and the desktop app fetches less at its first start. A hoster without a KnightLoader client goes to a debrid service that carries it, and hoster logins are offered only for the hosters KnightLoader downloads from itself.
-- **Downloads left on it fail with a reason.** Retry sends such a download to a debrid service. The old backend's folder in the data folder is removed once at the next start.
+- **Downloads left on it fail with a reason.** Retry sends such a download to a debrid service. The old backend's folder and its Java runtime are removed from the data folder once at the next start.
 - **A .dlc needs the official key.** The Flatpak and your own builds carry no DLC key, so they refuse a .dlc and say why.
 
 ## 🐛 Fixed

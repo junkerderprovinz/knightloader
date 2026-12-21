@@ -73,33 +73,37 @@ func TestAFinishedDownloadOfTheRetiredBackendStaysAsItWas(t *testing.T) {
 	}
 }
 
-func TestTheRetiredBackendsFolderIsRemovedAndNothingBesideIt(t *testing.T) {
+func TestTheRetiredFoldersAreRemovedAndNothingBesideThem(t *testing.T) {
 	dir := t.TempDir()
-	left := filepath.Join(dir, retiredBackendDir, "cfg")
-	if err := os.MkdirAll(left, 0o755); err != nil {
-		t.Fatal(err)
+	for _, name := range []string{"jd", "jre", "jre-next"} {
+		left := filepath.Join(dir, name, "cfg")
+		if err := os.MkdirAll(left, 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(filepath.Join(left, "settings.json"), []byte("{}"), 0o644); err != nil {
+			t.Fatal(err)
+		}
 	}
-	if err := os.WriteFile(filepath.Join(left, "settings.json"), []byte("{}"), 0o644); err != nil {
-		t.Fatal(err)
-	}
-	keep := filepath.Join(dir, "jdk-notes.txt")
+	keep := filepath.Join(dir, "jre-notes.txt")
 	if err := os.WriteFile(keep, []byte("mine"), 0o644); err != nil {
 		t.Fatal(err)
 	}
 
-	removeRetiredBackendDir(dir)
+	removeRetiredDirs(dir)
 
-	if _, err := os.Stat(filepath.Join(dir, retiredBackendDir)); !os.IsNotExist(err) {
-		t.Errorf("the retired backend's folder is still there: %v", err)
+	for _, name := range []string{"jd", "jre", "jre-next"} {
+		if _, err := os.Stat(filepath.Join(dir, name)); !os.IsNotExist(err) {
+			t.Errorf("%s is still there: %v", name, err)
+		}
 	}
 	if _, err := os.Stat(keep); err != nil {
-		t.Errorf("a file beside the folder went too: %v", err)
+		t.Errorf("a file beside the folders went too: %v", err)
 	}
 }
 
-func TestADataFolderWithoutTheRetiredBackendsFolderIsLeftAlone(t *testing.T) {
+func TestADataFolderWithoutTheRetiredFoldersIsLeftAlone(t *testing.T) {
 	dir := t.TempDir()
-	removeRetiredBackendDir(dir)
+	removeRetiredDirs(dir)
 	if _, err := os.Stat(dir); err != nil {
 		t.Errorf("the data folder itself is gone: %v", err)
 	}

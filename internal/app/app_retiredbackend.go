@@ -1,7 +1,8 @@
 package app
 
 // What the download backend earlier versions ran beside the app left behind:
-// tasks routed to it, and its program folder in the data directory.
+// tasks routed to it, its program folder in the data directory, and the Java
+// runtime the desktop app fetched for it.
 
 import (
 	"log"
@@ -12,12 +13,13 @@ import (
 	"github.com/junkerderprovinz/knightloader/internal/core"
 )
 
-const (
-	// retiredBackend is the routing id stored tasks of that backend carry.
-	retiredBackend = "jd"
-	// retiredBackendDir is the folder under the data directory it lived in.
-	retiredBackendDir = "jd"
-)
+// retiredBackend is the routing id stored tasks of that backend carry.
+const retiredBackend = "jd"
+
+// retiredDirs are the folders under the data directory that backend and its
+// runtime lived in: the program, the Java runtime and a runtime update that
+// was waiting to be swapped in.
+var retiredDirs = []string{"jd", "jre", "jre-next"}
 
 // failRetiredBackend takes a stored task off the retired backend and reports
 // whether it changed. A collected link only loses the backend it was staged
@@ -45,17 +47,18 @@ func failRetiredBackend(t *core.Task) bool {
 	return true
 }
 
-// removeRetiredBackendDir deletes the retired backend's program folder from
-// dataDir, and nothing else. It can hold hundreds of megabytes that nothing
-// reads any more.
-func removeRetiredBackendDir(dataDir string) {
-	dir := filepath.Join(dataDir, retiredBackendDir)
-	if _, err := os.Lstat(dir); err != nil {
-		return
+// removeRetiredDirs deletes retiredDirs from dataDir, and nothing else. They
+// can hold hundreds of megabytes that nothing reads.
+func removeRetiredDirs(dataDir string) {
+	for _, name := range retiredDirs {
+		dir := filepath.Join(dataDir, name)
+		if _, err := os.Lstat(dir); err != nil {
+			continue
+		}
+		if err := os.RemoveAll(dir); err != nil {
+			log.Printf("could not remove the old folder %s: %v", dir, err)
+			continue
+		}
+		log.Printf("removed the old folder %s", dir)
 	}
-	if err := os.RemoveAll(dir); err != nil {
-		log.Printf("could not remove the old backend folder %s: %v", dir, err)
-		return
-	}
-	log.Printf("removed the old backend folder %s", dir)
 }

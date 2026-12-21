@@ -944,7 +944,7 @@ func NewWithKey(dataDir string, key *appkey.Key) (*App, error) {
 	a.resumeSeeding()
 	a.startCrossSeed(cfg.Get().Torrent.CrossSeed)
 	a.settleRetiredImport()
-	a.spawn(func() { removeRetiredBackendDir(dataDir) })
+	a.spawn(func() { removeRetiredDirs(dataDir) })
 	// idleAction would otherwise see an empty queue and arm its countdown.
 	a.idleAction.Start()
 	// Feeds come up after a.dupes is seeded, unlike drop folders: a poller

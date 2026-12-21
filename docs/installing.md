@@ -254,9 +254,8 @@ folder, checked against its published checksum. A Deno on `PATH` or in
 `KL_DENO` is used instead when there is one.
 
 Earlier versions kept a second download backend in the `jd` folder of the
-data folder and its Java runtime in the `jre` folder. KnightLoader removes the
-`jd` folder once at its next start. The `jre` folder is no longer used, and
-you can delete it yourself.
+data folder and its Java runtime in the `jre` folder. KnightLoader removes both
+once at its next start.
 
 qBittorrent, which KnightLoader runs for torrents, is fetched the same way: the
 installer puts the version KnightLoader pins into `tools/qbittorrent` in the
