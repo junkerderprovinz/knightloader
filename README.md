@@ -15,7 +15,6 @@
   <a href="https://react.dev"><img src="https://img.shields.io/badge/React%20%2B%20Tailwind-UI-393939?style=for-the-badge&logo=react&logoColor=white" alt="Web stack" height="36"></a>&nbsp;
   <a href="https://wails.io"><img src="https://img.shields.io/badge/Desktop-Wails-DF0000?style=for-the-badge&logoColor=white" alt="Wails desktop" height="36"></a>&nbsp;
   <a href="https://github.com/GopeedLab/gopeed"><img src="https://img.shields.io/badge/Engine-Gopeed-5DC76C?style=for-the-badge&logoColor=white" alt="Gopeed" height="36"></a>&nbsp;
-  <a href="https://jdownloader.org"><img src="https://img.shields.io/badge/Engine-JDownloader-DEC319?style=for-the-badge&logoColor=white" alt="JDownloader" height="36"></a>&nbsp;
   <a href="https://github.com/yt-dlp/yt-dlp"><img src="https://img.shields.io/badge/Engine-yt--dlp-E30505?style=for-the-badge&logoColor=white" alt="yt-dlp" height="36"></a>&nbsp;
   <img src="https://img.shields.io/badge/Languages-42-393939?style=for-the-badge&logo=googletranslate&logoColor=white" alt="Languages" height="36">&nbsp;
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-AGPL--3.0-blue?style=for-the-badge&logo=gnu&logoColor=white" alt="License: AGPL-3.0" height="36"></a>&nbsp;
@@ -245,7 +244,7 @@ The downloads, hosts and accounts in these pictures are made up.
 
 KnightLoader is one Go process. The download engine, the API, the web interface and the Click'n'Load listener live in the same binary, so there is nothing to install beside it.
 
-- **Hosters, torrents, Usenet and video.** Hoster links go through the debrid service you already pay for, torrents to KnightLoader's own qBittorrent or a debrid service, `.nzb` files to your own Usenet servers, with par2 repair, or to TorBox, Premiumize.me or Deepbrid, videos and streams to yt-dlp, and whatever is left to a headless JDownloader. [Getting links in](https://junkerderprovinz.github.io/knightloader/getting-links-in/)
+- **Hosters, torrents, Usenet and video.** Hoster links go through the debrid service you already pay for, torrents to KnightLoader's own qBittorrent or a debrid service, `.nzb` files to your own Usenet servers, with par2 repair, or to TorBox, Premiumize.me or Deepbrid, and videos and streams to yt-dlp. [Getting links in](https://junkerderprovinz.github.io/knightloader/getting-links-in/)
 - **A look before anything downloads.** The collector checks each link and shows which backend will take it, and Packagizer rules sort links into packages and folders as they arrive. A link nothing can fetch stays in the list, with the reason. [What it does](https://junkerderprovinz.github.io/knightloader/features/)
 - **Links from anywhere.** Paste them, click a site's Click'n'Load button, send them from the browser extension or the phone's share sheet, drop them in a watched folder, or let Sonarr and Radarr send them, since they see KnightLoader as qBittorrent or SABnzbd. [Bookmarklet, extension and share target](https://junkerderprovinz.github.io/knightloader/browser-tools/)
 - **When a download finishes.** Archives are unpacked and checksums checked, files land in folders built from templates, and a media library can be told to rescan. [Where files land](https://junkerderprovinz.github.io/knightloader/where-files-land/)
@@ -259,7 +258,7 @@ Reconnect, captcha accounts, programs on events and the rest are listed area by 
 
 <p><a id="5-supported-hosters-and-debrid-services" href="#5-supported-hosters-and-debrid-services"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/sections/5-supported-hosters-and-debrid-services-dark.svg"><img src=".github/assets/sections/5-supported-hosters-and-debrid-services.svg" alt="5. Supported hosters and debrid services" width="100%"></picture></a></p>
 
-KnightLoader downloads from these hosters with clients of its own and unlocks links through these debrid services, and a link to any other hoster goes to a debrid service that carries it or to the headless JDownloader.
+KnightLoader downloads from these hosters with clients of its own and unlocks links through these debrid services, and a link to any other hoster goes to a debrid service that carries it.
 
 <!-- hoster-list: written by scripts/hosterlist/gen.mjs -->
 **Hosters**
@@ -278,7 +277,7 @@ The domains of each hoster, whether it signs in with your login and whether it c
 <p><a id="6-how-it-compares" href="#6-how-it-compares"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/sections/6-how-it-compares-dark.svg"><img src=".github/assets/sections/6-how-it-compares.svg" alt="6. How it compares" width="100%"></picture></a></p>
 
 <!-- comparison-table: written by .github/assets/gen-comparison-table.mjs -->
-<p><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/junkerderprovinz/knightloader/main/.github/assets/comparison/comparison-dark.svg"><img src="https://raw.githubusercontent.com/junkerderprovinz/knightloader/main/.github/assets/comparison/comparison.svg" alt="KnightLoader compared with JDownloader 2, pyLoad, rdt-client and fastRSS on 27 points. It has 25 of them and reaches file hosters and premium logins through a debrid service or JDownloader. JDownloader 2 comes closest with 16, then pyLoad with 9. The same table follows as text." width="100%"></picture></p>
+<p><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/junkerderprovinz/knightloader/main/.github/assets/comparison/comparison-dark.svg"><img src="https://raw.githubusercontent.com/junkerderprovinz/knightloader/main/.github/assets/comparison/comparison.svg" alt="KnightLoader compared with JDownloader 2, pyLoad, rdt-client and fastRSS on 27 points. It has 25 of them and reaches the remaining file hosters and premium logins through a debrid service. JDownloader 2 comes closest with 16, then pyLoad with 9. The same table follows as text." width="100%"></picture></p>
 
 Every cell about another program comes from its own documentation, source code or forum as of late 2026. If one has changed, please open an issue.
 
@@ -297,8 +296,8 @@ Every cell about another program comes from its own documentation, source code o
 | Remote access without an account | ✅ | ❌ | ⚠️ You set up your own port forward, VPN or reverse proxy. | ⚠️ You set up your own port forward, VPN or reverse proxy. | ⚠️ The docs point to your own reverse proxy. |
 | Several instances in one place | ✅ | ⚠️ Only through a MyJDownloader account. | ❌ | ❌ | ❌ |
 | Debrid services | ✅ | ✅ | ✅ | ⚠️ One debrid service at a time. | ⚠️ Only the multi-hoster premium.to. |
-| File hosters | ⚠️ Some hosters directly, the rest through a debrid service or the built-in JDownloader. | ✅ | ✅ | ❌ | ⚠️ Only MEGA and fuckingfast.co for free, plus four premium hosters. |
-| Premium hoster logins | ⚠️ A few hosters sign in directly, the rest through the built-in JDownloader. | ✅ | ✅ | ❌ | ⚠️ Only Rapidgator, ddownload, fastfile and FileJoker, plus premium.to. |
+| File hosters | ⚠️ Some hosters directly, the rest through a debrid service. | ✅ | ✅ | ❌ | ⚠️ Only MEGA and fuckingfast.co for free, plus four premium hosters. |
+| Premium hoster logins | ⚠️ A few hosters sign in directly, the rest through a debrid service. | ✅ | ✅ | ❌ | ⚠️ Only Rapidgator, ddownload, fastfile and FileJoker, plus premium.to. |
 | Reconnect | ✅ | ✅ | ⚠️ Runs a reconnect script you supply. | ❌ | ❌ |
 | Video sites | ✅ | ✅ | ⚠️ Plugins for only a few sites such as YouTube, Vimeo and Dailymotion. | ❌ | ⚠️ Only HLS streams such as arte or .m3u8 links. |
 | Torrents | ✅ | ❌ | ⚠️ Only through a debrid service, since it has no torrent client of its own. | ✅ | ❌ |
@@ -426,4 +425,4 @@ You do not have to take my word for it. The code is open and every release note 
 
 Problems, wishes or suggestions? Don't hesitate to open an [issue](https://github.com/junkerderprovinz/knightloader/issues).
 
-The code and the knight logo are licensed under [AGPL-3.0](LICENSE). The RSDF and CCF readers follow [JDownloader](https://jdownloader.org/)'s GPL-3.0 container plugins. The KnightLoader name and logo stay my trademarks, so a fork needs a name and logo of its own.
+The code and the knight logo are licensed under [AGPL-3.0](LICENSE). The KnightLoader name and logo stay my trademarks, so a fork needs a name and logo of its own.

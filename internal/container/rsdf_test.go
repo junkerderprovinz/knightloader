@@ -12,8 +12,8 @@ import (
 
 // writeRSDF builds an RSDF the way the format's writers do: each link in AES
 // CFB-8 under the fixed key, one base64 line per link, the whole hex encoded.
-// The IV is JDownloader's precomputed constant, so a reader that derives it
-// differently fails here.
+// The cipher runs on from one link into the next, from the format's fixed
+// IV.
 func writeRSDF(t *testing.T, links ...string) []byte {
 	t.Helper()
 	block, err := aes.NewCipher(rsdfKey)
@@ -36,7 +36,7 @@ func writeRSDF(t *testing.T, links ...string) []byte {
 	return []byte(strings.ToUpper(hex.EncodeToString([]byte(strings.Join(lines, "\r\n")))))
 }
 
-func TestRSDFOpensWithoutTheBackend(t *testing.T) {
+func TestRSDFOpensHere(t *testing.T) {
 	want := []string{"https://example.com/file/a", "http://example.org/b.rar"}
 	data := writeRSDF(t, want[0], "CCF: "+want[1])
 
@@ -65,11 +65,11 @@ func TestRSDFWrappedOverSeveralLinesStillOpens(t *testing.T) {
 	}
 }
 
-func TestRSDFThatDoesNotDecodeGoesToTheBackend(t *testing.T) {
+func TestAnRSDFThatDoesNotDecodeSaysSo(t *testing.T) {
 	garbage := []byte(strings.ToUpper(hex.EncodeToString([]byte(base64.StdEncoding.EncodeToString([]byte("not a link at all"))))))
 	_, err := Links("film.rsdf", garbage)
-	if !errors.Is(err, ErrNeedsBackend) {
-		t.Fatalf("Links = %v, want ErrNeedsBackend so JDownloader gets a try", err)
+	if !errors.Is(err, ErrCannotOpen) {
+		t.Fatalf("Links = %v, want ErrCannotOpen", err)
 	}
 	if !strings.Contains(err.Error(), "RSDF") {
 		t.Errorf("error %q does not say why the local decoding failed", err)

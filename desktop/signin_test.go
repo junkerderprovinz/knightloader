@@ -8,7 +8,6 @@ import (
 )
 
 func TestASignInStreamWithNoWindowOpenEndsAtOnce(t *testing.T) {
-	t.Setenv("KL_JD", "")
 	a, err := app.New(t.TempDir())
 	if err != nil {
 		t.Fatal(err)

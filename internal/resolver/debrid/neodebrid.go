@@ -47,8 +47,8 @@ func NewNeoDebrid(email, pass string) *NeoDebrid {
 func (*NeoDebrid) ID() string    { return "neodebrid" }
 func (*NeoDebrid) Label() string { return "NeoDebrid" }
 
-// neodebridEnvelope is the part every answer shares. /status sends no status
-// at all, so an empty one counts as success, as it does in JD.
+// neodebridEnvelope is the part every answer shares. /status sends no status at
+// all, so an empty one counts as success.
 type neodebridEnvelope struct {
 	Status string `json:"status"`
 	Reason string `json:"reason"`
@@ -75,9 +75,9 @@ func (e *neodebridError) Error() string {
 	return fmt.Sprintf("neodebrid %s: refused without a reason", e.path)
 }
 
-// hint explains the refusals JD recognises, matched the way JD matches them:
-// by how the reason starts, ignoring case. Any other reason, a dead file among
-// them, reaches the user in the service's own words.
+// hint explains the known refusals, matched by how the reason starts, ignoring
+// case. Any other reason, a dead file among them, reaches the user in the
+// service's own words.
 func (e *neodebridError) hint() string {
 	if e.status == http.StatusPaymentRequired {
 		return "the account has no traffic left"
@@ -98,16 +98,16 @@ func (e *neodebridError) hint() string {
 	return ""
 }
 
-// tokenGone reports whether the session token has run out. JD quotes "Token
-// not found." and "Session expired. Please log-in again."; any other mention
-// of the token is read the same way, since the cost is one extra login.
+// tokenGone reports whether the session token has run out. The known texts are
+// "Token not found." and "Session expired. Please log-in again."; any other
+// mention of the token is read the same way, since the cost is one extra login.
 func (e *neodebridError) tokenGone() bool {
 	r := strings.ToLower(e.reason)
 	return strings.Contains(r, "token") || strings.HasPrefix(r, "session expired")
 }
 
-// call performs a GET and unwraps the envelope. The body decides, as it does
-// in JD; the one status line read is 402, which JD takes as spent traffic.
+// call performs a GET and unwraps the envelope. The body decides; the one
+// status line read is 402, which is spent traffic.
 func (n *NeoDebrid) call(ctx context.Context, path string, q url.Values, out any) error {
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, n.base+path, nil)
 	if err != nil {
@@ -249,13 +249,13 @@ func (n *NeoDebrid) Hosts(ctx context.Context) (map[string]bool, error) {
 	return set, nil
 }
 
-// Unlock asks /download for the direct link. JD reads neither a file name nor
-// a size from the answer, so the engine takes both from the download itself.
+// Unlock asks /download for the direct link. The answer names neither the file
+// nor its size, so the engine takes both from the download itself.
 func (n *NeoDebrid) Unlock(ctx context.Context, link string) (Direct, error) {
 	var out struct {
 		Download string `json:"download"`
-		// Chunks is the most connections the link allows. JD reads it with
-		// either JSON type, so both are accepted here too.
+		// Chunks is the most connections the link allows. It comes as either
+		// JSON type, so both are accepted.
 		Chunks json.RawMessage `json:"chunks"`
 	}
 	if err := n.authed(ctx, "/download", url.Values{"link": {link}}, &out); err != nil {
@@ -269,7 +269,7 @@ func (n *NeoDebrid) Unlock(ctx context.Context, link string) (Direct, error) {
 }
 
 // rememberChunkCap keeps the smallest "chunks" reported for link's hoster, the
-// ceiling JD opens a download with. A missing or zero figure is skipped, or it
+// ceiling a download opens with. A missing or zero figure is skipped, or it
 // would wipe a cap learned from an earlier link.
 func (n *NeoDebrid) rememberChunkCap(link string, chunks int) {
 	u, err := url.Parse(link)
@@ -294,8 +294,8 @@ func (n *NeoDebrid) HostLimit(host string) int {
 
 // Account reads /info, which has no plan field: the account is premium while
 // timestamp, the expiry in Unix seconds, lies ahead. A sized traffic_left is a
-// remainder with no ceiling to set it against, and JD found the free figure
-// wrong, so only "Unlimited" is taken from it.
+// remainder with no ceiling to set it against, and the free figure has been
+// seen wrong, so only "Unlimited" is taken from it.
 func (n *NeoDebrid) Account(ctx context.Context) (AccountInfo, error) {
 	var out struct {
 		Timestamp   json.RawMessage `json:"timestamp"`

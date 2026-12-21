@@ -37,9 +37,9 @@ type Solver interface {
 	// call: nil if it does, a *Refusal with RefusalUnsupported if it does not.
 	Takes(c Challenge) error
 
-	// Solve submits c and returns the text to hand to Source.Answer unchanged:
-	// recognized text for KindImage, JD's click-answer JSON for KindClick, the
-	// token for KindWidget.
+	// Solve submits c and returns the answer to hand on unchanged: recognized
+	// text for KindImage, the click-answer JSON for KindClick, the token for
+	// KindWidget.
 	//
 	// An error wrapping ErrTaskTaken means the provider may hold the task and
 	// bill it, so c must not go to another solver; it wraps the provider's
@@ -114,8 +114,8 @@ var (
 	solverMaxWait = 180 * time.Second
 )
 
-// solverPoint is one resolved click location in the pixel space of the image a
-// Source handed out, which is what both clients reduce a provider's coordinate
+// solverPoint is one resolved click location in the pixel space of the
+// challenge's image, which is what both clients reduce a provider's coordinate
 // answer to.
 type solverPoint struct{ X, Y int }
 
@@ -127,8 +127,8 @@ type solverResult struct {
 	token  string
 }
 
-// solverAnswerFor turns a provider's solution into the string Source.Answer
-// expects. A ready task has been charged for, so an unusable solution wraps
+// solverAnswerFor turns a provider's solution into the answer the waiting
+// client expects. A ready task has been charged for, so an unusable solution wraps
 // ErrTaskTaken.
 func solverAnswerFor(kind Kind, res solverResult) (string, error) {
 	switch kind {
@@ -153,15 +153,14 @@ func solverAnswerFor(kind Kind, res solverResult) (string, error) {
 	}
 }
 
-// encodeClickAnswer turns resolved click points into the string Source.Answer
-// needs for a KindClick challenge. JD parses it as JSON, in one of two shapes:
+// encodeClickAnswer turns resolved click points into the answer to a KindClick
+// challenge, JSON in one of two shapes:
 //
 //	ClickedPoint       {"x":<int>,"y":<int>}
 //	MultiClickedPoint  {"x":[<int>,...],"y":[<int>,...]}
 //
-// Both click families classify to the one Kind and JD's CaptchaJob carries no
-// expected click count, so the shape follows the number of points the solver
-// resolved.
+// A challenge carries no expected click count, so the shape follows the number
+// of points the solver resolved.
 func encodeClickAnswer(points []solverPoint) (string, error) {
 	if len(points) == 0 {
 		return "", errors.New("captcha: solver returned no click points")

@@ -22,7 +22,7 @@ type TransferReading struct {
 	Retries     *int `json:"retries,omitempty"`
 }
 
-var meterNames = [familyCount]string{familyEngine: "engine", familyJD: "jd", familyYtdlp: "ytdlp"}
+var meterNames = [familyCount]string{familyEngine: "engine", familyYtdlp: "ytdlp"}
 
 // TransferReadings is every running download, fastest first.
 func (a *App) TransferReadings() []TransferReading {

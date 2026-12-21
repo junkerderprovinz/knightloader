@@ -100,7 +100,7 @@ func TestAWrongAnswerAtSignInIsTriedOnceAndLeavesTheLoginStanding(t *testing.T) 
 	if n := srv.Logins(); n != 2 || len(a.captchas) != 1 {
 		t.Errorf("signed in %d times on %d captchas, want one answer and no second one", n, len(a.captchas))
 	}
-	if st := b.Status(); st.Refused || st.Handed || !b.Ready() || len(eng.handoffs()) > 0 {
+	if st := b.Status(); st.Refused || !b.Ready() || len(eng.handoffs()) > 0 {
 		t.Errorf("the login reads as %+v, want it still standing for the next try", st)
 	}
 }
@@ -116,7 +116,7 @@ func TestACaptchaNobodyAnswersAtSignInFailsAsACaptcha(t *testing.T) {
 	b.SetLogin(email, password)
 
 	st := b.Check(context.Background())
-	if st.Refused || st.Handed || !b.Ready() || srv.Logins() != 1 {
+	if st.Refused || !b.Ready() || srv.Logins() != 1 {
 		t.Errorf("the login reads as %+v after %d sign-ins, want it standing without a second one", st, srv.Logins())
 	}
 }

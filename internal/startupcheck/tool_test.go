@@ -21,18 +21,16 @@ import (
 // which execx keeps from every program it runs.
 const helperEnv = "STARTUPCHECK_TEST_HELPER"
 
-// helperTool is a ToolTarget wired to the helper above. Resolve is used rather
-// than Bin because os.Args[0] is an absolute path that is not on PATH, which
-// is what Resolve exists for (java, whose lookup prefers JAVA_HOME).
+// helperTool is a ToolTarget wired to the helper above. os.Args[0] is an
+// absolute path, which the PATH lookup takes as it is.
 func helperTool(t *testing.T, id, mode string) ToolTarget {
 	t.Helper()
 	t.Setenv(helperEnv, mode)
 	exe := os.Args[0]
 	return ToolTarget{
-		ID:      id,
-		Bin:     exe,
-		Args:    []string{"-test.run=TestHelperProcess"},
-		Resolve: func() (string, error) { return exe, nil },
+		ID:   id,
+		Bin:  exe,
+		Args: []string{"-test.run=TestHelperProcess"},
 	}
 }
 
@@ -125,7 +123,7 @@ func TestToolKeepsOnlyTheFirstLineAndClampsIt(t *testing.T) {
 // nothing at all, on their first line and the version on the second. Taking line
 // zero blind reports an empty version for a tool that answered perfectly.
 func TestToolSkipsBlankLeadingOutput(t *testing.T) {
-	c := Tool(context.Background(), helperTool(t, IDJava, "blankfirst"), time.Minute)
+	c := Tool(context.Background(), helperTool(t, IDYtdlp, "blankfirst"), time.Minute)
 	if c.Detail != "Python 3.12.7" {
 		t.Errorf("detail = %q, want the first line with anything on it", c.Detail)
 	}
@@ -207,27 +205,6 @@ func TestToolOptionalDowngradesTheVerdict(t *testing.T) {
 	}
 	if c.Code != CodeNotFound {
 		t.Errorf("code = %q, want %q - the verdict softens, the diagnosis does not change", c.Code, CodeNotFound)
-	}
-}
-
-// TestToolSkippedIsNotFailed. A box pointing KL_JD at a JDownloader running
-// somewhere else starts no Java of its own, and one false alarm is enough for an
-// operator to stop reading the report.
-func TestToolSkippedIsNotFailed(t *testing.T) {
-	c := Tool(context.Background(), ToolTarget{
-		ID:       IDJava,
-		Bin:      "kl-no-such-binary-8f2ca1",
-		Args:     []string{"--version"},
-		SkipCode: "javaNotNeeded",
-	}, time.Minute)
-	if c.Verdict != VerdictSkipped {
-		t.Errorf("verdict = %q, want %q", c.Verdict, VerdictSkipped)
-	}
-	if c.Code != "javaNotNeeded" {
-		t.Errorf("code = %q, want the reason it was skipped", c.Code)
-	}
-	if c.Subject != "" || c.Err != "" {
-		t.Errorf("a skipped tool was still looked for: subject = %q err = %q", c.Subject, c.Err)
 	}
 }
 

@@ -4,8 +4,8 @@
 // minutes starts. Most files are kept for premium accounts and wait for a
 // premium login or a debrid service.
 //
-// The page patterns follow JDownloader's FilefoxCc plugin (GPLv3). The login
-// stays with JDownloader.
+// The page patterns follow JDownloader's FilefoxCc plugin (GPLv3). There is no
+// own login.
 package filefox
 
 import (

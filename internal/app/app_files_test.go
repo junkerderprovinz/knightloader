@@ -222,18 +222,6 @@ func TestSafeTaskFileNothingWrittenYet(t *testing.T) {
 	}
 }
 
-func TestSafeTaskFileNotLocalRefusesAJDTask(t *testing.T) {
-	a, base := newFilesTestApp(t)
-	// A file at the joined path must not change the answer for a JD task.
-	writeTestFile(t, base, "movie.mkv", []byte("x"))
-	task := putTask(t, a, core.Task{
-		URL: "https://host.example/movie.mkv", Name: "movie.mkv", Status: core.StatusDone, Resolver: "jd",
-	})
-	if _, err := a.SafeTaskFile(task.ID); !errors.Is(err, ErrTaskFileNotLocal) {
-		t.Errorf("err = %v, want ErrTaskFileNotLocal", err)
-	}
-}
-
 func TestSafeTaskFileNameWithSeparatorIsRefused(t *testing.T) {
 	a, base := newFilesTestApp(t)
 	// The file a naive join would serve.

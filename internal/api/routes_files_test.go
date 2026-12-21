@@ -269,7 +269,6 @@ func TestTaskFileStatusMapping(t *testing.T) {
 		{"a torrent without media", app.ErrTaskFileNoMedia, http.StatusNotFound},
 		{"a stopped download", app.ErrTaskFileIncomplete, http.StatusConflict},
 		{"a download being mended", app.ErrTaskFileMending, http.StatusServiceUnavailable},
-		{"not this app's file", app.ErrTaskFileNotLocal, http.StatusBadRequest},
 		{"escape", app.ErrTaskFileEscape, http.StatusForbidden},
 	}
 	for _, c := range cases {

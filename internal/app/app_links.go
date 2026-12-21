@@ -50,8 +50,7 @@ const (
 	// OriginFeed is an entry an RSS or Atom subscription published. It is kept
 	// apart from OriginWatch so the collector can say where a link came from.
 	OriginFeed core.Origin = "feed"
-	// OriginContainer is a .dlc/.ccf/.rsdf/.txt container, whether it was read
-	// here or opened by the JD backend on our behalf.
+	// OriginContainer is a .dlc/.ccf/.rsdf/.txt container.
 	OriginContainer core.Origin = "container"
 	// OriginJDownloader is a link taken over from JDownloader's download list
 	// (app_jdimport.go). No caller can name it either.
@@ -161,7 +160,7 @@ func (a *App) AddLinksFrom(urls []string, pkg string, origin core.Origin) []*cor
 }
 
 // AddResolvedLinksFrom stages links whose name and possibly size are already
-// known, such as those from a container JD opened. They skip the crawl and the
+// known, such as those from a DLC. They skip the crawl and the
 // playlist listing, which could only mistake a resolved file for a page; the
 // filter, Packagizer, duplicate check, naming and auto-confirm run as usual.
 func (a *App) AddResolvedLinksFrom(links []resolver.Result, pkg string, origin core.Origin) []*core.Task {
@@ -647,9 +646,7 @@ func (a *App) crawl(u string, within *httpx.Scope, password string) []crawler.Re
 	}
 	// The same holds for a folder on MEGA, Pixeldrain, Gofile, Mediafire or a
 	// cloud share, as long as our own client for it is the one that takes the
-	// link. Put
-	// behind JDownloader on the priority card, the folder goes to
-	// JDownloader's crawler instead.
+	// link.
 	staging := a.stagingResolverFor(u, "")
 	if lister, ok := staging.(resolver.FolderLister); ok {
 		return a.listFolder(lister, u, password)
@@ -658,7 +655,7 @@ func (a *App) crawl(u string, within *httpx.Scope, password string) []crawler.Re
 		return nil
 	}
 	// Only the HTTP fallback and yt-dlp may be pages; yt-dlp claims every link
-	// no hoster knows. Direct files, debrid and JD links are not crawled,
+	// no hoster knows. Direct files and debrid links are not crawled,
 	// whichever the priority card puts first.
 	if staging != nil {
 		switch staging.Info().ID {
@@ -794,7 +791,7 @@ func (a *App) listFolder(r resolver.FolderLister, u, password string) []crawler.
 // same per-URL ranking dispatch uses, host rule included. Registry.For only
 // knows the static priorities, and the collected choice sticks:
 // resolverForTaskLocked keeps t.Resolver while it is routable, so a hoster link
-// JD can reach would otherwise go out as a plain "direct" GET. A link pinned
+// a debrid service can reach would otherwise go out as a plain "direct" GET. A link pinned
 // to a backend is collected with that backend, as dispatch sends it there,
 // and with nil where it is not there to take the link.
 func (a *App) stagingResolverFor(u, pin string) resolver.Resolver {
@@ -816,8 +813,8 @@ func (a *App) stagingResolverFor(u, pin string) resolver.Resolver {
 // fileResolverFor returns the resolver for a file a browser was downloading:
 // the first in u's chain that fetches the address as it is and with the
 // browser's headers, or else fallback. yt-dlp would take an address with no
-// file extension for a page, and JD would fetch it without the browser's
-// session.
+// file extension for a page, and a debrid service would fetch it without the
+// browser's session.
 func (a *App) fileResolverFor(u string, fallback resolver.Resolver) resolver.Resolver {
 	for _, res := range hostChain(a.Registry.All(u), u, a.Settings.Get()) {
 		if fetchesAsIs(res) {

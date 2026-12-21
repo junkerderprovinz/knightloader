@@ -1,9 +1,8 @@
-// Package wetransfer downloads WeTransfer transfers itself, so they need no
-// JDownloader. A transfer opens into one row per file through the public API
-// WeTransfer's own download page calls, and each file comes from the direct
-// link the API hands out for it. A transfer link downloaded as it is comes as
-// the zip WeTransfer makes of it. A debrid service that carries WeTransfer
-// stays ahead of it.
+// Package wetransfer downloads WeTransfer transfers itself. A transfer opens
+// into one row per file through the public API WeTransfer's own download page
+// calls, and each file comes from the direct link the API hands out for it. A
+// transfer link downloaded as it is comes as the zip WeTransfer makes of it. A
+// debrid service that carries WeTransfer stays ahead of it.
 //
 // The link forms and both API calls follow the WeTransferCom plugins of
 // JDownloader (GPLv3).
@@ -25,9 +24,8 @@ import (
 // ResolverID is the routing id of the resolver and its backend.
 const ResolverID = "wetransfer"
 
-// prio puts the client below every debrid service (43 and up) and above
-// JDownloader's own free mode (41), as every free client of KnightLoader's
-// own.
+// prio puts the client below every debrid service (43 and up), as every free
+// client of KnightLoader's own.
 const prio = 42
 
 var (

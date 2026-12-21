@@ -29,8 +29,7 @@ func paths(alts ...string) *regexp.Regexp {
 	return regexp.MustCompile(`(?i)^/(?:[a-z]{2}/)?(?:` + strings.Join(alts, "|") + `)/?$`)
 }
 
-// The ways KVS sites write the path of a video page, as JDownloader's
-// KernelVideoSharingComV2 tells them apart.
+// The ways KVS sites write the path of a video page.
 var (
 	// Videos is /videos/ID/slug/, /video/ID/slug/, /videos/slug-ID/,
 	// /videos/slug-ID.html and /videos/slug/, the script's own.

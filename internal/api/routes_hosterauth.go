@@ -1,13 +1,14 @@
 package api
 
-// Native hoster logins: the host list, per-host username and password, and the
-// three-way sync status against the headless-JD sidecar (internal/hosterauth).
-// Never returns a credential, only whether one is set and what JD says about
-// it; hosterauth.LoginState has no password field, the same state-never-secrets
-// rule registerAccounts follows.
+// Hoster logins: the hosts KnightLoader signs in to with a client of its own,
+// per-host username and password, and what the client found
+// (internal/hosterauth). Never returns a credential, only whether one is set
+// and how it stands; hosterauth.LoginState has no password field, the same
+// state-never-secrets rule registerAccounts follows.
 
 import (
 	"context"
+	"errors"
 	"net/http"
 	"time"
 
@@ -15,25 +16,20 @@ import (
 )
 
 func registerHosterAuth(reg *Registry, a *app.App) {
-	reg.Add(http.MethodGet, "/api/hosterauth/hosts", "hosts the 'add a login' picker offers - JD's own list without offline hosters, or a curated fallback",
+	reg.Add(http.MethodGet, "/api/hosterauth/hosts", "hosts the 'add a login' picker offers: every hoster KnightLoader has a client for, without offline hosters",
 		func(w http.ResponseWriter, r *http.Request) {
-			ctx, cancel := context.WithTimeout(r.Context(), 10*time.Second)
-			defer cancel()
-			writeJSON(w, a.HosterHosts(ctx))
+			writeJSON(w, a.HosterHosts())
 		})
 
-	reg.Add(http.MethodGet, "/api/hosterauth/logins", "every stored native hoster login and its sync status against JD - never the password",
+	reg.Add(http.MethodGet, "/api/hosterauth/logins", "every stored hoster login and how it stands, never the password",
 		func(w http.ResponseWriter, r *http.Request) {
 			writeJSON(w, a.HosterLogins())
 		})
 
-	// The password reaches the JD sidecar and is stored there, which the
-	// dialogue has to say before it calls this
-	// (web/src/components/HosterLoginSection.tsx). That disclosure is why
-	// these logins are not folded into /api/accounts. The answer is the
-	// login's row, which for a login asking for a two-factor code says so,
-	// and the dialogue sends the code with a second save.
-	reg.Add(http.MethodPost, "/api/hosterauth/logins", "store or update one host's native login and reconcile it into JD",
+	// The answer is the login's row, which for a login asking for a
+	// two-factor code says so, and the dialogue sends the code with a second
+	// save.
+	reg.Add(http.MethodPost, "/api/hosterauth/logins", "store or update one host's login and have its client sign in",
 		func(w http.ResponseWriter, r *http.Request) {
 			var body struct {
 				Host     string `json:"host"`
@@ -53,6 +49,10 @@ func registerHosterAuth(reg *Registry, a *app.App) {
 			ctx, cancel := context.WithTimeout(r.Context(), 30*time.Second)
 			defer cancel()
 			row, err := a.SaveHosterLogin(ctx, body.Host, body.Username, body.Password, body.Code)
+			if errors.Is(err, app.ErrNoClient) {
+				writeRefusal(w, http.StatusUnprocessableEntity, "noClient", err.Error(), nil)
+				return
+			}
 			if err != nil {
 				http.Error(w, err.Error(), http.StatusInternalServerError)
 				return
@@ -82,7 +82,7 @@ func registerHosterAuth(reg *Registry, a *app.App) {
 			w.WriteHeader(http.StatusNoContent)
 		})
 
-	reg.Add(http.MethodPost, "/api/hosterauth/logins/remove", "remove one host's stored native login",
+	reg.Add(http.MethodPost, "/api/hosterauth/logins/remove", "remove one host's stored login",
 		func(w http.ResponseWriter, r *http.Request) {
 			var body struct {
 				Host string `json:"host"`

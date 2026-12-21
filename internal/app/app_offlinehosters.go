@@ -1,8 +1,7 @@
 package app
 
-// Offline hosters are hosters JD knows whose site does not answer. The
-// picker leaves them out, since a login for a hoster that is gone helps
-// nobody, but links to them still go to JD. The list ships with the binary
+// Offline hosters are hosters whose site does not answer. The picker leaves
+// them out, since a login for a hoster that is gone helps nobody. The list ships with the binary
 // (scripts/hostericons writes it), and a weekly check brings a hoster back
 // into the picker once its site answers again.
 
@@ -364,7 +363,7 @@ var knownMoves = map[string]string{
 }
 
 // sameHoster reports whether final is still the hoster asked for: the same
-// registered domain, one of its JDownloader aliases, a known move, or the same
+// registered domain, one of its known aliases, a known move, or the same
 // name under another ending, which is how hosters tend to move (vidspeed.org
 // to vidspeeds.org, dood.re to doodstream.com).
 func sameHoster(asked, final string) bool {

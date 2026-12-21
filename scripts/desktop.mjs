@@ -22,9 +22,9 @@
 // (desktop/unrarpin.go).
 // The AppImage goes without UnRAR too, as the Linux zip does.
 //
-// yt-dlp, ffmpeg, Deno, Java and JDownloader are fetched into the data folder,
-// by the installer on Windows and Linux and by the first start everywhere else,
-// so that the app keeps each of them current itself.
+// yt-dlp, ffmpeg and Deno are fetched into the data folder, by the installer
+// on Windows and Linux and by the first start everywhere else, so that the app
+// keeps each of them current itself.
 //
 // --updatetest builds with the updatetest tag (desktop/updatetest.go). Its
 // installer puts "KnightLoader Test" beside a real installation, so the
@@ -216,7 +216,7 @@ function buildAppImage(exe) {
     'Icon=KnightLoader',
     'Terminal=false',
     'Categories=Network;FileTransfer;',
-    'Keywords=download;downloader;debrid;usenet;torrent;jdownloader;hoster;',
+    'Keywords=download;downloader;debrid;usenet;torrent;hoster;',
     'StartupNotify=true',
     'StartupWMClass=KnightLoader',
     'SingleMainWindow=true',

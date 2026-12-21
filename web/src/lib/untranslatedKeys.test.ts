@@ -26,7 +26,6 @@ const SAME_EVERYWHERE = new Set([
   'settings.diagnostics.check.deno',
   'settings.diagnostics.check.ffmpeg',
   'settings.diagnostics.check.ffprobe',
-  'settings.diagnostics.check.java',
   'settings.diagnostics.check.ytdlp',
   'settings.feeds.mediathekQualityHd',
   'settings.feeds.sectionYtdlp',

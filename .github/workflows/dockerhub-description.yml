@@ -28,6 +28,6 @@ jobs:
           username: ${{ vars.DOCKERHUB_USERNAME }}
           password: ${{ secrets.DOCKERHUB_TOKEN }}
           repository: ${{ vars.DOCKERHUB_USERNAME }}/knightloader
-          short-description: "Self-hosted download manager: debrid services, torrents, yt-dlp and JDownloader in one web UI."
+          short-description: "Self-hosted download manager: hosters, debrid services, torrents, Usenet and yt-dlp in one web UI."
           readme-filepath: .github/DOCKERHUB.md
           enable-url-completion: true

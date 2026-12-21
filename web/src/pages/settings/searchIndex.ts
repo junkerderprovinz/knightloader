@@ -443,7 +443,6 @@ export const SETTINGS_INDEX: Record<string, SettingsCard[]> = {
         'settings.captcha.orderIntro',
         'settings.captcha.orderEmpty',
         'settings.modules.about.captcha',
-        'settings.modules.reason.captchaNoJD',
       ],
     },
     // The fields are in the windows the tiles open, so they lead to the card.
@@ -467,7 +466,6 @@ export const SETTINGS_INDEX: Record<string, SettingsCard[]> = {
       body: [
         'accounts.debrid.hint',
         'accounts.captcha.hint',
-        'accounts.captcha.jd',
         'accounts.server.hint',
         'accounts.server.hostHint',
         'accounts.accountLabelHint',
@@ -1304,7 +1302,6 @@ export const SETTINGS_INDEX: Record<string, SettingsCard[]> = {
       also: [
         'settings.health.openLog',
         'settings.selftest.run',
-        'settings.selftest.jd',
         'settings.selftest.ytdlp',
         'settings.selftest.folders',
         'settings.selftest.accounts',
@@ -1318,7 +1315,6 @@ export const SETTINGS_INDEX: Record<string, SettingsCard[]> = {
         'settings.health.loadFailed',
         'settings.selftest.never',
         'settings.selftest.accounts.readOnlyHint',
-        'settings.selftest.jd.missingAdvice',
         'settings.selftest.ytdlp.oldAdvice',
         'settings.selftest.folders.notWritableAdvice',
         'settings.selftest.clock.utcAdvice',
@@ -1412,7 +1408,6 @@ export const SETTINGS_INDEX: Record<string, SettingsCard[]> = {
       body: [
         'settings.resolvers.toolsShadowedOlder',
         'settings.resolvers.toolsManagedBroken',
-        'settings.info.statusWaitsHint',
       ],
       also: ['componentsCard.update'],
     },

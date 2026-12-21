@@ -14,9 +14,9 @@ import { SettingRow, SubHead } from '../pages/settings/controls';
 
 // The rule editor, shared by the Packagizer and the link filter, which are one
 // engine; the flavour only decides which actions are offered. There is no
-// post-extraction section as in JDownloader, because extraction here has no
-// later step to hang Move and Rename on. The form is built from
-// GET /api/rules/grammar, so fields and operators exist in one place only.
+// post-extraction section, because extraction here has no later step to hang
+// Move and Rename on. The form is built from GET /api/rules/grammar, so fields
+// and operators exist in one place only.
 
 // Wire types mirroring internal/rules.
 

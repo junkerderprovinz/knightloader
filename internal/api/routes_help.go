@@ -19,10 +19,6 @@ type HelpIndex struct {
 	// About is one paragraph of orientation for somebody who has never seen
 	// this API before: how it is guarded, and what "open" below means.
 	About string `json:"about"`
-	// Vocabulary is why every route name here is KnightLoader's own, never
-	// JDownloader's Deprecated API or My.JDownloader's remote namespaces, so
-	// that the absence reads as a decision rather than a gap.
-	Vocabulary string `json:"vocabulary"`
 	// RemoteAccess is why there is no hosted relay and no pairing route, and
 	// points at what this build offers instead: GET /api/remote-access and
 	// POST /api/tokens.
@@ -43,18 +39,6 @@ const helpAbout = "KnightLoader's REST and WebSocket API, generated from this bu
 	"session has all four. Picking the folder downloads go to needs admin on any route, and a " +
 	"call forwarded to another instance needs the right it would need on this one."
 
-const helpVocabulary = "KnightLoader does not implement JDownloader's Deprecated API or " +
-	"My.JDownloader's remote-API namespaces, and does not reuse their method names. This is a " +
-	"considered decision, not a gap. My.JDownloader's official clients, the mobile apps, the " +
-	"browser extension and the my.jdownloader.org dashboard, all speak to AppWork's own vendor " +
-	"relay first and only reach a JDownloader instance through it; none of them can be pointed " +
-	"at a plain HTTP server instead of that relay. A local server answering to the same method " +
-	"names would therefore still not be usable by any of those clients, so building a " +
-	"compatible shim would reproduce JDownloader's vocabulary for no real interoperability, " +
-	"and would only leave something for a future contributor to half-finish. KnightLoader " +
-	"publishes its own vocabulary instead, documented in the routes below, meant to be called " +
-	"directly rather than through anyone's relay."
-
 const helpRemoteAccess = "There is no hosted relay and no pairing step. Reaching this " +
 	"instance from outside your own network is your own port forward, reverse proxy or VPN, " +
 	"the same as any other self-hosted server: an account service plus NAT traversal for other " +
@@ -68,13 +52,12 @@ const helpRemoteAccess = "There is no hosted relay and no pairing step. Reaching
 
 func registerHelp(reg *Registry, a *app.App) {
 	reg.Add(http.MethodGet, "/api/help",
-		"this index: every route in this build, and why a few things JDownloader has are not here",
+		"this index: every route in this build, and why there is no hosted relay",
 		func(w http.ResponseWriter, r *http.Request) {
 			writeJSON(w, HelpIndex{
 				Version:      buildinfo.Version,
 				Deployment:   buildinfo.Deployment,
 				About:        helpAbout,
-				Vocabulary:   helpVocabulary,
 				RemoteAccess: helpRemoteAccess,
 				// Read on every request rather than captured at registration
 				// time: registerHelp runs partway through registerAll, so a

@@ -68,7 +68,7 @@ export const settingsCommands: Command[] = [
     icon: IconUpdate,
     group: 'commands.group.settings',
     surfaces: ['global'],
-    // JDownloader 2's own shortcut for checking for updates.
+    // The shortcut desktop download managers use for checking for updates.
     defaultShortcut: 'mod+u',
     enabled: () => true,
     visible: () => true,

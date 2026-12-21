@@ -1,8 +1,8 @@
 package app
 
-// The self-test: one sweep over the JDownloader sidecar, yt-dlp, the target
-// folders, the debrid logins, the relay, the clock and the torrent port, with a
-// sentence per finding that says what to do next. Each of these was already
+// The self-test: one sweep over yt-dlp, the target folders, the debrid
+// logins, the relay, the clock and the torrent port, with a sentence per
+// finding that says what to do next. Each of these was already
 // answered by some route; this puts them on one page.
 //
 // It never touches what it measures:
@@ -198,7 +198,6 @@ func (a *App) runSelfTest(st *selfTestState) {
 	cfg := a.Settings.Get()
 
 	checks := []func(context.Context, settings.Settings) selftest.Result{
-		a.selfTestJD,
 		a.selfTestYtdlp,
 		a.selfTestFolders,
 		a.selfTestAccountsRO,
@@ -215,40 +214,6 @@ func (a *App) runSelfTest(st *selfTestState) {
 		}()
 	}
 	wg.Wait()
-}
-
-// selfTestJD reports the headless JDownloader sidecar.
-//
-// This build provisions its own JD and fills in KL_JD itself. With
-// KL_PROVISION_JD=0 an empty address is the operator's choice and the row is
-// skipped; without it, an empty address means provisioning failed.
-func (a *App) selfTestJD(context.Context, settings.Settings) selftest.Result {
-	r := selftest.Result{ID: selftest.CheckJD, At: time.Now()}
-	st := a.JDStatus()
-	switch {
-	case !st.Configured:
-		if strings.TrimSpace(os.Getenv("KL_PROVISION_JD")) == "0" {
-			r.Status, r.Code = selftest.StatusSkipped, "jd.provisioningOff"
-			return r
-		}
-		r.Status, r.Code = selftest.StatusWarn, "jd.missing"
-		return r
-	case !st.Reachable:
-		r.Status, r.Code = selftest.StatusFail, "jd.unreachable"
-		r.Params = map[string]string{"address": strings.TrimSpace(os.Getenv("KL_JD"))}
-		r.Detail = st.Detail
-		return r
-	case st.Version == 0:
-		// It answered /help but gave no revision. Links still open, but a JD
-		// that answers half its API usually has a proxy in front of it.
-		r.Status, r.Code = selftest.StatusWarn, "jd.noVersion"
-		r.Detail = st.Detail
-		return r
-	default:
-		r.Status, r.Code = selftest.StatusPass, "jd.ok"
-		r.Params = map[string]string{"version": strconv.FormatInt(st.Version, 10)}
-		return r
-	}
 }
 
 // ytdlpVersionOutput runs `yt-dlp --version` and returns what it printed. It is

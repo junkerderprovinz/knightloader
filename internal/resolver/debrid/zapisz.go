@@ -173,7 +173,7 @@ func (z *Zapisz) Hosts(ctx context.Context) (map[string]bool, error) {
 }
 
 // HostLimit satisfies HostLimiter: the smaller cap an unlock reported for the
-// host, else the account's, else one connection, JDownloader's default.
+// host, else the account's, else one connection.
 func (z *Zapisz) HostLimit(host string) int {
 	z.mu.Lock()
 	defer z.mu.Unlock()

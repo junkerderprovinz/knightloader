@@ -252,8 +252,8 @@ func TestComponentsUpdateOnTheirOwnOnAFreshInstall(t *testing.T) {
 }
 
 // The four switches the one replaced each kept a component from updating, or
-// only asked. Whoever stopped yt-dlp or JDownloader from updating keeps that,
-// and a check that was only switched off says nothing about installing.
+// only asked. Whoever stopped yt-dlp or the retired backend from updating keeps
+// that, and a check that was only switched off says nothing about installing.
 func TestTheComponentSwitchKeepsWhatTheOldSwitchesSaid(t *testing.T) {
 	for _, tc := range []struct {
 		file string

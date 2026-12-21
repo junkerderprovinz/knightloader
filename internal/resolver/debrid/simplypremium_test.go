@@ -13,7 +13,7 @@ import (
 )
 
 // The refusals are the ones the live apiV2.php and load.php send without a
-// session; the other bodies have the shape JDownloader's HighWayCore reads.
+// session; the other bodies have the shape the open client reads.
 
 const simplypremiumTestKey = "abcdefghijklmnopqrstuvwxyz012345"
 

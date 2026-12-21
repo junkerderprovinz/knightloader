@@ -1,12 +1,14 @@
 package app
 
 import (
+	"context"
 	"fmt"
+	"net/url"
 	"testing"
 	"time"
 
 	"github.com/junkerderprovinz/knightloader/internal/core"
-	"github.com/junkerderprovinz/knightloader/internal/resolver/jd"
+	"github.com/junkerderprovinz/knightloader/internal/resolver"
 	"github.com/junkerderprovinz/knightloader/internal/settings"
 )
 
@@ -17,6 +19,31 @@ func (s *stubBackend) Download(taskID, _ string, _ map[string]string, _ int) { s
 func (s *stubBackend) Pause(string)                                          {}
 func (s *stubBackend) Resume(taskID string)                                  { s.got <- taskID }
 func (s *stubBackend) Remove(string, bool)                                   {}
+
+// anyLinkResolver claims every http(s) link for the backend useStub wires,
+// so a test sees each dispatch without a real download.
+type anyLinkResolver struct{}
+
+const anyLinkID = "anylink"
+
+func (anyLinkResolver) Info() resolver.Info { return resolver.Info{ID: anyLinkID, Prio: 10} }
+
+func (anyLinkResolver) Match(raw string) bool {
+	u, err := url.Parse(raw)
+	return err == nil && (u.Scheme == "http" || u.Scheme == "https") && u.Host != ""
+}
+
+func (anyLinkResolver) Resolve(_ context.Context, req resolver.Request) (resolver.Result, error) {
+	return resolver.Result{DirectURL: req.URL, Name: req.URL}, nil
+}
+
+// useStub routes every link that no other resolver claims to be.
+func useStub(a *App, be backend) {
+	a.bmu.Lock()
+	a.debrid[anyLinkID] = be
+	a.bmu.Unlock()
+	a.Registry.Register(anyLinkResolver{})
+}
 
 func collect(t *testing.T, ch chan string, n int) map[string]bool {
 	t.Helper()
@@ -51,10 +78,7 @@ func TestCollectorStaging(t *testing.T) {
 	}
 	defer a.Close()
 	stub := &stubBackend{got: make(chan string, 8)}
-	a.bmu.Lock()
-	a.jd = stub
-	a.bmu.Unlock()
-	a.Registry.Register(jd.Resolver{})
+	useStub(a, stub)
 	if _, err := a.ApplySettings(settings.Settings{MaxConcurrent: 4, MaxPerHost: 4, Extract: false}); err != nil {
 		t.Fatal(err)
 	}
@@ -86,7 +110,6 @@ func TestDedupOnAdd(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer a.Close()
-	a.Registry.Register(jd.Resolver{})
 
 	first := a.AddLinks([]string{
 		"https://h.example/a",
@@ -121,10 +144,7 @@ func TestRestartFailed(t *testing.T) {
 	}
 	defer a.Close()
 	stub := &stubBackend{got: make(chan string, 8)}
-	a.bmu.Lock()
-	a.jd = stub
-	a.bmu.Unlock()
-	a.Registry.Register(jd.Resolver{})
+	useStub(a, stub)
 	if _, err := a.ApplySettings(settings.Settings{MaxConcurrent: 4, MaxPerHost: 4, Extract: false}); err != nil {
 		t.Fatal(err)
 	}
@@ -153,10 +173,7 @@ func TestScheduler(t *testing.T) {
 	defer a.Close()
 
 	stub := &stubBackend{got: make(chan string, 16)}
-	a.bmu.Lock()
-	a.jd = stub
-	a.bmu.Unlock()
-	a.Registry.Register(jd.Resolver{}) // catch-all -> routes to the stub
+	useStub(a, stub)
 
 	if _, err := a.ApplySettings(settings.Settings{MaxConcurrent: 2, MaxPerHost: 1, Extract: false}); err != nil {
 		t.Fatal(err)

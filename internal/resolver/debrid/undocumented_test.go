@@ -77,8 +77,8 @@ func TestLinksnappyClaimsLinksUnderAHostersOtherDomains(t *testing.T) {
 	}
 }
 
-// JDownloader asks for the host list with the session AUTHENTICATE sets, and
-// reads canDownload from it, a field the list without a session lacks.
+// The host list is asked for with the session AUTHENTICATE sets, which reads
+// canDownload from it, a field the list without a session lacks.
 func TestLinksnappyHostsAsksWithTheSession(t *testing.T) {
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if strings.HasSuffix(r.URL.Path, "/AUTHENTICATE") {
@@ -276,6 +276,6 @@ func TestLinksnappyAskingForTheEmailedConfirmationSaysSo(t *testing.T) {
 		t.Errorf("error = %v, want it to send the user to the emailed link", err)
 	}
 	if err != nil && !strings.Contains(err.Error(), srv.URL+"/verify/abc") {
-		t.Errorf("error = %q, want the page Linksnappy names for the confirmation, as JDownloader shows it", err)
+		t.Errorf("error = %q, want the page Linksnappy names for the confirmation", err)
 	}
 }

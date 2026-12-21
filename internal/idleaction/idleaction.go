@@ -119,10 +119,9 @@ func validAction(a Action) bool {
 	return false
 }
 
-// DefaultDelaySeconds mirrors JDownloader's own default for its shutdown
-// countdown: long enough that a person glancing at the screen has time to
-// read it, short enough that "cancelled" and "did nothing" do not feel like
-// the same wait.
+// DefaultDelaySeconds is the shutdown countdown: long enough that a person
+// glancing at the screen has time to read it, short enough that "cancelled" and
+// "did nothing" do not feel like the same wait.
 const DefaultDelaySeconds = 60
 
 // minDelaySeconds keeps the countdown long enough to act on.

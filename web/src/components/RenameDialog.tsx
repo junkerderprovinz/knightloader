@@ -12,7 +12,6 @@ type Translate = (key: TranslationKey, vars?: Record<string, string | number>) =
 /** A refused rename's code (app.RenameRefusal) and what the window says for it. */
 const REFUSALS: Partial<Record<string, TranslationKey>> = {
   torrent: 'rename.torrent',
-  remote: 'rename.remote',
   unpacking: 'rename.unpacking',
   volume: 'rename.volume',
   empty: 'rename.empty',
@@ -45,7 +44,6 @@ export function renameRefusal(e: unknown, t: Translate): string | null {
  */
 export function linkRenameNote(task: Task): { key: TranslationKey; blocked: boolean } | null {
   if (task.infoHash) return { key: 'rename.torrent', blocked: true };
-  if (task.resolver === 'jd') return { key: 'rename.remote', blocked: true };
   if (task.status === 'extracting') return { key: 'rename.unpacking', blocked: true };
   if ((task.archivePart ?? 0) > 0) return { key: 'rename.volume', blocked: true };
   if (task.status === 'running') return { key: 'rename.whenDone', blocked: false };

@@ -150,7 +150,7 @@ func TestBootPassLooksAtEverythingAndWritesNothing(t *testing.T) {
 			t.Errorf("row %q says it was written to during a boot pass", c.Subject)
 		}
 	}
-	for _, want := range []string{startupcheck.IDData, startupcheck.IDJava, startupcheck.IDYtdlp, startupcheck.IDFfmpeg, startupcheck.IDFfprobe, startupcheck.IDClock} {
+	for _, want := range []string{startupcheck.IDData, startupcheck.IDYtdlp, startupcheck.IDFfmpeg, startupcheck.IDFfprobe, startupcheck.IDClock} {
 		if byID[want] != 1 {
 			t.Errorf("%d rows for %q, want exactly one: %v", byID[want], want, byID)
 		}
@@ -319,35 +319,7 @@ func TestMaskReportCatchesBothSpellings(t *testing.T) {
 	}
 }
 
-// A box that points at a JD sidecar needs no Java, so a missing one is not a
-// failure there.
-func TestJavaIsSkippedNotFailedWhereItIsNotNeeded(t *testing.T) {
-	cases := []struct {
-		name    string
-		env     map[string]string
-		skipped bool
-	}{
-		{name: "nothing set, so this instance starts its own", env: map[string]string{"KL_JD": "", "KL_PROVISION_JD": ""}},
-		{name: "KL_JD points somewhere else", env: map[string]string{"KL_JD": "http://jd.lan:3128", "KL_PROVISION_JD": ""}, skipped: true},
-		{name: "provisioning switched off", env: map[string]string{"KL_JD": "", "KL_PROVISION_JD": "0"}, skipped: true},
-		// main.go reads this with envInt: "1" is on and anything unparsable is
-		// off, and the report has to read it the same way.
-		{name: "provisioning explicitly on", env: map[string]string{"KL_JD": "", "KL_PROVISION_JD": "1"}},
-	}
-	for _, tc := range cases {
-		t.Run(tc.name, func(t *testing.T) {
-			for k, v := range tc.env {
-				t.Setenv(k, v)
-			}
-			got := javaNotNeeded() != ""
-			if got != tc.skipped {
-				t.Errorf("javaNotNeeded() skipped = %v, want %v", got, tc.skipped)
-			}
-		})
-	}
-}
-
-// java takes two dashes and ffmpeg one; the wrong spelling reports an unknown
+// yt-dlp takes two dashes and ffmpeg one; the wrong spelling reports an unknown
 // version or a usage error for a healthy binary.
 func TestStartupToolsAsksEachBinaryTheWayItAnswers(t *testing.T) {
 	t.Setenv("KL_YTDLP", "")
@@ -358,7 +330,6 @@ func TestStartupToolsAsksEachBinaryTheWayItAnswers(t *testing.T) {
 	defer a.Close()
 
 	want := map[string]string{
-		startupcheck.IDJava:    "--version",
 		startupcheck.IDYtdlp:   "--version",
 		startupcheck.IDFfmpeg:  "-version",
 		startupcheck.IDFfprobe: "-version",

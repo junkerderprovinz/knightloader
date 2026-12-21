@@ -202,9 +202,9 @@ it("words a refusal in the service's own words when it gave no code", () => {
 });
 
 it('says which backend took a link over from a hoster that asked for a browser check', () => {
-  const moved = { resolver: 'jd', browserCheck: 'FileSpace', loaded: 0 };
+  const moved = { resolver: 'alldebrid', browserCheck: 'FileSpace', loaded: 0 };
   expect(cell(row('a', { ...moved, status: 'queued' }))).toContain(
-    'FileSpace asks for a browser check KnightLoader cannot pass, so JDownloader takes over',
+    'FileSpace asks for a browser check KnightLoader cannot pass, so AllDebrid takes over',
   );
   expect(cell(row('a', { ...moved, status: 'done' }))).not.toContain('browser check');
 });

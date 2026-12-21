@@ -20,13 +20,12 @@ import (
 	"strings"
 )
 
-// Some sites keep their videos on ok.ru and play them through a relay of
-// their own, /get_stream/, which answers only once a browser's player has
-// fetched the video host's links and handed them over. The page holds what
-// the player needs for that in a call to generate_mp4: a session key for
-// ok.ru's API, sealed with a key written beside it, and the ids of the
-// videos. The client opens the session key as the player does and asks the
-// API itself, as JDownloader's KernelVideoSharingComV2 does.
+// Some sites keep their videos on ok.ru and play them through a relay of their
+// own, /get_stream/, which answers only once a browser's player has fetched the
+// video host's links and handed them over. The page holds what the player needs
+// for that in a call to generate_mp4: a session key for ok.ru's API, sealed
+// with a key written beside it, and the ids of the videos. The client opens the
+// session key as the player does and asks the API itself.
 
 // defaultVideoAPI is ok.ru's API.
 const defaultVideoAPI = "https://api.ok.ru/fb.do"

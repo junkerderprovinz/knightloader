@@ -161,10 +161,10 @@ func probeFiles(t *testing.T, dir string) []string {
 	return found
 }
 
-// TestStartupRecheckIsNeitherRelayedNorForwarded: "Java is missing" about a
+// TestStartupRecheckIsNeitherRelayedNorForwarded: "yt-dlp is missing" about a
 // peer's box, shown while a peer's list is on screen, names the wrong machine,
-// the argument routes_diskspace.go makes for disk figures. Both allowlists
-// name their routes one by one, so this pins that neither was widened.
+// the argument routes_diskspace.go makes for disk figures. Both allowlists name
+// their routes one by one, so this pins that neither was widened.
 func TestStartupRecheckIsNeitherRelayedNorForwarded(t *testing.T) {
 	if groupReaches(t, http.MethodPost, "/api/diagnostics/startup") {
 		t.Error("the relay would carry the start check to another instance")

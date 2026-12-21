@@ -194,7 +194,7 @@ export function Accounts() {
 
   const byId = new Map(catalogue.map((s) => [s.id, s]));
   // Hoster logins come from internal/hosterauth (HosterLoginSection), not the
-  // catalogue, since any host JDownloader knows can have one.
+  // catalogue, since they belong to KnightLoader's own hoster clients.
   const inGroup = (group: string) => {
     const ids = new Set(catalogue.filter((s) => s.group === group).map((s) => s.id));
     return accounts.filter((a) => ids.has(a.service));
@@ -805,7 +805,7 @@ function CredentialDialog({
       hint={
         mode === 'new'
           ? solver
-            ? `${t('accounts.captcha.hint', { order: t('settings.captcha.orderTitle') })} ${t('accounts.captcha.jd')}`
+            ? t('accounts.captcha.hint', { order: t('settings.captcha.orderTitle') })
             : t('accounts.debrid.hint')
           : undefined
       }
@@ -953,7 +953,7 @@ function CredentialDialog({
 /** The id prefix of a hoster login's row (app.loginRowID). */
 const LOGIN_ROW = 'login:';
 /** The rows of backends that come with KnightLoader rather than with an account. */
-const BUILT_IN = ['jd', 'ytdlp', 'direct', 'torrent', 'mega'];
+const BUILT_IN = ['ytdlp', 'direct', 'torrent', 'mega'];
 
 /**
  * connectedDebrid maps each debrid service with a connected, switched-on
@@ -1000,7 +1000,6 @@ function withHidden(full: string[], hidden: ReadonlySet<string>, shown: string[]
  * links.
  */
 const ROW_TIPS: Partial<Record<string, TranslationKey>> = {
-  jd: 'accounts.routing.tip.jd',
   ytdlp: 'accounts.routing.tip.ytdlp',
   direct: 'accounts.routing.tip.direct',
   torrent: 'accounts.routing.tip.torrent',
@@ -1048,11 +1047,7 @@ function RoutingSection({
   };
   const tipFor = (id: string) => {
     if (byId.get(id)?.group === 'debrid') return t('accounts.routing.tip.debrid', { name: labelFor(id) });
-    const tip = !id.startsWith(LOGIN_ROW)
-      ? ROW_TIPS[id]
-      : priority?.find((r) => r.id === id)?.ownLogin
-        ? 'accounts.routing.tip.ownLogin'
-        : 'accounts.routing.tip.login';
+    const tip = id.startsWith(LOGIN_ROW) ? 'accounts.routing.tip.login' : ROW_TIPS[id];
     return tip && t(tip);
   };
 

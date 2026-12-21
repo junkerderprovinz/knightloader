@@ -14,7 +14,6 @@ import {
   IconLink,
   IconMagnet,
   IconPause,
-  IconPlug,
   IconQueued,
   IconServer,
   IconShield,
@@ -216,7 +215,6 @@ export function RepairPill({ repair }: { repair: RepairProgress }) {
  */
 const BACKEND_GLYPH: Record<string, ComponentType<SVGProps<SVGSVGElement>>> = {
   torrent: IconMagnet,
-  jd: IconPlug,
   ytdlp: IconFileVideo,
   direct: IconGlobe,
   http: IconGlobe,

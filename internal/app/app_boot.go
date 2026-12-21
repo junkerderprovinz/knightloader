@@ -32,7 +32,7 @@ import (
 // done, since the download finished, and is written back so history and
 // retention see it.
 func (a *App) reviveOnBoot(t *core.Task, resume string, queueWasLive bool) (changed, enqueue bool) {
-	if failImported(t) {
+	if failImported(t) || failRetiredBackend(t) {
 		return true, false
 	}
 	switch t.Status {
@@ -120,8 +120,7 @@ func holdOnBoot(resume string, queueWasLive bool) bool {
 }
 
 // keptItsProgress reports whether a stored task's byte count still describes a
-// file on disk. JD downloads live on JD's machine and keep their count; a task
-// whose name is still its URL never resolved and has no file.
+// file on disk. A task whose name is still its URL never resolved and has no file.
 //
 // A torrent counts while what it wrote is there, which for one of several
 // files is a folder. Losing its count would hand it to the ranked chain again
@@ -129,9 +128,6 @@ func holdOnBoot(resume string, queueWasLive bool) bool {
 func (a *App) keptItsProgress(t *core.Task) bool {
 	if t.Loaded <= 0 {
 		return false
-	}
-	if !filesAreLocal(t) {
-		return true
 	}
 	if t.Name == "" || t.Name == t.URL {
 		return false
@@ -370,15 +366,11 @@ func (a *App) Reclaim() (ReclaimReport, error) {
 }
 
 // reclaimable reports whether a task is worth looking for on disk. Running
-// tasks are excluded because their file is still being written, JD tasks
-// because their files are on another machine. Collected tasks are scanned but
+// tasks are excluded because their file is still being written. Collected tasks are scanned but
 // never settled (see applyReclaim): the collector is where the user decides.
 func reclaimable(t *core.Task) bool {
 	switch t.Status {
 	case core.StatusDone, core.StatusRunning, core.StatusExtracting:
-		return false
-	}
-	if !filesAreLocal(t) {
 		return false
 	}
 	return t.Name != "" && t.Name != t.URL

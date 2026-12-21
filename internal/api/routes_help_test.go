@@ -37,36 +37,6 @@ func TestHelpListsEveryRegisteredRoute(t *testing.T) {
 	}
 }
 
-// The index calls the JDownloader backend by the name every page gives it.
-func TestHelpNamesTheJDownloaderBackendAsThePagesDo(t *testing.T) {
-	t.Parallel()
-	for _, r := range buildRegistry(t).Routes() {
-		if strings.Contains(strings.ToLower(r.Summary), "sidecar") {
-			t.Errorf("%s %s: %q calls the JDownloader backend a sidecar", r.Method, r.Path, r.Summary)
-		}
-	}
-}
-
-// TestHelpExplainsWhyThereIsNoMyJDShim: reading this route has to turn up the
-// decision rather than silence, since MyJDownloader's own clients speak to
-// AppWork's relay and cannot be pointed at a plain server, so a shim would not
-// work.
-func TestHelpExplainsWhyThereIsNoMyJDShim(t *testing.T) {
-	t.Parallel()
-	srv, _ := testServer(t)
-	defer srv.Close()
-
-	var idx HelpIndex
-	if code := getJSON(t, srv.URL+"/api/help", &idx); code != http.StatusOK {
-		t.Fatalf("GET /api/help answered %d", code)
-	}
-	for _, want := range []string{"My.JDownloader", "relay"} {
-		if !strings.Contains(idx.Vocabulary, want) {
-			t.Errorf("Vocabulary does not mention %q: %s", want, idx.Vocabulary)
-		}
-	}
-}
-
 // TestHelpExplainsNoHostedRelay: the absence of a pairing or hosted relay
 // feature reads as a decision on this route, not only on a settings page a
 // script never looks at.

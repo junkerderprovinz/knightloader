@@ -3,20 +3,19 @@
  *
  * It runs in the page's main world because only code in that context sees the
  * page's fetch, XHR and forms. The main world has no chrome.* APIs, so every
- * catch goes by postMessage to cnl-relay.js in the isolated world, the same
- * split JDownloader's own MV3 extension uses.
+ * catch goes by postMessage to cnl-relay.js in the isolated world.
  *
  * It runs at document_start, since a patch installed after the site captured
- * `fetch` never fires. The page gets the "success\r\n" a real JDownloader sends
- * (internal/cnl/cnl.go), so the button behaves as always and the user does not
+ * `fetch` never fires. The page gets the "success\r\n" a Click'n'Load listener
+ * sends (internal/cnl/cnl.go), so the button behaves as always and the user does not
  * click again.
  */
 (() => {
   const HOSTS = ['127.0.0.1:9666', 'localhost:9666'];
   const TAG = 'knightloader-cnl';
 
-  // Sites probe for JDownloader with <script src="http://127.0.0.1:9666/jdcheck.js">
-  // before they show a Click'n'Load button. Declaring the globals here answers
+  // Sites probe for a Click'n'Load listener with
+  // <script src="http://127.0.0.1:9666/jdcheck.js"> before they show the button. Declaring the globals here answers
   // every site that reads them; sites that go by the script's onerror are
   // answered by the redirect in cnl-rules.json.
   //
@@ -209,7 +208,7 @@
    * Patches a window the page just opened. A site that opens a helper window on
    * its own domain or about:blank and submits from inside it uses that window's
    * own fetch, XHR and forms, a realm this file never ran in, so the request
-   * would reach a local JDownloader instead.
+   * would reach port 9666 directly instead.
    *
    * Only the three paths a helper window uses are patched. Reaching into a
    * cross-origin window throws, so everything is wrapped. `hand` posts to this

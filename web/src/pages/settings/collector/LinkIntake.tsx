@@ -69,7 +69,7 @@ export function LinkIntakeCard({ hue }: { hue: number }) {
 
       {/* Where the build has no switch, the server's reason stands alone. The
           live reading the switch adds, such as the address it listens on,
-          matters where JDownloader may already hold the port. */}
+          matters where another program may already hold the port. */}
       <ModuleToggle
         id="cnl"
         hue={0}

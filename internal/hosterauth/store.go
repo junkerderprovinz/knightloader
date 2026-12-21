@@ -1,11 +1,9 @@
-// Package hosterauth manages native per-host hoster logins in KnightLoader's
-// own UI. A saved login is written into the headless JD sidecar's account
-// config through JD's Remote API, so JD's plugins do the actual login; JD's
-// own interface is never shown.
+// Package hosterauth keeps the per-host hoster logins KnightLoader's own
+// clients sign in with.
 //
-// Reconciler (reconcile.go) talks to JD; Store keeps what the user asked for.
-// Credentials are sealed by internal/accounts.Store, like every other
-// credential, under their own pseudo-service id.
+// Store keeps what the user asked for, and Logins words each login's state for
+// the accounts page. Credentials are sealed by internal/accounts.Store, like
+// every other credential, under their own pseudo-service id.
 package hosterauth
 
 import "github.com/junkerderprovinz/knightloader/internal/accounts"
@@ -13,7 +11,7 @@ import "github.com/junkerderprovinz/knightloader/internal/accounts"
 // Service is the pseudo-service id hoster logins are filed under in
 // accounts.Store, with the host as the account id. It is not in
 // accounts.Catalogue, which is a short fixed list, while hoster logins are
-// one per host from JD's list of hundreds. The app keys its per-account
+// one per host. The app keys its per-account
 // metadata (account_meta.json) by the same pair.
 const Service = "hosterauth"
 

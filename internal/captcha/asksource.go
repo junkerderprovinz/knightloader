@@ -23,8 +23,7 @@ var (
 )
 
 // AskSource holds the captchas KnightLoader's own hoster clients wait on, so
-// they reach the same prompts and paid solvers as JDownloader's. Safe for
-// concurrent use.
+// they reach the prompts and the paid solvers. Safe for concurrent use.
 type AskSource struct {
 	// TTL is how long a captcha waits for its answer. A Turnstile token lasts
 	// five minutes, so the answer has time to reach the hoster.
@@ -138,7 +137,7 @@ func (s *AskSource) Answer(id, text string) bool {
 }
 
 // Abort tells the client waiting on id that the captcha was skipped. A
-// captcha already gone is not an error, as for Source.Abort.
+// captcha already gone is not an error.
 func (s *AskSource) Abort(id string) {
 	if a := s.take(id); a != nil {
 		a.abort <- struct{}{}

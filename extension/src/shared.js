@@ -602,8 +602,8 @@ function joinCnlBatches(held, next) {
 
 /**
  * How long a caught Click'n'Load batch waits before it sends itself, in
- * seconds; 0 means ask. Five matches JDownloader's own extension. The value is
- * clamped on read too, so a hand-edited one cannot park the popup for an hour.
+ * seconds; 0 means ask. The value is clamped on read too, so a hand-edited one
+ * cannot park the popup for an hour.
  */
 const CNL_COUNTDOWN_DEFAULT = 5;
 const CNL_COUNTDOWN_MAX = 60;

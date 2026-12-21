@@ -23,7 +23,7 @@ func promFixture() app.HealthReport {
 			{ID: app.SubsystemStore, State: app.StateOK},
 			{ID: app.SubsystemQueue, State: app.StateDegraded},
 			{ID: app.SubsystemDisk, State: app.StateUnknown},
-			{ID: app.SubsystemJD, State: app.StateFailed, Detail: "dial tcp: connection refused"},
+			{ID: app.SubsystemRelay, State: app.StateFailed, Detail: "dial tcp: connection refused"},
 			{ID: app.SubsystemYtdlp, State: app.StateUnused},
 		},
 		Tasks: app.TaskCounts{

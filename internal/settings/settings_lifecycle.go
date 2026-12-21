@@ -22,8 +22,7 @@ const (
 	// something was: a queue that was already idle or halted stays that way.
 	// Downloads that waited only for a hoster's daily allowance count as
 	// running, since the queue was playing and would have started them at
-	// the reset. This is JDownloader's default and the option most people
-	// mean.
+	// the reset. This is the option most people mean.
 	ResumeRunning = "running"
 	// ResumeAll starts everything that had not finished, whether it was running
 	// or still waiting for a slot.

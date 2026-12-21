@@ -1,8 +1,8 @@
 // Package icerbox downloads IcerBox links on the user's own premium login
-// through the API IcerBox's website runs on, so they need no JDownloader,
-// and names the files in the link collector through the same API, which
-// answers without a login. IcerBox has no free downloads, so a link without
-// a premium login waits for one or for a debrid service.
+// through the API IcerBox's website runs on, and names the files in the link
+// collector through the same API, which answers without a login. IcerBox has no
+// free downloads, so a link without a premium login waits for one or for a
+// debrid service.
 //
 // The calls follow the website's own script. The fields of the account and
 // of a download ticket follow JDownloader's IcerBoxCom plugin (GPLv3), see
@@ -28,8 +28,7 @@ const ResolverID = "icerbox"
 // login is stored under.
 const Site = "icerbox.com"
 
-// prio is that of a premium login in JDownloader (jd.ActiveLoginPrio), which
-// this login replaces, above every debrid service.
+// prio ranks a premium login above every debrid service.
 const prio = 60
 
 // filePath is a file page: eight upper-case letters and digits, the file's

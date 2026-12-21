@@ -1,10 +1,9 @@
-// Package vikingfile downloads VikingFile files itself, so they need no
-// JDownloader. The name, size and state of a file come from VikingFile's
-// documented API (https://vikingfile.com/api), and the download link is the
-// answer the file page gives to a solved Cloudflare Turnstile check, which
-// goes through the app's captcha prompts as the page's own script sends it.
-// A debrid service that carries VikingFile stays ahead of it, and a
-// VikingFile login stays with JDownloader.
+// Package vikingfile downloads VikingFile files itself. The name, size and
+// state of a file come from VikingFile's documented API
+// (https://vikingfile.com/api), and the download link is the answer the file
+// page gives to a solved Cloudflare Turnstile check, which goes through the
+// app's captcha prompts as the page's own script sends it. A debrid service
+// that carries VikingFile stays ahead of it.
 package vikingfile
 
 import (
@@ -21,8 +20,8 @@ import (
 // ResolverID is the routing id of the resolver and its backend.
 const ResolverID = "vikingfile"
 
-// prio puts the client below every debrid service (43 and up) and above
-// JDownloader's own free mode (41), as the other free clients of our own.
+// prio puts the client below every debrid service (43 and up), as the other
+// free clients of our own.
 const prio = 42
 
 // maxConns is the one connection a free download gets.

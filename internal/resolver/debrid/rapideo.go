@@ -101,7 +101,7 @@ func rapideoTokenRefused(err error) bool {
 }
 
 // call posts body as JSON to path under /api/rest and decodes the answer into
-// out. Every call carries the device and version fields JDownloader sends.
+// out. Every call carries the device and version fields the platform expects.
 func (r *Rapideo) call(ctx context.Context, path string, body map[string]any, out any) error {
 	body["device"] = "KnightLoader"
 	body["version"] = buildinfo.Version
@@ -135,8 +135,8 @@ func (r *Rapideo) call(ctx context.Context, path string, body map[string]any, ou
 	if json.Unmarshal(raw, &env) != nil {
 		return fmt.Errorf("%s %s: unreadable answer (%s)", r.site.id, path, resp.Status)
 	}
-	// An error field counts only with a message beside it, as in JDownloader:
-	// code 0 with "No authtoken provided" is a refusal too.
+	// An error field counts only with a message beside it: code 0 with "No
+	// authtoken provided" is a refusal too.
 	if env.File != nil && len(env.File.Error) > 0 && env.File.Message != "" {
 		return &rapideoRefusal{site: r.site.id, path: path, code: looseInt(env.File.Error), message: env.File.Message, file: true}
 	}
@@ -276,9 +276,9 @@ func (r *Rapideo) Unlock(ctx context.Context, link string) (Direct, error) {
 	return Direct{URL: got.File.URL}, nil
 }
 
-// Account reads /account. The platform sells transfer, so an account counts
-// as premium while it has some left or a premium period runs, as JDownloader
-// reads it. The transfer left is all it reports, in GB.
+// Account reads /account. The platform sells transfer, so an account counts as
+// premium while it has some left or a premium period runs. The transfer left is
+// all it reports, in GB.
 func (r *Rapideo) Account(ctx context.Context) (AccountInfo, error) {
 	var got struct {
 		Account struct {

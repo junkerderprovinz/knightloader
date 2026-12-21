@@ -208,7 +208,7 @@ describe('what needs the person', () => {
     vi.mocked(useTasks).mockReturnValue(failed);
     vi.mocked(fetchHealthReport).mockResolvedValue({
       status: 'failed',
-      subsystems: [{ id: 'jd', state: 'failed', remedy: 'jd.unreachable' }],
+      subsystems: [{ id: 'store', state: 'failed', remedy: 'store.failed' }],
       volumes: [],
     } as unknown as HealthReport);
     await render(true);
@@ -309,7 +309,7 @@ describe('what needs the person', () => {
 
   it('brings a waiting captcha to the front from its row', async () => {
     vi.mocked(fetchCaptchas).mockResolvedValue([
-      { id: 'c1', source: 'jd', host: 'files.example', kind: 'image', expiresAt: '0001-01-01T00:00:00Z' } as CaptchaChallenge,
+      { id: 'c1', source: 'knightloader', host: 'files.example', kind: 'image', expiresAt: '0001-01-01T00:00:00Z' } as CaptchaChallenge,
     ]);
     await render();
     expect(heading()).toBe('Waiting for you');
@@ -339,7 +339,7 @@ describe('what needs the person', () => {
       b: task({ id: 'b', unpack: 'password', name: 'locked.rar' }),
     });
     vi.mocked(fetchCaptchas).mockResolvedValue([
-      { id: 'c1', source: 'jd', host: 'files.example', kind: 'image', expiresAt: '0001-01-01T00:00:00Z' } as CaptchaChallenge,
+      { id: 'c1', source: 'knightloader', host: 'files.example', kind: 'image', expiresAt: '0001-01-01T00:00:00Z' } as CaptchaChallenge,
     ]);
     vi.mocked(fetchAccounts).mockResolvedValue([
       { id: 'x', service: 'realdebrid', account: '', label: '', enabled: true, configured: true, ok: false, detail: 'bad token' } as Account,

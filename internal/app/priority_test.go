@@ -1,12 +1,10 @@
 package app
 
 // Host priority order where it decides routing: resolverForTaskLocked and
-// nextResolverLocked consulting jd.PriorityFor through dynamicPrio and
-// rankedChain in app_dispatch.go, rather than the registry's frozen
-// Info().Prio. jd's resolver_test.go pins PriorityFor in isolation; this file
-// pins that dispatch reads it, and that the hosts the direct download, the HTTP
-// fallback and yt-dlp leave alone (app_claims.go) stay left alone whatever
-// order the priority card saves.
+// nextResolverLocked walking dynamicPrio and rankedChain in app_dispatch.go
+// rather than the registry's frozen Info().Prio, and the hosts the direct
+// download, the HTTP fallback and yt-dlp leave alone (app_claims.go) staying
+// left alone whatever order the priority card saves.
 
 import (
 	"slices"
@@ -16,84 +14,65 @@ import (
 	"github.com/junkerderprovinz/knightloader/internal/core"
 	"github.com/junkerderprovinz/knightloader/internal/resolver"
 	"github.com/junkerderprovinz/knightloader/internal/resolver/hostheaders"
-	"github.com/junkerderprovinz/knightloader/internal/resolver/jd"
+	"github.com/junkerderprovinz/knightloader/internal/resolver/pixeldrain/pdtest"
 	"github.com/junkerderprovinz/knightloader/internal/resolver/remotefs"
 	"github.com/junkerderprovinz/knightloader/internal/resolver/ytdlp"
 )
 
-// With no native login active for a host, the re-rank changes nothing:
-// resolverForTaskLocked picks Direct (Prio 40) over JD (basePrio 10) as the
-// frozen registry order would.
-func TestResolverForTaskPrefersDirectUntilJDIsPromoted(t *testing.T) {
-	a := newQueueApp(t)
-	a.Registry.Register(jd.Resolver{})
-	const url = "https://priority-app-test-default.example/movie.mkv"
+// useLoginClient registers a hoster client for host with a low static rank,
+// downloading on a login when login is set.
+func useLoginClient(a *App, host string, login bool) {
+	c := loginClient{fakeResolver{id: "loginclient", prio: 10, host: host}, ""}
+	if login {
+		c.login = host
+	}
+	a.Registry.Register(c)
+}
 
-	got := a.resolverForTaskLocked(&core.Task{URL: url})
-	if got == nil || got.Info().ID != "direct" {
-		id := "<nil>"
-		if got != nil {
-			id = got.Info().ID
-		}
-		t.Fatalf("resolverForTaskLocked = %q, want %q (no native login has been activated for this host)", id, "direct")
+func TestResolverForTaskPrefersDirectWhileTheHostHasNoLogin(t *testing.T) {
+	a := newQueueApp(t)
+	const url = "https://priority-app-test-default.example/movie.mkv"
+	useLoginClient(a, "priority-app-test-default.example", false)
+
+	if got := resolverIDOf(a.resolverForTaskLocked(&core.Task{URL: url})); got != "direct" {
+		t.Fatalf("resolverForTaskLocked = %q, want direct for a host without a login", got)
 	}
 }
 
-// Once a native login is confirmed for this host (through jd.SetHostActive, the
-// seam internal/hosterauth's reconciler uses), JD is asked before Direct, so a
+// With a login the hoster's client is asked before the direct download, so a
 // filename match does not send a premium-backed link out anonymously.
-func TestResolverForTaskPromotesJDForAnActiveHostedLogin(t *testing.T) {
+func TestResolverForTaskPromotesTheClientOfAHostWithALogin(t *testing.T) {
 	a := newQueueApp(t)
-	a.Registry.Register(jd.Resolver{})
 	const host = "priority-app-test-active.example"
 	const url = "https://" + host + "/movie.mkv"
-	t.Cleanup(func() { jd.SetHostActive(host, false) })
+	useLoginClient(a, host, true)
 
-	// Sanity check on the fixture itself: both resolvers really do match this
-	// URL before the login exists, or "JD wins" would be true for the wrong
-	// reason (Direct not claiming it at all).
+	// Direct has to bid too, or the client would win for the wrong reason.
 	if !(resolver.Direct{}).Match(url) {
 		t.Fatal("test fixture broken: resolver.Direct does not match a .mkv URL")
 	}
-	if !(jd.Resolver{}).Match(url) {
-		t.Fatal("test fixture broken: jd.Resolver does not match an ordinary http(s) URL")
+	if got := resolverIDOf(a.resolverForTaskLocked(&core.Task{URL: url})); got != "loginclient" {
+		t.Fatalf("resolverForTaskLocked = %q, want loginclient once the host has a login", got)
 	}
-
-	jd.SetHostActive(host, true)
-	got := a.resolverForTaskLocked(&core.Task{URL: url})
-	if got == nil || got.Info().ID != "jd" {
-		id := "<nil>"
-		if got != nil {
-			id = got.Info().ID
-		}
-		t.Fatalf("resolverForTaskLocked = %q, want %q once the host has a confirmed-active native login", id, "jd")
-	}
-
-	// And the promotion is per-host, not a global bump: an unrelated host
-	// must still prefer Direct.
 	other := "https://priority-app-test-unaffected.example/movie.mkv"
-	got = a.resolverForTaskLocked(&core.Task{URL: other})
-	if got == nil || got.Info().ID != "direct" {
-		t.Errorf("an unrelated host's resolverForTaskLocked = %+v, want direct; activating one host must not promote JD everywhere", got)
+	if got := resolverIDOf(a.resolverForTaskLocked(&core.Task{URL: other})); got != "direct" {
+		t.Errorf("an unrelated host goes to %q, want direct", got)
 	}
 }
 
-// A task that started on a promoted JD falls back to what came next in that
-// order, a debrid service that carries the host, rather than to what the
-// frozen registry order says. The direct download is not in that chain at all:
-// a host with a login is a file hoster, and a plain GET there saves its page.
+// A task that started on the login falls back to what came next in that
+// order, a debrid service that carries the host. The direct download is not in
+// that chain at all: on a file hoster a plain GET saves the page.
 func TestNextResolverFallsBackThroughTheSameRankedOrder(t *testing.T) {
 	a := newQueueApp(t)
-	a.Registry.Register(jd.Resolver{})
 	const host = "priority-app-test-fallback.example"
 	const url = "https://" + host + "/movie.mkv"
+	useLoginClient(a, host, true)
 	a.Registry.Register(fakeResolver{id: "fakedebrid", prio: 45, host: host})
-	t.Cleanup(func() { jd.SetHostActive(host, false) })
-	jd.SetHostActive(host, true)
+	a.claims.hosters.SetServices(map[string]bool{host: true})
 
-	task := &core.Task{URL: url, Resolver: "jd"}
-	if next := a.nextResolverLocked(task); next != "fakedebrid" {
-		t.Errorf("nextResolverLocked after jd = %q, want %q (the next entry in the promoted order jd was picked from)", next, "fakedebrid")
+	if next := a.nextResolverLocked(&core.Task{URL: url, Resolver: "loginclient"}); next != "fakedebrid" {
+		t.Errorf("nextResolverLocked after loginclient = %q, want fakedebrid", next)
 	}
 	if next := a.nextResolverLocked(&core.Task{URL: url, Resolver: "fakedebrid"}); next != "" {
 		t.Errorf("nextResolverLocked after fakedebrid = %q, want the chain to end there", next)
@@ -101,36 +80,30 @@ func TestNextResolverFallsBackThroughTheSameRankedOrder(t *testing.T) {
 }
 
 // settings.ResolverOrder is the answer, not a hint the automatic ranking may
-// overrule. The fixture takes the hardest case, a host with a confirmed-active
-// native JD login, and puts JD below a debrid service by hand: folded in
-// beside the automatic numbers, JD's ActiveLoginPrio would still win.
+// overrule, even for a host with a login, which ranks above every debrid
+// service by default.
 func TestHandArrangedOrderOutranksTheAutomaticOne(t *testing.T) {
 	a := newQueueApp(t)
-	a.Registry.Register(jd.Resolver{})
 	const host = "priority-app-test-handorder.example"
 	const url = "https://" + host + "/movie.mkv"
+	useLoginClient(a, host, true)
 	a.Registry.Register(fakeResolver{id: "fakedebrid", prio: 45, host: host})
-	t.Cleanup(func() { jd.SetHostActive(host, false) })
-	jd.SetHostActive(host, true)
 
-	// Without an order this host goes to JD, which is the state the assertion
-	// below is a change from.
-	if got := a.resolverForTaskLocked(&core.Task{URL: url}); got == nil || got.Info().ID != "jd" {
-		t.Fatalf("fixture broken: an active native login should route to jd, got %+v", got)
+	if got := resolverIDOf(a.resolverForTaskLocked(&core.Task{URL: url})); got != "loginclient" {
+		t.Fatalf("fixture broken: a login should route to loginclient, got %q", got)
 	}
 
 	cfg := a.Settings.Get()
-	cfg.ResolverOrder = []string{"fakedebrid", "jd"}
+	cfg.ResolverOrder = []string{"fakedebrid", loginRowID(host)}
 	if _, err := a.ApplySettings(cfg); err != nil {
 		t.Fatal(err)
 	}
 
-	got := a.resolverForTaskLocked(&core.Task{URL: url})
-	if got == nil || got.Info().ID != "fakedebrid" {
-		t.Fatalf("resolverForTaskLocked = %+v, want fakedebrid; a hand-arranged order beats even an active native login", got)
+	if got := resolverIDOf(a.resolverForTaskLocked(&core.Task{URL: url})); got != "fakedebrid" {
+		t.Fatalf("resolverForTaskLocked = %q, want fakedebrid; a hand-arranged order beats the login", got)
 	}
-	if next := a.nextResolverLocked(&core.Task{URL: url, Resolver: "fakedebrid"}); next != "jd" {
-		t.Errorf("nextResolverLocked after fakedebrid = %q, want %q; the fallback walks the hand-arranged order too", next, "jd")
+	if next := a.nextResolverLocked(&core.Task{URL: url, Resolver: "fakedebrid"}); next != "loginclient" {
+		t.Errorf("nextResolverLocked after fakedebrid = %q, want loginclient; the fallback walks the hand-arranged order too", next)
 	}
 }
 
@@ -138,18 +111,16 @@ func TestHandArrangedOrderOutranksTheAutomaticOne(t *testing.T) {
 // hand order, not that everything goes last, so the automatic ranking returns.
 func TestEmptyHandOrderRestoresTheAutomaticOne(t *testing.T) {
 	a := newQueueApp(t)
-	a.Registry.Register(jd.Resolver{})
 	const host = "priority-app-test-handreset.example"
 	const url = "https://" + host + "/movie.mkv"
+	useLoginClient(a, host, true)
 	a.Registry.Register(fakeResolver{id: "fakedebrid", prio: 45, host: host})
-	t.Cleanup(func() { jd.SetHostActive(host, false) })
-	jd.SetHostActive(host, true)
 
-	if _, err := a.SaveResolverOrder([]string{"fakedebrid", "jd"}); err != nil {
+	if _, err := a.SaveResolverOrder([]string{"fakedebrid", loginRowID(host)}); err != nil {
 		t.Fatal(err)
 	}
-	if got := a.resolverForTaskLocked(&core.Task{URL: url}); got == nil || got.Info().ID != "fakedebrid" {
-		t.Fatalf("fixture broken: the hand order should route to fakedebrid first, got %+v", got)
+	if got := resolverIDOf(a.resolverForTaskLocked(&core.Task{URL: url})); got != "fakedebrid" {
+		t.Fatalf("fixture broken: the hand order should route to fakedebrid first, got %q", got)
 	}
 
 	if _, err := a.SaveResolverOrder([]string{}); err != nil {
@@ -158,8 +129,8 @@ func TestEmptyHandOrderRestoresTheAutomaticOne(t *testing.T) {
 	if order := a.Settings.Get().ResolverOrder; order != nil {
 		t.Errorf("stored order after the reset = %q, want none", order)
 	}
-	if got := a.resolverForTaskLocked(&core.Task{URL: url}); got == nil || got.Info().ID != "jd" {
-		t.Fatalf("resolverForTaskLocked = %+v, want jd; clearing the order brings the automatic ranking back", got)
+	if got := resolverIDOf(a.resolverForTaskLocked(&core.Task{URL: url})); got != "loginclient" {
+		t.Fatalf("resolverForTaskLocked = %q, want loginclient; clearing the order brings the automatic ranking back", got)
 	}
 }
 
@@ -168,8 +139,9 @@ func TestEmptyHandOrderRestoresTheAutomaticOne(t *testing.T) {
 // the registry's frozen one.
 func TestResolverPriorityReportsWhatDispatchWalks(t *testing.T) {
 	a := newQueueApp(t)
-	a.Registry.Register(jd.Resolver{})
-	a.Registry.Register(fakeResolver{id: "fakedebrid", prio: 45, host: "priority-app-test-report.example"})
+	const host = "priority-app-test-report.example"
+	a.Registry.Register(fakeResolver{id: "fakedebrid", prio: 45, host: host})
+	a.Registry.Register(fakeResolver{id: "otherdebrid", prio: 46, host: host})
 
 	// Automatically torrent (50) comes before the debrid (45); the hand order
 	// turns that round.
@@ -190,13 +162,9 @@ func TestResolverPriorityReportsWhatDispatchWalks(t *testing.T) {
 
 	// For a concrete host the answer is the whole chain that host walks, the
 	// HTTP fallback included.
-	cfg.ResolverOrder = []string{"jd", "direct"}
-	if _, err := a.ApplySettings(cfg); err != nil {
-		t.Fatal(err)
-	}
-	perHost := a.ResolverPriority("priority-app-test-report.example")
-	if len(perHost) == 0 || perHost[0].ID != "jd" {
-		t.Fatalf("ResolverPriority(host) = %+v, want jd first, as the stored order says", perHost)
+	perHost := a.ResolverPriority(host)
+	if len(perHost) < 2 || perHost[0].ID != "fakedebrid" || perHost[1].ID != "otherdebrid" {
+		t.Fatalf("ResolverPriority(host) = %+v, want fakedebrid before otherdebrid, as the stored order says", perHost)
 	}
 	if last := perHost[len(perHost)-1].ID; last != "http" {
 		t.Errorf("ResolverPriority(host) ends with %q, want the HTTP fallback last", last)
@@ -215,16 +183,15 @@ func cardIDs(rows []resolver.Info) []string {
 	return ids
 }
 
-// JDownloader, yt-dlp and the direct download are rows of the card like the
-// services above them. The HTTP fallback is not: it is what a link reaches
-// after everything else, so a place on the card would mean nothing.
-func TestPriorityCardListsJDYtdlpAndTheDirectDownload(t *testing.T) {
+// yt-dlp and the direct download are rows of the card like the services above
+// them. The HTTP fallback is not: it is what a link reaches after everything
+// else, so a place on the card would mean nothing.
+func TestPriorityCardListsYtdlpAndTheDirectDownload(t *testing.T) {
 	a := newQueueApp(t)
-	a.Registry.Register(jd.Resolver{})
 	a.Registry.Register(ytdlp.Resolver{})
 
 	ids := cardIDs(a.ResolverPriority(""))
-	for _, want := range []string{"jd", "ytdlp", "direct"} {
+	for _, want := range []string{"ytdlp", "direct"} {
 		if !slices.Contains(ids, want) {
 			t.Errorf("the priority card leaves out %q: %q", want, ids)
 		}
@@ -233,10 +200,9 @@ func TestPriorityCardListsJDYtdlpAndTheDirectDownload(t *testing.T) {
 		t.Errorf("the priority card lists the HTTP fallback: %q", ids)
 	}
 	// With nothing arranged by hand the card shows the order an ordinary link
-	// walks, so the first drag keeps it: a file goes to the direct download
-	// before yt-dlp or JDownloader.
-	if d, y, j := slices.Index(ids, "direct"), slices.Index(ids, "ytdlp"), slices.Index(ids, "jd"); !(d < y && y < j) {
-		t.Errorf("automatic card order = %q, want direct, then ytdlp, then jd", ids)
+	// walks, so the first drag keeps it.
+	if d, y := slices.Index(ids, "direct"), slices.Index(ids, "ytdlp"); d > y {
+		t.Errorf("automatic card order = %q, want direct before ytdlp", ids)
 	}
 }
 
@@ -246,7 +212,6 @@ func TestPriorityCardListsJDYtdlpAndTheDirectDownload(t *testing.T) {
 // card keeps their place when it saves.
 func TestPriorityRowsMarkTheOwnHosterClients(t *testing.T) {
 	a := newQueueApp(t)
-	a.Registry.Register(jd.Resolver{})
 	for _, id := range []string{"mega", "1fichier", "ddownload", "filespace", "pixeldrain", "googledrive", "rapidgator-free", "fakedebrid"} {
 		a.Registry.Register(fakeResolver{id: id, prio: 42, host: id + ".priority-own-hoster.example"})
 	}
@@ -262,21 +227,20 @@ func TestPriorityRowsMarkTheOwnHosterClients(t *testing.T) {
 	}
 	// MEGA's client ranks above the debrid services, and its row is where one
 	// of them is dragged above it.
-	for _, id := range []string{"mega", "fakedebrid", "jd", "direct", "torrent"} {
+	for _, id := range []string{"mega", "fakedebrid", "direct", "torrent"} {
 		if marked[id] {
 			t.Errorf("row %q is marked as an own hoster client, so the card would hide it", id)
 		}
 	}
 }
 
-// What the card sends after a drag is stored as sent, JD, yt-dlp and the
-// direct download included, and the card reads it back in the same order.
-func TestADraggedOrderWithJDYtdlpAndDirectRoundTrips(t *testing.T) {
+// What the card sends after a drag is stored as sent, yt-dlp and the direct
+// download included, and the card reads it back in the same order.
+func TestADraggedOrderWithYtdlpAndDirectRoundTrips(t *testing.T) {
 	a := newQueueApp(t)
-	a.Registry.Register(jd.Resolver{})
 	a.Registry.Register(ytdlp.Resolver{})
 
-	sent := []string{"jd", "direct", "torrent", "ytdlp"}
+	sent := []string{"ytdlp", "torrent", "direct"}
 	rows, err := a.SaveResolverOrder(sent)
 	if err != nil {
 		t.Fatal(err)
@@ -313,32 +277,30 @@ func TestPriorityCardLeavesOutHeaderProfilesOwnServersAndTheFallback(t *testing.
 	}
 }
 
-// The case the claim rule exists for: direct saved above JD, as a drag of the
-// direct download to the top leaves it. A link to a hoster JD knows still goes
-// to JD's free mode, since a plain GET would save the hoster's landing page,
-// while an ordinary file keeps going to the direct download.
-func TestDirectAboveJDLeavesFilehosterLinksToJD(t *testing.T) {
+// The case the claim rule exists for: the direct download dragged to the top.
+// A link to a hoster a debrid service lists still goes to that service and
+// never falls back to a plain GET, which would save the landing page, while
+// an ordinary file keeps going to the direct download.
+func TestDirectOnTopLeavesADebridListedHosterToTheService(t *testing.T) {
 	a := newQueueApp(t)
-	a.Registry.Register(jd.Resolver{})
-	t.Cleanup(func() { jd.SetKnownHosts(nil) })
-	jd.SetKnownHosts([]string{"filehoster.priority-app-test.example"})
+	const listed = "listed.priority-app-test.example"
+	a.Registry.Register(fakeResolver{id: "fakedebrid", prio: 45, host: listed})
+	a.claims.hosters.SetServices(map[string]bool{listed: true})
 
-	if _, err := a.SaveResolverOrder([]string{"direct", "jd", "torrent"}); err != nil {
+	if _, err := a.SaveResolverOrder([]string{"direct", "fakedebrid", "torrent"}); err != nil {
 		t.Fatal(err)
 	}
-	if order := a.Settings.Get().ResolverOrder; !slices.Equal(order, []string{"direct", "jd", "torrent"}) {
-		t.Fatalf("stored order = %q, want direct above jd as sent", order)
+	if order := a.Settings.Get().ResolverOrder; !slices.Equal(order, []string{"direct", "fakedebrid", "torrent"}) {
+		t.Fatalf("stored order = %q, want direct on top as sent", order)
 	}
 
-	hoster := &core.Task{URL: "https://filehoster.priority-app-test.example/file/0a1b2c/movie.mkv"}
-	if got := resolverIDOf(a.resolverForTaskLocked(hoster)); got != "jd" {
-		t.Errorf("a known hoster's link goes to %q, want jd", got)
+	hoster := &core.Task{URL: "https://" + listed + "/file/0a1b2c/movie.mkv"}
+	if got := resolverIDOf(a.resolverForTaskLocked(hoster)); got != "fakedebrid" {
+		t.Errorf("a debrid-listed hoster's link goes to %q, want fakedebrid", got)
 	}
-	// Nor is the direct download or the fallback where it goes once JD has
-	// had it.
-	hoster.Resolver = "jd"
+	hoster.Resolver = "fakedebrid"
 	if next := a.nextResolverLocked(hoster); next == "direct" || next == "http" {
-		t.Errorf("after jd a known hoster's link falls back to %q", next)
+		t.Errorf("after fakedebrid a hoster's link falls back to %q", next)
 	}
 	plain := &core.Task{URL: "https://files.priority-app-test-plain.example/movie.mkv"}
 	if got := resolverIDOf(a.resolverForTaskLocked(plain)); got != "direct" {
@@ -346,54 +308,23 @@ func TestDirectAboveJDLeavesFilehosterLinksToJD(t *testing.T) {
 	}
 }
 
-// The same with the direct download at the very top and no JD list at all: the
-// curated hosters and the hosts a debrid service lists are file hosters too, so
-// neither goes out as a plain GET, and a task a fallback already recorded on
-// the direct download is routed again rather than started there.
-func TestDirectOnTopLeavesCuratedAndDebridListedHosters(t *testing.T) {
+// The curated hosters are file hosters too, under their alias domains as
+// well, so with the direct download on top none goes out as a plain GET, and
+// a task a fallback already recorded on the direct download is routed again
+// rather than started there.
+func TestDirectOnTopLeavesCuratedHostersAlone(t *testing.T) {
 	a := newQueueApp(t)
-	a.Registry.Register(jd.Resolver{})
-	const listed = "listed.priority-app-test.example"
-	a.Registry.Register(fakeResolver{id: "fakedebrid", prio: 45, host: listed})
-	a.claims.hosters.SetServices(map[string]bool{listed: true})
-	jd.SetKnownHosts(nil)
-
-	if _, err := a.SaveResolverOrder([]string{"direct", "fakedebrid", "jd"}); err != nil {
+	if _, err := a.SaveResolverOrder([]string{"direct", "torrent"}); err != nil {
 		t.Fatal(err)
 	}
-
-	curated := &core.Task{URL: "https://rapidgator.net/file/0a1b2c/movie.mkv"}
-	if got := resolverIDOf(a.resolverForTaskLocked(curated)); got != "jd" {
-		t.Errorf("a curated hoster's link goes to %q, want jd", got)
-	}
-	debridListed := &core.Task{URL: "https://" + listed + "/file/abc/movie.mkv"}
-	if got := resolverIDOf(a.resolverForTaskLocked(debridListed)); got != "fakedebrid" {
-		t.Errorf("a debrid-listed hoster's link goes to %q, want fakedebrid", got)
-	}
-	recorded := &core.Task{URL: "https://rapidgator.net/file/0a1b2c/movie.mkv", Resolver: "direct"}
-	if got := resolverIDOf(a.resolverForTaskLocked(recorded)); got != "jd" {
-		t.Errorf("a hoster link recorded on direct goes to %q, want jd", got)
-	}
-}
-
-// A hoster's alias domain is left alone like its main domain, whether the
-// hoster is on the curated list or in JD's host list.
-func TestDirectOnTopLeavesAHosterAliasDomain(t *testing.T) {
-	a := newQueueApp(t)
-	a.Registry.Register(jd.Resolver{})
-	t.Cleanup(func() { jd.SetKnownHosts(nil) })
-	if _, err := a.SaveResolverOrder([]string{"direct", "jd"}); err != nil {
-		t.Fatal(err)
-	}
-	link := &core.Task{URL: "https://rg.to/file/0a1b2c/movie.mkv"}
-
-	jd.SetKnownHosts(nil)
-	if got := resolverIDOf(a.resolverForTaskLocked(link)); got != "jd" {
-		t.Errorf("with no JD list an rg.to link goes to %q, want jd", got)
-	}
-	jd.SetKnownHosts([]string{"rapidgator.net"})
-	if got := resolverIDOf(a.resolverForTaskLocked(link)); got != "jd" {
-		t.Errorf("with rapidgator.net on JD's list an rg.to link goes to %q, want jd", got)
+	for _, task := range []*core.Task{
+		{URL: "https://rapidgator.net/file/0a1b2c/movie.mkv"},
+		{URL: "https://rg.to/file/0a1b2c/movie.mkv"},
+		{URL: "https://rapidgator.net/file/0a1b2c/movie.mkv", Resolver: "direct"},
+	} {
+		if got := resolverIDOf(a.resolverForTaskLocked(task)); got == "direct" || got == "http" {
+			t.Errorf("%s (recorded on %q) goes to %q", task.URL, task.Resolver, got)
+		}
 	}
 }
 
@@ -401,32 +332,30 @@ func TestDirectOnTopLeavesAHosterAliasDomain(t *testing.T) {
 // hoster's main domain.
 func TestALoginRowSavedUnderAnAliasRoutesTheMainDomain(t *testing.T) {
 	a := newQueueApp(t)
-	a.Registry.Register(jd.Resolver{})
+	useLoginClient(a, "rapidgator.net", true)
 	a.Registry.Register(fakeResolver{id: "fakedebrid", prio: 50, host: "rapidgator.net"})
-	t.Cleanup(func() { jd.SetHostActive("rg.to", false) })
-	jd.SetHostActive("rg.to", true)
 
 	if _, err := a.SaveResolverOrder([]string{"login:rg.to", "fakedebrid"}); err != nil {
 		t.Fatal(err)
 	}
 	link := &core.Task{URL: "https://rapidgator.net/file/0a1b2c/movie.mkv"}
-	if got := resolverIDOf(a.resolverForTaskLocked(link)); got != "jd" {
-		t.Errorf("login row above the debrid: link goes to %q, want jd", got)
+	if got := resolverIDOf(a.resolverForTaskLocked(link)); got != "loginclient" {
+		t.Errorf("login row above the debrid: link goes to %q, want loginclient", got)
 	}
 }
 
 // While yt-dlp runs, a video site is its business wherever the direct download
 // stands, and a file hoster is never yt-dlp's even when yt-dlp is placed above
-// JD.
-func TestVideoSitesStayWithYtdlpAndFilehostersWithJD(t *testing.T) {
+// the service that carries it.
+func TestVideoSitesStayWithYtdlpAndFileHostersWithTheirService(t *testing.T) {
 	a := newQueueApp(t)
-	a.Registry.Register(jd.Resolver{})
+	const hosterHost = "filehoster.priority-app-test.example"
 	a.Registry.Register(ytdlp.Resolver{Leave: a.claims.hosters.Hoster})
+	a.Registry.Register(fakeResolver{id: "fakedebrid", prio: 45, host: hosterHost})
+	a.claims.hosters.SetServices(map[string]bool{hosterHost: true})
 	a.claims.setMedia(map[string]bool{"videosite.priority-app-test.example": true})
-	t.Cleanup(func() { jd.SetKnownHosts(nil) })
-	jd.SetKnownHosts([]string{"filehoster.priority-app-test.example"})
 
-	if _, err := a.SaveResolverOrder([]string{"direct", "ytdlp", "jd"}); err != nil {
+	if _, err := a.SaveResolverOrder([]string{"direct", "ytdlp", "fakedebrid"}); err != nil {
 		t.Fatal(err)
 	}
 
@@ -434,9 +363,9 @@ func TestVideoSitesStayWithYtdlpAndFilehostersWithJD(t *testing.T) {
 	if got := resolverIDOf(a.resolverForTaskLocked(video)); got != "ytdlp" {
 		t.Errorf("a video site's link goes to %q, want ytdlp", got)
 	}
-	hoster := &core.Task{URL: "https://filehoster.priority-app-test.example/file/abc"}
-	if got := resolverIDOf(a.resolverForTaskLocked(hoster)); got != "jd" {
-		t.Errorf("a known hoster's link goes to %q, want jd", got)
+	hoster := &core.Task{URL: "https://" + hosterHost + "/file/abc"}
+	if got := resolverIDOf(a.resolverForTaskLocked(hoster)); got != "fakedebrid" {
+		t.Errorf("a file hoster's link goes to %q, want fakedebrid", got)
 	}
 	plain := &core.Task{URL: "https://files.priority-app-test-plain.example/trailer.mp4"}
 	if got := resolverIDOf(a.resolverForTaskLocked(plain)); got != "direct" {
@@ -454,11 +383,10 @@ func TestVideoSitesStayWithYtdlpAndFilehostersWithJD(t *testing.T) {
 // no row of the card may take from it, the direct download on top included.
 func TestTheUsersOwnServerStaysAboveEveryRow(t *testing.T) {
 	a := newQueueApp(t)
-	a.Registry.Register(jd.Resolver{})
 	const host = "dav.priority-app-test.example"
 	a.Registry.Register(remotefs.Resolver{Accounts: remotefs.Logins{host: {Username: "u", Password: "p"}}})
 
-	if _, err := a.SaveResolverOrder([]string{"direct", "jd"}); err != nil {
+	if _, err := a.SaveResolverOrder([]string{"direct", "torrent"}); err != nil {
 		t.Fatal(err)
 	}
 	link := &core.Task{URL: "https://" + host + "/share/movie.mkv"}
@@ -469,28 +397,30 @@ func TestTheUsersOwnServerStaysAboveEveryRow(t *testing.T) {
 
 // Each switched-on hoster login is a row of its own on the priority card.
 func TestPriorityCardListsEachConnectedHosterLogin(t *testing.T) {
-	a := newQueueApp(t)
-	if err := a.SetHosterLogin("uploaded.net", "user", "secret"); err != nil {
+	a := newCrawlApp(t, false)
+	useFakeHosters(t, a)
+	if err := a.SetHosterLogin("pixeldrain.net", "reader", pdtest.Key); err != nil {
 		t.Fatal(err)
 	}
 
 	rows := a.ResolverPriority("")
-	if !slices.ContainsFunc(rows, func(r resolver.Info) bool { return r.ID == "login:uploaded.net" }) {
-		t.Fatalf("ResolverPriority = %+v, want a row for the uploaded.net login", rows)
+	if !slices.ContainsFunc(rows, func(r resolver.Info) bool { return r.ID == loginRowID("pixeldrain.net") }) {
+		t.Fatalf("ResolverPriority = %+v, want a row for the Pixeldrain login", rows)
 	}
 }
 
 // Where the login row sits against a debrid service that carries the same host
-// decides which of the two a link to that host goes to, and JD's own row, which
-// ranks JD for every other host, does not overrule it.
+// decides which of the two a link to that host goes to.
 func TestALoginRowDecidesBetweenTheOwnAccountAndADebrid(t *testing.T) {
 	a := newQueueApp(t)
-	a.Registry.Register(jd.Resolver{})
-	a.Registry.Register(fakeResolver{id: "fakedebrid", prio: 50, host: "uploaded.net"})
-	t.Cleanup(func() { jd.SetHostActive("uploaded.net", false) })
-	jd.SetHostActive("uploaded.net", true)
-	link := &core.Task{URL: "https://uploaded.net/file/abc123/movie.mkv"}
+	const host = "priority-app-test-loginrow.example"
+	useLoginClient(a, host, true)
+	a.Registry.Register(fakeResolver{id: "fakedebrid", prio: 50, host: host})
+	link := &core.Task{URL: "https://" + host + "/file/abc123/movie.mkv"}
 
+	if got := resolverIDOf(a.resolverForTaskLocked(link)); got != "loginclient" {
+		t.Errorf("no order: link goes to %q, want loginclient above the debrid", got)
+	}
 	route := func(order ...string) string {
 		t.Helper()
 		if _, err := a.SaveResolverOrder(order); err != nil {
@@ -498,50 +428,11 @@ func TestALoginRowDecidesBetweenTheOwnAccountAndADebrid(t *testing.T) {
 		}
 		return resolverIDOf(a.resolverForTaskLocked(link))
 	}
-	if got := route("login:uploaded.net", "fakedebrid"); got != "jd" {
-		t.Errorf("login above the debrid: link goes to %q, want jd", got)
+	if got := route(loginRowID(host), "fakedebrid"); got != "loginclient" {
+		t.Errorf("login above the debrid: link goes to %q, want loginclient", got)
 	}
-	if got := route("fakedebrid", "login:uploaded.net"); got != "fakedebrid" {
+	if got := route("fakedebrid", loginRowID(host)); got != "fakedebrid" {
 		t.Errorf("debrid above the login: link goes to %q, want fakedebrid", got)
-	}
-	if got := route("login:uploaded.net", "fakedebrid", "jd"); got != "jd" {
-		t.Errorf("login above the debrid, JD's own row below it: link goes to %q, want jd", got)
-	}
-	if got := route("jd", "fakedebrid", "login:uploaded.net"); got != "fakedebrid" {
-		t.Errorf("JD's own row on top, the login below the debrid: link goes to %q, want fakedebrid", got)
-	}
-}
-
-// A login the saved order does not name yet goes out at JD's own row, and the
-// card shows it right below JD, so saving the card as it stands keeps the
-// login's links where they go.
-func TestALoginRowTheOrderDoesNotNameSitsBelowJD(t *testing.T) {
-	t.Setenv("KL_JD", "")
-	a := newQueueApp(t)
-	a.Registry.Register(jd.Resolver{})
-	a.Registry.Register(fakeResolver{id: "fakedebrid", prio: 50, host: "uploaded.net"})
-	if _, err := a.SaveResolverOrder([]string{"jd", "fakedebrid", "direct"}); err != nil {
-		t.Fatal(err)
-	}
-	if err := a.SetHosterLogin("uploaded.net", "user", "secret"); err != nil {
-		t.Fatal(err)
-	}
-	t.Cleanup(func() { jd.SetHostActive("uploaded.net", false) })
-	jd.SetHostActive("uploaded.net", true)
-	link := &core.Task{URL: "https://uploaded.net/file/abc123/movie.mkv"}
-
-	if got := resolverIDOf(a.resolverForTaskLocked(link)); got != "jd" {
-		t.Fatalf("fixture broken: the link goes to %q, want jd", got)
-	}
-	card := cardIDs(a.ResolverPriority(""))
-	if j, l, d := slices.Index(card, "jd"), slices.Index(card, "login:uploaded.net"), slices.Index(card, "fakedebrid"); j < 0 || l != j+1 || d < l {
-		t.Errorf("card = %q, want the login right below jd and above fakedebrid", card)
-	}
-	if _, err := a.SaveResolverOrder(card); err != nil {
-		t.Fatal(err)
-	}
-	if got := resolverIDOf(a.resolverForTaskLocked(link)); got != "jd" {
-		t.Errorf("after saving the card as shown the link goes to %q, want jd", got)
 	}
 }
 

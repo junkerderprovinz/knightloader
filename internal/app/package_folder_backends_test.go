@@ -4,21 +4,15 @@ package app
 // folder: stop, and carry on in the new one.
 
 import (
-	"encoding/json"
 	"errors"
-	"net/http"
-	"net/http/httptest"
-	"net/url"
 	"os"
 	"path/filepath"
 	"slices"
-	"strings"
 	"sync"
 	"testing"
 	"time"
 
 	"github.com/junkerderprovinz/knightloader/internal/core"
-	"github.com/junkerderprovinz/knightloader/internal/resolver/jd"
 )
 
 // pausingBackend writes nowhere and stands in for a backend that has nothing
@@ -245,144 +239,5 @@ func TestARenameWaitsForAStartOnItsWayToTheBackend(t *testing.T) {
 	}
 	if !slices.Equal(be.resumes, []string{"Old", "Film"}) {
 		t.Errorf("the transfer started in %v, want Old and then, after the move, Film", be.resumes)
-	}
-}
-
-// renameJD answers what a rename asks of JDownloader for the task jd, whose
-// one link runs until it is disabled. It records the calls that change
-// something, and whether the task's partial file had already reached the new
-// folder when JD was told it.
-type renameJD struct {
-	moved string
-
-	mu         sync.Mutex
-	running    bool
-	calls      []string
-	movedFirst bool
-}
-
-func (f *renameJD) handler() http.Handler {
-	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		f.mu.Lock()
-		defer f.mu.Unlock()
-		switch r.URL.Path {
-		case "/downloadsV2/queryPackages":
-			_, _ = w.Write([]byte(`{"data":[{"uuid":9,"name":"KL-jd"}]}`))
-		case "/downloadsV2/queryLinks":
-			flag := ""
-			if f.running {
-				flag = `,"running":true`
-			}
-			_, _ = w.Write([]byte(`{"data":[{"uuid":1,"name":"film.part3.rar","bytesTotal":100,"bytesLoaded":40` + flag + `}]}`))
-		case "/downloadsV2/setEnabled":
-			f.running = strings.HasPrefix(r.URL.RawQuery, "true")
-			f.calls = append(f.calls, "enable "+strings.SplitN(r.URL.RawQuery, "&", 2)[0])
-			_, _ = w.Write([]byte(`{"data":""}`))
-		case "/downloadsV2/setDownloadDirectory":
-			first, _ := url.QueryUnescape(strings.SplitN(r.URL.RawQuery, "&", 2)[0])
-			var dir string
-			_ = json.Unmarshal([]byte(first), &dir)
-			f.calls = append(f.calls, "move "+filepath.Base(dir))
-			if filepath.Base(dir) == "Film" {
-				_, err := os.Stat(f.moved)
-				f.movedFirst = err == nil
-			}
-			_, _ = w.Write([]byte(`{"data":""}`))
-		case "/downloadcontroller/start":
-			f.calls = append(f.calls, "start")
-			_, _ = w.Write([]byte(`{"data":true}`))
-		default:
-			_, _ = w.Write([]byte(`{"data":""}`))
-		}
-	})
-}
-
-func (f *renameJD) seen() []string {
-	f.mu.Lock()
-	defer f.mu.Unlock()
-	return slices.Clone(f.calls)
-}
-
-// JDownloader keeps its own record of where a package's files are. A rename
-// stops its download, moves the folder with JD's partial file in it, tells JD
-// the new folder and only then lets it go on, so JD resumes from the bytes it
-// has instead of starting over in the old folder.
-func TestRenamingAPackageTakesJDownloadersDownloadsAlong(t *testing.T) {
-	a, base := newPackageApp(t)
-	old := oldPackage(t, a, base)
-	partial := filepath.Join(old, "film.part3.rar.part")
-	if err := os.WriteFile(partial, []byte("forty bytes"), 0o644); err != nil {
-		t.Fatal(err)
-	}
-	fake := &renameJD{moved: filepath.Join(base, "Film", "film.part3.rar.part")}
-	srv := httptest.NewServer(fake.handler())
-	defer srv.Close()
-	jb := jd.NewBackend(srv.URL, a.onUpdate)
-	jb.Dir = a.taskDir
-	a.bmu.Lock()
-	a.jd = jb
-	a.bmu.Unlock()
-	runningIn(t, a, "jd", "jd")
-	jb.Resume("jd")
-	defer jb.Remove("jd", false)
-	waitFor(t, "JD pinning the package to its folder", func() bool { return slices.Contains(fake.seen(), "move Old") })
-	before := len(fake.seen())
-
-	if _, err := a.RenamePackage([]string{"part1", "part2", "jd"}, "Film"); err != nil {
-		t.Fatal(err)
-	}
-
-	got := fake.seen()[before:]
-	want := []string{"enable false", "move Film", "enable true", "start"}
-	if len(got) < len(want) || !slices.Equal(got[:len(want)], want) {
-		t.Errorf("JD was asked %v, want %v first", got, want)
-	}
-	fake.mu.Lock()
-	movedFirst := fake.movedFirst
-	fake.mu.Unlock()
-	if !movedFirst {
-		t.Error("JD was told the new folder before its partial file had moved there")
-	}
-	if _, err := os.Stat(fake.moved); err != nil {
-		t.Errorf("JD's partial file did not move with the folder: %v", err)
-	}
-	for _, id := range []string{"part1", "part2", "jd"} {
-		if got := a.TaskFolder(id); got != filepath.Join(base, "Film") {
-			t.Errorf("%s downloads to %q, want the new folder", id, got)
-		}
-	}
-}
-
-// The downloads JD runs stay within reach after a rewire, which every account
-// save and the periodic host refresh run: a rename still stops JD's transfer
-// before it moves the folder.
-func TestARewireKeepsJDownloadersRunningDownloadsWithinReach(t *testing.T) {
-	fake := &renameJD{}
-	srv := httptest.NewServer(fake.handler())
-	defer srv.Close()
-	t.Setenv("KL_JD", srv.URL)
-	a, base := newPackageApp(t)
-	fake.mu.Lock()
-	fake.moved = filepath.Join(base, "Film", "film.part3.rar.part")
-	fake.mu.Unlock()
-	old := oldPackage(t, a, base)
-	if err := os.WriteFile(filepath.Join(old, "film.part3.rar.part"), []byte("forty bytes"), 0o644); err != nil {
-		t.Fatal(err)
-	}
-	runningIn(t, a, "jd", "jd")
-	a.backendFor("jd").Resume("jd")
-	defer func() { a.backendFor("jd").Remove("jd", false) }()
-	waitFor(t, "JD pinning the package to its folder", func() bool { return slices.Contains(fake.seen(), "move Old") })
-
-	a.rewireBackends()
-	before := len(fake.seen())
-	if _, err := a.RenamePackage([]string{"part1", "part2", "jd"}, "Film"); err != nil {
-		t.Fatal(err)
-	}
-
-	got := fake.seen()[before:]
-	want := []string{"enable false", "move Film", "enable true", "start"}
-	if len(got) < len(want) || !slices.Equal(got[:len(want)], want) {
-		t.Errorf("JD was asked %v after a rewire, want %v first", got, want)
 	}
 }

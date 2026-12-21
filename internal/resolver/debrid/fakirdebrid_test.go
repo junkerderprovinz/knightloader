@@ -13,7 +13,7 @@ import (
 	"time"
 )
 
-// A PIN in the shape JDownloader accepts, so a test can also check that it
+// A PIN in the shape the service hands out, so a test can also check that it
 // never leaks into an error.
 const fakirdebridTestPIN = "0123456789abcdef0123"
 

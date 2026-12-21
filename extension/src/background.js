@@ -441,8 +441,8 @@ async function handleCnl(msg) {
       // /flash/add posts an unencrypted list.
       links = splitCnlLinks(f.urls);
     } else if (f.crypted) {
-      // addcrypted v1 is encrypted to JDownloader's own RSA key, which only
-      // JDownloader holds (docs/clicknload.md).
+      // addcrypted v1 is encrypted to an RSA key KnightLoader does not hold
+      // (docs/clicknload.md).
       notifyCnl('cnl.containerUnsupported');
       return;
     }

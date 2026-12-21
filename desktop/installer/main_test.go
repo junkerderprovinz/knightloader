@@ -38,7 +38,7 @@ func TestTheInstallerFetchesEveryComponent(t *testing.T) {
 		}
 		ids = append(ids, c.ID)
 	}
-	want := "[yt-dlp ffmpeg deno java jdownloader qbittorrent]"
+	want := "[yt-dlp ffmpeg deno qbittorrent]"
 	if got := fmt.Sprint(ids); got != want {
 		t.Fatalf("the installer fetches %s, want %s", got, want)
 	}

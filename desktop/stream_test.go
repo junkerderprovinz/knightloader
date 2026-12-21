@@ -18,7 +18,6 @@ type emitted struct {
 // returned channel instead of in a window.
 func newTestBridge(t *testing.T) (*HubBridge, *app.App, chan emitted) {
 	t.Helper()
-	t.Setenv("KL_JD", "")
 	a, err := app.New(t.TempDir())
 	if err != nil {
 		t.Fatal(err)

@@ -3,8 +3,7 @@ package app
 // Which backend a task goes to when it is handed out again. A backend recorded
 // at staging or in an earlier run says little about the moment of dispatch: a
 // debrid account that was benched then, or not yet set up, may be usable, and
-// JDownloader's free mode is the last thing that should get a hoster link
-// while it is.
+// a backend ranked below it should not keep a hoster link while it is.
 
 import (
 	"slices"
@@ -33,7 +32,7 @@ func (s *routeSpy) Resume(id string)         { s.events <- s.name + " resume " +
 func (s *routeSpy) Remove(id string, _ bool) { s.events <- s.name + " remove " + id }
 
 // slowSpy is a backend that takes until release is closed to let go of a task,
-// like a JDownloader that is slow to answer.
+// like one that is slow to answer.
 type slowSpy struct {
 	routeSpy
 	release chan struct{}
@@ -44,11 +43,11 @@ func (s *slowSpy) Remove(id string, _ bool) {
 	<-s.release
 }
 
-// slowJD puts a slow JDownloader in place of the spy rerankApp set up.
-func slowJD(a *App, events chan string) chan struct{} {
+// slowLower makes the lower backend rerankApp set up slow to let go.
+func slowLower(a *App, events chan string) chan struct{} {
 	release := make(chan struct{})
 	a.bmu.Lock()
-	a.jd = &slowSpy{routeSpy{name: "jd", events: events}, release}
+	a.debrid[lowerID] = &slowSpy{routeSpy{name: lowerID, events: events}, release}
 	a.bmu.Unlock()
 	return release
 }
@@ -66,8 +65,11 @@ func settle(events chan string) map[string]bool {
 	}
 }
 
-// rerankApp ranks TorBox above JDownloader for every link on rerankHost, the
-// way a debrid service outranks JD's free mode for a file hoster.
+// lowerID is a debrid service rerankApp ranks below TorBox for every link on
+// rerankHost.
+const lowerID = "realdebrid"
+
+// rerankApp ranks TorBox above a second backend for every link on rerankHost.
 func rerankApp(t *testing.T) (*App, chan string) {
 	t.Helper()
 	a := newQueueApp(t)
@@ -83,10 +85,10 @@ func rerankApp(t *testing.T) (*App, chan string) {
 	events := make(chan string, 16)
 	a.bmu.Lock()
 	a.debrid["torbox"] = &routeSpy{name: "torbox", events: events}
-	a.jd = &routeSpy{name: "jd", events: events}
+	a.debrid[lowerID] = &routeSpy{name: lowerID, events: events}
 	a.bmu.Unlock()
 	a.Registry.Register(pinResolver{id: "torbox", host: rerankHost, prio: 50})
-	a.Registry.Register(pinResolver{id: "jd", host: rerankHost, prio: 10})
+	a.Registry.Register(pinResolver{id: lowerID, host: rerankHost, prio: 10})
 	return a, events
 }
 
@@ -133,20 +135,21 @@ func wantEvents(t *testing.T, events chan string, want ...string) {
 	}
 }
 
-// A row that JD was picked for at staging, or in an earlier run, goes to the
-// debrid service ranked above JD once that service can take it, and JD is told
-// to drop the package it may still hold, so the file is not fetched twice.
-func TestAFreshDispatchPrefersAUsableDebridOverARecordedJD(t *testing.T) {
+// A row that a lower backend was picked for at staging, or in an earlier run,
+// goes to the debrid service ranked above once that service can take it, and
+// the lower backend is told to drop what it may still hold, so the file is not
+// fetched twice.
+func TestAFreshDispatchPrefersAUsableDebridOverARecordedLowerBackend(t *testing.T) {
 	t.Parallel()
 	a, events := rerankApp(t)
-	task := rerankTask(a, core.Task{ID: "r1", Resolver: "jd", Mode: core.ModeFree})
+	task := rerankTask(a, core.Task{ID: "r1", Resolver: lowerID, Mode: core.ModeFree})
 
 	dispatchNow(a)
 
 	// Two backends, so the two calls may come in either order.
 	calls := map[string]bool{nextEvent(t, events): true, nextEvent(t, events): true}
-	if !calls["jd remove r1"] || !calls["torbox download r1"] {
-		t.Fatalf("backend calls %v, want JD to drop the task and TorBox to take it", calls)
+	if !calls["realdebrid remove r1"] || !calls["torbox download r1"] {
+		t.Fatalf("backend calls %v, want the lower backend to drop the task and TorBox to take it", calls)
 	}
 	wantEvents(t, events)
 	a.mu.Lock()
@@ -160,21 +163,21 @@ func TestAFreshDispatchPrefersAUsableDebridOverARecordedJD(t *testing.T) {
 	}
 }
 
-// JD letting go of the package and the debrid service taking the link do not
-// wait on each other, so a JDownloader that is slow to answer holds up neither
-// the download nor a pause that comes meanwhile.
+// The old backend letting go and the debrid service taking the link do not
+// wait on each other, so a backend that is slow to answer holds up neither the
+// download nor a pause that comes meanwhile.
 func TestTheNewBackendStartsWithoutWaitingForTheOldOne(t *testing.T) {
 	t.Parallel()
 	a, events := rerankApp(t)
-	release := slowJD(a, events)
+	release := slowLower(a, events)
 	defer close(release)
-	rerankTask(a, core.Task{ID: "r1", Resolver: "jd"})
+	rerankTask(a, core.Task{ID: "r1", Resolver: lowerID})
 
 	dispatchNow(a)
 
 	got := map[string]bool{nextEvent(t, events): true, nextEvent(t, events): true}
-	if !got["jd remove r1"] || !got["torbox download r1"] {
-		t.Fatalf("backend calls %v, want TorBox to start while JD is still letting go", got)
+	if !got["realdebrid remove r1"] || !got["torbox download r1"] {
+		t.Fatalf("backend calls %v, want TorBox to start while the lower backend is still letting go", got)
 	}
 }
 
@@ -201,8 +204,8 @@ func TestALinkTurnedDownGoesOnDownTheChain(t *testing.T) {
 	if got["torbox download r1"] {
 		t.Fatalf("backend calls %v: the link went back to the service that had just turned it down", got)
 	}
-	if !got["jd download r1"] {
-		t.Fatalf("backend calls %v, want JDownloader to take the link", got)
+	if !got["realdebrid download r1"] {
+		t.Fatalf("backend calls %v, want the lower backend to take the link", got)
 	}
 }
 
@@ -243,11 +246,11 @@ func TestALinkTurnedDownWaitsForTheBenchedAccountsBelow(t *testing.T) {
 func TestARowWithProgressStaysOnItsBackend(t *testing.T) {
 	t.Parallel()
 	a, events := rerankApp(t)
-	rerankTask(a, core.Task{ID: "r1", Resolver: "jd", Loaded: 1 << 20, Size: 4 << 20})
+	rerankTask(a, core.Task{ID: "r1", Resolver: lowerID, Loaded: 1 << 20, Size: 4 << 20})
 
 	dispatchNow(a)
 
-	wantEvents(t, events, "jd download r1")
+	wantEvents(t, events, "realdebrid download r1")
 }
 
 // A backend that just handed the task down the chain has had its say. Asking
@@ -266,8 +269,8 @@ func TestATaskHandedDownTheChainStaysWhereItLanded(t *testing.T) {
 
 	// Two backends, so the two calls may come in either order.
 	got := map[string]bool{nextEvent(t, events): true, nextEvent(t, events): true}
-	if !got["torbox remove r1"] || !got["jd download r1"] {
-		t.Fatalf("backend calls %v, want TorBox to drop the task and JD to take it", got)
+	if !got["torbox remove r1"] || !got["realdebrid download r1"] {
+		t.Fatalf("backend calls %v, want TorBox to drop the task and the lower backend to take it", got)
 	}
 	wantEvents(t, events)
 }
@@ -277,9 +280,9 @@ func TestATaskHandedDownTheChainStaysWhereItLanded(t *testing.T) {
 func TestRowsWhoseBackendIsPartOfThemKeepIt(t *testing.T) {
 	t.Parallel()
 	a, events := rerankApp(t)
-	rerankTask(a, core.Task{ID: "v1", Resolver: "jd", Variant: "video:best"})
-	rerankTask(a, core.Task{ID: "h1", Resolver: "jd", InfoHash: "0123456789abcdef0123456789abcdef01234567"})
-	rerankTask(a, core.Task{ID: "s1", Resolver: "jd", TorrentFiles: []core.TorrentFile{{Path: "a.bin", Selected: true}}})
+	rerankTask(a, core.Task{ID: "v1", Resolver: lowerID, Variant: "video:best"})
+	rerankTask(a, core.Task{ID: "h1", Resolver: lowerID, InfoHash: "0123456789abcdef0123456789abcdef01234567"})
+	rerankTask(a, core.Task{ID: "s1", Resolver: lowerID, TorrentFiles: []core.TorrentFile{{Path: "a.bin", Selected: true}}})
 
 	dispatchNow(a)
 
@@ -287,7 +290,7 @@ func TestRowsWhoseBackendIsPartOfThemKeepIt(t *testing.T) {
 	for range 3 {
 		got[nextEvent(t, events)] = true
 	}
-	for _, want := range []string{"jd download v1", "jd download h1", "jd download s1"} {
+	for _, want := range []string{"realdebrid download v1", "realdebrid download h1", "realdebrid download s1"} {
 		if !got[want] {
 			t.Errorf("backend calls %v, want %q among them", got, want)
 		}
@@ -299,7 +302,7 @@ func TestRowsWhoseBackendIsPartOfThemKeepIt(t *testing.T) {
 func TestAPinOnAPausedTaskTakesEffectOnResume(t *testing.T) {
 	t.Parallel()
 	a, events := rerankApp(t)
-	task := rerankTask(a, core.Task{ID: "r1", Resolver: "jd", Status: core.StatusPaused, Loaded: 4096, Size: 1 << 20})
+	task := rerankTask(a, core.Task{ID: "r1", Resolver: lowerID, Status: core.StatusPaused, Loaded: 4096, Size: 1 << 20})
 	a.mu.Lock()
 	a.started["r1"] = true
 	a.mu.Unlock()
@@ -309,12 +312,12 @@ func TestAPinOnAPausedTaskTakesEffectOnResume(t *testing.T) {
 	}
 	a.Resume("r1")
 
-	wantEvents(t, events, "jd remove r1", "torbox download r1")
+	wantEvents(t, events, "realdebrid remove r1", "torbox download r1")
 	a.mu.Lock()
 	loaded := task.Loaded
 	a.mu.Unlock()
 	if loaded != 0 {
-		t.Errorf("Loaded = %d after moving to another backend, want 0: those bytes were JD's", loaded)
+		t.Errorf("Loaded = %d after moving to another backend, want 0: those bytes were the old backend's", loaded)
 	}
 }
 
@@ -323,7 +326,7 @@ func TestAPinOnAPausedTaskTakesEffectOnResume(t *testing.T) {
 func TestAPinOnARequeuedTaskMovesItBeforeItStartsAgain(t *testing.T) {
 	t.Parallel()
 	a, events := rerankApp(t)
-	rerankTask(a, core.Task{ID: "r1", Resolver: "jd"})
+	rerankTask(a, core.Task{ID: "r1", Resolver: lowerID})
 	a.mu.Lock()
 	a.started["r1"] = true
 	// A halt by hand, as SetHalted makes it: a schedule pass recomputes halted
@@ -343,7 +346,7 @@ func TestAPinOnARequeuedTaskMovesItBeforeItStartsAgain(t *testing.T) {
 	}
 	dispatchNow(a)
 
-	wantEvents(t, events, "jd remove r1", "torbox download r1")
+	wantEvents(t, events, "realdebrid remove r1", "torbox download r1")
 }
 
 // A resume that comes while the pin is still taking the task off its old
@@ -352,23 +355,23 @@ func TestAPinOnARequeuedTaskMovesItBeforeItStartsAgain(t *testing.T) {
 func TestResumingDuringAPinMoveWaitsForTheOldBackend(t *testing.T) {
 	t.Parallel()
 	a, events := rerankApp(t)
-	release := slowJD(a, events)
-	rerankTask(a, core.Task{ID: "r1", Resolver: "jd", Status: core.StatusPaused, Loaded: 4096, Size: 1 << 20})
+	release := slowLower(a, events)
+	rerankTask(a, core.Task{ID: "r1", Resolver: lowerID, Status: core.StatusPaused, Loaded: 4096, Size: 1 << 20})
 	a.mu.Lock()
 	a.started["r1"] = true
 	a.mu.Unlock()
 
 	pinned := make(chan error, 1)
 	go func() { pinned <- a.PinResolver([]string{"r1"}, "torbox") }()
-	if got := nextEvent(t, events); got != "jd remove r1" {
+	if got := nextEvent(t, events); got != "realdebrid remove r1" {
 		close(release)
-		t.Fatalf("backend call %q, want JD to let go first", got)
+		t.Fatalf("backend call %q, want the old backend to let go first", got)
 	}
 	a.Resume("r1")
 	select {
 	case e := <-events:
 		close(release)
-		t.Fatalf("backend call %q while JD still held the task", e)
+		t.Fatalf("backend call %q while the old backend still held the task", e)
 	case <-time.After(250 * time.Millisecond):
 	}
 	close(release)
@@ -384,12 +387,12 @@ func TestResumingDuringAPinMoveWaitsForTheOldBackend(t *testing.T) {
 func TestAPinThatAgreesWithTheBackendKeepsTheProgress(t *testing.T) {
 	t.Parallel()
 	for _, tc := range []struct{ name, before, after string }{
-		{"pinned to its own backend", "", "jd"},
+		{"pinned to its own backend", "", lowerID},
 		{"unpinned", "torbox", ""},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			a, events := rerankApp(t)
-			rerankTask(a, core.Task{ID: "r1", Resolver: "jd", ResolverPin: tc.before, Status: core.StatusPaused, Loaded: 4096, Size: 1 << 20})
+			rerankTask(a, core.Task{ID: "r1", Resolver: lowerID, ResolverPin: tc.before, Status: core.StatusPaused, Loaded: 4096, Size: 1 << 20})
 			a.mu.Lock()
 			a.started["r1"] = true
 			a.mu.Unlock()
@@ -399,7 +402,7 @@ func TestAPinThatAgreesWithTheBackendKeepsTheProgress(t *testing.T) {
 			}
 			a.Resume("r1")
 
-			wantEvents(t, events, "jd resume r1")
+			wantEvents(t, events, "realdebrid resume r1")
 		})
 	}
 }

@@ -1,8 +1,7 @@
 // Package yetishare downloads from file hosters built on YetiShare, the file
-// hosting script by MFScripts, so their links need no JDownloader: on the
-// user's own premium login, and for free otherwise, with the countdown sat
-// out and the captcha the site shows going to the app's captcha prompts and
-// solvers.
+// hosting script by MFScripts: on the user's own premium login, and for free
+// otherwise, with the countdown sat out and the captcha the site shows going to
+// the app's captcha prompts and solvers.
 //
 // Each hoster is a Site: its domains, its name and the few places its pages
 // part from the script's own. The script's older pages (version 4, whose

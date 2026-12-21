@@ -62,7 +62,6 @@ beforeEach(() => {
       ffprobe: { found: true, version: '8.1.2' },
       deno: { found: true, version: '2.9.8' },
     },
-    '/api/resolvers/jd': { configured: true, reachable: true, version: 50123 },
     [QBIT]: qbit({ state: 'running', version: '4.5.5' }),
     '/api/system/update-check': { checked: true, available: false, current: 'v1.8.4' },
     '/api/system/update-install': { state: '' },
@@ -73,7 +72,6 @@ beforeEach(() => {
         'yt-dlp': { state: 'current', version: '2026.08.19' },
         ffmpeg: { state: 'skipped' },
         deno: { state: 'skipped' },
-        jdownloader: { state: 'current' },
       },
     },
   };
@@ -366,11 +364,10 @@ describe('updating the desktop build from the Version card', () => {
 describe('the Components card', () => {
   it('lists the programs by name, then GlimStone', async () => {
     await draw();
-    expect(names()).toEqual(['Deno', 'FFmpeg', 'JDownloader backend', 'qBittorrent', 'yt-dlp', 'GlimStone']);
+    expect(names()).toEqual(['Deno', 'FFmpeg', 'qBittorrent', 'yt-dlp', 'GlimStone']);
     expect(version('yt-dlp').textContent).toBe('2026.08.19');
     expect(version('FFmpeg').textContent).toBe('8.1.2');
     expect(version('Deno').textContent).toBe('2.9.8');
-    expect(version('JDownloader backend').textContent).toBe('50123');
   });
 
   it('lists Yggdrasil and age from what the build carries, with what each does behind the (i)', async () => {
@@ -387,7 +384,7 @@ describe('the Components card', () => {
       },
     ];
     await draw();
-    expect(names()).toEqual(['age', 'Deno', 'FFmpeg', 'JDownloader backend', 'qBittorrent', 'Yggdrasil', 'yt-dlp', 'GlimStone']);
+    expect(names()).toEqual(['age', 'Deno', 'FFmpeg', 'qBittorrent', 'Yggdrasil', 'yt-dlp', 'GlimStone']);
     expect(version('age').textContent).toBe('1.4.0');
     expect(href('age')).toBe('https://github.com/FiloSottile/age/releases/latest');
     expect(about('age')).toBe(en['componentsCard.about.age']);
@@ -424,7 +421,6 @@ describe('the Components card', () => {
     expect(href('yt-dlp')).toBe('https://github.com/yt-dlp/yt-dlp/releases/latest');
     expect(href('FFmpeg')).toBe('https://ffmpeg.org/download.html');
     expect(href('Deno')).toBe('https://github.com/denoland/deno/releases/latest');
-    expect(href('JDownloader backend')).toBe('https://jdownloader.org/');
     expect(href('qBittorrent')).toBe('https://www.qbittorrent.org/news');
   });
 
@@ -460,7 +456,7 @@ describe('the Components card', () => {
     await updateComponents();
     expect(asked).toContain(`POST ${UPDATE}`);
     expect(asked).not.toContain('GET /api/system/update-check');
-    for (const name of ['yt-dlp', 'FFmpeg', 'Deno', 'JDownloader backend']) expect(status(name)).toBe('');
+    for (const name of ['yt-dlp', 'FFmpeg', 'Deno']) expect(status(name)).toBe('');
   });
 
   it('says on each row what its update came to', async () => {
@@ -470,7 +466,6 @@ describe('the Components card', () => {
         'yt-dlp': { state: 'updated', version: '2026.09.30' },
         ffmpeg: { state: 'failed', detail: 'the archive holds no bin/ffprobe' },
         deno: { state: 'current', version: '2.9.8' },
-        jdownloader: { state: 'waits' },
       },
     };
     await draw();
@@ -480,8 +475,6 @@ describe('the Components card', () => {
     expect(detail('FFmpeg')).toBe('Nothing was replaced. the archive holds no bin/ffprobe');
     expect(row('FFmpeg').querySelector('.glim-version-status')!.getAttribute('data-tone')).toBe('fail');
     expect(status('Deno')).toBe('');
-    expect(status('JDownloader backend')).toBe(en['settings.info.statusWaits']);
-    expect(detail('JDownloader backend')).toBe(en['settings.info.statusWaitsHint']);
   });
 
   it('follows an update until every component has come to something', async () => {
@@ -515,32 +508,6 @@ describe('the Components card', () => {
     expect(card('Components').querySelector('.glim-version-state')!.textContent).toBe('Failed');
   });
 
-  it('waits for JDownloader to come back after its update and shows its new revision', async () => {
-    vi.useFakeTimers({ toFake: ['setTimeout', 'Date'] });
-    answers[`POST ${UPDATE}`] = { running: false, results: { jdownloader: { state: 'updated' } } };
-    answers['/api/resolvers/jd'] = { configured: true, reachable: false };
-    await draw();
-    await updateComponents();
-    expect(status('JDownloader backend')).toBe('Done');
-
-    answers['/api/resolvers/jd'] = { configured: true, reachable: true, version: 50200 };
-    await act(async () => vi.advanceTimersByTimeAsync(2_000));
-    expect(version('JDownloader backend').textContent).toBe('50200');
-  });
-
-  it('says where a JDownloader backend that is not set up stands, with nothing to press', async () => {
-    answers['/api/resolvers/jd'] = { configured: false, reachable: false };
-    await draw();
-    expect(status('JDownloader backend')).toBe('Not set up');
-    expect(row('JDownloader backend').querySelector('button')).toBeNull();
-  });
-
-  it('shows an update the server found for JDownloader on its own', async () => {
-    answers['/api/resolvers/jd'] = { configured: true, reachable: true, version: 50123, updateWaits: true };
-    await draw();
-    expect(status('JDownloader backend')).toBe('Updates: 1');
-  });
-
   it('says a tool that is nowhere to be found', async () => {
     answers['/api/mediatools'] = {
       ytdlp: { found: true, version: '2026.08.19', source: 'path' },
@@ -565,51 +532,6 @@ describe('the Components card', () => {
     expect(status('yt-dlp')).toBe(en['settings.resolvers.toolsFellBack']);
     expect(detail('yt-dlp')).toContain('/config/bin/yt-dlp');
     expect(row('yt-dlp').querySelector('button')).toBeNull();
-  });
-});
-
-describe('the JDownloader backend the desktop build sets up', () => {
-  it('shows in the status how far the Java runtime has come while JDownloader is being set up', async () => {
-    answers['/api/resolvers/jd'] = { configured: false, reachable: false, setup: 'starting', setupDone: 30, setupTotal: 120 };
-    await draw();
-    expect(status('JDownloader backend')).toBe('Being set up · 25%');
-    answers['/api/resolvers/jd'] = { configured: false, reachable: false, setup: 'starting', setupDone: 90, setupTotal: 120 };
-    await wait(1100);
-    expect(status('JDownloader backend')).toBe('Being set up · 75%');
-  });
-
-  it('says why the setup failed and tries again on request', async () => {
-    answers['/api/resolvers/jd'] = { configured: false, reachable: false, setup: 'failed', detail: 'downloading the Java runtime: no network' };
-    await draw();
-    expect(status('JDownloader backend')).toBe('Setup failed');
-    expect(detail('JDownloader backend')).toBe('KnightLoader could not set up its JDownloader: downloading the Java runtime: no network');
-    answers['POST /api/resolvers/jd/setup'] = { configured: false, reachable: false, setup: 'starting' };
-    answers['/api/resolvers/jd'] = { configured: true, reachable: true, version: 50123 };
-    await act(async () => button(row('JDownloader backend'), 'Try again').click());
-    expect(asked).toContain('POST /api/resolvers/jd/setup');
-    expect(status('JDownloader backend')).toBe('Being set up');
-    await wait(1100);
-    expect(version('JDownloader backend').textContent).toBe('50123');
-  });
-
-  it('shows the Java runtime it fetched, with a newer one that waits', async () => {
-    answers['/api/resolvers/jd'] = {
-      configured: true,
-      reachable: true,
-      version: 50123,
-      runtime: { vendor: 'Eclipse Temurin', version: '21.0.13+9' },
-      runtimeUpdate: '21.0.14+7',
-    };
-    await draw();
-    expect(names()).toContain('Java');
-    expect(version('Java').textContent).toBe('21.0.13+9');
-    expect(href('Java')).toBe('https://adoptium.net/temurin/releases/');
-    expect(status('Java')).toBe('21.0.14+7 is available');
-  });
-
-  it('leaves Java off the card where KnightLoader runs no JDownloader of its own', async () => {
-    await draw();
-    expect(names()).not.toContain('Java');
   });
 });
 

@@ -1,27 +1,22 @@
 package app
 
 import (
-	"slices"
 	"testing"
 
 	"github.com/junkerderprovinz/knightloader/internal/hoster"
-	"github.com/junkerderprovinz/knightloader/internal/resolver/jd"
 	"github.com/junkerderprovinz/knightloader/internal/resolver/pcloud"
 )
 
-func TestAPCloudLinkGoesToTheOwnClientAheadOfJDUnderEveryDomain(t *testing.T) {
+func TestAPCloudLinkGoesToTheOwnClientUnderEveryDomain(t *testing.T) {
 	a := newCrawlApp(t, false)
-	a.Registry.Register(jd.Resolver{})
-	jd.SetKnownHosts([]string{pcloud.Site})
-	t.Cleanup(func() { jd.SetKnownHosts(nil) })
 
 	for _, link := range []string{
 		"https://u.pcloud.link/publink/show?code=XZR9gLXZWREwfp3svoRW1WNKY0H5bFxaufkk",
 		"https://e.pcloud.link/publink/show?code=XZR9gLXZWREwfp3svoRW1WNKY0H5bFxaufkk",
 		"https://my.pcloud.com/#page=publink&code=XZR9gLXZWREwfp3svoRW1WNKY0H5bFxaufkk",
 	} {
-		if got := chainIDs(a, link); !slices.Equal(got[:2], []string{pcloud.ResolverID, "jd"}) {
-			t.Errorf("chain for %s = %v, want our own client, then JD", link, got)
+		if got := chainIDs(a, link); len(got) == 0 || got[0] != pcloud.ResolverID {
+			t.Errorf("chain for %s = %v, want our own client first", link, got)
 		}
 	}
 	if got := hosterLink("http://my.pcloud.com/publink/show?code=XZR9gLXZWREwfp3svoRW1WNKY0H5bFxaufkk"); got != "https://u.pcloud.link/publink/show?code=XZR9gLXZWREwfp3svoRW1WNKY0H5bFxaufkk" {

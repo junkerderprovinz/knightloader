@@ -285,10 +285,8 @@ func TestConfirmTasksSkipsActivityForManualTrigger(t *testing.T) {
 	}
 }
 
-// TestPollCaptchasOnceWithoutJDBroadcastsNoActivityGauge: with KL_JD unset the
-// poll fails without a network call, and a failed poll must not republish the
-// count.
-func TestPollCaptchasOnceWithoutJDBroadcastsNoActivityGauge(t *testing.T) {
+// A poll that finds nothing new does not republish the count.
+func TestAQuietCaptchaPollBroadcastsNoActivityGauge(t *testing.T) {
 	a, fc := newActivityTestApp(t)
 
 	a.pollCaptchasOnce(a.captchaStateFor())
@@ -298,7 +296,7 @@ func TestPollCaptchasOnceWithoutJDBroadcastsNoActivityGauge(t *testing.T) {
 	for _, raw := range fc.snapshot() {
 		var env envelope
 		if json.Unmarshal(raw, &env) == nil && env.Type == "activity" && env.Data.Kind == ActivityCaptcha {
-			t.Fatalf("a failed poll (JD not configured) broadcast a captcha gauge: %+v", env.Data)
+			t.Fatalf("a quiet poll broadcast a captcha gauge: %+v", env.Data)
 		}
 	}
 }

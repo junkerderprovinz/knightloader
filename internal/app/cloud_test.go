@@ -18,7 +18,6 @@ import (
 	"github.com/junkerderprovinz/knightloader/internal/resolver/filesfm/fftest"
 	"github.com/junkerderprovinz/knightloader/internal/resolver/googledrive"
 	"github.com/junkerderprovinz/knightloader/internal/resolver/googledrive/gdtest"
-	"github.com/junkerderprovinz/knightloader/internal/resolver/jd"
 	"github.com/junkerderprovinz/knightloader/internal/resolver/onedrive"
 	"github.com/junkerderprovinz/knightloader/internal/resolver/onedrive/odtest"
 	"github.com/junkerderprovinz/knightloader/internal/resolver/smash"
@@ -93,19 +92,16 @@ var cloudLinks = map[string]struct{ id, link string }{
 	"fromsmash.com":     {smash.ResolverID, "https://fromsmash.com/Qm3xP1a9Zk-ct"},
 }
 
-func TestTheCloudClientsGoBelowDebridAndAJDLoginAndAboveJDsFreeMode(t *testing.T) {
+func TestTheCloudClientsGoBelowADebridService(t *testing.T) {
 	for host, c := range cloudLinks {
 		t.Run(host, func(t *testing.T) {
 			a := newCrawlApp(t, false)
 			useFakeClouds(t, a)
-			a.Registry.Register(jd.Resolver{})
 			a.Registry.Register(debrid.Resolver{ServiceID: "zevera", Prio: 43, Hosts: map[string]bool{host: true}})
-			jd.SetKnownHosts([]string{host})
-			t.Cleanup(func() { jd.SetKnownHosts(nil) })
 
 			got := chainIDs(a, c.link)
-			if !slices.Equal(got[:3], []string{"zevera", c.id, "jd"}) {
-				t.Errorf("chain = %v, want the debrid service, then our own client, then JD", got)
+			if len(got) < 2 || !slices.Equal(got[:2], []string{"zevera", c.id}) {
+				t.Errorf("chain = %v, want the debrid service, then our own client", got)
 			}
 			if slices.Contains(got, "direct") || slices.Contains(got, "http") {
 				t.Errorf("chain = %v, a plain GET would save the share's page", got)

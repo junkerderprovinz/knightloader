@@ -1,14 +1,11 @@
 package app
 
 import (
-	"net"
 	"os"
 	"os/exec"
 	"path/filepath"
 	"runtime"
 	"testing"
-
-	"github.com/junkerderprovinz/knightloader/internal/resolver/jd"
 )
 
 // hangingYtdlpStub answers --version and otherwise runs until it is killed,
@@ -30,7 +27,7 @@ func hangingYtdlpStub(t *testing.T) string {
 	return bin
 }
 
-// Saving an account, switching JD on and updating yt-dlp all rewire the
+// Saving an account or a setting and updating yt-dlp all rewire the
 // backends. A pause or a removal after that has to reach the yt-dlp that is
 // already downloading.
 func TestAYtdlpDownloadCanStillBeStoppedAfterARewire(t *testing.T) {
@@ -71,27 +68,6 @@ func TestAYtdlpDownloadCanStillBeStoppedWhileTheBinaryIsUnchecked(t *testing.T) 
 	halter, ok := a.backendFor("ytdlp").(interface{ Halt(string) bool })
 	if !ok || !halter.Halt("task-1") {
 		t.Fatal("a running yt-dlp download went out of reach once yt-dlp was unwired")
-	}
-}
-
-// JD restarting for an update is unreachable at a rewire. The downloads it
-// ran before stay with the backend that polls them, not with the engine.
-func TestJDownloadsStayWithTheirBackendWhileJDIsUnreachable(t *testing.T) {
-	ln, err := net.Listen("tcp", "127.0.0.1:0")
-	if err != nil {
-		t.Fatal(err)
-	}
-	addr := ln.Addr().String()
-	ln.Close()
-	t.Setenv("KL_JD", "http://"+addr)
-	a, err := newApp(t.TempDir())
-	if err != nil {
-		t.Fatal(err)
-	}
-	t.Cleanup(func() { a.Close() })
-
-	if _, ok := a.backendFor("jd").(*jd.Backend); !ok {
-		t.Fatal("JD tasks go to the engine while JD does not answer")
 	}
 }
 

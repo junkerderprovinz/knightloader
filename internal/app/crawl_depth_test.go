@@ -179,12 +179,12 @@ func TestAbortActivityWithNothingRunningIsZeroNotAnError(t *testing.T) {
 // The abort route only accepts known kinds, so a typo is not mistaken for
 // "nothing was running".
 func TestKnownActivityKind(t *testing.T) {
-	for _, s := range []string{"crawl", "CRAWL", " linkcheck ", "captcha", "autoconfirm", "container"} {
+	for _, s := range []string{"crawl", "CRAWL", " linkcheck ", "captcha", "autoconfirm"} {
 		if _, ok := KnownActivityKind(s); !ok {
 			t.Errorf("KnownActivityKind(%q) = false, want it recognised", s)
 		}
 	}
-	for _, s := range []string{"", "crawls", "download", "crawl "} {
+	for _, s := range []string{"", "crawls", "download", "crawl ", "container"} {
 		if k, ok := KnownActivityKind(s); ok && string(k) != "crawl" {
 			t.Errorf("KnownActivityKind(%q) = %q, want it refused", s, k)
 		}

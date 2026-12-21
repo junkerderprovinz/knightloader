@@ -58,7 +58,7 @@ export function useQueueControl(base: string, instance: string) {
     setQ(await setQueue({ halted: !queue.halted }, base));
   }, [queue, base]);
 
-  // For separate Play and Pause buttons, as JD draws them.
+  // For separate Play and Pause buttons.
   const setHalted = useCallback(
     async (halted: boolean) => {
       setQ(await setQueue({ halted }, base));

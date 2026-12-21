@@ -1,7 +1,6 @@
 // Package pixeldrain downloads Pixeldrain files and lists through Pixeldrain's
-// public API, so they need no JDownloader. A stored Pixeldrain login lends
-// its API key, which lifts the free limits for a paid account. A debrid
-// service that carries Pixeldrain and a Pixeldrain login in JDownloader stay
+// public API. A stored Pixeldrain login lends its API key, which lifts the free
+// limits for a paid account. A debrid service that carries Pixeldrain stays
 // ahead of it.
 //
 // The link forms and the answers to each refusal follow the PixeldrainCom
@@ -26,8 +25,8 @@ import (
 const ResolverID = "pixeldrain"
 
 // prio puts the client without a key below every debrid service (43 and up),
-// which gets past the free daily limit, and above JDownloader's own free mode
-// (41). With a key it ranks at the login's row, see Resolver.LoginHost.
+// which gets past the free daily limit. With a key it ranks at the login's row,
+// see Resolver.LoginHost.
 const prio = 42
 
 // site is the domain every link is written out with.

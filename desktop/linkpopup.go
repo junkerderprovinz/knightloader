@@ -10,8 +10,7 @@ import (
 )
 
 // popupName is the small window that pops up in a corner of the screen when
-// the clipboard watch takes links into the collector, as JDownloader's link
-// grabber does. Its page passes the same name to HubBridge; see
+// the clipboard watch takes links into the collector. Its page passes the same name to HubBridge; see
 // web/src/lib/desktop.ts.
 const popupName = "linkpopup"
 

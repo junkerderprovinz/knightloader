@@ -1,6 +1,6 @@
-// Which confirmation dialogs and notices the user has silenced, as in
-// JDownloader. The settings page lists them so they can be brought back. One
-// array field in the shared UI state, not a field per dialog.
+// Which confirmation dialogs and notices the user has silenced. The settings
+// page lists them so they can be brought back. One array field in the shared
+// UI state, not a field per dialog.
 import { useCallback } from 'react';
 import { useUIState } from './uistate';
 import type { TranslationKey } from './i18n';

@@ -15,14 +15,12 @@
       KnightLoader downloads hoster links, torrents, Usenet files and videos in
       one queue. Hoster links go through the debrid service you already pay for
       or straight to the hoster on your own login, torrents to the built-in
-      client, .nzb files to your own Usenet servers, videos to yt-dlp, and
-      whatever is left to a JDownloader that KnightLoader sets up and runs
-      beside itself.
+      client, .nzb files to your own Usenet servers and videos to yt-dlp.
     </p>
     <p>What it does:</p>
     <ul>
       <li>Checks every link before it downloads and shows which backend will take it</li>
-      <li>Sorts links into packages and folders as they arrive, with rules like JDownloader's Packagizer</li>
+      <li>Sorts links into packages and folders as they arrive, with rules you set</li>
       <li>Takes links from the clipboard, Click'n'Load buttons, the browser extension and the phone app</li>
       <li>Unpacks archives, checks checksums and puts files in folders built from templates</li>
       <li>Connects to your other KnightLoader instances with twelve words, without a port forward or an account</li>
@@ -81,7 +79,8 @@
   <releases>
     <release version="3.1.7" date="2026-12-20">
       <description>
-        <p>Opens your paired instances in a window, puts every paired instance in the fortress, downloads from thirteen more file hosters such as 4shared, pCloud and Smash without JDownloader, asks about the files when you remove a download and writes a fuller bug report.</p>
+        <p>Opens your paired instances in a window, puts every paired instance in the fortress, downloads from thirteen more file hosters such as 4shared, pCloud and Smash, asks about the files when you remove a download and writes a fuller bug report.</p>
+        <p>The built-in JDownloader and its Java runtime are gone. A hoster without a client of its own goes to a debrid service that carries it, and a download left on the old backend fails with a reason until you retry it.</p>
       </description>
     </release>
     <release version="3.1.6" date="2026-12-19">

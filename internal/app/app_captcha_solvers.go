@@ -43,9 +43,8 @@ var (
 // few minutes any captcha lives.
 const paidLedgerTTL = time.Hour
 
-// paidLedgerFile holds the challenges a solver was asked to solve. JD keeps
-// its challenges across a restart of this app, so without it a restart during
-// a solve would send the same captcha again.
+// paidLedgerFile holds the challenges a solver was asked to solve, kept
+// across a restart so a challenge is never paid for twice.
 const paidLedgerFile = "captcha-ledger.json"
 
 // paidLedger is every challenge the solvers are on or were sent in this
@@ -79,7 +78,7 @@ func (l *paidLedger) claim(id string, now time.Time) bool {
 }
 
 // release gives up a claim that nothing was sent for, so the challenge counts
-// as new when JD lists it again.
+// as new when a poll lists it again.
 func (l *paidLedger) release(id string) {
 	l.mu.Lock()
 	defer l.mu.Unlock()
@@ -235,7 +234,7 @@ func (a *App) switchOffUnorderedSolvers() {
 
 // trySolveCaptchaAutomatically hands c to the configured solvers. It runs
 // alongside the prompt shown to the user, never instead of it; whichever
-// answer reaches JD first wins, and the other resolves as "already gone"
+// answer reaches the asking client first wins, and the other resolves as "already gone"
 // without an error.
 func (a *App) trySolveCaptchaAutomatically(c captcha.Challenge) {
 	a.solveCaptchaWith(a.captchaStateFor().solvers(), c)
@@ -247,7 +246,7 @@ func (a *App) solveCaptchaWith(solvers []captcha.NamedSolver, c captcha.Challeng
 	if len(solvers) == 0 || !captcha.Solvable(c) {
 		return
 	}
-	// Claimed first, so a challenge JD lists again after it dropped out of a
+	// Claimed first, so a challenge listed again after it dropped out of a
 	// poll is never paid for a second time.
 	ledger := &a.captchaStateFor().paid
 	if !ledger.claim(c.ID, time.Now()) {
@@ -279,8 +278,8 @@ func (a *App) solveCaptchaWith(solvers []captcha.NamedSolver, c captcha.Challeng
 	}
 	for !a.holdForWatchers(ctx, c, report) {
 		// A challenge that dropped out of one poll ends the wait, and only
-		// markSent has to keep it from a second solve, so the claim goes. If JD
-		// listed it again before that, the solve the poll started gave up on
+		// markSent has to keep it from a second solve, so the claim goes. If a
+		// poll listed it again before that, the solve the poll started gave up on
 		// the claim, and the challenge is taken up again here.
 		ledger.release(c.ID)
 		if ctx.Err() != nil || !a.captchaPending(c.ID) || !ledger.claim(c.ID, time.Now()) {
@@ -300,9 +299,7 @@ func (a *App) solveCaptchaWith(solvers []captcha.NamedSolver, c captcha.Challeng
 		ledger.markSent(c.ID, time.Now())
 		text, err := s.Solve(ctx, c)
 		if err == nil {
-			if _, err := a.answerCaptcha(ctx, c.ID, text, s.Label); err != nil {
-				log.Printf("captcha: %s answered %s but submitting it failed: %v", s.Label, c.ID, err)
-			}
+			a.answerCaptcha(c.ID, text, s.Label)
 			return
 		}
 		if ctx.Err() != nil {

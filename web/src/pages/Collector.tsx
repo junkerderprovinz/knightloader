@@ -19,7 +19,7 @@ import {
   type Selection,
 } from '../components/TaskList';
 import { AddLinksForm, useStagedReport } from '../components/AddLinksForm';
-import { FileDrop, newestContainerLink, type FileDropHandle } from '../components/FileDrop';
+import { FileDrop, type FileDropHandle } from '../components/FileDrop';
 import { PageAction, PageActions } from '../components/PageActions';
 import { FilteredLinks } from '../components/FilteredLinks';
 import { SkippedLinks } from '../components/SkippedLinks';
@@ -72,7 +72,6 @@ export function Collector() {
   const [pkg, setPkg] = useState('');
   // Lets AddLinksForm's buttons and paste box hand files to FileDrop.
   const fileDrop = useRef<FileDropHandle>(null);
-  const lastContainerAt = useMemo(() => newestContainerLink(tasks), [tasks]);
   // The search text, quick filters and facet ticks are stored in the
   // interface-state document, so they survive leaving the page
   // (lib/listNarrowing.ts).
@@ -362,7 +361,7 @@ export function Collector() {
             onFilesDropped={(files) => fileDrop.current?.handleFiles(files)}
             // Mounted once, here: the folder-icon badge above opens the picker
             // through this ref, wherever the progress itself renders.
-            footer={<FileDrop ref={fileDrop} pkg={pkg} landedAt={lastContainerAt} />}
+            footer={<FileDrop ref={fileDrop} pkg={pkg} />}
           />
         </div>
         {collected.length > 0 && (

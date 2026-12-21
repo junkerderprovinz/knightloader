@@ -219,8 +219,8 @@ const openingSuffix = ".opening"
 var opening sync.Map
 
 // Done retires a file once the app has finished with it. Opening one can take
-// minutes, when JDownloader crawls a container, so until then it waits under
-// an ".opening" name, which a poll renames back if the process died first.
+// minutes, so until then it waits under an ".opening" name, which a poll
+// renames back if the process died first.
 func (f *File) Done() {
 	if f.held == "" {
 		return

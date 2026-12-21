@@ -36,6 +36,7 @@ const WORDS: Record<string, Words> = {
   noPermission: { line: 'failure.noPermission.line', next: 'failure.noPermission.next' },
   localFile: { line: 'failure.localFile.line', next: 'failure.localFile.next' },
   unsupported: { line: 'failure.unsupported.line', next: 'failure.unsupported.next' },
+  backendRetired: { line: 'failure.backendRetired.line', next: 'failure.backendRetired.next' },
   hostExcluded: { line: 'failure.hostExcluded.line', next: 'failure.hostExcluded.next' },
   debridRefused: { line: 'failure.debridRefused.line', next: 'failure.debridRefused.next' },
   pinned: { line: 'failure.pinned.line', next: 'failure.pinned.next' },
@@ -46,7 +47,6 @@ const WORDS: Record<string, Words> = {
   connectionUnusable: { line: 'failure.connectionUnusable.line', next: 'failure.connectionUnusable.next' },
   captcha: { line: 'failure.captcha.line', next: 'failure.captcha.next' },
   captchaPhone: { line: 'failure.captchaPhone.line', next: 'failure.captchaPhone.next' },
-  jdCaptcha: { line: 'failure.jdCaptcha.line', next: 'failure.jdCaptcha.next' },
   cancelled: { line: 'failure.cancelled.line', next: 'failure.cancelled.next' },
   botCheck: { line: 'failure.botCheck.line', next: 'failure.botCheck.next' },
   membersOnly: { line: 'failure.membersOnly.line', next: 'failure.membersOnly.next' },
@@ -136,8 +136,7 @@ export function explainFailure(
 /**
  * A spent download volume, worded by whose it is and by when it comes back.
  * Only the server's own params decide: the row's fallback names the backend
- * as the service, and for JDownloader that would blame it for the hoster
- * login's volume.
+ * as the service, which would blame a backend for a hoster login's volume.
  */
 function quotaWords(t: Translate, params: Record<string, string>, vars: Record<string, string>) {
   const resetsAt = params.resetsAt ? fmtDate(params.resetsAt) : '';

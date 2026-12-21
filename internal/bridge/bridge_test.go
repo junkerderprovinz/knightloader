@@ -57,8 +57,8 @@ type fakeRemote struct {
 
 	containerAttempts int // every POST /api/containers, including the ones answered 401
 	containers        []containerUpload
-	// containerFails makes /api/containers answer like an instance without a
-	// JD backend.
+	// containerFails makes /api/containers answer like an instance that cannot
+	// open the container.
 	containerFails bool
 	// cookiePath is where the session cookie applies, the base path of a
 	// remote behind a proxy that mounts it under one.
@@ -125,7 +125,7 @@ func newFakeRemote(t *testing.T, locked bool, ids ...string) *fakeRemote {
 			return
 		}
 		if fails {
-			http.Error(w, "this container is encrypted, and only the headless JDownloader backend can open it; none is configured", http.StatusServiceUnavailable)
+			http.Error(w, "this container cannot be opened here", http.StatusUnprocessableEntity)
 			return
 		}
 		file, header, err := r.FormFile("file")
@@ -142,7 +142,7 @@ func newFakeRemote(t *testing.T, locked bool, ids ...string) *fakeRemote {
 		f.mu.Lock()
 		f.containers = append(f.containers, containerUpload{filename: header.Filename, data: data, pkg: r.FormValue("package")})
 		f.mu.Unlock()
-		writeJSON(w, map[string]any{"kind": "dlc", "handedTo": "jd", "expiresIn": 120})
+		writeJSON(w, map[string]any{"kind": "dlc", "links": 1})
 	})
 	mux.HandleFunc("POST /api/tasks/options", func(w http.ResponseWriter, r *http.Request) {
 		if !f.authorize(w, r) {
@@ -569,7 +569,7 @@ func TestAddContainerCnLSurfacesARemoteFailure(t *testing.T) {
 	b := newBridge(t, f, "")
 
 	if err := b.AddContainerCnL([]byte("payload"), "MySite"); err == nil {
-		t.Fatal("AddContainerCnL against a remote with no JD backend returned no error")
+		t.Fatal("AddContainerCnL against a remote that cannot open the container returned no error")
 	}
 }
 

@@ -157,7 +157,7 @@ async function videoSend(frameUrl, msg) {
 /** Adds the video to one instance, to download at once whatever the instance
  *  does with links added otherwise, pinned to yt-dlp, since everything the
  *  menu offers is yt-dlp's, also where the instance gives the host's links to
- *  JDownloader. A send that started rows says where they are, for the button
+ *  another backend. A send that started rows says where they are, for the button
  *  to follow. */
 async function postVideo(call, target, send) {
   const res = await call(

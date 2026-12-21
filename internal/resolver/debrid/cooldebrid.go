@@ -247,8 +247,8 @@ func (c *CoolDebrid) Account(ctx context.Context) (AccountInfo, error) {
 		info.Traffic.LimitBytes = int64(limit * mib)
 		info.Traffic.UsedBytes = int64(max(limit-left, 0) * mib)
 	}
-	// Once the links run out the day is spent, whatever bytes are left.
-	// JDownloader reads any count at or below zero that way.
+	// Once the links run out the day is spent, whatever bytes are left. Any
+	// count at or below zero reads that way.
 	linksLimit, _ := cooldebridNumber(d.LinksLimit)
 	if linksLeft, ok := cooldebridNumber(d.LinksRemaining); ok && linksLimit > 0 && linksLeft <= 0 {
 		info.Traffic.Unlimited = false

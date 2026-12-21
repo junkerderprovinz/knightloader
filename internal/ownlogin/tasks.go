@@ -70,12 +70,6 @@ func NewTasks(login *Login, eng Downloader, onUpdate func(taskID string, u core.
 }
 
 func (t *Tasks) run(ctx context.Context, taskID, link string, conns int) {
-	// A download routed here before the login went to JDownloader follows
-	// the login.
-	if t.login.Handed() {
-		t.handBack(taskID, t.cfg.Name+": the login is with JDownloader")
-		return
-	}
 	busy := 0
 	for {
 		direct, size, err := t.cfg.Unlock(ctx, taskID, link, func(d time.Duration) error {
@@ -86,7 +80,6 @@ func (t *Tasks) run(ctx context.Context, taskID, link string, conns int) {
 			// Pause and Remove set the task's state themselves.
 			return
 		case err == nil:
-			t.login.Worked()
 			t.handOn(ctx, taskID, link, direct, size, conns)
 			return
 		case t.cfg.Busy != nil && errors.Is(err, t.cfg.Busy) && busy < t.cfg.MaxBusy:
@@ -103,10 +96,7 @@ func (t *Tasks) run(ctx context.Context, taskID, link string, conns int) {
 	}
 }
 
-// fail reports err, unless the login went to JDownloader over it or before
-// it, which takes the download along. A pause between sign-ins the hoster
-// keeps asking for counts against nothing, since JDownloader would be asked
-// for the same.
+// fail reports err.
 func (t *Tasks) fail(taskID string, err error) {
 	// A pause the hoster asks of this one file is no failure of the login:
 	// the file is tried again once it is over. It is the account's quota,
@@ -116,20 +106,7 @@ func (t *Tasks) fail(taskID string, err error) {
 		t.onUpdate(taskID, core.Update{Status: core.StatusError, Err: err.Error(), Reason: core.ReasonLimit, Code: core.CodeQuotaUsed, Retry: pause.Wait})
 		return
 	}
-	reason := t.login.s.Reason(err)
-	if t.cfg.Busy == nil || !errors.Is(err, t.cfg.Busy) {
-		if t.login.Fail(err, reason) || t.login.Handed() && Unexplained(reason) {
-			t.handBack(taskID, err.Error())
-			return
-		}
-	}
-	t.onUpdate(taskID, core.Update{Status: core.StatusError, Err: err.Error(), Reason: reason})
-}
-
-// handBack hands the download to the next backend, which is JDownloader on
-// the login once the reconciler has given it there.
-func (t *Tasks) handBack(taskID, why string) {
-	t.onUpdate(taskID, core.Update{Status: core.StatusError, Err: why, Unsupported: true, Takeover: t.cfg.Name})
+	t.onUpdate(taskID, core.Update{Status: core.StatusError, Err: err.Error(), Reason: t.login.s.Reason(err)})
 }
 
 // handOn gives the link to the engine, on one connection for a small file.

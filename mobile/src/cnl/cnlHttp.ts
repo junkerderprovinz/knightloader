@@ -116,8 +116,8 @@ export function answerCnl(req: CnlRequest | number): CnlAnswer {
     case '/crossdomain.xml':
       return { reply: reply(200, CROSSDOMAIN, 'text/xml') };
     case '/flash/addcrypted':
-      // Sealed for JDownloader's own RSA key, so nothing but JDownloader opens it.
-      return { reply: reply(501, 'addcrypted needs JDownloader, the page has to use addcrypted2') };
+      // The first version carries a DLC, which the phone cannot open.
+      return { reply: reply(501, 'addcrypted (v1) is not available here; the site must use addcrypted2') };
   }
   if (!submits) return { reply: reply(404) };
 

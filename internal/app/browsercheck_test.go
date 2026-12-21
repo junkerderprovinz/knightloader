@@ -7,19 +7,17 @@ import (
 	"github.com/junkerderprovinz/knightloader/internal/confirm"
 	"github.com/junkerderprovinz/knightloader/internal/core"
 	"github.com/junkerderprovinz/knightloader/internal/httpx"
+	"github.com/junkerderprovinz/knightloader/internal/resolver/debrid"
 	"github.com/junkerderprovinz/knightloader/internal/resolver/filespace"
-	"github.com/junkerderprovinz/knightloader/internal/resolver/jd"
 	"github.com/junkerderprovinz/knightloader/internal/resolver/xfs/xfstest"
 )
 
-func TestABrowserCheckMovesTheDownloadToJDownloaderNamingTheHoster(t *testing.T) {
+func TestABrowserCheckMovesTheDownloadDownTheChainNamingTheHoster(t *testing.T) {
 	a := newCrawlApp(t, false)
-	a.Registry.Register(jd.Resolver{})
-	jd.SetKnownHosts([]string{"filespace.com"})
-	t.Cleanup(func() { jd.SetKnownHosts(nil) })
+	a.Registry.Register(debrid.Resolver{ServiceID: "zevera", Prio: 1, Hosts: map[string]bool{"filespace.com": true}})
 	task := &core.Task{ID: "1", URL: "https://filespace.com/k3m9x2p7q1ab", Resolver: filespace.Site.ID, Status: core.StatusRunning, Enabled: true}
 	useXFS(a, filespace.Site, "https://filespace.com", http.DefaultClient)
-	// Halted by hand, so the task moved on starts nowhere: no JD is set up here.
+	// Halted by hand, so the task moved on starts nowhere: no service is set up here.
 	// The schedule's first pass may still be due, and it keeps only a halt set
 	// by hand.
 	a.SetHalted(true)
@@ -32,11 +30,11 @@ func TestABrowserCheckMovesTheDownloadToJDownloaderNamingTheHoster(t *testing.T)
 	a.onUpdate(task.ID, core.Update{Status: core.StatusError, Err: "FileSpace asks for a browser check KnightLoader cannot pass",
 		Unsupported: true, BrowserCheck: "FileSpace"})
 	a.mu.Lock()
-	resolverID, check, takeover, failed := task.Resolver, task.BrowserCheck, task.Takeover, task.Status == core.StatusError
+	resolverID, check, failed := task.Resolver, task.BrowserCheck, task.Status == core.StatusError
 	a.mu.Unlock()
-	if resolverID != "jd" || check != "FileSpace" || takeover != "" || failed {
-		t.Errorf("task on %q naming the browser check of %q, takeover %q, failed %v; want it with JD, naming FileSpace",
-			resolverID, check, takeover, failed)
+	if resolverID != "zevera" || check != "FileSpace" || failed {
+		t.Errorf("task on %q naming the browser check of %q, failed %v; want it with the debrid service, naming FileSpace",
+			resolverID, check, failed)
 	}
 
 	a.mu.Lock()

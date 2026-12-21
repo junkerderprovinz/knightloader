@@ -1,6 +1,5 @@
 // Package schedule answers one question: at this moment, should the queue be
-// running, and how fast. It is KnightLoader's reading of JDownloader's Scheduler
-// extension, where a nightly window throttles or pauses downloads and the
+// running, and how fast. A nightly window throttles or pauses downloads and the
 // morning hands the line back.
 //
 // The evaluator is pure: a rule set plus a time.Time is the whole input. That is
@@ -77,9 +76,8 @@ const (
 	ActionQuiet Action = "quiet"
 
 	// ActionConfirm moves everything waiting in the link collector into the
-	// queue at Start, the way a nightly "add downloads" does in JDownloader. It
-	// is a moment rather than a window: End is ignored, and the row never
-	// changes the State that At reports.
+	// queue at Start. It is a moment rather than a window: End is ignored, and
+	// the row never changes the State that At reports.
 	ActionConfirm Action = "confirm"
 )
 

@@ -58,9 +58,9 @@ func TestStoreSyncAddedChangedRemoved(t *testing.T) {
 	}
 }
 
-// JD recomputes ExpiresAt on every list call, so without sameChallenge's
-// tolerance two polls milliseconds apart would read as changed from clock noise
-// and a caller would broadcast on every tick.
+// A source may recompute ExpiresAt on every list call, so without
+// sameChallenge's tolerance two polls milliseconds apart would read as changed
+// from clock noise and a caller would broadcast on every tick.
 func TestStoreSyncIgnoresSubSecondExpiresAtJitter(t *testing.T) {
 	s := NewStore()
 	base := time.Now()

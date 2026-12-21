@@ -34,7 +34,7 @@ func NewListener(adder Adder, port int) *Listener {
 
 // Listen starts the listener KL_CNL describes. KL_CNL=0 leaves it down, and
 // turning the switch on afterwards binds DefaultPort; any other number is the
-// port. A port that is taken, usually by a running JDownloader, is logged and
+// port. A port that is taken, usually by another downloader, is logged and
 // kept in Err rather than stopping the process.
 func Listen(adder Adder) *Listener {
 	port, atStart := portFromEnv(os.Getenv("KL_CNL"))

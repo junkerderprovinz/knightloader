@@ -37,7 +37,7 @@ const maxChecked = 50
 var (
 	ErrGone       = errors.New("alfafile: the file has been deleted or never existed")
 	ErrNoLogin    = errors.New("alfafile: no Alfafile login is stored")
-	ErrNotPremium = errors.New("alfafile: the login has no premium, and KnightLoader downloads Alfafile only on premium, leaving free downloads to JDownloader")
+	ErrNotPremium = errors.New("alfafile: the login has no premium, and KnightLoader downloads Alfafile only on premium")
 	ErrTraffic    = errors.New("alfafile: the account has no traffic left")
 	ErrBusy       = errors.New("alfafile: Alfafile says the file is unavailable for now")
 	// errExpired is a token the API does not take.

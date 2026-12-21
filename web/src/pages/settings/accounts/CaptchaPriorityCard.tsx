@@ -14,7 +14,7 @@ import { EmptyState, NumberInput, ToggleRow, type ButtonVerdict } from '../../..
 import { PriorityCard, PriorityLadder } from '../../../components/PriorityLadder';
 import { Tabs } from '../../../components/Tabs';
 import { TestButton } from '../../../components/TestButton';
-import { useDraft, useFeatures } from '../context';
+import { useDraft } from '../context';
 import { SettingRow, SubHead } from '../controls';
 
 // The captcha priority card orders the connected captcha accounts the way the
@@ -73,10 +73,6 @@ export function CaptchaPriorityCard({
 }) {
   const { t } = useT();
   const { cfg, patch } = useDraft();
-  const { features } = useFeatures();
-  // Without a JDownloader backend only the links KnightLoader downloads without
-  // it bring captchas, and the bubble says so.
-  const noJD = features.modules.find((m) => m.id === 'captcha')?.reasonCode === 'captchaNoJD';
 
   const order = cfg.captchaSolverOrder ?? [];
   const solvers = connectedSolvers(order, accounts, catalogue);
@@ -99,8 +95,7 @@ export function CaptchaPriorityCard({
       hint={[
         t('settings.modules.about.captcha'),
         t('settings.captcha.orderHint', { accounts: t('accounts.captcha.title') }),
-        noJD ? t('settings.modules.reason.captchaNoJD') : '',
-      ].join(' ').trim()}
+      ].join(' ')}
       intro={t('settings.captcha.orderIntro')}
     >
       <div data-new="priority-accounts">

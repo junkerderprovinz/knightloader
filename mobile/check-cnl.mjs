@@ -1,6 +1,6 @@
 // A page hands links to a downloader on the same phone by posting them to
-// 127.0.0.1:9666, and the app answers there as JDownloader and the instance's
-// own listener (internal/cnl) do: the probes a page sends before it shows its
+// 127.0.0.1:9666, and the app answers there as the instance's own listener
+// (internal/cnl) does: the probes a page sends before it shows its
 // button, the preflight Chrome asks for before a public page may reach the
 // phone, and the two submissions, plain and encrypted. A submission becomes
 // links waiting for a tap, never a download by itself, since any page may post.
@@ -141,7 +141,7 @@ expect('a plain submission in the query', answerCnl(cnlRequestOf(raw('POST', '/f
 expect('a submission without links', statusOf(answerCnl(post('/flash/add', { urls: 'nothing here' })).reply), 'HTTP/1.1 400 Bad Request');
 expect('a submission by GET', answerCnl(cnlRequestOf(raw('GET', '/flash/add?urls=https://a.example/1'))).submission, undefined);
 expect('a submission by GET is refused', statusOf(answerCnl(cnlRequestOf(raw('GET', '/flash/add?urls=https://a.example/1'))).reply), 'HTTP/1.1 405 Method Not Allowed');
-expect('the first version, sealed for JDownloader', statusOf(answerCnl(post('/flash/addcrypted', { crypted: 'abc' })).reply), 'HTTP/1.1 501 Not Implemented');
+expect('the first version, which carries a DLC', statusOf(answerCnl(post('/flash/addcrypted', { crypted: 'abc' })).reply), 'HTTP/1.1 501 Not Implemented');
 expect('another path', statusOf(answerCnl(cnlRequestOf(raw('GET', '/other'))).reply), 'HTTP/1.1 404 Not Found');
 
 if (problems.length) {

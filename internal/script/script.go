@@ -1,9 +1,9 @@
-// Package script runs small user-written JavaScript snippets on app events, in
-// the manner of JDownloader's Event Scripter. It hosts a goja VM
-// (ECMAScript 5.1 with much of ES6) and binds each script to one Trigger: a
-// task finishing or failing, the queue going idle, a link arriving, a package
-// finishing, an archive unpacking, a checksum mismatch, a reconnect, an
-// account lapsing, a captcha waiting, or a person pressing "run now".
+// Package script runs small user-written JavaScript snippets on app events. It
+// hosts a goja VM (ECMAScript 5.1 with much of ES6) and binds each script to
+// one Trigger: a task finishing or failing, the queue going idle, a link
+// arriving, a package finishing, an archive unpacking, a checksum mismatch, a
+// reconnect, an account lapsing, a captcha waiting, or a person pressing "run
+// now".
 //
 // Events arrive on a Bus (bus.go). internal/app publishes a Firing and the
 // Host subscribes in NewHost, so another consumer of the same events

@@ -1,6 +1,5 @@
-// Package resolver turns a pasted link into a downloadable target. Direct
-// URLs, premium hosters, debrid unlocks, yt-dlp and headless JD each
-// implement Resolver.
+// Package resolver turns a pasted link into a downloadable target. Direct URLs,
+// premium hosters, debrid unlocks, and yt-dlp each implement Resolver.
 package resolver
 
 import (
@@ -17,7 +16,7 @@ type Info struct {
 	ID   string `json:"id"`
 	Prio int    `json:"prio"`
 	// OwnLogin marks the priority card's row of a hoster login KnightLoader
-	// signs in with itself rather than through JDownloader.
+	// signs in with itself.
 	OwnLogin bool `json:"ownLogin,omitempty"`
 	// OwnHoster marks the row of one of KnightLoader's own hoster clients.
 	// The priority card leaves it out: a login for the hoster brings a row of
@@ -48,7 +47,7 @@ func SlotID(service, account string) string {
 
 // SplitSlot reads a slot id back into the pair SlotID built it from. An id
 // without a separator yields (id, ""), which covers default accounts and
-// resolvers that have no account at all (jd, ytdlp, direct, http, torrent).
+// resolvers that have no account at all (ytdlp, direct, http, torrent).
 func SplitSlot(id string) (service, account string) {
 	if i := strings.Index(id, AccountSep); i >= 0 {
 		return id[:i], id[i+len(AccountSep):]
@@ -77,9 +76,8 @@ type Result struct {
 	Headers     map[string]string
 	Size        int64
 	Connections int
-	// Available is set when resolving already produced an availability
-	// verdict, as JD's crawl of a link container does. Empty means nothing was
-	// learned, which is the normal case.
+	// Available is set when resolving already produced an availability verdict.
+	// Empty means nothing was learned, which is the normal case.
 	Available core.Availability
 }
 
@@ -90,9 +88,9 @@ type Resolver interface {
 	Resolve(ctx context.Context, req Request) (Result, error)
 }
 
-// Yielder is implemented by a backend whose Match leaves links it can fetch
-// to another backend, as yt-dlp leaves JDownloader's file hosters to it.
-// TakesPinned reports whether it fetches url for a link pinned to it.
+// Yielder is implemented by a backend whose Match leaves links it can fetch to
+// another backend, as yt-dlp leaves file hosters to their clients. TakesPinned
+// reports whether it fetches url for a link pinned to it.
 type Yielder interface {
 	TakesPinned(url string) bool
 }
@@ -142,9 +140,9 @@ type FolderLister interface {
 }
 
 // LoginHoster is a hoster's own client that downloads on the user's stored
-// login for that hoster. LoginHost names the host the login is stored under,
-// "" while the client downloads without one. The dispatcher ranks such a
-// client where a JDownloader login for the host would rank.
+// login for that hoster. LoginHost names the host the login is stored under, ""
+// while the client downloads without one. The dispatcher ranks such a client at
+// its login's row.
 type LoginHoster interface {
 	LoginHost() string
 }

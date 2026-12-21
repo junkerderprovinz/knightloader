@@ -2,7 +2,7 @@
 
 <!-- Written by scripts/hosterlist/gen.mjs from scripts/hosterlist/clients.json. Run it instead of editing this page. -->
 
-KnightLoader downloads from these 117 hosters with clients of its own and unlocks links through these 44 debrid services. A link to any other hoster goes to a debrid service that carries it, or to the headless JDownloader.
+KnightLoader downloads from these 117 hosters with clients of its own and unlocks links through these 44 debrid services. A link to any other hoster goes to a debrid service that carries it.
 
 ## Hosters
 

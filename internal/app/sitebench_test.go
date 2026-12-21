@@ -1,8 +1,8 @@
 package app
 
 // A service that switches off one site is still the best way to every other
-// site it carries. Benching its account for that would send every link it
-// could fetch to JDownloader's free mode for as long as the bench lasts.
+// site it carries. Benching its account for that would send every link it could
+// fetch to a free client for as long as the bench lasts.
 
 import (
 	"context"

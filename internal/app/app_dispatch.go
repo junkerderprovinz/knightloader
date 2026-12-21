@@ -33,7 +33,6 @@ import (
 	"github.com/junkerderprovinz/knightloader/internal/resolver/gigapeta"
 	"github.com/junkerderprovinz/knightloader/internal/resolver/hostheaders"
 	"github.com/junkerderprovinz/knightloader/internal/resolver/icerbox"
-	"github.com/junkerderprovinz/knightloader/internal/resolver/jd"
 	"github.com/junkerderprovinz/knightloader/internal/resolver/keep2share"
 	"github.com/junkerderprovinz/knightloader/internal/resolver/mega"
 	"github.com/junkerderprovinz/knightloader/internal/resolver/nexusmods"
@@ -57,8 +56,7 @@ import (
 
 // modeForLocked reports whether a task routed to resolverID goes out on an
 // account or anonymously. It labels the task, and premium only reads it to
-// keep a link off a free download (see freeLocked); the ranking is
-// jd.PriorityFor's. A plain file on an ordinary web server gets no label, since
+// keep a link off a free download (see freeLocked). A plain file on an ordinary web server gets no label, since
 // only hoster links are free or premium. Caller holds a.mu.
 func (a *App) modeForLocked(t *core.Task, resolverID string) core.DownloadMode {
 	if t == nil {
@@ -91,22 +89,10 @@ func (a *App) modeForLocked(t *core.Task, resolverID string) core.DownloadMode {
 		}
 		return core.ModeFree
 	}
-	if resolverID == "jd" {
-		// An active login on the sidecar is premium; JD knowing the host
-		// without one is free mode.
-		if jd.HostActive(host) {
-			return core.ModePremium
-		}
-		if jd.HostKnown(host) {
-			return core.ModeFree
-		}
-	}
 	return core.ModeUnknown
 }
 
-// dynamicPrio returns res's priority for this url. Usually that is the static
-// Info().Prio, but JD's priority depends on the host (see jd.PriorityFor), so
-// it is asked per URL.
+// dynamicPrio returns res's priority for this url.
 //
 // order is settings.Settings.ResolverOrder, the user's hand-arranged ranking,
 // and it wins outright; unnamed resolvers keep their automatic numbers, which
@@ -116,32 +102,7 @@ func (a *App) modeForLocked(t *core.Task, resolverID string) core.DownloadMode {
 // An order entry names a service and moves all of its account slots, so a
 // second key is not left behind at its automatic priority. An entry naming a
 // full slot id is honoured as written.
-//
-// One of KnightLoader's own clients that downloads for free never ranks below
-// JD's free mode, which fetches the same link but shows nobody its captchas.
-// The card has no row for such a client, so wherever an order puts it, nobody
-// placed it there.
 func dynamicPrio(res resolver.Resolver, url string, order []string) int {
-	prio := orderedPrio(res, url, order)
-	if freeOwnClient(res) && jd.LoginHost(url) == "" {
-		// On a tie the registry puts the client, with its higher priority,
-		// ahead of JD.
-		return max(prio, orderedPrio(jd.Resolver{}, url, order))
-	}
-	return prio
-}
-
-// freeOwnClient reports whether res is one of KnightLoader's own hoster
-// clients and is not downloading on a login.
-func freeOwnClient(res resolver.Resolver) bool {
-	if l, ok := res.(resolver.LoginHoster); ok && l.LoginHost() != "" {
-		return false
-	}
-	return ownHosterID(res.Info().ID)
-}
-
-// orderedPrio is dynamicPrio before it keeps a free own client above JD.
-func orderedPrio(res resolver.Resolver, url string, order []string) int {
 	id := res.Info().ID
 	switch id {
 	case hostheaders.ResolverID, remotefs.ResolverID:
@@ -153,25 +114,12 @@ func orderedPrio(res resolver.Resolver, url string, order []string) int {
 		// The fallback is last whatever an order entry says.
 		return res.Info().Prio
 	}
-	// A client of KnightLoader's own that downloads on the user's login ranks
-	// where JD would rank that login, at the login's row of the card. JD
-	// itself takes such a host without the login, and on a tie the registry
-	// puts the client, with its higher priority, first.
+	// A client that downloads on the user's login ranks at the login's row of
+	// the card, so the order decides whether a link to that host goes out on
+	// the login or through a debrid service that carries the host too.
 	if l, ok := res.(resolver.LoginHoster); ok {
 		if host := l.LoginHost(); host != "" {
-			prio, _ := loginPrio(order, host)
-			return prio
-		}
-	}
-	if id == "jd" {
-		// A connected hoster login is a row of its own on the priority card, so
-		// the order decides whether a link to that host goes out on the login
-		// or through a debrid service that carries the host too. The login's
-		// row wins over JD's own, which ranks JD for every other host.
-		if host := jd.LoginHost(url); host != "" {
-			if i := slices.IndexFunc(order, func(entry string) bool { return loginRowFor(entry, host) }); i >= 0 {
-				return orderBase - i
-			}
+			return loginPrio(order, host)
 		}
 	}
 	for i, want := range order {
@@ -186,9 +134,6 @@ func orderedPrio(res resolver.Resolver, url string, order []string) int {
 			}
 		}
 	}
-	if id == "jd" {
-		return jd.PriorityFor(url)
-	}
 	return res.Info().Prio
 }
 
@@ -196,17 +141,18 @@ func orderedPrio(res resolver.Resolver, url string, order []string) int {
 func loginRowID(host string) string { return "login:" + host }
 
 // loginPrio is where the links of host's login go: to the login's own row
-// in order, else to JD's, else to jd.ActiveLoginPrio. byJD is set when JD's
-// row decides.
-func loginPrio(order []string, host string) (prio int, byJD bool) {
+// in order, else to loginDefaultPrio.
+func loginPrio(order []string, host string) int {
 	if i := slices.IndexFunc(order, func(entry string) bool { return loginRowFor(entry, host) }); i >= 0 {
-		return orderBase - i, false
+		return orderBase - i
 	}
-	if i := slices.Index(order, "jd"); i >= 0 {
-		return orderBase - i, true
-	}
-	return jd.ActiveLoginPrio, false
+	return loginDefaultPrio
 }
+
+// loginDefaultPrio ranks a premium login the order does not name above every
+// debrid service, which the user pays for to reach hosters they have no
+// account at.
+const loginDefaultPrio = 60
 
 // loginRowFor reports whether an order entry is the login row for host, given
 // by its main domain. A login saved under an alias such as rg.to has its row
@@ -217,8 +163,8 @@ func loginRowFor(entry, host string) bool {
 }
 
 // orderBase is the priority of the first entry in a hand-arranged order; each
-// following entry gets one less. It is far above the automatic band (JD's
-// highest is 60), so a long list never mixes with it.
+// following entry gets one less. It is far above the automatic band, whose
+// highest is loginDefaultPrio, so a long list never mixes with it.
 const orderBase = 1000
 
 // rankedChain returns chain stably sorted by dynamicPrio, so resolvers
@@ -234,7 +180,7 @@ func rankedChain(chain []resolver.Resolver, url string, order []string) []resolv
 
 // ResolverPriority returns the order services are actually asked in, for the
 // priority card on the Accounts page. The registry's own order ignores the
-// hand-arranged order and JD's per-host boost, so it would show a ladder the
+// hand-arranged order and the login rows, so it would show a ladder the
 // downloader does not use.
 //
 // An empty host lists what the card orders: every registered service offCard
@@ -253,11 +199,9 @@ func (a *App) ResolverPriority(host string) []resolver.Info {
 	}
 	cfg := a.Settings.Get()
 	order := cfg.ResolverOrder
-	// rank is twice the priority, which leaves room to put a row just above
-	// another of the same priority.
 	type row struct {
 		info resolver.Info
-		rank int
+		prio int
 	}
 	var rows []row
 	seen := map[string]bool{}
@@ -273,28 +217,18 @@ func (a *App) ResolverPriority(host string) []resolver.Info {
 		// The service id, so a drag saves an order dynamicPrio matches.
 		info.ID = service
 		info.OwnHoster = ownHosterID(service)
-		rows = append(rows, row{info, 2 * prio})
+		rows = append(rows, row{info, prio})
 	}
 	if host == "" {
 		for _, l := range a.HosterLogins() {
 			if !l.Enabled {
 				continue
 			}
-			// Ranked where dynamicPrio sends the login's links: at its own row,
-			// else at JD's. A login the saved order does not name yet then sits
-			// right below JD, and saving the card as shown keeps its links there.
-			// A login KnightLoader signs in with itself is not JD's, and its
-			// resolver wins the tie, so its row goes right above.
+			// Ranked where dynamicPrio sends the login's links.
 			host := hostalias.Canonical(l.Host)
-			prio, byJD := loginPrio(order, host)
-			own := ownLogin(host) && !l.HandedOver
-			rank := 2 * prio
-			if byJD && own {
-				rank++
-			}
-			rows = append(rows, row{resolver.Info{ID: loginRowID(l.Host), Prio: jd.ActiveLoginPrio, OwnLogin: own}, rank})
+			rows = append(rows, row{resolver.Info{ID: loginRowID(l.Host), Prio: loginDefaultPrio, OwnLogin: ownLogin(host)}, loginPrio(order, host)})
 		}
-		sort.SliceStable(rows, func(i, j int) bool { return rows[i].rank > rows[j].rank })
+		sort.SliceStable(rows, func(i, j int) bool { return rows[i].prio > rows[j].prio })
 	}
 	out := make([]resolver.Info, len(rows))
 	for i, r := range rows {
@@ -304,15 +238,14 @@ func (a *App) ResolverPriority(host string) []resolver.Info {
 }
 
 // barredPastOff reports whether a resolver may not take over the link of a
-// switched-off backend ranked above it (see resolverForTaskLocked). JD and the
-// HTTP fallback claim any http link and yt-dlp any host that is not a file
-// hoster, so each would hand a video to JD or save a hoster's or a player's
-// page. A service that lists the host, such as a debrid account, may take the
+// switched-off backend ranked above it (see resolverForTaskLocked). The HTTP
+// fallback claims any http link and yt-dlp any host that is not a file
+// hoster, so each would save a hoster's or a player's page. A service that lists the host, such as a debrid account, may take the
 // link over, and so may the direct download: it claims only a path that ends
 // in a file extension, and it leaves file hosters and video sites alone (see
 // hostClaims).
 func barredPastOff(id string) bool {
-	return id == "jd" || id == "ytdlp" || id == "http"
+	return id == "ytdlp" || id == "http"
 }
 
 // offCard reports whether the priority card leaves a resolver out: a stored
@@ -428,7 +361,7 @@ func (a *App) resolverForTaskLocked(t *core.Task) resolver.Resolver {
 			return res
 		}
 	}
-	// A fallback may have recorded JD, yt-dlp or the HTTP fallback while a
+	// A fallback may have recorded yt-dlp or the HTTP fallback while a
 	// backend above it was switched off; that backend decides, not the fallback.
 	if t.Resolver != "" && !a.torrentOpenLocked(t) && a.routableForLocked(t.Resolver, t.URL) && !a.resolverOff(t.Resolver) &&
 		!a.freeRefusedLocked(t, t.Resolver) &&
@@ -480,13 +413,13 @@ func (a *App) chainFromLocked(t *core.Task, chain []resolver.Resolver) []resolve
 
 // rerankLocked reports whether a task's recorded backend is only a pick from
 // staging or an earlier run, which a usable debrid service ranked above it
-// overrules: JD or a debrid slot, with nothing fetched yet, and not where the
+// overrules: a debrid slot with nothing fetched yet, and not where the
 // chain led in this process. A yt-dlp row keeps its backend, since it is part
 // of what it is, and a torrent is placed by torrentOpenLocked. Caller holds
 // a.mu.
 func (a *App) rerankLocked(t *core.Task) bool {
 	service, _ := resolver.SplitSlot(t.Resolver)
-	if t.Resolver != "jd" && !isDebridService(service) {
+	if !isDebridService(service) {
 		return false
 	}
 	_, fell := a.fellBack[t.ID]
@@ -586,7 +519,7 @@ func (a *App) ResolverPinnable(resolverID string) error {
 type PinChoice struct {
 	ID string `json:"id"`
 	// Label is the service's name from the account catalogue, and empty for a
-	// backend the interface names itself, such as JDownloader.
+	// backend the interface names itself, such as yt-dlp.
 	Label string `json:"label,omitempty"`
 }
 
@@ -641,8 +574,8 @@ func (a *App) pinChoicesFor(url string, order []string) []PinChoice {
 //
 // A paused or requeued task would resume on the backend it started on and
 // pass the pin by, so a pin naming another backend takes it off that one
-// first: it drops its partial file, JD its package, and the task starts afresh
-// on the pinned backend.
+// first: it drops its partial file, and the task starts afresh on the pinned
+// backend.
 func (a *App) PinResolver(ids []string, resolverID string) error {
 	id := strings.TrimSpace(resolverID)
 	// Validated before any task is touched, so a refusal never leaves half a
@@ -710,8 +643,7 @@ func (a *App) leavesItsBackendLocked(t *core.Task) bool {
 }
 
 // leaveBackendLocked takes a stopped task off the backend it started on, as
-// PinResolver does: its partial file goes, JD's package too, and the task
-// starts afresh on another backend once the old one has let go. Caller holds
+// PinResolver does: its partial file goes, and the task starts afresh on another backend once the old one has let go. Caller holds
 // a.mu.
 func (a *App) leaveBackendLocked(t *core.Task) {
 	id, old := t.ID, a.backendFor(t.Resolver)
@@ -821,7 +753,7 @@ func (u *unusableConnection) params() map[string]string {
 
 // maxForcedDownloads bounds the pool forced tasks run in, on top of the
 // ordinary limit, so forcing a large selection does not open hundreds of
-// transfers (JDownloader's MaxForcedDownloads).
+// transfers.
 const maxForcedDownloads = 3
 
 // countStartLocked books a starting task into the right slot count, so the two
@@ -925,7 +857,7 @@ func (a *App) dispatchLocked() {
 		t.GaveUp = false
 		// Disabled and captcha-blocked tasks keep their place but do not start.
 		// A captcha-blocked task is normally active, not queued; this guards
-		// against a requeue handing JD the same link twice.
+		// against a requeue handing a backend the same link twice.
 		if !t.Enabled || a.captchaWaitingLocked(id) {
 			switch {
 			case HeldSpare(t):
@@ -982,7 +914,7 @@ func (a *App) dispatchLocked() {
 		if a.started[id] && a.leavesItsBackendLocked(t) {
 			if a.premiumHeldLocked(t) {
 				// Kept where it is rather than started over, so a login for
-				// JD's hoster resumes it.
+				// the hoster resumes it.
 				waiting[id] = core.WaitingPremium
 			} else {
 				a.leaveBackendLocked(t)
@@ -1196,9 +1128,8 @@ func (a *App) dispatchLocked() {
 		// The library counts a new download's seeding from nothing, and its
 		// targets with it.
 		t.SeedMark = core.SeedMark{}
-		// The backend the task leaves may still hold it, as JD keeps its
-		// download list across restarts, and would fetch the file a second
-		// time. The bytes it counted go with it. Nothing of this task runs
+		// The backend the task leaves may still hold it, as a debrid service
+		// keeps its transfer list, and would fetch the file a second time. The bytes it counted go with it. Nothing of this task runs
 		// there in this process, so the new start does not wait for it.
 		if prev != "" && prev != t.Resolver {
 			if old := a.backendFor(prev); old != be {
@@ -1462,17 +1393,13 @@ func (a *App) backendFor(resolverID string) backend {
 		return a.fichier
 	case a.hosters[resolverID].be != nil:
 		return a.hosters[resolverID].be
-	case resolverID == "jd" && a.jd != nil:
-		return a.jd
-	// JD and yt-dlp answer through the backend that started their downloads
-	// even while a rewire leaves them unwired, since the engine knows nothing
-	// of those transfers.
-	case resolverID == "jd" && a.jdRuns != nil:
-		return a.jdRuns
 	case resolverID == "torbox" && a.torbox != nil:
 		return a.torbox
 	case resolverID == "ytdlp" && a.ytdlp != nil:
 		return a.ytdlp
+	// yt-dlp answers through the backend that started its downloads even
+	// while a rewire leaves it unwired, since the engine knows nothing of
+	// those transfers.
 	case resolverID == "ytdlp" && a.ytdlpRuns != nil:
 		return a.ytdlpRuns
 	case resolverID == usenet.ResolverID:
@@ -1567,8 +1494,8 @@ func (a *App) onUpdate(id string, u core.Update) {
 		return
 	}
 	// The dispatcher decides what is running. A non-terminal update for a task
-	// that is not active is stale: JD's poller keeps reporting "running" for a
-	// moment after a pause. So is one that comes in while the app closes, when
+	// that is not active is stale: a backend's poller can keep reporting
+	// "running" for a moment after a pause. So is one that comes in while the app closes, when
 	// the engine pauses every transfer; saved, that pause would keep the task
 	// from coming back to the queue. Done and error are facts about the file
 	// and always apply.
@@ -1741,7 +1668,6 @@ func (a *App) onUpdate(id string, u core.Update) {
 	var named []taskCopy
 	if u.Status == core.StatusDone {
 		t.Online = core.AvailOnline
-		t.Takeover = ""
 		t.BrowserCheck = ""
 		t.Declined = nil
 		// A link check that answered while the download ran can have left a
@@ -1793,13 +1719,10 @@ func (a *App) onUpdate(id string, u core.Update) {
 	// it (see handOnLocked).
 	var fallbackTo backend
 	if u.Status == core.StatusError && u.Unsupported {
-		if u.Takeover != "" {
-			t.Takeover = u.Takeover
-		}
 		if u.BrowserCheck != "" {
 			t.BrowserCheck = u.BrowserCheck
 		}
-		if next := a.nextPastOwnFreeLocked(t); next != "" {
+		if next := a.nextResolverLocked(t); next != "" {
 			if u.Declined != nil {
 				t.Declined = u.Declined
 			}
@@ -1888,8 +1811,7 @@ func (a *App) onUpdate(id string, u core.Update) {
 			t.GaveUp = true
 			t.NextTry = time.Time{}
 		case t.Reason == core.ReasonCaptcha:
-			// Time does not answer a captcha, and headless JD may never offer
-			// it over the API at all.
+			// Time does not answer a captcha.
 			t.GaveUp = true
 			t.NextTry = time.Time{}
 		case t.Reason == core.ReasonDiskFull:
@@ -2043,24 +1965,6 @@ func (a *App) onUpdate(id string, u core.Update) {
 		log.Printf("stop mark reached at %s; the queue is halted", c.Name)
 		a.broadcastQueue()
 	}
-}
-
-// nextPastOwnFreeLocked is nextResolverLocked for a task that may be going to
-// JD with the login of a hoster KnightLoader signs in to itself: it skips that
-// hoster's free client, which would download a premium user's link for free.
-// Caller holds a.mu.
-func (a *App) nextPastOwnFreeLocked(t *core.Task) string {
-	next := a.nextResolverLocked(t)
-	for t.Takeover != "" && ownFreeID(next) {
-		passed := a.fellBack[t.ID]
-		if passed == nil {
-			passed = map[string]bool{}
-			a.fellBack[t.ID] = passed
-		}
-		passed[next] = true
-		next = a.nextResolverLocked(t)
-	}
-	return next
 }
 
 // handOnLocked queues t for the backend onUpdate has just recorded, as

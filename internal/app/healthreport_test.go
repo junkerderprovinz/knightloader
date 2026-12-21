@@ -15,12 +15,9 @@ import (
 	"github.com/junkerderprovinz/knightloader/internal/settings"
 )
 
-// newHealthApp is an app on a throwaway directory with no sidecar. KL_JD is
-// cleared, since two rows read it and a developer's running JD would change the
-// result.
+// newHealthApp is an app on a throwaway directory.
 func newHealthApp(t *testing.T) *App {
 	t.Helper()
-	t.Setenv("KL_JD", "")
 	a, err := New(t.TempDir())
 	if err != nil {
 		t.Fatal(err)
@@ -248,9 +245,8 @@ func TestTheTaskWalkCountsOneListOnce(t *testing.T) {
 	}
 }
 
-// The probe is shared, since a dead sidecar makes JDStatus take up to thirty
-// seconds and uncached scrapes would pile up. The task counts are a map walk
-// and are taken on every call.
+// The probe is shared, since uncached scrapes would pile up. The task counts
+// are a map walk and are taken on every call.
 func TestTheProbeIsSharedWhileTheCountsAreNot(t *testing.T) {
 	a := newHealthApp(t)
 
@@ -399,18 +395,12 @@ func TestAHaltedQueueIsNeverAFailure(t *testing.T) {
 	}
 }
 
-// Without KL_JD the sidecar rows read unused, not down.
-func TestTheSidecarRowsSayNotInUseRatherThanBroken(t *testing.T) {
+// A captcha row with nothing waiting reads healthy.
+func TestTheCaptchaRowReadsOKWhileNoCaptchaWaits(t *testing.T) {
 	a := newHealthApp(t)
 	for _, row := range a.HealthReport().Subsystems {
-		switch row.ID {
-		case SubsystemJD, SubsystemCaptcha:
-			if row.State != StateUnused {
-				t.Errorf("%s reads %q with KL_JD unset, want %q (detail %q)", row.ID, row.State, StateUnused, row.Detail)
-			}
-			if row.Remedy != "" {
-				t.Errorf("%s offers the remedy %q for a part nobody set up", row.ID, row.Remedy)
-			}
+		if row.ID == SubsystemCaptcha && (row.State != StateOK || row.Remedy != "") {
+			t.Errorf("the captcha row reads %q with remedy %q, want %q and none", row.State, row.Remedy, StateOK)
 		}
 	}
 }

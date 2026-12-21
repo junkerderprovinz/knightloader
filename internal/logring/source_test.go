@@ -35,8 +35,6 @@ func TestSourceOfReadsTheBeginningOfTheLine(t *testing.T) {
 		{"2026/09/08 14:18:22 checksum big.mkv: bad hash", "checksum"},
 		{"2026/09/08 14:18:22 crawl https://x: refused", "crawl"},
 		{"2026/09/08 14:18:22 following https://a, https://b", "feed"},
-		{"2026/09/08 14:18:22 jd: container crawl had not settled", "JD"},
-		{"2026/09/08 14:18:22 KL_JD set but JD unreachable", "JD"},
 		// A line about a task that does not start with the word is filed
 		// under nothing: the source is read off the beginning of the line.
 		{"2026/09/08 14:18:22 reconnect after task 00112233445566aa hit a limit", ""},
@@ -66,9 +64,9 @@ func TestSourcesIsACopy(t *testing.T) {
 }
 
 // A task id is sixteen hex characters and so is half of what this app logs: a
-// truncated checksum, a torrent infohash, the first block of a JD package
-// uuid. Matching the shape alone would file all of them under whichever
-// download shared the digits.
+// truncated checksum, a torrent infohash, the first block of a uuid.
+// Matching the shape alone would file all of them under whichever download
+// shared the digits.
 func TestTaskIDIsAnchoredToTheWord(t *testing.T) {
 	const id = "00112233445566aa"
 	found := []string{

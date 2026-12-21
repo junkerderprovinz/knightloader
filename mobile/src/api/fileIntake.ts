@@ -32,8 +32,7 @@ interface ContainerAnswer {
   kind: string;
   links?: number;
   created?: Staged[];
-  handedTo?: 'jd' | 'usenet';
-  expiresIn?: number;
+  handedTo?: 'usenet';
   service?: string;
   own?: boolean;
 }
@@ -41,7 +40,6 @@ interface ContainerAnswer {
 /** What became of a file, kept structured so the line follows a language change. */
 export type Outcome =
   | { file: string; kind: 'container-staged'; links: number; created: number; pkg: string }
-  | { file: string; kind: 'container-handed'; expiresIn: number }
   | { file: string; kind: 'nzb-sent'; service: string; own: boolean }
   | { file: string; kind: 'torrent-staged'; pkg: string }
   | { file: string; kind: 'torrent-held'; reason: string }
@@ -160,7 +158,6 @@ export async function sendFile(
   }
   try {
     const r = await uploadContainer(conn, base, name, data, pkg);
-    if (r.handedTo === 'jd') return { file: name, kind: 'container-handed', expiresIn: r.expiresIn ?? 0 };
     if (r.handedTo === 'usenet') return { file: name, kind: 'nzb-sent', service: r.service ?? '', own: !!r.own };
     const created = r.created ?? [];
     // Read from the tasks, since a Packagizer rule may have renamed the package.
@@ -179,7 +176,7 @@ export async function sendFile(
 
 // The upload refusals the server sends with a code, worded as the web words them.
 const REFUSALS: Partial<Record<string, TranslationKey>> = {
-  noJD: 'addFile.noJD',
+  containerUnreadable: 'addFile.cannotOpen',
   noUsenet: 'addFile.noUsenet',
 };
 
@@ -208,8 +205,6 @@ export function outcomeText(t: T, o: Outcome): { text: string; tone: 'ok' | 'mut
         text: o.own ? t('addFile.usenetOwn', { file: o.file }) : t('addFile.usenet', { file: o.file, service: o.service }),
         tone: 'muted',
       };
-    case 'container-handed':
-      return { text: t('addFile.handed', { file: o.file, n: o.expiresIn }), tone: 'muted' };
     case 'torrent-duplicate':
       return { text: t('addFile.torrentDuplicate', { file: o.file }), tone: 'muted' };
     case 'torrent-held':

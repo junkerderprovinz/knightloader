@@ -39,7 +39,7 @@ const captchaCode = 12
 var (
 	ErrGone       = errors.New("nitroflare: the file has been deleted or never existed")
 	ErrNoLogin    = errors.New("nitroflare: no Nitroflare login is stored")
-	ErrNotPremium = errors.New("nitroflare: the login has no premium, and KnightLoader downloads Nitroflare only on premium, leaving free downloads to JDownloader")
+	ErrNotPremium = errors.New("nitroflare: the login has no premium, and KnightLoader downloads Nitroflare only on premium")
 	ErrTraffic    = errors.New("nitroflare: the account has no traffic left for today")
 	// errCaptchaRefused is the API turning the captcha's answer down, or
 	// asking for another right after taking one.

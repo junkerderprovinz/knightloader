@@ -1,5 +1,4 @@
 import type {
-  CaptchaAbortScope,
   CaptchaChallenge,
   CaptchaTestResult,
   ExtractJob,
@@ -481,13 +480,13 @@ export async function fetchSpeed(conn: ServerConnection, signal?: AbortSignal): 
   return (await request<{ speed?: number }>(conn, '/api', '/queue/counters', { signal })).speed ?? 0;
 }
 
-/** Has the instance ask JD now instead of at its next check. */
+/** Has the instance look for captchas now instead of at its next check. */
 export async function refreshCaptchas(conn: ServerConnection): Promise<CaptchaChallenge[]> {
   return (await request<CaptchaChallenge[] | null>(conn, '/api', '/captcha/refresh', { method: 'POST', body: '{}' })) ?? [];
 }
 
-/** stillValid is JD's verdict on whether the answer arrived in time; trust it
- *  over the countdown on screen. */
+/** stillValid says whether the answer arrived in time; trust it over the
+ *  countdown on screen. */
 export async function answerCaptcha(
   conn: ServerConnection,
   id: string,
@@ -499,12 +498,9 @@ export async function answerCaptcha(
   });
 }
 
-/** Gives up on one challenge. JD keeps the blacklist for the two wider scopes. */
-export async function skipCaptcha(conn: ServerConnection, id: string, scope: CaptchaAbortScope): Promise<void> {
-  await request(conn, '/api', `/captcha/${encodeURIComponent(id)}/skip`, {
-    method: 'POST',
-    body: JSON.stringify({ scope }),
-  });
+/** Gives up on one challenge. */
+export async function skipCaptcha(conn: ServerConnection, id: string): Promise<void> {
+  await request(conn, '/api', `/captcha/${encodeURIComponent(id)}/skip`, { method: 'POST', body: '{}' });
 }
 
 /** Tells the instance this phone could not load widget challenge `id`, so its

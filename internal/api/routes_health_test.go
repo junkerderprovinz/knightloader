@@ -16,8 +16,6 @@ import (
 // /api/health attached, plus a switch for the metrics module.
 func healthServer(t *testing.T, metrics bool) (*app.App, *httptest.Server) {
 	t.Helper()
-	// No sidecar, so the rows that read KL_JD answer the same everywhere.
-	t.Setenv("KL_JD", "")
 	a := testApp(t)
 	s := settings.Defaults()
 	s.DownloadDir = t.TempDir()

@@ -110,8 +110,6 @@ var groupRefused = []string{
 	"POST /api/folders",
 	"GET /api/fileowner",
 	"POST /api/fileowner/check",
-	"GET /api/jd/update",
-	"POST /api/jd/update",
 	"POST /api/jdimport/apply",
 	"POST /api/jdimport/read",
 	"GET /api/options",
@@ -119,8 +117,6 @@ var groupRefused = []string{
 	"POST /api/reconnect",
 	"POST /api/reconnect/import",
 	"GET /api/reconnect/router",
-	"GET /api/resolvers/jd",
-	"POST /api/resolvers/jd/setup",
 	"GET /api/resolvers/priority",
 	"POST /api/resolvers/priority",
 	"GET /api/rules/grammar",
@@ -233,7 +229,6 @@ var groupRefused = []string{
 	// starting or stopping an unpacking, and the web interface's own captcha
 	// calls.
 	"POST /api/containers",
-	"GET /api/containers/relay/{token}",
 	"POST /api/torrents/parse",
 	"DELETE /api/history",
 	"GET /api/history",

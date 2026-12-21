@@ -47,8 +47,8 @@ func (*DebridItalia) Label() string { return "DebridItalia" }
 // blocks further requests for an hour, so waiting for a slot costs less.
 const debriditaliaPerMinute = 30
 
-// debriditaliaShared paces every client together: JD applies the limit to the
-// whole domain, and the app builds a fresh client for each account check.
+// debriditaliaShared paces every client together: the limit holds for the whole
+// domain, and the app builds a fresh client for each account check.
 var debriditaliaShared = &debriditaliaPacer{window: time.Minute, max: debriditaliaPerMinute}
 
 // debriditaliaPacer lets at most max calls start within any window.
@@ -194,7 +194,7 @@ func (d *DebridItalia) Unlock(ctx context.Context, link string) (Direct, error) 
 		return Direct{}, errors.New("debriditalia: unreadable answer to generate")
 	}
 	// The file name at the end of the path may come with its spaces unescaped,
-	// which JD accepts, so the engine is handed the escaped form.
+	// so the engine is handed the escaped form.
 	return Direct{URL: u.String()}, nil
 }
 
@@ -204,8 +204,7 @@ var (
 )
 
 // check reads the account answer: a status of valid, expired or invalid, and
-// the premium expiry. JD takes an expired account as a correct login, and so
-// does check.
+// the premium expiry. An expired account is still a correct login.
 func (d *DebridItalia) check(ctx context.Context) (string, time.Time, error) {
 	body, err := d.call(ctx, url.Values{"check": {"on"}}, true)
 	if err != nil {

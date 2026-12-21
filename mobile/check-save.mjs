@@ -24,7 +24,6 @@ expect('a finished file', save.canSave(task({})), true);
 expect('a download still running', save.canSave(task({ status: 'running' })), false);
 expect('a torrent of several files saves them all', [save.canSave(task({ torrentFileCount: 3 })), save.isFileSet(task({ torrentFileCount: 3 }))], [true, true]);
 expect('a torrent of one file', save.canSave(task({ torrentFileCount: 1 })), true);
-expect('a file on a JDownloader elsewhere', save.canSave(task({ resolver: 'jd' })), false);
 expect('a link never resolved', save.canSave(task({ name: 'https://host.example/f' })), false);
 expect('the name on the phone is the file name', save.saveName(task({ name: 'Season 1/e01.mkv' })), 'e01.mkv');
 expect('a type keeps no parameters', save.saveType('text/plain; charset=utf-8'), 'text/plain');

@@ -1,128 +1,84 @@
 package app
 
-// Native hoster logins, backed by internal/hosterauth's reconciler. Each App's
-// Reconciler lives in a package-level map; entries are never removed, which is
-// harmless because production runs a single App.
+// Hoster logins, kept by internal/hosterauth and signed in with by
+// KnightLoader's own hoster clients. Each App's Logins lives in a
+// package-level map; entries are never removed, which is harmless because
+// production runs a single App.
 
 import (
 	"context"
 	"errors"
-	"log"
-	"os"
+	"slices"
 	"strings"
 	"sync"
 
-	"github.com/junkerderprovinz/knightloader/internal/accounts"
 	"github.com/junkerderprovinz/knightloader/internal/hostalias"
 	"github.com/junkerderprovinz/knightloader/internal/hosterauth"
-	jdresolver "github.com/junkerderprovinz/knightloader/internal/resolver/jd"
 )
 
 var (
 	hostAuthMu  sync.Mutex
-	hostAuthReg = map[*App]*hosterauth.Reconciler{}
+	hostAuthReg = map[*App]*hosterauth.Logins{}
 )
 
-// hosterAuth returns this App's Reconciler, building it on first use.
-func (a *App) hosterAuth() *hosterauth.Reconciler {
+// ErrNoClient refuses a login for a hoster KnightLoader has no client for.
+var ErrNoClient = errors.New("KnightLoader has no client for this hoster, so a login there would not be used; a debrid service that carries it fetches its links")
+
+// hosterAuth returns this App's Logins, building them on first use.
+func (a *App) hosterAuth() *hosterauth.Logins {
 	hostAuthMu.Lock()
 	defer hostAuthMu.Unlock()
 	if r, ok := hostAuthReg[a]; ok {
 		return r
 	}
-	// KL_JD is read on every pass, so a changed variable or a JD that comes up
-	// later is picked up without a restart.
-	r := hosterauth.NewReconciler(hosterauth.NewStore(a.Accounts), func() string { return os.Getenv("KL_JD") })
+	r := hosterauth.NewLogins(hosterauth.NewStore(a.Accounts))
 	// hosterauth files credentials under the "hosterauth" service with the host
 	// as account, the same key accountEnabled uses, so this is the same switch
 	// as every other account's.
 	r.Enabled = func(host string) bool { return a.accountEnabled(hosterauth.Service, host) }
-	// A login JD has just confirmed may be the way down a link held for
-	// premium only was waiting for, and until JD's hoster list is first read
-	// every link JD would fetch is held.
-	r.Reconciled = a.refreshPremiumHolds
 	r.Own = a.ownLoginState
 	hostAuthReg[a] = r
 	return r
 }
 
-// StartHosterAuth starts the loop that keeps the JD sidecar's account list in
-// step with the stored logins (see hosterauth.Reconciler.Run). It runs through
-// a.spawn so Close waits for it.
-func (a *App) StartHosterAuth() {
-	a.spawn(func() { a.hosterAuth().Run(a.ctx) })
-	a.spawn(a.watchXFSLogins)
-}
-
-// HosterHosts lists the hosts the "add a login" picker offers. Debrid services
-// are left out because KnightLoader speaks to each of them itself, on the
-// debrid card, and a login handed to JD would route the same service a second
-// way. Offline hosters are left out too (app_offlinehosters.go), and so is
-// every host that keeps no files (pickerLeftOut), needs no login
-// (pickerDropped) or is no domain, such as JD's genericusenet. A host
-// KnightLoader has a client for goes by that client's name.
-func (a *App) HosterHosts(ctx context.Context) []hosterauth.Host {
-	skip := debridServiceDomains()
+// HosterHosts lists the hosts the "add a login" picker offers: every hoster
+// KnightLoader signs in to with a client of its own, by that client's name,
+// but the offline ones (app_offlinehosters.go).
+func (a *App) HosterHosts() []hosterauth.Host {
 	names := a.hosterNames()
-	all := a.hosterAuth().Hosts(ctx)
-	out := make([]hosterauth.Host, 0, len(all))
-	for _, h := range all {
-		key := serviceKey(h.ID)
-		if key == "" || skip[key] || multihostersLeftOut[key] || pickerLeftOut[key] || droppedFromPicker(key) || a.hiddenOffline(key) {
+	var out []hosterauth.Host
+	for _, h := range ownLoginHosts() {
+		if a.hiddenOffline(h) {
 			continue
 		}
-		if name := hostName(key, names); name != "" {
-			h.Label = name
+		label := names[h]
+		if label == "" {
+			label = h
 		}
-		out = append(out, h)
+		out = append(out, hosterauth.Host{ID: h, Label: label})
 	}
+	slices.SortFunc(out, func(x, y hosterauth.Host) int {
+		return strings.Compare(strings.ToLower(x.Label), strings.ToLower(y.Label))
+	})
 	return out
 }
 
-// serviceKey normalises a hostname for comparison and drops a leading "www.",
-// so the catalogue's www.premiumize.me matches JD's premiumize.me. It is kept
-// apart from normaliseIconHost because www and the bare domain can serve
-// different icons.
-func serviceKey(s string) string {
-	return strings.TrimPrefix(normaliseIconHost(s), "www.")
-}
-
-// debridServiceDomains returns each catalogue debrid service's domain, taken
-// from its WhereURL and Domain so there is no second list to keep in sync.
-func debridServiceDomains() map[string]bool {
-	out := map[string]bool{}
-	for _, svc := range accounts.Catalogue {
-		if svc.Group != accounts.GroupDebrid {
-			continue
-		}
-		for _, u := range []string{svc.WhereURL, svc.Domain} {
-			if h := serviceKey(u); h != "" {
-				out[h] = true
-			}
-		}
-	}
-	return out
-}
-
-// HosterLogins lists every stored hoster login with its sync status against
-// JD, never the password.
+// HosterLogins lists every stored hoster login with its state, never the
+// password.
 func (a *App) HosterLogins() []hosterauth.LoginState {
 	return a.hosterAuth().States()
 }
 
-// SetHosterLogin stores one host's login and reconciles in the background, so
-// the row's status reflects the save right away.
+// SetHosterLogin stores one host's login and hands it to the client that
+// signs in with it.
 func (a *App) SetHosterLogin(host, username, password string) error {
-	r := a.hosterAuth()
-	if err := r.SetLogin(host, username, password); err != nil {
+	if !ownLogin(host) {
+		return ErrNoClient
+	}
+	if err := a.hosterAuth().SetLogin(host, username, password); err != nil {
 		return err
 	}
 	a.ownLoginChanged(host)
-	a.spawn(func() {
-		if _, err := r.Reconcile(a.ctx); err != nil {
-			log.Printf("hosterauth: reconcile after save failed: %v", err)
-		}
-	})
 	return nil
 }
 
@@ -141,8 +97,7 @@ func (a *App) SaveHosterLogin(ctx context.Context, host, username, password, cod
 		}
 		return a.hosterLoginRow(host), nil
 	}
-	r := a.hosterAuth()
-	if err := r.SetLogin(host, username, password); err != nil {
+	if err := a.hosterAuth().SetLogin(host, username, password); err != nil {
 		return hosterauth.LoginState{}, err
 	}
 	a.syncOwnLogins(own.site)
@@ -152,11 +107,6 @@ func (a *App) SaveHosterLogin(ctx context.Context, host, username, password, cod
 		own.be.Check(ctx)
 	}
 	a.refreshPremiumHolds()
-	a.spawn(func() {
-		if _, err := r.Reconcile(a.ctx); err != nil {
-			log.Printf("hosterauth: reconcile after save failed: %v", err)
-		}
-	})
 	return a.hosterLoginRow(host), nil
 }
 
@@ -171,45 +121,26 @@ func (a *App) hosterLoginRow(host string) hosterauth.LoginState {
 	return hosterauth.LoginState{Host: host}
 }
 
-// SetHosterLoginEnabled switches one host's login on or off and reconciles in
-// the background. Off removes the account from JD but keeps the credential
-// here, so switching it back on needs no password.
+// SetHosterLoginEnabled switches one host's login on or off. Off keeps the
+// credential, so switching it back on needs no password.
 func (a *App) SetHosterLoginEnabled(host string, enabled bool) error {
-	r := a.hosterAuth()
 	if host = strings.ToLower(strings.TrimSpace(host)); host == "" {
 		return errors.New("hosterauth: host is required")
 	}
 	host = strings.TrimPrefix(host, "www.")
 	a.SetAccountEnabled(hosterauth.Service, host, enabled)
-	if !enabled {
-		// Reconcile only updates hosts it still has state for, and a disabled
-		// host has none, so it is taken out of routing here.
-		jdresolver.SetHostActive(host, false)
-	}
 	a.ownLoginChanged(host)
-	a.spawn(func() {
-		if _, err := r.Reconcile(a.ctx); err != nil {
-			log.Printf("hosterauth: reconcile after enable/disable failed: %v", err)
-		}
-	})
 	return nil
 }
 
-// RemoveHosterLogin deletes one host's login and reconciles in the background
-// so JD drops its copy too.
+// RemoveHosterLogin deletes one host's login.
 func (a *App) RemoveHosterLogin(host string) error {
-	r := a.hosterAuth()
-	if err := r.RemoveLogin(host); err != nil {
+	if err := a.hosterAuth().RemoveLogin(host); err != nil {
 		return err
 	}
 	if ownSite(host) {
 		a.forgetOwnSession(hostalias.Canonical(host))
 	}
 	a.ownLoginChanged(host)
-	a.spawn(func() {
-		if _, err := r.Reconcile(a.ctx); err != nil {
-			log.Printf("hosterauth: reconcile after remove failed: %v", err)
-		}
-	})
 	return nil
 }

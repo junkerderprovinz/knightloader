@@ -123,7 +123,7 @@ describe('the Components card logic', () => {
   it('leads a release to the newest one and a stamp nowhere', () => {
     expect(numberLink({ version: 'v2.9.4', repoUrl: 'https://x/y' })).toEqual({ shown: '2.9.4', released: true, href: 'https://x/y/releases/latest' });
     expect(numberLink({ version: 'dev', repoUrl: 'https://x/y' })).toEqual({ shown: 'dev', released: false });
-    expect(numberLink({ version: '50123', releasePage: 'https://jdownloader.org/' }).href).toBe('https://jdownloader.org/');
+    expect(numberLink({ version: '7.1', releasePage: 'https://ffmpeg.org/download.html' }).href).toBe('https://ffmpeg.org/download.html');
   });
 });
 

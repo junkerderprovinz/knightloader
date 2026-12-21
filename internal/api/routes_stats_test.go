@@ -99,7 +99,7 @@ func TestTheCurveIsBoundedAndGapFree(t *testing.T) {
 func TestAFinishedDownloadLandsInTodaysBucketAndInThisMonths(t *testing.T) {
 	t.Parallel()
 	a, srv := statsServer(t)
-	statsFetched(t, a, "one", "host.example", "jd", 4096)
+	statsFetched(t, a, "one", "host.example", "ytdlp", 4096)
 
 	var got volumeStats
 	if code := getJSON(t, srv.URL+"/api/stats/volume", &got); code != http.StatusOK {
@@ -109,8 +109,8 @@ func TestAFinishedDownloadLandsInTodaysBucketAndInThisMonths(t *testing.T) {
 	if today.Bytes != 4096 || today.Count != 1 {
 		t.Errorf("today = %d bytes over %d downloads, want 4096 over 1", today.Bytes, today.Count)
 	}
-	if today.ByHost["host.example"] != 4096 || today.ByResolver["jd"] != 4096 {
-		t.Errorf("today's splits are %v and %v, want 4096 under host.example and under jd", today.ByHost, today.ByResolver)
+	if today.ByHost["host.example"] != 4096 || today.ByResolver["ytdlp"] != 4096 {
+		t.Errorf("today's splits are %v and %v, want 4096 under host.example and under ytdlp", today.ByHost, today.ByResolver)
 	}
 	if month := got.Months[len(got.Months)-1]; month.Bytes != 4096 {
 		t.Errorf("this month = %d bytes, want the same download's 4096", month.Bytes)

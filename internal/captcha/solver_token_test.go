@@ -175,7 +175,7 @@ func TestNeitherProviderIsSentAnHCaptcha(t *testing.T) {
 	}
 }
 
-// JD always writes the page's scheme and host as contextUrl, so a payload
+// A source always writes the page's scheme and host as contextUrl, so a payload
 // without the full address still names the site.
 func TestATokenTaskFallsBackToTheContextURL(t *testing.T) {
 	typ, f, err := tokenTask(widgetChallenge(WidgetPayload{Vendor: VendorRecaptcha, SiteKey: "k", ContextURL: "https://host.example"}))

@@ -2,12 +2,11 @@
 // the encrypted DLC, CCF and RSDF formats.
 //
 // Plain lists, RSDF and CCF are decoded here, since the keys of the last two
-// are built into every program that reads them. A .dlc is opened with a key
-// the DLC service hands to registered clients, and KnightLoader has its own,
-// which only official builds carry (see dlc.go). Links never asks the service;
-// Open does. For a DLC that does not open, and an RSDF or CCF that will not
-// decode, this package returns ErrNeedsBackend, and the caller hands the bytes
-// to the bundled headless JDownloader.
+// are fixed by the formats. A .dlc is opened with a key the DLC service hands
+// to registered clients, and KnightLoader has its own, which only official
+// builds carry (see dlc.go). Links never asks the service; Open does. For a
+// DLC that does not open, and an RSDF or CCF that will not decode, this
+// package returns ErrCannotOpen with the reason.
 package container
 
 import (
@@ -33,11 +32,9 @@ const (
 	KindUnknown Kind = "unknown"
 )
 
-// ErrNeedsBackend means the container is encrypted in a way this package
-// cannot open, and the caller should hand the bytes to the JDownloader backend
-// rather than report a failure. For an RSDF or CCF it wraps the reason the
-// local decoding failed.
-var ErrNeedsBackend = errors.New("KnightLoader cannot open this container")
+// ErrCannotOpen means the container is encrypted in a way this package
+// cannot open. It wraps the reason the decoding failed.
+var ErrCannotOpen = errors.New("KnightLoader cannot open this container")
 
 // ErrEmpty is a container with nothing usable in it, kept apart from a parse
 // failure because the fix is different.
@@ -87,7 +84,7 @@ func Detect(name string, data []byte) Kind {
 }
 
 // Links returns the links in a plain list, an RSDF or a CCF. For a DLC, or an
-// RSDF or CCF it cannot decode, it returns ErrNeedsBackend, and for anything
+// RSDF or CCF it cannot decode, it returns ErrCannotOpen, and for anything
 // unrecognised an error naming the file.
 func Links(name string, data []byte) ([]string, error) {
 	if len(data) == 0 {
@@ -107,11 +104,11 @@ func Links(name string, data []byte) ([]string, error) {
 		if err := ValidateDLC(data); err != nil {
 			return nil, err
 		}
-		return nil, ErrNeedsBackend
+		return nil, ErrCannotOpen
 	case KindRSDF:
 		links, err := DecodeRSDF(data)
 		if err != nil {
-			return nil, fmt.Errorf("%w: %w", ErrNeedsBackend, err)
+			return nil, fmt.Errorf("%w: %w", ErrCannotOpen, err)
 		}
 		return links, nil
 	case KindCCF:
@@ -120,7 +117,7 @@ func Links(name string, data []byte) ([]string, error) {
 			return nil, err
 		}
 		if err != nil {
-			return nil, fmt.Errorf("%w: %w", ErrNeedsBackend, err)
+			return nil, fmt.Errorf("%w: %w", ErrCannotOpen, err)
 		}
 		return links, nil
 	default:

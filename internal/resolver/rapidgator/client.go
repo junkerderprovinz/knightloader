@@ -28,7 +28,7 @@ const maxBody = 2 << 20
 var (
 	ErrGone       = errors.New("rapidgator: the file has been deleted or never existed")
 	ErrNoLogin    = errors.New("rapidgator: no Rapidgator login is stored")
-	ErrNotPremium = errors.New("rapidgator: the login has no premium, and KnightLoader downloads Rapidgator only on premium, leaving free downloads to JDownloader")
+	ErrNotPremium = errors.New("rapidgator: the login has no premium, and KnightLoader downloads Rapidgator only on premium")
 	ErrTraffic    = errors.New("rapidgator: the account has no traffic left")
 	ErrDenied     = errors.New("rapidgator: Rapidgator refuses downloads from this address")
 	// ErrBusy is Rapidgator asking for a pause after too many sign-ins.

@@ -32,7 +32,6 @@ import (
 
 func init() {
 	diagCPUWindow = 100 * time.Millisecond
-	diagProbeTimeout = 500 * time.Millisecond
 }
 
 // bundleMember is one file of the zip as a person reads it: a profile is

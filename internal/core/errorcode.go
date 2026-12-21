@@ -25,7 +25,7 @@ const (
 	// CodeLimit is a used-up allowance. ReasonLimit.
 	CodeLimit ErrorCode = "limit"
 	// CodeQuotaUsed is the download volume of an account used up: a debrid
-	// service's, or that of the hoster login JDownloader would have used.
+	// service's, or that of the hoster login an own client used.
 	// Params: "host", the file hoster; "service", the debrid service, absent
 	// for the hoster's own login; "resetsAt", RFC3339, where the service says
 	// when the volume comes back. ReasonLimit.
@@ -82,17 +82,15 @@ const (
 	// CodeDebridImport is a download an earlier version imported from a debrid
 	// account, which nothing fetches any more. No Reason.
 	CodeDebridImport ErrorCode = "debridImport"
-	CodeCaptcha      ErrorCode = "captcha"   // ReasonCaptcha
-	CodeCancelled    ErrorCode = "cancelled" // ReasonCancelled
+	// CodeBackendRetired is a download an earlier version handed to a backend
+	// this version does not ship. A retry routes it afresh. No Reason.
+	CodeBackendRetired ErrorCode = "backendRetired"
+	CodeCaptcha        ErrorCode = "captcha"   // ReasonCaptcha
+	CodeCancelled      ErrorCode = "cancelled" // ReasonCancelled
 	// CodeCaptchaPhone is a Cloudflare Turnstile one of KnightLoader's own
 	// clients asked for and nobody answered in time. Only the phone app and
 	// the captcha accounts can answer one. ReasonCaptcha.
 	CodeCaptchaPhone ErrorCode = "captchaPhone"
-	// CodeJDCaptcha is a captcha JDownloader asked for and gave up on. The
-	// headless JDownloader KnightLoader starts passes its captchas on to
-	// nobody, so no person and no captcha account could have answered it.
-	// ReasonCaptcha.
-	CodeJDCaptcha ErrorCode = "jdCaptcha"
 
 	// The causes a backend names itself, one code each, as their Reasons.
 	CodeBotCheck          ErrorCode = "botCheck"

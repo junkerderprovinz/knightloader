@@ -16,7 +16,7 @@ func TestABackendPollCannotResurrectAPausedTask(t *testing.T) {
 	a := newCaptchaTestApp(t)
 	task := putTask(t, a, core.Task{
 		URL: "https://rapidgator.example/file/x", Name: "part05.rar",
-		Status: core.StatusRunning, Enabled: true, Resolver: "jd",
+		Status: core.StatusRunning, Enabled: true, Resolver: "ytdlp",
 	})
 	id := task.ID
 
@@ -26,8 +26,8 @@ func TestABackendPollCannotResurrectAPausedTask(t *testing.T) {
 
 	a.Pause(id)
 
-	// What JD's poller sends on its next tick: the link is still in JD's own
-	// download list, so it reports it as running.
+	// What a polling backend sends on its next tick: it still reports the link
+	// as running.
 	a.onUpdate(id, core.Update{Status: core.StatusRunning, Speed: 4 << 20, Loaded: 1024})
 
 	a.mu.Lock()

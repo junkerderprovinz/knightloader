@@ -1,7 +1,7 @@
 // Package cnl implements the Click'n'Load protocol: browser extensions and
-// "CNL" buttons on websites POST link lists to 127.0.0.1:9666, the port
-// JDownloader and pyLoad listen on. KnightLoader answers the same protocol, so
-// existing extensions work unchanged.
+// "CNL" buttons on websites POST link lists to 127.0.0.1:9666, the port every
+// Click'n'Load downloader listens on. KnightLoader answers the same protocol,
+// so existing extensions work unchanged.
 package cnl
 
 import (
@@ -55,7 +55,8 @@ func (s *Server) handler() http.Handler {
 	mux := http.NewServeMux()
 
 	// Sites probe for a running downloader at different paths before showing
-	// their button. These are liveness checks only and accept nothing.
+	// their button, and expect the protocol's original program name back.
+	// These are liveness checks only and accept nothing.
 	greet := func(w http.ResponseWriter, r *http.Request) {
 		_, _ = fmt.Fprint(w, "JDownloader\r\n")
 	}
@@ -70,7 +71,7 @@ func (s *Server) handler() http.Handler {
 		_, _ = fmt.Fprint(w, "jdownloader=true;\nvar version='90000';\n")
 	})
 
-	// FlashGot's detection probe. JDownloader also queues downloads from GET
+	// FlashGot's detection probe. The protocol also queues downloads from GET
 	// parameters here; that would be a drive-by submission route, so this
 	// answers the probe only.
 	mux.HandleFunc("GET /flashgot", func(w http.ResponseWriter, r *http.Request) {
@@ -83,8 +84,7 @@ func (s *Server) handler() http.Handler {
 	})
 
 	// The Flash cross-domain policy, still probed for by old CnL
-	// implementations. Content matches JDownloader's
-	// Cnl2APIBasics#crossdomainxml.
+	// implementations.
 	mux.HandleFunc("GET /crossdomain.xml", func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "text/xml")
 		_, _ = fmt.Fprint(w, "<?xml version=\"1.0\"?>\n"+
@@ -120,15 +120,14 @@ func (s *Server) handler() http.Handler {
 	}
 	mux.HandleFunc("POST /flash/addcrypted2", addCrypted2)
 
-	// addcrypted (v1) is encrypted for JDownloader's RSA key, so only a JD
-	// backend can open it. POST only for the same reason as above. JD's own
-	// handler reads no passwords here, so neither does this one.
+	// addcrypted (v1) carries a DLC. POST only for the same reason as above.
+	// The protocol sends no passwords with it.
 	mux.HandleFunc("POST /flash/addcrypted", func(w http.ResponseWriter, r *http.Request) {
 		ca, ok := s.adder.(ContainerAdder)
 		if !ok {
 			// 501 lets the site report "not supported" rather than "no
 			// downloader running".
-			http.Error(w, "addcrypted (v1) needs the JDownloader backend, which is not available here; the site must use addcrypted2", http.StatusNotImplemented)
+			http.Error(w, "addcrypted (v1) is not available here; the site must use addcrypted2", http.StatusNotImplemented)
 			return
 		}
 		_ = r.ParseForm()
@@ -138,8 +137,7 @@ func (s *Server) handler() http.Handler {
 			return
 		}
 		// Some clients turn '+' in the base64 into a space when form-encoding
-		// it. JDownloader applies the same fixup
-		// (org.jdownloader.api.cnl2.ExternInterfaceImpl#addcrypted).
+		// it.
 		fixed := strings.ReplaceAll(strings.TrimSpace(raw), " ", "+")
 		if err := ca.AddContainerCnL([]byte(fixed), packageOf(r)); err != nil {
 			status := http.StatusBadGateway
@@ -162,8 +160,8 @@ func (s *Server) handler() http.Handler {
 	})
 }
 
-// Start begins serving; it returns an error if the port is taken (e.g. a real
-// JDownloader is running) so the caller can log and continue without CnL.
+// Start begins serving; it returns an error if the port is taken (by another
+// Click'n'Load downloader, say) so the caller can log and continue without CnL.
 func (s *Server) Start(port int) error {
 	ln, err := net.Listen("tcp", fmt.Sprintf("127.0.0.1:%d", port))
 	if err != nil {
@@ -239,8 +237,8 @@ func passwordsOf(r *http.Request) []string {
 
 // splitLinks keeps the links of every scheme linkscan knows except magnet:
 // any page may post here, and a torrent would go on to share what it fetched.
-// Every control byte separates, and a link starts at its scheme, as
-// JDownloader finds links anywhere in the text: a site that sends its IV as
+// Every control byte separates, and a link starts at its scheme, since sites
+// expect links to be found anywhere in the text: a site that sends its IV as
 // the first block leaves sixteen bytes of noise glued to the first link.
 func splitLinks(s string) []string {
 	var out []string

@@ -146,8 +146,7 @@ func (s *Store) loadKey() error {
 		return nil
 	}
 	if errors.Is(err, fs.ErrNotExist) && len(s.data) > 0 {
-		// A new key would leave every stored credential unopenable for good,
-		// and the hoster logins would then be taken out of JDownloader too.
+		// A new key would leave every stored credential unopenable for good.
 		return fmt.Errorf("accounts: %s holds %d stored credentials, but the key %s that opens them is missing; copy it back from where the data came from, or move the credentials aside to start without them",
 			s.dbPath, len(s.data), s.keyPath)
 	}

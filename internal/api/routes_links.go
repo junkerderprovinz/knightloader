@@ -22,7 +22,7 @@ func registerLinks(reg *Registry, a *app.App) {
 		"stage links in the collector; optional per-batch destination, category, priority, unpacking switch, comment, the two passwords, whether they overwrite a matching Packagizer rule, which entrance they arrived by, the page they came from, and for a single link the browser's Cookie, Referer and User-Agent, kept in memory for that download only, and whether that link is a file the browser was downloading, with its name; for yt-dlp links a format (video, audio or a resolution) or a choice of rows and qualities that stands in for the host's preset; start to confirm and start the batch whatever auto-confirm says; returns the tasks created, or with report {tasks, listed, opening}, listed being the rows already in the list that links were folded into and opening the Filecrypt and Keeplinks pages opened in the background, whose links arrive later",
 		func(w http.ResponseWriter, r *http.Request) {
 			var body struct {
-				Links   string `json:"links"` // newline-separated, like JD's paste box
+				Links   string `json:"links"` // newline-separated
 				Package string `json:"package"`
 				// Origin is the entrance the links came through, such as a
 				// Click'n'Load bridge on the user's desktop. Absent means the

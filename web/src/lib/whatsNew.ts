@@ -61,6 +61,7 @@ export const RELEASES: Release[] = [
       },
       { id: 'instance-route', to: INSTANCES, text: 'whatsnew.change.instanceRoute', names: { name: 'instances.title' } },
       { id: 'more-hosters', text: 'whatsnew.change.moreHosters' },
+      { id: 'debrid-fallback', text: 'whatsnew.change.debridFallback' },
       { id: 'phone-window', text: 'whatsnew.change.phoneWindow' },
       { id: 'ask-again', text: 'whatsnew.change.askAgain' },
       { id: 'remove-files', text: 'whatsnew.change.removeFiles' },
@@ -433,7 +434,7 @@ export const RELEASES: Release[] = [
       {
         id: 'jd-check',
         text: 'whatsnew.change.jdSwitches',
-        names: { name: 'health.part.jd', check: 'settings.look.updatesAuto', update: 'versionCard.auto' },
+        names: { check: 'settings.look.updatesAuto', update: 'versionCard.auto' },
       },
       { id: 'unrar', text: 'whatsnew.change.unrar' },
       { id: 'own-java', text: 'whatsnew.change.ownJava' },
@@ -517,11 +518,7 @@ export const RELEASES: Release[] = [
       },
       { id: 'lost-torrent', text: 'whatsnew.change.lostTorrent' },
       { id: 'folder-back', to: ['/settings/downloads'], text: 'whatsnew.change.folderBack' },
-      {
-        id: 'jd-auto-update',
-        text: 'whatsnew.change.jdAutoUpdate',
-        names: { name: 'health.part.jd', updates: 'componentsCard.title' },
-      },
+      { id: 'jd-auto-update', text: 'whatsnew.change.jdAutoUpdate', names: { updates: 'componentsCard.title' } },
       { id: 'brand-hover-logos', to: ['/settings/accounts', '/accounts'], text: 'whatsnew.change.brandHoverLogos' },
       {
         id: 'work-dir-optional',
@@ -613,7 +610,6 @@ export const RELEASES: Release[] = [
       { id: 'module-switches', to: ['/settings'], text: 'whatsnew.change.moduleSwitches' },
       {
         id: 'jd-tool',
-        to: ['/settings/help'],
         text: 'whatsnew.change.jdTool',
         names: { name: 'componentsCard.title' },
       },
@@ -893,11 +889,7 @@ export const RELEASES: Release[] = [
         text: 'whatsnew.change.builtIn',
         names: { name: 'componentsCard.title', updates: 'componentsCard.title' },
       },
-      {
-        id: 'jd-update',
-        text: 'whatsnew.change.jdUpdate',
-        names: { name: 'health.part.jd', updates: 'componentsCard.title' },
-      },
+      { id: 'jd-update', text: 'whatsnew.change.jdUpdate', names: { updates: 'componentsCard.title' } },
       { id: 'row-window', to: ['/settings/rules'], text: 'whatsnew.change.rowWindow' },
       { id: 'pairing-steps', to: ['/settings/pairing'], text: 'whatsnew.change.pairingSteps' },
       { id: 'pairing-group', to: ['/settings/pairing'], text: 'whatsnew.change.pairingGroup' },
@@ -975,7 +967,6 @@ export const RELEASES: Release[] = [
       },
       {
         id: 'jd-state',
-        to: ['/settings/health', '/settings/help'],
         text: 'whatsnew.change.jdState',
         names: {
           free: 'settings.accounts.freeTitle',

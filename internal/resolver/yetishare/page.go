@@ -87,10 +87,10 @@ var (
 	sizeText = regexp.MustCompile(`([\d.,]+)\s*([KMGT]?B)`)
 )
 
-// The messages the script shows instead of a file or a download, in English
-// and the languages JDownloader knows them in. They are matched on the
-// page's text without its scripts, since the scripts carry the translations
-// of every message the script has.
+// The messages the script shows instead of a file or a download, in English and
+// the languages they are known in. They are matched on the page's text without
+// its scripts, since the scripts carry the translations of every message the
+// script has.
 var (
 	goneText = regexp.MustCompile(`(?i)File (?:not found|has been removed|has expired)|error_file_has_(?:been_removed|expired)|no longer available|Archivo se ha eliminado|Fichier introuvable|Nie znaleziono pliku|Plik zosta. usuni|Dosya (?:bulunamad|kald)|>\s*Status\s*:?\s*</[^>]*>\s*<[^>]*>\s*(?:Deleted|Usuni.to|Usuni.ty|Silindi)\s*</`)
 	// premiumText is a file kept from this visitor: for premium accounts,

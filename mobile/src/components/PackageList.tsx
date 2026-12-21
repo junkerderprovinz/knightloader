@@ -30,7 +30,7 @@ import type { EmptyKind } from '../pictures/emptyArt';
  *
  * A container is one thing somebody added, usually a dozen or a hundred files,
  * and a flat list of them is a wall that says nothing about what was added,
- * which is why the web interface and JDownloader both group by package.
+ * which is why the web interface groups by package too.
  *
  * One flattened array rather than a SectionList: the header and its rows are
  * the same virtualised list either way, and flattening keeps one FlatList with

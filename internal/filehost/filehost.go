@@ -41,7 +41,6 @@ type List struct {
 	mu       sync.RWMutex
 	clients  map[string]bool
 	services map[string]bool
-	consult  func(host string) bool
 }
 
 // SetClients replaces the domains KnightLoader's own clients fetch from. A
@@ -69,23 +68,15 @@ func (l *List) SetServices(hosts map[string]bool) {
 	l.services = set
 }
 
-// Consult adds a host list kept somewhere else, which is asked as it stands
-// whenever the List is.
-func (l *List) Consult(has func(host string) bool) {
-	l.mu.Lock()
-	defer l.mu.Unlock()
-	l.consult = has
-}
-
 // Hoster reports whether host is a file hoster.
 func (l *List) Hoster(host string) bool {
 	if covers(curatedSet, host) {
 		return true
 	}
 	l.mu.RLock()
-	clients, services, consult := l.clients, l.services, l.consult
+	clients, services := l.clients, l.services
 	l.mu.RUnlock()
-	return covers(clients, host) || covers(services, host) || consult != nil && consult(host)
+	return covers(clients, host) || covers(services, host)
 }
 
 func setOf(domains []string) map[string]bool {

@@ -1,15 +1,11 @@
 package api
 
 import (
-	"context"
 	"encoding/json"
 	"net/http"
-	"net/http/httptest"
-	"strconv"
 	"strings"
 	"testing"
 
-	"github.com/junkerderprovinz/knightloader/internal/buildinfo"
 	"github.com/junkerderprovinz/knightloader/internal/container"
 	"github.com/junkerderprovinz/knightloader/internal/core"
 	"github.com/junkerderprovinz/knightloader/internal/resolver/torrent"
@@ -110,13 +106,12 @@ func TestAMemberReviewsAndStagesATorrentFromThePhone(t *testing.T) {
 
 // The multipart uploads stay the web interface's: a member reaches the same
 // work only through the routes that take the file as JSON.
-func TestAMemberIsStillRefusedTheWebUploadsAndTheHandoverAddress(t *testing.T) {
+func TestAMemberIsStillRefusedTheWebUploads(t *testing.T) {
 	t.Parallel()
 	_, _, _, member, _ := groupServer(t)
 	for _, c := range []struct{ method, path string }{
 		{http.MethodPost, "/api/containers"},
 		{http.MethodPost, "/api/torrents/parse"},
-		{http.MethodGet, "/api/containers/relay/abc.dlc"},
 		{http.MethodGet, "/api/torrents/trackers"},
 	} {
 		if status, body := member(c.method, c.path, ""); !refusedForGroup(status, body) {
@@ -166,39 +161,5 @@ func TestAPhoneFileOverTheUploadCapIsRefused(t *testing.T) {
 		if status != http.StatusRequestEntityTooLarge {
 			t.Errorf("%s with %d bytes = %d (%s), want 413", c.path, c.size, status, body)
 		}
-	}
-}
-
-// A call from the group carries no Host, so the JD backend is pointed at this
-// machine's own listener rather than at an address with no host in it.
-func TestAHandoverFromTheGroupNamesThisMachinesListener(t *testing.T) {
-	prevPort, prevBase := buildinfo.ListenPort, buildinfo.BasePath
-	t.Cleanup(func() { buildinfo.ListenPort, buildinfo.BasePath = prevPort, prevBase })
-	buildinfo.ListenPort, buildinfo.BasePath = 8484, "/kl"
-
-	browser := httptest.NewRequest(http.MethodPost, "/kl/api/containers", nil)
-	browser.Host = "nas.local:9000"
-	browser = browser.WithContext(context.WithValue(browser.Context(), basePathKey, "/kl"))
-	if got, ok := handoverOrigin(browser); !ok || got != "http://nas.local:9000/kl" {
-		t.Errorf("a browser's upload hands over at %q (%v), want the address it reached", got, ok)
-	}
-
-	call := httptest.NewRequest(http.MethodPost, "/api/containers/phone", nil)
-	call.Host = ""
-	got, ok := handoverOrigin(call)
-	ips := localIPv4s()
-	if len(ips) == 0 {
-		if ok {
-			t.Errorf("with no network address the handover named %q", got)
-		}
-		return
-	}
-	if want := "http://" + ips[0] + ":" + strconv.Itoa(8484) + "/kl"; !ok || got != want {
-		t.Errorf("a call from the group hands over at %q (%v), want %q", got, ok, want)
-	}
-
-	buildinfo.ListenPort = 0
-	if got, ok := handoverOrigin(call); ok || strings.Contains(got, "://") {
-		t.Errorf("without a listener the handover named %q", got)
 	}
 }

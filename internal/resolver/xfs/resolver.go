@@ -10,8 +10,8 @@ import (
 )
 
 // prio puts a free client below every debrid service (43 and up), which
-// downloads without the captchas and waits, and above JDownloader's own free
-// mode (41). A premium login ranks higher, see Resolver.LoginHost.
+// downloads without the captchas and waits. A premium login ranks higher, see
+// Resolver.LoginHost.
 const prio = 42
 
 // Resolver claims a site's file links and answers what is behind them.

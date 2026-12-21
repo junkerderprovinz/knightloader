@@ -11,8 +11,8 @@ import (
 	"time"
 )
 
-// The bodies have the shape JDownloader's OpdebCom reads, and the refusal is
-// the one the live API sends for a wrong key.
+// The bodies have the shape the open client reads, and the refusal is the one
+// the live API sends for a wrong key.
 
 const opdebTestKey = "abcdefghij0123456789abcdefghij01234"
 

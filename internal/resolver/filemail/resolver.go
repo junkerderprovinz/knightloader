@@ -1,8 +1,7 @@
-// Package filemail downloads Filemail transfers itself, so they need no
-// JDownloader. A transfer opens into one row per file from the file list
-// Filemail's download page reads from its API, and each file comes from the
-// link that list hands out. A debrid service that carries Filemail stays
-// ahead of it.
+// Package filemail downloads Filemail transfers itself. A transfer opens into
+// one row per file from the file list Filemail's download page reads from its
+// API, and each file comes from the link that list hands out. A debrid service
+// that carries Filemail stays ahead of it.
 package filemail
 
 import (
@@ -20,9 +19,8 @@ import (
 // ResolverID is the routing id of the resolver and its backend.
 const ResolverID = "filemail"
 
-// prio puts the client below every debrid service (43 and up) and above
-// JDownloader's own free mode (41), as every free client of KnightLoader's
-// own.
+// prio puts the client below every debrid service (43 and up), as every free
+// client of KnightLoader's own.
 const prio = 42
 
 // A transfer link is /d/ and the transfer's id, or /t/ on the links a

@@ -126,7 +126,7 @@ class QuietSocket {
 describe('CaptchaModal', () => {
   const widget: CaptchaChallenge = {
     id: 'w1',
-    source: 'jd',
+    source: 'knightloader',
     host: 'example.net',
     kind: 'widget',
     payload: { vendor: 'recaptcha', siteKey: '6Lc-key', siteUrl: 'https://example.net/dl', contextUrl: '' },
@@ -259,7 +259,7 @@ describe('CaptchaModal', () => {
       pending = [
         {
           id: 'i1',
-          source: 'jd',
+          source: 'knightloader',
           host: 'example.net',
           kind: 'image',
           payload: { dataUrl: 'data:image/png;base64,' },

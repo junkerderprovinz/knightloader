@@ -130,9 +130,10 @@ func (a megadebridAnswer) fail(action string) error {
 }
 
 // unlockFail reads a refused getLink. The documentation names no codes for
-// these refusals, so they are told apart by the texts JDownloader matches. The
-// quota text is not known at all: the help centre only says some hosters are
-// capped daily in links or volume, so a text naming a limit or quota counts.
+// these refusals, so they are told apart by the texts the open clients match.
+// The quota text is not known at all: the help centre only says some hosters
+// are capped daily in links or volume, so a text naming a limit or quota
+// counts.
 func (a megadebridAnswer) unlockFail() error {
 	lower := strings.ToLower(a.text)
 	switch {

@@ -1,7 +1,7 @@
 // Package pcloud downloads public pCloud links through pCloud's public link
-// API, so they need no JDownloader. The API answers without a login and
-// without a captcha, names every file and opens a shared folder into one row
-// per file. A debrid service that carries pCloud stays ahead of it.
+// API. The API answers without a login and without a captcha, names every file
+// and opens a shared folder into one row per file. A debrid service that
+// carries pCloud stays ahead of it.
 //
 // The calls follow pCloud's API documentation at
 // https://docs.pcloud.com/methods/public_links/ and the PCloudCom plugins of
@@ -26,12 +26,11 @@ import (
 // ResolverID is the routing id of the resolver and its backend.
 const ResolverID = "pcloud"
 
-// Site is the domain pCloud is known by, as JDownloader names it.
+// Site is the domain pCloud is known by.
 const Site = "pcloud.com"
 
-// prio puts the client below every debrid service (43 and up) and above
-// JDownloader's own free mode (41), as every free client of KnightLoader's
-// own.
+// prio puts the client below every debrid service (43 and up), as every free
+// client of KnightLoader's own.
 const prio = 42
 
 var (

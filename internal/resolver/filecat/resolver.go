@@ -1,7 +1,7 @@
 // Package filecat downloads FileCat links on the user's own premium login and
-// for free, without JDownloader. The site is a single page app over a JSON
-// API. A download is a request to /dwnldreq, which answers a premium session
-// with the link at once and a free one after a countdown and a reCAPTCHA.
+// for free. The site is a single page app over a JSON API. A download is a
+// request to /dwnldreq, which answers a premium session with the link at once
+// and a free one after a countdown and a reCAPTCHA.
 //
 // The flow follows the site's own script and JDownloader's FilecatNet
 // plugin (GPLv3).
@@ -26,8 +26,7 @@ const ResolverID = "filecat"
 // login is stored under.
 const Site = "filecat.net"
 
-// prio is that of a premium login in JDownloader (jd.ActiveLoginPrio), which
-// this login replaces, above every debrid service.
+// prio ranks a premium login above every debrid service.
 const prio = 60
 
 var filePath = regexp.MustCompile(`^/f/([A-Za-z0-9_-]+)(?:/[^/]*)?/?$`)

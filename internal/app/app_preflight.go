@@ -2,8 +2,7 @@ package app
 
 // The start report: what internal/startupcheck should look at on this instance.
 // startupcheck imports neither this package nor internal/settings, so the
-// knowledge of category templates, the default download folder and whether this
-// box starts Java at all lives here.
+// knowledge of category templates and the default download folder lives here.
 //
 // It is not run from app.New, which hundreds of tests call: it would add process
 // spawns to every construction and race t.TempDir cleanup with probe files. The
@@ -18,15 +17,12 @@ import (
 	"context"
 	"fmt"
 	"log"
-	"os"
 	"path/filepath"
-	"strconv"
 	"strings"
 	"sync"
 	"time"
 
 	"github.com/junkerderprovinz/knightloader/internal/mediatools"
-	"github.com/junkerderprovinz/knightloader/internal/provision"
 	"github.com/junkerderprovinz/knightloader/internal/settings"
 	"github.com/junkerderprovinz/knightloader/internal/startupcheck"
 )
@@ -194,21 +190,8 @@ func (a *App) startupFolders() []startupcheck.FolderTarget {
 	return out
 }
 
-// startupTools is the five binaries this app shells out to, each with the reason
-// it might not be needed here.
+// startupTools is the four binaries this app shells out to.
 func (a *App) startupTools() []startupcheck.ToolTarget {
-	java := startupcheck.ToolTarget{
-		ID:  startupcheck.IDJava,
-		Bin: "java",
-		// `java --version` (JDK 9+) prints to stdout; the run reads both streams.
-		Args: []string{"--version"},
-		// The lookup the app itself uses: JAVA_HOME/bin/java first, then PATH.
-		Resolve: provision.FindJava,
-	}
-	if reason := javaNotNeeded(); reason != "" {
-		java.SkipCode = reason
-	}
-
 	// The binary rewireBackends hands the backend, so the row checks the
 	// yt-dlp that media links actually go to.
 	ytbin, _, _ := mediatools.ResolveYtdlp(a.DataDir)
@@ -226,7 +209,6 @@ func (a *App) startupTools() []startupcheck.ToolTarget {
 	}
 
 	return []startupcheck.ToolTarget{
-		java,
 		// The PyInstaller builds unpack themselves into a temporary folder on
 		// every start, which takes a few seconds on Windows while the backend
 		// starts the same binary next to this check.
@@ -238,25 +220,6 @@ func (a *App) startupTools() []startupcheck.ToolTarget {
 		{ID: startupcheck.IDFfprobe, Bin: ff.FFprobe, Args: []string{"-version"}, Optional: true},
 		{ID: startupcheck.IDDeno, Bin: deno, Args: []string{"--version"}},
 	}
-}
-
-// javaNotNeeded is why this install starts no Java of its own, or "" when it
-// does. main.go skips provisioning when KL_JD is set or KL_PROVISION_JD is off,
-// and a red row on a box that points at a JD sidecar would be a false alarm.
-//
-// KL_PROVISION_JD is parsed as main.go parses it. The desktop build ignores the
-// variable, so there it can yield a skipped row that was not needed, which is
-// the harmless direction to be wrong in.
-func javaNotNeeded() string {
-	if strings.TrimSpace(os.Getenv("KL_JD")) != "" {
-		return "javaNotNeeded"
-	}
-	if v := os.Getenv("KL_PROVISION_JD"); v != "" {
-		if n, err := strconv.Atoi(v); err != nil || n != 1 {
-			return "javaNotNeeded"
-		}
-	}
-	return ""
 }
 
 // maskReport takes the data directory out of every field of every row. See
@@ -300,9 +263,9 @@ func logStartupReport(rep startupcheck.Report) {
 	if rep.Probed {
 		written = "with the write test"
 	}
-	fmt.Fprintf(&b, "start report (%s): %d ok, %d worth a look, %d not usable, %d not needed here",
+	fmt.Fprintf(&b, "start report (%s): %d ok, %d worth a look, %d not usable",
 		written, counts[startupcheck.VerdictOK], counts[startupcheck.VerdictWarn],
-		counts[startupcheck.VerdictFail], counts[startupcheck.VerdictSkipped])
+		counts[startupcheck.VerdictFail])
 	for _, c := range rep.Checks {
 		b.WriteString("\n  " + startupLogLine(c))
 	}

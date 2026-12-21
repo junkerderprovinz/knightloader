@@ -154,7 +154,7 @@ func deepbridFailure(path string, resp *http.Response, code int, msg string) err
 }
 
 // deepbridSay names the kind of refusal, followed by Deepbrid's own message.
-// The small codes are the per-link ones JDownloader handles.
+// The small codes are the per-link ones.
 func deepbridSay(path string, resp *http.Response, code int, msg string) error {
 	say := func(format string, args ...any) error {
 		s := fmt.Sprintf(format, args...)
@@ -262,9 +262,8 @@ var deepbridHoster = func() map[string]string {
 	return m
 }()
 
-// Hosts sends the key to /hosts although the endpoint is public, as
-// JDownloader does: the documented answer with a status per host may be the
-// one only an authenticated call gets.
+// Hosts sends the key to /hosts although the endpoint is public: the documented
+// answer with a status per host may be the one only an authenticated call gets.
 func (d *Deepbrid) Hosts(ctx context.Context) (map[string]bool, error) {
 	raw, err := d.call(ctx, http.MethodGet, "/hosts", nil)
 	if err != nil {
@@ -278,9 +277,9 @@ func (d *Deepbrid) Hosts(ctx context.Context) (map[string]bool, error) {
 }
 
 // deepbridParseHosts reads each shape /hosts is known in: a flat array of bare
-// names (live), an array of single-key objects mapping a comma-separated
-// domain list to "up" or "down (date)" (documented), and either of those sent
-// as an object keyed "0", "1", and so on (seen by JDownloader).
+// names (live), an array of single-key objects mapping a comma-separated domain
+// list to "up" or "down (date)" (documented), and either of those sent as an
+// object keyed "0", "1", and so on (seen in the wild).
 func deepbridParseHosts(raw []byte) map[string]bool {
 	set := map[string]bool{}
 	entry := func(e json.RawMessage) {
@@ -320,8 +319,8 @@ func deepbridParseHosts(raw []byte) map[string]bool {
 	return set
 }
 
-// deepbridUp reads a host status. Only "up" counts, as in JDownloader, so a
-// state this client does not know leaves the host out.
+// deepbridUp reads a host status. Only "up" counts, so a state this client does
+// not know leaves the host out.
 func deepbridUp(raw json.RawMessage) bool {
 	var s string
 	return json.Unmarshal(raw, &s) == nil && strings.EqualFold(strings.TrimSpace(s), "up")

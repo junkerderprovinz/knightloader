@@ -12,15 +12,11 @@ import { gzipSync } from 'node:zlib'
 
 import {
   compareVersions,
-  currentTemurin,
-  latestTemurin,
   latestUnrar,
   pinFiles,
   rewriteUnrarJson,
   sources,
-  temurinKey,
   unrarSourceURL,
-  updateTemurin,
   updateUnrar,
 } from './update-pins.mjs'
 
@@ -72,71 +68,6 @@ describe('versions', () => {
     assert.equal(compareVersions([7, 23], [7, 23, 0]), 0)
     assert.equal(compareVersions([7, 30], [7, 23]), 1)
     assert.equal(compareVersions([3, 8, 0], [3, 10, 0]), -1)
-  })
-
-  test('a Temurin respin ranks between its release and the next one', () => {
-    const order = ['21.0.12+7', '21.0.12+8', '21.0.12.1+1', '21.0.13+1', '21.0.13+9']
-    for (let i = 1; i < order.length; i++) {
-      assert.equal(compareVersions(temurinKey(order[i]), temurinKey(order[i - 1])), 1, `${order[i]} > ${order[i - 1]}`)
-    }
-    assert.throws(() => temurinKey('21.0.13'))
-  })
-})
-
-describe('Temurin', () => {
-  const assets = () => JSON.parse(fixture('adoptium-latest.json'))
-  const sumFiles = (list) =>
-    Object.fromEntries(list.map((a) => [a.binary.package.checksum_link, `${a.binary.package.checksum}  ${a.binary.package.name}\n`]))
-
-  test('moves every pinned archive to the release they all share', async () => {
-    const list = assets()
-    const before = currentTemurin(read(pinFiles.jre))
-    const result = await updateTemurin(root, offline({ [sources.adoptium]: JSON.stringify(list), ...sumFiles(list) }))
-
-    assert.equal(result.version, '21.0.99+1')
-    assert.equal(result.current, before.version)
-    assert.equal(result.branch, 'pins/temurin-21.0.99+1')
-    assert.deepEqual(result.files, [pinFiles.jre])
-    assert.match(result.body, new RegExp(`up from ${before.version.replace('+', '\\+')}\\.`))
-
-    const jre = read(pinFiles.jre)
-    assert.match(jre, /Version = "21\.0\.99\+1"/)
-    assert.match(jre, /releases\/tag\/jdk-21\.0\.99%2B1"/)
-    assert.match(jre, /releases\/download\/jdk-21\.0\.99%2B1\/"/)
-    assert.ok(!jre.includes(before.version))
-    const byName = new Map(list.map((a) => [a.binary.package.name, a.binary.package.checksum]))
-    const rows = [...jre.matchAll(/"(\w+\/\w+)": +\{"([^"]+)", "([0-9a-f]{64})"\}/g)]
-    assert.equal(rows.length, 6)
-    for (const [, , name, sum] of rows) assert.equal(sum, byName.get(name), name)
-    const row = (platform) => rows.find((r) => r[1] === platform).slice(2)
-    assert.deepEqual(row('windows/arm64'), row('windows/amd64'))
-    assert.equal(row('darwin/arm64')[0], 'OpenJDK21U-jre_aarch64_mac_hotspot_21.0.99_1.tar.gz')
-  })
-
-  test('waits while one platform is still on the old release', () => {
-    const list = assets()
-    const mac = list.find((a) => a.binary.os === 'mac' && a.binary.architecture === 'aarch64')
-    mac.release_name = 'jdk-21.0.98+3'
-    mac.binary.package.name = 'OpenJDK21U-jre_aarch64_mac_hotspot_21.0.98_3.tar.gz'
-    const next = latestTemurin(list, currentTemurin(read(pinFiles.jre)))
-    assert.equal(next.version, null)
-    assert.match(next.reason, /jdk-21\.0\.98\+3/)
-  })
-
-  test('refuses a checksum file that disagrees with the API', async () => {
-    const list = assets()
-    const sums = sumFiles(list)
-    const link = list.find((a) => a.binary.os === 'linux' && a.binary.architecture === 'x64').binary.package.checksum_link
-    sums[link] = sums[link].replace(/^[0-9a-f]{64}/, '9'.repeat(64))
-    const original = read(pinFiles.jre)
-    await assert.rejects(updateTemurin(root, offline({ [sources.adoptium]: JSON.stringify(list), ...sums })), /checksum file 9{64}/)
-    assert.equal(read(pinFiles.jre), original)
-  })
-
-  test('leaves the pins alone when they name the newest release', async () => {
-    const pinned = currentTemurin(read(pinFiles.jre)).version
-    const list = JSON.parse(JSON.stringify(assets()).replaceAll('21.0.99+1', pinned).replaceAll('21.0.99_1', pinned.replace('+', '_')).replaceAll('21.0.99%2B1', encodeURIComponent(pinned)))
-    assert.equal(await updateTemurin(root, offline({ [sources.adoptium]: JSON.stringify(list) })), null)
   })
 })
 

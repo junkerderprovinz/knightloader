@@ -9,7 +9,7 @@ import (
 
 func registerComponents(reg *Registry, a *app.App) {
 	reg.Add(http.MethodGet, "/api/components/update",
-		"how far Update now has come: yt-dlp, ffmpeg, Deno, Java and JDownloader, each with what its update came to",
+		"how far Update now has come: yt-dlp, ffmpeg and Deno, each with what its update came to",
 		func(w http.ResponseWriter, r *http.Request) {
 			writeJSON(w, a.ComponentUpdateState())
 		})
