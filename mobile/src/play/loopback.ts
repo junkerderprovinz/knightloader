@@ -1,6 +1,7 @@
 import { AppState } from 'react-native';
 import { getRandomBytes } from 'expo-crypto';
 import TcpSocket from 'react-native-tcp-socket';
+import { sendAll } from '../net/sendAll';
 import { answerHead, askOf, headOf, piecesOf } from './loopbackHttp';
 
 /**
@@ -97,12 +98,13 @@ export function openLoopback(source: PlaySource, onClose?: () => void): Promise<
       gone = true;
     });
     try {
-      socket.write(answerHead(asked, source.size, source.type), 'latin1');
-      if (typeof asked === 'number' || asked.method === 'HEAD') {
-        socket.end();
+      const head = answerHead(asked, source.size, source.type);
+      const pieces = typeof asked === 'number' || asked.method === 'HEAD' ? [] : piecesOf(asked.start, asked.end, PLAY_PIECE);
+      if (pieces.length === 0) {
+        socket.end(head, 'latin1');
         return;
       }
-      const pieces = piecesOf(asked.start, asked.end, PLAY_PIECE);
+      socket.write(head, 'latin1');
       // One piece ahead, so the player is not left waiting for a whole call
       // between two pieces.
       const fetch = (i: number) => {
@@ -119,16 +121,8 @@ export function openLoopback(source: PlaySource, onClose?: () => void): Promise<
         // place, so the answer ends there.
         if (data.length !== pieces[i][1]) throw new Error('a piece came short');
         if (i + 1 < pieces.length) next = fetch(i + 1);
-        for (let at = 0; at < data.length && !gone; at += WRITE_BYTES) {
-          if (!socket.write(data.subarray(at, at + WRITE_BYTES))) {
-            await new Promise<void>((resolve) => {
-              socket.once('drain', resolve);
-              socket.once('close', () => resolve());
-            });
-          }
-        }
+        await sendAll(socket, [data], WRITE_BYTES, i === pieces.length - 1);
       }
-      if (!gone) socket.end();
     } catch {
       // An answer the instance did not finish ends short, and the player asks
       // again from where it stopped.

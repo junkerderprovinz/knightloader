@@ -916,6 +916,9 @@ jobs:
       - name: Another instance in a window
         run: node check-remote-window.mjs
 
+      - name: An answer on 127.0.0.1 going out whole
+        run: node check-send-all.mjs
+
       - name: The key of the local network
         run: node check-peer-auth.mjs
 

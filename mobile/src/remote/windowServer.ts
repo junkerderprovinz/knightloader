@@ -1,6 +1,7 @@
 import TcpSocket from 'react-native-tcp-socket';
 import { ApiError, requestBytes } from '../api/client';
 import { base64Encode } from '../api/base64';
+import { sendAll } from '../net/sendAll';
 import type { ServerConnection } from '../api/types';
 import { answerHead, refusalAnswer, requestOf, unframe, MAX_BODY, MAX_HEAD } from './windowHttp';
 
@@ -77,17 +78,7 @@ export function openWindowServer(opener: ServerConnection, path: string): Promis
       socket.end(out, 'latin1');
       return;
     }
-    for (const part of out) {
-      for (let at = 0; at < part.length; at += WRITE_BYTES) {
-        if (!socket.write(part.subarray(at, at + WRITE_BYTES))) {
-          await new Promise<void>((resolve) => {
-            socket.once('drain', resolve);
-            socket.once('close', () => resolve());
-          });
-        }
-      }
-    }
-    socket.end();
+    await sendAll(socket, out, WRITE_BYTES);
   };
 
   const close = () => {
