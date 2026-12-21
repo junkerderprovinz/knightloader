@@ -162,6 +162,8 @@ var groupRefused = []string{
 	"PUT /api/fortress/device",
 	"PUT /api/fortress/permissions",
 	"DELETE /api/fortress",
+	"POST /api/fortress/step-out",
+	"POST /api/fortress/rejoin",
 	"POST /api/fortress/open/{id}",
 	"GET /api/fortress/members/{id}/status",
 	"DELETE /api/fortress/members/{id}",

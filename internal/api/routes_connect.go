@@ -547,33 +547,40 @@ func takePassedOn(w http.ResponseWriter, r *http.Request, a *app.App, id string)
 // nil, and opens the group again. Either way the group starts over with nobody
 // seen in it and nobody approved.
 func enterGroup(a *app.App, secret []byte) error {
+	return regroup(a, func() error { return keepGroup(a, secret) })
+}
+
+// keepGroup stores secret as this instance's group, or none with nil, with
+// nobody seen in it and nobody approved.
+func keepGroup(a *app.App, secret []byte) error {
 	stored := ""
 	joined := time.Time{}
 	if secret != nil {
 		stored = hex.EncodeToString(secret)
 		joined = time.Now()
 	}
-	return regroup(a, func() error {
-		if err := a.Accounts.Set(federation.SeedAccount, stored); err != nil {
-			return err
-		}
-		// The member key belongs to one group, so a group entered again is
-		// entered under a new key, which the members pin as a new device. In
-		// a fortress the key is also the instance's place there, which stays.
-		if fortressSecret(a) == nil {
-			if err := a.Accounts.Set(federation.MemberAccount, ""); err != nil {
+	if err := a.Accounts.Set(federation.SeedAccount, stored); err != nil {
+		return err
+	}
+	// The member key belongs to one group, so a group entered again is
+	// entered under a new key, which the members pin as a new device. In a
+	// fortress the key is also the instance's place there, which stays.
+	// Outside one, the group's phrase was its fortress, which goes with it.
+	if fortressSecret(a) == nil {
+		for _, account := range []string{federation.MemberAccount, federation.FortressGroupAccount} {
+			if err := a.Accounts.Set(account, ""); err != nil {
 				return err
 			}
 		}
-		if err := a.Accounts.Set(federation.GroupAccount, ""); err != nil {
-			return err
-		}
-		forgetPreviousPhrase(a)
-		// No relay mode is written: an unset mode already resolves to the
-		// project relay, and writing one would stop RelayModeOf from
-		// inferring "own" from a typed address.
-		return a.Federation.SetJoined(joined)
-	})
+	}
+	if err := a.Accounts.Set(federation.GroupAccount, ""); err != nil {
+		return err
+	}
+	forgetPreviousPhrase(a)
+	// No relay mode is written: an unset mode already resolves to the
+	// project relay, and writing one would stop RelayModeOf from inferring
+	// "own" from a typed address.
+	return a.Federation.SetJoined(joined)
 }
 
 // refuseGroupChange answers a failed join or activation and reports whether

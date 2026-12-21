@@ -8,10 +8,12 @@ import {
   leaveConnect,
   onUnauthorized,
   refuseDevice,
+  rejoinFortress,
   removeApp,
   removeMember,
   runCleanup,
   setEnabled,
+  stepOutOfFortress,
   type Task,
 } from './api';
 
@@ -153,5 +155,30 @@ describe('a batch of links', () => {
     const got = await addLinksWithOptions('https://files.example/a', {});
     expect(got.tasks.map((x) => x.id)).toEqual(['a']);
     expect(got.opening).toEqual([]);
+  });
+});
+
+describe('stepping out of the fortress and back', () => {
+  it.each([
+    ['stepOutOfFortress', stepOutOfFortress, '/api/fortress/step-out'],
+    ['rejoinFortress', rejoinFortress, '/api/fortress/rejoin'],
+  ] as const)('%s posts to its route and answers the fortress', async (_name, call, path) => {
+    const sent: { url: string; method?: string }[] = [];
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (url: string, init?: RequestInit) => {
+        sent.push({ url, method: init?.method });
+        return reply({ joined: path.endsWith('rejoin'), steppedOut: path.endsWith('step-out') });
+      }),
+    );
+    const view = await call();
+    expect(sent).toEqual([{ url: path, method: 'POST' }]);
+    expect(view.steppedOut).toBe(path.endsWith('step-out'));
+  });
+
+  it('keeps the refusal code of an instance with no phrase', async () => {
+    vi.stubGlobal('fetch', async () => Response.json({ error: 'KnightLoader is in no fortress', code: 'fortress.noFortress' }, { status: 404 }));
+    const e = await rejoinFortress().catch((x: unknown) => x);
+    expect(e).toMatchObject({ code: 'fortress.noFortress' });
   });
 });

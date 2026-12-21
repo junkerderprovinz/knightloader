@@ -153,8 +153,9 @@ func TestARelayServedUnderTheBasePathIsReachedAtTheInstanceAddress(t *testing.T)
 
 	deadline := time.Now().Add(5 * time.Second)
 	for {
+		// This instance dials as its pairing and as its fortress.
 		_, cfg := getRelayConfig(t, address)
-		if cfg.ServeClients == 2 {
+		if cfg.ServeClients == 3 {
 			return
 		}
 		if time.Now().After(deadline) {

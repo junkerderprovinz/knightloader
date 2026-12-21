@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"net/http"
 	"slices"
+	"strings"
 	"testing"
 
 	kitfortress "github.com/junkerderprovinz/parleyport/kit/fortress"
@@ -78,16 +79,20 @@ func TestAJoinAfterARemovalIsRefusedAndLeavesThePairingWhereItWas(t *testing.T) 
 		t.Errorf("the refusal carries words of its own: %s", raw)
 	}
 
-	if v := fortressNow(t, srvA.URL); v.Joined {
-		t.Errorf("after the refusal the fortress reads %+v", v)
+	// The pairing's own phrase keeps the instance in the fortress of that.
+	if v := fortressNow(t, srvA.URL); !v.Joined || v.Phrase {
+		t.Errorf("after the refusal the fortress reads %+v, want the one on the old phrase", v)
 	}
-	if a.InFortress() || fortressOf(a) != nil {
-		t.Error("the station still sees a fortress after the refusal")
+	if g := fortressOf(a); g == nil || !bytes.Equal(g.secret, old) {
+		t.Error("the instance is not back in the fortress on the old phrase after the refusal")
 	}
-	for _, account := range []string{federation.FortressAccount, federation.FortressGroupAccount, federation.FortressPairingAccount} {
+	for _, account := range []string{federation.FortressAccount, federation.FortressPairingAccount} {
 		if v, _ := a.Accounts.Get(account); v != "" {
 			t.Errorf("%s keeps %q after the refusal", account, v)
 		}
+	}
+	if v, _ := a.Accounts.Get(federation.FortressGroupAccount); strings.Contains(v, kitfortress.Domain.GroupKey(secret)) || !strings.Contains(v, kitfortress.Domain.GroupKey(old)) {
+		t.Errorf("fortress-group keeps %q after the refusal, want the fortress on the old phrase", v)
 	}
 	if !bytes.Equal(groupSecret(a), old) || a.Federation.Group() == nil {
 		t.Error("the group on the old phrase is gone after the refusal")
