@@ -111,15 +111,11 @@ const connectScreen = ({ relayClientFor, clipboard = () => '', connections }) =>
       setActiveConnectionId: async () => {},
     },
     '../theme/AppearanceContext': { useAppearance: () => ({ c: {}, card: {}, accent: '', corners: {} }) },
-    '../theme/layout': { useScreenTop: () => 56 },
     '../theme/MotionContext': { useShake: () => ({ style: {}, shake() {} }) },
     '../theme/tokens': { NUM: {}, TYPE: {} },
     '../i18n/I18nContext': { useT: () => ({ t: (key) => key }) },
     '../components/glim': { GlimButton: 'GlimButton' },
     '../components/IconBadge': {
-      __esModule: true,
-      default: 'IconBadge',
-      Back: 'Back',
       Connect: 'Connect',
       Paste: 'Paste',
       Scan: 'Scan',
@@ -127,6 +123,7 @@ const connectScreen = ({ relayClientFor, clipboard = () => '', connections }) =>
     },
     '../components/InfoTip': { InfoTip: 'InfoTip' },
     '../components/Moving': { MovingScroll: 'MovingScroll' },
+    '../components/shell': { SubHead: 'SubHead' },
     '../components/Text': { Text: 'Text', TextInput: 'TextInput' },
   }).default;
 

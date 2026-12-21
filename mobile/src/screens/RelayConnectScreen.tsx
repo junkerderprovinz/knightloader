@@ -12,12 +12,12 @@ import { memberOptions } from '../storage/relayIdentity';
 import { addConnection, listConnections, newConnectionId, setActiveConnectionId } from '../storage/connections';
 import type { ServerConnection } from '../api/types';
 import { useAppearance } from '../theme/AppearanceContext';
-import { useScreenTop } from '../theme/layout';
 import { useShake } from '../theme/MotionContext';
 import { NUM, TYPE } from '../theme/tokens';
 import { useT } from '../i18n/I18nContext';
 import { EmptyState, GlimButton } from '../components/glim';
-import IconBadge, { Back, Connect, Paste, Plus, Scan } from '../components/IconBadge';
+import { Connect, Paste, Plus, Scan } from '../components/IconBadge';
+import { SubHead } from '../components/shell';
 import { InfoTip } from '../components/InfoTip';
 import { MovingScroll } from '../components/Moving';
 import * as Clipboard from 'expo-clipboard';
@@ -54,7 +54,6 @@ export default function RelayConnectScreen({
 }) {
   const { t } = useT();
   const { c, card, accent, corners } = useAppearance();
-  const top = useScreenTop();
   const [phrase, setPhrase] = useState('');
   // The relay field as typed, or as the last scanned code filled it. Empty is
   // the project relay, as in the browser extension.
@@ -248,209 +247,200 @@ export default function RelayConnectScreen({
   // One scroll for the whole page, so every instance found is on it rather
   // than in a box of its own at the bottom.
   return (
-    <MovingScroll
-      style={{ backgroundColor: c.bg }}
-      contentContainerStyle={[styles.container, { paddingTop: top }]}
-      keyboardShouldPersistTaps="handled"
-    >
-      {/* Same badge, same place as every other screen: left of the heading.
-          What the phrase is and where to find it hangs off an (i) on the
-          heading, ahead of the field it explains, rather than standing as a
-          paragraph over it (GlimStone rule 8). */}
-      <View style={styles.topBar}>
-        <IconBadge icon={<Back color={c.textSub} />} onPress={onBack} accessibilityLabel={t('settings.back')} />
-        <Text style={[styles.title, { color: c.text }]}>{t('relay.title')}</Text>
-        <InfoTip text={t('relay.hint')} />
-      </View>
-      {/* The field takes a paste as it comes, one word per line, numbered or
-          separated by commas. Twelve numbered slots fill as the words arrive,
-          and a word not on the list is named with its place before anything
-          is dialled. Whether the twelve fit together only the checksum says,
-          when Connect is pressed. */}
-      <View style={styles.labelRow}>
-        <Text style={[styles.label, { color: c.textMuted }]}>{t('relay.phraseLabel')}</Text>
-        <Text style={[styles.count, NUM, { color: check.complete ? c.statusOkText : c.textMuted }]}>
-          {t('phrase.wordCount', { n: check.words.length })}
-        </Text>
-      </View>
-      <TextInput
-        style={[styles.input, styles.phraseInput, inputStyle]}
-        placeholder={t('relay.phrasePlaceholder')}
-        placeholderTextColor={c.fieldPlaceholder}
-        value={phrase}
-        onChangeText={(text) => {
-          setPhrase(text);
-          setError(null);
-        }}
-        autoCapitalize="none"
-        autoCorrect={false}
-        autoComplete="off"
-        multiline
-      />
-      <View style={styles.slots} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-        {Array.from({ length: WORD_COUNT }, (_, i) => {
-          const w = check.words[i];
-          const bad = check.unknown.includes(i);
-          return (
-            <View
-              key={i}
-              style={[
-                styles.slot,
-                corners.control,
-                w === undefined
-                  ? { backgroundColor: c.surface, opacity: 0.5 }
-                  : { backgroundColor: bad ? c.statusFailBg : c.surface },
-              ]}
-            >
-              <Text style={[styles.slotNumber, NUM, { color: bad ? c.statusFailText : c.textMuted }]}>{i + 1}</Text>
-              <Text numberOfLines={1} style={[styles.slotWord, { color: bad ? c.statusFailText : w ? c.text : c.textMuted }]}>
-                {w ?? '·'}
-              </Text>
-            </View>
-          );
-        })}
-      </View>
-      {problem && <Text style={[styles.error, { color: c.statusFailSolid }]}>{problem}</Text>}
-
-      {/* A scanned code fills it, and typed words pair on what it says. */}
-      <View style={styles.labelRow}>
-        <View style={styles.labelWithTip}>
-          <Text style={[styles.label, { color: c.textMuted }]}>{t('relay.relayLabel')}</Text>
-          <InfoTip text={t('relay.relayHint')} />
+    <View style={[styles.page, { backgroundColor: c.bg }]}>
+      {/* What the phrase is and where to find it hangs off the head's (i),
+          ahead of the field it explains (GlimStone rule 8). */}
+      <SubHead title={t('relay.title')} info={t('relay.hint')} onBack={onBack} />
+      <MovingScroll style={styles.page} contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
+        {/* The field takes a paste as it comes, one word per line, numbered or
+            separated by commas. Twelve numbered slots fill as the words arrive,
+            and a word not on the list is named with its place before anything
+            is dialled. Whether the twelve fit together only the checksum says,
+            when Connect is pressed. */}
+        <View style={styles.labelRow}>
+          <Text style={[styles.label, { color: c.textMuted }]}>{t('relay.phraseLabel')}</Text>
+          <Text style={[styles.count, NUM, { color: check.complete ? c.statusOkText : c.textMuted }]}>
+            {t('phrase.wordCount', { n: check.words.length })}
+          </Text>
         </View>
-      </View>
-      <TextInput
-        style={[styles.input, inputStyle]}
-        placeholder={t('relay.relayPlaceholder')}
-        placeholderTextColor={c.textMuted}
-        value={relayText}
-        onChangeText={(text) => {
-          setRelayText(text);
-          setError(null);
-        }}
-        autoCapitalize="none"
-        autoCorrect={false}
-        autoComplete="off"
-        keyboardType="url"
-        accessibilityLabel={t('relay.relayLabel')}
-      />
-
-      {/* Paste, because twelve words is the input a phone keyboard is worst at
-          and the phrase usually arrives in a message somebody already copied.
-          Between the field and Connect, in the order the hands move.
-
-          Clipboard.getStringAsync rather than the TextInput's long-press menu,
-          which exists and has to be known about to be found.
-
-          One stack, and the stack owns the spacing: a component must not carry
-          an outside margin, so the gap belongs to whatever stacks them. */}
-      <View style={styles.buttonStack}>
-      <GlimButton
-        hue={0}
-        label={t('relay.pasteButton')}
-        icon={(ink) => <Paste color={ink} />}
-        disabled={searching}
-        onPress={async () => {
-          setError(null);
-          const text = await Clipboard.getStringAsync();
-          if (text.trim()) {
-            setPhrase(text.trim());
-          }
-        }}
-      />
-
-      <Animated.View style={zitterStil}>
-      <GlimButton
-        hue={1}
-        label={t('relay.joinButton')}
-        icon={(ink) => <Connect color={ink} />}
-        busy={searching}
-        disabled={!check.complete}
-        // Wrapped rather than passed directly: onPress hands its handler the
-        // touch event, which join() would read as the scanned phrase.
-        onPress={() => void join()}
-      />
-      </Animated.View>
-
-      {/* Scanning is what the QR the web UI shows is for: twelve words is the
-          input a phone keyboard is worst at. */}
-      <GlimButton
-        hue={2}
-        label={t('relay.scanButton')}
-        icon={(ink) => <Scan color={ink} />}
-        onPress={() => {
-          setError(null);
-          setScanning(true);
-        }}
-      />
-      </View>
-
-
-      {live && (
-        <>
-          <Text style={[styles.sectionTitle, { color: c.textMuted }]}>{t('relay.instancesTitle')}</Text>
-          {sibs.map((item) => (
-            <View key={item.instanceId} style={[styles.row, { backgroundColor: card.surface, ...corners.card }]}>
-              <View style={styles.rowText}>
-                <Text style={[styles.rowName, { color: c.text }]}>{item.name || item.instanceId}</Text>
-                <Text style={[styles.rowSub, { color: c.textMuted }]} numberOfLines={1}>
-                  {item.deployment}
+        <TextInput
+          style={[styles.input, styles.phraseInput, inputStyle]}
+          placeholder={t('relay.phrasePlaceholder')}
+          placeholderTextColor={c.fieldPlaceholder}
+          value={phrase}
+          onChangeText={(text) => {
+            setPhrase(text);
+            setError(null);
+          }}
+          autoCapitalize="none"
+          autoCorrect={false}
+          autoComplete="off"
+          multiline
+        />
+        <View style={styles.slots} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+          {Array.from({ length: WORD_COUNT }, (_, i) => {
+            const w = check.words[i];
+            const bad = check.unknown.includes(i);
+            return (
+              <View
+                key={i}
+                style={[
+                  styles.slot,
+                  corners.control,
+                  w === undefined
+                    ? { backgroundColor: c.surface, opacity: 0.5 }
+                    : { backgroundColor: bad ? c.statusFailBg : c.surface },
+                ]}
+              >
+                <Text style={[styles.slotNumber, NUM, { color: bad ? c.statusFailText : c.textMuted }]}>{i + 1}</Text>
+                <Text numberOfLines={1} style={[styles.slotWord, { color: bad ? c.statusFailText : w ? c.text : c.textMuted }]}>
+                  {w ?? '·'}
                 </Text>
               </View>
-            </View>
-          ))}
-          {sibs.length === 0 && !searching && (
-            <EmptyState art="computer" title={t('relay.noInstances')} style={styles.empty} />
-          )}
-          {saveable.length > 0 && (
-            <GlimButton
-              hue={3}
-              label={saveable.length === 1 ? t('relay.saveOneButton') : t('relay.saveAllButton', { count: saveable.length })}
-              icon={(ink) => <Plus color={ink} />}
-              onPress={saveAll}
-            />
-          )}
-        </>
-      )}
+            );
+          })}
+        </View>
+        {problem && <Text style={[styles.error, { color: c.statusFailSolid }]}>{problem}</Text>}
 
-      {/* A scanned phrase joins straight away rather than only filling the
-          field: the code carries the twelve words the button below would be
-          pressed with. join() reads `phrase` from state, so the scanned value
-          is put there first and passed explicitly, since React has not
-          re-rendered and joining off the stale state would use whatever was
-          typed before the scan. The field gets the words alone, without the
-          relay line an instance on its own relay adds. */}
-      <QRScanner
-        visible={scanning}
-        hint={t('relay.qrHintPhrase')}
-        onScanned={(data) => {
-          setScanning(false);
-          const code = readPairingCode(data);
-          const relay = 'refused' in code ? code.refused : (code.relay ?? '');
-          setPhrase(code.words);
-          setRelayText(relay);
-          if ('refused' in code) {
-            setError(t('relay.errInsecureRelay', { address: code.refused }));
-            zittern();
-            return;
-          }
-          void join(code.words, relay);
-        }}
-        onClose={() => setScanning(false)}
-      />
-    </MovingScroll>
+        {/* A scanned code fills it, and typed words pair on what it says. */}
+        <View style={styles.labelRow}>
+          <View style={styles.labelWithTip}>
+            <Text style={[styles.label, { color: c.textMuted }]}>{t('relay.relayLabel')}</Text>
+            <InfoTip text={t('relay.relayHint')} />
+          </View>
+        </View>
+        <TextInput
+          style={[styles.input, inputStyle]}
+          placeholder={t('relay.relayPlaceholder')}
+          placeholderTextColor={c.textMuted}
+          value={relayText}
+          onChangeText={(text) => {
+            setRelayText(text);
+            setError(null);
+          }}
+          autoCapitalize="none"
+          autoCorrect={false}
+          autoComplete="off"
+          keyboardType="url"
+          accessibilityLabel={t('relay.relayLabel')}
+        />
+
+        {/* Paste, because twelve words is the input a phone keyboard is worst at
+            and the phrase usually arrives in a message somebody already copied.
+            Between the field and Connect, in the order the hands move.
+
+            Clipboard.getStringAsync rather than the TextInput's long-press menu,
+            which exists and has to be known about to be found.
+
+            One stack, and the stack owns the spacing: a component must not carry
+            an outside margin, so the gap belongs to whatever stacks them. */}
+        <View style={styles.buttonStack}>
+        <GlimButton
+          hue={0}
+          label={t('relay.pasteButton')}
+          icon={(ink) => <Paste color={ink} />}
+          disabled={searching}
+          onPress={async () => {
+            setError(null);
+            const text = await Clipboard.getStringAsync();
+            if (text.trim()) {
+              setPhrase(text.trim());
+            }
+          }}
+        />
+
+        <Animated.View style={zitterStil}>
+        <GlimButton
+          hue={1}
+          label={t('relay.joinButton')}
+          icon={(ink) => <Connect color={ink} />}
+          busy={searching}
+          disabled={!check.complete}
+          // Wrapped rather than passed directly: onPress hands its handler the
+          // touch event, which join() would read as the scanned phrase.
+          onPress={() => void join()}
+        />
+        </Animated.View>
+
+        {/* Scanning is what the QR the web UI shows is for: twelve words is the
+            input a phone keyboard is worst at. */}
+        <GlimButton
+          hue={2}
+          label={t('relay.scanButton')}
+          icon={(ink) => <Scan color={ink} />}
+          onPress={() => {
+            setError(null);
+            setScanning(true);
+          }}
+        />
+        </View>
+
+
+        {live && (
+          <>
+            <Text style={[styles.sectionTitle, { color: c.textMuted }]}>{t('relay.instancesTitle')}</Text>
+            {sibs.map((item) => (
+              <View key={item.instanceId} style={[styles.row, { backgroundColor: card.surface, ...corners.card }]}>
+                <View style={styles.rowText}>
+                  <Text style={[styles.rowName, { color: c.text }]}>{item.name || item.instanceId}</Text>
+                  <Text style={[styles.rowSub, { color: c.textMuted }]} numberOfLines={1}>
+                    {item.deployment}
+                  </Text>
+                </View>
+              </View>
+            ))}
+            {sibs.length === 0 && !searching && (
+              <EmptyState art="computer" title={t('relay.noInstances')} style={styles.empty} />
+            )}
+            {saveable.length > 0 && (
+              <GlimButton
+                hue={3}
+                label={saveable.length === 1 ? t('relay.saveOneButton') : t('relay.saveAllButton', { count: saveable.length })}
+                icon={(ink) => <Plus color={ink} />}
+                onPress={saveAll}
+              />
+            )}
+          </>
+        )}
+
+        {/* A scanned phrase joins straight away rather than only filling the
+            field: the code carries the twelve words the button below would be
+            pressed with. join() reads `phrase` from state, so the scanned value
+            is put there first and passed explicitly, since React has not
+            re-rendered and joining off the stale state would use whatever was
+            typed before the scan. The field gets the words alone, without the
+            relay line an instance on its own relay adds. */}
+        <QRScanner
+          visible={scanning}
+          hint={t('relay.qrHintPhrase')}
+          onScanned={(data) => {
+            setScanning(false);
+            const code = readPairingCode(data);
+            const relay = 'refused' in code ? code.refused : (code.relay ?? '');
+            setPhrase(code.words);
+            setRelayText(relay);
+            if ('refused' in code) {
+              setError(t('relay.errInsecureRelay', { address: code.refused }));
+              zittern();
+              return;
+            }
+            void join(code.words, relay);
+          }}
+          onClose={() => setScanning(false)}
+        />
+      </MovingScroll>
+    </View>
   );
 }
 
 // Colours and radii are applied inline from the resolved tokens rather than
 // baked in here: a stylesheet is built once and cannot follow a theme change.
 const styles = StyleSheet.create({
-  container: { flexGrow: 1, padding: 24 },
-  topBar: { flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 4 },
+  page: { flex: 1 },
+  container: { flexGrow: 1, paddingHorizontal: 16, paddingTop: 4, paddingBottom: 24 },
   // Every size on this screen comes off the scale in theme/tokens.ts: this
   // screen's title is the same object as Downloads' and Settings' and has to
   // measure the same.
-  title: { fontSize: TYPE.status, fontWeight: '600', flexShrink: 1 },
   labelRow: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', gap: 12, marginTop: 12, marginBottom: 6 },
   label: { fontSize: TYPE.subline, flexShrink: 1 },
   labelWithTip: { flexDirection: 'row', alignItems: 'center', gap: 6, flexShrink: 1 },
