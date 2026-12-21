@@ -1805,7 +1805,7 @@ export const no: Dict = {
   'settings.info.manualOpen': 'Åpne',
   'settings.info.bugReport': 'Feilrapport',
   'settings.info.bugReportDownload': 'Last ned',
-  'settings.info.summary': 'Sammendrag',
+  'settings.info.summaryCopied': 'Sammendrag kopiert',
   'settings.scripts.add': 'Legg til skript',
   'settings.scripts.empty': 'Ingen skript ennå',
   'settings.scripts.emptyHint':

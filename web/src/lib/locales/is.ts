@@ -1802,7 +1802,7 @@ export const is: Dict = {
   'settings.info.manualOpen': 'Opna',
   'settings.info.bugReport': 'Villuskýrsla',
   'settings.info.bugReportDownload': 'Sækja',
-  'settings.info.summary': 'Samantekt',
+  'settings.info.summaryCopied': 'Samantekt afrituð',
   'settings.scripts.add': 'Bæta við skrift',
   'settings.scripts.empty': 'Engar skriftur ennþá',
   'settings.scripts.emptyHint':

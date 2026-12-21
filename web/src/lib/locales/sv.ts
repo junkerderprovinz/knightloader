@@ -1802,7 +1802,7 @@ export const sv: Dict = {
   'settings.info.manualOpen': 'Öppna',
   'settings.info.bugReport': 'Felrapport',
   'settings.info.bugReportDownload': 'Ladda ned',
-  'settings.info.summary': 'Sammanfattning',
+  'settings.info.summaryCopied': 'Sammanfattning kopierad',
 
   'settings.scripts.add': 'Lägg till skript',
   'settings.scripts.empty': 'Inga skript ännu',

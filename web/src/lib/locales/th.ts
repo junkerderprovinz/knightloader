@@ -1802,7 +1802,7 @@ export const th: Dict = {
   'settings.info.manualOpen': 'เปิด',
   'settings.info.bugReport': 'รายงานข้อบกพร่อง',
   'settings.info.bugReportDownload': 'ดาวน์โหลด',
-  'settings.info.summary': 'สรุป',
+  'settings.info.summaryCopied': 'คัดลอกสรุปแล้ว',
   'settings.scripts.add': 'เพิ่มสคริปต์',
   'settings.scripts.empty': 'ยังไม่มีสคริปต์',
   'settings.scripts.emptyHint':

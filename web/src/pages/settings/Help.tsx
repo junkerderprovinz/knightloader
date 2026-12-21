@@ -109,8 +109,8 @@ function Report({ hue }: { hue: number }) {
   const { t } = useT();
   const { toast } = useToast();
 
-  // The summary segment says "Copied" for a moment after a copy, as the
-  // other copy buttons do.
+  // The button says "Summary copied" for a moment after a copy, as the other
+  // copy buttons do.
   const [copied, setCopied] = useState(false);
   const [copies, setCopies] = useState(0);
   useEffect(() => {
@@ -119,28 +119,19 @@ function Report({ hue }: { hue: number }) {
     return () => clearTimeout(id);
   }, [copied]);
 
+  // The summary is fetched and copied first, while the click still lets the
+  // page write to the clipboard, and the bundle follows either way.
   async function onBugReport() {
+    const summary = await fetchDiagnosticsSummary().catch(() => null);
+    if (summary !== null && (await copyToClipboard(summary))) {
+      setCopied(true);
+      setCopies((n) => n + 1);
+    }
     try {
       await saveDiagnostics();
     } catch (e) {
       toast(t('settings.diagnostics.downloadFailed', { error: String(e).replace(/^(Error|ApiError):\s*/, '') }), 'fail');
     }
-  }
-
-  async function onSummary() {
-    let summary: string;
-    try {
-      summary = await fetchDiagnosticsSummary();
-    } catch (e) {
-      toast(String(e).replace(/^(Error|ApiError):\s*/, ''), 'fail');
-      return;
-    }
-    if (!(await copyToClipboard(summary))) {
-      toast(t('detail.copyFailed'), 'fail');
-      return;
-    }
-    setCopied(true);
-    setCopies((n) => n + 1);
   }
 
   return (
@@ -170,20 +161,14 @@ function Report({ hue }: { hue: number }) {
           mark={<BrandMark svg={MANUAL_SVG} />}
           markClass="glim-docs-mark"
         />
-        {/* The file goes with an issue on GitHub, so it lights up beside it,
-            and its summary is pasted into the same issue. */}
+        {/* The file goes with an issue on GitHub, so it lights up beside it. */}
         <ReadmeButton
           brand="github"
           parts={[
             {
               name: t('settings.info.bugReport'),
-              sub: t('settings.info.bugReportDownload'),
+              sub: copied ? t('settings.info.summaryCopied') : t('settings.info.bugReportDownload'),
               onClick: () => void onBugReport(),
-            },
-            {
-              name: t('settings.info.summary'),
-              sub: copied ? t('common.copied') : t('common.copy'),
-              onClick: () => void onSummary(),
             },
           ]}
           mark={<IconDiagnostics tight />}

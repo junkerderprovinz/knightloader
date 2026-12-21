@@ -1804,7 +1804,7 @@ export const he: Dict = {
   'settings.info.manualOpen': 'פתח',
   'settings.info.bugReport': 'דוח תקלה',
   'settings.info.bugReportDownload': 'הורדה',
-  'settings.info.summary': 'תקציר',
+  'settings.info.summaryCopied': 'התקציר הועתק',
   'settings.scripts.add': 'הוסף סקריפט',
   'settings.scripts.empty': 'אין עדיין סקריפטים',
   'settings.scripts.emptyHint':

@@ -1802,7 +1802,7 @@ export const gl: Dict = {
   'settings.info.manualOpen': 'Abrir',
   'settings.info.bugReport': 'Informe de erro',
   'settings.info.bugReportDownload': 'Descargar',
-  'settings.info.summary': 'Resumo',
+  'settings.info.summaryCopied': 'Resumo copiado',
   'settings.scripts.add': 'Engadir script',
   'settings.scripts.empty': 'Aínda non hai scripts',
   'settings.scripts.emptyHint':

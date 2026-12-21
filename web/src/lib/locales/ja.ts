@@ -1802,7 +1802,7 @@ export const ja: Dict = {
   'settings.info.manualOpen': '開く',
   'settings.info.bugReport': 'バグ報告',
   'settings.info.bugReportDownload': 'ダウンロード',
-  'settings.info.summary': '概要',
+  'settings.info.summaryCopied': '概要をコピーしました',
   'settings.scripts.add': 'スクリプトを追加',
   'settings.scripts.empty': 'まだスクリプトがありません',
   'settings.scripts.emptyHint':

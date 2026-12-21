@@ -1804,7 +1804,7 @@ export const ro: Dict = {
   'settings.info.manualOpen': 'Deschide',
   'settings.info.bugReport': 'Raport de eroare',
   'settings.info.bugReportDownload': 'Descarcă',
-  'settings.info.summary': 'Rezumat',
+  'settings.info.summaryCopied': 'Rezumat copiat',
   'settings.scripts.add': 'Adaugă script',
   'settings.scripts.empty': 'Niciun script încă',
   'settings.scripts.emptyHint':

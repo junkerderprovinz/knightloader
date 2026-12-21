@@ -1802,7 +1802,7 @@ export const et: Dict = {
   'settings.info.manualOpen': 'Ava',
   'settings.info.bugReport': 'Veaaruanne',
   'settings.info.bugReportDownload': 'Laadi alla',
-  'settings.info.summary': 'Kokkuvõte',
+  'settings.info.summaryCopied': 'Kokkuvõte kopeeritud',
   'settings.scripts.add': 'Lisa skript',
   'settings.scripts.empty': 'Skripte pole veel',
   'settings.scripts.emptyHint':

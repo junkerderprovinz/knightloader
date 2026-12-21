@@ -1802,7 +1802,7 @@ export const sk: Dict = {
   'settings.info.manualOpen': 'Otvoriť',
   'settings.info.bugReport': 'Hlásenie chyby',
   'settings.info.bugReportDownload': 'Stiahnuť',
-  'settings.info.summary': 'Súhrn',
+  'settings.info.summaryCopied': 'Súhrn skopírovaný',
 
   'settings.scripts.add': 'Pridať skript',
   'settings.scripts.empty': 'Zatiaľ žiadne skripty',

@@ -1794,7 +1794,7 @@ export const nl: Dict = {
   'settings.info.manualOpen': 'Openen',
   'settings.info.bugReport': 'Bugrapport',
   'settings.info.bugReportDownload': 'Downloaden',
-  'settings.info.summary': 'Samenvatting',
+  'settings.info.summaryCopied': 'Samenvatting gekopieerd',
 
   'settings.scripts.add': 'Script toevoegen',
   'settings.scripts.empty': 'Nog geen scripts',

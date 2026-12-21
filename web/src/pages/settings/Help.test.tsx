@@ -170,7 +170,7 @@ describe('the Info tile', () => {
       "Problems, wishes or suggestions? You're welcome to open an issue on GitHub, or come say hi on Discord.",
     );
     const names = [...help.querySelectorAll('.glim-readme-btn-name')].map((n) => n.textContent);
-    expect(names).toEqual(['GitHub', 'Discord', 'Manual', 'Bug report', 'Summary']);
+    expect(names).toEqual(['GitHub', 'Discord', 'Manual', 'Bug report']);
     expect(help.querySelector('a[href^="mailto:"]')).toBeNull();
   });
 
@@ -214,40 +214,42 @@ describe('the Info tile', () => {
     expect(sides).toEqual([24, 24, 512, 14, 24]);
   });
 
-  it('downloads the diagnostics bundle as the bug report', async () => {
-    answers['/api/diagnostics/bundle'] = {};
+  function catchDownloads(): string[] {
     const saved: string[] = [];
     vi.stubGlobal('URL', Object.assign(URL, { createObjectURL: () => 'blob:report', revokeObjectURL: () => {} }));
     vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (this: HTMLAnchorElement) {
       saved.push(this.download);
     });
-    await draw();
-    await act(async () => button(card('Help'), 'Bug report').click());
-    expect(asked).toContain('/api/diagnostics/bundle');
-    expect(saved).toHaveLength(1);
-    expect(saved[0]).toMatch(/^knightloader-diagnostics-\d{8}T\d{6}Z\.zip$/);
-  });
+    return saved;
+  }
 
-  it('copies the summary of the bug report beside its download and says so', async () => {
+  it('copies the summary and downloads the bundle with one click on Bug report', async () => {
     const writeText = vi.fn().mockResolvedValue(undefined);
     Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
     answers['/api/diagnostics/summary'] = { summary: '## KnightLoader diagnostics' };
+    answers['/api/diagnostics/bundle'] = {};
+    const saved = catchDownloads();
     await draw();
-    const copy = button(card('Help'), 'Summary');
-    expect(copy.textContent).toContain('Copy');
-    await act(async () => copy.click());
+    const report = button(card('Help'), 'Bug report');
+    expect(report.textContent).toContain('Download');
+    await act(async () => report.click());
     expect(writeText).toHaveBeenCalledWith('## KnightLoader diagnostics');
-    expect(copy.textContent).toContain('Copied');
+    expect(asked.indexOf('/api/diagnostics/summary')).toBeLessThan(asked.indexOf('/api/diagnostics/bundle'));
+    expect(saved).toHaveLength(1);
+    expect(saved[0]).toMatch(/^knightloader-diagnostics-\d{8}T\d{6}Z\.zip$/);
+    expect(report.textContent).toContain('Summary copied');
   });
 
-  it('copies nothing when the server refuses the summary', async () => {
+  it('still downloads the bundle when the server refuses the summary', async () => {
     const writeText = vi.fn().mockResolvedValue(undefined);
     Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
+    answers['/api/diagnostics/bundle'] = {};
+    const saved = catchDownloads();
     await draw();
-    const copy = button(card('Help'), 'Summary');
-    await act(async () => copy.click());
-    expect(asked).toContain('/api/diagnostics/summary');
+    const report = button(card('Help'), 'Bug report');
+    await act(async () => report.click());
     expect(writeText).not.toHaveBeenCalled();
-    expect(copy.textContent).not.toContain('Copied');
+    expect(saved).toHaveLength(1);
+    expect(report.textContent).not.toContain('Summary copied');
   });
 });

@@ -1802,7 +1802,7 @@ export const da: Dict = {
   'settings.info.manualOpen': 'Åbn',
   'settings.info.bugReport': 'Fejlrapport',
   'settings.info.bugReportDownload': 'Hent ned',
-  'settings.info.summary': 'Resumé',
+  'settings.info.summaryCopied': 'Resumé kopieret',
   'settings.scripts.add': 'Tilføj script',
   'settings.scripts.empty': 'Ingen scripts endnu',
   'settings.scripts.emptyHint':

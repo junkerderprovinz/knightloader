@@ -1803,7 +1803,7 @@ export const eu: Dict = {
   'settings.info.manualOpen': 'Ireki',
   'settings.info.bugReport': 'Errore-txostena',
   'settings.info.bugReportDownload': 'Deskargatu',
-  'settings.info.summary': 'Laburpena',
+  'settings.info.summaryCopied': 'Laburpena kopiatuta',
   'settings.scripts.add': 'Gehitu script-a',
   'settings.scripts.empty': 'Oraindik ez dago script-ik',
   'settings.scripts.emptyHint':
