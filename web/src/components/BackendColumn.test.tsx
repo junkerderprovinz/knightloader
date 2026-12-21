@@ -76,7 +76,7 @@ it('shows the torrent engine by the magnet glyph', () => {
 });
 
 it('gives every built-in backend a glyph', () => {
-  for (const resolver of ['jd', 'ytdlp', 'direct', 'http', 'nntp', 'mega', 'rapidgator', 'remotefs']) {
+  for (const resolver of ['ytdlp', 'direct', 'http', 'nntp', 'mega', 'rapidgator', 'remotefs']) {
     const out = cell(row({ resolver }));
     expect(out.querySelector('svg'), resolver).not.toBeNull();
   }

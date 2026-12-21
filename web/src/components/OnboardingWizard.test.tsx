@@ -22,7 +22,7 @@ beforeEach(() => {
     'fetch',
     vi.fn(async (url: string) => {
       if (url === '/api/settings')
-        return settingsUp ? reply({ downloadDir: '/downloads/jd' }) : new Response('', { status: 500 });
+        return settingsUp ? reply({ downloadDir: '/downloads/media' }) : new Response('', { status: 500 });
       if (url.startsWith('/api/uistate')) return reply({});
       return reply([]);
     }),
@@ -57,5 +57,5 @@ it('offers to load the settings again on the folder step when they did not come'
 
   settingsUp = true;
   await act(async () => button('Try again').click());
-  expect(dialog.querySelector('input')?.value).toBe('/downloads/jd');
+  expect(dialog.querySelector('input')?.value).toBe('/downloads/media');
 });

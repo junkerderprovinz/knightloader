@@ -41,10 +41,8 @@ export function PlayerCard({
   // truncates at 32 MB and relabels the body as application/json.
   let why = '';
   if (!isLocalBase(base)) why = t('detail.playRemote');
-  // Shares the file menu's rule, but a JD task's file lives on the sidecar's
-  // disk while an unresolved link has no file at all, so the sentences differ.
-  else if (!taskFileReachable(task))
-    why = task.resolver === 'jd' ? t('detail.playNotLocal') : t('detail.playNoFile');
+  // Shares the file menu's rule: an unresolved link has no file at all.
+  else if (!taskFileReachable(task)) why = t('detail.playNoFile');
   else if (!media.supported) why = t('detail.playUnsupported');
   // 404 is the ordinary state of a download that has not started, 409 one
   // that stopped halfway, and 503 one fetching a part that never arrived; 400

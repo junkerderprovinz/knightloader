@@ -53,11 +53,11 @@ describe('a part with a fault', () => {
   });
 
   it('opens the log at its own lines', async () => {
-    await draw([{ id: 'jd', state: 'failed', remedy: 'jd.unreachable', detail: 'connection refused', log: 'JD' }]);
-    expect(row('JDownloader').textContent).toContain('connection refused');
-    const open = [...row('JDownloader').querySelectorAll('button')].find((b) => b.textContent === 'Open the log')!;
+    await draw([{ id: 'relay', state: 'failed', remedy: 'relay.down', detail: 'connection refused', log: 'relay' }]);
+    expect(row('Relay').textContent).toContain('connection refused');
+    const open = [...row('Relay').querySelectorAll('button')].find((b) => b.textContent === 'Open the log')!;
     await act(async () => open.click());
-    expect(at).toBe('/settings/health?log=JD');
+    expect(at).toBe('/settings/health?log=relay');
   });
 
   it('says it gave no reason rather than nothing at all', async () => {

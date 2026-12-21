@@ -38,7 +38,7 @@ beforeEach(() => {
       if (init?.method === 'POST') (posted[path] ??= []).push(JSON.parse(String(init.body)));
       switch (path) {
         case '/api/tasks/backends':
-          return reply([{ id: 'torbox', label: 'TorBox' }, { id: 'debridlink', label: 'Debrid-Link' }, { id: 'jd' }]);
+          return reply([{ id: 'torbox', label: 'TorBox' }, { id: 'debridlink', label: 'Debrid-Link' }, { id: 'ytdlp' }]);
         case '/api/tasks/options':
           return reply(null, 204);
         case '/api/tasks/package/rename':
@@ -65,7 +65,7 @@ const task: Task = {
   url: 'https://rapidgator.net/file/abc',
   name: 'Cloud.Atlas.part1.rar',
   package: 'Cloud Atlas',
-  resolver: 'jd',
+  resolver: 'rapidgator-free',
   mode: 'free',
   size: 0,
   loaded: 0,

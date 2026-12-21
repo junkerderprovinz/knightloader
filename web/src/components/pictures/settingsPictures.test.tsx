@@ -599,29 +599,29 @@ describe('the pictures on their pages', () => {
         id: 'a',
         startedAt: '2026-10-01T10:00:00Z',
         finishedAt: '2026-10-01T10:00:05Z',
-        planned: ['jd', 'ytdlp', 'relay'],
-        results: [result('jd', 'pass'), result('ytdlp', 'fail'), result('relay', 'skipped')],
+        planned: ['folders', 'ytdlp', 'relay'],
+        results: [result('folders', 'pass'), result('ytdlp', 'fail'), result('relay', 'skipped')],
       });
       await draw(on({}, [], <StateCard hue={1} report={{ subsystems: [] } as unknown as HealthReport} failed={false} />));
       await settle();
       expect(host.querySelector('[data-new="selftest-pulse"]')!.getAttribute('data-state')).toBe('rest');
-      expect(['jd', 'ytdlp', 'relay'].map((id) => bead(id)!.getAttribute('data-status'))).toEqual(['pass', 'fail', 'skipped']);
+      expect(['folders', 'ytdlp', 'relay'].map((id) => bead(id)!.getAttribute('data-status'))).toEqual(['pass', 'fail', 'skipped']);
       expect(host.querySelector('svg[role="img"]')!.getAttribute('aria-label')).toBe(
-        'Self-test: JDownloader backend Fine, yt-dlp Broken, Relay Not set up',
+        'Self-test: Download and working folder Fine, yt-dlp Broken, Relay Not set up',
       );
     });
 
     it('starts a run and waits on its first check', async () => {
       answers['GET /api/selftest'] = () => ({ id: '', startedAt: '0001-01-01T00:00:00Z', planned: [], results: [] });
-      answers['POST /api/selftest'] = () => ({ id: 'b', startedAt: '2026-10-01T10:00:00Z', planned: ['jd', 'ytdlp'], results: [] });
+      answers['POST /api/selftest'] = () => ({ id: 'b', startedAt: '2026-10-01T10:00:00Z', planned: ['folders', 'ytdlp'], results: [] });
       await draw(on({}, [], <StateCard hue={1} report={{ subsystems: [] } as unknown as HealthReport} failed={false} />));
       await settle();
       const run = [...host.querySelectorAll('button')].find((b) => b.textContent === 'Run self-test')!;
       await act(async () => run.click());
       await settle();
       expect(host.querySelector('[data-new="selftest-pulse"]')!.getAttribute('data-state')).toBe('running');
-      expect(bead('jd')!.getAttribute('data-status')).toBe('pending');
-      expect(bead('jd')!.querySelector('[data-beat-ring]')).not.toBeNull();
+      expect(bead('folders')!.getAttribute('data-status')).toBe('pending');
+      expect(bead('folders')!.querySelector('[data-beat-ring]')).not.toBeNull();
     });
   });
 });

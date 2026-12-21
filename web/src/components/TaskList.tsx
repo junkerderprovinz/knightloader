@@ -380,11 +380,11 @@ export function useListSort(title: string, profile: ListProfile = 'downloads', s
 }
 
 /**
- * The tree control, as a filled triangle rather than a chevron: Swing's JTree
- * draws exactly this, which is what a package row looks like in JDownloader,
- * and it is the one mark on the row that says there is something inside. It
- * points along the reading direction when shut and downward when open, so in an
- * Arabic or Hebrew interface it points the way that interface reads.
+ * The tree control, as a filled triangle rather than a chevron, which is what a
+ * package row looks like in a desktop download manager, and it is the one mark
+ * on the row that says there is something inside. It points along the reading
+ * direction when shut and downward when open, so in an Arabic or Hebrew
+ * interface it points the way that interface reads.
  */
 function Twisty({ open }: { open: boolean }) {
   const rtl = typeof document !== 'undefined' && document.documentElement.dir === 'rtl';
@@ -1022,8 +1022,7 @@ function HosterPresetDialog({ host, base, onClose }: { host: string; base: strin
 }
 
 // Anything that is itself a control keeps its own click. Everything else on a
-// package header folds it, which is what people try first and what JDownloader
-// does.
+// package header folds it, which is what people try first.
 const CONTROL = 'button, a, input, select, textarea, [role="switch"], .glim-info';
 
 // PackageRow is the folder header: a plain block inside the list card, not a
@@ -1135,10 +1134,10 @@ function PackageRow({
         if (e.target instanceof Element && e.target.closest(CONTROL)) return;
         onOpenProperties?.();
       }}
-      // Unshaded, the header wears the links' own ground, as in JDownloader:
-      // the folder glyph and the bold name set it apart. The shaded list
-      // (lib/listShade.ts) gives it its band's head instead. The selected
-      // state paints over either with .glim-row-selected.
+      // Unshaded, the header wears the links' own ground: the folder glyph and
+      // the bold name set it apart. The shaded list (lib/listShade.ts) gives it
+      // its band's head instead. The selected state paints over either with
+      // .glim-row-selected.
       className={`glim-row relative grid cursor-pointer select-none items-center ${
         hued ? `glim-hue glim-tint ${torrent.status === 'running' ? 'glim-active' : ''}` : ''
       } ${allSelected ? 'glim-row-selected' : ''} ${
@@ -2413,8 +2412,7 @@ export function TaskListCard({
   // alike rather than only on a change in which ids are in it.
   useEffect(() => setPropertiesOpen(false), [chosenIds]);
 
-  // One press, three meanings, which is JDownloader's gesture, and Swing's
-  // before it:
+  // One press, three meanings, the way a desktop list table works:
   //
   //   press on an unmarked row, then drag  sweep a selection over the rows the
   //                                        pointer passes,
@@ -2644,9 +2642,8 @@ export function TaskListCard({
    * be moved, with nothing on screen to explain why, so the rows take the
    * priority they were dropped on and the toast says so.
    *
-   * Loose links join the folder they were dropped into, as in JDownloader. A
-   * link travelling as part of its own folder does not, that folder moving
-   * whole with its links.
+   * Loose links join the folder they were dropped into. A link travelling as
+   * part of its own folder does not, that folder moving whole with its links.
    */
   function dropBlock(block: readonly RowDragKey[], target: RowDragKey, after: boolean): Promise<boolean> | null {
     const band = unitBand(target);

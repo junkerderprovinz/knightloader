@@ -11,8 +11,8 @@ import type { TranslationKey } from './i18n';
  *
  * Lookups try "<id>:<code>" first and then "<code>": some failures mean the
  * same thing anywhere (a read-only mount), others depend on what failed (a
- * missing ffprobe costs the length check, a missing Java the encrypted
- * containers). A new tool inherits the general sentence.
+ * missing ffprobe costs the length check, a missing Deno YouTube's formats).
+ * A new tool inherits the general sentence.
  */
 const startupAdvice: Partial<Record<string, TranslationKey>> = {
   // Folders. `missing` is not a red row: a fresh install's download folder is
@@ -33,8 +33,6 @@ const startupAdvice: Partial<Record<string, TranslationKey>> = {
   'data:full': 'settings.diagnostics.fix.dataDenied',
 
   // Tools.
-  'java:notFound': 'settings.diagnostics.fix.javaMissing',
-  'java:javaNotNeeded': 'settings.diagnostics.fix.javaNotNeeded',
   'ytdlp:notFound': 'settings.diagnostics.fix.ytdlpMissing',
   'ffmpeg:notFound': 'settings.diagnostics.fix.ffmpegMissing',
   'ffprobe:notFound': 'settings.diagnostics.fix.ffprobeMissing',

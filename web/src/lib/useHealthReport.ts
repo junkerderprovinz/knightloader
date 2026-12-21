@@ -8,9 +8,8 @@ import { en } from './locales/en';
 // peer answers 403.
 
 // Just outside the server's cache, and long enough that a probe of a hung
-// sidecar is not repeated while the last one still waits. A poll rather than a
-// hub subscription, because disks, sidecars and relays change without any task
-// event.
+// relay is not repeated while the last one still waits. A poll rather than a
+// hub subscription, because disks and relays change without any task event.
 const POLL_MS = 10000;
 
 type Translate = ReturnType<typeof useT>['t'];

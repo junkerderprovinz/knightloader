@@ -1,5 +1,5 @@
 // The clipboard watch: while on, a link copied anywhere on the machine lands
-// in the collector, like JDownloader's clipboard observer. Only the links are
+// in the collector, as with a desktop download manager. Only the links are
 // sent, to this instance or to the peer the target names.
 //
 // Reading needs navigator.clipboard.readText, which exists only in a secure

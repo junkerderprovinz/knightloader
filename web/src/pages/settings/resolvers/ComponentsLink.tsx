@@ -7,9 +7,9 @@ import { PageBadge } from '../ModuleToggle';
 const YTDLP = { page: 'help', title: 'componentsCard.title', label: 'health.part.ytdlp' } as const;
 
 /**
- * ComponentsLink is one line that says where yt-dlp, ffmpeg, UnRAR and
- * JDownloader are kept current, with the way there, since a media link that
- * stopped working brings people to this page first.
+ * ComponentsLink is one line that says where yt-dlp, ffmpeg and UnRAR are kept
+ * current, with the way there, since a media link that stopped working brings
+ * people to this page first.
  */
 export function ComponentsLink({ hue }: { hue: number }) {
   const { t } = useT();

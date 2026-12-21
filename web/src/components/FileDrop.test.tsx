@@ -84,27 +84,3 @@ it('says an upload that was staged was added', async () => {
   staging({ package: '' });
   expect(await drop()).toContain('Added movie.torrent to the link collector.');
 });
-
-it('ends the handed-to-JDownloader bar when a container link lands, whatever the server clock says', async () => {
-  vi.stubGlobal(
-    'fetch',
-    vi.fn(async () => reply({ handedTo: 'jd', expiresIn: 600, created: [], links: 0 })),
-  );
-  const ref = createRef<FileDropHandle>();
-  // The server's clock runs half a minute behind the browser's.
-  const serverNow = () => Date.now() - 30_000;
-  const render = (landedAt: number) =>
-    act(async () =>
-      root.render(
-        <I18nProvider>
-          <FileDrop ref={ref} landedAt={landedAt} />
-        </I18nProvider>,
-      ),
-    );
-  await render(serverNow() - 3_600_000);
-  await act(async () => ref.current!.handleFiles([new File(['d'], 'secret.dlc')]));
-  expect(host.textContent).toContain('secret.dlc');
-
-  await render(serverNow());
-  expect(host.textContent).not.toContain('secret.dlc');
-});

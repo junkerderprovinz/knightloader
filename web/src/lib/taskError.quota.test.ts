@@ -11,14 +11,14 @@ const words =
   (key: TranslationKey, vars: Record<string, string | number> = {}): string =>
     Object.entries(vars).reduce<string>((s, [k, v]) => s.replaceAll(`{${k}}`, String(v)), dict[key]);
 
-// The row JDownloader gave up on: its captcha sentence stays the evidence.
+// The server's own sentence stays the evidence.
 const spent = {
-  error: 'jd: Skipped - Captcha is required',
+  error: 'rapidgator: daily traffic used up',
   errorCode: 'quotaUsed',
   reason: 'limit',
 };
-// What the row passes for a JDownloader task, which must not become the service.
-const fallback = { service: 'JDownloader', part: 'x.rar', file: 'x.rar', path: '/downloads' };
+// What the row passes for the backend, which must not become the service.
+const fallback = { service: 'yt-dlp', part: 'x.rar', file: 'x.rar', path: '/downloads' };
 
 afterEach(() => {
   document.documentElement.lang = '';
@@ -36,7 +36,7 @@ describe('a spent download volume', () => {
     );
     expect(got?.line).toBe('The Debrid-Link download volume for rapidgator.net is used up.');
     expect(got?.next).toMatch(/^The volume resets at .*30\/10\/2026.*\. Wait until then, or top up the account's traffic\.$/);
-    expect(got?.raw).toBe('jd: Skipped - Captcha is required');
+    expect(got?.raw).toBe('rapidgator: daily traffic used up');
   });
 
   it('says it in German', () => {

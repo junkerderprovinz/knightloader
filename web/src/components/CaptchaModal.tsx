@@ -11,7 +11,6 @@ import {
   reportCaptchaUnanswerable,
   skipCaptcha,
   withdrawCaptchaUnanswerable,
-  type CaptchaAbortScope,
   type CaptchaBrowserPayload,
   type CaptchaChallenge,
   type CaptchaImagePayload,
@@ -25,7 +24,7 @@ import {
 } from '../lib/api';
 import { Button, InfoBubble, Modal, TextInput } from './ui';
 import { SignInBrowserWindow } from './SignInBrowserWindow';
-import { IconCaptchaTimer, IconClose, IconEmpty, IconForward, IconGlobe, IconRetry, IconStopAsking } from '../lib/icons';
+import { IconCaptchaTimer, IconClose, IconEmpty, IconForward, IconGlobe, IconRetry } from '../lib/icons';
 import { isDesktop } from '../lib/desktop';
 import { useT, type TranslationKey } from '../lib/i18n';
 import { captchaIsNew, forgetCaptcha, seedCaptchasSeen } from '../lib/notify';
@@ -37,9 +36,9 @@ import { isOnTop } from '../lib/windowStack';
 // in an iframe of routes_captcha_widget.go's page, which posts its answer back;
 // this file never runs a vendor script.
 //
-// A 'click' answer uses JD's shapes: ClickedPoint {x:int,y:int} for one point
-// and MultiClickedPoint {x:int[],y:int[]} for several. Kind does not say which
-// JD expects, so the number of clicked points decides.
+// A 'click' answer is {x:int,y:int} for one point and {x:int[],y:int[]} for
+// several. Kind does not say which the source expects, so the number of
+// clicked points decides.
 //
 // The socket reports whether this tab is in the foreground: with "only when
 // nobody is watching" on, the paid solvers wait while it is, for every captcha
@@ -453,10 +452,10 @@ export function CaptchaModal() {
     }
   }
 
-  async function handleSkip(scope: CaptchaAbortScope = 'skip-once') {
+  async function handleSkip() {
     setBusy(true);
     try {
-      await skipCaptcha(current!.id, scope);
+      await skipCaptcha(current!.id);
     } catch {
       toast(t('captcha.networkError'), 'fail', 'captcha-failed');
     } finally {
@@ -522,7 +521,7 @@ export function CaptchaModal() {
           : undefined;
 
   return (
-    <Modal title={title} hint={hint} closeOnBackdrop={false} onClose={() => handleSkip('skip-once')}
+    <Modal title={title} hint={hint} closeOnBackdrop={false} onClose={() => handleSkip()}
       footer={
         <>
           {/* The forward button ends the row, so the clock goes first. */}
@@ -538,7 +537,7 @@ export function CaptchaModal() {
             labelled
             icon={<IconClose />}
             title={t('captcha.cancel')}
-            onClick={() => handleSkip('skip-once')}
+            onClick={() => handleSkip()}
             disabled={busy}
           />
           {/* Refresh neither answers nor cancels, so it sits between them. */}
@@ -731,29 +730,6 @@ export function CaptchaModal() {
         <p className="text-sm text-stone-text">
           {t('captcha.unsupported', { vendor: (current.payload as CaptchaUnsupportedPayload | undefined)?.vendor || '?' })}
         </p>
-      )}
-
-      {/* Stopping the questions for a hoster would only skip a test captcha.
-          Two actions are two buttons, with no fold or menu to open first. */}
-      {!current.test && (
-        <div className="flex flex-wrap items-center gap-2">
-          <Button
-            kind="secondary"
-            icon={<IconStopAsking />}
-            disabled={busy}
-            onClick={() => handleSkip('blacklist-hoster')}
-          >
-            {t('captcha.blockHoster', { host: current.host || '?' })}
-          </Button>
-          <Button
-            kind="secondary"
-            icon={<IconStopAsking />}
-            disabled={busy}
-            onClick={() => handleSkip('blacklist-everywhere')}
-          >
-            {t('captcha.blockEverywhere')}
-          </Button>
-        </div>
       )}
     </Modal>
   );

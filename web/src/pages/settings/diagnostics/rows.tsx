@@ -10,9 +10,8 @@ import { IconCheck, IconClose, IconHelp, IconQueued, IconWarning } from '../../.
 // or `hint`, because check-settings-search.mjs treats those as searchable
 // captions; the check names are in searchIndex.ts under `also`.
 
-/** The seven instance checks, by the id the server sends. */
+/** The six instance checks, by the id the server sends. */
 export const CHECK_NAMES: Record<string, TranslationKey> = {
-  jd: 'settings.selftest.jd',
   ytdlp: 'settings.selftest.ytdlp',
   folders: 'settings.selftest.folders',
   accounts: 'settings.selftest.accounts',
@@ -43,8 +42,6 @@ export const STATUS_WORDS: Record<SelfTestStatus, TranslationKey> = {
  * verdicts can share one sentence.
  */
 const ADVICE: Record<string, TranslationKey> = {
-  'jd.missing': 'settings.selftest.jd.missingAdvice',
-  'jd.unreachable': 'settings.selftest.jd.unreachableAdvice',
   'ytdlp.missing': 'settings.selftest.ytdlp.missingAdvice',
   'ytdlp.aging': 'settings.selftest.ytdlp.oldAdvice',
   'ytdlp.old': 'settings.selftest.ytdlp.oldAdvice',

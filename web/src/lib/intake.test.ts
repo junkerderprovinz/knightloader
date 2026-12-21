@@ -14,6 +14,11 @@ describe('upload refusals', () => {
     expect(containerRefusal(t, e)).toBe('container.noUsenet');
   });
 
+  it('says in the reader’s language that a container would not open', () => {
+    const e = new ApiError('KnightLoader cannot open this container', 'containerUnreadable');
+    expect(containerRefusal(t, e)).toBe('container.unreadable');
+  });
+
   it('passes a refusal without a code on as the server wrote it', () => {
     expect(containerRefusal(t, new ApiError('this .torrent is damaged'))).toBe('this .torrent is damaged');
   });

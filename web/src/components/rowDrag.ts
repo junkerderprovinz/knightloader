@@ -30,10 +30,9 @@ export interface BlockRow {
 }
 
 /**
- * selectedBlock is what a drag carries: the whole selection in drawn order, as
- * JDownloader moves it. A package whose links are all selected travels as one
- * package, keeping its internal order; links picked out of a package travel
- * loose.
+ * selectedBlock is what a drag carries: the whole selection in drawn order. A
+ * package whose links are all selected travels as one package, keeping its
+ * internal order; links picked out of a package travel loose.
  */
 export function selectedBlock(rows: readonly BlockRow[], selected: ReadonlySet<string>): RowDragKey[] {
   const out: RowDragKey[] = [];

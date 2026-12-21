@@ -628,7 +628,7 @@ export function useRemoval({
 
 export type Removal = ReturnType<typeof useRemoval>;
 
-/** RENAME_SHORTCUT is the rename commands' default key, JDownloader's own. */
+/** RENAME_SHORTCUT is the rename commands' default key, as in a file manager. */
 export const RENAME_SHORTCUT = 'f2';
 
 type RenameTarget = { kind: 'link'; id: string } | { kind: 'package'; name: string };
@@ -969,8 +969,8 @@ export function queueMenuGroup({
     });
   }
 
-  // A submenu, as in JDownloader. The check marks the value the whole selection
-  // shares, if any. The rungs are the server's own choices.
+  // A submenu. The check marks the value the whole selection shares, if any.
+  // The rungs are the server's own choices.
   if (queue.choices.length > 0 && some((x) => PRIORITY_STATES.includes(x.status))) {
     const agreed = chosen.every((x) => x.priority === chosen[0].priority)
       ? chosen[0].priority
@@ -1430,12 +1430,11 @@ export function ListMenu({
   }
 
   if (chosen.length > 0) {
-    // Renaming and moving into a package open the menu, as moving does in
-    // JDownloader's own right-click. A package header renames its package and
-    // a link row the link, when it is the only one selected: one name for
-    // several files would point them all at one destination. Moving is also
-    // under More in the selection row above the list, which is not where
-    // people look for it.
+    // Renaming and moving into a package open the menu. A package header
+    // renames its package and a link row the link, when it is the only one
+    // selected: one name for several files would point them all at one
+    // destination. Moving is also under More in the selection row above the
+    // list, which is not where people look for it.
     let renameThis: (() => void) | null = null;
     if (rename && target.kind === 'package' && target.name !== '') {
       const name = target.name;
@@ -1493,8 +1492,8 @@ export function ListMenu({
     );
   }
 
-  // Behind one word, the way JDownloader keeps it: five more entries in a menu
-  // that already has a dozen would bury the ones that act on the selection.
+  // Behind one word: five more entries in a menu that already has a dozen would
+  // bury the ones that act on the selection.
   if (list?.local && cleanup.classes && cleanup.classes.length > 0) {
     groups.push({
       id: 'cleanup',

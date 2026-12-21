@@ -117,7 +117,7 @@ describe('the captcha priority card', () => {
     expect(host.textContent).toContain('When captcha accounts start');
   });
 
-  it("says in its (i) what captchas do, and that JDownloader's need its backend while there is none", async () => {
+  it('says in its (i) what captchas do', async () => {
     const bubble = async () => {
       const info = host.querySelector<HTMLElement>('.glim-info')!;
       await act(async () => info.dispatchEvent(new MouseEvent('mouseover', { bubbles: true })));
@@ -125,10 +125,6 @@ describe('the captcha priority card', () => {
     };
     await drawCard([]);
     expect(await bubble()).toContain(en['settings.modules.about.captcha']);
-    expect(document.body.textContent).not.toContain(en['settings.modules.reason.captchaNoJD']);
-
-    await drawCard([], BOTH, { ...CAPTCHA, reasonCode: 'captchaNoJD' });
-    expect(await bubble()).toContain(en['settings.modules.reason.captchaNoJD']);
   });
 
   it('has nothing to order and nothing to start while no account is connected', async () => {

@@ -78,8 +78,8 @@ const LOGIN_ROW = 'login:';
 /**
  * useServices lists what the priority card on the Accounts page orders, named
  * the way the card names it, for a rule to prefer or leave out. A hoster login
- * has a row there but is no service of its own: JDownloader fetches through
- * it. Null until the card's rows are in.
+ * has a row there but is no service of its own: the hoster's own client signs
+ * in with it. Null until the card's rows are in.
  */
 function useServices(): DropdownOption[] | null {
   const { t } = useT();
@@ -267,8 +267,8 @@ function HostRuleRow({
 
   const prefer = rule.prefer ?? '';
   const exclude = rule.exclude ?? [];
-  // A service the rule names that is not registered right now, such as
-  // JDownloader while it is unreachable, still shows under its own name.
+  // A service the rule names that is not registered right now, such as a
+  // debrid service whose key was removed, still shows under its own name.
   const known = services ?? [];
   const named = [prefer, ...exclude]
     .filter((id) => id !== '' && !known.some((s) => s.value === id))

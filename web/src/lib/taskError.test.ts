@@ -95,10 +95,10 @@ describe('explainFailure', () => {
     expect(got?.next).toBe(en['failure.captchaPhone.next']);
   });
 
-  it('promises no captcha prompt for a captcha JDownloader gave up on', () => {
-    const got = explainFailure(t, { error: 'jd: Skipped - Captcha is required', errorCode: 'jdCaptcha', reason: 'captcha' });
-    expect(got?.line).toBe(en['failure.jdCaptcha.line']);
-    expect(got?.next).toBe(en['failure.jdCaptcha.next']);
+  it('tells a download on the retired backend that a retry sends it elsewhere', () => {
+    const got = explainFailure(t, { error: 'the backend this download was on has been retired', errorCode: 'backendRetired' });
+    expect(got?.line).toBe(en['failure.backendRetired.line']);
+    expect(got?.next).toBe(en['failure.backendRetired.next']);
   });
 
   it('says nothing about a row that has not failed', () => {

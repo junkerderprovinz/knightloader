@@ -13,13 +13,11 @@ import { IconApp, IconBrowser, IconCopy, IconExternalLink, IconFolderOpen, IconP
 import { playableTask } from './taskdetail/playable';
 
 /**
- * reachable reports whether a task has a file on this machine: an unresolved
- * link still has its URL as its name, and a JD sidecar task's file lives on the
- * sidecar's disk. It mirrors internal/app's filesAreLocal; the server still
- * checks.
+ * reachable reports whether a task has a file on this machine. An unresolved
+ * link still has its URL as its name. The server still checks.
  */
 export function reachable(t: Task): boolean {
-  return t.resolver !== 'jd' && t.name !== '' && t.name !== t.url;
+  return t.name !== '' && t.name !== t.url;
 }
 
 /**
@@ -47,10 +45,10 @@ const webLink = (url: string): boolean => /^https?:\/\//i.test(url);
 
 /**
  * useFileMenu is what the menu offers for the files and links of a selection,
- * the way JDownloader's right-click does: the file itself for one link that
- * has one, the folder it downloads into, and the links. lead opens the menu,
- * since reaching the file is what a right-click on a download is most often
- * for; links goes below the verbs. files is false in the collector, where
+ * the way a download manager's right-click does: the file itself for one link
+ * that has one, the folder it downloads into, and the links. lead opens the
+ * menu, since reaching the file is what a right-click on a download is most
+ * often for; links goes below the verbs. files is false in the collector, where
  * nothing has been downloaded yet.
  */
 export function useFileMenu({

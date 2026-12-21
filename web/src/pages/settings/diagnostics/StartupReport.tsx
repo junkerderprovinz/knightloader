@@ -25,8 +25,9 @@ const toneText: Record<Tone, string> = {
   neutral: 'text-statusNeutral',
 };
 
-/** A short bar for a skipped row, which none of the shared glyphs fits. */
-const GlyphSkipped = (p: SVGProps<SVGSVGElement>) => (
+/** A short bar for a row with a verdict this build does not know, which none of
+ *  the shared glyphs fits. */
+const GlyphUnknown = (p: SVGProps<SVGSVGElement>) => (
   <svg width={22} height={22} viewBox="0 0 20 20" fill="currentColor" className="shrink-0" aria-hidden {...p}>
     <rect x="4" y="9" width="12" height="2" rx="1" />
   </svg>
@@ -37,13 +38,11 @@ const verdicts: Record<string, { tone: Tone; glyph: ComponentType<SVGProps<SVGSV
   ok: { tone: 'ok', glyph: IconCheck, key: 'settings.diagnostics.verdict.ok' },
   warn: { tone: 'warn', glyph: IconWarning, key: 'settings.diagnostics.verdict.warn' },
   fail: { tone: 'fail', glyph: IconClose, key: 'settings.diagnostics.verdict.fail' },
-  skipped: { tone: 'neutral', glyph: GlyphSkipped, key: 'settings.diagnostics.verdict.skipped' },
 };
 
 /** Row names by check id; folder rows are named by role in rowName. */
 const checkNames: Record<string, TranslationKey> = {
   data: 'settings.diagnostics.check.data',
-  java: 'settings.diagnostics.check.java',
   ytdlp: 'settings.diagnostics.check.ytdlp',
   ffmpeg: 'settings.diagnostics.check.ffmpeg',
   ffprobe: 'settings.diagnostics.check.ffprobe',
@@ -96,7 +95,7 @@ export function StartupFold({ report }: { report: StartupReport | null }) {
     shown !== null &&
     shown.state === 'done' &&
     shown.checks.length > 0 &&
-    shown.checks.every((c) => c.verdict === 'ok' || c.verdict === 'skipped');
+    shown.checks.every((c) => c.verdict === 'ok');
 
   return (
     <Fold
@@ -163,7 +162,7 @@ function Line({ children }: { children: string }) {
 /** Row shows one check; the remedy sits behind an (i) so it does not bury the rows that pass. */
 function Row({ check }: { check: StartupCheck }) {
   const { t } = useT();
-  const v = verdicts[check.verdict] ?? { tone: 'neutral' as Tone, glyph: GlyphSkipped, key: undefined };
+  const v = verdicts[check.verdict] ?? { tone: 'neutral' as Tone, glyph: GlyphUnknown, key: undefined };
   const Glyph = v.glyph;
   const advice = adviceFor(check.id, check.code);
   const runsAs = useRunsAs();

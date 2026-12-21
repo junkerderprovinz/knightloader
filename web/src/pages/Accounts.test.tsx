@@ -175,7 +175,7 @@ it('offers Allow free downloads on the Accounts page itself, not only on its set
   expect(toggle!.getAttribute('aria-checked')).toBe('false');
 });
 
-it('lists a multihoster login kept for JDownloader as a hoster login', async () => {
+it('lists a multihoster login as a hoster login', async () => {
   vi.stubGlobal(
     'fetch',
     vi.fn(async (url: string) => {
@@ -208,7 +208,6 @@ it('lists a multihoster login kept for JDownloader as a hoster login', async () 
   const row = list()!.querySelector('[data-glim="ConnectionRow"][aria-label="leechall.io"]')!;
   expect(row.querySelector('.glim-connection-badges')?.textContent).toBe('Connected');
   expect(row.querySelector('[data-connection="test"]')).toBeNull();
-  expect(host.textContent).not.toContain('through JDownloader');
 });
 
 it('adds a seedbox login under its hostname, cut from a pasted link', async () => {
@@ -499,13 +498,6 @@ it('lists every kind of account in one list, the debrid accounts first and the c
     'Not checked',
     'Connected',
   ]);
-});
-
-it('says on the captcha accounts\' window that JDownloader answers its own captchas with them too', async () => {
-  stubCatalogue(services);
-  await act(async () => root.render(page));
-  await addIn('Captcha account');
-  expect(document.querySelector('[role="dialog"] [role="note"]')?.getAttribute('aria-label')).toContain(en['accounts.captcha.jd']);
 });
 
 it('names the browsers KnightLoader cannot read once, under the list', async () => {
@@ -873,7 +865,7 @@ describe('every connected service as a connection row', () => {
     expect(await badgeBubble('nas.lan')).toContain('only when it downloads from it');
   });
 
-  it('shows a hoster login’s traffic, puts its plan behind its badge and offers no test, which JD has none of', async () => {
+  it('shows a hoster login’s traffic, puts its plan behind its badge and offers no test', async () => {
     answers['/api/hosterauth/logins'] = [
       { host: 'rapidgator.net', username: 'maria', status: 'active', enabled: true, tier: 'free', expiry: later, trafficLeft: 3 * 1024 ** 3, trafficMax: 10 * 1024 ** 3 },
     ];
@@ -1127,16 +1119,16 @@ it('shows a hoster in the download order only once a login for it is connected',
       { id: 'mega', prio: 55 },
       { id: 'torbox', prio: 50 },
       { id: 'ddownload', prio: 42, ownHoster: true },
-      { id: 'login:ddownload.com', prio: 60, ownLogin: true },
+      { id: 'login:ddownload.com', prio: 60 },
       { id: 'pixeldrain', prio: 42, ownHoster: true },
       { id: 'direct', prio: 40 },
-      { id: 'jd', prio: 10 },
+      { id: 'ytdlp', prio: 30 },
     ],
     [],
   );
   await act(async () => root.render(page));
   const rows = [...host.querySelectorAll('ol[aria-label="Download priority order"] li')];
-  expect(rows.map((r) => r.getAttribute('data-ladder-id'))).toEqual(['mega', 'torbox', 'login:ddownload.com', 'direct', 'jd']);
+  expect(rows.map((r) => r.getAttribute('data-ladder-id'))).toEqual(['mega', 'torbox', 'login:ddownload.com', 'direct', 'ytdlp']);
 });
 
 it('has no order to set while only the built-in backends and the free hoster clients are there', async () => {
@@ -1150,7 +1142,6 @@ it('has no order to set while only the built-in backends and the free hoster cli
           { id: 'filespace', prio: 42, ownHoster: true },
           { id: 'direct', prio: 40 },
           { id: 'ytdlp', prio: 30 },
-          { id: 'jd', prio: 10 },
         ]);
       }
       if (url === '/api/settings') return reply({ premiumOnly: false });
@@ -1193,7 +1184,7 @@ it('keeps the place of the hoster clients it leaves out when a row is moved', as
     [
       { id: 'torbox', prio: 1000 },
       { id: 'ddownload', prio: 999, ownHoster: true },
-      { id: 'jd', prio: 998 },
+      { id: 'ytdlp', prio: 998 },
       { id: 'katfile', prio: 42, ownHoster: true },
       { id: 'direct', prio: 40 },
     ],
@@ -1202,7 +1193,7 @@ it('keeps the place of the hoster clients it leaves out when a row is moved', as
   await act(async () => root.render(page));
   const grip = host.querySelector<HTMLButtonElement>('[aria-label="Download priority order"] button[aria-label="Move TorBox"]')!;
   await act(async () => grip.dispatchEvent(new KeyboardEvent('keydown', { bubbles: true, key: 'ArrowDown' })));
-  expect(saved).toEqual([{ order: ['jd', 'ddownload', 'torbox', 'katfile', 'direct'] }]);
+  expect(saved).toEqual([{ order: ['ytdlp', 'ddownload', 'torbox', 'katfile', 'direct'] }]);
 });
 
 it('orders the connected captcha accounts beside the download backends and saves without a settings draft', async () => {
