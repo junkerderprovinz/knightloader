@@ -1,5 +1,5 @@
-import { useEffect, useRef, type ReactNode } from 'react';
-import { Animated, Easing, Modal, PanResponder, Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { Animated, Easing, Keyboard, Modal, PanResponder, Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { FloatingPalette, useAppearance } from '../theme/AppearanceContext';
 import { settle, useMotion } from '../theme/MotionContext';
@@ -22,6 +22,7 @@ export function Sheet({
   title,
   info,
   onClose,
+  onBack,
   foot,
   children,
 }: {
@@ -29,6 +30,8 @@ export function Sheet({
   title: string;
   info?: string;
   onClose: () => void;
+  /** Where the back gesture goes instead of closing, such as out of a submenu. */
+  onBack?: () => void;
   foot?: ReactNode;
   children: ReactNode;
 }) {
@@ -39,6 +42,17 @@ export function Sheet({
   const drop = useRef(new Animated.Value(height)).current;
   // The pull is built once, so it reads what changes through here.
   const live = useRef({ onClose, motion, height });
+  // A modal's window is covered by the keyboard instead of resized, so the
+  // sheet rises by the keyboard's height itself.
+  const [keyboard, setKeyboard] = useState(0);
+  useEffect(() => {
+    const shown = Keyboard.addListener('keyboardDidShow', (e) => setKeyboard(e.endCoordinates.height));
+    const hidden = Keyboard.addListener('keyboardDidHide', () => setKeyboard(0));
+    return () => {
+      shown.remove();
+      hidden.remove();
+    };
+  }, []);
   live.current = { onClose, motion, height };
 
   useEffect(() => {
@@ -66,7 +80,7 @@ export function Sheet({
   ).current;
 
   return (
-    <Modal visible={visible} transparent statusBarTranslucent animationType="none" onRequestClose={leave}>
+    <Modal visible={visible} transparent statusBarTranslucent animationType="none" onRequestClose={onBack ?? leave}>
       <NoArrival>
         <Animated.View
           style={[
@@ -81,8 +95,8 @@ export function Sheet({
           style={[
             styles.sheet,
             {
-              bottom: 8 + insets.bottom,
-              maxHeight: height - insets.top - 48,
+              bottom: 8 + (keyboard || insets.bottom),
+              maxHeight: height - insets.top - 48 - keyboard,
               borderRadius: corners.card.borderRadius + 4,
               backgroundColor: c.overlay,
               boxShadow: floatShadow(dark),

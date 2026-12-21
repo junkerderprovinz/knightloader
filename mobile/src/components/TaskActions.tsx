@@ -3,13 +3,10 @@ import {
   AccessibilityInfo,
   Animated,
   Easing,
-  Modal,
   Pressable,
-  ScrollView,
   StyleSheet,
   TouchableOpacity,
   View,
-  useWindowDimensions,
 } from 'react-native';
 import { errorText } from '../api/client';
 import {
@@ -34,9 +31,9 @@ import { useMotion } from '../theme/MotionContext';
 import { selection } from '../theme/light';
 import { TYPE } from '../theme/tokens';
 import { ConfirmDialog } from './ConfirmDialog';
-import { GlimButton, NotchCard } from './glim';
+import { GlimButton } from './glim';
 import IconBadge, { Back, Check, Cross, Retry, Trash, TrashFiles } from './IconBadge';
-import { NoArrival } from './Moving';
+import { Sheet } from './Sheet';
 import { Text } from './Text';
 
 /** One line of the sheet. An entry with `submenu` turns the sheet to those
@@ -63,10 +60,10 @@ const UNDO_MS = 30000;
 
 /**
  * The sheet a row's More badge opens: what can be done with a link or a whole
- * package, the web's right-click menu as a phone has room for it. A window
- * like ConfirmDialog, its title the name of what it acts on, with groups of
- * entries apart by a gap rather than a line. A press on the scrim or the back
- * gesture closes it, and from a submenu the back gesture goes back first.
+ * package, the web's right-click menu as a phone has room for it. Its title
+ * is the name of what it acts on, and groups of entries stand apart by a gap
+ * rather than a line. A press on the scrim or the back gesture closes it, and
+ * from a submenu the back gesture goes back first.
  */
 export function ActionSheet({
   title,
@@ -81,8 +78,6 @@ export function ActionSheet({
   const { t } = useT();
   const { c, corners, accent, light } = useAppearance();
   const pick = selection(accent, light);
-  const { motion } = useMotion();
-  const { height } = useWindowDimensions();
   const [page, setPage] = useState<ActionEntry | null>(null);
   const close = () => {
     setPage(null);
@@ -124,39 +119,28 @@ export function ActionSheet({
   );
 
   return (
-    <Modal
+    <Sheet
       visible={title !== null}
-      transparent
-      animationType={motion === 'off' ? 'none' : 'fade'}
-      onRequestClose={page ? () => setPage(null) : close}
+      title={page ? page.label : (title ?? '')}
+      onClose={close}
+      onBack={page ? () => setPage(null) : undefined}
     >
-      <NoArrival>
-        <Pressable style={[styles.scrim, { backgroundColor: c.scrim }]} onPress={close}>
-          {/* Swallows the press so a tap on the card itself closes nothing. */}
-          <Pressable style={styles.window} onPress={() => {}} accessibilityViewIsModal>
-            <NotchCard title={page ? page.label : (title ?? '')} floating style={styles.flush}>
-              <ScrollView style={{ maxHeight: height * 0.7 }}>
-                {page && (
-                  <TouchableOpacity
-                    accessibilityRole="button"
-                    onPress={() => setPage(null)}
-                    style={[styles.row, corners.control]}
-                  >
-                    <Back color={c.textSub} size={TYPE.body} />
-                    <Text style={[styles.label, { color: c.textSub }]}>{t('settings.back')}</Text>
-                  </TouchableOpacity>
-                )}
-                {shown.map((g) => (
-                  <View key={g.id} style={styles.group}>
-                    {g.entries.map(row)}
-                  </View>
-                ))}
-              </ScrollView>
-            </NotchCard>
-          </Pressable>
-        </Pressable>
-      </NoArrival>
-    </Modal>
+      {page && (
+        <TouchableOpacity
+          accessibilityRole="button"
+          onPress={() => setPage(null)}
+          style={[styles.row, corners.control]}
+        >
+          <Back color={c.textSub} size={TYPE.body} />
+          <Text style={[styles.label, { color: c.textSub }]}>{t('settings.back')}</Text>
+        </TouchableOpacity>
+      )}
+      {shown.map((g) => (
+        <View key={g.id} style={styles.group}>
+          {g.entries.map(row)}
+        </View>
+      ))}
+    </Sheet>
   );
 }
 
@@ -420,9 +404,6 @@ export function useTaskActions({
 // Colours and radii are applied inline from the resolved tokens: a stylesheet
 // is built once and cannot follow a theme change.
 const styles = StyleSheet.create({
-  scrim: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24 },
-  window: { width: '100%', maxWidth: 420 },
-  flush: { marginTop: 0 },
   group: { gap: 2, marginTop: 8 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 10, paddingHorizontal: 12 },
   label: { flex: 1, fontSize: TYPE.body },

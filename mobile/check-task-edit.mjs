@@ -67,16 +67,15 @@ const view = {
   '../i18n/I18nContext': { useT: () => ({ t }) },
   '../theme/AppearanceContext': { useAppearance: () => ({ c: {}, corners: {} }) },
   '../theme/layout': { useScreenTop: () => 56 },
-  '../theme/MotionContext': { useMotion: () => ({ motion: 'off' }) },
   '../theme/light': { selection: () => ({ fill: {}, ink: '' }) },
   '../theme/tokens': { TYPE: {} },
 };
 const edit = compile(join(here, 'src', 'components', 'TaskEdit.tsx'), {
   ...view,
-  './glim': { GlimButton: 'GlimButton', NotchCard: 'NotchCard', WellSelector: 'WellSelector' },
+  './glim': { GlimButton: 'GlimButton', WellSelector: 'WellSelector' },
   './IconBadge': { Check: 'Check', Cross: 'Cross' },
   './InfoTip': { InfoTip: 'InfoTip' },
-  './Moving': { NoArrival: 'NoArrival' },
+  './Sheet': { Sheet: 'Sheet' },
   './Text': { Text: 'Text', TextInput: 'TextInput' },
 });
 
