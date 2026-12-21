@@ -10746,7 +10746,7 @@ a.glim-version-number {
     --confirm-button-armed: 4000ms;
     --confirm-button-drain: light-dark(color-mix(in oklab, var(--status-fail-solid), black 22%), color-mix(in oklab, var(--status-fail-solid), white 30%));
   }
-  .glim-confirm-button--fit:not(.glim-reactive) {
+  .glim-confirm-button:not(.glim-reactive) {
     min-width: var(--btn-w-xs);
   }
   .glim-confirm-button--armed,
