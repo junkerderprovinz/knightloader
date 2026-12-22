@@ -155,7 +155,7 @@ func (a *App) startupInput(probe bool) startupcheck.Input {
 // works it out, plus the destinations that readout does not need.
 //
 // Templates go through settings.FixedPrefix first. A category folder such as
-// "/mnt/user/media/<jd:packagename>" never exists as written and would report a
+// "/mnt/user/media/<packagename>" never exists as written and would report a
 // missing folder on every boot.
 func (a *App) startupFolders() []startupcheck.FolderTarget {
 	cfg := a.Settings.Get()

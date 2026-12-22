@@ -503,10 +503,10 @@ func TestPackagizerActionsMapAndSayWhatIsLeftOut(t *testing.T) {
 		t.Fatalf("blocked: %s", m.Blocked.Text)
 	}
 	a := m.Rule.Action
-	if a.DownloadDir != "/downloads/<jd:match:source:1>/<jd:packagename>" {
+	if a.DownloadDir != "/downloads/<match:source:1>/<packagename>" {
 		t.Errorf("DownloadDir = %q", a.DownloadDir)
 	}
-	if a.PackageName != "<jd:packagename> <jd:simpledate:yyyy-MM-dd>" {
+	if a.PackageName != "<packagename> <simpledate:yyyy-MM-dd>" {
 		t.Errorf("PackageName = %q", a.PackageName)
 	}
 	if a.Priority == nil || *a.Priority != 2 {

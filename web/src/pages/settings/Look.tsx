@@ -9,6 +9,7 @@ import { ToneChoice } from '@glimstone/react/ToneChoice';
 import {
   Button,
   Card,
+  CardFoot,
   ErrorCard,
   InfoBubble,
   Modal,
@@ -1133,7 +1134,7 @@ function Lifecycle({ shuttingDown, onShutdown }: { shuttingDown: boolean; onShut
       >
         {t('settings.system.lifecycleTitle')}
       </SectionTitle>
-      <div className="flex flex-wrap items-center gap-3">
+      <CardFoot>
         <Button
           kind="secondary"
           icon={<IconSignOut width={16} height={16} />}
@@ -1150,7 +1151,7 @@ function Lifecycle({ shuttingDown, onShutdown }: { shuttingDown: boolean; onShut
         >
           {t('settings.system.restart')}
         </Button>
-      </div>
+      </CardFoot>
 
       {confirmAction && (
         <Modal

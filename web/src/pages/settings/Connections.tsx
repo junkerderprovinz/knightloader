@@ -223,15 +223,15 @@ export function ConnectionsCard({ hue }: { hue: number }) {
         hue={hue}
         className="flex flex-col gap-4"
         hint={t('settings.modules.about.connections')}
-        titleRight={
-          <div className="flex min-w-0 flex-wrap items-center justify-end gap-2">
+        foot={
+          <>
             <Button kind="secondary" icon={<IconImport />} onClick={() => setImporting(true)}>
               {t('settings.connections.import')}
             </Button>
             <Button kind="secondary" icon={<IconAdd width={16} height={16} />} onClick={add}>
               {t('settings.connections.add')}
             </Button>
-          </div>
+          </>
         }
       >
         <Routes routes={routes} test={test} label={t('settings.module.connections')} onPick={pickRoute} />

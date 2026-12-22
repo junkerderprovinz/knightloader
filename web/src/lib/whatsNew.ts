@@ -60,6 +60,7 @@ export const RELEASES: Release[] = [
         names: { name: 'instances.title', open: 'instances.open' },
       },
       { id: 'instance-route', to: INSTANCES, text: 'whatsnew.change.instanceRoute', names: { name: 'instances.title' } },
+      { id: 'vpn-configs', to: INTEGRATIONS, text: 'whatsnew.change.vpnConfigs', names: { name: 'settings.vpn.title' } },
       { id: 'more-hosters', text: 'whatsnew.change.moreHosters' },
       { id: 'debrid-fallback', text: 'whatsnew.change.debridFallback' },
       { id: 'phone-window', text: 'whatsnew.change.phoneWindow' },

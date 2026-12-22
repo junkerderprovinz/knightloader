@@ -323,8 +323,8 @@ export function FeedsCard({ hue }: { hue: number }) {
       data-new="feed-opml"
       className="flex flex-col gap-4"
       titleHint={t('settings.feeds.titleHint')}
-      titleRight={
-        <div className="flex min-w-0 flex-wrap items-center justify-end gap-2">
+      foot={
+        <>
           <Button
             kind="secondary"
             icon={<IconImport />}
@@ -345,7 +345,7 @@ export function FeedsCard({ hue }: { hue: number }) {
           <Button kind="secondary" icon={<IconAdd width={16} height={16} />} data-new="feed-discovery" onClick={add}>
             {t('settings.feeds.add')}
           </Button>
-        </div>
+        </>
       }
     >
       <input

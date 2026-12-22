@@ -13,6 +13,7 @@ import { useResource } from '../../../lib/useResource';
 import {
   Button,
   Card,
+  CardFoot,
   ErrorCard,
   FieldGroup,
   InfoBubble,
@@ -98,7 +99,7 @@ export function MaintenanceCard({ hue }: { hue: number }) {
   const { storage, last } = data;
   const acting = running !== '' || starting !== '';
   const checking = running === 'check' || starting === 'check';
-  // What the check this button started found; the sentence below says the rest.
+  // What the check this button started found; the sentence above says the rest.
   const checkVerdict: ButtonVerdict | undefined =
     !checked || acting || last?.kind !== 'check' || last.skipped
       ? undefined
@@ -146,38 +147,6 @@ export function MaintenanceCard({ hue }: { hue: number }) {
           </FieldGroup>
         </div>
 
-        <div className="flex flex-wrap items-center gap-3">
-          <Action
-            label={checkWord}
-            icon={checkVerdict === 'fail' && !checking ? <IconClose /> : <IconCheck />}
-            verdict={checkVerdict}
-            hint={t('settings.dbmaint.checkHint')}
-            disabled={acting}
-            pending={checking}
-            pendingLabel={t('settings.dbmaint.running')}
-            onClick={() => void start('check')}
-          />
-          {/* Confirmed first, since it rewrites the database and blocks writes. */}
-          <Action
-            icon={<IconCompact />}
-            label={t('settings.dbmaint.compact')}
-            hint={t('settings.dbmaint.compactHint')}
-            disabled={acting}
-            pending={running === 'compact' || starting === 'compact'}
-            pendingLabel={t('settings.dbmaint.running')}
-            onClick={() => setConfirming(true)}
-          />
-          <Action
-            icon={<IconRetry />}
-            label={t('settings.dbmaint.analyze')}
-            hint={t('settings.dbmaint.analyzeHint')}
-            disabled={acting}
-            pending={running === 'analyze' || starting === 'analyze'}
-            pendingLabel={t('settings.dbmaint.running')}
-            onClick={() => void start('analyze')}
-          />
-        </div>
-
         {busy && <span className="text-sm text-statusWarn">{t('settings.dbmaint.busy')}</span>}
 
         <Verdict last={last} storePath={storage.storePath} tempDir={storage.tempDir} tempFreeBytes={storage.tempFreeBytes} />
@@ -211,6 +180,38 @@ export function MaintenanceCard({ hue }: { hue: number }) {
         {data.nextRunAt && (
           <span className="text-sm text-stone-textSub">{t('settings.dbmaint.nextRun', { when: fmtDate(data.nextRunAt) })}</span>
         )}
+
+        <CardFoot>
+          <Action
+            label={checkWord}
+            icon={checkVerdict === 'fail' && !checking ? <IconClose /> : <IconCheck />}
+            verdict={checkVerdict}
+            hint={t('settings.dbmaint.checkHint')}
+            disabled={acting}
+            pending={checking}
+            pendingLabel={t('settings.dbmaint.running')}
+            onClick={() => void start('check')}
+          />
+          {/* Confirmed first, since it rewrites the database and blocks writes. */}
+          <Action
+            icon={<IconCompact />}
+            label={t('settings.dbmaint.compact')}
+            hint={t('settings.dbmaint.compactHint')}
+            disabled={acting}
+            pending={running === 'compact' || starting === 'compact'}
+            pendingLabel={t('settings.dbmaint.running')}
+            onClick={() => setConfirming(true)}
+          />
+          <Action
+            icon={<IconRetry />}
+            label={t('settings.dbmaint.analyze')}
+            hint={t('settings.dbmaint.analyzeHint')}
+            disabled={acting}
+            pending={running === 'analyze' || starting === 'analyze'}
+            pendingLabel={t('settings.dbmaint.running')}
+            onClick={() => void start('analyze')}
+          />
+        </CardFoot>
       </Card>
 
       {confirming && (

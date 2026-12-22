@@ -245,10 +245,9 @@ function drawnRows(strip: HTMLElement): HTMLElement[] {
  * The cell holding a row's action badges, in the track at the row's trailing
  * edge. It paints no ground, so the row's own fill, selection tint and rainbow
  * wash run through it, and it pushes its badges to the end of the track, so
- * the last button of every row lines up. The badges stay in view
- * (`.glim-row-actions--steady` in index.css).
+ * the last button of every row lines up.
  */
-const ACTIONS_CELL = `glim-row-actions glim-row-actions--steady flex items-center justify-end gap-1 ${AT_ROW_END}`;
+const ACTIONS_CELL = `glim-row-actions flex items-center justify-end gap-1 ${AT_ROW_END}`;
 
 /**
  * Whether a parked row greys this cell (see isParked). The name cell greys its

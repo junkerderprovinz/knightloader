@@ -495,7 +495,7 @@ export function ScheduleCards({ hue }: { hue: number }) {
         className="flex flex-col gap-4"
         blocked={dirty || saving}
         titleHint={t('settings.schedule.orderHint')}
-        titleRight={
+        foot={
           <Button kind="secondary" icon={<IconAdd width={16} height={16} />} onClick={add}>
             {t('settings.schedule.add')}
           </Button>

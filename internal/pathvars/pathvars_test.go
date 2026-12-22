@@ -218,3 +218,77 @@ func TestALongValueIsCutBetweenCharacters(t *testing.T) {
 		t.Errorf("cut to %d bytes, valid UTF-8 %v", len(got), utf8.ValidString(got))
 	}
 }
+
+// TestExpandReadsTheBareSpelling covers templates written without the jd:
+// prefix. The name matches in any case, the date format keeps its own.
+func TestExpandReadsTheBareSpelling(t *testing.T) {
+	cases := map[string]string{
+		"<packagename>":         "Season 1",
+		"<hoster>":              "example.org",
+		"<filename>":            "ep01.mkv",
+		"<date>":                "2026-03-07",
+		"<year>":                "2026",
+		"<month>":               "03",
+		"<day>":                 "07",
+		"<simpledate:yyyy-MM>":  "2026-03",
+		"<PackageName>":         "Season 1",
+		"<SimpleDate:MM-mm>":    "03-05",
+		"/dl/<hoster>/<year>/x": "/dl/example.org/2026/x",
+	}
+	for template, want := range cases {
+		if got := Expand(template, testVars()); got != want {
+			t.Errorf("Expand(%q) = %q, want %q", template, got, want)
+		}
+	}
+}
+
+// TestExpandLeavesUnknownBareNamesAsText: without the prefix, angle brackets
+// are ordinary text unless they hold a name this package resolves.
+func TestExpandLeavesUnknownBareNamesAsText(t *testing.T) {
+	cases := map[string]string{
+		"/dl/<packagenam>/x": "/dl/<packagenam>/x",
+		"/dl/<b>":            "/dl/<b>",
+		"/dl/<>":             "/dl/<>",
+		"/dl/<packagename":   "/dl/<packagename",
+		"/dl/<orgfilename>":  "/dl/<orgfilename>",
+		"/dl/<other:date>":   "/dl/<other:date>",
+		"a<b<packagename>":   "a<bSeason 1",
+		"<x>/<hoster>":       "<x>/example.org",
+	}
+	for template, want := range cases {
+		if got := Expand(template, testVars()); got != want {
+			t.Errorf("Expand(%q) = %q, want %q", template, got, want)
+		}
+	}
+}
+
+func TestBothSpellingsExpandAlike(t *testing.T) {
+	for _, name := range []string{
+		"packagename", "hoster", "filename", "date", "year", "month", "day", "simpledate:dd.MM.yyyy",
+	} {
+		old, bare := Expand("<jd:"+name+">", testVars()), Expand("<"+name+">", testVars())
+		if old != bare {
+			t.Errorf("<jd:%s> expands to %q, <%s> to %q", name, old, name, bare)
+		}
+	}
+	const mixed = "/dl/<jd:packagename>/<simpledate:yyyy>/<JD:hoster>/<Day>"
+	if got, want := Expand(mixed, testVars()), "/dl/Season 1/2026/example.org/07"; got != want {
+		t.Errorf("Expand(%q) = %q, want %q", mixed, got, want)
+	}
+}
+
+func TestHasVarsKnowsTheBareNames(t *testing.T) {
+	cases := map[string]bool{
+		"/downloads/<packagename>":     true,
+		"<Hoster>":                     true,
+		"/x/<simpledate:yyyy>":         true,
+		"/downloads/<anything at all>": false,
+		"<packagename":                 false,
+		"/x/<append>":                  false,
+	}
+	for template, want := range cases {
+		if got := HasVars(template); got != want {
+			t.Errorf("HasVars(%q) = %v, want %v", template, got, want)
+		}
+	}
+}

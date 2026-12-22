@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import {
   Button,
   Card,
+  CardFoot,
   EmptyState,
   IconBadge,
   InfoBubble,
@@ -559,14 +560,7 @@ export function Resolvers() {
       </Card>
 
       <Card hue={7} data-new="variant-blocks" className="flex flex-col gap-5">
-        <SectionTitle
-          hint={t('settings.resolvers.presetsHint')}
-          right={
-            <Button kind="secondary" icon={<IconAdd width={16} height={16} />} onClick={() => setAddingPreset(true)}>
-              {t('settings.resolvers.presetAdd')}
-            </Button>
-          }
-        >
+        <SectionTitle hint={t('settings.resolvers.presetsHint')}>
           {t('settings.resolvers.variantDefaults')}
         </SectionTitle>
 
@@ -644,6 +638,12 @@ export function Resolvers() {
             </ul>
           )}
         </div>
+
+        <CardFoot>
+          <Button kind="secondary" icon={<IconAdd width={16} height={16} />} onClick={() => setAddingPreset(true)}>
+            {t('settings.resolvers.presetAdd')}
+          </Button>
+        </CardFoot>
 
         {addingPreset && (
           <Modal

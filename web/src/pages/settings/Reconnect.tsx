@@ -2,6 +2,7 @@ import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from 
 import {
   Button,
   Card,
+  CardFoot,
   ConfirmButton,
   EmptyState,
   Field,
@@ -504,20 +505,6 @@ function RequestFields({ rc, write }: FieldProps) {
       <SubHead
         label={t('settings.reconnect.requests')}
         hint={t('settings.reconnect.requestsHint')}
-        right={
-          <>
-            <Button kind="secondary" icon={<IconImport />} onClick={() => setImporting(true)}>
-              {t('settings.reconnect.import')}
-            </Button>
-            <Button
-              kind="secondary"
-              icon={<IconAdd width={16} height={16} />}
-              onClick={() => write({ requests: [...rows, { method: 'GET', url: '' }] })}
-            >
-              {t('settings.reconnect.requestAdd')}
-            </Button>
-          </>
-        }
       />
 
       {importing && (
@@ -548,6 +535,18 @@ function RequestFields({ rc, write }: FieldProps) {
           ))}
         </ul>
       )}
+      <CardFoot>
+        <Button kind="secondary" icon={<IconImport />} onClick={() => setImporting(true)}>
+          {t('settings.reconnect.import')}
+        </Button>
+        <Button
+          kind="secondary"
+          icon={<IconAdd width={16} height={16} />}
+          onClick={() => write({ requests: [...rows, { method: 'GET', url: '' }] })}
+        >
+          {t('settings.reconnect.requestAdd')}
+        </Button>
+      </CardFoot>
       {refused.line}
     </div>
   );

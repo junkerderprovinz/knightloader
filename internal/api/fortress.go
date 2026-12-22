@@ -536,7 +536,7 @@ func (k fortressKeeper) Keep(secret []byte) error {
 	}
 	if _, ok := changing.Load(k.a); !ok {
 		// The member that hands it over waits for this answer.
-		go applyRelay(k.a)
+		k.a.Go(func() { applyRelay(k.a) })
 	}
 	return nil
 }
@@ -565,7 +565,7 @@ func (k moveKeeper) Keep(secret []byte) error {
 		}
 	}
 	// The instance that hands it over waits for this answer.
-	go applyRelay(k.a)
+	k.a.Go(func() { applyRelay(k.a) })
 	return nil
 }
 

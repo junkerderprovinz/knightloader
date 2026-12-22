@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
-import { Card, linkBadgeClass, SectionTitle, ToggleRow, useTooltip } from '../../components/ui';
+import { Card, CardFoot, linkBadgeClass, SectionTitle, ToggleRow, useTooltip } from '../../components/ui';
 import type { TranslationKey } from '../../lib/i18n';
 import { IconForward } from '../../lib/icons';
 import { useLabelMode } from '../../lib/labelModes';
@@ -159,15 +159,14 @@ function SwitchRow({
 /**
  * ModuleCard is a card that belongs to one module. Open, it is the card as the
  * page draws it with the switch under its title; off, it folds to the title,
- * the switch and a line on its state, and a heading action such as Add goes
- * with the rest.
+ * the switch and a line on its state, and its buttons go with the rest.
  */
 export function ModuleCard({
   id,
   hue,
   title,
   titleHint,
-  titleRight,
+  foot,
   className = 'flex flex-col gap-5',
   hint,
   switchHue,
@@ -179,7 +178,8 @@ export function ModuleCard({
   /** The card's title, the module's own name where it is left out. */
   title?: string;
   titleHint?: string;
-  titleRight?: ReactNode;
+  /** The card's own buttons, such as Add. */
+  foot?: ReactNode;
   className?: string;
   /** The switch's own palette position, as ModuleToggle's `hue`. */
   switchHue?: number;
@@ -190,11 +190,12 @@ export function ModuleCard({
   const f = useModuleFold(id);
   return (
     <Card hue={hue} data-new={mark} className={className}>
-      <SectionTitle hint={titleHint} right={f.open ? titleRight : undefined}>
+      <SectionTitle hint={titleHint}>
         {title ?? label(tx, 'settings.module.', id)}
       </SectionTitle>
       <SwitchRow id={id} hue={switchHue} hint={hint} blocked={blocked} f={f} folds={children !== undefined} />
       {f.open && children}
+      {f.open && foot && <CardFoot>{foot}</CardFoot>}
     </Card>
   );
 }

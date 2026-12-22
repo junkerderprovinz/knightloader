@@ -1,9 +1,11 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
+import { ConnectionList } from '../../../components/AccountConnection';
 import { PickerGroups, TileMarkView, catalogBrands } from '../../../components/CatalogTiles';
+import { ConnectionRow } from '../../../components/ConnectionRow';
 import {
   Button,
   Card,
-  ConfirmButton,
+  CardFoot,
   EmptyState,
   IconBadge,
   InfoBubble,
@@ -36,7 +38,6 @@ import {
   IconConfirm,
   IconCopy,
   IconLink,
-  IconTrash,
 } from '../../../lib/icons';
 import {
   CLOUD_CLIENTS,
@@ -92,12 +93,6 @@ const GROUP_TITLE: Record<McpGroup, TranslationKey> = {
   automation: 'settings.access.mcp.kind.automation',
 };
 
-/** ClientMark draws the mark a client's tile wears, and the link glyph for Other client. */
-export function ClientMark({ client }: { client: McpClient }) {
-  const mark = catalogEntry(MCP_PROVIDERS, client.id)?.mark;
-  return mark ? <TileMarkView mark={mark} /> : <IconLink width={18} height={18} />;
-}
-
 /**
  * McpCard is where an AI client is set up for /mcp: empty until one is added,
  * then one row per client with its token, its state, its configuration and the
@@ -111,7 +106,6 @@ export function McpCard() {
   const [failed, setFailed] = useState(false);
   const [picking, setPicking] = useState(false);
   const [viewing, setViewing] = useState<McpClientRow | null>(null);
-  const [busy, setBusy] = useState(false);
   // A client added in this visit, until its window closes: the card asks for
   // its first call while the window waits for it.
   const [waitingFor, setWaitingFor] = useState<string | null>(null);
@@ -143,14 +137,11 @@ export function McpCard() {
   const reopenedInput = { ...base, token: TOKEN_PLACEHOLDER };
 
   async function doRemove(row: McpClientRow) {
-    setBusy(true);
     try {
       await removeMcpClient(row.id);
       await load();
     } catch (e) {
       toast(t('settings.access.mcp.removeFailed', { error: String(e).replace(/^Error:\s*/, '') }), 'fail');
-    } finally {
-      setBusy(false);
     }
   }
 
@@ -167,14 +158,7 @@ export function McpCard() {
   return (
     <>
       <Card hue={HUE} data-new="mcp" className="flex flex-col gap-3">
-        <SectionTitle
-          hint={t('settings.access.mcp.intro')}
-          right={
-            <Button kind="secondary" icon={<IconAdd width={16} height={16} />} onClick={() => setPicking(true)}>
-              {t('settings.access.mcp.add')}
-            </Button>
-          }
-        >
+        <SectionTitle hint={t('settings.access.mcp.intro')}>
           {t('settings.access.mcp.title')}
         </SectionTitle>
         {failed && <p className="text-sm text-statusWarn">{t('settings.access.mcp.loadFailed')}</p>}
@@ -184,59 +168,46 @@ export function McpCard() {
             title={t('settings.access.mcp.empty')}
           />
         ) : (
-          <div className="flex flex-col divide-y divide-stone-border/40">
+          <ConnectionList label={t('settings.access.mcp.title')}>
             {clients.map((row) => {
               const client = clientById(row.kind);
               return (
-                <div
+                <ConnectionRow
                   key={row.id}
-                  className="glim-row flex flex-wrap items-center gap-x-3 gap-y-2 py-2.5 first:pt-0 last:pb-0"
-                >
-                  <span className="glim-client-mark" aria-hidden>
-                    <ClientMark client={client} />
-                  </span>
-                  <div className="min-w-[10rem] flex-1">
-                    <div className="truncate text-sm text-stone-text">{nameOf(client)}</div>
-                    <div className="text-meta text-stone-textMuted">
-                      {row.tokenGone ? '' : `${row.tokenName} · `}
-                      {row.lastCall
-                        ? t('settings.access.mcp.lastCall', { when: fmtDate(row.lastCall) })
-                        : t('settings.access.mcp.noCall')}
-                    </div>
-                  </div>
-                  <div className="ms-auto flex shrink-0 items-center gap-3">
-                    {row.tokenGone ? (
+                  name={nameOf(client)}
+                  mark={catalogEntry(MCP_PROVIDERS, client.id)?.mark ?? <IconLink />}
+                  badges={
+                    row.tokenGone ? (
                       <LabelBadge
                         tone="fail"
                         label={t('settings.access.mcp.tokenGone')}
                         tip={t('settings.access.mcp.tokenGoneHint')}
                       />
                     ) : (
-                      <LabelBadge label={rightsLabel(row.scopes)} hue={HUE} />
-                    )}
-                    {/* `labelled`, so the actions follow the Beschriftung setting. */}
-                    <IconBadge
-                      labelled
-                      hue={HUE}
-                      icon={<IconCode width={16} height={16} />}
-                      title={t('settings.access.mcp.config')}
-                      aria-label={t('settings.access.mcp.config')}
-                      onClick={() => setViewing(row)}
-                    />
-                    <ConfirmButton
-                      verb="remove"
-                      label={t('settings.access.mcp.remove')}
-                      icon={<IconTrash width={16} height={16} />}
-                      hue={HUE}
-                      disabled={busy}
-                      onConfirm={() => void doRemove(row)}
-                    />
-                  </div>
-                </div>
+                      <LabelBadge label={rightsLabel(row.scopes)} />
+                    )
+                  }
+                  status={[
+                    row.tokenGone ? '' : row.tokenName,
+                    row.lastCall ? t('settings.access.mcp.lastCall', { when: fmtDate(row.lastCall) }) : t('settings.access.mcp.noCall'),
+                  ]
+                    .filter(Boolean)
+                    .join(' · ')}
+                  text={{ test: '', edit: '', remove: t('settings.access.mcp.remove') }}
+                  actions={[
+                    { id: 'config', label: t('settings.access.mcp.config'), icon: <IconCode />, onClick: () => setViewing(row) },
+                  ]}
+                  onRemove={() => void doRemove(row)}
+                />
               );
             })}
-          </div>
+          </ConnectionList>
         )}
+        <CardFoot>
+          <Button kind="secondary" icon={<IconAdd width={16} height={16} />} onClick={() => setPicking(true)}>
+            {t('settings.access.mcp.add')}
+          </Button>
+        </CardFoot>
       </Card>
 
       {picking && (

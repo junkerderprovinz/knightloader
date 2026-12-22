@@ -898,7 +898,7 @@ func (a *App) stage(u, name string, sizeHint int64, in intake) *core.Task {
 	if a.refusesJobLink(u, in) || a.refusesPasswordLink(u) {
 		return nil
 	}
-	// One local clock reading for CreatedAt and <jd:date>; UTC would shift
+	// One local clock reading for CreatedAt and <date>; UTC would shift
 	// dated folders by a day east of Greenwich.
 	now := a.stamps.next()
 	cand := rules.Candidate{URL: u, Source: in.source, Package: in.pkg, Added: now}
@@ -1261,7 +1261,7 @@ func (a *App) packagize(t *core.Task, cand rules.Candidate) {
 		return
 	}
 	// The batch is named only after every link is staged, so a pasted link
-	// has no package yet and a rule's <jd:packagename> takes the name the link
+	// has no package yet and a rule's <packagename> takes the name the link
 	// would get on its own. A media link still waiting for its title has no
 	// name worth guessing from.
 	if cand.Package == "" && !awaitingMediaProbe.has(t) {

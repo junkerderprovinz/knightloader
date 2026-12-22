@@ -68,6 +68,10 @@ type Service interface {
 	Unlock(ctx context.Context, link string) (Direct, error)
 }
 
+// ErrHostDown is wrapped by an unlock the service refused because it has
+// switched the link's hoster off for a while.
+var ErrHostDown = errors.New("the service has switched this hoster off for now")
+
 // LinkChecker is implemented by a provider that can tell whether links are
 // still online without unlocking them. A provider implements it only when the
 // check is free: no unlock, no traffic and no slot taken from the account.
@@ -179,7 +183,7 @@ func (b *Backend) start(taskID, link string) {
 			if errors.Is(ctx.Err(), context.Canceled) {
 				return
 			}
-			u := core.Update{Status: core.StatusError, Speed: 0, Err: b.svc.ID() + ": " + err.Error()}
+			u := core.Update{Status: core.StatusError, Speed: 0, Err: b.svc.ID() + ": " + err.Error(), HostDown: errors.Is(err, ErrHostDown)}
 			if refused(err) {
 				u.Code, u.Params = core.CodeDebridRefused, map[string]string{"service": b.svc.Label()}
 			}

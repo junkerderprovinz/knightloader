@@ -2,7 +2,8 @@ package api
 
 // The VPN page: the providers downloads can go through, the one in use now and
 // which downloads use it (internal/vpnconn). A login never comes back to
-// the page, only whether one is stored.
+// the page, only whether one is stored and the names of a provider's
+// WireGuard files.
 
 import (
 	"errors"
@@ -36,6 +37,47 @@ func registerVPN(reg *Registry, a *app.App) {
 			writeJSON(w, st)
 		})
 
+	reg.Add(http.MethodPost, "/api/vpn/{id}/configs",
+		"keep another WireGuard file for a provider that takes one, under a name such as the server or country; the tunnel stays on the file in use",
+		func(w http.ResponseWriter, r *http.Request) {
+			var body struct {
+				Name   string `json:"name"`
+				Config string `json:"config"`
+			}
+			if !decodeJSON(w, r, &body) {
+				return
+			}
+			st, err := a.VPN.AddConfig(r.PathValue("id"), body.Name, body.Config)
+			writeVPNResult(w, st, err)
+		})
+
+	reg.Add(http.MethodPut, "/api/vpn/{id}/configs/{config}",
+		"rename one of a provider's WireGuard files",
+		func(w http.ResponseWriter, r *http.Request) {
+			var body struct {
+				Name string `json:"name"`
+			}
+			if !decodeJSON(w, r, &body) {
+				return
+			}
+			st, err := a.VPN.RenameConfig(r.PathValue("id"), r.PathValue("config"), body.Name)
+			writeVPNResult(w, st, err)
+		})
+
+	reg.Add(http.MethodPost, "/api/vpn/{id}/configs/{config}/use",
+		"pick the WireGuard file a provider connects with; while the provider is in use the tunnel moves to it at once",
+		func(w http.ResponseWriter, r *http.Request) {
+			st, err := a.VPN.UseConfig(r.PathValue("id"), r.PathValue("config"))
+			writeVPNResult(w, st, err)
+		})
+
+	reg.Add(http.MethodDelete, "/api/vpn/{id}/configs/{config}",
+		"delete one of a provider's WireGuard files; the next takes over when it was in use, and the last one takes the provider's login with it",
+		func(w http.ResponseWriter, r *http.Request) {
+			st, err := a.VPN.RemoveConfig(r.PathValue("id"), r.PathValue("config"))
+			writeVPNResult(w, st, err)
+		})
+
 	reg.Add(http.MethodPost, "/api/vpn/disconnect",
 		"end the VPN connection; every download it carried uses the machine's own connection again",
 		func(w http.ResponseWriter, r *http.Request) {
@@ -62,6 +104,14 @@ func registerVPN(reg *Registry, a *app.App) {
 			}
 			writeJSON(w, st)
 		})
+}
+
+func writeVPNResult(w http.ResponseWriter, st vpnconn.State, err error) {
+	if err != nil {
+		writeVPNError(w, err)
+		return
+	}
+	writeJSON(w, st)
 }
 
 func writeVPNError(w http.ResponseWriter, err error) {

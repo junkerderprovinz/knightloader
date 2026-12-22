@@ -32,7 +32,7 @@ import { fmtDate } from '../lib/format';
 import { isolate } from '../lib/bidi';
 import { pageLocale } from '../lib/region';
 import { resolverLabel } from '../lib/resolverLabels';
-import { Button, Card, EmptyState, ErrorCard, LabelBadge, LinkBadge, LoadingCard, Modal, PageHeader, PasswordInput, SectionTitle, TextInput, Toggle } from '../components/ui';
+import { Button, Card, CardFoot, EmptyState, ErrorCard, LabelBadge, LinkBadge, LoadingCard, Modal, PageHeader, PasswordInput, SectionTitle, TextInput, Toggle } from '../components/ui';
 import { EmptyPicture, type EmptyKind } from '../components/pictures/emptyArt';
 import { ADD_HUE, ConnectionList, LIST_HUE, ServiceConnection, TrafficLine, placeLine, planLine, switchAction } from '../components/AccountConnection';
 import type { ConnectionTest } from '../components/ConnectionRow';
@@ -332,7 +332,7 @@ export function Accounts() {
 
       {listed && (
         <Card hue={LIST_HUE} className="flex flex-col gap-3">
-          <SectionTitle right={<AccountSwitches hue={LIST_HUE} accounts={switches} onAll={switchAll} />}>{yours}</SectionTitle>
+          <SectionTitle>{yours}</SectionTitle>
           <ConnectionList label={yours} data-new="account-rows">
             {debridRows.map((a) => (
               <AccountRow key={a.id} account={a} {...rowProps} />
@@ -348,6 +348,11 @@ export function Accounts() {
             <p className="text-xs text-stone-textMuted">
               {t('siteLogins.unreadable', { browsers: new Intl.ListFormat(lang, { type: 'conjunction' }).format(unreadable) })}
             </p>
+          )}
+          {switches.length > 0 && (
+            <CardFoot>
+              <AccountSwitches hue={LIST_HUE} accounts={switches} onAll={switchAll} />
+            </CardFoot>
           )}
         </Card>
       )}

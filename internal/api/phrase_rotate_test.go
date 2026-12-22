@@ -5,6 +5,7 @@ import (
 	"context"
 	"encoding/json"
 	"net/http"
+	"net/http/httptest"
 	"testing"
 	"time"
 
@@ -173,4 +174,46 @@ func memberOfGroup(a *app.App, id string) (group.Member, bool) {
 		}
 	}
 	return group.Member{}, false
+}
+
+// The group opens again in the background once the call that brought the new
+// phrase is answered, and a group opened after Close writes to the data
+// folder of an instance that has stopped.
+func TestTheGroupStaysClosedOnceTheInstanceHasStopped(t *testing.T) {
+	t.Parallel()
+	for _, tc := range []struct {
+		name string
+		keep func(a *app.App, secret []byte) error
+	}{
+		{"a new phrase", func(a *app.App, secret []byte) error {
+			return takeNewPhrase(a)(group.NewPhrase{Secret: secret, Changed: time.Now()})
+		}},
+		{"a new fortress phrase", func(a *app.App, secret []byte) error { return fortressKeeper{a}.Keep(secret) }},
+		{"a move into a fortress", func(a *app.App, secret []byte) error { return moveKeeper{a}.Keep(secret) }},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
+			a, err := app.New(t.TempDir())
+			if err != nil {
+				t.Fatal(err)
+			}
+			srv := httptest.NewServer(Handler(a))
+			ownRelay(t, a, srv.URL)
+			srv.Close()
+			phraseGroup(t, a)
+			secret, _ := newWords(t)
+			if err := tc.keep(a, secret); err != nil {
+				t.Fatal(err)
+			}
+			if err := a.Close(); err != nil {
+				t.Fatal(err)
+			}
+			for range 50 {
+				if a.Federation.View() != nil {
+					t.Fatal("a group opened after the instance had stopped")
+				}
+				time.Sleep(10 * time.Millisecond)
+			}
+		})
+	}
 }

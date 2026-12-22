@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import {
   Button,
   Card,
+  CardFoot,
   ConfirmButton,
   EmptyState,
   IconBadge,
@@ -126,14 +127,7 @@ export function HeaderProfilesCard({ hue }: { hue: number }) {
 
   return (
     <Card hue={hue} className="flex flex-col gap-4">
-      <SectionTitle
-        hint={t('settings.headerProfiles.hint')}
-        right={
-          <Button kind="secondary" icon={<IconAdd width={16} height={16} />} disabled={busy} onClick={add}>
-            {t('settings.headerProfiles.add')}
-          </Button>
-        }
-      >
+      <SectionTitle hint={t('settings.headerProfiles.hint')}>
         {t('settings.headerProfiles.title')}
       </SectionTitle>
 
@@ -180,6 +174,12 @@ export function HeaderProfilesCard({ hue }: { hue: number }) {
           ))}
         </ul>
       )}
+
+      <CardFoot>
+        <Button kind="secondary" icon={<IconAdd width={16} height={16} />} disabled={busy} onClick={add}>
+          {t('settings.headerProfiles.add')}
+        </Button>
+      </CardFoot>
 
       {/* A profile is edited in a window and stored whole: its lines only make
           sense together, and Cancel throws the draft away. */}
@@ -243,18 +243,7 @@ export function HeaderProfilesCard({ hue }: { hue: number }) {
           </div>
 
           <div className="flex flex-col gap-3">
-            <SubHead
-              label={t('settings.headerProfiles.headers')}
-              right={
-                <Button
-                  kind="secondary"
-                  icon={<IconAdd width={16} height={16} />}
-                  onClick={() => setDraft({ ...draft, lines: [...draft.lines, { name: '', value: '', stored: false }] })}
-                >
-                  {t('settings.headerProfiles.addHeader')}
-                </Button>
-              }
-            />
+            <SubHead label={t('settings.headerProfiles.headers')} />
             {draft.lines.map((line, i) => (
               // Headed by the header it holds, so a long profile reads as a list of headers.
               <SubCard
@@ -293,6 +282,15 @@ export function HeaderProfilesCard({ hue }: { hue: number }) {
                 </SettingRow>
               </SubCard>
             ))}
+            <CardFoot>
+              <Button
+                kind="secondary"
+                icon={<IconAdd width={16} height={16} />}
+                onClick={() => setDraft({ ...draft, lines: [...draft.lines, { name: '', value: '', stored: false }] })}
+              >
+                {t('settings.headerProfiles.addHeader')}
+              </Button>
+            </CardFoot>
           </div>
 
           {/* Why the save was refused, above the buttons until the next try. */}

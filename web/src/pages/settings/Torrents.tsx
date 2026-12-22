@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import {
   Card,
+  CardFoot,
   Field,
   NumberInput,
   PageHeader,
@@ -193,8 +194,8 @@ export function Torrents() {
             onValue={(v) => write({ port: Math.max(0, Math.min(65535, v)) })}
           />
         </SettingRow>
-        <PortMapPanel port={tr.port} />
         <InterfaceField value={tr.interface} onValue={(name) => write({ interface: name })} />
+        <PortMapPanel port={tr.port} />
       </Card>
 
       <Card hue={2} className="flex flex-col gap-4">
@@ -689,7 +690,7 @@ function PortMapPanel({ port }: { port: number }) {
           {t('settings.torrents.portMapFailed', { error: result.detail ?? result.reason })}
         </p>
       )}
-      <div className="flex flex-wrap items-center gap-3">
+      <CardFoot>
         {/* The (i) inside the button stays readable while it is disabled, so the
             reason goes there rather than under it. */}
         <TestButton
@@ -706,7 +707,7 @@ function PortMapPanel({ port }: { port: number }) {
           run={attempt}
           resetKey={port}
         />
-      </div>
+      </CardFoot>
     </div>
   );
 }

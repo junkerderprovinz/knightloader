@@ -1,5 +1,14 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Button, Card, ConfirmButton, EmptyState, InfoBubble, Modal, SectionTitle } from '../../components/ui';
+import {
+  Button,
+  Card,
+  CardFoot,
+  ConfirmButton,
+  EmptyState,
+  InfoBubble,
+  Modal,
+  SectionTitle,
+} from '../../components/ui';
 import { IconClose, IconPencil, IconRefresh } from '../../lib/icons';
 import { useT, type TranslationKey } from '../../lib/i18n';
 import { en } from '../../lib/locales/en';
@@ -71,27 +80,7 @@ export function Shortcuts() {
               under the badge. */}
           <Card hue={i} padding="none" className="flex flex-col">
             <div className="p-5 pb-0">
-              {/* The page has no card of its own for it, so the reset for every
-                  group stands at the head of the first, with what the page is
-                  for behind its (i). */}
-              <SectionTitle
-                right={
-                  i === 0 && (
-                    <span className="flex shrink-0 items-center gap-1">
-                      <ConfirmButton
-                        question={t('settings.shortcuts.resetAllAsk')}
-                        label={t('settings.shortcuts.resetAll')}
-                        icon={<IconRefresh />}
-                        disabled={!hasOverrides}
-                        onConfirm={() => setOverrides({})}
-                      />
-                      <InfoBubble tip={t('settings.shortcuts.subtitle')} />
-                    </span>
-                  )
-                }
-              >
-                {groupLabel(t, group)}
-              </SectionTitle>
+              <SectionTitle>{groupLabel(t, group)}</SectionTitle>
             </div>
             <div className="flex flex-col divide-y divide-stone-border/60">
               {cmds.map((cmd) => (
@@ -105,6 +94,25 @@ export function Shortcuts() {
                 />
               ))}
             </div>
+            {/* The page has no card of its own for it, so the reset for every
+                group stands in the foot of the first, with what the page is
+                for behind its (i). */}
+            {i === 0 && (
+              <div className="p-5">
+                <CardFoot>
+                  <span className="flex shrink-0 items-center gap-1">
+                    <ConfirmButton
+                      question={t('settings.shortcuts.resetAllAsk')}
+                      label={t('settings.shortcuts.resetAll')}
+                      icon={<IconRefresh />}
+                      disabled={!hasOverrides}
+                      onConfirm={() => setOverrides({})}
+                    />
+                    <InfoBubble tip={t('settings.shortcuts.subtitle')} />
+                  </span>
+                </CardFoot>
+              </div>
+            )}
           </Card>
         </div>
       ))}

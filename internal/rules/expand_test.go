@@ -357,3 +357,67 @@ func TestPackageNameFallsBackToTheGuess(t *testing.T) {
 		t.Errorf("package = %q, want the given package to win over the guess", e.Package)
 	}
 }
+
+// TestExpandReadsTheBareSpelling pins every placeholder written without the
+// jd: prefix, the ones internal/pathvars resolves included.
+func TestExpandReadsTheBareSpelling(t *testing.T) {
+	c := testCandidate().filled()
+	g := groups{FieldFilename: {"The.Show.S01E02", "The.Show", "02"}}
+	cases := []struct {
+		template string
+		want     string
+	}{
+		{"<packagename>", "The Show"},
+		{"<hoster>", "example.org"},
+		{"<simpledate:yyyy-MM>", "2026-03"},
+		{"<orgfilename>", "The.Show.S01E02.1080p.mkv"},
+		{"<orgfilenamewithoutext>", "The.Show.S01E02.1080p"},
+		{"<orgfiletype>", "mkv"},
+		{"<source:2>", "season-1"},
+		{"<match:filename:1>", "The.Show"},
+		{"<OrgFileType>", "mkv"},
+		{"<Match:Filename:2>", "02"},
+		{"/dl/<hoster>/<source:2>/<packagename>", "/dl/example.org/season-1/The Show"},
+		{"/dl/<source:9>", "/dl/<source:9>"},
+		{"/dl/<nosuchthing>", "/dl/<nosuchthing>"},
+		{"/dl/<source:x>", "/dl/<source:x>"},
+	}
+	m := &Matcher{}
+	for _, tc := range cases {
+		if got := m.expand(tc.template, "test", c, g); got != tc.want {
+			t.Errorf("expand(%q) = %q, want %q", tc.template, got, tc.want)
+		}
+	}
+}
+
+func TestBothSpellingsExpandAlike(t *testing.T) {
+	c := testCandidate().filled()
+	g := groups{FieldFilename: {"The.Show.S01E02", "The.Show"}}
+	m := &Matcher{}
+	for _, name := range []string{
+		"packagename", "hoster", "filename", "date", "simpledate:dd.MM.yyyy",
+		"orgfilename", "orgfilenamewithoutext", "orgfiletype", "source:1", "match:filename:1",
+	} {
+		old, bare := m.expand("<jd:"+name+">", "test", c, g), m.expand("<"+name+">", "test", c, g)
+		if old != bare {
+			t.Errorf("<jd:%s> expands to %q, <%s> to %q", name, old, name, bare)
+		}
+	}
+	const mixed = "/dl/<jd:hoster>/<source:2>/<JD:orgfiletype>/<packagename>"
+	if got, want := m.expand(mixed, "test", c, g), "/dl/example.org/season-1/mkv/The Show"; got != want {
+		t.Errorf("expand(%q) = %q, want %q", mixed, got, want)
+	}
+}
+
+// TestTheBareAppendCountsWithTheOldOne: both spellings name one counter, so a
+// template rewritten from the old spelling keeps counting where it was.
+func TestTheBareAppendCountsWithTheOldOne(t *testing.T) {
+	c := testCandidate().filled()
+	m := &Matcher{}
+	for i, template := range []string{"<packagename><append>", "<jd:packagename><jd:append>", "<packagename><Append>"} {
+		want := []string{"The Show", "The Show_2", "The Show_3"}[i]
+		if got := m.expand(template, "package", c, nil); got != want {
+			t.Errorf("expand(%q) = %q, want %q", template, got, want)
+		}
+	}
+}

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Button, Card, SectionTitle, ToggleRow, type ButtonVerdict } from '../../../components/ui';
+import { Button, Card, CardFoot, SectionTitle, ToggleRow, type ButtonVerdict } from '../../../components/ui';
 import { Tabs } from '../../../components/Tabs';
 import { IconCheck, IconClose, IconSendTest } from '../../../lib/icons';
 import { useT, type TranslationKey } from '../../../lib/i18n';
@@ -65,22 +65,7 @@ export function NotificationsCard({ hue }: { hue: number }) {
 
   return (
     <Card hue={hue} className="flex flex-col gap-4">
-      <SectionTitle
-        hint={t('notifications.titleHint')}
-        right={
-          SYSTEM_SUPPORTED ? (
-            <Button
-              kind="secondary"
-              icon={sent === 'ok' ? <IconCheck /> : sent === 'fail' ? <IconClose /> : <IconSendTest />}
-              verdict={sent ?? undefined}
-              shake={shake}
-              onClick={() => void sendTest()}
-            >
-              {sent === 'ok' ? t('test.sent') : sent === 'fail' ? t('test.failed') : t('notifications.test')}
-            </Button>
-          ) : undefined
-        }
-      >
+      <SectionTitle hint={t('notifications.titleHint')}>
         {t('notifications.title')}
       </SectionTitle>
 
@@ -123,6 +108,19 @@ export function NotificationsCard({ hue }: { hue: number }) {
           </SettingRow>
         );
       })}
+      {SYSTEM_SUPPORTED && (
+        <CardFoot>
+          <Button
+            kind="secondary"
+            icon={sent === 'ok' ? <IconCheck /> : sent === 'fail' ? <IconClose /> : <IconSendTest />}
+            verdict={sent ?? undefined}
+            shake={shake}
+            onClick={() => void sendTest()}
+          >
+            {sent === 'ok' ? t('test.sent') : sent === 'fail' ? t('test.failed') : t('notifications.test')}
+          </Button>
+        </CardFoot>
+      )}
     </Card>
   );
 }

@@ -1960,6 +1960,11 @@ export function EmptyState({
   return fill ? <div className="glim-actions-room flex flex-1 flex-col *:flex-1 *:justify-center">{empty}</div> : empty;
 }
 
+/** CardFoot holds a card's own buttons, such as Add, at its bottom end (GlimStone, "Page actions"). */
+export function CardFoot({ children }: { children: ReactNode }) {
+  return <div className="glim-empty-foot">{children}</div>;
+}
+
 /**
  * UnavailableNotice is what a card shows where a control would be, when the
  * environment does not permit the thing the control would do (GlimStone

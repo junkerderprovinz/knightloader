@@ -4,7 +4,7 @@ import { useT, type TranslationKey } from '../../../lib/i18n';
 import { fmtDate } from '../../../lib/format';
 import { adviceFor, adviceNamesAccount } from '../../../lib/startupAdvice';
 import { useRunsAs, withRunsAs } from '../../../lib/runsAs';
-import { InfoBubble, type ButtonVerdict } from '../../../components/ui';
+import { CardFoot, InfoBubble, type ButtonVerdict } from '../../../components/ui';
 import { TestButton } from '../../../components/TestButton';
 import { IconCheck, IconClose, IconRetry, IconWarning } from '../../../lib/icons';
 import { Fold, VERDICT_WORDS, type FoldVerdict } from '../health/Fold';
@@ -137,7 +137,7 @@ export function StartupFold({ report }: { report: StartupReport | null }) {
       {/* Why the check could not run, above the button until the next one. */}
       {error && <span className="text-sm text-stone-textSub">{error}</span>}
 
-      <div className="flex flex-wrap items-center gap-1.5">
+      <CardFoot>
         <TestButton
           icon={<IconRetry />}
           label={t('settings.diagnostics.startupRecheck')}
@@ -150,7 +150,7 @@ export function StartupFold({ report }: { report: StartupReport | null }) {
           }}
           run={onRecheck}
         />
-      </div>
+      </CardFoot>
     </Fold>
   );
 }

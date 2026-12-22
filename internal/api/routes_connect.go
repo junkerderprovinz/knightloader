@@ -209,11 +209,11 @@ func registerConnect(reg *Registry, a *app.App) {
 		func(w http.ResponseWriter, r *http.Request) {
 			// The Pairing card asks this while it is open, which is when an
 			// instance on an older release shares what it decided.
-			go func() {
-				ctx, cancel := context.WithTimeout(context.Background(), 20*time.Second)
+			a.Go(func() {
+				ctx, cancel := context.WithTimeout(a.Context(), 20*time.Second)
 				defer cancel()
 				a.Federation.SyncLegacy(ctx, time.Now())
-			}()
+			})
 			writeJSON(w, connectInfo(a))
 		})
 

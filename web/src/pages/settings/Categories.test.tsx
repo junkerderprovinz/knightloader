@@ -67,8 +67,8 @@ const extractionField = () =>
 
 describe('a category', () => {
   it('shows its own extraction folder beside the download folder', async () => {
-    await mount([{ id: 'serien', name: 'Serien', extractTo: '/media/serien/<jd:packagename>' }]);
-    expect(extractionField().value).toBe('/media/serien/<jd:packagename>');
+    await mount([{ id: 'serien', name: 'Serien', extractTo: '/media/serien/<packagename>' }]);
+    expect(extractionField().value).toBe('/media/serien/<packagename>');
   });
 
   it('shows the global extraction folder while it has none of its own', async () => {

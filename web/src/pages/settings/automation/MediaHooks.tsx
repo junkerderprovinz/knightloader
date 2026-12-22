@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import {
   Button,
   Card,
+  CardFoot,
   ConfirmButton,
   EmptyState,
   FieldGroup,
@@ -214,14 +215,7 @@ export function MediaHooksCard({ hue }: { hue: number }) {
 
   return (
     <Card hue={hue} className="flex flex-col gap-4">
-      <SectionTitle
-        hint={t('settings.mediahook.hint')}
-        right={
-          <Button kind="secondary" icon={<IconAdd width={16} height={16} />} disabled={busy} onClick={add}>
-            {t('settings.mediahook.add')}
-          </Button>
-        }
-      >
+      <SectionTitle hint={t('settings.mediahook.hint')}>
         {t('settings.mediahook.title')}
       </SectionTitle>
 
@@ -298,6 +292,12 @@ export function MediaHooksCard({ hue }: { hue: number }) {
           ))}
         </ul>
       )}
+
+      <CardFoot>
+        <Button kind="secondary" icon={<IconAdd width={16} height={16} />} disabled={busy} onClick={add}>
+          {t('settings.mediahook.add')}
+        </Button>
+      </CardFoot>
 
       {/* A hook is edited in a window and stored whole: its address and its
           header only make sense together, and Cancel throws the draft away. */}

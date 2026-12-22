@@ -2,6 +2,7 @@ import { useEffect, useState, type ReactNode } from 'react';
 import {
   Button,
   Card,
+  CardFoot,
   EmptyState,
   IconBadge,
   NumberInput,
@@ -159,14 +160,7 @@ export function HostRulesCard({ hue }: { hue: number }) {
 
   return (
     <Card hue={hue} className="flex flex-col gap-4">
-      <SectionTitle
-        hint={t('settings.hostRules.titleHint')}
-        right={
-          <Button kind="secondary" icon={<IconAdd width={16} height={16} />} onClick={add}>
-            {t('settings.hostRules.add')}
-          </Button>
-        }
-      >
+      <SectionTitle hint={t('settings.hostRules.titleHint')}>
         {t('settings.hostRules.title')}
       </SectionTitle>
 
@@ -227,6 +221,11 @@ export function HostRulesCard({ hue }: { hue: number }) {
           ]}
         </ul>
       )}
+      <CardFoot>
+        <Button kind="secondary" icon={<IconAdd width={16} height={16} />} onClick={add}>
+          {t('settings.hostRules.add')}
+        </Button>
+      </CardFoot>
     </Card>
   );
 }

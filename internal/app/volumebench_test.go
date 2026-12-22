@@ -126,6 +126,56 @@ func TestAHosterVolumeBenchLeavesTheOtherHostersAlone(t *testing.T) {
 	}
 }
 
+// The updates are the ones the Real-Debrid client and the debrid backend send
+// for codes 18, 23 and 19 (see TestRealDebridNamesARefusalOfOneHosterAsThatHostersAlone).
+func TestARealDebridHosterLimitLeavesTheOtherHostersAlone(t *testing.T) {
+	cases := []struct {
+		code     string
+		err      string
+		hostDown bool
+	}{
+		{"hoster_limit_reached", "realdebrid: realdebrid /unrestrict/link: the limit for this hoster is used up (hoster_limit_reached)", false},
+		{"traffic_exhausted", "realdebrid: realdebrid /unrestrict/link: the traffic for this hoster is used up (traffic_exhausted)", false},
+		{"hoster_unavailable", "realdebrid: realdebrid /unrestrict/link: the service has switched this hoster off for now (hoster_unavailable)", true},
+	}
+	for _, c := range cases {
+		t.Run(c.code, func(t *testing.T) {
+			a, events := siteBenchApp(t)
+			a.bmu.Lock()
+			a.debrid["realdebrid"] = &routeSpy{name: "realdebrid", events: events}
+			a.bmu.Unlock()
+			isolateResolvers(a,
+				sitesResolver{id: "realdebrid", prio: 50, sites: []string{"down.example", "up.example"}},
+				sitesResolver{id: "torbox", prio: 47, sites: []string{"down.example"}},
+			)
+			queueForSite(a, "d1", "down.example", "")
+			dispatchNow(a)
+			wantEvents(t, events, "realdebrid download d1")
+
+			a.onUpdate("d1", core.Update{Status: core.StatusError, Code: core.CodeDebridRefused,
+				Err: c.err, HostDown: c.hostDown})
+			if got := settle(events); !got["realdebrid remove d1"] || !got["torbox download d1"] {
+				t.Fatalf("backend calls %v, want the link handed from Real-Debrid to TorBox", got)
+			}
+			if !a.acctHealthTracker().Usable("realdebrid", "") {
+				t.Fatal("Real-Debrid's account was benched over one hoster")
+			}
+
+			queueForSite(a, "u1", "up.example", "")
+			dispatchNow(a)
+			if got := settle(events); !got["realdebrid download u1"] {
+				t.Errorf("a link from another hoster got %v, want it on Real-Debrid", got)
+			}
+
+			queueForSite(a, "d2", "down.example", "")
+			dispatchNow(a)
+			if got := settle(events); !got["torbox download d2"] {
+				t.Errorf("the next link from the refused hoster got %v, want it on TorBox", got)
+			}
+		})
+	}
+}
+
 // A refresh on the accounts page is how a person tries a benched account
 // before its time is up.
 func TestARefreshEndsAVolumeBench(t *testing.T) {
