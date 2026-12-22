@@ -393,81 +393,58 @@ export default function DownloadsScreen({
               </Arrive>
             )}
 
-            {/* One card, figures and curve together. A graph sitting below the
-                queue bar with a surface and a radius of its own is a second
-                card by every property that makes something look like one, and
-                on a tablet the two stand side by side. The overview's summary
-                card holds both in one box, and this is the same reading of the
-                same instance. */}
-            <NotchCard title={t('downloads.runningTitle')} hue={3} style={styles.runningCard}>
-              <View style={styles.running}>
-                <View style={styles.queueBar}>
-                  <Text style={[styles.queueLabel, { color: c.textMuted }]}>
-                    {queue ? (queue.halted ? t('downloads.queueHalted') : t('downloads.queueRunning')) : '-'}
-                    {queue && queue.running > 0 ? ` · ${t('downloads.queueActive', { n: queue.running })}` : ''}
-                  </Text>
-                  {/* BOTH options, always on screen, with only the one in force
-                      filled - the same control the overview's own summary card
-                      uses, and the same one the browser extension has drawn since
-                      it shipped (shared.js: start and stop as two separate
-                      actions).
-
-                      It was ONE badge whose glyph flipped with the state, and the
-                      argument written here for it - that such a badge can never
-                      offer the thing that is already true - is the argument the
-                      design language answers directly: the person is then asked
-                      to infer the alternative from a glyph that is not on the
-                      screen, which is fine for a preference and not for anything
-                      with a consequence. Stopping a download queue has one. Two
-                      surfaces of one product also disagreed about it, which is
-                      how it was found.
-
-                      Filled means "this is what the queue is doing", not "press
-                      me": a two-option pair is a selector with icon-only
-                      segments, and in a selector the fill marks the value that is
-                      in force. Pressing the filled one is a no-op. Stopping is
-                      the HARD stop: see toggleHalted. */}
-                  {queueBusy ? (
-                    <ActivityIndicator color={accentInk} size="small" />
-                  ) : (
-                    <View style={styles.queueActions}>
-                      {/* How fast and how many, beside the switch they qualify,
-                          on the instance's own list alone. */}
-                      {!peer && (
+            {tab === 'downloads' && (
+              <NotchCard title={t('downloads.runningTitle')} hue={3} style={styles.runningCard}>
+                <View style={styles.running}>
+                  <View style={styles.queueBar}>
+                    <Text style={[styles.queueLabel, { color: c.textMuted }]}>
+                      {queue ? (queue.halted ? t('downloads.queueHalted') : t('downloads.queueRunning')) : '-'}
+                      {queue && queue.running > 0 ? ` · ${t('downloads.queueActive', { n: queue.running })}` : ''}
+                    </Text>
+                    {/* The fill marks the state in force, so pressing the filled one does
+                        nothing. */}
+                    {queueBusy ? (
+                      <ActivityIndicator color={accentInk} size="small" />
+                    ) : (
+                      <View style={styles.queueActions}>
+                        {/* How fast and how many, beside the switch they qualify,
+                            on the instance's own list alone. */}
+                        {!peer && (
+                          <IconBadge
+                            icon={<SpeedLimit color={accentInk} />}
+                            onPress={() => setLimitsOpen(true)}
+                            accessibilityLabel={t('quick.title')}
+                          />
+                        )}
                         <IconBadge
-                          icon={<SpeedLimit color={accentInk} />}
-                          onPress={() => setLimitsOpen(true)}
-                          accessibilityLabel={t('quick.title')}
+                          symbol="▶"
+                          accent={queue?.halted === false}
+                          onPress={() => queue?.halted && toggleHalted(false)}
+                          accessibilityLabel={t('downloads.start')}
                         />
-                      )}
-                      <IconBadge
-                        symbol="▶"
-                        accent={queue?.halted === false}
-                        onPress={() => queue?.halted && toggleHalted(false)}
-                        accessibilityLabel={t('downloads.start')}
-                      />
-                      <IconBadge
-                        symbol="■"
-                        accent={queue?.halted === true}
-                        onPress={() => queue?.halted === false && toggleHalted(true)}
-                        accessibilityLabel={t('downloads.stop')}
-                      />
-                    </View>
-                  )}
-                </View>
+                        <IconBadge
+                          symbol="■"
+                          accent={queue?.halted === true}
+                          onPress={() => queue?.halted === false && toggleHalted(true)}
+                          accessibilityLabel={t('downloads.stop')}
+                        />
+                      </View>
+                    )}
+                  </View>
 
-                {/* Always drawn, as on the web's Downloads page: an idle instance
-                    shows the flat ground, which is an answer too. */}
-                <SpeedGraph
-                  key={base}
-                  speed={speed}
-                  upload={upload}
-                  limit={queue?.limit ?? 0}
-                  uploadLimit={queue?.uploadLimit ?? 0}
-                  seed={peer ? undefined : seedGraph}
-                />
-              </View>
-            </NotchCard>
+                  {/* Always drawn, as on the web's Downloads page: an idle instance
+                      shows the flat ground, which is an answer too. */}
+                  <SpeedGraph
+                    key={base}
+                    speed={speed}
+                    upload={upload}
+                    limit={queue?.limit ?? 0}
+                    uploadLimit={queue?.uploadLimit ?? 0}
+                    seed={peer ? undefined : seedGraph}
+                  />
+                </View>
+              </NotchCard>
+            )}
 
             {/* Why the last start or stop did not take. One line, in the fail
                 colour, only when there is something to say. Outside the card,
