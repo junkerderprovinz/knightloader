@@ -92,14 +92,9 @@ export function VpnConfigs({
                 />
               )}
               <span className="glim-row-actions ms-auto inline-flex items-center gap-2 pe-1.5">
-                <IconBadge
-                  labelled
-                  hue={hue}
-                  icon={<IconPencil width={16} height={16} />}
-                  title={t('settings.vpn.configs.rename')}
-                  aria-label={t('settings.vpn.configs.rename')}
-                  onClick={() => setRenaming(c.id)}
-                />
+                <Button kind="secondary" icon={<IconPencil width={16} height={16} />} onClick={() => setRenaming(c.id)}>
+                  {t('settings.vpn.configs.rename')}
+                </Button>
                 <ConfirmButton
                   verb="remove"
                   label={t('accounts.remove')}
