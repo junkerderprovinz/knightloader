@@ -1,4 +1,4 @@
-Neues Design: unten eine Leiste für Übersicht, Downloads, Linksammler und Captchas, dazu die Einstellungen als Kacheln.
+Neues Design: unten eine Leiste für Übersicht, Downloads, Linksammler und Captchas, dazu alle Einstellungen in einer Liste.
 
 Die App öffnet jetzt jede Instanz deiner Gruppe in einem Fenster, Zugbrücke inklusive. Die Instanz braucht dafür ein Anmeldepasswort.
 

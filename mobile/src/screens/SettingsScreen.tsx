@@ -79,8 +79,8 @@ import IconBadge, {
   ZipMark,
 } from '../components/IconBadge';
 import { SubHead } from '../components/shell';
-import { NavTile, SqTile, Squares } from '../components/rows';
-import { SETTINGS_SQUARES, SETTINGS_TILES, type SettingsPage } from '../routes';
+import { NavTile } from '../components/rows';
+import { SETTINGS_PAGES, type SettingsPage } from '../routes';
 import type { GlyphName } from '../components/glyphs';
 import { InfoTip } from '../components/InfoTip';
 import { KnightAppLock } from '../../modules/app-lock';
@@ -473,13 +473,8 @@ export default function SettingsScreen({
     return (
       <MovingScroll style={{ backgroundColor: c.bg }} contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
         <SubHead title={t('settings.title')} onBack={onBack} />
-        <Squares>
-          {SETTINGS_SQUARES.map((p) => (
-            <SqTile key={p} glyph={GLYPHS[p]} label={titles[p]} onPress={() => onOpenPage(p)} />
-          ))}
-        </Squares>
         <View style={styles.tiles}>
-          {SETTINGS_TILES.map((p) => (
+          {SETTINGS_PAGES.map((p) => (
             <NavTile key={p} glyph={GLYPHS[p]} label={titles[p]} onPress={() => onOpenPage(p)} />
           ))}
         </View>
@@ -1287,7 +1282,7 @@ const capped = { width: '100%' as const, maxWidth: 640, alignSelf: 'center' as c
 
 const styles = StyleSheet.create({
   container: { ...capped, paddingHorizontal: 16, paddingBottom: 32 },
-  tiles: { gap: 8, marginTop: 10 },
+  tiles: { gap: 8 },
   // Half-muted and centred: something to look for rather than something that
   // competes for attention.
   aboutText: { fontSize: TYPE.body, lineHeight: 20, marginBottom: 8 },

@@ -1,4 +1,4 @@
-New design: a bar at the bottom for overview, downloads, collector and captchas, and settings as tiles.
+New design: a bar at the bottom for overview, downloads, collector and captchas, and all settings in one list.
 
 The app now opens any instance of your group in a window, drawbridge included. The instance needs a sign-in password for that.
 

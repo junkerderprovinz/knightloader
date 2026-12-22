@@ -130,44 +130,6 @@ export function NavTile({
   );
 }
 
-/** The settings' tiles in a row, each taking an equal share of it. */
-export function Squares({ children }: { children: ReactNode }) {
-  return <View style={styles.squares}>{children}</View>;
-}
-
-/** A square tile for a part of the app reached often, with its count in the corner. */
-export function SqTile({
-  glyph,
-  label,
-  count,
-  onPress,
-}: {
-  glyph: GlyphName;
-  label: string;
-  count?: ReactNode;
-  onPress: () => void;
-}) {
-  const { c, card, dark, light, accentInk, corners } = useAppearance();
-  return (
-    <Pressable
-      onPress={onPress}
-      accessibilityRole="button"
-      accessibilityLabel={label}
-      style={({ pressed }) => [
-        styles.sqtile,
-        corners.card,
-        { backgroundColor: pressed ? c.hover : card.surface, boxShadow: raisedShadow(light, dark) },
-      ]}
-    >
-      {count ? <View style={styles.sqCount}>{count}</View> : null}
-      <Glyph name={glyph} size={24} color={accentInk} />
-      <Text style={[styles.sqLabel, { color: c.text }]} numberOfLines={2}>
-        {label}
-      </Text>
-    </Pressable>
-  );
-}
-
 /**
  * The card of a connected service, which an instance wears too: a strip in the
  * service's colour with its mark, then the name with its state, a few lines of
@@ -229,10 +191,6 @@ const styles = StyleSheet.create({
   pillText: { fontSize: TYPE.meta, fontWeight: '600' },
   navtile: { flexDirection: 'row', alignItems: 'center', gap: 14, minHeight: 48, paddingStart: 16, paddingEnd: 12 },
   navLabel: { flex: 1, minWidth: 0, fontSize: TYPE.body, fontWeight: '500' },
-  squares: { flexDirection: 'row', gap: 10 },
-  sqtile: { flex: 1, height: 96, alignItems: 'center', justifyContent: 'center', gap: 8, paddingHorizontal: 8 },
-  sqCount: { position: 'absolute', top: 6, end: 6 },
-  sqLabel: { fontSize: TYPE.subline, fontWeight: '500', textAlign: 'center' },
   conn: { flexDirection: 'row', minHeight: 132, overflow: 'hidden' },
   strip: { width: 72, alignItems: 'center', justifyContent: 'center', flexShrink: 0 },
   cbody: { flex: 1, minWidth: 0, paddingVertical: 12, paddingStart: 14, paddingEnd: 12, gap: 5 },
