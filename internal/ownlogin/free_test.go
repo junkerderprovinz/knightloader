@@ -197,6 +197,41 @@ func TestARefusedAnswerAsksAgainAndThenGivesUpAsACaptchaFailure(t *testing.T) {
 	}
 }
 
+func TestAnAnsweredCaptchaThatLeadsToNoLinkIsNotAskedAgainOnARetry(t *testing.T) {
+	const msg = "hoster: the page after the captcha holds no download link"
+	asks := func(err error) FreeUnlock {
+		return func(_ context.Context, _, _ string, ask func(hoster.Captcha) (string, error), _ func(time.Duration) error) (string, error) {
+			if _, aerr := ask(hoster.Captcha{Kind: hoster.Image, Image: []byte("png")}); aerr != nil {
+				return "", aerr
+			}
+			return "", err
+		}
+	}
+	for _, c := range []struct {
+		name  string
+		step  FreeUnlock
+		final bool
+	}{
+		{"no link after the captcha", asks(&NoLinkError{Msg: msg}), true},
+		{"an outage after the captcha", asks(errors.New("hoster: the page answered 502")), false},
+		{"no link without a captcha", func(context.Context, string, string, func(hoster.Captcha) (string, error), func(time.Duration) error) (string, error) {
+			return "", &NoLinkError{Msg: msg}
+		}, false},
+	} {
+		t.Run(c.name, func(t *testing.T) {
+			h := &freeHarness{answer: "123456"}
+			eng := handEngine{got: make(chan string, 1)}
+			f := newFree(h, &countingEngine{handEngine: eng}, c.step)
+			t.Cleanup(func() { f.Remove("t1", false) })
+
+			f.Download("t1", "https://hoster.example/file/1", nil, 1)
+			if u, _ := awaitEnd(t, h, eng); u.Final != c.final {
+				t.Errorf("failed with %+v, want final %v", u, c.final)
+			}
+		})
+	}
+}
+
 func TestNobodyAnsweringFailsAsACaptcha(t *testing.T) {
 	h := &freeHarness{solveErr: errors.New("timed out")}
 	eng := handEngine{got: make(chan string, 1)}

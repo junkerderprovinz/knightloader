@@ -164,7 +164,7 @@ func (b *FreeBackend) unlock(ctx context.Context, _, link string, ask func(hoste
 	if siteKeyPattern.MatchString(body) {
 		return "", errCaptchaRefused
 	}
-	return "", errors.New("upstore: the captcha was answered without a download link")
+	return "", &ownlogin.NoLinkError{Msg: "upstore: the captcha was answered without a download link"}
 }
 
 // terms fetches the terms a free download is accepted under, whose script
