@@ -186,9 +186,9 @@
     span.className = 'glim-info-icon';
     span.innerHTML =
       '<svg viewBox="0 0 16 16" fill="none" aria-hidden="true">' +
-      '<circle cx="8" cy="8" r="7" stroke="currentColor" stroke-width="1.3"/>' +
-      '<circle cx="8" cy="4.6" r="0.9" fill="currentColor"/>' +
-      '<path d="M8 7v4.4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>';
+      '<path class="glim-glyph-filled" fill="currentColor" fill-rule="evenodd" d="M0 0h16v16H0ZM8 3.5a1 1 0 1 0 0 2a1 1 0 1 0 0-2ZM7.2 7.6a.8.8 0 0 1 1.6 0v3.4a.8.8 0 0 1-1.6 0Z"/>' +
+      '<g class="glim-glyph-line"><circle cx="8" cy="4.6" r="0.9" fill="currentColor"/>' +
+      '<path d="M8 7v4.4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></g></svg>';
     span.setAttribute('data-tip', text);
     // A bare span may not carry a name, so it says what it is.
     span.setAttribute('role', 'img');
