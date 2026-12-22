@@ -383,7 +383,7 @@ func (o Options) judge(status Status, handshake, attempt time.Time, backoff time
 
 // reconnect sets the peer up again with a freshly resolved endpoint, or with
 // a fresh configuration when the provider hands one out. A configuration with
-// other addresses needs a new stack, which moves every socket.
+// other addresses or name servers needs a new stack, which moves every socket.
 func (t *Tunnel) reconnect(ctx context.Context) {
 	t.mu.Lock()
 	cfg := t.cfg
@@ -417,7 +417,7 @@ func (t *Tunnel) reconnect(ctx context.Context) {
 		return
 	}
 	t.opts.Logf("vpn: reconnecting to %s, attempt %d", endpoint, n+1)
-	if slices.Equal(cfg.Addresses, t.cfg.Addresses) && cfg.mtu() == t.cfg.mtu() {
+	if slices.Equal(cfg.Addresses, t.cfg.Addresses) && slices.Equal(cfg.DNS, t.cfg.DNS) && cfg.mtu() == t.cfg.mtu() {
 		// On Windows an ICMP port unreachable from a server that is away
 		// ends WireGuard's receive loop for good; a new socket starts it
 		// again, and also follows a network the system moved to.

@@ -124,6 +124,10 @@ func TestVPNRoutesNeedAdmin(t *testing.T) {
 		{http.MethodPost, "/api/vpn/disconnect"},
 		{http.MethodPut, "/api/vpn/routes"},
 		{http.MethodDelete, "/api/vpn/custom"},
+		{http.MethodPost, "/api/vpn/custom/configs"},
+		{http.MethodPut, "/api/vpn/custom/configs/1"},
+		{http.MethodPost, "/api/vpn/custom/configs/1/use"},
+		{http.MethodDelete, "/api/vpn/custom/configs/1"},
 	} {
 		code, doc := callAPI(t, http.DefaultClient, srv.URL, r[0], r[1], `{"fields":{}}`, secret)
 		wantRefused(t, r[0]+" "+r[1], code, doc, apitoken.ScopeAdmin)
@@ -139,9 +143,63 @@ func TestTheVPNIsNotReachableFromTheGroup(t *testing.T) {
 		{http.MethodPost, "/api/vpn/disconnect"},
 		{http.MethodPut, "/api/vpn/routes"},
 		{http.MethodDelete, "/api/vpn/custom"},
+		{http.MethodPost, "/api/vpn/custom/configs"},
+		{http.MethodPut, "/api/vpn/custom/configs/1"},
+		{http.MethodPost, "/api/vpn/custom/configs/1/use"},
+		{http.MethodDelete, "/api/vpn/custom/configs/1"},
 	} {
 		if groupReaches(t, r[0], r[1]) {
 			t.Errorf("%s %s is reachable from the group", r[0], r[1])
 		}
+	}
+}
+
+// A provider's WireGuard files are kept, named, picked and removed on the
+// card, and only their names come back.
+func TestVPNConfigRoutesKeepSeveralFiles(t *testing.T) {
+	first, second := vpntest.Start(t), vpntest.Start(t)
+	srv, _ := testServer(t)
+	t.Cleanup(srv.Close)
+	call := func(method, path string, body any) vpnconn.ProviderState {
+		t.Helper()
+		raw := ""
+		if body != nil {
+			b, _ := json.Marshal(body)
+			raw = string(b)
+		}
+		code, doc := callAPI(t, http.DefaultClient, srv.URL, method, path, raw, "")
+		if code != http.StatusOK {
+			t.Fatalf("%s %s = %d %v", method, path, code, doc)
+		}
+		b, _ := json.Marshal(doc)
+		for _, key := range []string{first.ClientKey.String(), second.ClientKey.String()} {
+			if strings.Contains(string(b), key) {
+				t.Fatalf("%s %s answered with a private key", method, path)
+			}
+		}
+		return vpnProvider(vpnState(t, doc), "ivpn")
+	}
+	call(http.MethodPost, "/api/vpn/ivpn/configs", map[string]string{"name": "Amsterdam", "config": first.Config()})
+	p := call(http.MethodPost, "/api/vpn/ivpn/configs", map[string]string{"name": "Oslo", "config": second.Config()})
+	if len(p.Configs) != 2 || p.ConfigInUse != p.Configs[0].ID {
+		t.Fatalf("configs %+v, in use %q", p.Configs, p.ConfigInUse)
+	}
+	oslo := p.Configs[1].ID
+	p = call(http.MethodPost, "/api/vpn/ivpn/configs/"+oslo+"/use", nil)
+	if p.ConfigInUse != oslo {
+		t.Errorf("in use %q after picking Oslo", p.ConfigInUse)
+	}
+	p = call(http.MethodPut, "/api/vpn/ivpn/configs/"+oslo, map[string]string{"name": "Oslo 2"})
+	if p.Configs[1].Name != "Oslo 2" {
+		t.Errorf("renamed to %q", p.Configs[1].Name)
+	}
+	p = call(http.MethodDelete, "/api/vpn/ivpn/configs/"+oslo, nil)
+	if len(p.Configs) != 1 || p.ConfigInUse != p.Configs[0].ID {
+		t.Errorf("after the removal: %+v in use %q", p.Configs, p.ConfigInUse)
+	}
+
+	code, doc := callAPI(t, http.DefaultClient, srv.URL, http.MethodPost, "/api/vpn/mullvad/configs", `{"name":"x","config":"y"}`, "")
+	if code != http.StatusBadRequest || doc["code"] != "vpn-configs-unsupported" {
+		t.Errorf("a file for Mullvad = %d %v", code, doc)
 	}
 }

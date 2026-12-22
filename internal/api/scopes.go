@@ -390,11 +390,15 @@ var routeScopes = map[string]apitoken.Scope{
 	"GET /api/usenet/search":           apitoken.ScopeAdd,
 	"POST /api/usenet/search/add":      apitoken.ScopeAdd,
 
-	"GET /api/vpn":               apitoken.ScopeAdmin,
-	"POST /api/vpn/{id}/connect": apitoken.ScopeAdmin,
-	"POST /api/vpn/disconnect":   apitoken.ScopeAdmin,
-	"PUT /api/vpn/routes":        apitoken.ScopeAdmin,
-	"DELETE /api/vpn/{id}":       apitoken.ScopeAdmin,
+	"GET /api/vpn":                            apitoken.ScopeAdmin,
+	"POST /api/vpn/{id}/connect":              apitoken.ScopeAdmin,
+	"POST /api/vpn/disconnect":                apitoken.ScopeAdmin,
+	"POST /api/vpn/{id}/configs":              apitoken.ScopeAdmin,
+	"PUT /api/vpn/{id}/configs/{config}":      apitoken.ScopeAdmin,
+	"POST /api/vpn/{id}/configs/{config}/use": apitoken.ScopeAdmin,
+	"DELETE /api/vpn/{id}/configs/{config}":   apitoken.ScopeAdmin,
+	"PUT /api/vpn/routes":                     apitoken.ScopeAdmin,
+	"DELETE /api/vpn/{id}":                    apitoken.ScopeAdmin,
 
 	// Layout only: the buckets the instance keeps for itself are refused
 	// whatever the scope (serverBuckets).
