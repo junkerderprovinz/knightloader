@@ -101,8 +101,8 @@ github.com/davecgh/go-spew v1.1.2-0.20180830191138-d8f796af33cc h1:U9qPSI2PIWSS1
 github.com/davecgh/go-spew v1.1.2-0.20180830191138-d8f796af33cc/go.mod h1:J7Y8YcW2NihsgmVo/mv3lAwl/skON4iLHjSsI+c5H38=
 github.com/dlclark/regexp2/v2 v2.11.0 h1:z5uRPHav+eTVpoffDSuUP2KPS4f1ONZaPDK73S8HA0w=
 github.com/dlclark/regexp2/v2 v2.11.0/go.mod h1:avUrQvPaLz2DrFNHJF0taWAFFX2C1GMSSoeiqFjcBmU=
-github.com/dop251/goja v0.0.0-20261218234239-9cb56fad7b37 h1:QvTl/zRBmffbjLTKmlQe923iLE9Z3UnxMUPlattjgyw=
-github.com/dop251/goja v0.0.0-20261218234239-9cb56fad7b37/go.mod h1:L1yoLBco9M3b2Gdh1UZHg+BIePeAdV1bwknaLLxAgoc=
+github.com/dop251/goja v0.0.0-20261220122146-9812e7653544 h1:Y8GveTOlIk1pFEnqOmX1ENC0QPS8jjMC5xe99djYMl4=
+github.com/dop251/goja v0.0.0-20261220122146-9812e7653544/go.mod h1:L1yoLBco9M3b2Gdh1UZHg+BIePeAdV1bwknaLLxAgoc=
 github.com/dop251/goja_nodejs v0.0.0-20240728170619-29b559befffc h1:MKYt39yZJi0Z9xEeRmDX2L4ocE0ETKcHKw6MVL3R+co=
 github.com/dop251/goja_nodejs v0.0.0-20240728170619-29b559befffc/go.mod h1:VULptt4Q/fNzQUJlqY/GP3qHyU7ZH46mFkBZe0ZTokU=
 github.com/dsnet/compress v0.0.2-0.20230904184137-39efe44ab707 h1:2tV76y6Q9BB+NEBasnqvs7e49aEBFI8ejC89PSnWH+4=
@@ -203,8 +203,6 @@ github.com/junkerderprovinz/gopeed v0.0.0-20261205142419-6974ad6fecca h1:K0IVJKn
 github.com/junkerderprovinz/gopeed v0.0.0-20261205142419-6974ad6fecca/go.mod h1:eKdnery16emlCbVdVZxuHmyX5nR9TkGcgkTfWDTw0hc=
 github.com/junkerderprovinz/ironwood v0.0.0-20261205173028-d719156ed138 h1:yah/TliPNy6UvNd+IkNFwMJV/l/ybEPDeZjtgqMbEFo=
 github.com/junkerderprovinz/ironwood v0.0.0-20261205173028-d719156ed138/go.mod h1:JN7NP9adl/mqiyZVyDZlPgoDEv/97Fl0GchQSwxt4GM=
-github.com/junkerderprovinz/parleyport v1.5.5 h1:u0NXp2NbcRYB5Wzm4MDtMlk+fgwPQMfKiiQ/GZwAH4E=
-github.com/junkerderprovinz/parleyport v1.5.5/go.mod h1:XXp2GAQxioXYgOXUfgv/3p3Rgioqn8KxQIVTNJ5HhxY=
 github.com/junkerderprovinz/parleyport v1.5.8 h1:NWFLCEB2hO390N37zZ7/sKNBfXZwccfXNonWEFNdKRw=
 github.com/junkerderprovinz/parleyport v1.5.8/go.mod h1:XXp2GAQxioXYgOXUfgv/3p3Rgioqn8KxQIVTNJ5HhxY=
 github.com/junkerderprovinz/yggdrasil-go v0.5.16-0.20261205173846-3dd8905ccb0d h1:GpR/Csx+lmxi/zxiUH5aNWI1KGxumN4N2nBoNrvqvmM=
