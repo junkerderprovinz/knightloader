@@ -122,62 +122,62 @@
   ],
   "variables": [
     {
-      "tag": "<jd:packagename>",
+      "tag": "<packagename>",
       "id": "packagename"
     },
     {
-      "tag": "<jd:hoster>",
+      "tag": "<hoster>",
       "id": "hoster"
     },
     {
-      "tag": "<jd:filename>",
+      "tag": "<filename>",
       "id": "filename"
     },
     {
-      "tag": "<jd:orgfilename>",
+      "tag": "<orgfilename>",
       "id": "orgfilename"
     },
     {
-      "tag": "<jd:orgfilenamewithoutext>",
+      "tag": "<orgfilenamewithoutext>",
       "id": "orgfilenamewithoutext"
     },
     {
-      "tag": "<jd:orgfiletype>",
+      "tag": "<orgfiletype>",
       "id": "orgfiletype"
     },
     {
-      "tag": "<jd:date>",
+      "tag": "<date>",
       "id": "date"
     },
     {
-      "tag": "<jd:year>",
+      "tag": "<year>",
       "id": "year"
     },
     {
-      "tag": "<jd:month>",
+      "tag": "<month>",
       "id": "month"
     },
     {
-      "tag": "<jd:day>",
+      "tag": "<day>",
       "id": "day"
     },
     {
-      "tag": "<jd:simpledate:yyyy-MM>",
+      "tag": "<simpledate:yyyy-MM>",
       "id": "simpledate",
       "params": ["pattern"]
     },
     {
-      "tag": "<jd:source:N>",
+      "tag": "<source:N>",
       "id": "source",
       "params": ["n"]
     },
     {
-      "tag": "<jd:match:FIELD:N>",
+      "tag": "<match:FIELD:N>",
       "id": "match",
       "params": ["field", "n"]
     },
     {
-      "tag": "<jd:append>",
+      "tag": "<append>",
       "id": "append"
     }
   ],

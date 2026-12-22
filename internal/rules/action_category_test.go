@@ -38,7 +38,7 @@ func TestTheIDIsNotExpanded(t *testing.T) {
 	if len(probs) != 1 {
 		t.Fatalf("a category assembled from the link produced %d problems, want 1", len(probs))
 	}
-	if !strings.Contains(probs[0].Message, "<jd:") {
+	if !strings.Contains(probs[0].Message, "placeholder") {
 		t.Errorf("the message %q does not say what is wrong with it", probs[0].Message)
 	}
 }
@@ -119,5 +119,17 @@ func TestACategoryIsNotTheFiletypeCategory(t *testing.T) {
 	// reopens the rule with its chip.
 	if got := CategoryOf(pattern); got != "video" {
 		t.Errorf("CategoryOf = %q, want the filetype category %q", got, "video")
+	}
+}
+
+func TestABarePlaceholderIsNoCategoryEither(t *testing.T) {
+	for _, id := range []string{"<hoster>", "serien-<source:1>", "<Packagename"} {
+		_, probs := Compile(Set{Rules: []Rule{{Name: "vom hoster", Action: Action{Category: id}}}})
+		if len(probs) != 1 {
+			t.Errorf("category %q produced %d problems, want 1", id, len(probs))
+		}
+	}
+	if _, probs := Compile(Set{Rules: []Rule{{Name: "literal", Action: Action{Category: "serien <de>"}}}}); len(probs) != 0 {
+		t.Errorf("a category with angle brackets around no placeholder was refused: %v", probs)
 	}
 }

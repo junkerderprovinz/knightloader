@@ -10,26 +10,42 @@ import (
 	"github.com/junkerderprovinz/knightloader/internal/pathvars"
 )
 
-const openTag = "<jd:"
-
 // packagizerVar matches the placeholders internal/pathvars does not know about;
-// everything else stays as pathvars left it. It is case-insensitive like
-// pathvars, since templates are hand-edited or copied from JDownloader. The
-// longer alternative comes before the shorter one it starts with.
-var packagizerVar = regexp.MustCompile(`(?i)<jd:(orgfilenamewithoutext|orgfilename|orgfiletype|append|source:[0-9]{1,3}|match:[a-z]+:[0-9]{1,2})>`)
+// everything else stays as pathvars left it. Like pathvars it takes the name in
+// any case and with or without JDownloader's "jd:" prefix. The longer
+// alternative comes before the shorter one it starts with.
+var packagizerVar = regexp.MustCompile(`(?i)<(?:jd:)?(orgfilenamewithoutext|orgfilename|orgfiletype|append|source:[0-9]{1,3}|match:[a-z]+:[0-9]{1,2})>`)
 
 // matchTag is the capture-group placeholder with the field and group number
 // captured, so Compile can check an action against its conditions. It has to
 // accept exactly what packagizerVar accepts.
-var matchTag = regexp.MustCompile(`(?i)<jd:match:([a-z]+):([0-9]{1,2})>`)
+var matchTag = regexp.MustCompile(`(?i)<(?:jd:)?match:([a-z]+):([0-9]{1,2})>`)
 
-// appendMark holds the place of <jd:append> until the finished value is known,
+// opener matches the start of a placeholder: the "jd:" prefix or a name from
+// the editor's list, cut off where the name ends. It is built from variables
+// so a placeholder added there is caught here too.
+var opener = regexp.MustCompile(`(?i)<(?:jd:|` + openerNames() + `)`)
+
+func openerNames() string {
+	var alts []string
+	for _, v := range variables() {
+		tag := strings.TrimPrefix(v.Tag, "<")
+		if name, _, param := strings.Cut(tag, ":"); param {
+			alts = append(alts, name+":")
+		} else {
+			alts = append(alts, strings.TrimSuffix(tag, ">")+"(?:[^a-z]|$)")
+		}
+	}
+	return strings.Join(alts, "|")
+}
+
+// appendMark holds the place of <append> until the finished value is known,
 // since the suffix depends on it. A NUL cannot survive sanitizeSegment, so no
 // expanded value contains one otherwise.
 const appendMark = "\x00"
 
 // expand resolves one template. target names the field being written and keys
-// the <jd:append> counter, so a package and a file name with the same text do
+// the <append> counter, so a package and a file name with the same text do
 // not count against each other.
 func (m *Matcher) expand(template, target string, c Candidate, g groups) string {
 	if !strings.Contains(template, "<") {
@@ -63,7 +79,7 @@ func (m *Matcher) expand(template, target string, c Candidate, g groups) string 
 // packagizerValue resolves one matched placeholder. raw is the whole tag, so an
 // out-of-range or unusable one can be returned unchanged and stay visible.
 func packagizerValue(raw string, c Candidate, g groups) string {
-	key := strings.ToLower(raw[len(openTag) : len(raw)-1])
+	key := strings.TrimPrefix(strings.ToLower(raw[1:len(raw)-1]), "jd:")
 	switch key {
 	case "append":
 		return appendMark
@@ -138,7 +154,7 @@ func sourceSegment(source, index string) (string, bool) {
 	return segs[n-1], true
 }
 
-// nextAppend is the suffix <jd:append> resolves to for one key: empty the first
+// nextAppend is the suffix <append> resolves to for one key: empty the first
 // time that value is produced, then "_2", "_3" and so on.
 func (m *Matcher) nextAppend(key string) string {
 	m.mu.Lock()

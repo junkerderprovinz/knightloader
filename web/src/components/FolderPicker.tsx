@@ -1,5 +1,5 @@
 // The folder chooser shared by every path field. A download folder may be a
-// template such as "/downloads/<jd:date>/<jd:hoster>", and browsing may only
+// template such as "/downloads/<date>/<hoster>", and browsing may only
 // replace the real directory before the first placeholder. The server splits
 // the path into `path` and `tail`; this file puts them back together without
 // ever dropping the tail.

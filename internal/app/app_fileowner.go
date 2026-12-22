@@ -32,7 +32,7 @@ func (a *App) TargetFolders() []TargetFolder {
 	var out []TargetFolder
 	seen := map[string]bool{}
 	add := func(dir, role string) {
-		// "/downloads/<jd:date>/<jd:packagename>" never exists as written, so
+		// "/downloads/<date>/<packagename>" never exists as written, so
 		// only the fixed head of a template is a folder worth checking.
 		dir = filepath.Clean(settings.FixedPrefix(strings.TrimSpace(dir)))
 		if dir == "." || !filepath.IsAbs(dir) || seen[dir] {

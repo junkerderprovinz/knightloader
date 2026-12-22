@@ -77,7 +77,7 @@ type folderListing struct {
 	// Path is the folder the chooser points at, cleaned, without any template
 	// tail.
 	Path string `json:"path"`
-	// Tail is the <jd:...> part cut off Path, leading separator included; the
+	// Tail is the placeholder part cut off Path, leading separator included; the
 	// interface puts it back on (see splitTemplate).
 	Tail string `json:"tail"`
 	// Exists reports whether Path is a directory today.
@@ -227,12 +227,12 @@ func listFolders(raw string) (folderListing, error) {
 }
 
 // splitTemplate cuts a download folder into the real path and the pathvars
-// template, so "/downloads/<jd:date>/<jd:hoster>" becomes "/downloads" and
-// "/<jd:date>/<jd:hoster>". Browsing only ever replaces the fixed part, so the
+// template, so "/downloads/<date>/<hoster>" becomes "/downloads" and
+// "/<date>/<hoster>". Browsing only ever replaces the fixed part, so the
 // user's naming scheme survives.
 //
 // The fixed part is settings.FixedPrefix, the folder a save checks and a
-// download creates, which for "<jd:packagename>/x" is nothing at all. The tail
+// download creates, which for "<packagename>/x" is nothing at all. The tail
 // starts at the separator before the first placeholder's segment, with one
 // added where that segment opens the value, and the interface drops a root's
 // trailing separator before it appends the tail.

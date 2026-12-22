@@ -746,3 +746,45 @@ func TestASizeConditionDoesNotHoldForASizeNotKnownYet(t *testing.T) {
 		}
 	}
 }
+
+func TestUnterminatedBarePlaceholder(t *testing.T) {
+	cases := map[string]bool{
+		"/downloads/<packagename":       true,
+		"/dl/<packagename>/<source:1":   true,
+		"/dl/<Hoster":                   true,
+		"/dl/<match:url:1":              true,
+		"/dl/<packagename>/<hoster>":    false,
+		"/dl/<x":                        false,
+		"/dl/a < b":                     false,
+		"/dl/<packagename>/<dates":      false,
+		"/dl/<jd:packagename>/<hoster>": false,
+	}
+	for in, want := range cases {
+		if got := unterminated(in); got != want {
+			t.Errorf("unterminated(%q) = %v, want %v", in, got, want)
+		}
+	}
+}
+
+// TestABareCaptureGroupIsCheckedLikeTheOldOne: a group no pattern provides is
+// refused at save time in either spelling, and one that exists resolves.
+func TestABareCaptureGroupIsCheckedLikeTheOldOne(t *testing.T) {
+	_, probs := Compile(Set{Rules: []Rule{{
+		Name:   "no pattern",
+		Action: Action{DownloadDir: "/dl/<match:source:1>"},
+	}}})
+	if len(probs) != 1 || !strings.Contains(probs[0].Message, "capture group 1") {
+		t.Errorf("problems = %v, want the missing group named", probs)
+	}
+	m, probs := Compile(Set{Rules: []Rule{{
+		Name:       "season",
+		Conditions: []Condition{{Field: FieldFilename, Op: OpMatches, Value: `S([0-9]+)E`}},
+		Action:     Action{DownloadDir: "/serien/Staffel <match:filename:1>"},
+	}}})
+	if len(probs) != 0 {
+		t.Fatalf("the rule did not compile: %v", probs)
+	}
+	if got := m.Apply(testCandidate()).Dir; got != "/serien/Staffel 01" {
+		t.Errorf("Dir = %q, want %q", got, "/serien/Staffel 01")
+	}
+}

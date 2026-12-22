@@ -51,8 +51,10 @@ var groupFields = map[string]rules.Field{
 
 var digits = regexp.MustCompile(`^-?[0-9]{1,2}$`)
 
-// translateTemplate rewrites a JDownloader template into KnightLoader's. The
-// second result is the first placeholder that has no counterpart here, or "".
+// translateTemplate rewrites a JDownloader template into KnightLoader's
+// spelling, which drops the "jd:" prefix. The second result is the first
+// placeholder that has no counterpart here, or "". That one keeps JDownloader's
+// spelling, under which it stays visible as text.
 func translateTemplate(s string) (string, string) {
 	var unknown string
 	out := jdTag.ReplaceAllStringFunc(s, func(tag string) string {
@@ -61,15 +63,15 @@ func translateTemplate(s string) (string, string) {
 		hasArg := strings.Contains(tag[len("<jd:")+len(m[1]):], ":")
 		switch {
 		case !hasArg && sameMeaning[name]:
-			return "<jd:" + name + ">"
+			return "<" + name + ">"
 		case !hasArg && name == "orgpackagename":
-			return "<jd:packagename>"
+			return "<packagename>"
 		case name == "simpledate" && arg != "":
-			return "<jd:simpledate:" + arg + ">"
+			return "<simpledate:" + arg + ">"
 		case name == "hoster" && arg == "-1":
-			return "<jd:hoster>"
+			return "<hoster>"
 		case hasArg && digits.MatchString(arg) && !strings.HasPrefix(arg, "-") && groupFields[name] != "":
-			return "<jd:match:" + string(groupFields[name]) + ":" + arg + ">"
+			return "<match:" + string(groupFields[name]) + ":" + arg + ">"
 		}
 		if unknown == "" {
 			unknown = tag

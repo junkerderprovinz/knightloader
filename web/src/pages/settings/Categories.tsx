@@ -534,7 +534,7 @@ function CategoryRow({
             </SettingRow>
           </div>
 
-          {/* The shared chooser browses the server and keeps a <jd:...> tail.
+          {/* The shared chooser browses the server and keeps a placeholder tail.
               `title`, or the dialog would read "Download folder". */}
           <SettingRow
             control="long"

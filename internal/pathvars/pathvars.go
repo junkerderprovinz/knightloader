@@ -1,8 +1,12 @@
-// Package pathvars expands JDownloader-style path variables, so a download
-// folder can be written as "/downloads/<jd:packagename>/<jd:simpledate:yyyy-MM>"
+// Package pathvars expands the variables of a folder template, so a download
+// folder can be written as "/downloads/<packagename>/<simpledate:yyyy-MM>"
 // instead of a literal path. Every expanded value is sanitised to a single path
 // segment, which means a template can only ever add the folder levels it spells
 // out itself.
+//
+// A variable may also carry JDownloader's "jd:" prefix. With the prefix every
+// tag counts as a placeholder, an unknown one included. Without it only a name
+// lookup knows does, so ordinary text in angle brackets stays text.
 package pathvars
 
 import (
@@ -24,10 +28,8 @@ type Vars struct {
 	Date time.Time
 }
 
-const (
-	openTag  = "<jd:"
-	closeTag = '>'
-)
+// jdPrefix is the optional spelling JDownloader gives every variable.
+const jdPrefix = "jd:"
 
 // maxSegment caps an expanded value. Long package names are common (release
 // titles), and some filesystems reject a segment beyond 255 bytes.
@@ -38,9 +40,9 @@ const maxSegment = 120
 // too, so both keep the same tail of a long name.
 const maxExt = 20
 
-// Expand replaces every <jd:...> placeholder in the template.
-// Unknown placeholders are left untouched rather than blanked, so a typo is
-// visible in the resulting path instead of silently producing "/downloads//".
+// Expand replaces every placeholder in the template. Unknown placeholders are
+// left untouched rather than blanked, so a typo is visible in the resulting
+// path instead of silently producing "/downloads//".
 func Expand(template string, v Vars) string {
 	if !HasVars(template) {
 		return template
@@ -56,7 +58,7 @@ func Expand(template string, v Vars) string {
 		}
 		b.WriteString(rest[:start])
 		raw := rest[start:end]
-		if value, known := lookup(raw[len(openTag):len(raw)-1], v); known {
+		if value, known := lookup(name(raw), v); known {
 			b.WriteString(value)
 		} else {
 			b.WriteString(raw)
@@ -85,19 +87,20 @@ func Root(template string) string {
 	return filepath.Dir(template[:start] + "x")
 }
 
-// nextPlaceholder returns the half-open byte range of the next complete
-// "<jd:...>" in s. The tag itself is matched case-insensitively because a
-// hand-edited template may capitalise it, but the text inside keeps its case:
-// date formats depend on it, MM and mm are not the same field.
+// nextPlaceholder returns the half-open byte range of the next placeholder in
+// s. The name is matched case-insensitively because a hand-edited template may
+// capitalise it, but the text inside keeps its case: date formats depend on
+// it, MM and mm are not the same field.
 func nextPlaceholder(s string) (start, end int, ok bool) {
 	for i := strings.IndexByte(s, '<'); i >= 0; {
-		if i+len(openTag) <= len(s) && strings.EqualFold(s[i:i+len(openTag)], openTag) {
-			// An unterminated tag is not a placeholder; leaving it alone keeps
-			// the broken template visible in the path.
-			j := strings.IndexByte(s[i:], closeTag)
-			if j < 0 {
-				return 0, 0, false
-			}
+		// An unterminated tag is not a placeholder; leaving it alone keeps the
+		// broken template visible in the path.
+		j := strings.IndexByte(s[i:], '>')
+		if j < 0 {
+			return 0, 0, false
+		}
+		raw := s[i : i+j+1]
+		if _, known := lookup(name(raw), Vars{}); known || hasJDPrefix(raw) {
 			return i, i + j + 1, true
 		}
 		next := strings.IndexByte(s[i+1:], '<')
@@ -109,10 +112,25 @@ func nextPlaceholder(s string) (start, end int, ok bool) {
 	return 0, 0, false
 }
 
-// lookup resolves the text between "<jd:" and ">". The second result is false
-// for anything unrecognised, which is what keeps a typo in the output. Each
-// value carries its own fallback word, so a placeholder whose value sanitises
-// away still contributes a named segment instead of an empty one.
+// name is the text between the angle brackets of a tag, without a "jd:"
+// prefix.
+func name(tag string) string {
+	inner := tag[1 : len(tag)-1]
+	if hasJDPrefix(tag) {
+		return inner[len(jdPrefix):]
+	}
+	return inner
+}
+
+func hasJDPrefix(tag string) bool {
+	_, ok := cutPrefixFold(tag[1:], jdPrefix)
+	return ok
+}
+
+// lookup resolves a placeholder's name. The second result is false for
+// anything unrecognised, which is what keeps a typo in the output. Each value
+// carries its own fallback word, so a placeholder whose value sanitises away
+// still contributes a named segment instead of an empty one.
 func lookup(key string, v Vars) (string, bool) {
 	if format, ok := cutPrefixFold(key, "simpledate:"); ok {
 		return segment(formatDate(v.Date, format), "date"), true

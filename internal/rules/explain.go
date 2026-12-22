@@ -4,7 +4,7 @@ package rules
 // this shows what the others do, since a filter that drops too much does so
 // silently and a wrong folder template is only noticed on disk.
 //
-// Preview compiles its own Matcher, because <jd:append> counts: run against
+// Preview compiles its own Matcher, because <append> counts: run against
 // the live Matcher, previewing three links would hand the next real download
 // "_4".
 
