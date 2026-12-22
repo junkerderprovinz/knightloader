@@ -8,6 +8,8 @@
 //                 refused, as the phone refuses cleartext.
 //   group.js      stores the address, refuses one it cannot dial, keeps it when
 //                 the browser leaves the group, and withGroup dials it.
+//   options.js    takes the address an instance copies with the words into the
+//                 Relay field, from its Paste button and the keyboard's paste.
 //
 // Run by CI and by hand: `node extension/check-relay-address.mjs`
 import { readFileSync } from 'node:fs';
@@ -102,6 +104,35 @@ expect('leaving the group keeps the relay', await ctx.readRelayAddress(), 'https
 expect('an emptied field goes back to the project relay', await ctx.writeRelayAddress(''), true);
 expect('nothing is stored for the project relay', 'relayAddress' in stored, false);
 expect('and the project relay is dialled again', await dial(), projectRelay);
+
+const options = read('src', 'options.js');
+const takePhrase = options.match(/\nfunction takePhrase\([\s\S]*?\n\}\n/)?.[0];
+const onPaste = options.match(/\nphraseInput\.addEventListener\('paste',[\s\S]*?\n\}\);\n/)?.[0];
+if (!takePhrase || !onPaste) problems.push('options.js has no takePhrase or takes no paste into the phrase field');
+else {
+  let paste;
+  const fields = { phraseInput: { value: '', addEventListener: (_, fn) => (paste = fn) }, relayAddressEl: { value: '' } };
+  const page = vm.createContext(fields);
+  vm.runInContext(`${takePhrase}\n${onPaste}`, page, { filename: 'options.js' });
+  const event = (text) => {
+    const e = { kept: false, clipboardData: { getData: () => text }, preventDefault: () => (e.kept = true) };
+    paste(e);
+    return e.kept;
+  };
+  const address = 'wss://relay.example.com/relay/connect';
+
+  page.takePhrase('Abandon about');
+  expect('copied words alone', [fields.phraseInput.value, fields.relayAddressEl.value], ['abandon about', '']);
+  page.takePhrase(`abandon\nabout\n${address}\n`);
+  expect('words copied with their relay', [fields.phraseInput.value, fields.relayAddressEl.value], ['abandon about', address]);
+  page.takePhrase('ability able');
+  expect('words alone leave the relay field as it is', fields.relayAddressEl.value, address);
+
+  fields.phraseInput.value = fields.relayAddressEl.value = '';
+  expect('a paste of words alone is left to the browser', event('abandon about'), false);
+  expect('a paste with a relay is split', event(`abandon about\n${address}`), true);
+  expect('and fills both fields', [fields.phraseInput.value, fields.relayAddressEl.value], ['abandon about', address]);
+}
 
 if (problems.length) {
   console.error('Relay address:\n' + problems.map((p) => '  ' + p).join('\n'));

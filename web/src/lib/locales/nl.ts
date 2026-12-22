@@ -4516,6 +4516,7 @@ export const nl: Dict = {
   'whatsnew.change.moreHosters': 'KnightLoader downloadt zelf van meer filehosters, waaronder 4shared, pCloud, Filemail, ModDB en Nexus Mods.',
   'whatsnew.change.debridFallback': 'Links van hosters waarvoor KnightLoader geen client heeft, gaan naar een debriddienst die ze ondersteunt, en een link die nergens heen kan, zegt waarom. KnightLoader heeft geen Java meer nodig en neemt daardoor minder ruimte in.',
   'whatsnew.change.phoneWindow': 'De Android-app opent een andere instantie van de groep in een venster, zolang die instantie een inlogwachtwoord heeft.',
+  'whatsnew.change.phoneBackups': 'De Android-app maakt volgens een planning een back-up van zijn instellingen in een map op de telefoon die je zelf kiest.',
   'whatsnew.change.askAgain': 'Knoppen die iets verwijderen vragen het zelf na. De tweede druk doet het, en er gaat geen venster open.',
   'whatsnew.change.removeFiles': 'Als je een download verwijdert, kijkt KnightLoader eerst of de bestanden er nog zijn. Zo ja, dan kies je of die ook weg moeten. Zo nee, dan verdwijnt de rij meteen en kun je het ongedaan maken.',
   'whatsnew.change.noticesDismiss': 'Tips sluiten met een kruisje, en “{name}” in de instellingen haalt ze terug.',

@@ -4532,6 +4532,7 @@ export const tr: Dict = {
   'whatsnew.change.moreHosters': 'KnightLoader aralarında 4shared, pCloud, Filemail, ModDB ve Nexus Mods’un bulunduğu daha fazla dosya barındırıcısından kendisi indirir.',
   'whatsnew.change.debridFallback': "KnightLoader'ın istemcisi olmayan barındırıcılardan gelen bağlantılar onları destekleyen bir debrid hizmetine gider, hiçbir şeyin alamadığı bir bağlantı da nedenini söyler. KnightLoader artık Java'ya ihtiyaç duymuyor, bu yüzden daha az yer kaplıyor.",
   'whatsnew.change.phoneWindow': 'Android uygulaması, oturum açma parolası olan başka bir grup örneğini bir pencerede açar.',
+  'whatsnew.change.phoneBackups': 'Android uygulaması ayarlarını bir plana göre telefonda seçtiğin klasöre yedekler.',
   'whatsnew.change.askAgain': 'Bir şeyi kaldıran düğmeler kendileri sorar. İkinci basış işlemi yapar ve pencere açılmaz.',
   'whatsnew.change.removeFiles': 'Bir indirmeyi kaldırırken KnightLoader önce dosyaları hâlâ duruyor mu diye bakar. Duruyorsa onların da silinip silinmeyeceğini sen seçersin. Durmuyorsa satır hemen kaybolur ve geri alabilirsin.',
   'whatsnew.change.noticesDismiss': 'İpuçları bir çarpıyla kapanır, ayarlardaki “{name}” onları geri getirir.',

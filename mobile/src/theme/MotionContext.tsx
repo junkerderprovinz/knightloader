@@ -58,6 +58,13 @@ const STORE_KEY = 'glim-motion';
 
 const MotionCtx = createContext<MotionState | null>(null);
 
+/** storedMotion is the chosen level as the provider keeps it, for a backup
+ *  made without the screen. */
+export async function storedMotion(): Promise<Motion> {
+  const raw = await AsyncStorage.getItem(STORE_KEY).catch(() => null);
+  return raw ? asMotion(raw) : DEFAULT_MOTION;
+}
+
 export function MotionProvider({ children }: { children: ReactNode }) {
   const [chosen, setChosen] = useState<Motion>(DEFAULT_MOTION);
   const [reduced, setReduced] = useState(false);

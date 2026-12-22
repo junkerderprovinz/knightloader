@@ -13,13 +13,15 @@ import { InfoTip } from '../components/InfoTip';
 import { listConnections, loadDefaultConnection, setActiveConnectionId } from '../storage/connections';
 import type { ServerConnection } from '../api/types';
 import { useAppearance } from '../theme/AppearanceContext';
-import { contentMax, useScreenTop, useWide } from '../theme/layout';
+import { contentMax, useWide } from '../theme/layout';
 import { TYPE } from '../theme/tokens';
 import { useT } from '../i18n/I18nContext';
-import IconBadge, { Gear, Plus, Restore } from '../components/IconBadge';
+import IconBadge, { Plus, Restore } from '../components/IconBadge';
+import { Conn } from '../components/rows';
+import { AppHead, FAB_ROOM, Fab } from '../components/shell';
 import { useSettingsBackup } from '../components/BackupCard';
 import SpeedGraph from '../components/SpeedGraph';
-import { CardButton, DefaultBadge, EmptyState, GlimButton, QuietBadge, StatusBadge, ThisDeviceBadge } from '../components/glim';
+import { DefaultBadge, EmptyState, GlimButton, QuietBadge, StatusBadge, ThisDeviceBadge } from '../components/glim';
 import { aggregate, fetchInstanceStats, fmtBytes, fmtSpeed, type InstanceStats } from '../api/stats';
 import { Text } from '../components/Text';
 import { Arrive, MovingList } from '../components/Moving';
@@ -221,7 +223,6 @@ export default function ConnectionsScreen({
 }) {
   const { t, lang } = useT();
   const { c, card, accent, corners, hueAt, rainbow, dark } = useAppearance();
-  const top = useScreenTop();
   const wide = useWide();
   const [connections, setConnections] = useState<ServerConnection[]>([]);
   const [loaded, setLoaded] = useState(false);
@@ -378,11 +379,17 @@ export default function ConnectionsScreen({
       // button that fails every time otherwise looks like one that does
       // nothing.
       const results = await Promise.allSettled(list.map((conn) => setQueueHalted(conn, !gesamt.halted)));
-      const failed = results.filter((r) => r.status === 'rejected') as PromiseRejectedResult[];
-      if (failed.length > 0) {
-        const reason = failed[0].reason;
-        setQueueError(`${failed.length}/${list.length}: ${errorText(t, reason)}`);
-      }
+      const away: string[] = [];
+      const refused: unknown[] = [];
+      results.forEach((r, i) => {
+        if (r.status === 'fulfilled') return;
+        if (r.reason instanceof ApiError) refused.push(r.reason);
+        else away.push(list[i].name);
+      });
+      const lines: string[] = [];
+      if (away.length > 0) lines.push(`${t('instance.notReachable')}: ${away.join(', ')}`);
+      if (refused.length > 0) lines.push(`${refused.length}/${list.length}: ${errorText(t, refused[0])}`);
+      setQueueError(lines.join('\n'));
       refresh();
     } catch (e) {
       setQueueError(e instanceof Error ? e.message : String(e));
@@ -419,20 +426,7 @@ export default function ConnectionsScreen({
 
   return (
     <View style={[styles.container, { backgroundColor: c.bg }]}>
-      <View style={[styles.topBar, { paddingTop: top }]}>
-        <View style={styles.brand}>
-          <Image source={MARK} style={styles.mark} resizeMode="contain" />
-          <Text style={[styles.title, { color: c.text }]}>KnightLoader</Text>
-        </View>
-        <View style={styles.badgeRow}>
-          <IconBadge symbol="+" accent onPress={onAddPress} accessibilityLabel={t('connections.addButton')} />
-          <IconBadge
-            icon={<Gear color={c.textSub} />}
-            onPress={onOpenSettings}
-            accessibilityLabel={t('settings.title')}
-          />
-        </View>
-      </View>
+      <AppHead title="KnightLoader" onSettings={onOpenSettings} />
 
       <MovingList
         keyboardShouldPersistTaps="handled"
@@ -649,94 +643,75 @@ export default function ConnectionsScreen({
           const facts = aboutLine(t, about[item.id]);
           return (
             <Arrive style={styles.cell}>
-              <CardButton
-                style={[
-                  styles.row,
-                  { backgroundColor: card.surface, ...corners.card },
-                  hue && (!rainbow.reactive || laeuft)
-                    ? { backgroundColor: blend(card.surface, hue, laeuft ? 0.22 : 0.16) }
-                    : null,
-                ]}
-                onPress={() => activate(item)}
-              >
-                {/* The same card the extension draws: logo, name, what it is
-                    doing. The mark is bare, because the tile the extension puts
-                    behind it is there for a page ground; inside a card it would be
-                    a second surface on a first one, drawing a grey square around
-                    a logo rather than a logo. */}
-                <View style={styles.rowMark}>
-                  <Image source={MARK} style={styles.rowMarkImg} resizeMode="contain" />
-                </View>
-                <View style={styles.rowText}>
-                  <View style={styles.rowTop}>
-                    <Text style={[styles.rowName, { color: c.text }]} numberOfLines={1}>
-                      {item.name}
-                    </Text>
-                    {/* A badge with the word on it rather than a coloured dot: a
-                        dot asks the reader to know the colour code and says
-                        nothing to somebody who cannot tell the green from the
-                        red. The word carries the meaning and the colour carries
-                        the urgency. */}
-                    <View style={styles.rowBadges}>
-                      {item.id === defaultId && <DefaultBadge />}
-                      {via && <QuietBadge label={t(ROUTES[via.route])} />}
-                      <StatusBadge status={s} />
-                    </View>
+              <Conn
+                mark={<Image source={MARK} style={styles.rowMarkImg} resizeMode="contain" />}
+                fill={hue ?? undefined}
+                name={item.name}
+                /* A badge with the word on it rather than a coloured dot: a dot
+                   asks the reader to know the colour code and says nothing to
+                   somebody who cannot tell the green from the red. */
+                end={
+                  <View style={styles.rowBadges}>
+                    {item.id === defaultId && <DefaultBadge />}
+                    {via && <QuietBadge label={t(ROUTES[via.route])} />}
+                    <StatusBadge status={s} />
                   </View>
-                  {facts !== '' && (
-                    <Text style={[styles.rowUrl, { color: c.textMuted }]} numberOfLines={1}>
-                      {facts}
-                    </Text>
-                  )}
-                  {/* What the instance is doing rather than where the connection
-                      goes. The relay address is the same for every card in the
-                      list, so it distinguishes nothing while taking the one line
-                      that could. Same four figures and the same order as the
-                      extension's card. */}
-                  <FiguresLine style={[styles.rowUrl, { color: c.textMuted }]} speed={st?.speed ?? 0}>
-                    {/* Ahead of the figures and in the warn colour: a captcha
-                        holds a download until somebody answers it. */}
-                    {st && st.captchas > 0 ? (
-                      <>
-                        <Text style={{ color: c.statusWarnText }}>
-                          {st.captchas === 1 ? t('instance.captchasOne') : t('instance.captchas', { n: st.captchas })}
-                        </Text>
-                        {' · '}
-                      </>
-                    ) : null}
-                    {left
-                      ? t('devices.behind')
-                      : gone
-                        ? t('devices.lastSeen', { time: seenAt(lang, gone.lastSeen) })
-                        : st === null && why[item.id]
-                          ? why[item.id]
-                          : statusLine(t, st)}
-                  </FiguresLine>
-                  {openFailed[item.id] && (
-                    <Text style={[styles.rowUrl, { color: c.statusFailSolid }]} numberOfLines={3}>
-                      {openFailed[item.id]}
-                    </Text>
-                  )}
-                  {/* The instance's whole interface, seen from the instance the
-                      group is read from, as its card on the web opens it. A
-                      tap anywhere else on the card opens the downloads. */}
-                  {windowsOpen && via && s === 'online' && (
-                    <View style={styles.rowActions}>
-                      <GlimButton
-                        tone="quiet"
-                        label={t('instance.open')}
-                        busy={opening === item.id}
-                        onPress={() => void openWindow(item, via)}
-                      />
-                    </View>
-                  )}
-                </View>
-                {/* No delete here. A bin on every row of a list somebody taps to
-                    open is a mis-tap waiting to happen, and it competes with what
-                    the row opens. It lives inside the instance, where
-                    the thing being removed is what is on screen; see
-                    DownloadsScreen. */}
-              </CardButton>
+                }
+                lines={
+                  <>
+                    {facts !== '' && (
+                      <Text style={[styles.rowUrl, { color: c.textMuted }]} numberOfLines={1}>
+                        {facts}
+                      </Text>
+                    )}
+                    {/* What the instance is doing rather than where the connection
+                        goes. The relay address is the same for every card in the
+                        list, so it distinguishes nothing while taking the one line
+                        that could. Same four figures and the same order as the
+                        extension's card. */}
+                    <FiguresLine style={[styles.rowUrl, { color: c.textMuted }]} speed={st?.speed ?? 0}>
+                      {/* Ahead of the figures and in the warn colour: a captcha
+                          holds a download until somebody answers it. */}
+                      {st && st.captchas > 0 ? (
+                        <>
+                          <Text style={{ color: c.statusWarnText }}>
+                            {st.captchas === 1 ? t('instance.captchasOne') : t('instance.captchas', { n: st.captchas })}
+                          </Text>
+                          {' · '}
+                        </>
+                      ) : null}
+                      {left
+                        ? t('devices.behind')
+                        : gone
+                          ? t('devices.lastSeen', { time: seenAt(lang, gone.lastSeen) })
+                          : st === null && why[item.id]
+                            ? why[item.id]
+                            : statusLine(t, st)}
+                    </FiguresLine>
+                    {openFailed[item.id] && (
+                      <Text style={[styles.rowUrl, { color: c.statusFailSolid }]} numberOfLines={3}>
+                        {openFailed[item.id]}
+                      </Text>
+                    )}
+                  </>
+                }
+                acts={
+                  windowsOpen && via && s === 'online' ? (
+                    <GlimButton
+                      tone="quiet"
+                      label={t('instance.open')}
+                      busy={opening === item.id}
+                      onPress={() => void openWindow(item, via)}
+                    />
+                  ) : undefined
+                }
+                onPress={() => activate(item)}
+                style={
+                  hue && (!rainbow.reactive || laeuft)
+                    ? { backgroundColor: blend(card.surface2, hue, laeuft ? 0.22 : 0.16) }
+                    : null
+                }
+              />
             </Arrive>
           );
         }}
@@ -770,6 +745,7 @@ export default function ConnectionsScreen({
           ) : undefined
         }
       />
+      {connections.length > 0 && <Fab actions={[{ label: t('connections.addButton'), glyph: 'add', onPress: onAddPress }]} />}
     </View>
   );
 }
@@ -784,12 +760,6 @@ const capped = { width: '100%' as const, maxWidth: 640, alignSelf: 'center' as c
 
 const styles = StyleSheet.create({
   container: { flex: 1 },
-  topBar: { ...capped,
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    padding: 16,
-  },
   // The list's header block. No width, cap or horizontal margin: it lives
   // inside the list's own content container, which carries all three, and a
   // second copy of any of them is a chance to disagree.
@@ -813,30 +783,7 @@ const styles = StyleSheet.create({
   summaryLine: { fontSize: TYPE.subline, fontVariant: ['tabular-nums'] },
   queueError: { marginTop: 8, fontSize: TYPE.subline },
   summaryGraph: {},
-  brand: { flexDirection: 'row', alignItems: 'center', gap: 0, flexShrink: 1, minWidth: 0 },
-  // 44 with negative margins on both sides.
-  //
-  // The asset is the adaptive icon's foreground layer, and an adaptive icon
-  // carries a safe zone: roughly a quarter of the box on each side is
-  // transparent by specification, because every launcher crops into it. So the
-  // mark is drawn at 44 to come out the right visual size, and about eleven
-  // points of that 44 are nothing on each side. A `gap` measures the box rather
-  // than the ink, so a gap of 10 reads as 21 and the name looks adrift.
-  //
-  // The negative margins take back what the safe zone padded out, and the gap
-  // is 0 because eleven invisible points are already there.
-  //
-  // Logical edges rather than left and right: under a right-to-left language
-  // the mark and the name swap sides with the rest of the layout, and a
-  // physical margin would take back the safe zone on the wrong side.
-  mark: { width: 44, height: 44, marginStart: -10, marginEnd: -6 },
-  // The brand block's name (GlimStone 2.8.0), set beside the mark rather than
-  // under it because this top bar also holds the badges. A wordmark stands
-  // outside the type scale, and 20 is the size the web interface's rail gives
-  // the same name.
-  title: { fontSize: 20, fontWeight: '600', letterSpacing: -0.5 },
-  badgeRow: { flexDirection: 'row', gap: 10 },
-  list: { ...capped, paddingHorizontal: 16, paddingBottom: 32, gap: 8 },
+  list: { ...capped, paddingHorizontal: 16, paddingBottom: FAB_ROOM, gap: 8 },
   // The cell is what two cards on a tablet's line share. The card fills it, so
   // the two stand the same height; in a one-column list neither flex does
   // anything.
@@ -875,7 +822,6 @@ const styles = StyleSheet.create({
   // stacked list: both halves of the tabular-numerals rule.
   rowUrl: { fontSize: TYPE.subline, marginTop: 2, fontVariant: ['tabular-nums'] },
   figures: { flexDirection: 'row' },
-  rowActions: { flexDirection: 'row', justifyContent: 'flex-end', marginTop: 8 },
   figuresRest: { flexShrink: 1 },
   figuresSpeed: { flexShrink: 0 },
   empty: { marginTop: 48 },

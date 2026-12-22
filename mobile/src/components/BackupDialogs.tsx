@@ -1,39 +1,14 @@
 import { useEffect, useState, type ReactNode } from 'react';
-import { KeyboardAvoidingView, Modal, Pressable, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import * as Clipboard from 'expo-clipboard';
 import { checkPhrase } from '../api/phraseWords';
 import { useT } from '../i18n/I18nContext';
 import { useAppearance } from '../theme/AppearanceContext';
-import { useMotion } from '../theme/MotionContext';
 import { TYPE } from '../theme/tokens';
-import { GlimButton, NotchCard } from './glim';
+import { GlimButton } from './glim';
 import { Cross, Paste } from './IconBadge';
-import { NoArrival } from './Moving';
+import { Sheet } from './Sheet';
 import { Text, TextInput } from './Text';
-
-/** A window like the confirmation, with a field or two above its row. */
-function FieldWindow({ visible, title, onClose, children }: { visible: boolean; title: string; onClose: () => void; children: ReactNode }) {
-  const { c } = useAppearance();
-  const { motion } = useMotion();
-  return (
-    <Modal visible={visible} transparent animationType={motion === 'off' ? 'none' : 'fade'} onRequestClose={onClose}>
-      <NoArrival>
-        {/* A modal gets a window of its own, which the keyboard covers rather
-            than resizes, so the card moves up by itself. */}
-        <KeyboardAvoidingView behavior="padding" style={styles.lift}>
-          <Pressable style={[styles.scrim, { backgroundColor: c.scrim }]} onPress={onClose}>
-            {/* Swallows the press so a tap on the card itself closes nothing. */}
-            <Pressable style={styles.window} onPress={() => {}} accessibilityViewIsModal>
-              <NotchCard title={title} floating style={styles.flush}>
-                {children}
-              </NotchCard>
-            </Pressable>
-          </Pressable>
-        </KeyboardAvoidingView>
-      </NoArrival>
-    </Modal>
-  );
-}
 
 function useField() {
   const { c, corners } = useAppearance();
@@ -42,7 +17,7 @@ function useField() {
 
 /**
  * The password of a backup. On export it is typed twice and may stay empty,
- * which leaves the keys out of the file. The words live in this window alone
+ * which leaves the keys out of the file. The words live in this sheet alone
  * and go when it closes.
  */
 export function PasswordDialog({
@@ -86,7 +61,17 @@ export function PasswordDialog({
     onConfirm(password);
   };
   return (
-    <FieldWindow visible={visible} title={title} onClose={onCancel}>
+    <Sheet
+      visible={visible}
+      title={title}
+      onClose={onCancel}
+      foot={
+        <View style={styles.actions}>
+          <GlimButton tone="quiet" grow label={t('settings.cancel')} icon={(ink) => <Cross color={ink} />} onPress={onCancel} />
+          <GlimButton grow label={confirmLabel} icon={confirmIcon} disabled={!twice && password === ''} onPress={confirm} />
+        </View>
+      }
+    >
       <Text style={[styles.message, { color: c.textSub }]}>{message}</Text>
       <TextInput
         style={[field, styles.gap]}
@@ -121,11 +106,7 @@ export function PasswordDialog({
         />
       )}
       {said ? <Text style={[styles.error, { color: c.statusFailSolid }]}>{said}</Text> : null}
-      <View style={styles.actions}>
-        <GlimButton tone="quiet" grow label={t('settings.cancel')} icon={(ink) => <Cross color={ink} />} onPress={onCancel} />
-        <GlimButton grow label={confirmLabel} icon={confirmIcon} disabled={!twice && password === ''} onPress={confirm} />
-      </View>
-    </FieldWindow>
+    </Sheet>
   );
 }
 
@@ -158,7 +139,23 @@ export function PhraseDialog({
   useEffect(() => setWords(''), [visible, group]);
   const check = checkPhrase(words);
   return (
-    <FieldWindow visible={visible} title={t('backup.phraseTitle')} onClose={onSkip}>
+    <Sheet
+      visible={visible}
+      title={t('backup.phraseTitle')}
+      onClose={onSkip}
+      foot={
+        <View style={styles.actions}>
+          <GlimButton tone="quiet" grow label={t('backup.phraseSkip')} icon={(ink) => <Cross color={ink} />} onPress={onSkip} />
+          <GlimButton
+            grow
+            label={t('relay.joinButton')}
+            icon={confirmIcon}
+            disabled={!check.complete}
+            onPress={() => onConfirm(words)}
+          />
+        </View>
+      }
+    >
       <Text style={[styles.message, { color: c.textSub }]}>{t('backup.phraseAsk', { names: group })}</Text>
       <TextInput
         style={[field, styles.gap, styles.words]}
@@ -183,29 +180,15 @@ export function PhraseDialog({
           if (text.trim()) setWords(text.trim());
         }}
       />
-      <View style={styles.actions}>
-        <GlimButton tone="quiet" grow label={t('backup.phraseSkip')} icon={(ink) => <Cross color={ink} />} onPress={onSkip} />
-        <GlimButton
-          grow
-          label={t('relay.joinButton')}
-          icon={confirmIcon}
-          disabled={!check.complete}
-          onPress={() => onConfirm(words)}
-        />
-      </View>
-    </FieldWindow>
+    </Sheet>
   );
 }
 
 const styles = StyleSheet.create({
-  lift: { flex: 1 },
-  scrim: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24 },
-  window: { width: '100%', maxWidth: 420 },
-  flush: { marginTop: 0 },
   message: { fontSize: TYPE.body, lineHeight: 20, marginTop: 4 },
   field: { minHeight: 44, paddingHorizontal: 14, paddingVertical: 10, fontSize: TYPE.body },
   words: { minHeight: 88, textAlignVertical: 'top' },
   gap: { marginTop: 12 },
   error: { marginTop: 12, fontSize: TYPE.subline },
-  actions: { flexDirection: 'row', gap: 8, marginTop: 20 },
+  actions: { flex: 1, flexDirection: 'row', gap: 8 },
 });

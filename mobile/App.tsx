@@ -3,7 +3,7 @@ import { ActivityIndicator, BackHandler, Image, StyleSheet, View } from 'react-n
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useFonts } from 'expo-font';
-import { NavigationContainer, useNavigationContainerRef } from '@react-navigation/native';
+import { CommonActions, NavigationContainer, StackActions, useNavigationContainerRef } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { useShareIntent } from 'expo-share-intent';
 import {
@@ -27,7 +27,8 @@ import SettingsScreen from './src/screens/SettingsScreen';
 import LanguagePickerScreen from './src/screens/LanguagePickerScreen';
 import ShareScreen from './src/screens/ShareScreen';
 import SubscriptionsScreen from './src/screens/SubscriptionsScreen';
-import { CaptchaWatch } from './src/components/CaptchaWatch';
+import { CaptchaWatch, useCaptchas } from './src/components/CaptchaWatch';
+import { NavBar, ToastProvider } from './src/components/shell';
 import { fetchAppearance, onRemovedFromGroup, setRainbowPalette } from './src/api/client';
 import { ConfirmDialog } from './src/components/ConfirmDialog';
 import { Gear, Scan } from './src/components/IconBadge';
@@ -40,17 +41,17 @@ import { onBatteryAsk, useOpenRequests, useWatch } from './src/watch/watch';
 import { takeCnl } from './src/cnl/listener';
 import { useCnl } from './src/cnl/useCnl';
 import { KnightWatch, type OpenRequest } from './modules/watch';
-import { instanceStack, onScreen } from './src/routes';
+import { instanceStack, onScreen, tabOf, tabStep, type ListTab, type SettingsPage, type Tab } from './src/routes';
 import { useAppLock } from './src/lock/useAppLock';
 import { LockScreen } from './src/lock/LockScreen';
 
 type RootStackParamList = {
   Connections: undefined;
   RelayConnect: undefined;
-  Downloads: { peer?: Instance; tab?: 'collector' } | undefined;
+  Downloads: { peer?: Instance; tab?: ListTab } | undefined;
   AddDownload: { peer?: Instance } | undefined;
   Captchas: undefined;
-  Settings: undefined;
+  Settings: { page?: SettingsPage } | undefined;
   LanguagePicker: undefined;
   Subscriptions: { conn: ServerConnection };
   // `at` tells two shares of the same text apart, so the second one is sent too.
@@ -106,6 +107,28 @@ function Shell() {
   // them, and it steps aside while the list is the screen in front.
   const nav = useNavigationContainerRef<RootStackParamList>();
   const [screen, setScreen] = useState<string | undefined>();
+  // The tab the screen in front belongs to, which the bar at the foot lights.
+  const [tab, setTab] = useState<Tab | null>(null);
+  const [listCounts, setListCounts] = useState({ running: 0, collected: 0 });
+  const follow = () => {
+    const route = nav.getCurrentRoute();
+    setScreen(route?.name);
+    setTab(tabOf(route?.name, (route?.params as { tab?: ListTab } | undefined)?.tab));
+  };
+  const goTab = (to: Tab) => {
+    const route = nav.getCurrentRoute();
+    const from = tabOf(route?.name, (route?.params as { tab?: ListTab } | undefined)?.tab);
+    if (!route || from === to || !conn) return;
+    if (to === 'Connections') void setActiveConnectionId(null);
+    else if (from === 'Connections') void setActiveConnectionId(conn.id);
+    const step = tabStep(from, to);
+    if (step.kind === 'params') nav.dispatch({ ...CommonActions.setParams(step.params), source: route.key });
+    else if (step.kind === 'reset') nav.reset(step.state);
+    else if (step.kind === 'popTo') nav.dispatch(StackActions.popTo(step.name, step.params));
+    else nav.dispatch(StackActions.push(step.name, step.params));
+  };
+  const barShown = tab !== null && conn !== null;
+  useEffect(() => setListCounts({ running: 0, collected: 0 }), [conn?.id]);
   const { t, lang } = useT();
   const lock = useAppLock(t('lock.title'), t('lock.detail'));
   // Set when an instance has taken this phone out of its group.
@@ -284,10 +307,10 @@ function Shell() {
           ref={nav}
           initialState={initialState}
           onReady={() => {
-            setScreen(nav.getCurrentRoute()?.name);
+            follow();
             setNavReady(true);
           }}
-          onStateChange={() => setScreen(nav.getCurrentRoute()?.name)}
+          onStateChange={follow}
           theme={{
             dark,
             // Built from the resolved tokens rather than a second fixed set: the
@@ -306,182 +329,183 @@ function Shell() {
         >
           <StatusBar style={dark ? 'light' : 'dark'} />
           <View style={{ flex: 1, paddingBottom: insets.bottom, backgroundColor: c.bg }}>
-            <Stack.Navigator initialRouteName="Connections" screenOptions={{ headerShown: false }}>
-              <Stack.Screen name="Connections">
-                {({ navigation }) => (
-                  <ConnectionsScreen
-                    onActivate={(c) => {
-                      setConn(c);
-                      navigation.navigate('Downloads', {});
-                    }}
-                    onAddPress={() => navigation.navigate('RelayConnect')}
-                    // The one door to Settings in the whole app. Settings are not
-                    // a property of one instance, and a gear inside one would
-                    // suggest they were.
-                    onOpenSettings={() => navigation.navigate('Settings')}
-                    onRestored={() => {
-                      setConn(null);
-                      refreshStandard();
-                    }}
-                  />
-                )}
-              </Stack.Screen>
-
-              {/* The phrase screen is the one way in, as it is in the browser
-                  extension. The name-and-address form it replaced also carried the
-                  remote-access QR, which is a bare address, and hand-typed token
-                  entry; a connection saved through it keeps working, but there is
-                  no way to create another one. */}
-              <Stack.Screen name="RelayConnect" options={{ presentation: 'modal' }}>
-                {({ navigation }) => (
-                  <RelayConnectScreen
-                    onConnected={(c) => {
-                      setConn(c);
-                      refreshStandard();
-                      // In place of this screen, which still shows the words.
-                      navigation.reset(instanceStack());
-                    }}
-                    // goBack rather than navigate('Connections'): this screen is
-                    // reached from the overview and from its empty state, and back
-                    // means whichever of those it was.
-                    onBack={() => navigation.goBack()}
-                  />
-                )}
-              </Stack.Screen>
-
-              <Stack.Screen name="Downloads">
-                {({ navigation, route }) =>
-                  conn ? (
-                    <DownloadsScreen
-                      conn={conn}
-                      peer={route.params?.peer}
-                      initialTab={route.params?.tab}
-                      onAddPress={() => navigation.navigate('AddDownload', { peer: route.params?.peer })}
-                      onSwitchConnection={async () => {
-                        await setActiveConnectionId(null);
-                        navigation.popTo('Connections');
+            <ToastProvider bottom={barShown ? TAB_BAR_H : 0} besideFab={barShown}>
+              <Stack.Navigator initialRouteName="Connections" screenOptions={{ headerShown: false }}>
+                <Stack.Screen name="Connections">
+                  {({ navigation }) => (
+                    <ConnectionsScreen
+                      onActivate={(c) => {
+                        setConn(c);
+                        navigation.navigate('Downloads', {});
                       }}
-                      onOpenCaptchas={() => navigation.navigate('Captchas')}
-                      isDefault={standard?.id === conn.id}
-                      onReached={() => {
-                        if (!route.params?.peer && standard?.id === conn.id) setLookAgain((n) => n + 1);
+                      onAddPress={() => navigation.navigate('RelayConnect')}
+                      onOpenSettings={() => navigation.navigate('Settings')}
+                      onRestored={() => {
+                        setConn(null);
+                        refreshStandard();
                       }}
-                      onMakeDefault={
-                        route.params?.peer
-                          ? undefined
-                          : async () => {
-                              await setDefaultConnectionId(conn.id);
-                              setStandard(conn);
-                            }
-                      }
-                        onBackToOwn={route.params?.peer ? () => navigation.goBack() : undefined}
-                      // Removing the connection this screen is about leaves it as
-                      // well, back to the overview, where the list of what is left
-                      // lives.
-                      onRemoveConnection={
-                        route.params?.peer
-                          ? undefined
-                          : async () => {
-                              await dismissConnection(conn.id);
-                              await setActiveConnectionId(null);
-                              setConn(null);
-                              refreshStandard();
-                              navigation.reset({ index: 0, routes: [{ name: 'Connections' }] });
-                            }
+                    />
+                  )}
+                </Stack.Screen>
+
+                {/* The phrase screen is the one way in, as it is in the browser
+                    extension. The name-and-address form it replaced also carried the
+                    remote-access QR, which is a bare address, and hand-typed token
+                    entry; a connection saved through it keeps working, but there is
+                    no way to create another one. */}
+                <Stack.Screen name="RelayConnect" options={{ presentation: 'modal' }}>
+                  {({ navigation }) => (
+                    <RelayConnectScreen
+                      onConnected={(c) => {
+                        setConn(c);
+                        refreshStandard();
+                        // In place of this screen, which still shows the words.
+                        navigation.reset(instanceStack());
+                      }}
+                      // goBack rather than navigate('Connections'): this screen is
+                      // reached from the overview and from its empty state, and back
+                      // means whichever of those it was.
+                      onBack={() => navigation.goBack()}
+                    />
+                  )}
+                </Stack.Screen>
+
+                <Stack.Screen name="Downloads">
+                  {({ navigation, route }) =>
+                    conn ? (
+                      <DownloadsScreen
+                        conn={conn}
+                        peer={route.params?.peer}
+                        tab={route.params?.tab}
+                        onTab={(next) => navigation.setParams({ tab: next })}
+                        onCounts={setListCounts}
+                        onAddPress={() => navigation.navigate('AddDownload', { peer: route.params?.peer })}
+                        onOpenSettings={() => navigation.navigate('Settings')}
+                        onOpenCaptchas={() => navigation.navigate('Captchas')}
+                        isDefault={standard?.id === conn.id}
+                        onReached={() => {
+                          if (!route.params?.peer && standard?.id === conn.id) setLookAgain((n) => n + 1);
+                        }}
+                        onMakeDefault={
+                          route.params?.peer
+                            ? undefined
+                            : async () => {
+                                await setDefaultConnectionId(conn.id);
+                                setStandard(conn);
+                              }
+                        }
+                          onBackToOwn={route.params?.peer ? () => navigation.goBack() : undefined}
+                        // Removing the connection this screen is about leaves it as
+                        // well, back to the overview, where the list of what is left
+                        // lives.
+                        onRemoveConnection={
+                          route.params?.peer
+                            ? undefined
+                            : async () => {
+                                await dismissConnection(conn.id);
+                                await setActiveConnectionId(null);
+                                setConn(null);
+                                refreshStandard();
+                                navigation.reset({ index: 0, routes: [{ name: 'Connections' }] });
+                              }
+                        }
+                      />
+                    ) : null
+                  }
+                </Stack.Screen>
+
+                {/* There is no Instances screen: the overview is the list of
+                    instances, since every member of the group is a connection there.
+                    DownloadsScreen and AddDownloadScreen keep their `peer` branch,
+                    the proxy path (/api/instances/{name}) a peer view would need,
+                    although nothing sets it today. */}
+
+                <Stack.Screen name="AddDownload" options={{ presentation: 'modal' }}>
+                  {({ navigation, route }) =>
+                    conn ? (
+                      <AddDownloadScreen conn={conn} peer={route.params?.peer} onDone={() => navigation.goBack()} />
+                    ) : null
+                  }
+                </Stack.Screen>
+
+                <Stack.Screen name="Share" options={{ presentation: 'modal' }}>
+                  {({ navigation, route }) => (
+                    <ShareScreen
+                      key={route.params.at}
+                      text={route.params.text}
+                      title={route.params.title}
+                      passwords={route.params.passwords}
+                      cnl={route.params.cnl}
+                      defaultId={standard?.id}
+                      onOpen={async (c) => {
+                        await setActiveConnectionId(c.id);
+                        setConn(c);
+                        // A fresh Downloads screen, so it opens on the collector
+                        // whichever instance was on screen before.
+                        navigation.reset(instanceStack('Downloads', 'collector'));
+                      }}
+                      onConnect={() => navigation.navigate('RelayConnect')}
+                      // Back to the app the share came from.
+                      onClose={() => BackHandler.exitApp()}
+                    />
+                  )}
+                </Stack.Screen>
+
+                <Stack.Screen name="Captchas">
+                  {({ navigation }) => (conn ? <CaptchasScreen conn={conn} onOpenSettings={() => navigation.navigate('Settings')} /> : null)}
+                </Stack.Screen>
+
+                <Stack.Screen name="Settings">
+                  {({ navigation, route }) => (
+                    <SettingsScreen
+                      page={route.params?.page}
+                      onOpenPage={(page) => navigation.push('Settings', { page })}
+                      onBack={() => navigation.goBack()}
+                      onOpenLanguagePicker={() => navigation.navigate('LanguagePicker')}
+                      onOpenSubscriptions={(c) => navigation.navigate('Subscriptions', { conn: c })}
+                      onRestored={() => {
+                        setConn(null);
+                        refreshStandard();
+                      }}
+                      onRemovedAllConnections={() => {
+                        setConn(null);
+                        setStandard(null);
+                        navigation.reset({ index: 0, routes: [{ name: 'Connections' }] });
+                      }}
+                      onRefreshAppearance={() => {
+                        // "Follow the instance" has just cleared the local
+                        // overrides, so the instance is asked again rather than the
+                        // screen falling back to the look fetched at startup.
+                        if (standard) void fetchAppearance(standard).then(setInstanceAppearance);
+                      }}
+                      // The rainbow palette belongs to the instance, so editing one
+                      // is a write over the wire rather than a local preference (see
+                      // setRainbowPalette. Passed only when there is a connection,
+                      // which is what makes the settings screen drop the row and say
+                      // why instead of drawing eight swatches no press can reach.
+                      onSetPalette={
+                        standard
+                          ? async (palette) => setInstanceAppearance(await setRainbowPalette(standard, palette))
+                          : undefined
                       }
                     />
-                  ) : null
-                }
-              </Stack.Screen>
+                  )}
+                </Stack.Screen>
 
-              {/* There is no Instances screen: the overview is the list of
-                  instances, since every member of the group is a connection there.
-                  DownloadsScreen and AddDownloadScreen keep their `peer` branch,
-                  the proxy path (/api/instances/{name}) a peer view would need,
-                  although nothing sets it today. */}
+                <Stack.Screen name="LanguagePicker">
+                  {({ navigation }) => <LanguagePickerScreen onBack={() => navigation.goBack()} />}
+                </Stack.Screen>
 
-              <Stack.Screen name="AddDownload" options={{ presentation: 'modal' }}>
-                {({ navigation, route }) =>
-                  conn ? (
-                    <AddDownloadScreen conn={conn} peer={route.params?.peer} onDone={() => navigation.goBack()} />
-                  ) : null
-                }
-              </Stack.Screen>
-
-              <Stack.Screen name="Share" options={{ presentation: 'modal' }}>
-                {({ navigation, route }) => (
-                  <ShareScreen
-                    key={route.params.at}
-                    text={route.params.text}
-                    title={route.params.title}
-                    passwords={route.params.passwords}
-                    cnl={route.params.cnl}
-                    defaultId={standard?.id}
-                    onOpen={async (c) => {
-                      await setActiveConnectionId(c.id);
-                      setConn(c);
-                      // A fresh Downloads screen, so it opens on the collector
-                      // whichever instance was on screen before.
-                      navigation.reset(instanceStack('Downloads', 'collector'));
-                    }}
-                    onConnect={() => navigation.navigate('RelayConnect')}
-                    // Back to the app the share came from.
-                    onClose={() => BackHandler.exitApp()}
-                  />
-                )}
-              </Stack.Screen>
-
-              <Stack.Screen name="Captchas">
-                {({ navigation }) => (conn ? <CaptchasScreen conn={conn} onBack={() => navigation.goBack()} /> : null)}
-              </Stack.Screen>
-
-              <Stack.Screen name="Settings">
-                {({ navigation }) => (
-                  <SettingsScreen
-                    onBack={() => navigation.goBack()}
-                    onOpenLanguagePicker={() => navigation.navigate('LanguagePicker')}
-                    onOpenSubscriptions={(c) => navigation.navigate('Subscriptions', { conn: c })}
-                    onRestored={() => {
-                      setConn(null);
-                      refreshStandard();
-                    }}
-                    onRemovedAllConnections={() => {
-                      setConn(null);
-                      setStandard(null);
-                      navigation.reset({ index: 0, routes: [{ name: 'Connections' }] });
-                    }}
-                    onRefreshAppearance={() => {
-                      // "Follow the instance" has just cleared the local
-                      // overrides, so the instance is asked again rather than the
-                      // screen falling back to the look fetched at startup.
-                      if (standard) void fetchAppearance(standard).then(setInstanceAppearance);
-                    }}
-                    // The rainbow palette belongs to the instance, so editing one
-                    // is a write over the wire rather than a local preference (see
-                    // setRainbowPalette. Passed only when there is a connection,
-                    // which is what makes the settings screen drop the row and say
-                    // why instead of drawing eight swatches no press can reach.
-                    onSetPalette={
-                      standard
-                        ? async (palette) => setInstanceAppearance(await setRainbowPalette(standard, palette))
-                        : undefined
-                    }
-                  />
-                )}
-              </Stack.Screen>
-
-              <Stack.Screen name="LanguagePicker">
-                {({ navigation }) => <LanguagePickerScreen onBack={() => navigation.goBack()} />}
-              </Stack.Screen>
-
-              {/* Opened from the settings for one saved instance, whichever is
-                  active, since the subscriptions belong to that instance. */}
-              <Stack.Screen name="Subscriptions">
-                {({ navigation, route }) => (
-                  <SubscriptionsScreen conn={route.params.conn} onBack={() => navigation.goBack()} />
-                )}
-              </Stack.Screen>
-            </Stack.Navigator>
+                {/* Opened from the settings for one saved instance, whichever is
+                    active, since the subscriptions belong to that instance. */}
+                <Stack.Screen name="Subscriptions">
+                  {({ navigation, route }) => (
+                    <SubscriptionsScreen conn={route.params.conn} onBack={() => navigation.goBack()} />
+                  )}
+                </Stack.Screen>
+              </Stack.Navigator>
+              {barShown && <TabBar current={tab} counts={listCounts} onGo={goTab} />}
+            </ToastProvider>
           </View>
         </NavigationContainer>
       </CaptchaWatch>
@@ -497,6 +521,36 @@ function Shell() {
       )}
       {lock.locked && <LockScreen onUnlock={lock.unlock} />}
     </HouseFontReady>
+  );
+}
+
+/** The tab bar's height with the room under it. */
+const TAB_BAR_H = 66;
+
+/** The four tabs: the overview of the group, and the open instance's
+ *  downloads, collector and captchas, each with what waits there. */
+function TabBar({
+  current,
+  counts,
+  onGo,
+}: {
+  current: Tab | null;
+  counts: { running: number; collected: number };
+  onGo: (tab: Tab) => void;
+}) {
+  const { t } = useT();
+  const { list: captchas } = useCaptchas();
+  return (
+    <NavBar<Tab>
+      current={current}
+      onGo={onGo}
+      tabs={[
+        { key: 'Connections', label: t('downloads.overviewLink'), glyph: 'dashboard' },
+        { key: 'Downloads', label: t('downloads.tabDownloads'), glyph: 'downloadArrow', count: counts.running },
+        { key: 'Collector', label: t('downloads.tabCollector'), glyph: 'collector', count: counts.collected },
+        { key: 'Captchas', label: t('captcha.screenTitle'), glyph: 'captcha', count: captchas.length },
+      ]}
+    />
   );
 }
 

@@ -4542,6 +4542,7 @@ export const ro: Dict = {
   'whatsnew.change.moreHosters': 'KnightLoader descarcă singur de la mai mulți găzduitori de fișiere, printre care 4shared, pCloud, Filemail, ModDB și Nexus Mods.',
   'whatsnew.change.debridFallback': 'Linkurile de la hostinguri pentru care KnightLoader nu are client merg la un serviciu debrid care le acceptă, iar un link pe care nimic nu îl poate prelua spune de ce. KnightLoader nu mai are nevoie de Java, așa că ocupă mai puțin spațiu.',
   'whatsnew.change.phoneWindow': 'Aplicația Android deschide o altă instanță a grupului într-o fereastră, dacă acea instanță are o parolă de conectare.',
+  'whatsnew.change.phoneBackups': 'Aplicația Android își salvează setările după un program, într-un dosar de pe telefon ales de tine.',
   'whatsnew.change.askAgain': 'Butoanele care elimină ceva întreabă ele însele. A doua apăsare o face și nu se deschide nicio fereastră.',
   'whatsnew.change.removeFiles': 'Când scoți o descărcare, KnightLoader se uită întâi dacă fișierele mai există. Dacă da, alegi tu dacă se șterg și ele. Dacă nu, rândul dispare imediat și poți anula.',
   'whatsnew.change.noticesDismiss': 'Sfaturile se închid cu un X, iar „{name}” din setări le aduce înapoi.',

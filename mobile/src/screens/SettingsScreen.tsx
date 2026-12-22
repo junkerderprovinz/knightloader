@@ -11,7 +11,6 @@ import type { ServerConnection } from '../api/types';
 import { chosenDeviceName, modelName, setDeviceName } from '../api/deviceName';
 import { ownFingerprint } from '../storage/relayIdentity';
 import { useAppearance } from '../theme/AppearanceContext';
-import { useScreenTop } from '../theme/layout';
 import { useConfirm, useMotion, useShake } from '../theme/MotionContext';
 import { MOTION_LEVELS, stormTap, type Motion } from '../theme/motion';
 import {
@@ -43,14 +42,12 @@ import {
   UnavailableNotice,
   WellSelector,
 } from '../components/glim';
-import IconBadge, {
+import {
   AppleMark,
-  Back,
   BitcoinLetter,
   BraveMark,
   ChromeMark,
   CoffeeArt,
-  Copy,
   CornerLeaf,
   CornerRound,
   CornerSoft,
@@ -79,10 +76,13 @@ import IconBadge, {
   WindowsMark,
   ZipMark,
 } from '../components/IconBadge';
+import { SubHead } from '../components/shell';
+import { Chev, NavTile } from '../components/rows';
+import { SETTINGS_PAGES, type SettingsPage } from '../routes';
+import { Glyph, type GlyphName } from '../components/glyphs';
 import { InfoTip } from '../components/InfoTip';
 import { KnightAppLock } from '../../modules/app-lock';
 import { setAppLock, useAppLockSetting } from '../lock/lockSetting';
-import { ConfirmDialog } from '../components/ConfirmDialog';
 import { AccentChoice, ToneChoice } from '../components/HueChoice';
 import { CryptoDonate } from '../components/CryptoDonate';
 import ColorPicker from '../components/ColorPicker';
@@ -92,9 +92,11 @@ import { NotificationsCard } from '../components/NotificationsCard';
 import { CnlCard } from '../components/CnlCard';
 import { SubscriptionsCard } from '../components/SubscriptionsCard';
 import { BackupCard } from '../components/BackupCard';
+import { saveBugReport } from '../api/bugReportFile';
 
 const GITHUB_URL = 'https://github.com/junkerderprovinz/knightloader';
 const REPO_URL = GITHUB_URL;
+const MANUAL_URL = 'https://junkerderprovinz.github.io/knightloader/';
 const DISCORD_URL = 'https://discord.gg/2CTZyKaFb6';
 // PayPal's hosted donation button, the address the web UI's About card and the
 // README's donate row use.
@@ -198,6 +200,25 @@ function VersionNumber({ version, repo, ink }: { version: string; repo: string; 
   );
 }
 
+/** A glyph as a README button's mark, filling the mark's height. */
+function TightGlyph({ name, color }: { name: GlyphName; color: string }) {
+  return (
+    <View style={styles.tightMark}>
+      <Glyph name={name} color={color} size={25} tight />
+    </View>
+  );
+}
+
+/** The glyphs the web interface gives the same pages. */
+const GLYPHS: Record<SettingsPage, GlyphName> = {
+  look: 'tabGeneral',
+  appearance: 'tabLook',
+  downloads: 'downloadArrow',
+  browsertools: 'tabApp',
+  pairing: 'link',
+  help: 'info',
+};
+
 export default function SettingsScreen({
   onBack,
   onOpenLanguagePicker,
@@ -206,8 +227,13 @@ export default function SettingsScreen({
   onSetPalette,
   onOpenSubscriptions,
   onRestored,
+  page,
+  onOpenPage,
 }: {
   onBack: () => void;
+  /** The page of the settings shown, or none for the more page that leads to them. */
+  page?: SettingsPage;
+  onOpenPage: (page: SettingsPage) => void;
   onOpenLanguagePicker: () => void;
   onOpenSubscriptions: (conn: ServerConnection) => void;
   onRemovedAllConnections: () => void;
@@ -250,7 +276,6 @@ export default function SettingsScreen({
     followInstance,
     snapshotAsLocal,
   } = useAppearance();
-  const top = useScreenTop();
 
   /** The hidden stone light, found and offered by the leaf's rule. */
   const [stoneFound, setStoneFound] = useState(false);
@@ -282,7 +307,13 @@ export default function SettingsScreen({
   // the field, so a second press leaves the screen with the field still
   // focused, and neither its blur nor its end of editing ever fires.
   useFocusEffect(
-    useCallback(() => () => void setDeviceName(nameRef.current), [])
+    useCallback(
+      () => () => {
+        // The other pages, open underneath, hold the name from before a restore.
+        if (page === 'pairing') void setDeviceName(nameRef.current);
+      },
+      [page],
+    ),
   );
   // The owner compares it with the key an instance shows beside this phone
   // while it waits for approval there.
@@ -386,33 +417,18 @@ export default function SettingsScreen({
           light: t('settings.theme.light'),
         })
       : undefined;
-  /** The same group swells when the instance took the write, and the copy
-   *  button below when the report reached the clipboard. */
+  /** The same group swells when the instance took the write, and the bug
+   *  report button below once its file is written. */
   const { style: paletteBestaetigtStil, confirm: paletteBestaetigen } = useConfirm();
-  const { style: kopiertStil, confirm: kopiertBestaetigen } = useConfirm();
-  /** True for a moment after the report reached the clipboard, so the button
-   *  can say so in its own label.
-   *
-   *  A clipboard write is invisible, and this screen has no toast, snackbar or
-   *  status line of its own; paletteError is the one message it owns and it
-   *  belongs to the colour rows. Without the label swap the button looks dead
-   *  on every press. */
-  const [copied, setCopied] = useState(false);
-  const copiedTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  // The timer has to die with the screen: its callback calls setCopied, and a
-  // press followed straight away by a back tap would otherwise land that call
-  // on a component that is gone.
-  useEffect(
-    () => () => {
-      if (copiedTimer.current) clearTimeout(copiedTimer.current);
-    },
-    [],
-  );
+  const { style: gespeichertStil, confirm: gespeichertBestaetigen } = useConfirm();
+  const [reporting, setReporting] = useState(false);
+  /** Where the bug report went, or why it did not, in the line under its button. */
+  const [reportSaid, setReportSaid] = useState('');
 
-  // What a bug report needs and nothing more. No address and no token: an
-  // address is somebody's home network and a token is a credential, and both
-  // would be pasted into a public issue by anybody who trusted this button.
-  const report = [
+  // The phone's part of the bug report. No address and no token: an address
+  // is somebody's home network and a token is a credential, and the file goes
+  // into a public issue.
+  const phoneFacts = [
     `app:      ${Constants.expoConfig?.version ?? '?'} (versionCode ${Constants.expoConfig?.android?.versionCode ?? '?'})`,
     `platform: ${Platform.OS} ${Platform.Version}`,
     `language: ${lang}`,
@@ -438,7 +454,6 @@ export default function SettingsScreen({
 
   /** Whether the window asking before every connection goes is open. Removing
    *  them cannot be undone, so it asks, and the question states the stakes. */
-  const [confirmingRemoveAll, setConfirmingRemoveAll] = useState(false);
   /** Whether the crypto window is open. */
   const [donating, setDonating] = useState(false);
   /** True for a moment after the docker run command reached the clipboard,
@@ -456,792 +471,792 @@ export default function SettingsScreen({
     return () => clearTimeout(id);
   }, [relayCopied]);
 
-  return (
-    <MovingScroll style={{ backgroundColor: c.bg }} contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
-      <View style={[styles.topBar, { paddingTop: top }]}>
-        {/* A square badge, the one the overview's top bar uses, rather than a
-            bare chevron: a single glyph makes the touchable about 12 by 22
-            points against the 44 both platforms' guidelines call the minimum.
-            hitSlop is not the fix, since it widens the target invisibly while
-            the thing on screen stays a hairline. */}
-        <IconBadge icon={<Back color={c.textSub} />} onPress={onBack} accessibilityLabel={t('settings.back')} />
-        <Text style={[styles.title, { color: c.text }]}>{t('settings.title')}</Text>
+  if (!page) {
+    return (
+      <View style={[styles.page, { backgroundColor: c.bg }]}>
+        <SubHead title={t('settings.title')} onBack={onBack} />
+        <MovingScroll contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
+          <View style={styles.tiles}>
+            {SETTINGS_PAGES.map((p) => (
+              <NavTile key={p} glyph={GLYPHS[p]} label={t(`settings.nav.${p}`)} onPress={() => onOpenPage(p)} />
+            ))}
+          </View>
+        </MovingScroll>
       </View>
+    );
+  }
 
-      {/* Each card owns a rainbow position, 0-based in page order, the same
-          equal-member set the web UI's settings cards form. Without the mode
-          they all resolve to the single accent. */}
-      <NotchCard title={t('settings.language')} hue={0}>
-        {/* A button rather than a row: forty languages want a page of their
-            own. The notch names the setting, so the button shows only the
-            language in use, on a button's ground with a chevron towards the
-            page it opens. */}
-        <CardButton
-          style={[styles.language, { backgroundColor: c.surface2, ...corners.control }]}
-          onPress={onOpenLanguagePicker}
-          accessibilityLabel={`${t('settings.language')}: ${current.label}`}
-        >
-          <Text style={styles.flag}>{current.flag}</Text>
-          <Text style={[styles.languageName, { color: c.text }]} numberOfLines={1}>
-            {current.label}
-          </Text>
-          <View style={styles.chevron}>
-            <Back color={c.textMuted} size={14} />
-          </View>
-        </CardButton>
-      </NotchCard>
+  return (
+    <View style={[styles.page, { backgroundColor: c.bg }]}>
+      <SubHead title={t(`settings.nav.${page}`)} onBack={onBack} />
+      <MovingScroll contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
+        {page === 'look' && (
+          <>
+            {/* Each card owns a rainbow position, 0-based in page order, the same
+                equal-member set the web UI's settings cards form. Without the mode
+                they all resolve to the single accent. */}
+            <NotchCard title={t('settings.language')} hue={0}>
+              {/* A button rather than a row: forty languages want a page of their
+                  own. The notch names the setting, so the button shows only the
+                  language in use, on a button's ground with a chevron towards the
+                  page it opens. */}
+              <CardButton
+                style={[styles.language, { backgroundColor: c.surface2, ...corners.control }]}
+                onPress={onOpenLanguagePicker}
+                accessibilityLabel={`${t('settings.language')}: ${current.label}`}
+              >
+                <Text style={styles.flag}>{current.flag}</Text>
+                <Text style={[styles.languageName, { color: c.text }]} numberOfLines={1}>
+                  {current.label}
+                </Text>
+                <Chev />
+              </CardButton>
+            </NotchCard>
 
-      {/* hue={4} is the free position; the cards below keep their colours. */}
-      <NotchCard title={t('settings.device')} hue={4} info={t('settings.deviceHint')}>
-        <Text style={[styles.axisLabel, styles.firstAxisLabel, { color: c.textSub }]}>{t('settings.deviceName')}</Text>
-        <TextInput
-          style={[styles.input, { backgroundColor: c.field, boxShadow: c.fieldSink, color: c.text, ...corners.control }]}
-          value={nameDraft}
-          onChangeText={setNameDraft}
-          onBlur={() => void setDeviceName(nameDraft)}
-          placeholder={modelName()}
-          placeholderTextColor={c.fieldPlaceholder}
-          accessibilityLabel={t('settings.deviceName')}
-          autoCorrect={false}
-          returnKeyType="done"
-        />
-        {keyPrint && (
-          <View style={[styles.axisLabelGroup, styles.afterControls]}>
-            <Text style={[styles.aboutVersions, { color: c.textMuted }]}>{t('settings.deviceKey', { fingerprint: keyPrint })}</Text>
-            <InfoTip text={t('settings.deviceKeyHint')} />
-          </View>
-        )}
-        <GlimRow
-          label={t('settings.appLock')}
-          info={t('settings.appLockHint')}
-          sub={lockRefused}
-          control={
-            <Animated.View style={lockZitterStil}>
-              <GlimToggle
-                value={appLock.enabled}
-                label={t('settings.appLock')}
-                refused={lockRefused}
-                onRefuse={lockZittern}
-                onChange={(on) => {
-                  if (!on) {
-                    setAppLock(false);
-                    return;
-                  }
-                  // Asked before it is switched on, so it cannot lock anybody out.
-                  KnightAppLock?.confirm(t('lock.title'), t('lock.detail'))
-                    .then((ok) => ok && setAppLock(true))
-                    .catch(() => {});
-                }}
-              />
-            </Animated.View>
-          }
-        />
-      </NotchCard>
+            <NotificationsCard key={restored} hue={1} />
 
-      <NotchCard title={t('settings.appearance')} hue={1}>
-        {/* Above the switch and never dimmed by it: no instance carries a
-            theme, so following one leaves this choice alone. */}
-        <View style={styles.options}>
-          <Text style={[styles.axisLabel, styles.firstAxisLabel, { color: c.textSub }]}>{t('settings.theme')}</Text>
-          {/* "System" is no choice of this phone's: the theme then follows the
-              device, and changes with it while the app is open. */}
-          <WellSelector
-            options={[
-              { value: 'light', label: t('settings.theme.light'), glyph: Sun },
-              { value: 'dark', label: t('settings.theme.dark'), glyph: Moon },
-              { value: 'system', label: t('settings.theme.system'), glyph: ThemeSystem },
-            ]}
-            value={overridden.theme ? (dark ? 'dark' : 'light') : 'system'}
-            onPick={(v) => setTheme(v === 'system' ? undefined : v)}
-            hue={0}
-          />
-        </View>
-
-        {/* A switch under the theme rather than a fourth theme, so somebody who
-            follows the phone gets black at night without touching it again
-            (GlimStone's rule 43). The phone keeps it, never the instance. */}
-        <GlimRow
-          label={t('settings.oled')}
-          info={t('settings.oledHint')}
-          sub={oledRefused}
-          control={
-            <Animated.View style={oledZitterStil}>
-              <GlimToggle
-                value={oled}
-                onChange={setOled}
-                label={t('settings.oled')}
-                refused={oledRefused}
-                onRefuse={oledZittern}
-              />
-            </Animated.View>
-          }
-        />
-
-        {/* A switch rather than a link that appears once something is
-            overridden: following the instance is a state, and a state gets the
-            control every state in this family gets. Off snapshots the current
-            look as local so nothing jumps; on clears the local overrides and
-            refetches, since adopting the instance's look while showing last
-            week's colours is not adopting it. */}
-        <GlimRow
-          label={t('settings.followInstance')}
-          sub={anyOverride ? t('settings.appearanceOverridden') : t('settings.appearanceFollows')}
-          control={
-            <GlimToggle
-              hue={0}
-              value={!anyOverride}
-              onChange={(follow) => {
-                if (follow) {
-                  followInstance();
-                  onRefreshAppearance?.();
-                } else {
-                  snapshotAsLocal();
-                }
+            <BackupCard
+              hue={2}
+              onRestored={(language) => {
+                setRestored((n) => n + 1);
+                setOverride(language);
+                void listConnections().then(setConnections);
+                onRestored();
               }}
             />
-          }
-        />
+          </>
+        )}
 
-        {/* Dimmed while the look follows the instance: the options show the
-            instance's look, and a press takes it over on this phone, which
-            flips the switch above off. */}
-        <View style={[styles.options, following && styles.dimmed]}>
-          <Text style={[styles.axisLabel, { color: c.textSub }]}>{t('settings.corners')}</Text>
-          <WellSelector
-            options={(leafFound || shape === 'leaf' ? SHAPES_STORED : SHAPES).map((s) => ({
-              value: s,
-              label: t(SHAPE_LABELS[s]),
-              glyph: SHAPE_GLYPHS[s],
-            }))}
-            value={shape}
-            hue={1}
-            onPick={(v) => {
-              // Taps on a chosen square count toward the hidden shape.
-              const found = leafTap(leafTaps.current, v, shape);
-              if (found) setLeafFound(true);
-              setShape(found ?? v);
-            }}
-          />
-          <View style={[styles.axisLabelGroup, styles.axisLabelLine]}>
-            <Text style={[styles.axisLabel, styles.axisLabelInline, { color: c.textSub }]}>{t('settings.light')}</Text>
-            <InfoTip text={t('settings.lightHint')} />
-          </View>
-          <WellSelector
-            options={(stoneFound ? LIGHT_STORED : LIGHT_LEVELS).map((l) => ({ value: l, label: t(LIGHT_LABELS[l]) }))}
-            value={light}
-            hue={3}
-            onPick={(v) => {
-              // Taps on a chosen glow count toward the hidden stone.
-              const found = stoneTap(stoneTaps.current, v, light);
-              if (found) setStoneFound(true);
-              setLight(found ?? v);
-            }}
-          />
-          <View style={[styles.axisLabelGroup, styles.axisLabelLine]}>
-            <Text style={[styles.axisLabel, styles.axisLabelInline, { color: c.textSub }]}>{t('settings.glyphs')}</Text>
-            <InfoTip text={t('settings.glyphsHint')} />
-          </View>
-          <WellSelector
-            options={GLYPH_STYLES.map((g) => ({ value: g, label: t(g === 'line' ? 'settings.glyphs.line' : 'settings.glyphs.filled') }))}
-            value={glyphs}
-            hue={4}
-            onPick={setGlyphs}
-          />
-          <View style={[styles.axisLabelGroup, styles.axisLabelLine]}>
-            <Text style={[styles.axisLabel, styles.axisLabelInline, { color: c.textSub }]}>{t('settings.layout')}</Text>
-            <InfoTip text={t('settings.layoutHint')} />
-          </View>
-          <WellSelector
-            options={LAYOUTS.map((l) => ({ value: l, label: t(l === 'flat' ? 'settings.layout.flat' : 'settings.layout.cards') }))}
-            value={layout}
-            hue={5}
-            onPick={setLayout}
-          />
+        {page === 'appearance' && (
+          <>
+            <NotchCard title={t('settings.appearance')} hue={1}>
+              {/* Above the switch and never dimmed by it: no instance carries a
+                  theme, so following one leaves this choice alone. */}
+              <View style={styles.options}>
+                <Text style={[styles.axisLabel, styles.firstAxisLabel, { color: c.textSub }]}>{t('settings.theme')}</Text>
+                {/* "System" is no choice of this phone's: the theme then follows the
+                    device, and changes with it while the app is open. */}
+                <WellSelector
+                  options={[
+                    { value: 'light', label: t('settings.theme.light'), glyph: Sun },
+                    { value: 'dark', label: t('settings.theme.dark'), glyph: Moon },
+                    { value: 'system', label: t('settings.theme.system'), glyph: ThemeSystem },
+                  ]}
+                  value={overridden.theme ? (dark ? 'dark' : 'light') : 'system'}
+                  onPick={(v) => setTheme(v === 'system' ? undefined : v)}
+                  hue={0}
+                />
+              </View>
 
-          {/* While the rainbow hands out colours by position the accent still
-              paints everything that owns none, so the row dims and stays
-              pressable, and the (i) beside its caption says who is in charge.
-              The dimming sits on the discs, since opacity composites the whole
-              subtree and the caption has something to say. */}
-          <View style={[styles.axisLabelGroup, styles.axisLabelLine]}>
-            <Text style={[styles.axisLabel, styles.axisLabelInline, { color: c.textSub }]}>{t('settings.accent')}</Text>
-            {rainbow.on && <InfoTip text={t('settings.accentRainbowOwns')} />}
-          </View>
-          <View style={rainbow.on && styles.dimmed}>
-            <AccentChoice label={t('settings.accent')} />
-          </View>
-          <View style={[styles.axisLabelGroup, styles.axisLabelLine]}>
-            <Text style={[styles.axisLabel, styles.axisLabelInline, { color: c.textSub }]}>{t('settings.tone')}</Text>
-            <InfoTip text={t('settings.toneHint')} />
-          </View>
-          <ToneChoice label={t('settings.tone')} />
-          <Text style={[styles.axisLabel, { color: c.textSub }]}>{t('settings.toneStrength')}</Text>
-          <WellSelector
-            options={TONE_STRENGTHS.map((s) => ({ value: s, label: t(`settings.toneStrength.${s}`) }))}
-            value={toneStrength}
-            hue={6}
-            onPick={setToneStrength}
-          />
+              {/* A switch under the theme rather than a fourth theme, so somebody who
+                  follows the phone gets black at night without touching it again
+                  (GlimStone's rule 43). The phone keeps it, never the instance. */}
+              <GlimRow
+                label={t('settings.oled')}
+                info={t('settings.oledHint')}
+                sub={oledRefused}
+                control={
+                  <Animated.View style={oledZitterStil}>
+                    <GlimToggle
+                      value={oled}
+                      onChange={setOled}
+                      label={t('settings.oled')}
+                      refused={oledRefused}
+                      onRefuse={oledZittern}
+                    />
+                  </Animated.View>
+                }
+              />
 
-          {/* A switch rather than a read-only line. Only on and off are local:
-              the palette and the seed come from the instance either way, so two
-              clients never disagree about which colour a position is. hue={1}
-              puts this switch second in this card's set, after "follow the
-              instance".
+              {/* How strongly the ground takes the tone sits with the theme and
+                  OLED, since all three set the ground; the tone's colours stay
+                  with the accent below. */}
+              <View style={styles.options}>
+                <Text style={[styles.axisLabel, { color: c.textSub }]}>{t('settings.toneStrength')}</Text>
+                <WellSelector
+                  options={TONE_STRENGTHS.map((s) => ({ value: s, label: t(`settings.toneStrength.${s}`) }))}
+                  value={toneStrength}
+                  hue={6}
+                  onPick={setToneStrength}
+                />
+              </View>
 
-              No caption of its own, because the switch at the top of this card
-              already says whether the look is following the instance or set here,
-              and flipping this one flips that one.
+              {/* A switch rather than a link that appears once something is
+                  overridden: following the instance is a state, and a state gets the
+                  control every state in this family gets. Off snapshots the current
+                  look as local so nothing jumps; on clears the local overrides and
+                  refetches, since adopting the instance's look while showing last
+                  week's colours is not adopting it. */}
+              <GlimRow
+                label={t('settings.followInstance')}
+                sub={anyOverride ? t('settings.appearanceOverridden') : t('settings.appearanceFollows')}
+                control={
+                  <GlimToggle
+                    hue={0}
+                    value={!anyOverride}
+                    onChange={(follow) => {
+                      if (follow) {
+                        followInstance();
+                        onRefreshAppearance?.();
+                      } else {
+                        snapshotAsLocal();
+                      }
+                    }}
+                  />
+                }
+              />
 
-              The fifth quick turn-on unlocks disco and switches it on, so the
-              gesture ends on a palette that is already walking. */}
-          <GlimRow
-            label={t('settings.rainbow')}
-            control={
-              <GlimToggle
-                hue={1}
-                value={rainbow.on}
-                onChange={(on) => {
-                  setRainbow(on);
-                  if (discoTap(discoTaps.current, on, Date.now())) {
-                    setDisco(true);
-                    setDiscoFound(true);
+              {/* Dimmed while the look follows the instance: the options show the
+                  instance's look, and a press takes it over on this phone, which
+                  flips the switch above off. */}
+              <View style={[styles.options, following && styles.dimmed]}>
+                <Text style={[styles.axisLabel, { color: c.textSub }]}>{t('settings.corners')}</Text>
+                <WellSelector
+                  options={(leafFound || shape === 'leaf' ? SHAPES_STORED : SHAPES).map((s) => ({
+                    value: s,
+                    label: t(SHAPE_LABELS[s]),
+                    glyph: SHAPE_GLYPHS[s],
+                  }))}
+                  value={shape}
+                  hue={1}
+                  onPick={(v) => {
+                    // Taps on a chosen square count toward the hidden shape.
+                    const found = leafTap(leafTaps.current, v, shape);
+                    if (found) setLeafFound(true);
+                    setShape(found ?? v);
+                  }}
+                />
+                <View style={[styles.axisLabelGroup, styles.axisLabelLine]}>
+                  <Text style={[styles.axisLabel, styles.axisLabelInline, { color: c.textSub }]}>{t('settings.light')}</Text>
+                  <InfoTip text={t('settings.lightHint')} />
+                </View>
+                <WellSelector
+                  options={(stoneFound ? LIGHT_STORED : LIGHT_LEVELS).map((l) => ({ value: l, label: t(LIGHT_LABELS[l]) }))}
+                  value={light}
+                  hue={3}
+                  onPick={(v) => {
+                    // Taps on a chosen glow count toward the hidden stone.
+                    const found = stoneTap(stoneTaps.current, v, light);
+                    if (found) setStoneFound(true);
+                    setLight(found ?? v);
+                  }}
+                />
+                <View style={[styles.axisLabelGroup, styles.axisLabelLine]}>
+                  <Text style={[styles.axisLabel, styles.axisLabelInline, { color: c.textSub }]}>{t('settings.glyphs')}</Text>
+                  <InfoTip text={t('settings.glyphsHint')} />
+                </View>
+                <WellSelector
+                  options={GLYPH_STYLES.map((g) => ({ value: g, label: t(g === 'line' ? 'settings.glyphs.line' : 'settings.glyphs.filled') }))}
+                  value={glyphs}
+                  hue={4}
+                  onPick={setGlyphs}
+                />
+                <View style={[styles.axisLabelGroup, styles.axisLabelLine]}>
+                  <Text style={[styles.axisLabel, styles.axisLabelInline, { color: c.textSub }]}>{t('settings.layout')}</Text>
+                  <InfoTip text={t('settings.layoutHint')} />
+                </View>
+                <WellSelector
+                  options={LAYOUTS.map((l) => ({ value: l, label: t(l === 'flat' ? 'settings.layout.flat' : 'settings.layout.cards') }))}
+                  value={layout}
+                  hue={5}
+                  onPick={setLayout}
+                />
+
+                {/* While the rainbow hands out colours by position the accent still
+                    paints everything that owns none, so the row dims and stays
+                    pressable, and the (i) beside its caption says who is in charge.
+                    The dimming sits on the discs, since opacity composites the whole
+                    subtree and the caption has something to say. */}
+                <View style={[styles.axisLabelGroup, styles.axisLabelLine]}>
+                  <Text style={[styles.axisLabel, styles.axisLabelInline, { color: c.textSub }]}>{t('settings.accent')}</Text>
+                  {rainbow.on && <InfoTip text={t('settings.accentRainbowOwns')} />}
+                </View>
+                <View style={rainbow.on && styles.dimmed}>
+                  <AccentChoice label={t('settings.accent')} />
+                </View>
+                <View style={[styles.axisLabelGroup, styles.axisLabelLine]}>
+                  <Text style={[styles.axisLabel, styles.axisLabelInline, { color: c.textSub }]}>{t('settings.tone')}</Text>
+                  <InfoTip text={t('settings.toneHint')} />
+                </View>
+                <ToneChoice label={t('settings.tone')} />
+
+                {/* A switch rather than a read-only line. Only on and off are local:
+                    the palette and the seed come from the instance either way, so two
+                    clients never disagree about which colour a position is. hue={1}
+                    puts this switch second in this card's set, after "follow the
+                    instance".
+
+                    No caption of its own, because the switch at the top of this card
+                    already says whether the look is following the instance or set here,
+                    and flipping this one flips that one.
+
+                    The fifth quick turn-on unlocks disco and switches it on, so the
+                    gesture ends on a palette that is already walking. */}
+                <GlimRow
+                  label={t('settings.rainbow')}
+                  control={
+                    <GlimToggle
+                      hue={1}
+                      value={rainbow.on}
+                      onChange={(on) => {
+                        setRainbow(on);
+                        if (discoTap(discoTaps.current, on, Date.now())) {
+                          setDisco(true);
+                          setDiscoFound(true);
+                        }
+                      }}
+                    />
                   }
+                />
+
+                {/* Disco hangs off the rainbow, so it is absent while the rainbow is
+                    off (GlimStone 1.10.0), and hidden until found. Its value is this
+                    phone's own, like the motion level: following the instance leaves
+                    it alone. */}
+                {rainbow.on && discoFound && (
+                  <GlimRow
+                    label={t('settings.disco')}
+                    info={t('settings.discoGlideHint')}
+                    control={<GlimToggle hue={2} value={disco} onChange={setDisco} />}
+                  />
+                )}
+
+                {/* The mode is on and there is no instance to write a palette to.
+                    GlimStone 1.16.0's test: a grey state says something about the thing
+                    the control touches (dim it), about a decision taken elsewhere on
+                    the page (leave it out), or about the environment not permitting the
+                    thing at all, and only that third case is left out and owes prose.
+
+                    This is the third. The palette lives on the instance and there is
+                    none, so nothing a finger does here reaches anything. The eight
+                    colours in force are still worth knowing, which is what the notice
+                    says instead of a row that lies about being editable, under the
+                    row's own name so it is plain which setting it stands for.
+
+                    The mode's own switch stays: a mode whose switch disappears when it
+                    cannot be configured is a mode nobody can turn back on. */}
+                {rainbow.on && !onSetPalette && (
+                  <UnavailableNotice title={t('settings.rainbowPalette')} reason={t('settings.rainbowPaletteNoInstance')} />
+                )}
+
+                {/* The eight colours the mode hands out by position, shown only where a
+                    press can land. They belong to the instance rather than to this
+                    phone, and editing one writes it back (POST /api/appearance),
+                    because colours are handed out by position and a palette kept
+                    locally would make the same card teal in a browser and pink here.
+
+                    Absent while the mode is off rather than dimmed (GlimStone 1.10.0):
+                    a palette editor under a rainbow that is not running is eight
+                    swatches nobody can open beside a reset nobody can press, with the
+                    reason one row up, where nobody looks.
+
+                    The accent row above does not go with it. That one stays pressable
+                    while the rainbow is on, because it is still in force on everything
+                    that owns no position. */}
+                {rainbow.on && onSetPalette && (
+                  <View style={styles.axisRow}>
+                    <Text style={[styles.rowLabel, { color: c.text }]}>{t('settings.rainbowPalette')}</Text>
+                    {/* Nothing here is dimmed or inert: the row exists only in the
+                        state where every swatch on it works. The container carries the
+                        refusal shake, which belongs to the group rather than to one
+                        swatch, since editing a position and resetting all eight are one
+                        write of one object to one instance. */}
+                    <Animated.View
+                      style={[
+                        styles.swatches,
+                        paletteZitterStil,
+                        { transform: [...paletteZitterStil.transform, ...paletteBestaetigtStil.transform] },
+                      ]}
+                    >
+                      {rainbow.palette.map((hex, i) => (
+                        <Swatch
+                          key={i}
+                          hex={hex}
+                          // Every position is editable and none is selected: all eight
+                          // are in force at once, so a press can only mean "change this
+                          // one".
+                          selected={false}
+                          label={t('settings.rainbowPalettePosition', { position: i + 1 })}
+                          onPress={() => setPicking(i)}
+                        />
+                      ))}
+                      {/* Back to the eight the language ships with. `null` is the reset
+                          the instance understands: it clears the stored list rather
+                          than writing the defaults as if somebody had chosen them. */}
+                      <SwatchReset
+                        onPress={() => {
+                          setPaletteError('');
+                          if (onSetPalette) {
+                            void onSetPalette(null).then(paletteBestaetigen, (e: unknown) => {
+                              setPaletteError(e instanceof Error ? e.message : String(e));
+                              paletteZittern();
+                            });
+                          }
+                        }}
+                        label={t('settings.accentReset')}
+                      />
+                    </Animated.View>
+                  </View>
+                )}
+                {/* Goes with the row it belongs to: a failure message left standing
+                    under a row that is gone explains a control nobody can
+                    see. */}
+                {rainbow.on && onSetPalette && paletteError !== '' && (
+                  <Text style={[styles.hint, { color: c.statusFailSolid }]}>{paletteError}</Text>
+                )}
+              </View>
+            </NotchCard>
+
+            {/* Motion gets a card of its own rather than a fourth axis inside
+                Appearance. GlimStone 1.15.0's test for that split is whether somebody
+                can want one and not the other, and somebody who wants a quieter
+                interface has said nothing about colour. The web UI's Look page is
+                shaped the same way.
+
+                hue={5} rather than 2, although the card sits second in reading order:
+                the four cards below carry fixed positions in this page's 0-based
+                sequence, and renumbering them to place one card would re-colour four. */}
+            {/* What the three levels do lives in the notch's (i). The sentence names
+                three levels while the picker sometimes shows four: a hidden level
+                gets no entry in the text that explains the visible ones.
+
+                While the system asks for less motion the same bubble says so, the
+                one thing the phone can say here that a browser cannot. Without it,
+                somebody whose system is set to reduce motion picks the liveliest
+                level, sees nothing change and reports a bug, which is the failure
+                "say who is in charge" exists to prevent, arriving from the operating
+                system instead of from another row. Not while the storm is chosen,
+                which the system does not stop.
+
+                The picker is neither dimmed nor removed while this is true. It is not
+                the environment-refusal case: the value is stored, it is real, and it
+                takes effect again the moment the system setting changes, so a
+                control that vanished here would hide a preference that is still
+                somebody's. */}
+            <NotchCard
+              title={t('settings.motion')}
+              hue={5}
+              info={systemInCharge ? `${t('settings.motionHint')} ${t('settings.motionReduced')}` : t('settings.motionHint')}
+            >
+              <WellSelector
+                options={motionOptions}
+                value={motion}
+                hue={2}
+                onPick={(v) => {
+                  // The gesture first, because it is a press on the segment that is
+                  // already active, the one press a picker would otherwise swallow as
+                  // a no-op. The count lives in a ref: five taps are counting rather
+                  // than rendering.
+                  const gefunden = stormTap(stormTaps.current, v, motion);
+                  setMotion(gefunden ?? v);
                 }}
               />
-            }
-          />
+            </NotchCard>
+          </>
+        )}
 
-          {/* Disco hangs off the rainbow, so it is absent while the rainbow is
-              off (GlimStone 1.10.0), and hidden until found. Its value is this
-              phone's own, like the motion level: following the instance leaves
-              it alone. */}
-          {rainbow.on && discoFound && (
-            <GlimRow
-              label={t('settings.disco')}
-              info={t('settings.discoGlideHint')}
-              control={<GlimToggle hue={2} value={disco} onChange={setDisco} />}
-            />
-          )}
+        {page === 'downloads' && (
+          <>
+            <SubscriptionsCard hue={0} connections={connections} onOpen={onOpenSubscriptions} />
+            <CnlCard hue={1} />
+          </>
+        )}
 
-          {/* The mode is on and there is no instance to write a palette to.
-              GlimStone 1.16.0's test: a grey state says something about the thing
-              the control touches (dim it), about a decision taken elsewhere on
-              the page (leave it out), or about the environment not permitting the
-              thing at all, and only that third case is left out and owes prose.
+        {page === 'pairing' && (
+          <>
+            <NotchCard title={t('settings.device')} hue={0} info={t('settings.deviceHint')}>
+              <Text style={[styles.axisLabel, styles.firstAxisLabel, { color: c.textSub }]}>{t('settings.deviceName')}</Text>
+              <TextInput
+                style={[styles.input, { backgroundColor: c.field, boxShadow: c.fieldSink, color: c.text, ...corners.control }]}
+                value={nameDraft}
+                onChangeText={setNameDraft}
+                onBlur={() => void setDeviceName(nameDraft)}
+                placeholder={modelName()}
+                placeholderTextColor={c.fieldPlaceholder}
+                accessibilityLabel={t('settings.deviceName')}
+                autoCorrect={false}
+                returnKeyType="done"
+              />
+              {keyPrint && (
+                <View style={[styles.axisLabelGroup, styles.afterControls]}>
+                  <Text style={[styles.aboutVersions, { color: c.textMuted }]}>{t('settings.deviceKey', { fingerprint: keyPrint })}</Text>
+                  <InfoTip text={t('settings.deviceKeyHint')} />
+                </View>
+              )}
+              <GlimRow
+                label={t('settings.appLock')}
+                info={t('settings.appLockHint')}
+                sub={lockRefused}
+                control={
+                  <Animated.View style={lockZitterStil}>
+                    <GlimToggle
+                      value={appLock.enabled}
+                      label={t('settings.appLock')}
+                      refused={lockRefused}
+                      onRefuse={lockZittern}
+                      onChange={(on) => {
+                        if (!on) {
+                          setAppLock(false);
+                          return;
+                        }
+                        // Asked before it is switched on, so it cannot lock anybody out.
+                        KnightAppLock?.confirm(t('lock.title'), t('lock.detail'))
+                          .then((ok) => ok && setAppLock(true))
+                          .catch(() => {});
+                      }}
+                    />
+                  </Animated.View>
+                }
+              />
+            </NotchCard>
 
-              This is the third. The palette lives on the instance and there is
-              none, so nothing a finger does here reaches anything. The eight
-              colours in force are still worth knowing, which is what the notice
-              says instead of a row that lies about being editable, under the
-              row's own name so it is plain which setting it stands for.
+            <NotchCard title={t('settings.dangerZone')} hue={1}>
+              {/* Quiet like every other control here: the question on the second
+                  press is what warns, and a button that is red before it asks says
+                  it twice. */}
+              <GlimButton
+                tone="quiet"
+                label={t('settings.removeAllConnections')}
+                ask={t('ask.remove')}
+                icon={(ink) => <Trash color={ink} />}
+                onPress={async () => {
+                  await removeAllConnections();
+                  onRemovedAllConnections();
+                }}
+              />
+            </NotchCard>
+          </>
+        )}
 
-              The mode's own switch stays: a mode whose switch disappears when it
-              cannot be configured is a mode nobody can turn back on. */}
-          {rainbow.on && !onSetPalette && (
-            <UnavailableNotice title={t('settings.rainbowPalette')} reason={t('settings.rainbowPaletteNoInstance')} />
-          )}
-
-          {/* The eight colours the mode hands out by position, shown only where a
-              press can land. They belong to the instance rather than to this
-              phone, and editing one writes it back (POST /api/appearance),
-              because colours are handed out by position and a palette kept
-              locally would make the same card teal in a browser and pink here.
-
-              Absent while the mode is off rather than dimmed (GlimStone 1.10.0):
-              a palette editor under a rainbow that is not running is eight
-              swatches nobody can open beside a reset nobody can press, with the
-              reason one row up, where nobody looks.
-
-              The accent row above does not go with it. That one stays pressable
-              while the rainbow is on, because it is still in force on everything
-              that owns no position. */}
-          {rainbow.on && onSetPalette && (
-            <View style={styles.axisRow}>
-              <Text style={[styles.rowLabel, { color: c.text }]}>{t('settings.rainbowPalette')}</Text>
-              {/* Nothing here is dimmed or inert: the row exists only in the
-                  state where every swatch on it works. The container carries the
-                  refusal shake, which belongs to the group rather than to one
-                  swatch, since editing a position and resetting all eight are one
-                  write of one object to one instance. */}
-              <Animated.View
-                style={[
-                  styles.swatches,
-                  paletteZitterStil,
-                  { transform: [...paletteZitterStil.transform, ...paletteBestaetigtStil.transform] },
-                ]}
-              >
-                {rainbow.palette.map((hex, i) => (
-                  <Swatch
-                    key={i}
-                    hex={hex}
-                    // Every position is editable and none is selected: all eight
-                    // are in force at once, so a press can only mean "change this
-                    // one".
-                    selected={false}
-                    label={t('settings.rainbowPalettePosition', { position: i + 1 })}
-                    onPress={() => setPicking(i)}
-                  />
-                ))}
-                {/* Back to the eight the language ships with. `null` is the reset
-                    the instance understands: it clears the stored list rather
-                    than writing the defaults as if somebody had chosen them. */}
-                <SwatchReset
-                  onPress={() => {
-                    setPaletteError('');
-                    if (onSetPalette) {
-                      void onSetPalette(null).then(paletteBestaetigen, (e: unknown) => {
-                        setPaletteError(e instanceof Error ? e.message : String(e));
-                        paletteZittern();
-                      });
-                    }
-                  }}
-                  label={t('settings.accentReset')}
+        {page === 'browsertools' && (
+          <>
+            {/* The other ways to run KnightLoader, as the web interface's Apps page
+                offers them, under its card names and hints and in the README's
+                order. This app is one of them and is not offered here. Positions 6
+                to 8 are the next free ones, so the cards around them keep their
+                colours. Unraid waits for KnightLoader's listing in Community
+                Applications, whose address becomes its onPress. */}
+            <NotchCard title={t('settings.appsServer')} hue={6} info={t('settings.appsServerHint')}>
+              <View style={styles.readmeRow}>
+                <ReadmeButton
+                  brand="unraid"
+                  label="Unraid"
+                  sub={t('settings.appsUnraidSub')}
+                  soon={t('settings.appsSoon')}
+                  mark={() => <UnraidMark />}
                 />
-              </Animated.View>
-            </View>
-          )}
-          {/* Goes with the row it belongs to: a failure message left standing
-              under a row that is no longer there explains a control nobody can
-              see. */}
-          {rainbow.on && onSetPalette && paletteError !== '' && (
-            <Text style={[styles.hint, { color: c.statusFailSolid }]}>{paletteError}</Text>
-          )}
-        </View>
-      </NotchCard>
+                <ReadmeButton
+                  brand="truenas"
+                  label="TrueNAS"
+                  sub={t('settings.appsTruenasSub')}
+                  mark={({ mark }) => <TruenasMark color={mark} />}
+                  onPress={() => Linking.openURL(TRUENAS_CATALOG_URL)}
+                />
+                <ReadmeButton
+                  brand="docker"
+                  label="Docker"
+                  sub={dockerCopied ? t('settings.appsCopied') : t('settings.appsDockerSub')}
+                  hint={`${t('settings.appsDockerHint')} ${dockerRun()}`}
+                  mark={({ mark }) => <DockerMark color={mark} />}
+                  // A failed write leaves the label as it was; the command is still
+                  // in the (i).
+                  onPress={() =>
+                    void Clipboard.setStringAsync(dockerRun())
+                      .then(() => setDockerCopied(true))
+                      .catch(() => undefined)
+                  }
+                />
+                <ReadmeButton
+                  brand="zip"
+                  label={t('settings.appsSource')}
+                  sub={t('settings.appsZip')}
+                  mark={({ mark }) => <ZipMark color={mark} />}
+                  onPress={() => Linking.openURL(sourceZip(Constants.expoConfig?.version ?? ''))}
+                />
+                <ReadmeButton
+                  brand="parleyport"
+                  label="ParleyPort"
+                  sub={relayCopied ? t('settings.appsCopied') : t('settings.appsParleyportSub')}
+                  hint={`${t('settings.appsParleyportHint')} ${RELAY_RUN_COMMAND}`}
+                  mark={({ mark, lit }) => <ParleyPortMark lit={lit} color={mark} />}
+                  onPress={() =>
+                    void Clipboard.setStringAsync(RELAY_RUN_COMMAND)
+                      .then(() => setRelayCopied(true))
+                      .catch(() => undefined)
+                  }
+                />
+              </View>
+            </NotchCard>
 
-      {/* Motion gets a card of its own rather than a fourth axis inside
-          Appearance. GlimStone 1.15.0's test for that split is whether somebody
-          can want one and not the other, and somebody who wants a quieter
-          interface has said nothing about colour. The web UI's Look page is
-          shaped the same way.
+            <NotchCard title={t('settings.appsDesktop')} hue={7} info={t('settings.appsDesktopHint')}>
+              <View style={styles.readmeRow}>
+                <ReadmeButton
+                  brand="windows"
+                  label="Windows"
+                  sub="x64"
+                  mark={({ mark }) => <WindowsMark color={mark} />}
+                  onPress={() => Linking.openURL(APP_URLS.windows)}
+                />
+                <ReadmeButton
+                  brand="windows"
+                  label="Windows"
+                  sub="ARM64"
+                  mark={({ mark }) => <WindowsMark color={mark} />}
+                  onPress={() => Linking.openURL(APP_URLS.windowsArm)}
+                />
+                <ReadmeButton
+                  brand="apple"
+                  label="macOS"
+                  sub="Universal"
+                  mark={({ mark }) => <AppleMark color={mark} />}
+                  onPress={() => Linking.openURL(APP_URLS.macos)}
+                />
+                <ReadmeButton
+                  brand="linux"
+                  label="Linux"
+                  sub="x64"
+                  mark={({ mark }) => <LinuxMark color={mark} />}
+                  onPress={() => Linking.openURL(APP_URLS.linux)}
+                />
+                <ReadmeButton
+                  brand="linux"
+                  label="Linux"
+                  sub="ARM64"
+                  mark={({ mark }) => <LinuxMark color={mark} />}
+                  onPress={() => Linking.openURL(APP_URLS.linuxArm)}
+                />
+              </View>
+            </NotchCard>
 
-          hue={5} rather than 2, although the card sits second in reading order:
-          the four cards below carry fixed positions in this page's 0-based
-          sequence, and renumbering them to place one card would re-colour four. */}
-      {/* What the three levels do lives in the notch's (i). The sentence names
-          three levels while the picker sometimes shows four: a hidden level
-          gets no entry in the text that explains the visible ones.
+            {/* One button per browser, as on the README and the web's Apps page.
+                Brave, Opera and Vivaldi open Chrome's listing. Firefox takes only an
+                add-on Mozilla has signed, which comes with its listing. */}
+            <NotchCard title={t('settings.appsExtension')} hue={8} info={t('settings.appsExtensionHint')}>
+              <View style={styles.readmeRow}>
+                <ReadmeButton
+                  brand="chrome"
+                  label="Chrome"
+                  sub={t('settings.appsExtensionSub')}
+                  mark={({ mark, lit }) => <ChromeMark lit={lit} color={mark} />}
+                  onPress={() => Linking.openURL(APP_URLS.chromeWebStore)}
+                />
+                <ReadmeButton
+                  brand="edge"
+                  label="Edge"
+                  sub={t('settings.appsExtensionSub')}
+                  mark={({ mark, lit }) => <EdgeMark lit={lit} color={mark} />}
+                  onPress={() => Linking.openURL(APP_URLS.edgeAddons)}
+                />
+                <ReadmeButton
+                  brand="brave"
+                  label="Brave"
+                  sub={t('settings.appsExtensionSub')}
+                  mark={({ mark, lit }) => <BraveMark lit={lit} color={mark} />}
+                  onPress={() => Linking.openURL(APP_URLS.chromeWebStore)}
+                />
+                <ReadmeButton
+                  brand="opera"
+                  label="Opera"
+                  sub={t('settings.appsExtensionSub')}
+                  mark={({ mark, lit }) => <OperaMark lit={lit} color={mark} />}
+                  onPress={() => Linking.openURL(APP_URLS.chromeWebStore)}
+                />
+                <ReadmeButton
+                  brand="vivaldi"
+                  label="Vivaldi"
+                  sub={t('settings.appsExtensionSub')}
+                  mark={({ mark, lit }) => <VivaldiMark lit={lit} color={mark} />}
+                  onPress={() => Linking.openURL(APP_URLS.chromeWebStore)}
+                />
+                <ReadmeButton
+                  brand="firefox"
+                  label="Firefox"
+                  sub={t('settings.appsExtensionSub')}
+                  mark={() => <FirefoxMark />}
+                  onPress={() => Linking.openURL(APP_URLS.firefoxAddons)}
+                />
+              </View>
+            </NotchCard>
+          </>
+        )}
 
-          While the system asks for less motion the same bubble says so, the
-          one thing the phone can say here that a browser cannot. Without it,
-          somebody whose system is set to reduce motion picks the liveliest
-          level, sees nothing change and reports a bug, which is the failure
-          "say who is in charge" exists to prevent, arriving from the operating
-          system instead of from another row. Not while the storm is chosen,
-          which the system does not stop.
+        {page === 'help' && (
+          <>
+            {/* The Info tile's four cards in their order: Version, Components, Help
+                and About. The store the app came from updates it, so the Version
+                card checks nothing and names that store. */}
+            <NotchCard title={t('settings.aboutVersion')} hue={9} info={t('versionCard.hint', { app: 'KnightLoader' })}>
+              <View style={styles.versionHead}>
+                <Text style={[styles.versionApp, { color: c.text }]}>KnightLoader</Text>
+                <VersionNumber version={appVersion} repo={REPO_URL} ink={c.text} />
+              </View>
+              <View style={styles.versionFoot}>
+                <Text style={[styles.versionLine, { color: c.textSub }]}>{installSource.kind === 'direct'
+                    ? t('versionCard.direct')
+                    : installSource.store
+                      ? t('versionCard.store', { store: installSource.store })
+                      : t('versionCard.anyStore')}</Text>
+                {/* The app keeps no window of changes, so this version's notes
+                    open on its release page. */}
+                <GlimButton
+                  tone="quiet"
+                  label={t('versionCard.whatsNew')}
+                  icon={(ink) => <WhatsNew color={ink} />}
+                  onPress={() => Linking.openURL(`${REPO_URL}/releases/tag/v${appVersion}`)}
+                />
+              </View>
+            </NotchCard>
 
-          The picker is neither dimmed nor removed while this is true. It is not
-          the environment-refusal case: the value is stored, it is real, and it
-          takes effect again the moment the system setting changes, so a
-          control that vanished here would hide a preference that is still
-          somebody's. */}
-      <NotchCard
-        title={t('settings.motion')}
-        hue={5}
-        info={systemInCharge ? `${t('settings.motionHint')} ${t('settings.motionReduced')}` : t('settings.motionHint')}
-      >
-        <WellSelector
-          options={motionOptions}
-          value={motion}
-          hue={2}
-          onPick={(v) => {
-            // The gesture first, because it is a press on the segment that is
-            // already active, the one press a picker would otherwise swallow as
-            // a no-op. The count lives in a ref: five taps are counting rather
-            // than rendering.
-            const gefunden = stormTap(stormTaps.current, v, motion);
-            setMotion(gefunden ?? v);
+            <NotchCard title={t('componentsCard.title')} hue={10} info={t('componentsCard.hint', { app: 'KnightLoader' })}>
+              {/* The app brings no program of its own, so GlimStone is its one row. */}
+              <View style={styles.versionRow}>
+                <View style={styles.versionName}>
+                  <Text style={[styles.versionPart, { color: c.text }]}>GlimStone</Text>
+                  <InfoTip text={t('componentsCard.design')} />
+                </View>
+                <VersionNumber version={GLIMSTONE_VERSION} repo={GLIMSTONE_REPO} ink={c.textSub} />
+              </View>
+            </NotchCard>
+
+            <NotchCard title={t('settings.help')} hue={2} info={t('settings.problemsHint')}>
+              <Text style={[styles.aboutText, { color: c.textSub }]}>{t('settings.aboutReport')}</Text>
+              <View style={styles.readmeRow}>
+                <ReadmeButton
+                  brand="github"
+                  label={t('settings.aboutGithub')}
+                  mark={({ mark }) => <Github color={mark} />}
+                  onPress={() => Linking.openURL(GITHUB_URL)}
+                />
+                <ReadmeButton
+                  brand="discord"
+                  label={t('settings.aboutDiscord')}
+                  mark={({ mark }) => <Discord color={mark} />}
+                  onPress={() => Linking.openURL(DISCORD_URL)}
+                />
+                <ReadmeButton
+                  brand="docs"
+                  label={t('settings.info.manual')}
+                  mark={({ mark, lit }) => <TightGlyph name={lit ? 'manualOpen' : 'manual'} color={mark} />}
+                  onPress={() => Linking.openURL(MANUAL_URL)}
+                />
+                {/* The instance's ZIP with the phone's facts in it goes with an
+                    issue on GitHub, so it wears GitHub's colours as on the web. */}
+                <Animated.View style={gespeichertStil}>
+                  <ReadmeButton
+                    brand="github"
+                    label={t('settings.bugReport')}
+                    mark={({ mark }) => <TightGlyph name="diagnostics" color={mark} />}
+                    busy={reporting}
+                    onPress={() => {
+                      setReporting(true);
+                      void saveBugReport(phoneFacts)
+                        .then((where) => {
+                          if (!where) return;
+                          setReportSaid(t('backup.exported', { path: where }));
+                          gespeichertBestaetigen();
+                        })
+                        .catch((e: unknown) => setReportSaid(e instanceof Error ? e.message : String(e)))
+                        .finally(() => setReporting(false));
+                    }}
+                  />
+                </Animated.View>
+              </View>
+              {reportSaid ? <Text style={[styles.aboutText, { color: c.textSub }]}>{reportSaid}</Text> : null}
+            </NotchCard>
+
+            {/* The About card says who made the app and offers the ways to give. It
+                is the one card in the family whose body is prose rather than an info
+                bubble, because it has no control to explain and the sentence is the
+                content; GlimStone 1.7.0 names it as an exception. */}
+            <NotchCard title={t('settings.about')} hue={3}>
+              <Text style={[styles.aboutText, { color: c.textSub }]}>{t('settings.aboutBody')}</Text>
+              {/* Each sentence with the thing it asks for under it: what this is,
+                  then the coffee. A sentence with its own button beneath it reads as
+                  one offer, while sentences over one row of buttons read as a form. */}
+              <Text style={[styles.aboutText, { color: c.textSub }]}>{t('settings.aboutCoffee')}</Text>
+              {/* The give buttons, hosted pages first as on every card in the
+                  family, all in the one row under the one sentence that asks: a
+                  second row would read as a second, unrelated offer. The row wraps,
+                  because two README buttons side by side need more than a narrow
+                  phone has.
+
+                  Each wears its brand's own mark in the brand's colour on a neutral
+                  ground rather than a rainbow fill, since a vendor's mark may not
+                  follow somebody's accent or palette. Buy Me a Coffee's is the
+                  vendor's own artwork, lettering included, as on the README. */}
+              <View style={[styles.readmeRow, styles.give]}>
+                <ReadmeButton
+                  brand="coffee"
+                  art
+                  label={t('settings.aboutCoffeeButton')}
+                  mark={({ mark, words }) => <CoffeeArt cup={mark} words={words} />}
+                  onPress={() => Linking.openURL(COFFEE_URL)}
+                />
+                <ReadmeButton
+                  brand="paypal"
+                  label={t('settings.aboutPaypal')}
+                  mark={({ mark }) => <PayPal color={mark} />}
+                  onPress={() => Linking.openURL(PAYPAL_URL)}
+                />
+                {/* The wallet route last. Bitcoin's letterform reads as "crypto" to
+                    somebody who has never held any, and the window it opens shows
+                    every coin on offer, so nobody takes it for the only one. */}
+                <ReadmeButton
+                  brand="bitcoin"
+                  label={t('settings.aboutCrypto')}
+                  mark={({ mark }) => <BitcoinLetter color={mark} />}
+                  onPress={() => setDonating(true)}
+                />
+              </View>
+              {/* The privacy policy under the give row, as a line of its own. */}
+              <Text
+                style={[styles.aboutVersions, styles.afterControls, styles.privacy, { color: accentInk }]}
+                accessibilityRole="link"
+                onPress={() => Linking.openURL(PRIVACY_URL)}
+              >
+                {t('settings.privacyPolicy')}
+              </Text>
+            </NotchCard>
+          </>
+        )}
+
+        <CryptoDonate visible={donating} onClose={() => setDonating(false)} />
+
+        {/* No version footer: it would say what the About card above says, in
+            smaller type outside every card, and page chrome reads as something
+            nobody put there. GlimStone 1.7.0 replaces its version-footer rule
+            with the About card for the whole family. */}
+
+        {/* Mounted here rather than inside the palette row: a Modal is a
+            whole-screen thing, and hanging it off a row would make its lifetime
+            depend on that row still being rendered. */}
+        <ColorPicker
+          visible={picking !== null}
+          initial={(picking !== null && rainbow.palette[picking]) || accent}
+          onPick={(hex) => {
+            // A palette position goes to the instance, so it is held rather than
+            // sent on every frame of a drag, which would be one request per
+            // pixel. The picker shows the colour live in its own preview and the
+            // write happens once, when it closes.
+            draft.current = hex;
+          }}
+          onClose={() => {
+            const open = picking;
+            const hex = draft.current;
+            draft.current = null;
+            setPicking(null);
+            if (open === null || !onSetPalette || !hex) return;
+            const next = rainbow.palette.slice();
+            next[open] = hex;
+            setPaletteError('');
+            void onSetPalette(next).then(paletteBestaetigen, (e: unknown) => {
+              setPaletteError(e instanceof Error ? e.message : String(e));
+              paletteZittern();
+            });
           }}
         />
-      </NotchCard>
-
-      {/* Position 9 is the next free one, so no other card changes colour. */}
-      <NotificationsCard key={restored} hue={9} />
-
-      {/* Position 12 is the next free one. */}
-      <CnlCard hue={12} />
-
-      <SubscriptionsCard hue={11} connections={connections} onOpen={onOpenSubscriptions} />
-
-      {/* Position 13 is the next free one. */}
-      <BackupCard
-        hue={13}
-        onRestored={(language) => {
-          setRestored((n) => n + 1);
-          setOverride(language);
-          setNameDraft(chosenDeviceName());
-          void listConnections().then(setConnections);
-          onRestored();
-        }}
-      />
-
-      {/* The other ways to run KnightLoader, as the web interface's Apps page
-          offers them, under its card names and hints and in the README's
-          order. This app is one of them and is not offered here. Positions 6
-          to 8 are the next free ones, so the cards around them keep their
-          colours. Unraid waits for KnightLoader's listing in Community
-          Applications, whose address becomes its onPress. */}
-      <NotchCard title={t('settings.appsServer')} hue={6} info={t('settings.appsServerHint')}>
-        <View style={styles.readmeRow}>
-          <ReadmeButton
-            brand="unraid"
-            label="Unraid"
-            sub={t('settings.appsUnraidSub')}
-            soon={t('settings.appsSoon')}
-            mark={() => <UnraidMark />}
-          />
-          <ReadmeButton
-            brand="truenas"
-            label="TrueNAS"
-            sub={t('settings.appsTruenasSub')}
-            mark={({ mark }) => <TruenasMark color={mark} />}
-            onPress={() => Linking.openURL(TRUENAS_CATALOG_URL)}
-          />
-          <ReadmeButton
-            brand="docker"
-            label="Docker"
-            sub={dockerCopied ? t('settings.appsCopied') : t('settings.appsDockerSub')}
-            hint={`${t('settings.appsDockerHint')} ${dockerRun()}`}
-            mark={({ mark }) => <DockerMark color={mark} />}
-            // A failed write leaves the label as it was; the command is still
-            // in the (i).
-            onPress={() =>
-              void Clipboard.setStringAsync(dockerRun())
-                .then(() => setDockerCopied(true))
-                .catch(() => undefined)
-            }
-          />
-          <ReadmeButton
-            brand="zip"
-            label={t('settings.appsSource')}
-            sub={t('settings.appsZip')}
-            mark={({ mark }) => <ZipMark color={mark} />}
-            onPress={() => Linking.openURL(sourceZip(Constants.expoConfig?.version ?? ''))}
-          />
-          <ReadmeButton
-            brand="parleyport"
-            label="ParleyPort"
-            sub={relayCopied ? t('settings.appsCopied') : t('settings.appsParleyportSub')}
-            hint={`${t('settings.appsParleyportHint')} ${RELAY_RUN_COMMAND}`}
-            mark={({ mark, lit }) => <ParleyPortMark lit={lit} color={mark} />}
-            onPress={() =>
-              void Clipboard.setStringAsync(RELAY_RUN_COMMAND)
-                .then(() => setRelayCopied(true))
-                .catch(() => undefined)
-            }
-          />
-        </View>
-      </NotchCard>
-
-      <NotchCard title={t('settings.appsDesktop')} hue={7} info={t('settings.appsDesktopHint')}>
-        <View style={styles.readmeRow}>
-          <ReadmeButton
-            brand="windows"
-            label="Windows"
-            sub="x64"
-            mark={({ mark }) => <WindowsMark color={mark} />}
-            onPress={() => Linking.openURL(APP_URLS.windows)}
-          />
-          <ReadmeButton
-            brand="windows"
-            label="Windows"
-            sub="ARM64"
-            mark={({ mark }) => <WindowsMark color={mark} />}
-            onPress={() => Linking.openURL(APP_URLS.windowsArm)}
-          />
-          <ReadmeButton
-            brand="apple"
-            label="macOS"
-            sub="Universal"
-            mark={({ mark }) => <AppleMark color={mark} />}
-            onPress={() => Linking.openURL(APP_URLS.macos)}
-          />
-          <ReadmeButton
-            brand="linux"
-            label="Linux"
-            sub="x64"
-            mark={({ mark }) => <LinuxMark color={mark} />}
-            onPress={() => Linking.openURL(APP_URLS.linux)}
-          />
-          <ReadmeButton
-            brand="linux"
-            label="Linux"
-            sub="ARM64"
-            mark={({ mark }) => <LinuxMark color={mark} />}
-            onPress={() => Linking.openURL(APP_URLS.linuxArm)}
-          />
-        </View>
-      </NotchCard>
-
-      {/* One button per browser, as on the README and the web's Apps page.
-          Brave, Opera and Vivaldi open Chrome's listing. Firefox takes only an
-          add-on Mozilla has signed, which comes with its listing. */}
-      <NotchCard title={t('settings.appsExtension')} hue={8} info={t('settings.appsExtensionHint')}>
-        <View style={styles.readmeRow}>
-          <ReadmeButton
-            brand="chrome"
-            label="Chrome"
-            sub={t('settings.appsExtensionSub')}
-            mark={({ mark, lit }) => <ChromeMark lit={lit} color={mark} />}
-            onPress={() => Linking.openURL(APP_URLS.chromeWebStore)}
-          />
-          <ReadmeButton
-            brand="edge"
-            label="Edge"
-            sub={t('settings.appsExtensionSub')}
-            mark={({ mark, lit }) => <EdgeMark lit={lit} color={mark} />}
-            onPress={() => Linking.openURL(APP_URLS.edgeAddons)}
-          />
-          <ReadmeButton
-            brand="brave"
-            label="Brave"
-            sub={t('settings.appsExtensionSub')}
-            mark={({ mark, lit }) => <BraveMark lit={lit} color={mark} />}
-            onPress={() => Linking.openURL(APP_URLS.chromeWebStore)}
-          />
-          <ReadmeButton
-            brand="opera"
-            label="Opera"
-            sub={t('settings.appsExtensionSub')}
-            mark={({ mark, lit }) => <OperaMark lit={lit} color={mark} />}
-            onPress={() => Linking.openURL(APP_URLS.chromeWebStore)}
-          />
-          <ReadmeButton
-            brand="vivaldi"
-            label="Vivaldi"
-            sub={t('settings.appsExtensionSub')}
-            mark={({ mark, lit }) => <VivaldiMark lit={lit} color={mark} />}
-            onPress={() => Linking.openURL(APP_URLS.chromeWebStore)}
-          />
-          <ReadmeButton
-            brand="firefox"
-            label="Firefox"
-            sub={t('settings.appsExtensionSub')}
-            mark={() => <FirefoxMark />}
-            onPress={() => Linking.openURL(APP_URLS.firefoxAddons)}
-          />
-        </View>
-      </NotchCard>
-
-      {/* The Info tile's four cards in their order: Version, Components, Help
-          and About. The store the app came from updates it, so the Version
-          card checks nothing and names that store. */}
-      <NotchCard title={t('settings.aboutVersion')} hue={9} info={t('versionCard.hint', { app: 'KnightLoader' })}>
-        <View style={styles.versionHead}>
-          <Text style={[styles.versionApp, { color: c.text }]}>KnightLoader</Text>
-          <VersionNumber version={appVersion} repo={REPO_URL} ink={c.text} />
-        </View>
-        <View style={styles.versionFoot}>
-          <Text style={[styles.versionLine, { color: c.textSub }]}>{installSource.kind === 'direct'
-              ? t('versionCard.direct')
-              : installSource.store
-                ? t('versionCard.store', { store: installSource.store })
-                : t('versionCard.anyStore')}</Text>
-          {/* The app keeps no window of changes, so this version's notes
-              open on its release page. */}
-          <GlimButton
-            tone="quiet"
-            label={t('versionCard.whatsNew')}
-            icon={(ink) => <WhatsNew color={ink} />}
-            onPress={() => Linking.openURL(`${REPO_URL}/releases/tag/v${appVersion}`)}
-          />
-        </View>
-      </NotchCard>
-
-      <NotchCard title={t('componentsCard.title')} hue={10} info={t('componentsCard.hint', { app: 'KnightLoader' })}>
-        {/* The app brings no program of its own, so GlimStone is its one row. */}
-        <View style={styles.versionRow}>
-          <View style={styles.versionName}>
-            <Text style={[styles.versionPart, { color: c.text }]}>GlimStone</Text>
-            <InfoTip text={t('componentsCard.design')} />
-          </View>
-          <VersionNumber version={GLIMSTONE_VERSION} repo={GLIMSTONE_REPO} ink={c.textSub} />
-        </View>
-      </NotchCard>
-
-      <NotchCard title={t('settings.help')} hue={2} info={t('settings.problemsHint')}>
-        <Text style={[styles.aboutText, { color: c.textSub }]}>{t('settings.aboutReport')}</Text>
-        <View style={styles.readmeRow}>
-          <ReadmeButton
-            brand="github"
-            label={t('settings.aboutGithub')}
-            mark={({ mark }) => <Github color={mark} />}
-            onPress={() => Linking.openURL(GITHUB_URL)}
-          />
-          <ReadmeButton
-            brand="discord"
-            label={t('settings.aboutDiscord')}
-            mark={({ mark }) => <Discord color={mark} />}
-            onPress={() => Linking.openURL(DISCORD_URL)}
-          />
-        </View>
-        <View style={[styles.report, styles.afterControls, { backgroundColor: c.surface2, ...corners.control }]}>
-          <Text style={[styles.reportText, { color: c.textSub }]} selectable>
-            {report}
-          </Text>
-        </View>
-        {/* One button, and it copies. Share.share opens the system share sheet
-            and asks the person to pick a target app for a block of plain text
-            they are about to paste into a GitHub issue or a mail anyway; the
-            clipboard is that target. The extension has copied since it shipped,
-            so the three surfaces agree on the verb, the label and the glyph.
-
-            GitHub and Discord stand above, so a third door here hard-wired to
-            one of them would be a second answer to the same question.
-
-            GlimStone's copy glyph, two sheets, as on the web's copy buttons:
-            the clipboard means the opposite direction and stays with the relay
-            screen's Paste. */}
-        <View style={styles.buttonRow}>
-          <Animated.View style={kopiertStil}>
-            <GlimButton
-              hue={0}
-              label={copied ? t('settings.problemsCopied') : t('settings.problemsCopy')}
-              icon={(ink) => <Copy color={ink} />}
-              onPress={() => {
-                // Confirm only once the write has landed, so the label never
-                // claims a copy that did not happen.
-                void Clipboard.setStringAsync(report)
-                  .then(() => {
-                    setCopied(true);
-                    kopiertBestaetigen();
-                    if (copiedTimer.current) clearTimeout(copiedTimer.current);
-                    copiedTimer.current = setTimeout(() => setCopied(false), 2000);
-                  })
-                  // Swallowed, and the label stays as it was: the report sits
-                  // selectable in the box above this button, so a failed
-                  // clipboard write leaves the person where an error message
-                  // would have sent them. Left unhandled it would be a red
-                  // unhandled-rejection warning over the screen.
-                  .catch(() => undefined);
-              }}
-            />
-          </Animated.View>
-        </View>
-      </NotchCard>
-
-      {/* The About card says who made the app and offers the ways to give. It
-          is the one card in the family whose body is prose rather than an info
-          bubble, because it has no control to explain and the sentence is the
-          content; GlimStone 1.7.0 names it as an exception. */}
-      <NotchCard title={t('settings.about')} hue={3}>
-        <Text style={[styles.aboutText, { color: c.textSub }]}>{t('settings.aboutBody')}</Text>
-        {/* Each sentence with the thing it asks for under it: what this is,
-            then the coffee. A sentence with its own button beneath it reads as
-            one offer, while sentences over one row of buttons read as a form. */}
-        <Text style={[styles.aboutText, { color: c.textSub }]}>{t('settings.aboutCoffee')}</Text>
-        {/* The give buttons, hosted pages first as on every card in the
-            family, all in the one row under the one sentence that asks: a
-            second row would read as a second, unrelated offer. The row wraps,
-            because two README buttons side by side need more than a narrow
-            phone has.
-
-            Each wears its brand's own mark in the brand's colour on a neutral
-            ground rather than a rainbow fill, since a vendor's mark may not
-            follow somebody's accent or palette. Buy Me a Coffee's is the
-            vendor's own artwork, lettering included, as on the README. */}
-        <View style={[styles.readmeRow, styles.give]}>
-          <ReadmeButton
-            brand="coffee"
-            art
-            label={t('settings.aboutCoffeeButton')}
-            mark={({ mark, words }) => <CoffeeArt cup={mark} words={words} />}
-            onPress={() => Linking.openURL(COFFEE_URL)}
-          />
-          <ReadmeButton
-            brand="paypal"
-            label={t('settings.aboutPaypal')}
-            mark={({ mark }) => <PayPal color={mark} />}
-            onPress={() => Linking.openURL(PAYPAL_URL)}
-          />
-          {/* The wallet route last. Bitcoin's letterform reads as "crypto" to
-              somebody who has never held any, and the window it opens shows
-              every coin on offer, so nobody takes it for the only one. */}
-          <ReadmeButton
-            brand="bitcoin"
-            label={t('settings.aboutCrypto')}
-            mark={({ mark }) => <BitcoinLetter color={mark} />}
-            onPress={() => setDonating(true)}
-          />
-        </View>
-        {/* The privacy policy under the give row, as a line of its own. */}
-        <Text
-          style={[styles.aboutVersions, styles.afterControls, styles.privacy, { color: accentInk }]}
-          accessibilityRole="link"
-          onPress={() => Linking.openURL(PRIVACY_URL)}
-        >
-          {t('settings.privacyPolicy')}
-        </Text>
-      </NotchCard>
-
-      <NotchCard title={t('settings.dangerZone')} hue={4}>
-        {/* Quiet, in the ink every other quiet control on the page takes.
-            GlimStone 1.12.0 keeps the status colour off a destructive control:
-            what warns is the question below, which names what is about to be
-            gone, and a button that is red before the question is asked says it
-            twice and weaker each time. The card's notch still carries its
-            rainbow position, so the heading above is coloured like every
-            other. The bin says what it does in every language. */}
-        <GlimButton
-          tone="quiet"
-          label={t('settings.removeAllConnections')}
-          icon={(ink) => <Trash color={ink} />}
-          onPress={() => setConfirmingRemoveAll(true)}
-        />
-      </NotchCard>
-
-      <CryptoDonate visible={donating} onClose={() => setDonating(false)} />
-
-      <ConfirmDialog
-        visible={confirmingRemoveAll}
-        title={t('settings.removeAllConfirmTitle')}
-        message={t('settings.removeAllConfirmMessage')}
-        cancelLabel={t('settings.cancel')}
-        confirmLabel={t('settings.removeAllConfirmButton')}
-        confirmIcon={(ink) => <Trash color={ink} />}
-        onCancel={() => setConfirmingRemoveAll(false)}
-        onConfirm={async () => {
-          setConfirmingRemoveAll(false);
-          await removeAllConnections();
-          onRemovedAllConnections();
-        }}
-      />
-
-      {/* No version footer: it would say what the About card above says, in
-          smaller type outside every card, and page chrome reads as something
-          nobody put there. GlimStone 1.7.0 replaces its version-footer rule
-          with the About card for the whole family. */}
-
-      {/* Mounted here rather than inside the palette row: a Modal is a
-          whole-screen thing, and hanging it off a row would make its lifetime
-          depend on that row still being rendered. */}
-      <ColorPicker
-        visible={picking !== null}
-        initial={(picking !== null && rainbow.palette[picking]) || accent}
-        onPick={(hex) => {
-          // A palette position goes to the instance, so it is held rather than
-          // sent on every frame of a drag, which would be one request per
-          // pixel. The picker shows the colour live in its own preview and the
-          // write happens once, when it closes.
-          draft.current = hex;
-        }}
-        onClose={() => {
-          const open = picking;
-          const hex = draft.current;
-          draft.current = null;
-          setPicking(null);
-          if (open === null || !onSetPalette || !hex) return;
-          const next = rainbow.palette.slice();
-          next[open] = hex;
-          setPaletteError('');
-          void onSetPalette(next).then(paletteBestaetigen, (e: unknown) => {
-            setPaletteError(e instanceof Error ? e.message : String(e));
-            paletteZittern();
-          });
-        }}
-      />
-    </MovingScroll>
+      </MovingScroll>
+    </View>
   );
 }
 
@@ -1254,9 +1269,10 @@ export default function SettingsScreen({
 const capped = { width: '100%' as const, maxWidth: 640, alignSelf: 'center' as const };
 
 const styles = StyleSheet.create({
+  page: { flex: 1 },
   container: { ...capped, paddingHorizontal: 16, paddingBottom: 32 },
-  topBar: { paddingBottom: 4, flexDirection: 'row', alignItems: 'center', gap: 12 },
-  title: { fontSize: TYPE.status, fontWeight: '600' },
+  tightMark: { alignItems: 'center' },
+  tiles: { gap: 8, marginBottom: 16 },
   // Half-muted and centred: something to look for rather than something that
   // competes for attention.
   aboutText: { fontSize: TYPE.body, lineHeight: 20, marginBottom: 8 },
@@ -1291,9 +1307,6 @@ const styles = StyleSheet.create({
   // as the same entry.
   flag: { fontSize: 20, width: 30 },
   languageName: { flex: 1, fontSize: TYPE.body, fontWeight: '600' },
-  // The back triangle turned round in either direction, since Android already
-  // mirrors its border triangle in a right-to-left layout.
-  chevron: { transform: [{ scaleX: -1 }] },
   hint: { fontSize: TYPE.subline, lineHeight: 18, marginBottom: 8 },
   axisLabel: { fontSize: TYPE.meta, marginTop: 12, marginBottom: 6 },
   // A caption with its (i) beside it: the line carries the spacing instead.
@@ -1324,9 +1337,6 @@ const styles = StyleSheet.create({
   dimmed: { opacity: 0.4 },
   options: { gap: 4 },
   input: { paddingHorizontal: 14, paddingVertical: 12, fontSize: TYPE.body },
-  report: { padding: 12, marginBottom: 10 },
-  reportText: { fontSize: TYPE.meta, lineHeight: 17, fontFamily: Platform.OS === 'ios' ? 'Menlo' : 'monospace' },
-  buttonRow: { flexDirection: 'row', gap: 8, marginBottom: 10 },
   // The README's own gap between its buttons, 13 on its 16.
   readmeRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 13, marginBottom: 10 },
   /* The give row stands a blank line apart from the sentences on both sides,

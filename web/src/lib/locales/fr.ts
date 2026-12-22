@@ -4522,6 +4522,7 @@ export const fr: Dict = {
   'whatsnew.change.moreHosters': 'KnightLoader télécharge lui-même depuis d’autres hébergeurs de fichiers, dont 4shared, pCloud, Filemail, ModDB et Nexus Mods.',
   'whatsnew.change.debridFallback': "Les liens des hébergeurs pour lesquels KnightLoader n'a pas de client vont à un service debrid qui les prend en charge, et un lien que rien ne peut prendre dit pourquoi. KnightLoader n'a plus besoin de Java et prend donc moins de place.",
   'whatsnew.change.phoneWindow': 'L’app Android ouvre une autre instance du groupe dans une fenêtre, à condition que cette instance ait un mot de passe de connexion.',
+  'whatsnew.change.phoneBackups': 'L’app Android sauvegarde ses réglages selon un planning, dans un dossier du téléphone que tu choisis.',
   'whatsnew.change.askAgain': 'Les boutons qui retirent quelque chose demandent eux-mêmes confirmation. Le second appui le fait, sans ouvrir de fenêtre.',
   'whatsnew.change.removeFiles': 'Quand tu retires un téléchargement, KnightLoader regarde d’abord si ses fichiers sont encore là. Si oui, tu choisis de les supprimer aussi ou non. Sinon, la ligne part tout de suite et tu peux annuler.',
   'whatsnew.change.noticesDismiss': 'Les astuces se ferment d\'une croix, et « {name} » dans les réglages les fait revenir.',

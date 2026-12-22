@@ -5,13 +5,12 @@ import { expiryMs } from '../api/captcha';
 import type { ServerConnection } from '../api/types';
 import { CaptchaCard } from '../components/CaptchaCard';
 import { useCaptchas } from '../components/CaptchaWatch';
-import IconBadge, { Back } from '../components/IconBadge';
+import { AppHead } from '../components/shell';
 import { EmptyState } from '../components/glim';
 import { MovingList } from '../components/Moving';
 import { Text } from '../components/Text';
 import { useT } from '../i18n/I18nContext';
 import { useAppearance } from '../theme/AppearanceContext';
-import { useScreenTop } from '../theme/layout';
 import { TYPE } from '../theme/tokens';
 
 /**
@@ -20,10 +19,15 @@ import { TYPE } from '../theme/tokens';
  * banner never disagree about what is waiting; pulling the list down has the
  * instance look again at once.
  */
-export default function CaptchasScreen({ conn, onBack }: { conn: ServerConnection; onBack: () => void }) {
+export default function CaptchasScreen({
+  conn,
+  onOpenSettings,
+}: {
+  conn: ServerConnection;
+  onOpenSettings: () => void;
+}) {
   const { t } = useT();
   const { c, accentInk } = useAppearance();
-  const top = useScreenTop();
   const { list, loaded, error, reload, refresh } = useCaptchas();
   const [now, setNow] = useState(() => Date.now());
   const [pulling, setPulling] = useState(false);
@@ -61,15 +65,15 @@ export default function CaptchasScreen({ conn, onBack }: { conn: ServerConnectio
 
   return (
     <View style={[styles.container, { backgroundColor: c.bg }]}>
-      <View style={[styles.topBar, { paddingTop: top }]}>
-        <IconBadge icon={<Back color={c.textSub} />} onPress={onBack} accessibilityLabel={t('settings.back')} />
-        <View style={styles.titles}>
-          <Text style={[styles.title, { color: c.text }]}>{t('captcha.screenTitle')}</Text>
+      <AppHead
+        title={t('captcha.screenTitle')}
+        sub={
           <Text style={[styles.instance, { color: c.textMuted }]} numberOfLines={1}>
             {conn.name}
           </Text>
-        </View>
-      </View>
+        }
+        onSettings={onOpenSettings}
+      />
 
       <MovingList
         data={list}
@@ -106,9 +110,6 @@ const capped = { width: '100%' as const, maxWidth: 640, alignSelf: 'center' as c
 
 const styles = StyleSheet.create({
   container: { flex: 1 },
-  topBar: { ...capped, flexDirection: 'row', alignItems: 'center', gap: 12, padding: 16 },
-  titles: { flex: 1, minWidth: 0 },
-  title: { fontSize: TYPE.status, fontWeight: '600' },
   instance: { fontSize: TYPE.subline, marginTop: 2 },
   list: { ...capped, paddingHorizontal: 16, paddingBottom: 32 },
   error: { fontSize: TYPE.subline, marginTop: 8 },

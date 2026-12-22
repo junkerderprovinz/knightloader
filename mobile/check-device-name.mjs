@@ -191,7 +191,7 @@ const settings = compile(screenFile, {
   '../../modules/app-lock': standIn({ KnightAppLock: anything }),
   '../components/ColorPicker': standIn({ default: 'ColorPicker' }),
 });
-const screen = mount(() => settings.default({}));
+const screen = mount(() => settings.default({ page: 'pairing' }));
 const { elements } = await screen.settle();
 const field = elements.findIndex((e) => e.type === 'TextInput' && e.props.value === 'Kitchen tablet');
 const label = elements.findIndex((e) => e.type === 'Text' && e.props.children === 'settings.deviceName');

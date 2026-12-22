@@ -110,7 +110,7 @@ export function fromHex(s: string): Uint8Array {
   return out;
 }
 
-/** utf8 encodes a string as bytes, for the one ASCII domain string hashed here. */
+/** utf8 encodes a string as bytes. */
 export function utf8(s: string): Uint8Array {
   const out = new Uint8Array(s.length * 4);
   let n = 0;

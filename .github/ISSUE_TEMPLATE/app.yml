@@ -5,16 +5,15 @@ body:
   - type: markdown
     attributes:
       value: |
-        The app has a **Problems?** screen in its settings. It gathers the
-        version, the connection kind and the last error, and copies them in one
-        tap - paste that below and most of this form answers itself.
+        The app writes a **Bug report**, a ZIP with the version, the kind of
+        connection, the last error and the report of your instance. Attach it
+        below and most of this form answers itself.
 
   - type: textarea
     id: report
     attributes:
       label: The report from the app
-      description: Settings → Problems? → Copy report.
-      render: text
+      description: Settings, Info, Help, Bug report. Drop the ZIP into this field.
     validations:
       required: false
 

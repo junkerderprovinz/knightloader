@@ -9,6 +9,7 @@ import type { CaptchaChallenge, ServerConnection, WatchTask } from '../api/types
 import { AVAILABLE, load } from '../i18n';
 import { detectDeviceLanguage, translate } from '../i18n/I18nContext';
 import type { TranslationKey } from '../i18n/en';
+import { backupIfDue } from '../backup/autoRun';
 import { listConnections } from '../storage/connections';
 import { getLanguageOverride } from '../storage/languagePreference';
 import {
@@ -479,6 +480,8 @@ function untilText(iso: string, lang: string): string {
 /** The headless task: one pass, then the next tick or the end of the service. */
 export async function watchTask(): Promise<void> {
   if (!KnightWatch) return;
+  // The backup records its own failures, and must not cost the watch its pass.
+  await backupIfDue().catch(() => {});
   // A pass that fails outright stops the service rather than keeping the phone
   // awake for a watch that cannot see anything.
   const keep = await watchPass().catch(() => false);
@@ -598,6 +601,7 @@ export function useWatch(connectionOnScreen: string | null): void {
       if (checking || AppState.currentState !== 'active' || KnightWatch?.running()) return;
       checking = true;
       try {
+        await backupIfDue().catch(() => {});
         if (!(await startable())) return;
         // With "Stay connected" the service runs whatever the instances are
         // doing; without it, only once a look finds something on the go.

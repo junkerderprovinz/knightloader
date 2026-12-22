@@ -453,9 +453,6 @@ function renderPhrasePaste() {
  * disable the extension for existing users until they approve it. The request
  * has to be the first await, while the click still counts as a user gesture,
  * and it prompts only once.
- *
- * Case and whitespace are fixed here so a phrase copied from a chat shows up
- * the way it will be stored.
  */
 phrasePaste.addEventListener('click', async () => {
   try {
@@ -475,11 +472,30 @@ phrasePaste.addEventListener('click', async () => {
     shake(phrasePaste);
     return;
   }
-  const words = String(text).trim().toLowerCase().split(/\s+/).filter(Boolean).join(' ');
-  if (!words) return;
-  phraseInput.value = words;
+  if (!text.trim()) return;
+  takePhrase(text);
   // The field stays masked; the eye is beside it.
   phraseInput.focus();
+});
+
+/**
+ * Puts copied words into their field, in the case and spacing they are stored
+ * in. An instance on its own relay copies that relay's address along on a
+ * second line, and it goes into the Relay field.
+ */
+function takePhrase(text) {
+  const parts = text.trim().split(/\s+/);
+  if (parts.at(-1).includes('://')) relayAddressEl.value = parts.pop();
+  phraseInput.value = parts.join(' ').toLowerCase();
+}
+
+// A single-line field drops the line break, which would join the last word and
+// the address.
+phraseInput.addEventListener('paste', (e) => {
+  const text = e.clipboardData.getData('text');
+  if (!text.includes('://')) return;
+  e.preventDefault();
+  takePhrase(text);
 });
 
 /**

@@ -126,14 +126,12 @@ const facets = (over = {}) => ({ host: new Set(), fileType: new Set(), package: 
         hueAt: () => undefined,
       }),
     },
-    '../theme/MotionContext': { useMotion: () => ({ motion: 'subtle' }) },
     '../theme/tokens': { TYPE: {} },
     '../theme/appearance': { contrastOn: () => '#ffffff', valid: () => true },
-    './ConfirmDialog': { ConfirmDialog: 'ConfirmDialog' },
-    './glim': { GlimButton: 'GlimButton', NotchCard: 'NotchCard' },
+    './glim': { GlimButton: 'GlimButton' },
     './IconBadge': { __esModule: true, default: 'IconBadge', Cross: 'Cross', Pencil: 'Pencil', Pin: 'Pin', Save: 'Save', Trash: 'Trash' },
     './InfoTip': { InfoTip: 'InfoTip' },
-    './Moving': { NoArrival: 'NoArrival' },
+    './Sheet': { Sheet: 'Sheet' },
     './Text': { Text: 'Text', TextInput: 'TextInput' },
   });
 
@@ -208,11 +206,11 @@ const facets = (over = {}) => ({ host: new Set(), fileType: new Set(), package: 
   await view.settle();
   expect('the rename is stored', props.views.map((v) => v.name), ['big', 'Broken']);
 
-  badge('views.delete: big').onPress();
+  const remove = find((type, p) => type === 'GlimButton' && p.label === 'views.delete');
+  expect('a delete asks on its first press', remove?.ask, 'ask.remove');
+  remove.onPress();
   await view.settle();
-  find((type) => type === 'ConfirmDialog').onConfirm();
-  await view.settle();
-  expect('a confirmed delete takes the one view', props.views.map((v) => v.name), ['Broken']);
+  expect('the second press takes the one view', props.views.map((v) => v.name), ['Broken']);
 
   props.onViews = async () => {
     throw new Error('the instance said no');

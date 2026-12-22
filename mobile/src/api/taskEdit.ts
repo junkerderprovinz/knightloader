@@ -191,6 +191,12 @@ export function startOf(target: EditTarget): EditDraft {
   };
 }
 
+/** edited says whether any box differs from how the window opened. */
+export function edited(start: EditDraft, draft: EditDraft): boolean {
+  const boxes = ['name', 'pkg', 'category', 'dir', 'password', 'downloadPassword', 'comment', 'chunks'] as const;
+  return boxes.some((k) => start[k] !== draft[k]);
+}
+
 /** What a save sends, in the order it is sent. */
 export interface EditPlan {
   /** A package's new name, which takes its folder along. */

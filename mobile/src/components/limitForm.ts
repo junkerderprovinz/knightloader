@@ -51,3 +51,14 @@ export function countOf(text: string): number | null {
   if (!/^\s*\d+\s*$/.test(text)) return null;
   return Math.min(MAX_CONCURRENT.max, Math.max(MAX_CONCURRENT.min, Number(text)));
 }
+
+/** fitsAmount says whether an amount field may hold `text` while it is typed:
+ *  digits with one decimal point or comma, or nothing yet. */
+export function fitsAmount(text: string): boolean {
+  return /^\d*(?:[.,]\d*)?$/.test(text);
+}
+
+/** fitsCount says whether a count field may hold `text` while it is typed. */
+export function fitsCount(text: string): boolean {
+  return /^\d*$/.test(text);
+}

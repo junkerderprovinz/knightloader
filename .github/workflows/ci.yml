@@ -136,12 +136,16 @@ jobs:
             # codes, check-member-refusals.mjs and check-task-actions.mjs the
             # group routes, check-narrowing.mjs and check-saved-views.mjs the
             # web's and the server's list settings, check-away.mjs the web's
-            # words, check-contrast.mjs the web's contrast arithmetic and
-            # check-empty-pictures.mjs the web's picture kit and empty drawings.
+            # words, check-contrast.mjs the web's contrast arithmetic,
+            # check-settings-pages.mjs the web's settings groups,
+            # check-glyphs.mjs the web's glyph list and check-empty-pictures.mjs
+            # the web's picture kit and empty drawings.
             mobile:
               - 'mobile/**'
               - 'web/src/components/pictures/kit/**'
               - 'web/src/components/pictures/emptyArt.tsx'
+              - 'web/src/pages/settings/groups.ts'
+              - 'web/scripts/glyphs.json'
               - 'web/src/lib/donate.ts'
               - 'web/src/lib/contrast.ts'
               - 'web/src/lib/savedViews.ts'
@@ -831,6 +835,15 @@ jobs:
       - name: Where Back goes
         run: node check-routes.mjs
 
+      - name: Settings pages as on the web
+        run: node check-settings-pages.mjs
+
+      - name: GlimStone's marks on the buttons
+        run: node check-glyphs.mjs
+
+      - name: The (i) in every shape
+        run: node check-info-mark.mjs
+
       - name: Member key
         run: node check-member-key.mjs
 
@@ -903,6 +916,9 @@ jobs:
       - name: Saving a file to the phone
         run: node check-save.mjs
 
+      - name: The bug report ZIP
+        run: node check-bug-report.mjs
+
       - name: Keeping the app awake for a reader
         run: node check-serving.mjs
 
@@ -971,6 +987,9 @@ jobs:
 
       - name: Settings backup and its age lock
         run: node check-settings-backup.mjs
+
+      - name: Automatic settings backups
+        run: node check-auto-backup.mjs
 
       - name: A tap in a window reaches its button while the keyboard is up
         run: node check-keyboard-taps.mjs

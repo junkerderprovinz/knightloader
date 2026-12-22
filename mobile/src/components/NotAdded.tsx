@@ -198,8 +198,8 @@ function Row({
 }
 
 const styles = StyleSheet.create({
-  // Close under the tab strip, with room for the notch that hangs over the top edge.
-  card: { marginTop: 20, marginBottom: 4 },
+  // Room above for the notch that hangs over the top edge.
+  card: { marginTop: 20, marginBottom: 12 },
   rows: { maxHeight: 224, marginTop: 4 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 6 },
   rowText: { flex: 1, minWidth: 0, gap: 2 },

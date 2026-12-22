@@ -1,17 +1,15 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import {
-  Modal,
-  ScrollView,
   StyleSheet,
   TouchableOpacity,
   View,
-  useWindowDimensions,
   type KeyboardTypeOptions,
 } from 'react-native';
 import { errorText } from '../api/client';
 import type { ServerConnection } from '../api/types';
 import {
   editRefusal,
+  edited,
   fetchCategories,
   fetchDownloadFolders,
   movePackage,
@@ -28,13 +26,12 @@ import {
 } from '../api/taskEdit';
 import { useT } from '../i18n/I18nContext';
 import { useAppearance } from '../theme/AppearanceContext';
-import { useMotion } from '../theme/MotionContext';
 import { selection } from '../theme/light';
 import { TYPE } from '../theme/tokens';
-import { GlimButton, NotchCard, WellSelector } from './glim';
+import { GlimButton, WellSelector } from './glim';
 import { Check, Cross } from './IconBadge';
 import { InfoTip } from './InfoTip';
-import { NoArrival } from './Moving';
+import { Sheet } from './Sheet';
 import { Text, TextInput } from './Text';
 
 /** One box of a form: its name, an (i) for what it does, and the control. */
@@ -123,8 +120,9 @@ export function categoryOptions(categories: Category[], none: string): { value: 
  * link of it.
  *
  * Only what changed is sent, so a box a package's links disagree on opens
- * empty and leaves each link its own value. A press beside the window does not
- * close it, since that would throw away what was typed.
+ * empty and leaves each link its own value. Once something is typed, a press
+ * beside the sheet or a pull leaves it open and Cancel asks first, since
+ * either would throw that away.
  */
 export function TaskEdit({
   conn,
@@ -145,10 +143,6 @@ export function TaskEdit({
 }) {
   const { t } = useT();
   const { c } = useAppearance();
-  const { motion } = useMotion();
-  // The boxes scroll between the name above them and the buttons below, which
-  // stay in view with the keyboard up.
-  const { height } = useWindowDimensions();
   const [start, setStart] = useState<EditDraft | null>(null);
   const [draft, setDraft] = useState<EditDraft | null>(null);
   const [folders, setFolders] = useState<string[]>([]);
@@ -214,104 +208,104 @@ export function TaskEdit({
   const note = link ? renameNote(link) : null;
   const mixed = (k: EditDraft['mixed'][number]) => (start.mixed.includes(k) ? t('edit.mixed') : undefined);
   const hidden = t('edit.passwordHidden');
+  const changed = edited(start, draft);
   const others = packages.filter((p) => p !== '' && p !== (link?.package ?? '')).slice(0, 12);
 
   return (
-    <Modal visible transparent animationType={motion === 'off' ? 'none' : 'fade'} onRequestClose={onClose}>
-      <NoArrival>
-        <View style={[styles.scrim, { backgroundColor: c.scrim }]}>
-          <View style={styles.window} accessibilityViewIsModal>
-            <NotchCard title={t('edit.title')} floating style={styles.flush}>
-              <Text style={[styles.subject, { color: c.text }]} numberOfLines={2}>
-                {target.kind === 'link' ? target.task.name || target.task.url : target.name || t('packages.loose')}
-              </Text>
-              <ScrollView style={[styles.body, { maxHeight: height * 0.55 }]} keyboardShouldPersistTaps="handled">
-                {link ? (
-                  <EditField label={t('edit.name')} info={t('edit.nameHint')}>
-                    {note?.blocked ? null : (
-                      <EditBox value={draft.name} onChange={(name) => set({ name })} label={t('edit.name')} />
-                    )}
-                    {note ? <Text style={[styles.note, { color: c.textMuted }]}>{t(note.key)}</Text> : null}
-                  </EditField>
-                ) : (
-                  <EditField label={t('edit.packageName')} info={t('edit.packageNameHint')}>
-                    <EditBox value={draft.name} onChange={(name) => set({ name })} label={t('edit.packageName')} />
-                  </EditField>
-                )}
-
-                {link ? (
-                  <EditField label={t('edit.package')} info={t('edit.packageHint')}>
-                    <EditBox value={draft.pkg} onChange={(pkg) => set({ pkg })} label={t('edit.package')} />
-                    <PickChips values={others} chosen={draft.pkg} onPick={(pkg) => set({ pkg })} />
-                  </EditField>
-                ) : null}
-
-                {categories.length > 0 ? (
-                  <EditField label={t('edit.category')}>
-                    <WellSelector
-                      options={categoryOptions(categories, t('edit.categoryNone'))}
-                      value={draft.category}
-                      onPick={(category) => set({ category })}
-                    />
-                  </EditField>
-                ) : null}
-
-                <EditField label={t('edit.folder')} info={t('edit.folderHint')}>
-                  <EditBox value={draft.dir} onChange={(dir) => set({ dir })} label={t('edit.folder')} placeholder={mixed('dir')} />
-                  <PickChips values={folders} chosen={draft.dir} onPick={(dir) => set({ dir })} />
-                </EditField>
-
-                <EditField label={t('edit.password')} info={hidden}>
-                  <EditBox value={draft.password} onChange={(password) => set({ password })} label={t('edit.password')} />
-                </EditField>
-                <EditField label={t('edit.linkPassword')} info={`${t('edit.linkPasswordHint')} ${hidden}`}>
-                  <EditBox
-                    value={draft.downloadPassword}
-                    onChange={(downloadPassword) => set({ downloadPassword })}
-                    label={t('edit.linkPassword')}
-                  />
-                </EditField>
-
-                <EditField label={t('edit.comment')} info={t('edit.commentHint')}>
-                  <EditBox
-                    value={draft.comment}
-                    onChange={(comment) => set({ comment })}
-                    label={t('edit.comment')}
-                    placeholder={mixed('comment')}
-                    multiline
-                  />
-                </EditField>
-
-                <EditField label={t('edit.chunks')} info={t('edit.chunksHint')}>
-                  <EditBox
-                    value={draft.chunks}
-                    onChange={(chunks) => set({ chunks })}
-                    label={t('edit.chunks')}
-                    placeholder={mixed('chunks')}
-                    keyboard="number-pad"
-                  />
-                </EditField>
-              </ScrollView>
-
-              {error ? <Text style={[styles.error, { color: c.statusFailSolid }]}>{error}</Text> : null}
-              <View style={styles.actions}>
-                <GlimButton tone="quiet" grow label={t('edit.cancel')} icon={(ink) => <Cross color={ink} />} onPress={onClose} />
-                <GlimButton grow label={t('edit.save')} icon={(ink) => <Check color={ink} />} busy={busy} onPress={save} />
-              </View>
-            </NotchCard>
-          </View>
+    <Sheet
+      visible
+      title={t('edit.title')}
+      onClose={onClose}
+      held={changed}
+      foot={
+        <View style={styles.actions}>
+          <GlimButton
+            tone="quiet"
+            grow
+            label={t('edit.cancel')}
+            ask={changed ? t('ask.discard') : undefined}
+            icon={(ink) => <Cross color={ink} />}
+            onPress={onClose}
+          />
+          <GlimButton grow label={t('edit.save')} icon={(ink) => <Check color={ink} />} busy={busy} onPress={save} />
         </View>
-      </NoArrival>
-    </Modal>
+      }
+    >
+      <Text style={[styles.subject, { color: c.text }]} numberOfLines={2}>
+        {target.kind === 'link' ? target.task.name || target.task.url : target.name || t('packages.loose')}
+      </Text>
+      {link ? (
+        <EditField label={t('edit.name')} info={t('edit.nameHint')}>
+          {note?.blocked ? null : (
+            <EditBox value={draft.name} onChange={(name) => set({ name })} label={t('edit.name')} />
+          )}
+          {note ? <Text style={[styles.note, { color: c.textMuted }]}>{t(note.key)}</Text> : null}
+        </EditField>
+      ) : (
+        <EditField label={t('edit.packageName')} info={t('edit.packageNameHint')}>
+          <EditBox value={draft.name} onChange={(name) => set({ name })} label={t('edit.packageName')} />
+        </EditField>
+      )}
+
+      {link ? (
+        <EditField label={t('edit.package')} info={t('edit.packageHint')}>
+          <EditBox value={draft.pkg} onChange={(pkg) => set({ pkg })} label={t('edit.package')} />
+          <PickChips values={others} chosen={draft.pkg} onPick={(pkg) => set({ pkg })} />
+        </EditField>
+      ) : null}
+
+      {categories.length > 0 ? (
+        <EditField label={t('edit.category')}>
+          <WellSelector
+            options={categoryOptions(categories, t('edit.categoryNone'))}
+            value={draft.category}
+            onPick={(category) => set({ category })}
+          />
+        </EditField>
+      ) : null}
+
+      <EditField label={t('edit.folder')} info={t('edit.folderHint')}>
+        <EditBox value={draft.dir} onChange={(dir) => set({ dir })} label={t('edit.folder')} placeholder={mixed('dir')} />
+        <PickChips values={folders} chosen={draft.dir} onPick={(dir) => set({ dir })} />
+      </EditField>
+
+      <EditField label={t('edit.password')} info={hidden}>
+        <EditBox value={draft.password} onChange={(password) => set({ password })} label={t('edit.password')} />
+      </EditField>
+      <EditField label={t('edit.linkPassword')} info={`${t('edit.linkPasswordHint')} ${hidden}`}>
+        <EditBox
+          value={draft.downloadPassword}
+          onChange={(downloadPassword) => set({ downloadPassword })}
+          label={t('edit.linkPassword')}
+        />
+      </EditField>
+
+      <EditField label={t('edit.comment')} info={t('edit.commentHint')}>
+        <EditBox
+          value={draft.comment}
+          onChange={(comment) => set({ comment })}
+          label={t('edit.comment')}
+          placeholder={mixed('comment')}
+          multiline
+        />
+      </EditField>
+
+      <EditField label={t('edit.chunks')} info={t('edit.chunksHint')}>
+        <EditBox
+          value={draft.chunks}
+          onChange={(chunks) => set({ chunks })}
+          label={t('edit.chunks')}
+          placeholder={mixed('chunks')}
+          keyboard="number-pad"
+        />
+      </EditField>
+      {error ? <Text style={[styles.error, { color: c.statusFailSolid }]}>{error}</Text> : null}
+    </Sheet>
   );
 }
 
 const styles = StyleSheet.create({
-  scrim: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 16 },
-  window: { width: '100%', maxWidth: 480 },
-  flush: { marginTop: 0 },
   subject: { fontSize: TYPE.body, fontWeight: '600', marginTop: 4 },
-  body: { marginTop: 4 },
   field: { marginTop: 14, gap: 6 },
   labelRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   label: { fontSize: TYPE.subline, flexShrink: 1 },
@@ -321,5 +315,5 @@ const styles = StyleSheet.create({
   chip: { paddingVertical: 6, paddingHorizontal: 10, maxWidth: '100%' },
   chipText: { fontSize: TYPE.meta },
   error: { marginTop: 12, fontSize: TYPE.subline },
-  actions: { flexDirection: 'row', gap: 8, marginTop: 16 },
+  actions: { flex: 1, flexDirection: 'row', gap: 8 },
 });

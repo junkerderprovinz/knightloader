@@ -22,14 +22,14 @@ import {
   type Subscription,
 } from '../api/subscriptions';
 import { CardButton, EmptyState, GlimButton, NotchCard } from '../components/glim';
-import IconBadge, { Back, Paste, Plus, Save, Search } from '../components/IconBadge';
+import { Paste, Plus, Save, Search } from '../components/IconBadge';
+import { SubHead } from '../components/shell';
 import { MovingScroll } from '../components/Moving';
 import { SubscriptionEdit, type OpenSubscription } from '../components/SubscriptionEdit';
 import { EditBox, EditField } from '../components/TaskEdit';
 import { Text } from '../components/Text';
 import { useT, type TranslationKey } from '../i18n/I18nContext';
 import { useAppearance } from '../theme/AppearanceContext';
-import { useScreenTop } from '../theme/layout';
 import { TYPE } from '../theme/tokens';
 
 /**
@@ -42,7 +42,6 @@ import { TYPE } from '../theme/tokens';
 export default function SubscriptionsScreen({ conn, onBack }: { conn: ServerConnection; onBack: () => void }) {
   const { t, lang } = useT();
   const { c, accentInk, corners } = useAppearance();
-  const top = useScreenTop();
   const [rows, setRows] = useState<Subscription[] | null>(null);
   const [health, setHealth] = useState<Record<string, FeedHealth>>({});
   const [loadError, setLoadError] = useState('');
@@ -154,15 +153,7 @@ export default function SubscriptionsScreen({ conn, onBack }: { conn: ServerConn
 
   return (
     <View style={[styles.container, { backgroundColor: c.bg }]}>
-      <View style={[styles.topBar, { paddingTop: top }]}>
-        <IconBadge icon={<Back color={c.textSub} />} onPress={onBack} accessibilityLabel={t('settings.back')} />
-        <View style={styles.titles}>
-          <Text style={[styles.title, { color: c.text }]}>{t('subs.title')}</Text>
-          <Text style={[styles.instance, { color: c.textMuted }]} numberOfLines={1}>
-            {conn.name}
-          </Text>
-        </View>
-      </View>
+      <SubHead title={t('subs.title')} sub={conn.name} onBack={onBack} />
 
       <MovingScroll
         contentContainerStyle={styles.list}
@@ -321,10 +312,6 @@ const capped = { width: '100%' as const, maxWidth: 640, alignSelf: 'center' as c
 
 const styles = StyleSheet.create({
   container: { flex: 1 },
-  topBar: { ...capped, flexDirection: 'row', alignItems: 'center', gap: 12, padding: 16 },
-  titles: { flex: 1, minWidth: 0 },
-  title: { fontSize: TYPE.status, fontWeight: '600' },
-  instance: { fontSize: TYPE.subline, marginTop: 2 },
   list: { ...capped, paddingHorizontal: 16, paddingBottom: 32 },
   error: { fontSize: TYPE.subline, marginTop: 8 },
   actions: { flexDirection: 'row', gap: 8, marginTop: 12 },

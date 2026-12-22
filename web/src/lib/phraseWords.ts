@@ -10,14 +10,15 @@ const KNOWN = new Set(list.split('\n').filter(Boolean));
 
 /**
  * splitPhrase returns the words in text, lower case, without the list numbers
- * and punctuation around them, so "1. orbit," reads as "orbit".
+ * and punctuation around them, so "1. orbit," reads as "orbit", and without the
+ * relay address an instance copies with them (fortressModel.ts's phraseCode).
  */
 export function splitPhrase(text: string): string[] {
   return text
     .toLowerCase()
     .split(/[\s,;]+/)
     .map((w) => w.replace(/^[^\p{L}]+|[^\p{L}]+$/gu, ''))
-    .filter(Boolean);
+    .filter((w) => w !== '' && !w.includes('://'));
 }
 
 export interface PhraseCheck {

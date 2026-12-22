@@ -1,8 +1,10 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Animated, Easing, Modal, Pressable, StyleSheet, View, useWindowDimensions, type ViewInstance } from 'react-native';
+import Svg, { Circle, Path } from 'react-native-svg';
 import { useAppearance } from '../theme/AppearanceContext';
 import { useMotion } from '../theme/MotionContext';
-import { TYPE } from '../theme/tokens';
+import { RADII, TYPE } from '../theme/tokens';
+import { INFO_GRID, infoOutline } from './infoOutline';
 import { Text } from './Text';
 
 /**
@@ -179,29 +181,31 @@ function Bubble({ text, at, onClose }: { text: string; at: Rect; onClose: () => 
   );
 }
 
+const LETTER = 'M8 3.5a1 1 0 1 0 0 2a1 1 0 1 0 0-2ZM7.2 7.6a.8.8 0 0 1 1.6 0v3.4a.8.8 0 0 1-1.6 0Z';
+
 /**
- * The (i) itself: a ring, a dot and a bar, drawn as a bare outline in the
- * neutral ink. It is the one glyph in the set that is not filled, because a
- * filled mark there would read as a control announcing activity it does not
- * have.
+ * The (i) itself: solid with the letter cut out, or a ring where the glyphs are
+ * lines. Its corner is half that of a control, in points, so it is a circle, a
+ * square or a leaf as the shape setting has it.
  */
 function InfoGlyph({ color, size }: { color: string; size: number }) {
-  const u = size / 16;
+  const { glyphs, shape } = useAppearance();
+  const unit = INFO_GRID / size;
+  const corner = (RADII[shape].control / 2) * unit;
+  const leaf = shape === 'leaf';
+  const ring = 1.25 * unit;
   return (
-    <View style={{ width: size, height: size, alignItems: 'center', justifyContent: 'center' }}>
-      <View
-        style={{
-          position: 'absolute',
-          width: 14 * u,
-          height: 14 * u,
-          borderRadius: 7 * u,
-          borderWidth: 1.3 * u,
-          borderColor: color,
-        }}
-      />
-      <View style={{ width: 1.8 * u, height: 1.8 * u, borderRadius: 0.9 * u, backgroundColor: color, marginTop: -1.4 * u }} />
-      <View style={{ width: 1.3 * u, height: 4.4 * u, borderRadius: 0.65 * u, backgroundColor: color, marginTop: 1.1 * u }} />
-    </View>
+    <Svg width={size} height={size} viewBox={`0 0 ${INFO_GRID} ${INFO_GRID}`} fill="none">
+      {glyphs === 'line' ? (
+        <>
+          <Path d={infoOutline(corner, { inset: ring / 2, leaf })} stroke={color} strokeWidth={ring} />
+          <Circle cx={8} cy={4.6} r={0.9} fill={color} />
+          <Path d="M8 7v4.4" stroke={color} strokeWidth={1.3} strokeLinecap="round" />
+        </>
+      ) : (
+        <Path d={infoOutline(corner, { leaf }) + LETTER} fill={color} fillRule="evenodd" />
+      )}
+    </Svg>
   );
 }
 

@@ -44,13 +44,12 @@ import {
 import { fetchDownloadFolders, fetchPriorities, type PriorityChoice } from '../api/taskEdit';
 import { useT, type TranslationKey } from '../i18n/I18nContext';
 import { useAppearance } from '../theme/AppearanceContext';
-import { useScreenTop } from '../theme/layout';
 import { useMotion } from '../theme/MotionContext';
 import { TYPE, type Palette } from '../theme/tokens';
-import { ConfirmDialog } from './ConfirmDialog';
 import { GlimButton, GlimRow, GlimToggle, NotchCard, WellSelector } from './glim';
-import IconBadge, { Back, Check, Cross, Search, Trash } from './IconBadge';
+import IconBadge, { Check, Cross, Search, Trash } from './IconBadge';
 import { MovingScroll, NoArrival } from './Moving';
+import { SubHead } from './shell';
 import { EditBox, EditField, PickChips } from './TaskEdit';
 import { Text } from './Text';
 
@@ -92,7 +91,6 @@ export function SubscriptionEdit({
 }) {
   const { t, lang } = useT();
   const { c, corners } = useAppearance();
-  const top = useScreenTop();
   const { motion } = useMotion();
   const insets = useSafeAreaInsets();
   const [row, setRow] = useState<Subscription | null>(open?.row ?? null);
@@ -104,7 +102,6 @@ export function SubscriptionEdit({
   const [testing, setTesting] = useState(false);
   const [result, setResult] = useState<FeedTest | null>(null);
   const [testError, setTestError] = useState('');
-  const [removing, setRemoving] = useState(false);
 
   useEffect(() => {
     setRow(open?.row ?? null);
@@ -178,7 +175,6 @@ export function SubscriptionEdit({
   };
 
   const remove = async () => {
-    setRemoving(false);
     if (open.was === null) return;
     setBusy(true);
     try {
@@ -202,19 +198,7 @@ export function SubscriptionEdit({
     <Modal visible animationType={motion === 'off' ? 'none' : 'slide'} onRequestClose={onClose}>
       <NoArrival>
         <View style={[styles.page, { backgroundColor: c.bg }]}>
-          <View style={[styles.topBar, { paddingTop: top }]}>
-            <IconBadge icon={<Back color={c.textSub} />} onPress={onClose} accessibilityLabel={t('subs.cancel')} />
-            <View style={styles.titles}>
-              <Text style={[styles.title, { color: c.text }]} numberOfLines={1}>
-                {stored ? nameOf(row) : t('subs.new')}
-              </Text>
-              {status ? (
-                <Text style={[styles.status, { color: status.trouble ? c.statusWarnText : c.textMuted }]} numberOfLines={2}>
-                  {status.text}
-                </Text>
-              ) : null}
-            </View>
-          </View>
+          <SubHead title={stored ? nameOf(row) : t('subs.new')} sub={status?.text} warn={status?.trouble} onBack={onClose} />
 
           {/* The window is drawn edge to edge, so the form keeps the
               navigation bar's height free at its end. */}
@@ -427,7 +411,13 @@ export function SubscriptionEdit({
             {error ? <Text style={[styles.error, { color: c.statusFailSolid }]}>{error}</Text> : null}
             {stored ? (
               <View style={styles.actions}>
-                <GlimButton tone="quiet" label={t('subs.remove')} icon={(ink) => <Trash color={ink} />} onPress={() => setRemoving(true)} />
+                <GlimButton
+                  tone="quiet"
+                  label={t('subs.remove')}
+                  ask={t('ask.remove')}
+                  icon={(ink) => <Trash color={ink} />}
+                  onPress={() => void remove()}
+                />
               </View>
             ) : null}
             <View style={styles.actions}>
@@ -436,16 +426,6 @@ export function SubscriptionEdit({
             </View>
           </MovingScroll>
 
-          <ConfirmDialog
-            visible={removing}
-            title={t('subs.removeTitle')}
-            message={t('subs.removeBody', { name: nameOf(row) })}
-            cancelLabel={t('subs.cancel')}
-            confirmLabel={t('subs.remove')}
-            confirmIcon={(ink) => <Trash color={ink} />}
-            onCancel={() => setRemoving(false)}
-            onConfirm={remove}
-          />
         </View>
       </NoArrival>
     </Modal>
@@ -667,10 +647,6 @@ const capped = { width: '100%' as const, maxWidth: 640, alignSelf: 'center' as c
 
 const styles = StyleSheet.create({
   page: { flex: 1 },
-  topBar: { ...capped, flexDirection: 'row', alignItems: 'center', gap: 12, padding: 16 },
-  titles: { flex: 1, minWidth: 0 },
-  title: { fontSize: TYPE.status, fontWeight: '600' },
-  status: { fontSize: TYPE.subline, marginTop: 2 },
   body: { ...capped, paddingHorizontal: 16 },
   address: { fontSize: TYPE.body },
   note: { fontSize: TYPE.subline, marginTop: 4 },

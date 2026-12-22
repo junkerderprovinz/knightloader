@@ -469,7 +469,7 @@ export default function PackageList({
             )}
             {onSetEnabled && (
               <IconBadge
-                icon={<Power color={c.textSub} hole={c.quiet} />}
+                icon={<Power color={c.textSub} />}
                 onPress={() => scharf || onSetEnabled(pkg.tasks, allOff)}
                 accessibilityLabel={t(allOff ? 'packages.enable' : 'packages.disable')}
               />

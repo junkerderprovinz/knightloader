@@ -4533,6 +4533,7 @@ export const ms: Dict = {
   'whatsnew.change.moreHosters': 'KnightLoader memuat turun sendiri daripada lebih banyak hos fail, antaranya 4shared, pCloud, Filemail, ModDB dan Nexus Mods.',
   'whatsnew.change.debridFallback': 'Pautan daripada hos yang tiada klien dalam KnightLoader pergi ke perkhidmatan debrid yang menyokongnya, dan pautan yang tidak dapat diambil oleh apa-apa menyatakan sebabnya. KnightLoader tidak lagi memerlukan Java, jadi ia mengambil ruang yang lebih kecil.',
   'whatsnew.change.phoneWindow': 'Apl Android membuka tika lain dalam kumpulan dalam tetingkap, asalkan tika itu mempunyai kata laluan log masuk.',
+  'whatsnew.change.phoneBackups': 'Apl Android menyandarkan tetapannya mengikut jadual ke folder pada telefon yang anda pilih.',
   'whatsnew.change.askAgain': 'Butang yang membuang sesuatu bertanya sendiri. Tekanan kedua melakukannya, dan tiada tetingkap dibuka.',
   'whatsnew.change.removeFiles': 'Apabila muat turun diangkat, KnightLoader melihat dahulu sama ada failnya masih ada. Jika ada, anda pilih sama ada fail itu dipadam juga. Jika tiada, barisnya hilang serta-merta dan boleh dibuat asal.',
   'whatsnew.change.noticesDismiss': 'Petunjuk ditutup dengan pangkah, dan “{name}” dalam tetapan membawanya kembali.',

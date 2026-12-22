@@ -32,13 +32,21 @@ class SaveFileModule : Module() {
     }
 
     AsyncFunction("writeAsync") { uri: String, text: String ->
-      val context = appContext.reactContext ?: throw IllegalStateException("no context to write with")
-      val target = Uri.parse(uri)
-      val out = context.contentResolver.openOutputStream(target, "wt")
-        ?: throw IllegalStateException("$uri does not open for writing")
-      out.use { it.write(text.toByteArray(Charsets.UTF_8)) }
-      shownPath(context, target)
+      write(uri, text.toByteArray(Charsets.UTF_8))
     }
+
+    AsyncFunction("writeBytesAsync") { uri: String, bytes: ByteArray ->
+      write(uri, bytes)
+    }
+  }
+
+  private fun write(uri: String, bytes: ByteArray): String {
+    val context = appContext.reactContext ?: throw IllegalStateException("no context to write with")
+    val target = Uri.parse(uri)
+    val out = context.contentResolver.openOutputStream(target, "wt")
+      ?: throw IllegalStateException("$uri does not open for writing")
+    out.use { it.write(bytes) }
+    return shownPath(context, target)
   }
 }
 

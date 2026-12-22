@@ -108,8 +108,10 @@ The words carry a 128-bit secret and nothing else: no address, no name. The
 default relay is `parleyport.halleluja.design`, run by the project, and its
 address is compiled into every build, which is what keeps this to twelve words
 instead of a URL plus a key. An instance on a relay of its own puts that
-relay's address in the QR code beside the words, so the Android app finds the
-group there when it scans the code (see [The Android app](#the-android-app)).
+relay's address in the QR code beside the words and into what **Copy** gives,
+so the Android app finds the group there (see
+[The Android app](#the-android-app)). Another instance that gets such a copy
+pasted reads the words and leaves the address out.
 
 The list they are drawn from is BIP39's, the one hardware wallets use. That
 has nothing to do with cryptocurrency, and the UI never calls this a wallet
@@ -194,7 +196,7 @@ does an instance outside the fortress: one on a version before 3.1.7, one that
 left it with **Leave fortress**, or one that enters the words after an
 instance was removed. The name is whatever the device announced, so compare
 the key instead: every device shows its own in the same four groups, an
-instance on its Pairing card, the Android app under Settings, This device,
+instance on its Pairing card, the Android app under Settings, Pairing,
 and the extension on its options page under Group. Without a login password
 anyone who opens the page can approve. The approval, or **Refuse**, reaches
 the other instances of the group, so one decision is enough. The device itself says that it waits and where to
@@ -434,15 +436,17 @@ and cannot be explained.
   nothing extra here. The field reads a paste the way the web UI's does: twelve
   numbered slots fill as the words arrive, a word not on the list is named with
   its position, and **Connect** stays off until all twelve are known words.
-- **Which relay** is the **Relay** field under the words, as in the browser
-  extension: empty is the default relay, and an own relay's `https://` or
-  `wss://` address is dialled at `/relay/connect` below it. An instance set to
-  its own relay adds that relay's address to its QR code on a line under the
-  words, and scanning the code fills the field and pairs there. The app takes
-  such an address only if it starts with `wss://`, and says so when it does
-  not. On the default relay the code holds the twelve
-  words alone, so every build of the app reads it; a build too old for the
-  second line refuses the longer code because it counts thirteen words.
+- **The relay's address comes with the words.** An instance set to its own relay
+  adds that relay's address to its QR code and to a copied phrase, on a line
+  under the words, and the app pairs there. Words without an address pair on
+  the default relay, so scan the code or paste the copy when your group runs its
+  own. Where the phone cannot scan and the instance offers no **Copy**, paste
+  the words with the address behind them, such as
+  `wss://relay.example.com/relay/connect`. The app takes only an address that
+  starts with `wss://`, and says so otherwise. On the default relay the code
+  holds the twelve words alone, so every build of the app reads it; a build too
+  old for the second line refuses the longer code because it counts thirteen
+  words.
 - **The phone has a card of its own** on the Instances page of every instance
   in the group: the device name Android reports, Connected or Not reachable,
   and when it was last seen. It announces itself on the relay with that name
@@ -530,7 +534,8 @@ That replaces the whole previous shape and everything that hung off it:
 - **Which relay** is the **Relay** field under the phrase. Left empty it is the
   project relay. For an own relay or an instance serving as the relay it takes
   the address the instances have, `https://` or `wss://`, and dials
-  `/relay/connect` below it as they do. A `ws://` or `http://` address is
+  `/relay/connect` below it as they do. A phrase copied from an instance on its
+  own relay fills it in when pasted. A `ws://` or `http://` address is
   refused. An instance serving the relay takes the extension's socket although
   its `Origin` is the extension's own (`chrome-extension://`, `moz-extension://`,
   `safari-web-extension://`), on `/relay/connect` alone. Any other site is

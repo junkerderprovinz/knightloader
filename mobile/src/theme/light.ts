@@ -66,3 +66,11 @@ export function accentLift(light: Light): string | undefined {
 export function selection(fill: string, light: Light): { fill: { backgroundColor: string; boxShadow?: string }; ink: string } {
   return { fill: { backgroundColor: fill, boxShadow: accentLight(light, fill) }, ink: contrastOn(fill) };
 }
+
+/** The shadow under what floats over the page at every light level: the
+ *  action button, its menu, a sheet and a toast. */
+export function floatShadow(dark: boolean): string {
+  return dark
+    ? '0 4px 8px -2px rgba(0, 0, 0, 0.45), 0 16px 32px -12px rgba(0, 0, 0, 0.75)'
+    : '0 4px 8px -2px rgba(0, 0, 0, 0.1), 0 16px 32px -12px rgba(0, 0, 0, 0.22)';
+}

@@ -249,6 +249,16 @@ function followsInstance(o: Override): boolean {
 
 const AppearanceCtx = createContext<Appearance | null>(null);
 
+/** storedLook is the filed look as the provider keeps it, for a backup made
+ *  without the screen, as the watch's background pass makes one. */
+export async function storedLook(): Promise<Omit<FiledLook, 'motion'>> {
+  const [look, shelf, disco, oled] = await Promise.all(
+    [STORE_KEY, SHELF_KEY, DISCO_KEY, OLED_KEY].map((k) => AsyncStorage.getItem(k).catch(() => null)),
+  );
+  const parsed = (raw: string | null) => (raw ? { ...sanitise(JSON.parse(raw) as Override) } : null);
+  return { look: parsed(look) ?? {}, shelf: parsed(shelf), disco: disco === 'on', oled: oled === 'on' };
+}
+
 export function AppearanceProvider({ children }: { children: ReactNode }) {
   const system = useColorScheme();
   const [override, setOverride] = useState<Override>({});

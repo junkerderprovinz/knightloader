@@ -5,9 +5,12 @@
 
 export type InstanceScreen = 'Downloads' | 'Captchas';
 
+/** The two halves of an instance's list, one screen turned over by its tab. */
+export type ListTab = 'downloads' | 'collector';
+
 /** instanceStack opens one instance on `open`, with the overview below it and
  *  its downloads below the captcha list. */
-export function instanceStack(open: InstanceScreen = 'Downloads', tab?: 'collector') {
+export function instanceStack(open: InstanceScreen = 'Downloads', tab?: ListTab) {
   return {
     index: open === 'Captchas' ? 2 : 1,
     routes: [
@@ -23,3 +26,43 @@ export function instanceStack(open: InstanceScreen = 'Downloads', tab?: 'collect
 export function onScreen(screen: string | undefined, connId: string | null): string | null {
   return screen === 'Downloads' || screen === 'Captchas' ? connId : null;
 }
+
+/** The tabs at the foot of the screen. */
+export type Tab = 'Connections' | 'Downloads' | 'Collector' | 'Captchas';
+
+/** tabOf is the tab a screen belongs to, or null for one under none, such as the settings. */
+export function tabOf(screen: string | undefined, list?: ListTab): Tab | null {
+  if (screen === 'Downloads') return list === 'collector' ? 'Collector' : 'Downloads';
+  if (screen === 'Connections' || screen === 'Captchas') return screen;
+  return null;
+}
+
+/** What moves the stack from one tab to another. */
+export type TabStep =
+  | { kind: 'popTo' | 'push'; name: 'Connections' | 'Downloads' | 'Captchas'; params?: { tab: ListTab } }
+  | { kind: 'params'; params: { tab: ListTab } }
+  | { kind: 'reset'; state: ReturnType<typeof instanceStack> };
+
+/**
+ * tabStep is the move from tab `from` to tab `to`. The downloads and the
+ * collector are one screen, so going between them turns it over in place
+ * rather than opening it again and asking the instance for everything twice.
+ */
+export function tabStep(from: Tab | null, to: Tab): TabStep {
+  if (to === 'Connections') return { kind: 'popTo', name: 'Connections' };
+  if (to === 'Captchas') {
+    return from === 'Downloads' || from === 'Collector' ? { kind: 'push', name: 'Captchas' } : { kind: 'reset', state: instanceStack('Captchas') };
+  }
+  const params = { tab: to === 'Collector' ? ('collector' as const) : ('downloads' as const) };
+  if (from === 'Downloads' || from === 'Collector') return { kind: 'params', params };
+  if (from === 'Captchas') return { kind: 'popTo', name: 'Downloads', params };
+  return { kind: 'push', name: 'Downloads', params };
+}
+
+/**
+ * The settings pages in the web interface's order and under its ids, so a
+ * setting is found in the same place on both. Pages the phone has nothing for
+ * are left out.
+ */
+export const SETTINGS_PAGES = ['look', 'appearance', 'downloads', 'browsertools', 'pairing', 'help'] as const;
+export type SettingsPage = (typeof SETTINGS_PAGES)[number];

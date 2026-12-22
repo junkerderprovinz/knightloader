@@ -4547,6 +4547,7 @@ export const sr: Dict = {
   'whatsnew.change.moreHosters': 'KnightLoader сам преузима са још хостинга датотека, међу њима 4shared, pCloud, Filemail, ModDB и Nexus Mods.',
   'whatsnew.change.debridFallback': 'Везе са хостинга за које KnightLoader нема клијент иду debrid услузи која их подржава, а веза коју ништа не може да преузме каже зашто. KnightLoader-у више не треба Java, па заузима мање простора.',
   'whatsnew.change.phoneWindow': 'Android апликација отвара другу инстанцу групе у прозору, ако та инстанца има лозинку за пријаву.',
+  'whatsnew.change.phoneBackups': 'Android апликација по плану чува резервну копију својих подешавања у фасцикли на телефону коју изабереш.',
   'whatsnew.change.askAgain': 'Дугмад која нешто уклањају питају сама. Други притисак то уради и не отвара се прозор.',
   'whatsnew.change.removeFiles': 'При уклањању преузимања KnightLoader прво провери да ли су датотеке још ту. Ако јесу, ти бираш да ли се и оне бришу. Ако нису, ред одмах нестаје и то можеш да опозовеш.',
   'whatsnew.change.noticesDismiss': 'Савети се затварају крстићем, а „{name}“ у подешавањима их враћа.',

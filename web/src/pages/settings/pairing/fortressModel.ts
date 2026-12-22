@@ -95,10 +95,10 @@ export function permissionOf(id: string, on: boolean): FortressPermissionState {
   return { from, to, action, on };
 }
 
-/** phraseCode is what the QR code beside the phrase carries, as the server's
- *  relay.PairingCode has it: on a relay of the group's own, the address the
- *  Android app dials rides on a second line, since the app knows only the
- *  project relay. */
+/** phraseCode is what the QR code beside the phrase and Copy carry, as the
+ *  server's relay.PairingCode has it: on a relay of the group's own, the
+ *  address the Android app dials rides on a second line, since the app knows
+ *  only the project relay. */
 export function phraseCode(words: string[], group: Pick<ConnectInfo, 'relayMode' | 'relayUrl' | 'projectRelayUrl'>): string {
   const phrase = words.join(' ');
   const dial = group.relayMode === 'own' ? dialAddress(group.relayUrl) : null;

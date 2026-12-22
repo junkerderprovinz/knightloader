@@ -45,11 +45,14 @@ Firefox Add-ons and the app to Google Play, each only when it changed.
 - **Thirteen more file hosters.** KnightLoader now downloads from 4shared, BuzzHeavier, FileCat, Filemail, Files.fm, FuckingFast, ModDB, Nexus Mods, pCloud, Smash, TransferNow, transfer.it and UploadHaven itself. Nexus Mods needs the API key of a premium account.
 - **Every paired instance stands in the fortress.** An instance you pair joins the fortress of its pairing phrase by itself, and instances paired earlier join with the update. The twelve words are all another instance needs, while phones and browsers still wait for your approval. Leave fortress asks "Really leave?" on the second press, and Join again brings the instance back.
 - **A fuller bug report.** The Bug report button on the Help card under Settings, Info downloads a ZIP with a short summary, the system, the process with a CPU profile, the tools, the state of pairing, fortress and downloads, the settings without any password and the whole log.
+- **Automatic backups on the phone.** The Android app copies its settings to a folder you pick, at the time you set, and right before an import replaces them. With a backup password, the keys of your instances go in too, encrypted.
+- **The phone's bug report is a ZIP too.** It holds the report of your instance and the details of the phone in one file, ready to attach to an issue.
 - **Removing a download looks for its files first.** If some are still on disk, a window says how many and how big they are, and you choose whether they go too. If none are left, the row goes at once and you can undo it. The Android app asks the same way, so an approved phone can now delete files.
 - **Several configs for one VPN.** A provider that hands out one WireGuard file per server keeps several on its card. When one does not come up, or drops and does not come back, KnightLoader moves on to the next. Thanks to [@ivenos](https://github.com/ivenos) for the idea ([#402](https://github.com/junkerderprovinz/knightloader/issues/402)).
 
 ### Design
 
+- **The Android app has a new design.** Overview, downloads, collector and captchas sit in a bar at the bottom, a card on top shows what is downloading, and the settings follow the order of the web interface. Windows slide up from the bottom, within reach of your thumb.
 - **What an instance runs on and how it is reached.** Each card on the Instances page names the system, the kind and the version under the name. The badge names the way there: directly, through the relay or over Yggdrasil.
 - **The pairing page lists the group as rows.** Every instance, phone and extension has its own row with its kind and the way to it, the same as in ArrowLoop.
 - **Remove buttons ask on themselves.** The first press turns the button into "Really remove?" and the second one does it. No window opens for that, and at rest the button looks like the ones beside it.
@@ -61,13 +64,14 @@ Firefox Add-ons and the app to Google Play, each only when it changed.
 - **New words on the About card.** It tells you who forges KnightLoader, and at what kind of desk.
 - **Pictures stand out on the light theme.** Their grey parts were so close to the card behind them that half a picture faded away. They are darker there.
 - **The Windows installer has pictures of its own.** A computer with a green seal closes an install, and a window drops into the bin after an uninstall.
-- **GlimStone 5.3.2.** The web interface and the browser extension follow GlimStone 5.3.2. The info sign is filled when your glyphs are filled and a ring when they are lines, and its corners follow the shape you picked.
+- **GlimStone 5.3.2.** The web interface, the Android app and the browser extension follow GlimStone 5.3.2. The info sign is filled when your glyphs are filled and a ring when they are lines, and its corners follow the shape you picked.
 
 ### Improved
 
 - **A shorter hoster list.** 61 small hosters and 12 small video sites are gone from KnightLoader's own list. Their links still go to a debrid service that takes them or to yt-dlp.
 - **Two more Turbobit addresses.** Links under turbobita.net and turboget.net download through KnightLoader's Turbobit client.
 - **A faster, smoother loading ring.** The ring turns twice as fast, and its inner arc no longer jumps back once per lap.
+- **No relay address to enter on the phone.** If your instances use their own relay, its address comes with the QR code or with the phrase you copy. The Android app has no field for it any more, and the browser extension fills in its own when you paste.
 - **Fresh building blocks.** UnRAR 7.30 and ParleyPort 1.5.8.
 
 ### Removed

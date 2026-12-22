@@ -1,8 +1,9 @@
 import { cloneElement, isValidElement, type ReactElement, type ReactNode } from 'react';
-import { Image, StyleSheet, TouchableOpacity, View, type ImageStyle, type StyleProp } from 'react-native';
+import { I18nManager, Image, StyleSheet, TouchableOpacity, View, type ImageStyle, type StyleProp } from 'react-native';
 import { useAppearance } from '../theme/AppearanceContext';
 import { usePress } from '../theme/MotionContext';
 import { BTN_H } from '../theme/tokens';
+import { Glyph, type GlyphName } from './glyphs';
 import { Text } from './Text';
 
 // A small square glyph button: the "+" that opens Connect, the gear that opens
@@ -150,8 +151,8 @@ function drawGlyph(icon: ReactNode, symbol: string | undefined, color: string): 
       : icon;
   }
   if (symbol) {
-    const Glyph = SYMBOL_GLYPHS[symbol];
-    if (Glyph) return <Glyph color={color} size={box} />;
+    const Mark = SYMBOL_GLYPHS[symbol];
+    if (Mark) return <Mark color={color} size={box} />;
     // A character nothing has been drawn for yet. Its font size comes off the
     // same constant so the two cannot drift, but an em box is not ink: the
     // character sits short of the glyphs beside it by whatever air its font
@@ -161,18 +162,11 @@ function drawGlyph(icon: ReactNode, symbol: string | undefined, color: string): 
   return null;
 }
 
-/* The glyphs, drawn from plain Views.
- *
- * Not emoji, which render in colour and differently on every platform, and not
- * an icon library: react-native-svg is a native module, so pulling one in for a
- * handful of shapes would mean a new prebuild and a new .apk story.
+/* The glyphs, GlimStone's drawings.
  *
  * One optical size for all of them. A glyph is asked for at `size` and draws to
  * GLYPH_EXTENT of it whatever shape it is, so three buttons in a column do not
- * wear three visibly different icons. Each glyph declares the extent of the
- * shape it draws in its own units and `unit()` scales those units to land on
- * GLYPH_EXTENT, which keeps the numbers inside a glyph readable as proportions
- * of that glyph: the bin is still 13 wide with a lid 1.5 tall.
+ * wear three visibly different icons.
  *
  * The box below is the default rather than the rule. A glyph beside a label
  * takes it; a glyph alone in a square is sized by that square through
@@ -207,165 +201,42 @@ function unit(size: number, natural: number): number {
   return (size * GLYPH_EXTENT) / (GLYPH_BOX * natural);
 }
 
-/**
- * Back: a solid triangle pointing left.
- *
- * Not the "‹" character, a typographic quotation mark that renders at the
- * font's weight rather than the badge's and belongs to no icon set. Every glyph
- * in this language is a filled solid shape.
- */
+/** Back: GlimStone's chevron, pointing against the reading direction. */
 export function Back({ color, size = GLYPH_BOX }: { color: string; size?: number }) {
-  if (useLine()) return <Drawn source={LINE['back']} color={color} size={size} />;
-  // The triangle stands 11 units tall in its own numbers below.
-  const u = unit(size, 11);
   return (
-    <View style={{ width: size, height: size, alignItems: 'center', justifyContent: 'center' }}>
-      {/* An arrow assembled from parts, a rotated square for the head or two
-          bars meeting in a V with a shaft laid on, reads as an assembly at 15
-          points, because the eye sees the seams before it sees the arrow. A
-          triangle has no seams.
-
-          Drawn with a zero-size box and three borders, which is how a solid
-          polygon is made without a polygon primitive: no width or height,
-          transparent top and bottom borders, one coloured right border. The
-          result is a filled triangle rather than a drawn line, so the project's
-          rule against borders, which is about visible edges between surfaces,
-          still holds. */}
-      <View
-        style={{
-          width: 0,
-          height: 0,
-          borderStyle: 'solid',
-          borderTopWidth: 5.5 * u,
-          borderBottomWidth: 5.5 * u,
-          borderRightWidth: 8 * u,
-          borderTopColor: 'transparent',
-          borderBottomColor: 'transparent',
-          borderRightColor: color,
-          // The shape is 8 wide against a 15 box, so it sits 3.5 from either
-          // edge on its own. Nudged left so the point is centred rather than
-          // the bounding box, which would look pushed towards the flat side.
-          marginEnd: 1 * u,
-        }}
-      />
+    <View style={I18nManager.isRTL && styles.mirrored}>
+      {useLine() ? <Drawn source={LINE['back']} color={color} size={size} /> : <Filled name="back" color={color} size={size} />}
     </View>
   );
 }
 
-/**
- * Plus: add something. Two crossed bars.
- *
- * Shorter and thicker than the "+" character, which is the house rule for this
- * mark and for the X (GlimStone's glyph reference, rule 7): a cross drawn to
- * the full grid is long and thin, and looks oversized and weak at once. Ten
- * units of arm against 2.8 of bar reads as a mark.
- */
 export function Plus({ color, size = GLYPH_BOX }: { color: string; size?: number }) {
   if (useLine()) return <Drawn source={LINE['add']} color={color} size={size} />;
-  // The arms span 10 units of this glyph's own grid.
-  const u = unit(size, 10);
-  // Absolutely placed with no insets, so the parent's centring puts them both
-  // in the middle, the construction the gear's teeth use.
-  const bar = { position: 'absolute' as const, backgroundColor: color, borderRadius: 1.4 * u };
-  return (
-    <View style={{ width: size, height: size, alignItems: 'center', justifyContent: 'center' }}>
-      <View style={[bar, { width: 10 * u, height: 2.8 * u }]} />
-      <View style={[bar, { width: 2.8 * u, height: 10 * u }]} />
-    </View>
-  );
+  return <Filled name="add" color={color} size={size} />;
 }
 
-/**
- * Play: start the queue. The Back triangle, pointing the other way.
- *
- * The same numbers and the same construction, a zero-size box with two
- * transparent borders and one coloured one, because two separate drawings of
- * one shape drift apart the moment either is touched. Only the coloured edge
- * and the nudge change sides.
- */
+/** Play: start the queue. */
 export function Play({ color, size = GLYPH_BOX }: { color: string; size?: number }) {
   if (useLine()) return <Drawn source={LINE['play']} color={color} size={size} />;
-  // The triangle stands 11 units tall, as Back's does.
-  const u = unit(size, 11);
-  return (
-    <View style={{ width: size, height: size, alignItems: 'center', justifyContent: 'center' }}>
-      <View
-        style={{
-          width: 0,
-          height: 0,
-          borderStyle: 'solid',
-          borderTopWidth: 5.5 * u,
-          borderBottomWidth: 5.5 * u,
-          borderLeftWidth: 8 * u,
-          borderTopColor: 'transparent',
-          borderBottomColor: 'transparent',
-          borderLeftColor: color,
-          // Nudged so the point is centred rather than the bounding box, which
-          // would look pushed towards the flat side.
-          marginStart: 1 * u,
-        }}
-      />
-    </View>
-  );
+  return <Filled name="play" color={color} size={size} />;
 }
 
 /**
- * Stop: halt the queue. A filled square, the shared assortment's own answer for
- * "stop, abort".
+ * Stop: halt the queue.
  *
- * One of these is on screen at a time. The queue badge shows the offer that is
- * not already true, a triangle while the queue is halted and a square while it
- * runs, so the change is what tells them apart and the accessible label says
- * which in words.
- *
- * The language's pair rule does not apply here. It governs a two-option pair
- * drawn side by side with only the active one filled, where the silhouettes
- * carry the whole difference and a round shape against an angular one is the
- * pairing that survives 16 points; a play triangle beside a stop square is
- * named there as the failure of that test. If this control is ever rebuilt as
- * such a pair, the second segment needs a different silhouette, a power ring
- * against this triangle, rather than this square moved into it.
+ * One of Play and Stop is on screen at a time. The queue badge shows the offer
+ * that is not already true, a triangle while the queue is halted and a square
+ * while it runs, and the accessible label says which in words.
  */
 export function Stop({ color, size = GLYPH_BOX }: { color: string; size?: number }) {
   if (useLine()) return <Drawn source={LINE['stop']} color={color} size={size} />;
-  // A square is as tall as it is wide, so its own grid is its extent.
-  const u = unit(size, 10);
-  return (
-    <View style={{ width: size, height: size, alignItems: 'center', justifyContent: 'center' }}>
-      <View style={{ width: 10 * u, height: 10 * u, backgroundColor: color, borderRadius: 1.2 * u }} />
-    </View>
-  );
+  return <Filled name="stop" color={color} size={size} />;
 }
 
-/** Paste: a clipboard with its clip. Two filled rectangles and a bar, which is
- *  all a clipboard is at this size. */
+/** Paste: a clipboard with its clip. */
 export function Paste({ color, size = GLYPH_BOX }: { color: string; size?: number }) {
   if (useLine()) return <Drawn source={LINE['paste']} color={color} size={size} />;
-  // Clip (2.6) plus board (12) less their overlap (1) = 13.6 units tall.
-  const u = unit(size, 13.6);
-  return (
-    <View style={{ width: size, height: size, alignItems: 'center', justifyContent: 'center' }}>
-      {/* The clip, overlapping the board's top edge. */}
-      <View
-        style={{
-          width: 6 * u,
-          height: 2.6 * u,
-          backgroundColor: color,
-          borderRadius: 0.8 * u,
-          marginBottom: -1 * u,
-          zIndex: 1,
-        }}
-      />
-      <View
-        style={{
-          width: 11 * u,
-          height: 12 * u,
-          backgroundColor: color,
-          borderRadius: 1.6 * u,
-        }}
-      />
-    </View>
-  );
+  return <Filled name="paste" color={color} size={size} />;
 }
 
 /** Remove with its files, the web interface's IconTrashFiles. */
@@ -381,83 +252,14 @@ export function Connect({ color, size = GLYPH_BOX }: { color: string; size?: num
   return <Drawn source={require('../../assets/link.png')} color={color} size={size} />;
 }
 
-/** Scan: the four corner marks of a viewfinder. Nothing in the middle, because
- *  what goes in the middle is the thing being scanned. */
+/** Scan: a QR code, the mark BombVault's app scans with too. */
 export function Scan({ color, size = GLYPH_BOX }: { color: string; size?: number }) {
-  // The corner marks are pinned to the edges of their frame, so this one is
-  // sized by shrinking the frame rather than by scaling numbers inside it. The
-  // same GLYPH_EXTENT either way, reached the only way an edge-anchored shape
-  // can reach it.
-  const frame = (size * GLYPH_EXTENT) / GLYPH_BOX;
-  const u = frame / 15;
-  const arm = { position: 'absolute' as const, backgroundColor: color };
-  const ecke = (oben: boolean, links: boolean) => (
-    <>
-      <View
-        style={{
-          ...arm,
-          width: 5 * u,
-          height: 1.8 * u,
-          borderRadius: 0.9 * u,
-          [oben ? 'top' : 'bottom']: 0,
-          [links ? 'left' : 'right']: 0,
-        }}
-      />
-      <View
-        style={{
-          ...arm,
-          width: 1.8 * u,
-          height: 5 * u,
-          borderRadius: 0.9 * u,
-          [oben ? 'top' : 'bottom']: 0,
-          [links ? 'left' : 'right']: 0,
-        }}
-      />
-    </>
-  );
-  return (
-    // Outer box keeps the asked-for size so this glyph aligns with the others
-    // in a row; the inner frame is what the marks are pinned to.
-    <View style={{ width: size, height: size, alignItems: 'center', justifyContent: 'center' }}>
-      <View style={{ width: frame, height: frame }}>
-        {ecke(true, true)}
-        {ecke(true, false)}
-        {ecke(false, true)}
-        {ecke(false, false)}
-      </View>
-    </View>
-  );
+  return <Filled name="scan" color={color} size={size} />;
 }
 
-/** A waste bin: handle, lid and a solid body. */
 export function Trash({ color, size = GLYPH_BOX }: { color: string; size?: number }) {
   if (useLine()) return <Drawn source={LINE['trash']} color={color} size={size} />;
-  // Handle (1.5+0.5), lid (1.5), gap (1) and body (9.5) = 14 units tall.
-  const u = unit(size, 14);
-  return (
-    <View style={{ width: size, height: size, alignItems: 'center', justifyContent: 'center' }}>
-      {/* handle */}
-      <View style={{ width: 5 * u, height: 1.5 * u, backgroundColor: color, marginBottom: 0.5 * u }} />
-      {/* lid */}
-      <View style={{ width: 13 * u, height: 1.5 * u, backgroundColor: color }} />
-      {/* A solid body: three uprights and a base is what a stroked bin glyph
-          draws, and a line-drawn glyph among filled badges is what the icon
-          rule rules out. The slots are gone rather than faked, because React
-          Native cannot punch a hole and a slot painted in the background colour
-          is wrong the moment the badge sits on a different surface. A bin at
-          15px reads from its silhouette. */}
-      <View
-        style={{
-          width: 10 * u,
-          height: 9.5 * u,
-          marginTop: 1 * u,
-          backgroundColor: color,
-          borderBottomLeftRadius: 1.5 * u,
-          borderBottomRightRadius: 1.5 * u,
-        }}
-      />
-    </View>
-  );
+  return <Filled name="trash" color={color} size={size} />;
 }
 
 /**
@@ -486,6 +288,16 @@ function Drawn({ source, color, size }: { source: number; color: string; size: n
   return (
     <View style={{ width: size, height: size, alignItems: 'center', justifyContent: 'center' }}>
       <Tinted source={source} color={color} style={{ width: frame, height: frame }} />
+    </View>
+  );
+}
+
+/** A filled glyph from GlimStone's paths, its ink reaching GLYPH_EXTENT like a
+ *  Drawn one's. */
+function Filled({ name, color, size }: { name: GlyphName; color: string; size: number }) {
+  return (
+    <View style={{ width: size, height: size, alignItems: 'center', justifyContent: 'center' }}>
+      <Glyph name={name} color={color} size={(size * GLYPH_EXTENT) / GLYPH_BOX} tight />
     </View>
   );
 }
@@ -641,10 +453,10 @@ export function SpeedLimit({ color, size = GLYPH_BOX }: { color: string; size?: 
 /** Plus without its upright, for a count that steps down. */
 export function Minus({ color, size = GLYPH_BOX }: { color: string; size?: number }) {
   if (useLine()) return <Drawn source={LINE['minus']} color={color} size={size} />;
-  const u = unit(size, 10);
+  const u = unit(size, 14);
   return (
     <View style={{ width: size, height: size, alignItems: 'center', justifyContent: 'center' }}>
-      <View style={{ width: 10 * u, height: 2.8 * u, borderRadius: 1.4 * u, backgroundColor: color }} />
+      <View style={{ width: 14 * u, height: 2.5 * u, borderRadius: 1.25 * u, backgroundColor: color }} />
     </View>
   );
 }
@@ -690,35 +502,14 @@ export function Save({ color, size = GLYPH_BOX }: { color: string; size?: number
   return <Drawn source={require('../../assets/save.png')} color={color} size={size} />;
 }
 
-/**
- * Disable and enable: the power mark, a ring open at the top with a stem
- * through the opening, the glyph the web interface puts on the same two verbs.
- *
- * `hole` paints the ring's inside and its opening, for the reason Gear gives.
- */
-export function Power({ color, hole, size = GLYPH_BOX }: { color: string; hole: string; size?: number }) {
+/** Disable and enable, the glyph the web interface puts on the same two verbs. */
+export function Power({ color, size = GLYPH_BOX }: { color: string; size?: number }) {
   if (useLine()) return <Drawn source={LINE['power']} color={color} size={size} />;
-  const u = unit(size, 15);
-  const at = (left: number, top: number, width: number, height: number) => ({
-    position: 'absolute' as const,
-    left: left * u,
-    top: top * u,
-    width: width * u,
-    height: height * u,
-  });
-  return (
-    <View style={{ width: size, height: size, alignItems: 'center', justifyContent: 'center' }}>
-      <View style={{ width: 15 * u, height: 15 * u }}>
-        <View style={[at(1, 2, 13, 13), { borderRadius: 6.5 * u, backgroundColor: color }]} />
-        <View style={[at(4, 5, 7, 7), { borderRadius: 3.5 * u, backgroundColor: hole }]} />
-        <View style={[at(5, 1, 5, 6), { backgroundColor: hole }]} />
-        <View style={[at(6.25, 0, 2.5, 8), { borderRadius: 1.25 * u, backgroundColor: color }]} />
-      </View>
-    </View>
-  );
+  return <Filled name="power" color={color} size={size} />;
 }
 
 const styles = StyleSheet.create({
+  mirrored: { transform: [{ scaleX: -1 }] },
   badge: {
     width: BADGE,
     height: BADGE,
@@ -871,98 +662,25 @@ export function FirefoxMark() {
   return <Image source={require('../../assets/firefox-mark.png')} style={styles.fill} resizeMode="contain" />;
 }
 
-/**
- * Cross: close, cancel, the way out of a window. The Plus turned a quarter,
- * built the same way from two filled bars, so the two marks match.
- */
+/** Cross: close, cancel, the way out of a window. */
 export function Cross({ color, size = GLYPH_BOX }: { color: string; size?: number }) {
   if (useLine()) return <Drawn source={LINE['close']} color={color} size={size} />;
-  // Turned 45 degrees, the 10-unit arms reach about 9 units each way.
-  const u = unit(size, 9);
-  const bar = { position: 'absolute' as const, backgroundColor: color, borderRadius: 1.4 * u };
-  return (
-    <View style={{ width: size, height: size, alignItems: 'center', justifyContent: 'center' }}>
-      <View style={{ width: 10 * u, height: 10 * u, alignItems: 'center', justifyContent: 'center', transform: [{ rotate: '45deg' }] }}>
-        <View style={[bar, { width: 10 * u, height: 2.8 * u }]} />
-        <View style={[bar, { width: 2.8 * u, height: 10 * u }]} />
-      </View>
-    </View>
-  );
+  return <Filled name="close" color={color} size={size} />;
 }
 
-/**
- * Check: done, confirmed. Two filled bars forming an L, turned an eighth
- * backwards, which is a check with real geometry rather than a thick stroke.
- */
 export function Check({ color, size = GLYPH_BOX }: { color: string; size?: number }) {
   if (useLine()) return <Drawn source={LINE['check']} color={color} size={size} />;
-  // The L is 11 across and 6 up; turned, it spans about 11.8 by 8.2 units, and
-  // the width is what fills the box.
-  const u = unit(size, 11.8);
-  const t = 2.8 * u;
-  return (
-    <View style={{ width: size, height: size, alignItems: 'center', justifyContent: 'center' }}>
-      <View
-        style={{
-          width: 11 * u,
-          height: 6 * u,
-          // The turned L sits low in its own box, so it is lifted back to the
-          // middle of the glyph's.
-          marginTop: -2.2 * u,
-          transform: [{ rotate: '-45deg' }],
-        }}
-      >
-        <View style={{ position: 'absolute', start: 0, top: 0, bottom: 0, width: t, backgroundColor: color, borderRadius: 1.2 * u }} />
-        <View style={{ position: 'absolute', start: 0, end: 0, bottom: 0, height: t, backgroundColor: color, borderRadius: 1.2 * u }} />
-      </View>
-    </View>
-  );
+  return <Filled name="check" color={color} size={size} />;
 }
 
-/**
- * Folder: a tab and a body, which is all a folder is at this size.
- *
- * The empty package list's mark. A muted glyph at reduced opacity says what
- * would be there, and the words underneath say why it is not.
- */
+/** Folder: a file from the phone's storage. */
 export function Folder({ color, size = GLYPH_BOX }: { color: string; size?: number }) {
   if (useLine()) return <Drawn source={LINE['folder']} color={color} size={size} />;
-  // Wider than it is tall (13 across against 2 + 9 less their 0.6 overlap), so
-  // the width fills the box.
-  const u = unit(size, 13);
-  return (
-    <View style={{ width: size, height: size, alignItems: 'center', justifyContent: 'center' }}>
-      <View style={{ width: 13 * u }}>
-        <View
-          style={{
-            width: 6 * u,
-            height: 2 * u,
-            marginBottom: -0.6 * u,
-            backgroundColor: color,
-            borderTopLeftRadius: 0.8 * u,
-            borderTopRightRadius: 0.8 * u,
-          }}
-        />
-        <View style={{ width: 13 * u, height: 9 * u, backgroundColor: color, borderRadius: 1.4 * u }} />
-      </View>
-    </View>
-  );
+  return <Filled name="folder" color={color} size={size} />;
 }
 
-/**
- * More: three dots in a row, the mark of a menu that holds what the row has
- * no badge for. The web draws the same meaning as IconMore.
- */
+/** More: the mark of a menu that holds what the row has no badge for. */
 export function More({ color, size = GLYPH_BOX }: { color: string; size?: number }) {
   if (useLine()) return <Drawn source={LINE['more']} color={color} size={size} />;
-  // Three dots of 3 with gaps of 2.5 span 14 units.
-  const u = unit(size, 14);
-  const dot = { width: 3 * u, height: 3 * u, borderRadius: 1.5 * u, backgroundColor: color };
-  return (
-    <View style={{ width: size, height: size, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 2.5 * u }}>
-      <View style={dot} />
-      <View style={dot} />
-      <View style={dot} />
-    </View>
-  );
+  return <Filled name="more" color={color} size={size} />;
 }

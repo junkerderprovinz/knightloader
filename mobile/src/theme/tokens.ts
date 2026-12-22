@@ -288,7 +288,8 @@ export type Brand =
   | 'opera'
   | 'vivaldi'
   | 'firefox'
-  | 'parleyport';
+  | 'parleyport'
+  | 'docs';
 
 /**
  * Each brand's true colour and the ink measured on it. The same in both themes,
@@ -318,6 +319,8 @@ export const BRAND: Record<Brand, { fill: string; ink: string }> = {
   firefox: { fill: '#ff7139', ink: '#ffffff' },
   // ParleyPort's gold, which is KnightLoader's.
   parleyport: { fill: '#e6bc59', ink: '#161616' },
+  // The README's documentation button.
+  docs: { fill: '#ffdd00', ink: '#161616' },
 };
 
 /**

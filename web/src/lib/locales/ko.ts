@@ -4521,6 +4521,7 @@ export const ko: Dict = {
   'whatsnew.change.moreHosters': 'KnightLoader가 4shared, pCloud, Filemail, ModDB, Nexus Mods 등 더 많은 파일 호스터에서 직접 다운로드합니다.',
   'whatsnew.change.debridFallback': 'KnightLoader에 클라이언트가 없는 호스터의 링크는 이를 지원하는 debrid 서비스로 가고, 아무도 받을 수 없는 링크는 이유를 알려 줍니다. KnightLoader는 이제 Java가 필요 없어서 차지하는 공간이 줄었습니다.',
   'whatsnew.change.phoneWindow': 'Android 앱은 로그인 비밀번호가 있는 그룹의 다른 인스턴스를 창에서 엽니다.',
+  'whatsnew.change.phoneBackups': 'Android 앱은 일정에 따라 휴대폰에서 고른 폴더에 설정을 백업합니다.',
   'whatsnew.change.askAgain': '무언가를 제거하는 버튼은 버튼 자체가 묻습니다. 두 번째로 누르면 실행되고 창은 열리지 않습니다.',
   'whatsnew.change.removeFiles': '다운로드를 뺄 때 KnightLoader가 먼저 파일이 아직 있는지 확인합니다. 있으면 파일도 지울지 직접 고릅니다. 없으면 행이 바로 사라지고, 실행 취소할 수 있습니다.',
   'whatsnew.change.noticesDismiss': '도움말은 X로 닫을 수 있고, 설정의 “{name}”에서 다시 불러올 수 있습니다.',

@@ -4534,6 +4534,7 @@ export const hu: Dict = {
   'whatsnew.change.moreHosters': 'A KnightLoader további fájltárhelyekről is maga tölt le, köztük a 4shared, a pCloud, a Filemail, a ModDB és a Nexus Mods oldaláról.',
   'whatsnew.change.debridFallback': 'Azoknak a tárhelyeknek a linkjei, amelyekhez a KnightLoadernek nincs kliense, egy őket támogató debrid szolgáltatáshoz kerülnek, és az a link, amelyet semmi nem tud átvenni, megmondja, miért. A KnightLoadernek már nincs szüksége Javára, így kevesebb helyet foglal.',
   'whatsnew.change.phoneWindow': 'Az Android-alkalmazás ablakban nyitja meg a csoport egy másik példányát, ha annak van bejelentkezési jelszava.',
+  'whatsnew.change.phoneBackups': 'Az Android-alkalmazás ütemezve menti a beállításait a telefon egy általad választott mappájába.',
   'whatsnew.change.askAgain': 'Az eltávolító gombok maguk kérdeznek rá. A második megnyomás hajtja végre, és nem nyílik ablak.',
   'whatsnew.change.removeFiles': 'Letöltés eltávolításakor a KnightLoader először megnézi, megvannak-e még a fájljai. Ha igen, te döntöd el, hogy azok is törlődjenek-e. Ha nem, a sor azonnal eltűnik, és visszavonhatod.',
   'whatsnew.change.noticesDismiss': 'A tippek egy X-szel bezárhatók, a beállításokban a „{name}” visszahozza őket.',

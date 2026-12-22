@@ -26,6 +26,10 @@ describe('splitPhrase', () => {
     expect(splitPhrase(WORDS.join('; '))).toEqual(WORDS);
   });
 
+  it('leaves out the relay address a phrase is copied with', () => {
+    expect(splitPhrase(`${WORDS.join(' ')}\nwss://relay.example.com/relay/connect`)).toEqual(WORDS);
+  });
+
   it('lowers the case and ignores space around the phrase', () => {
     expect(splitPhrase(`  ${WORDS.join(' ').toUpperCase()}  \n`)).toEqual(WORDS);
   });

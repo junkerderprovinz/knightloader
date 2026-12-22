@@ -4735,6 +4735,7 @@ export const en = {
   'whatsnew.change.moreHosters': 'KnightLoader downloads from more file hosters itself, among them 4shared, pCloud, Filemail, ModDB and Nexus Mods.',
   'whatsnew.change.debridFallback': 'Links from hosters KnightLoader has no client for go to a debrid service that carries them, and a link nothing can take says why. KnightLoader no longer needs Java, so it takes less room.',
   'whatsnew.change.phoneWindow': 'The Android app opens another instance of the group in a window, as long as that instance has a sign-in password.',
+  'whatsnew.change.phoneBackups': 'The Android app backs up its settings on a schedule, to a folder you pick on the phone.',
   'whatsnew.change.askAgain': 'Buttons that remove something ask on themselves. The second press does it, and no window opens.',
   'whatsnew.change.removeFiles': 'Removing a download checks first whether its files are still there. If they are, you choose whether they go too. If not, the row goes at once and you can undo it.',
   'whatsnew.change.noticesDismiss': 'Hints close with a cross, and "{name}" in the settings brings them back.',

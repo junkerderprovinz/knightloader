@@ -4529,6 +4529,7 @@ export const is: Dict = {
   'whatsnew.change.moreHosters': 'KnightLoader sækir sjálft frá fleiri skráahýsingum, meðal annars 4shared, pCloud, Filemail, ModDB og Nexus Mods.',
   'whatsnew.change.debridFallback': 'Tenglar frá hýsingum sem KnightLoader er ekki með biðlara fyrir fara til debrid-þjónustu sem styður þær, og tengill sem ekkert getur tekið segir hvers vegna. KnightLoader þarf ekki lengur Java og tekur því minna pláss.',
   'whatsnew.change.phoneWindow': 'Android-forritið opnar annað tilvik hópsins í glugga, svo lengi sem það tilvik er með innskráningarlykilorð.',
+  'whatsnew.change.phoneBackups': 'Android-forritið afritar stillingar sínar samkvæmt áætlun í möppu á símanum sem þú velur.',
   'whatsnew.change.askAgain': 'Hnappar sem fjarlægja eitthvað spyrja sjálfir. Seinni smellurinn gerir það og enginn gluggi opnast.',
   'whatsnew.change.removeFiles': 'Þegar þú fjarlægir niðurhal athugar KnightLoader fyrst hvort skrárnar séu enn til staðar. Ef svo er velur þú hvort þeim er líka eytt. Ef ekki hverfur röðin strax og þú getur afturkallað það.',
   'whatsnew.change.noticesDismiss': 'Ábendingum er lokað með krossi og „{name}“ í stillingunum sækir þær aftur.',

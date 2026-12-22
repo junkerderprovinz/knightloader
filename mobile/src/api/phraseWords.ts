@@ -8,7 +8,8 @@ import { WORDS } from './wordlist';
 const KNOWN = new Set(WORDS);
 
 /** splitPhrase returns the words in text, lower case, without the list
- *  numbers and punctuation around them, so "1. orbit," reads as "orbit". */
+ *  numbers and punctuation around them, so "1. orbit," reads as "orbit", and
+ *  without the relay address an instance copies with them. */
 export function splitPhrase(text: string): string[] {
   return text
     .toLowerCase()
@@ -16,7 +17,7 @@ export function splitPhrase(text: string): string[] {
     // Latin letters are enough: every word on the list is plain a to z, and an
     // accented one is kept whole so the error can name it as typed.
     .map((w) => w.replace(/^[^a-zÀ-ɏ]+|[^a-zÀ-ɏ]+$/g, ''))
-    .filter(Boolean);
+    .filter((w) => w !== '' && !w.includes('://'));
 }
 
 export interface PhraseCheck {

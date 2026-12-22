@@ -58,12 +58,10 @@ phone (`src/api/seedphrase.ts`), which derives the same group key the
 instances derive, and the app dials the same relay they dial. The default
 relay's address is compiled in (`DEFAULT_RELAY_URL`), which is what keeps a
 phrase to twelve words instead of a URL plus a key. A group on a self-hosted
-relay reaches the app through the QR code: an instance on its own relay puts
-that relay's address on a second line under the words (`relay.PairingCode`),
-and `src/api/pairingCode.ts` reads it back and takes it only at a `wss://`
-address. The scan fills the Relay field under the words, which can also be
-typed: empty is the default relay, and an `https://` or `wss://` address is
-dialled as the browser extension dials it (`relayAddress`).
+relay reaches the app through the QR code or the copied phrase: an instance on
+its own relay puts that relay's address on a second line under the words
+(`relay.PairingCode`), and `src/api/pairingCode.ts` reads it back and takes it
+only at a `wss://` address. Words without an address search the default relay.
 
 From there every screen makes ordinary calls, and `src/api/client.ts`'s
 `request()` sends each one as a relay frame.
@@ -123,7 +121,7 @@ the app opens it.
 
 The app follows the device's own language setting by default
 (`expo-localization`'s `getLocales()`), picking the first one it has a
-translation for and falling back to English. Settings → Language can
+translation for and falling back to English. Settings → General → Language can
 override that with a specific one instead (stored in `AsyncStorage`, a
 plain preference, unlike the connections list's own OS-keychain storage);
 picking "Automatic" there clears the override and goes back to following

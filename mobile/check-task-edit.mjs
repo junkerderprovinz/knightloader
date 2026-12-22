@@ -67,16 +67,15 @@ const view = {
   '../i18n/I18nContext': { useT: () => ({ t }) },
   '../theme/AppearanceContext': { useAppearance: () => ({ c: {}, corners: {} }) },
   '../theme/layout': { useScreenTop: () => 56 },
-  '../theme/MotionContext': { useMotion: () => ({ motion: 'off' }) },
   '../theme/light': { selection: () => ({ fill: {}, ink: '' }) },
   '../theme/tokens': { TYPE: {} },
 };
 const edit = compile(join(here, 'src', 'components', 'TaskEdit.tsx'), {
   ...view,
-  './glim': { GlimButton: 'GlimButton', NotchCard: 'NotchCard', WellSelector: 'WellSelector' },
+  './glim': { GlimButton: 'GlimButton', WellSelector: 'WellSelector' },
   './IconBadge': { Check: 'Check', Cross: 'Cross' },
   './InfoTip': { InfoTip: 'InfoTip' },
-  './Moving': { NoArrival: 'NoArrival' },
+  './Sheet': { Sheet: 'Sheet' },
   './Text': { Text: 'Text', TextInput: 'TextInput' },
 });
 
@@ -101,6 +100,8 @@ async function open(target, packages = ['Batch', 'Other']) {
       await w.settle();
     },
     well: () => of('WellSelector'),
+    sheet: () => of('Sheet'),
+    cancel: () => of('GlimButton', t('edit.cancel')),
     chips: () => w.shown().elements.filter((e) => e.type === edit.PickChips).map((e) => e.props.values),
     save: async () => {
       calls = [];
@@ -109,6 +110,18 @@ async function open(target, packages = ['Batch', 'Other']) {
     },
     words: () => w.shown().words.join(' '),
   };
+}
+
+{
+  const w = await open({ kind: 'link', task: task('a') });
+  expect('an untouched editor closes like any sheet', [w.sheet().held, w.cancel().ask], [false, undefined]);
+  await w.type('edit.comment', 'later');
+  expect('with something typed a tap beside it or a pull keeps it open', w.sheet().held, true);
+  expect('and Cancel asks before it throws the edits away', w.cancel().ask, t('ask.discard'));
+  await w.type('edit.comment', '');
+  expect('typed back to how it opened, it closes freely again', [w.sheet().held, w.cancel().ask], [false, undefined]);
+  await w.type('edit.password', 'secret');
+  expect('a password typed counts as an edit', w.sheet().held, true);
 }
 
 {

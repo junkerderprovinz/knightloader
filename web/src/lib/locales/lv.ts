@@ -4524,6 +4524,7 @@ export const lv: Dict = {
   'whatsnew.change.moreHosters': 'KnightLoader pats lejupielādē no vēl vairāk failu mitinātājiem, to vidū 4shared, pCloud, Filemail, ModDB un Nexus Mods.',
   'whatsnew.change.debridFallback': 'Saites no hostingiem, kuriem KnightLoader nav klienta, nonāk pie debrid pakalpojuma, kas tos atbalsta, un saite, ko nekas nevar paņemt, pasaka iemeslu. KnightLoader vairs nevajag Java, tāpēc tas aizņem mazāk vietas.',
   'whatsnew.change.phoneWindow': 'Android lietotne atver citu grupas instanci logā, ja šai instancei ir pieteikšanās parole.',
+  'whatsnew.change.phoneBackups': 'Android lietotne pēc grafika dublē savus iestatījumus tālruņa mapē, kuru tu izvēlies.',
   'whatsnew.change.askAgain': 'Pogas, kas kaut ko noņem, pajautā pašas. To izdara otrais spiediens, un logs neatveras.',
   'whatsnew.change.removeFiles': 'Noņemot lejupielādi, KnightLoader vispirms pārbauda, vai tās faili vēl ir. Ja ir, tu izvēlies, vai dzēst arī tos. Ja nav, rinda pazūd uzreiz, un to var atsaukt.',
   'whatsnew.change.noticesDismiss': 'Padomi aizveras ar krustiņu, un „{name}“ iestatījumos tos atgriež.',

@@ -36,7 +36,7 @@ const {
   parseSearch,
 } = await load('api', 'narrowing.ts');
 const { heldOf, heldReason, originWord, restoreWord, skippedReason } = await load('api', 'notAdded.ts');
-const { amountIn, bytesOf, countOf, stepCount, unitFor } = await load('components', 'limitForm.ts');
+const { amountIn, bytesOf, countOf, fitsAmount, fitsCount, stepCount, unitFor } = await load('components', 'limitForm.ts');
 const { rateText, sizeText } = await load('api', 'sizeText.ts');
 
 const problems = [];
@@ -236,6 +236,18 @@ expect('the collector filters are the web list', COLLECTOR_FILTERS, listOf('COLL
   expect('the count stops at one', stepCount(1, -1), 1);
   expect('a typed count is held to the bounds', countOf('100'), 64);
   expect('a count is a whole number', countOf('2.5'), null);
+
+  // What a field takes while somebody types: a letter is refused on the spot,
+  // and a field may stand empty or half typed on the way to an amount.
+  expect('an amount field refuses a letter', fitsAmount('2a'), false);
+  expect('an amount field takes a decimal comma', fitsAmount('1,'), true);
+  expect('an amount field may stand empty', fitsAmount(''), true);
+  expect('an amount field refuses a second separator', fitsAmount('1.5.'), false);
+  expect('an amount field refuses a minus', fitsAmount('-1'), false);
+  expect('a count field takes digits', fitsCount('12'), true);
+  expect('a count field refuses a letter', fitsCount('1x'), false);
+  expect('a count field refuses a separator', fitsCount('2.'), false);
+  expect('a count field may stand empty', fitsCount(''), true);
 
   // The bounds are the settings document's, which the server clamps to.
   const go = readFileSync(join(here, '..', 'internal', 'settings', 'settings_queue.go'), 'utf8');
