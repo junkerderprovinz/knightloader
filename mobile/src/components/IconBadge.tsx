@@ -252,52 +252,9 @@ export function Connect({ color, size = GLYPH_BOX }: { color: string; size?: num
   return <Drawn source={require('../../assets/link.png')} color={color} size={size} />;
 }
 
-/** Scan: the four corner marks of a viewfinder. Nothing in the middle, because
- *  what goes in the middle is the thing being scanned. */
+/** Scan: a QR code, the mark BombVault's app scans with too. */
 export function Scan({ color, size = GLYPH_BOX }: { color: string; size?: number }) {
-  // The corner marks are pinned to the edges of their frame, so this one is
-  // sized by shrinking the frame rather than by scaling numbers inside it. The
-  // same GLYPH_EXTENT either way, reached the only way an edge-anchored shape
-  // can reach it.
-  const frame = (size * GLYPH_EXTENT) / GLYPH_BOX;
-  const u = frame / 15;
-  const arm = { position: 'absolute' as const, backgroundColor: color };
-  const ecke = (oben: boolean, links: boolean) => (
-    <>
-      <View
-        style={{
-          ...arm,
-          width: 5 * u,
-          height: 1.8 * u,
-          borderRadius: 0.9 * u,
-          [oben ? 'top' : 'bottom']: 0,
-          [links ? 'left' : 'right']: 0,
-        }}
-      />
-      <View
-        style={{
-          ...arm,
-          width: 1.8 * u,
-          height: 5 * u,
-          borderRadius: 0.9 * u,
-          [oben ? 'top' : 'bottom']: 0,
-          [links ? 'left' : 'right']: 0,
-        }}
-      />
-    </>
-  );
-  return (
-    // Outer box keeps the asked-for size so this glyph aligns with the others
-    // in a row; the inner frame is what the marks are pinned to.
-    <View style={{ width: size, height: size, alignItems: 'center', justifyContent: 'center' }}>
-      <View style={{ width: frame, height: frame }}>
-        {ecke(true, true)}
-        {ecke(true, false)}
-        {ecke(false, true)}
-        {ecke(false, false)}
-      </View>
-    </View>
-  );
+  return <Filled name="scan" color={color} size={size} />;
 }
 
 export function Trash({ color, size = GLYPH_BOX }: { color: string; size?: number }) {

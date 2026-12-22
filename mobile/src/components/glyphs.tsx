@@ -199,6 +199,10 @@ const DRAWINGS = {
     ink: [0, 1.5, 14, 11.25],
     filled: [{ kind: 'path', d: 'M1 1.5H3.25C4.63 1.5 5.77 2.19 6.25 3.25V12.75C5.6 11.93 4.55 11.5 3.25 11.5H1A1 1 0 0 1 0 10.5V2.5A1 1 0 0 1 1 1.5ZM2.25 4.25a.75.75 0 0 0 0 1.5H4a.75.75 0 0 0 0-1.5H2.25ZM2.25 7.25a.75.75 0 0 0 0 1.5H4a.75.75 0 0 0 0-1.5H2.25ZM13 1.5H10.75C9.37 1.5 8.23 2.19 7.75 3.25V12.75C8.4 11.93 9.45 11.5 10.75 11.5H13A1 1 0 0 0 14 10.5V2.5A1 1 0 0 0 13 1.5ZM10 4.25a.75.75 0 0 0 0 1.5h1.75a.75.75 0 0 0 0-1.5H10ZM10 7.25a.75.75 0 0 0 0 1.5h1.75a.75.75 0 0 0 0-1.5H10Z', fillRule: 'evenodd' }],
   },
+  scan: {
+    ink: [0, 0, 14, 14],
+    filled: [{ kind: 'path', d: 'M0 0h6v6h-6ZM1.5 1.5v3h3v-3ZM2.5 2.5h1v1h-1ZM8 0h6v6h-6ZM9.5 1.5v3h3v-3ZM10.5 2.5h1v1h-1ZM0 8h6v6h-6ZM1.5 9.5v3h3v-3ZM2.5 10.5h1v1h-1ZM8 8h2v2h-2ZM12 8h2v2h-2ZM10 10h2v2h-2ZM8 12h2v2h-2ZM12 12h2v2h-2Z', fillRule: 'evenodd' }],
+  },
 } satisfies Record<string, Drawing>;
 
 export type GlyphName = keyof typeof DRAWINGS;
