@@ -79,7 +79,7 @@ expect('the captcha tab from the overview opens the list over its instance', nam
 expect('the settings belong to no tab', r.tabOf('Settings'), null);
 
 state = start({ index: 1, routes: [{ name: 'Connections' }, { name: 'Settings' }] });
-state = act(state, StackActions.push('Settings', { page: r.SETTINGS_PAGES[0] }));
+state = act(state, StackActions.push('Settings', { page: r.SETTINGS_GROUPS[0].pages[0] }));
 expect('a settings page opens over the more page', names(state), ['Connections', 'Settings', 'Settings']);
 state = act(state, CommonActions.goBack());
 expect('Back from a settings page lands on the more page', [names(state), state.routes.at(-1).params?.page], [['Connections', 'Settings'], undefined]);

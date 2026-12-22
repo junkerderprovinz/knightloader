@@ -196,7 +196,7 @@ does an instance outside the fortress: one on a version before 3.1.7, one that
 left it with **Leave fortress**, or one that enters the words after an
 instance was removed. The name is whatever the device announced, so compare
 the key instead: every device shows its own in the same four groups, an
-instance on its Pairing card, the Android app under Settings, This device,
+instance on its Pairing card, the Android app under Settings, Pairing,
 and the extension on its options page under Group. Without a login password
 anyone who opens the page can approve. The approval, or **Refuse**, reaches
 the other instances of the group, so one decision is enough. The device itself says that it waits and where to

@@ -1035,7 +1035,8 @@ const NEAR_BLACK = 0.3;
  * line on a card is the same size. An (i) sits beside the name, where it takes
  * no room from the second line, and a tap on it opens the bubble and not the
  * button. A button without `onPress` is one still to come, quiet, with `soon`
- * as its second line.
+ * as its second line. While `busy` the mark gives way to a spinner and a tap
+ * does nothing.
  */
 export function ReadmeButton({
   brand,
@@ -1047,6 +1048,7 @@ export function ReadmeButton({
   hue,
   hint,
   soon,
+  busy,
 }: {
   brand: Brand | 'house';
   /** The name, and the accessible name where `art` draws the words. */
@@ -1062,6 +1064,7 @@ export function ReadmeButton({
   hue?: number;
   hint?: string;
   soon?: string;
+  busy?: boolean;
 }) {
   const { c, dark, accent, accentContrast, corners, hueAt, rainbow } = useAppearance();
   let rest: string;
@@ -1083,6 +1086,7 @@ export function ReadmeButton({
     ({ fill, ink } = BRAND[brand]);
     rest = {
       coffee: c.brandCoffee,
+      docs: c.brandCoffee,
       bitcoin: c.brandBitcoin,
       paypal: c.brandPaypal,
       github: c.brandGithub,
@@ -1110,14 +1114,14 @@ export function ReadmeButton({
   const quiet = !onPress;
   const words = lit ? ink : quiet ? c.textMuted : c.text;
   const second = quiet ? soon : sub;
-  const drawn = mark({ mark: lit ? ink : rest, words, lit });
+  const drawn = busy ? <ActivityIndicator color={rest} /> : mark({ mark: lit ? ink : rest, words, lit });
   // Pressable is not an Animated component, so the scale sits on a view of its
   // own.
   return (
     <Animated.View style={{ transform: [{ scale: press.scale }] }}>
       <Pressable
         onPress={onPress}
-        disabled={quiet}
+        disabled={quiet || busy}
         onPressIn={() => {
           setLit(true);
           press.onPressIn();
@@ -1128,7 +1132,7 @@ export function ReadmeButton({
         }}
         accessibilityRole="button"
         accessibilityLabel={second ? `${label} ${second}` : label}
-        accessibilityState={{ disabled: quiet }}
+        accessibilityState={{ disabled: quiet || !!busy, busy }}
         style={[
           styles.readme,
           { backgroundColor: lit ? fill : c.surface2, ...corners.pill },

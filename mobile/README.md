@@ -121,7 +121,7 @@ the app opens it.
 
 The app follows the device's own language setting by default
 (`expo-localization`'s `getLocales()`), picking the first one it has a
-translation for and falling back to English. Settings → Language can
+translation for and falling back to English. Settings → General → Language can
 override that with a specific one instead (stored in `AsyncStorage`, a
 plain preference, unlike the connections list's own OS-keychain storage);
 picking "Automatic" there clears the override and goes back to following

@@ -136,12 +136,14 @@ jobs:
             # codes, check-member-refusals.mjs and check-task-actions.mjs the
             # group routes, check-narrowing.mjs and check-saved-views.mjs the
             # web's and the server's list settings, check-away.mjs the web's
-            # words, check-contrast.mjs the web's contrast arithmetic and
+            # words, check-contrast.mjs the web's contrast arithmetic,
+            # check-settings-pages.mjs the web's settings groups and
             # check-empty-pictures.mjs the web's picture kit and empty drawings.
             mobile:
               - 'mobile/**'
               - 'web/src/components/pictures/kit/**'
               - 'web/src/components/pictures/emptyArt.tsx'
+              - 'web/src/pages/settings/groups.ts'
               - 'web/src/lib/donate.ts'
               - 'web/src/lib/contrast.ts'
               - 'web/src/lib/savedViews.ts'
@@ -830,6 +832,9 @@ jobs:
 
       - name: Where Back goes
         run: node check-routes.mjs
+
+      - name: Settings pages as on the web
+        run: node check-settings-pages.mjs
 
       - name: Member key
         run: node check-member-key.mjs

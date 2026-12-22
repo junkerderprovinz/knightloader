@@ -67,7 +67,6 @@ import IconBadge, {
   OperaMark,
   ParleyPortMark,
   PayPal,
-  Save,
   Sun,
   ThemeSystem,
   Trash,
@@ -80,8 +79,8 @@ import IconBadge, {
 } from '../components/IconBadge';
 import { SubHead } from '../components/shell';
 import { NavTile } from '../components/rows';
-import { SETTINGS_PAGES, type SettingsPage } from '../routes';
-import type { GlyphName } from '../components/glyphs';
+import { SETTINGS_GROUPS, type SettingsPage } from '../routes';
+import { Glyph, type GlyphName } from '../components/glyphs';
 import { InfoTip } from '../components/InfoTip';
 import { KnightAppLock } from '../../modules/app-lock';
 import { setAppLock, useAppLockSetting } from '../lock/lockSetting';
@@ -98,6 +97,7 @@ import { saveBugReport } from '../api/bugReportFile';
 
 const GITHUB_URL = 'https://github.com/junkerderprovinz/knightloader';
 const REPO_URL = GITHUB_URL;
+const MANUAL_URL = 'https://junkerderprovinz.github.io/knightloader/';
 const DISCORD_URL = 'https://discord.gg/2CTZyKaFb6';
 // PayPal's hosted donation button, the address the web UI's About card and the
 // README's donate row use.
@@ -201,15 +201,23 @@ function VersionNumber({ version, repo, ink }: { version: string; repo: string; 
   );
 }
 
+/** A glyph as a README button's mark, filling the mark's height. */
+function TightGlyph({ name, color }: { name: GlyphName; color: string }) {
+  return (
+    <View style={styles.tightMark}>
+      <Glyph name={name} color={color} size={25} tight />
+    </View>
+  );
+}
+
+/** The glyphs the web interface gives the same pages. */
 const GLYPHS: Record<SettingsPage, GlyphName> = {
-  subscriptions: 'schedules',
-  cnl: 'link',
-  general: 'tabGeneral',
-  look: 'tabLook',
-  notifications: 'notifications',
-  backups: 'archive',
-  apps: 'tabApp',
-  info: 'info',
+  look: 'tabGeneral',
+  appearance: 'tabLook',
+  downloads: 'downloadArrow',
+  browsertools: 'tabApp',
+  pairing: 'link',
+  help: 'info',
 };
 
 export default function SettingsScreen({
@@ -300,7 +308,13 @@ export default function SettingsScreen({
   // the field, so a second press leaves the screen with the field still
   // focused, and neither its blur nor its end of editing ever fires.
   useFocusEffect(
-    useCallback(() => () => void setDeviceName(nameRef.current), [])
+    useCallback(
+      () => () => {
+        // The other pages, open underneath, hold the name from before a restore.
+        if (page === 'pairing') void setDeviceName(nameRef.current);
+      },
+      [page],
+    ),
   );
   // The owner compares it with the key an instance shows beside this phone
   // while it waits for approval there.
@@ -458,35 +472,29 @@ export default function SettingsScreen({
     return () => clearTimeout(id);
   }, [relayCopied]);
 
-  const titles: Record<SettingsPage, string> = {
-    subscriptions: t('subs.title'),
-    cnl: "Click'n'Load",
-    general: t('settings.general'),
-    look: t('settings.appearance'),
-    notifications: t('settings.notifications'),
-    backups: t('settings.backups'),
-    apps: t('settings.apps'),
-    info: t('settings.info'),
-  };
-
   if (!page) {
     return (
       <MovingScroll style={{ backgroundColor: c.bg }} contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
         <SubHead title={t('settings.title')} onBack={onBack} />
-        <View style={styles.tiles}>
-          {SETTINGS_PAGES.map((p) => (
-            <NavTile key={p} glyph={GLYPHS[p]} label={titles[p]} onPress={() => onOpenPage(p)} />
-          ))}
-        </View>
+        {SETTINGS_GROUPS.map((g) => (
+          <View key={g.id} style={styles.tiles}>
+            <Text accessibilityRole="header" style={[styles.groupTitle, { color: c.textMuted }]}>
+              {t(`settings.group.${g.id}`)}
+            </Text>
+            {g.pages.map((p) => (
+              <NavTile key={p} glyph={GLYPHS[p]} label={t(`settings.nav.${p}`)} onPress={() => onOpenPage(p)} />
+            ))}
+          </View>
+        ))}
       </MovingScroll>
     );
   }
 
   return (
     <MovingScroll style={{ backgroundColor: c.bg }} contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
-      <SubHead title={titles[page]} onBack={onBack} />
+      <SubHead title={t(`settings.nav.${page}`)} onBack={onBack} />
 
-      {page === 'general' && (
+      {page === 'look' && (
         <>
           {/* Each card owns a rainbow position, 0-based in page order, the same
               equal-member set the web UI's settings cards form. Without the mode
@@ -511,56 +519,21 @@ export default function SettingsScreen({
             </CardButton>
           </NotchCard>
 
-          {/* hue={4} is the free position; the cards below keep their colours. */}
-          <NotchCard title={t('settings.device')} hue={4} info={t('settings.deviceHint')}>
-            <Text style={[styles.axisLabel, styles.firstAxisLabel, { color: c.textSub }]}>{t('settings.deviceName')}</Text>
-            <TextInput
-              style={[styles.input, { backgroundColor: c.field, boxShadow: c.fieldSink, color: c.text, ...corners.control }]}
-              value={nameDraft}
-              onChangeText={setNameDraft}
-              onBlur={() => void setDeviceName(nameDraft)}
-              placeholder={modelName()}
-              placeholderTextColor={c.fieldPlaceholder}
-              accessibilityLabel={t('settings.deviceName')}
-              autoCorrect={false}
-              returnKeyType="done"
-            />
-            {keyPrint && (
-              <View style={[styles.axisLabelGroup, styles.afterControls]}>
-                <Text style={[styles.aboutVersions, { color: c.textMuted }]}>{t('settings.deviceKey', { fingerprint: keyPrint })}</Text>
-                <InfoTip text={t('settings.deviceKeyHint')} />
-              </View>
-            )}
-            <GlimRow
-              label={t('settings.appLock')}
-              info={t('settings.appLockHint')}
-              sub={lockRefused}
-              control={
-                <Animated.View style={lockZitterStil}>
-                  <GlimToggle
-                    value={appLock.enabled}
-                    label={t('settings.appLock')}
-                    refused={lockRefused}
-                    onRefuse={lockZittern}
-                    onChange={(on) => {
-                      if (!on) {
-                        setAppLock(false);
-                        return;
-                      }
-                      // Asked before it is switched on, so it cannot lock anybody out.
-                      KnightAppLock?.confirm(t('lock.title'), t('lock.detail'))
-                        .then((ok) => ok && setAppLock(true))
-                        .catch(() => {});
-                    }}
-                  />
-                </Animated.View>
-              }
-            />
-          </NotchCard>
+          <NotificationsCard key={restored} hue={1} />
+
+          <BackupCard
+            hue={2}
+            onRestored={(language) => {
+              setRestored((n) => n + 1);
+              setOverride(language);
+              void listConnections().then(setConnections);
+              onRestored();
+            }}
+          />
         </>
       )}
 
-      {page === 'look' && (
+      {page === 'appearance' && (
         <>
           <NotchCard title={t('settings.appearance')} hue={1}>
             {/* Above the switch and never dimmed by it: no instance carries a
@@ -888,43 +861,80 @@ export default function SettingsScreen({
         </>
       )}
 
-      {page === 'notifications' && (
+      {page === 'downloads' && (
         <>
-          {/* Position 9 is the next free one, so no other card changes colour. */}
-          <NotificationsCard key={restored} hue={9} />
+          <SubscriptionsCard hue={0} connections={connections} onOpen={onOpenSubscriptions} />
+          <CnlCard hue={1} />
         </>
       )}
 
-      {page === 'cnl' && (
+      {page === 'pairing' && (
         <>
-          {/* Position 12 is the next free one. */}
-          <CnlCard hue={12} />
+          <NotchCard title={t('settings.device')} hue={0} info={t('settings.deviceHint')}>
+            <Text style={[styles.axisLabel, styles.firstAxisLabel, { color: c.textSub }]}>{t('settings.deviceName')}</Text>
+            <TextInput
+              style={[styles.input, { backgroundColor: c.field, boxShadow: c.fieldSink, color: c.text, ...corners.control }]}
+              value={nameDraft}
+              onChangeText={setNameDraft}
+              onBlur={() => void setDeviceName(nameDraft)}
+              placeholder={modelName()}
+              placeholderTextColor={c.fieldPlaceholder}
+              accessibilityLabel={t('settings.deviceName')}
+              autoCorrect={false}
+              returnKeyType="done"
+            />
+            {keyPrint && (
+              <View style={[styles.axisLabelGroup, styles.afterControls]}>
+                <Text style={[styles.aboutVersions, { color: c.textMuted }]}>{t('settings.deviceKey', { fingerprint: keyPrint })}</Text>
+                <InfoTip text={t('settings.deviceKeyHint')} />
+              </View>
+            )}
+            <GlimRow
+              label={t('settings.appLock')}
+              info={t('settings.appLockHint')}
+              sub={lockRefused}
+              control={
+                <Animated.View style={lockZitterStil}>
+                  <GlimToggle
+                    value={appLock.enabled}
+                    label={t('settings.appLock')}
+                    refused={lockRefused}
+                    onRefuse={lockZittern}
+                    onChange={(on) => {
+                      if (!on) {
+                        setAppLock(false);
+                        return;
+                      }
+                      // Asked before it is switched on, so it cannot lock anybody out.
+                      KnightAppLock?.confirm(t('lock.title'), t('lock.detail'))
+                        .then((ok) => ok && setAppLock(true))
+                        .catch(() => {});
+                    }}
+                  />
+                </Animated.View>
+              }
+            />
+          </NotchCard>
+
+          <NotchCard title={t('settings.dangerZone')} hue={1}>
+            {/* Quiet like every other control here: the question on the second
+                press is what warns, and a button that is red before it asks says
+                it twice. */}
+            <GlimButton
+              tone="quiet"
+              label={t('settings.removeAllConnections')}
+              ask={t('ask.remove')}
+              icon={(ink) => <Trash color={ink} />}
+              onPress={async () => {
+                await removeAllConnections();
+                onRemovedAllConnections();
+              }}
+            />
+          </NotchCard>
         </>
       )}
 
-      {page === 'subscriptions' && (
-        <>
-          <SubscriptionsCard hue={11} connections={connections} onOpen={onOpenSubscriptions} />
-        </>
-      )}
-
-      {page === 'backups' && (
-        <>
-          {/* Position 13 is the next free one. */}
-          <BackupCard
-            hue={13}
-            onRestored={(language) => {
-              setRestored((n) => n + 1);
-              setOverride(language);
-              setNameDraft(chosenDeviceName());
-              void listConnections().then(setConnections);
-              onRestored();
-            }}
-          />
-        </>
-      )}
-
-      {page === 'apps' && (
+      {page === 'browsertools' && (
         <>
           {/* The other ways to run KnightLoader, as the web interface's Apps page
               offers them, under its card names and hints and in the README's
@@ -1076,7 +1086,7 @@ export default function SettingsScreen({
         </>
       )}
 
-      {page === 'info' && (
+      {page === 'help' && (
         <>
           {/* The Info tile's four cards in their order: Version, Components, Help
               and About. The store the app came from updates it, so the Version
@@ -1129,16 +1139,19 @@ export default function SettingsScreen({
                 mark={({ mark }) => <Discord color={mark} />}
                 onPress={() => Linking.openURL(DISCORD_URL)}
               />
-            </View>
-            {/* The instance's ZIP with the phone's facts in it, the file the
-                web's Bug report downloads. The line under the button changes
-                only once the file is written, and Back leaves it as it was. */}
-            <View style={[styles.buttonRow, styles.afterControls]}>
+              <ReadmeButton
+                brand="docs"
+                label={t('settings.info.manual')}
+                mark={({ mark, lit }) => <TightGlyph name={lit ? 'manualOpen' : 'manual'} color={mark} />}
+                onPress={() => Linking.openURL(MANUAL_URL)}
+              />
+              {/* The instance's ZIP with the phone's facts in it goes with an
+                  issue on GitHub, so it wears GitHub's colours as on the web. */}
               <Animated.View style={gespeichertStil}>
-                <GlimButton
-                  hue={0}
+                <ReadmeButton
+                  brand="github"
                   label={t('settings.bugReport')}
-                  icon={(ink) => <Save color={ink} />}
+                  mark={({ mark }) => <TightGlyph name="diagnostics" color={mark} />}
                   busy={reporting}
                   onPress={() => {
                     setReporting(true);
@@ -1213,26 +1226,6 @@ export default function SettingsScreen({
         </>
       )}
 
-      {page === 'general' && (
-        <>
-          <NotchCard title={t('settings.dangerZone')} hue={4}>
-            {/* Quiet like every other control here: the question on the second
-                press is what warns, and a button that is red before it asks says
-                it twice. */}
-            <GlimButton
-              tone="quiet"
-              label={t('settings.removeAllConnections')}
-              ask={t('ask.remove')}
-              icon={(ink) => <Trash color={ink} />}
-              onPress={async () => {
-                await removeAllConnections();
-                onRemovedAllConnections();
-              }}
-            />
-          </NotchCard>
-        </>
-      )}
-
       <CryptoDonate visible={donating} onClose={() => setDonating(false)} />
 
       {/* No version footer: it would say what the About card above says, in
@@ -1282,7 +1275,9 @@ const capped = { width: '100%' as const, maxWidth: 640, alignSelf: 'center' as c
 
 const styles = StyleSheet.create({
   container: { ...capped, paddingHorizontal: 16, paddingBottom: 32 },
-  tiles: { gap: 8 },
+  tightMark: { alignItems: 'center' },
+  tiles: { gap: 8, marginBottom: 16 },
+  groupTitle: { fontSize: TYPE.meta, lineHeight: 16, fontWeight: '600', paddingHorizontal: 16 },
   // Half-muted and centred: something to look for rather than something that
   // competes for attention.
   aboutText: { fontSize: TYPE.body, lineHeight: 20, marginBottom: 8 },
@@ -1350,7 +1345,6 @@ const styles = StyleSheet.create({
   dimmed: { opacity: 0.4 },
   options: { gap: 4 },
   input: { paddingHorizontal: 14, paddingVertical: 12, fontSize: TYPE.body },
-  buttonRow: { flexDirection: 'row', gap: 8, marginBottom: 10 },
   // The README's own gap between its buttons, 13 on its 16.
   readmeRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 13, marginBottom: 10 },
   /* The give row stands a blank line apart from the sentences on both sides,
