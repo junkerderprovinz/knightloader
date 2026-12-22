@@ -10,7 +10,7 @@ import {
 import { type TranslationKey, useT } from '../../../lib/i18n';
 import { IconSendTest } from '../../../lib/icons';
 import { useToast } from '../../../lib/toast';
-import { EmptyState, NumberInput, ToggleRow, type ButtonVerdict } from '../../../components/ui';
+import { CardFoot, EmptyState, NumberInput, ToggleRow, type ButtonVerdict } from '../../../components/ui';
 import { PriorityCard, PriorityLadder } from '../../../components/PriorityLadder';
 import { Tabs } from '../../../components/Tabs';
 import { TestButton } from '../../../components/TestButton';
@@ -208,7 +208,7 @@ function TestCaptcha({ solvers }: { solvers: boolean }) {
           }))}
         />
       </SettingRow>
-      <div className="flex flex-wrap gap-2">
+      <CardFoot>
         <TestButton
           icon={<IconSendTest />}
           label={t('settings.captcha.test')}
@@ -225,7 +225,7 @@ function TestCaptcha({ solvers }: { solvers: boolean }) {
             run={send(true)}
           />
         )}
-      </div>
+      </CardFoot>
     </div>
   );
 }

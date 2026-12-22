@@ -81,7 +81,7 @@ export function FolderCheck() {
   }, [dirty, cfg.downloadDir, cfg.workDir, run]);
 
   // The button shows the answer on itself: every folder usable, one that is
-  // not, or a check that could not run. The rows below say which and why.
+  // not, or a check that could not run. The rows above say which and why.
   const face: { label: string; icon: ReactNode; verdict?: ButtonVerdict } = running
     ? { label: t('settings.owner.running'), icon: <IconCheck /> }
     : error
@@ -99,18 +99,6 @@ export function FolderCheck() {
       {/* Why the check could not run, above the button until the next one. */}
       {error && <span className="text-sm text-stone-textSub">{error}</span>}
 
-      <div className="flex flex-wrap items-center gap-3">
-        <Button kind="secondary" icon={face.icon} verdict={face.verdict} shake={shake} onClick={() => void run()} disabled={running}>
-          {face.label}
-        </Button>
-        <span role="status" className="sr-only">
-          {face.verdict ? face.label : ''}
-        </span>
-        <span className="text-meta text-stone-textMuted">
-          {report ? t('settings.owner.checkedAt', { time: fmtDate(report.checkedAt) }) : t('settings.owner.never')}
-        </span>
-      </div>
-
       {/* There is always a download folder, so the list is never empty. */}
       {report && report.folders.length > 0 && (
         <div className="flex flex-col gap-3">
@@ -119,6 +107,18 @@ export function FolderCheck() {
           ))}
         </div>
       )}
+
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <span className="text-meta text-stone-textMuted">
+          {report ? t('settings.owner.checkedAt', { time: fmtDate(report.checkedAt) }) : t('settings.owner.never')}
+        </span>
+        <Button kind="secondary" icon={face.icon} verdict={face.verdict} shake={shake} onClick={() => void run()} disabled={running}>
+          {face.label}
+        </Button>
+        <span role="status" className="sr-only">
+          {face.verdict ? face.label : ''}
+        </span>
+      </div>
     </>
   );
 }

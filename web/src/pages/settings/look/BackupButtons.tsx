@@ -135,6 +135,15 @@ export function BackupButtons({ locked, onShutdown }: { locked: boolean; onShutd
         }}
       />
 
+      {restoreStatus && (
+        <span className="text-sm text-statusOk">{t('settings.system.restoreStaged', { status: restoreStatus })}</span>
+      )}
+      {noPassword && (
+        <span className="text-sm text-stone-textSub">
+          {t('settings.transfer.noPasswordNote', { path: passwordPath(t) })}
+        </span>
+      )}
+
       <div data-new="backup-everything" className="flex flex-wrap items-center justify-end gap-3">
         <Button
           kind="secondary"
@@ -154,15 +163,6 @@ export function BackupButtons({ locked, onShutdown }: { locked: boolean; onShutd
           {t('settings.system.restoreButton')}
         </Button>
       </div>
-
-      {restoreStatus && (
-        <span className="text-sm text-statusOk">{t('settings.system.restoreStaged', { status: restoreStatus })}</span>
-      )}
-      {noPassword && (
-        <span className="text-sm text-stone-textSub">
-          {t('settings.transfer.noPasswordNote', { path: passwordPath(t) })}
-        </span>
-      )}
 
       {downloading && (
         <Modal

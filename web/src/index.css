@@ -1169,6 +1169,12 @@ body {
   background-color: var(--stone-hover-raised);
 }
 
+/* A speed limit fills its control like the number boxes in the rows beside it. */
+.glim-rate:not(.glim-rate--timetable),
+.glim-rate:not(.glim-rate--timetable) :is(.glim-num-wrap, .glim-num-field) {
+  width: 100%;
+}
+
 /* A sub-card groups rows inside a card: flat, on the well's colour and at the
    card's radius. Fields and neutral buttons in it move one step up the ramp,
    as fields do in a well, and hover to the accent's --hover. Its name sits in
@@ -1620,29 +1626,6 @@ div:has(> .kl-net-wide) {
   --accent: color-mix(in srgb, var(--accent-contrast-fixed) 38%, transparent);
   --color-stone-ground: var(--accent-contrast-fixed);
   --color-accentContrast: var(--accent-contrast-fixed);
-}
-
-/* A list row's buttons come in while the pointer is over the row or the focus
-   is inside it, and stay where there is no hover to bring them (GlimStone
-   rule 6). They keep their room at rest, so nothing beside them moves. */
-.glim-row-actions {
-  opacity: 0;
-  transition: opacity var(--motion-control-dur, 0ms) ease;
-}
-.glim-row:is(:hover, :focus-within) .glim-row-actions,
-/* A button whose menu is open stays, though the pointer is in the menu. */
-.glim-row-actions:has([aria-expanded='true']) {
-  opacity: 1;
-}
-/* A download row's one action and its More button stay in view (GlimStone's
-   list row), so the row never waits for the pointer to show them. */
-.glim-row-actions--steady {
-  opacity: 1;
-}
-@media (hover: none) {
-  .glim-row-actions {
-    opacity: 1;
-  }
 }
 
 /* A carried list row (TaskList.tsx) floats over the rows it passes, so it

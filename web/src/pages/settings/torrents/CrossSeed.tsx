@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import {
   Button,
   Card,
+  CardFoot,
   EmptyState,
   IconBadge,
   SectionTitle,
@@ -132,15 +133,6 @@ export function CrossSeedCard({
             <SubHead
               label={t('settings.torrents.crossSeedIndexers')}
               hint={t('settings.torrents.crossSeedIndexersHint')}
-              right={
-                <Button
-                  kind="secondary"
-                  icon={<IconAdd width={16} height={16} />}
-                  onClick={() => onChange({ indexers: [...indexers, { name: '', url: '', apiKey: '' }] })}
-                >
-                  {t('settings.torrents.crossSeedIndexerAdd')}
-                </Button>
-              }
             />
             {indexers.length > 0 && (
               <ul className="flex flex-col gap-4">
@@ -158,6 +150,15 @@ export function CrossSeedCard({
                 ))}
               </ul>
             )}
+            <CardFoot>
+              <Button
+                kind="secondary"
+                icon={<IconAdd width={16} height={16} />}
+                onClick={() => onChange({ indexers: [...indexers, { name: '', url: '', apiKey: '' }] })}
+              >
+                {t('settings.torrents.crossSeedIndexerAdd')}
+              </Button>
+            </CardFoot>
           </div>
 
           <div className="flex flex-col gap-4">
@@ -517,15 +518,6 @@ function CrossSeedLog() {
     <SubCard
       label={t('settings.torrents.crossSeedLog')}
       hint={t('settings.torrents.crossSeedLogHint')}
-      right={
-        <IconBadge
-          labelled
-          icon={<IconRetry width={16} height={16} />}
-          title={t('settings.torrents.crossSeedLogRefresh')}
-          aria-label={t('settings.torrents.crossSeedLogRefresh')}
-          onClick={() => void load()}
-        />
-      }
     >
       {entries.length === 0 ? (
         <EmptyState art="seed" nested title={t('settings.torrents.crossSeedLogEmpty')} />
@@ -552,6 +544,15 @@ function CrossSeedLog() {
           ))}
         </ul>
       )}
+      <CardFoot>
+        <IconBadge
+          labelled
+          icon={<IconRetry width={16} height={16} />}
+          title={t('settings.torrents.crossSeedLogRefresh')}
+          aria-label={t('settings.torrents.crossSeedLogRefresh')}
+          onClick={() => void load()}
+        />
+      </CardFoot>
     </SubCard>
   );
 }

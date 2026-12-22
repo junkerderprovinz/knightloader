@@ -5,7 +5,7 @@ import { fmtBytes, fmtRate, fmtUptime } from '../lib/format';
 import { useT } from '../lib/i18n';
 import { IconEye } from '../lib/icons';
 import { SeedGauge, SeedRing } from './pictures/SeedRing';
-import { Card, EmptyState, IconBadge, SectionTitle } from './ui';
+import { Card, CardFoot, EmptyState, IconBadge, SectionTitle } from './ui';
 
 // The seeding figures move every few seconds, and the engine reads a torrent
 // about that often, so a faster poll would only redraw the same numbers.
@@ -64,16 +64,7 @@ export function TorrentCard({ settings, hue }: { settings: Settings | null; hue?
 
   return (
     <Card hue={hue} className="flex flex-col gap-3">
-      <SectionTitle
-        hint={t('overview.torrents.hint')}
-        right={
-          <IconBadge
-            icon={<IconEye />}
-            title={t('overview.torrents.open')}
-            onClick={() => navigate('/downloads?card=torrents')}
-          />
-        }
-      >
+      <SectionTitle hint={t('overview.torrents.hint')}>
         {t('overview.torrents.title')}
       </SectionTitle>
       {data.interfaceDown && data.interface && (
@@ -81,7 +72,7 @@ export function TorrentCard({ settings, hue }: { settings: Settings | null; hue?
       )}
       {data.vpnDown && <p className="text-sm text-statusWarn">{t('overview.torrents.vpnDown')}</p>}
       {/* Plain content rather than one big button, whose name would hide every
-          figure from a screen reader; the badge on the heading opens the list. */}
+          figure from a screen reader; the button in the foot opens the list. */}
       <div className="grid grid-cols-1 gap-5 rounded-[var(--radius-control)] bg-stone-surface2 p-4 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
         <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
           <Figure label={t('status.leeching')} value={String(data.leeching)} />
@@ -134,6 +125,13 @@ export function TorrentCard({ settings, hue }: { settings: Settings | null; hue?
           )}
         </div>
       </div>
+      <CardFoot>
+        <IconBadge
+          icon={<IconEye />}
+          title={t('overview.torrents.open')}
+          onClick={() => navigate('/downloads?card=torrents')}
+        />
+      </CardFoot>
     </Card>
   );
 }

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Button, ConfirmButton, IconBadge, LabelBadge, Modal, TextInput } from '../../../components/ui';
+import { Button, CardFoot, ConfirmButton, IconBadge, LabelBadge, Modal, TextInput } from '../../../components/ui';
 import {
   ApiError,
   addVpnConfig,
@@ -12,8 +12,9 @@ import {
 } from '../../../lib/api';
 import { useT, type TranslationKey } from '../../../lib/i18n';
 import { IconAdd, IconClose, IconConfirm, IconPencil, IconTrash } from '../../../lib/icons';
+import { usePhoneLayout } from '../../../lib/phoneLayout';
 import { useToast } from '../../../lib/toast';
-import { SubHead } from '../controls';
+import { SubCard } from '../controls';
 import { refusalText } from '../tx';
 import { ConfigField, ConfigNameField } from './VpnPicker';
 
@@ -47,66 +48,70 @@ export function VpnConfigs({
   onState: (next: VpnState) => void;
 }) {
   const { t } = useT();
+  // On a phone the buttons show their glyphs alone, so a row keeps to one line.
+  const compact = usePhoneLayout();
   const [adding, setAdding] = useState(false);
   const [renaming, setRenaming] = useState<string | null>(null);
   const title = t('settings.vpn.configs.title', { name: p.name });
 
   return (
-    <div data-new="vpn-configs" className="flex flex-col gap-2">
-      <SubHead
-        label={title}
-        hint={t('settings.vpn.configs.hint', { name: p.name })}
-        right={
+    <div data-new="vpn-configs" className="mt-3 max-sm:mt-6">
+      <SubCard label={title} hint={t('settings.vpn.configs.hint', { name: p.name })}>
+        <div role="radiogroup" aria-label={title} className="flex flex-col gap-1 max-sm:pt-3">
+          {(p.configs ?? []).map((c) =>
+            renaming === c.id ? (
+              <RenameRow
+                key={c.id}
+                config={c}
+                hue={hue}
+                onDone={() => setRenaming(null)}
+                onRename={(name) => act(() => renameVpnConfig(p.id, c.id, name))}
+              />
+            ) : (
+              <div key={c.id} className="flex items-center gap-x-3">
+                <button
+                  type="button"
+                  role="radio"
+                  aria-checked={c.id === p.configInUse}
+                  onClick={() => {
+                    if (c.id !== p.configInUse) void act(() => pickVpnConfig(p.id, c.id));
+                  }}
+                  className={`${pickClass(c.id === p.configInUse)} flex min-w-0 flex-1 items-center gap-2 px-3 py-2 text-start text-sm text-stone-text`}
+                >
+                  <span className="truncate">{c.name}</span>
+                </button>
+                {c.id === p.configInUse && (
+                  <LabelBadge
+                    label={t('settings.vpn.configs.inUse')}
+                    tone={inUse && p.state === 'connected' ? 'ok' : undefined}
+                  />
+                )}
+                <span className="ms-auto inline-flex items-center gap-2">
+                  <Button
+                    kind="secondary"
+                    icon={<IconPencil width={16} height={16} />}
+                    onClick={() => setRenaming(c.id)}
+                    {...(compact ? { title: t('settings.vpn.configs.rename') } : { children: t('settings.vpn.configs.rename') })}
+                  />
+                  <ConfirmButton
+                    verb="remove"
+                    label={t('accounts.remove')}
+                    icon={<IconTrash width={16} height={16} />}
+                    hue={hue}
+                    compact={compact}
+                    onConfirm={() => void act(() => removeVpnConfig(p.id, c.id))}
+                  />
+                </span>
+              </div>
+            ),
+          )}
+        </div>
+        <CardFoot>
           <Button kind="secondary" icon={<IconAdd width={16} height={16} />} onClick={() => setAdding(true)}>
             {t('settings.vpn.configs.add')}
           </Button>
-        }
-      />
-      <div role="radiogroup" aria-label={title} className="glim-well flex flex-col gap-1 p-1.5">
-        {(p.configs ?? []).map((c) =>
-          renaming === c.id ? (
-            <RenameRow
-              key={c.id}
-              config={c}
-              hue={hue}
-              onDone={() => setRenaming(null)}
-              onRename={(name) => act(() => renameVpnConfig(p.id, c.id, name))}
-            />
-          ) : (
-            <div key={c.id} className="glim-row flex flex-wrap items-center gap-x-3 gap-y-1">
-              <button
-                type="button"
-                role="radio"
-                aria-checked={c.id === p.configInUse}
-                onClick={() => {
-                  if (c.id !== p.configInUse) void act(() => pickVpnConfig(p.id, c.id));
-                }}
-                className={`${pickClass(c.id === p.configInUse)} flex min-w-[10rem] flex-1 items-center gap-2 px-3 py-2 text-start text-sm text-stone-text`}
-              >
-                <span className="truncate">{c.name}</span>
-              </button>
-              {c.id === p.configInUse && (
-                <LabelBadge
-                  label={t('settings.vpn.configs.inUse')}
-                  tone={inUse && p.state === 'connected' ? 'ok' : undefined}
-                />
-              )}
-              <span className="glim-row-actions ms-auto inline-flex items-center gap-2 pe-1.5">
-                <Button kind="secondary" icon={<IconPencil width={16} height={16} />} onClick={() => setRenaming(c.id)}>
-                  {t('settings.vpn.configs.rename')}
-                </Button>
-                <ConfirmButton
-                  verb="remove"
-                  label={t('accounts.remove')}
-                  icon={<IconTrash width={16} height={16} />}
-                  hue={hue}
-                  onConfirm={() => void act(() => removeVpnConfig(p.id, c.id))}
-                />
-              </span>
-            </div>
-          ),
-        )}
-      </div>
+        </CardFoot>
+      </SubCard>
       {adding && <AddConfigWindow provider={p} hue={hue} onClose={() => setAdding(false)} onState={onState} />}
     </div>
   );

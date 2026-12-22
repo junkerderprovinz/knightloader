@@ -172,8 +172,6 @@ describe('the rule switch', () => {
     const rule = host.querySelector('[data-rule="2"]')!;
     const edit = rule.querySelector<HTMLButtonElement>('[aria-label="Edit this rule"]')!;
     const remove = rule.querySelector<HTMLButtonElement>('[aria-label="Remove this rule"]')!;
-    // The row actions come in under the pointer or the focus, and stay on a touch screen.
-    expect(rule.classList).toContain('glim-row');
     expect(edit.closest('.glim-row-actions')).not.toBeNull();
     expect(remove.closest('.glim-row-actions')).not.toBeNull();
 

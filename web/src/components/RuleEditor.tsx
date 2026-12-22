@@ -6,7 +6,7 @@ import { useT, type TranslationKey } from '../lib/i18n';
 import type { Category as Drawer } from '../lib/api';
 import { en } from '../lib/locales/en';
 import { IconAdd, IconCode, IconFolder, IconTrash } from '../lib/icons';
-import { Button, FIELD_INPUT, IconBadge, InfoBubble, TextInput } from './ui';
+import { Button, CardFoot, FIELD_INPUT, IconBadge, InfoBubble, TextInput } from './ui';
 import { Dropdown } from './Dropdown';
 import { FolderPicker } from './FolderPicker';
 import { Tabs } from './Tabs';
@@ -512,11 +512,6 @@ export function RuleEditor({
         <SubHead
           label={t('settings.rules.sectionIf')}
           hint={t('settings.rules.ifHint')}
-          right={
-            <Button kind="secondary" icon={<IconAdd width={16} height={16} />} onClick={addCondition}>
-              {t('settings.rules.addCondition')}
-            </Button>
-          }
         />
 
         {conditions.length === 0 && (
@@ -536,6 +531,11 @@ export function RuleEditor({
             onRemove={() => onChange({ ...rule, conditions: conditions.filter((_, j) => j !== i) })}
           />
         ))}
+        <CardFoot>
+          <Button kind="secondary" icon={<IconAdd width={16} height={16} />} onClick={addCondition}>
+            {t('settings.rules.addCondition')}
+          </Button>
+        </CardFoot>
       </section>
 
       <section className="flex flex-col gap-4">

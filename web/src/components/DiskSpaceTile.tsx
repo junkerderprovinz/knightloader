@@ -4,7 +4,7 @@ import { useT } from '../lib/i18n';
 import { fmtTotal } from '../lib/format';
 import { fits, folderName, roleLabel, spaceHint, useDiskSpace } from '../lib/useDiskSpace';
 import { Vessel, type VesselMark } from './pictures/Vessel';
-import { Button, Card, InfoBubble, SectionTitle, useTooltip } from './ui';
+import { Button, Card, CardFoot, InfoBubble, SectionTitle, useTooltip } from './ui';
 import { IconSliders } from '../lib/icons';
 
 // Disk space is reported per folder, not per disk: the platform calls give no
@@ -170,14 +170,11 @@ export function DiskSpaceTile({ settings, hue }: { settings: Settings | null; hu
         </span>
       )}
 
-      <Button
-        kind="secondary"
-        icon={<IconSliders />}
-        className="self-start"
-        onClick={() => navigate('/settings/downloads')}
-      >
-        {t('disk.limits')}
-      </Button>
+      <CardFoot>
+        <Button kind="secondary" icon={<IconSliders />} onClick={() => navigate('/settings/downloads')}>
+          {t('disk.limits')}
+        </Button>
+      </CardFoot>
     </Card>
   );
 }

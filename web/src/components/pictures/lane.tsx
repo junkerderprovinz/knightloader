@@ -115,8 +115,7 @@ function FailDisc() {
  * Name is the words beside a station: what it is and, under it, a note such as
  * why it is passed. `quiet` sets the name back for a station nothing reaches,
  * `onOpen` makes the words the button that opens what the station stands for,
- * and `actions` are the row's own buttons just after the words, for a station
- * inside a `.glim-row`.
+ * and `actions` are the row's own buttons just after the words.
  */
 export function Name({
   x = LANE + 22,

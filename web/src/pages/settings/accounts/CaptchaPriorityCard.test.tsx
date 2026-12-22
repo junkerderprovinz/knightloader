@@ -112,7 +112,7 @@ describe('the captcha priority card', () => {
     await drawCard([], BOTH, { ...CAPTCHA, switch: 'setting', reasonCode: undefined });
     expect(host.querySelector('[role="switch"][aria-label="Captcha"]')).toBeNull();
     expect(host.querySelector('a[href]')).toBeNull();
-    const row = [...host.querySelectorAll('button:not([role="switch"]):not([role="tab"])')].filter((b) => b.closest('.flex-wrap'));
+    const row = [...host.querySelectorAll('button:not([role="switch"]):not([role="tab"])')].filter((b) => b.closest('.glim-empty-foot'));
     expect(row.map((b) => b.textContent)).toEqual(['Send a test captcha', 'Send one to the captcha accounts too']);
     expect(host.textContent).toContain('When captcha accounts start');
   });

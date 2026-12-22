@@ -140,7 +140,7 @@ export function ScriptsCard({ hue }: { hue: number }) {
       hue={hue}
       className="flex flex-col gap-4"
       hint={t('settings.modules.about.scripting')}
-      titleRight={
+      foot={
         <Button kind="secondary" icon={<IconAdd width={16} height={16} />} onClick={add}>
           {t('settings.scripts.add')}
         </Button>

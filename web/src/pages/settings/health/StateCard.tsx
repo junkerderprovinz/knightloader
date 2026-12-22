@@ -1,4 +1,4 @@
-import { Card, ErrorCard, SectionTitle } from '../../../components/ui';
+import { Card, CardFoot, ErrorCard, SectionTitle } from '../../../components/ui';
 import type { HealthReport, StartupReport } from '../../../lib/api';
 import { useT } from '../../../lib/i18n';
 import { useSelfTest } from '../../../lib/useSelfTest';
@@ -28,9 +28,7 @@ export function StateCard({
 
   return (
     <Card hue={hue} className="flex flex-col gap-5">
-      <SectionTitle hint={t('settings.health.stateHint')} right={<SelfTestButton test={test} />}>
-        {t('settings.health.stateTitle')}
-      </SectionTitle>
+      <SectionTitle hint={t('settings.health.stateHint')}>{t('settings.health.stateTitle')}</SectionTitle>
 
       {/* A failed poll after the first report leaves that report standing, and
           the hook polls every ten seconds, so there is no retry button. */}
@@ -46,6 +44,10 @@ export function StateCard({
         <SelfTestFold test={test} />
         {startup !== undefined && <StartupFold report={startup} />}
       </div>
+
+      <CardFoot>
+        <SelfTestButton test={test} />
+      </CardFoot>
     </Card>
   );
 }

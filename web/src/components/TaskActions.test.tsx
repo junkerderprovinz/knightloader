@@ -110,7 +110,6 @@ describe('the actions of a row', () => {
     ] as const) {
       expect(await draw(task({ status })), status).toEqual(['More', action]);
     }
-    expect(host.querySelector('.glim-row-actions')?.classList.contains('glim-row-actions--steady')).toBe(true);
   });
 
   it('keep only More while nothing is the step to take', async () => {

@@ -61,7 +61,7 @@ export function EventProgramsCard({ hue }: { hue: number }) {
       hue={hue}
       className="flex flex-col gap-4"
       titleHint={t('settings.eventPrograms.titleHint')}
-      titleRight={
+      foot={
         <Button kind="secondary" icon={<IconAdd width={16} height={16} />} onClick={add}>
           {t('settings.eventPrograms.add')}
         </Button>

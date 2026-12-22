@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import {
   Button,
   Card,
+  CardFoot,
   EmptyState,
   FieldError,
   IconBadge,
@@ -280,14 +281,7 @@ export function CategoriesCard({ hue }: { hue: number }) {
 
   return (
     <Card hue={hue} className="flex flex-col gap-4">
-      <SectionTitle
-        hint={t('settings.categories.listHint')}
-        right={
-          <Button kind="secondary" icon={<IconAdd width={16} height={16} />} disabled={full} onClick={add}>
-            {t('settings.categories.add')}
-          </Button>
-        }
-      >
+      <SectionTitle hint={t('settings.categories.listHint')}>
         {t('settings.categories.listTitle')}
       </SectionTitle>
 
@@ -341,6 +335,11 @@ export function CategoriesCard({ hue }: { hue: number }) {
           )}
         </ul>
       )}
+      <CardFoot>
+        <Button kind="secondary" icon={<IconAdd width={16} height={16} />} disabled={full} onClick={add}>
+          {t('settings.categories.add')}
+        </Button>
+      </CardFoot>
     </Card>
   );
 }

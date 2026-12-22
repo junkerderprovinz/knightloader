@@ -1,13 +1,14 @@
-import { useEffect, useState } from 'react';
-import { ContextMenu, anchorBelow, anchorFromEvent, useContextMenu } from '../../../components/ContextMenu';
+import { Fragment, useEffect, useState } from 'react';
+import { ConnectionList, switchAction } from '../../../components/AccountConnection';
+import { ConnectionRow } from '../../../components/ConnectionRow';
 import {
   Button,
   Card,
+  CardFoot,
   EmptyState,
   IconBadge,
   InfoBubble,
   SectionTitle,
-  Toggle,
   ToggleRow,
 } from '../../../components/ui';
 import {
@@ -20,12 +21,15 @@ import {
   type VpnRoutes,
   type VpnState,
 } from '../../../lib/api';
-import { useT, type TranslationKey } from '../../../lib/i18n';
+import { catalogEntry } from '../../../lib/catalogs/catalog';
+import { VPN_PROVIDERS } from '../../../lib/catalogs/vpnProviders';
 import { copyToClipboard } from '../../../lib/clipboard';
-import { IconAdd, IconCopy, IconGear } from '../../../lib/icons';
+import { IconShieldOn } from '../../../lib/glyphs';
+import { useT, type TranslationKey } from '../../../lib/i18n';
+import { IconAdd, IconCopy } from '../../../lib/icons';
 import { useToast } from '../../../lib/toast';
 import { refusalText } from '../tx';
-import { VpnMark, VpnStateBadge, failureOf } from './VpnMark';
+import { VpnStateBadge, failureOf } from './VpnMark';
 import { VpnConfigs } from './VpnConfigs';
 import { VpnPicker } from './VpnPicker';
 
@@ -44,8 +48,9 @@ const ROUTES: { key: keyof VpnRoutes; label: TranslationKey; hint?: TranslationK
 
 /**
  * VpnCard holds the VPN providers that are set up, as the account cards hold
- * accounts: empty until one is added through Add, then a row each. Once one is
- * set up, a second card below holds the switches for which downloads go
+ * accounts: empty until one is added through Add, then a row each, with the
+ * files of a provider that keeps several under it. Once one is set up, a second
+ * card below holds the switches for which downloads go
  * through the one in use.
  */
 export function VpnCard({ hue, routesHue }: { hue: number; routesHue: number }) {
@@ -84,48 +89,41 @@ export function VpnCard({ hue, routesHue }: { hue: number; routesHue: number }) 
   }
 
   const setUp = vpn?.providers.filter((p) => p.configured || p.id === vpn.active) ?? [];
-  const active = vpn?.providers.find((p) => p.id === vpn.active);
 
   return (
     <>
       <Card hue={hue} data-new="vpn" className="flex flex-col gap-4">
-        <SectionTitle
-          hint={t('settings.vpn.cardHint')}
-          right={
-            <Button kind="secondary" icon={<IconAdd width={16} height={16} />} onClick={() => setPicking({})} disabled={!vpn}>
-              {t('settings.vpn.add')}
-            </Button>
-          }
-        >
+        <SectionTitle hint={t('settings.vpn.cardHint')}>
           {t('settings.vpn.title')}
         </SectionTitle>
 
         {setUp.length === 0 ? (
-          <EmptyState art="vpn"
-            nested
-            title={t('settings.vpn.empty')}
-          />
+          <EmptyState art="vpn" nested title={t('settings.vpn.empty')} />
         ) : (
-          <>
-            <VpnTable
-              rows={setUp}
-              active={vpn?.active ?? ''}
-              onUse={(p, on) => void act(() => (on ? connectVpn(p.id, {}) : disconnectVpn()))}
-              onEdit={(p) => setPicking({ editing: p.id })}
-              onRemove={(p) => void act(() => forgetVpn(p.id))}
-            />
-            {active?.state === 'failed' && (
-              <p role="status" className="text-sm text-statusFail">
-                {failureOf(t, active)}
-              </p>
-            )}
-            {setUp
-              .filter((p) => p.configs?.length)
-              .map((p) => (
-                <VpnConfigs key={p.id} provider={p} inUse={p.id === vpn?.active} hue={hue} act={act} onState={setVpn} />
-              ))}
-          </>
+          <ConnectionList label={t('settings.vpn.title')}>
+            {setUp.map((p, i) => (
+              <Fragment key={p.id}>
+                <VpnRow
+                  provider={p}
+                  active={p.id === vpn?.active}
+                  hue={i}
+                  onUse={(on) => void act(() => (on ? connectVpn(p.id, {}) : disconnectVpn()))}
+                  onEdit={() => setPicking({ editing: p.id })}
+                  onRemove={() => void act(() => forgetVpn(p.id))}
+                />
+                {p.configs?.length ? (
+                  <VpnConfigs provider={p} inUse={p.id === vpn?.active} hue={hue} act={act} onState={setVpn} />
+                ) : null}
+              </Fragment>
+            ))}
+          </ConnectionList>
         )}
+
+        <CardFoot>
+          <Button kind="secondary" icon={<IconAdd width={16} height={16} />} onClick={() => setPicking({})} disabled={!vpn}>
+            {t('settings.vpn.add')}
+          </Button>
+        </CardFoot>
 
         {picking && vpn && (
           <VpnPicker
@@ -157,149 +155,63 @@ export function VpnCard({ hue, routesHue }: { hue: number; routesHue: number }) 
   );
 }
 
-/**
- * VpnTable lists the providers set up, in the shape of the account cards'
- * table: the switch puts torrents and the other kinds switched on through the
- * provider, the row opens its form, and the gear its menu.
- */
-function VpnTable({
-  rows,
+/** VpnRow is a provider set up, as a connected account stands; its button puts the VPN on it or takes it off. */
+function VpnRow({
+  provider: p,
   active,
+  hue,
   onUse,
   onEdit,
   onRemove,
 }: {
-  rows: VpnProvider[];
-  active: string;
-  onUse: (p: VpnProvider, on: boolean) => void;
-  onEdit: (p: VpnProvider) => void;
-  onRemove: (p: VpnProvider) => void;
+  provider: VpnProvider;
+  active: boolean;
+  hue: number;
+  onUse: (on: boolean) => void;
+  onEdit: () => void;
+  onRemove: () => void;
 }) {
   const { t } = useT();
-  const menu = useContextMenu();
-  const [menuKey, setMenuKey] = useState<string | null>(null);
-  const open = rows.find((r) => r.id === menuKey);
-  const label = t('settings.vpn.title');
-
+  const up = p.state === 'connected';
+  const failure = p.state === 'failed' ? failureOf(t, p) : '';
+  const config = p.configs?.find((c) => c.id === p.configInUse)?.name;
+  const exit = up && p.exitIp ? `${t('settings.vpn.col.exitIp')} ${p.exitIp}` : '';
   return (
-    <div className="glim-well relative overflow-x-auto p-0">
-      <table className="w-full min-w-[34rem] border-collapse text-sm" aria-label={label}>
-        <thead>
-          <tr className="text-start text-xs text-stone-textMuted">
-            <th className="w-12 px-4 py-3 text-start font-medium">{t('settings.vpn.col.inUse')}</th>
-            <th className="px-2 py-3 text-start font-medium">{t('settings.vpn.col.provider')}</th>
-            <th className="px-2 py-3 text-start font-medium">{t('accounts.col.status')}</th>
-            <th className="px-2 py-3 text-start font-medium">{t('settings.vpn.col.exitIp')}</th>
-            <th className="px-2 py-3 text-start font-medium">
-              <span data-new="vpn-ports" className="inline-flex items-center">
-                {t('settings.vpn.col.port')}
-                <InfoBubble tip={t('settings.vpn.col.portHint')} label={t('settings.vpn.col.port')} />
-              </span>
-            </th>
-            <th className="w-10 px-2 py-3">
-              <span className="sr-only">{t('accounts.rowActions')}</span>
-            </th>
-          </tr>
-        </thead>
-        <tbody className="divide-y divide-stone-border/40">
-          {rows.map((p, i) => {
-            const name = p.name;
-            const up = p.state === 'connected';
-            return (
-              <tr
-                key={p.id}
-                className="glim-row cursor-pointer transition-colors hover:bg-hover"
-                onClick={(e) => {
-                  if (!(e.target as Element).closest('button, a, [role="switch"], [role="note"]')) onEdit(p);
-                }}
-                onContextMenu={(e) => {
-                  e.preventDefault();
-                  setMenuKey(p.id);
-                  menu.openAt(anchorFromEvent(e));
-                }}
-              >
-                <td className="px-4 py-3">
-                  <Toggle
-                    checked={p.id === active}
-                    onChange={(on) => onUse(p, on)}
-                    label={t('settings.vpn.use', { name })}
-                    hideLabel
-                  />
-                </td>
-                <td className="px-2 py-3 font-medium text-stone-text">
-                  <span className="inline-flex items-center gap-2">
-                    <VpnMark id={p.id} size={18} />
-                    {name}
-                  </span>
-                </td>
-                <td className="px-2 py-3">
-                  <VpnStateBadge provider={p} t={t} />
-                </td>
-                <td className="glim-num px-2 py-3 text-stone-textSub" dir="ltr">
-                  {up && p.exitIp ? p.exitIp : '-'}
-                </td>
-                <td className="glim-num px-2 py-3 text-stone-textSub" dir="ltr">
-                  {!up || !p.forwardedPort ? (
-                    '-'
-                  ) : p.portManual ? (
-                    <span className="inline-flex items-center">
-                      {t('settings.vpn.portToForward', { port: p.forwardedPort })}
-                      <InfoBubble
-                        tip={t('settings.vpn.portToForwardHint', { name })}
-                        label={t('settings.vpn.portToForward', { port: p.forwardedPort })}
-                      />
-                    </span>
-                  ) : (
-                    <ReachedAt provider={p} hue={i} />
-                  )}
-                </td>
-                <td className="px-2 py-3 text-end">
-                  <span className="glim-row-actions inline-flex">
-                    <IconBadge
-                      hue={i}
-                      icon={<IconGear width={16} height={16} />}
-                      title={t('accounts.rowActions')}
-                      aria-label={t('accounts.rowActions')}
-                      aria-haspopup="menu"
-                      aria-expanded={menuKey === p.id}
-                      onClick={(e) => {
-                        setMenuKey(p.id);
-                        menu.openAt(anchorBelow(e.currentTarget), e.currentTarget);
-                      }}
-                    />
-                  </span>
-                </td>
-              </tr>
-            );
-          })}
-        </tbody>
-      </table>
-
-      {menu.anchor && open && (
-        <ContextMenu
-          anchor={menu.anchor}
-          label={t('accounts.rowActions')}
-          onClose={() => {
-            menu.close();
-            setMenuKey(null);
-          }}
-          groups={[
-            { id: 'edit', items: [{ id: 'edit', label: t('accounts.edit'), onSelect: () => onEdit(open) }] },
-            {
-              id: 'remove',
-              items: [
-                {
-                  id: 'remove',
-                  label: t('accounts.remove'),
-                  ask: { verb: 'remove' },
-                  onSelect: () => onRemove(open),
-                },
-              ],
-            },
-          ]}
-        />
+    <ConnectionRow
+      name={p.name}
+      mark={catalogEntry(VPN_PROVIDERS, p.id)?.mark ?? <IconShieldOn />}
+      badges={<VpnStateBadge provider={p} t={t} />}
+      status={[config, exit].filter(Boolean).join(' · ') || undefined}
+      text={{ test: '', edit: t('siteLogins.edit'), remove: t('accounts.remove') }}
+      actions={[switchAction(t, active, onUse)]}
+      onEdit={onEdit}
+      onRemove={onRemove}
+    >
+      {failure && (
+        <p role="status" className="glim-connection-status">
+          {failure}
+        </p>
       )}
-    </div>
+      {up && p.forwardedPort ? (
+        <div data-new="vpn-ports" className="glim-connection-status flex flex-wrap items-center gap-x-2">
+          <span className="inline-flex items-center">
+            {t('settings.vpn.col.port')}
+            <InfoBubble tip={t('settings.vpn.col.portHint')} label={t('settings.vpn.col.port')} />
+          </span>
+          {p.portManual ? (
+            <span className="inline-flex items-center">
+              {t('settings.vpn.portToForward', { port: p.forwardedPort })}
+              <InfoBubble
+                tip={t('settings.vpn.portToForwardHint', { name: p.name })}
+                label={t('settings.vpn.portToForward', { port: p.forwardedPort })}
+              />
+            </span>
+          ) : (
+            <ReachedAt provider={p} hue={hue} />
+          )}
+        </div>
+      ) : null}
+    </ConnectionRow>
   );
 }
 

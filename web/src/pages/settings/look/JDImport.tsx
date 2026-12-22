@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Button, Card, SectionTitle } from '../../../components/ui';
+import { Button, Card, CardFoot, SectionTitle } from '../../../components/ui';
 import { FolderPicker } from '../../../components/FolderPicker';
 import { IconFolderOpen, IconImport } from '../../../lib/icons';
 import { useT } from '../../../lib/i18n';
@@ -99,7 +99,24 @@ export function JDImportCard({ hue }: { hue: number }) {
           if (f) void read('upload', () => readJDImportFile(f));
         }}
       />
-      <div className="flex flex-wrap items-center gap-3">
+      {browsing && (
+        <FolderPicker
+          value={path}
+          title={t('settings.jdimport.pathLabel')}
+          missingHint={inContainer ? t('settings.jdimport.pathHidden') : t('settings.jdimport.pathAbsent')}
+          onClose={() => setBrowsing(false)}
+          onPick={(picked) => {
+            setBrowsing(false);
+            setPath(picked);
+            void read('path', () => readJDImportPath(picked.trim()));
+          }}
+        />
+      )}
+
+      {failure && <span className="text-sm text-statusFail">{failure}</span>}
+      {report && <Report {...report} />}
+
+      <CardFoot>
         <Button
           kind="secondary"
           icon={<IconImport width={16} height={16} />}
@@ -119,23 +136,7 @@ export function JDImportCard({ hue }: { hue: number }) {
         >
           {busy === 'path' ? t('settings.jdimport.reading') : t('settings.jdimport.folderButton')}
         </Button>
-      </div>
-      {browsing && (
-        <FolderPicker
-          value={path}
-          title={t('settings.jdimport.pathLabel')}
-          missingHint={inContainer ? t('settings.jdimport.pathHidden') : t('settings.jdimport.pathAbsent')}
-          onClose={() => setBrowsing(false)}
-          onPick={(picked) => {
-            setBrowsing(false);
-            setPath(picked);
-            void read('path', () => readJDImportPath(picked.trim()));
-          }}
-        />
-      )}
-
-      {failure && <span className="text-sm text-statusFail">{failure}</span>}
-      {report && <Report {...report} />}
+      </CardFoot>
 
       {preview && (
         <JDImportPreviewDialog

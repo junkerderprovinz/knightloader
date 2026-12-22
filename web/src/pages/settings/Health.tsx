@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Button, Card, ErrorCard, SectionTitle } from '../../components/ui';
+import { Button, Card, CardFoot, ErrorCard, SectionTitle } from '../../components/ui';
 import { type Diagnostics, fetchDiagnostics } from '../../lib/api';
 import { useT } from '../../lib/i18n';
 import { IconDownload } from '../../lib/icons';
@@ -86,7 +86,9 @@ function SystemCard({ hue, bundle }: { hue: number; bundle: ReturnType<typeof us
           the run command. */}
       <OwnerSection />
 
-      <div className="flex flex-wrap items-center gap-3">
+      {error && <span className="text-sm text-statusFail">{error}</span>}
+
+      <CardFoot>
         <Button
           kind="secondary"
           data-new="bug-report-speed"
@@ -97,8 +99,7 @@ function SystemCard({ hue, bundle }: { hue: number; bundle: ReturnType<typeof us
         >
           {downloading ? t('settings.diagnostics.downloading') : t('settings.diagnostics.download')}
         </Button>
-      </div>
-      {error && <span className="text-sm text-statusFail">{error}</span>}
+      </CardFoot>
     </Card>
   );
 }

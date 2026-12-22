@@ -3,6 +3,7 @@ import { useSearchParams } from 'react-router-dom';
 import {
   Button,
   Card,
+  CardFoot,
   EmptyState,
   ErrorCard,
   IconBadge,
@@ -324,33 +325,7 @@ function RuleCards() {
       </Card>
 
       <Card hue={1} className="flex flex-col gap-4">
-        <SectionTitle
-          right={
-            <div className="flex min-w-0 flex-wrap items-center justify-end gap-2">
-              {rules.length > 0 && <PictureSwitch view={view} onView={setView} />}
-              {/* One bubble per button, since Import and Export do different things. */}
-              <Button
-                kind="secondary"
-                icon={<IconImport />}
-                hint={t('settings.rules.importTitle')}
-                onClick={() => fileInput.current?.click()}
-              >
-                {t('settings.rules.import')}
-              </Button>
-              <Button
-                kind="secondary"
-                icon={<IconExport />}
-                hint={t('settings.rules.exportTitle')}
-                onClick={exportJSON}
-              >
-                {t('settings.rules.export')}
-              </Button>
-              <Button kind="secondary" icon={<IconAdd width={16} height={16} />} onClick={add}>
-                {t('settings.rules.add')}
-              </Button>
-            </div>
-          }
-        >
+        <SectionTitle right={rules.length > 0 && <PictureSwitch view={view} onView={setView} />}>
           {t('settings.rules.listTitle')}
         </SectionTitle>
 
@@ -425,6 +400,29 @@ function RuleCards() {
             ))}
           </ul>
         )}
+
+        <CardFoot>
+          {/* One bubble per button, since Import and Export do different things. */}
+          <Button
+            kind="secondary"
+            icon={<IconImport />}
+            hint={t('settings.rules.importTitle')}
+            onClick={() => fileInput.current?.click()}
+          >
+            {t('settings.rules.import')}
+          </Button>
+          <Button
+            kind="secondary"
+            icon={<IconExport />}
+            hint={t('settings.rules.exportTitle')}
+            onClick={exportJSON}
+          >
+            {t('settings.rules.export')}
+          </Button>
+          <Button kind="secondary" icon={<IconAdd width={16} height={16} />} onClick={add}>
+            {t('settings.rules.add')}
+          </Button>
+        </CardFoot>
 
         {/* Here rather than in the row, so a station of the picture opens it too. */}
         {openRule >= 0 && openRule < rules.length && (
@@ -673,13 +671,7 @@ function TestBox({
 
   return (
     <Card hue={2} className="flex flex-col gap-4">
-      <SectionTitle
-        right={
-          <Button kind="secondary" icon={<IconAdd width={16} height={16} />} onClick={() => setSamples([...samples, emptySample()])}>
-            {t('settings.rules.testAdd')}
-          </Button>
-        }
-      >
+      <SectionTitle>
         <span className="flex items-center">
           {t('settings.rules.testTitle')}
           <InfoBubble tip={t('settings.rules.testHint')} />
@@ -723,6 +715,11 @@ function TestBox({
       ))}
 
       <Outcomes flavour={flavour} report={report} downloadDir={downloadDir} />
+      <CardFoot>
+        <Button kind="secondary" icon={<IconAdd width={16} height={16} />} onClick={() => setSamples([...samples, emptySample()])}>
+          {t('settings.rules.testAdd')}
+        </Button>
+      </CardFoot>
     </Card>
   );
 }

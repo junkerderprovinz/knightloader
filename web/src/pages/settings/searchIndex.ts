@@ -498,8 +498,6 @@ export const SETTINGS_INDEX: Record<string, SettingsCard[]> = {
       also: [
         'settings.vpn.add',
         'settings.vpn.pick',
-        'settings.vpn.use',
-        'accounts.rowActions',
         'settings.vpn.col.port',
       ],
       // The empty card, and the picker's window, which opens from Add.
