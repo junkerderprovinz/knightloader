@@ -98,6 +98,7 @@ export function AppHead({
 export function SubHead({
   title,
   sub,
+  warn,
   info,
   tools,
   onBack,
@@ -105,6 +106,8 @@ export function SubHead({
   title: string;
   /** What the page belongs to, such as the instance whose subscriptions it lists. */
   sub?: string;
+  /** Draws `sub` in the warning colour. */
+  warn?: boolean;
   info?: string;
   tools?: ReactNode;
   onBack: () => void;
@@ -120,7 +123,7 @@ export function SubHead({
           {title}
         </Text>
         {sub ? (
-          <Text style={[styles.subSub, { color: c.textMuted }]} numberOfLines={1}>
+          <Text style={[styles.subSub, { color: warn ? c.statusWarnText : c.textMuted }]} numberOfLines={2}>
             {sub}
           </Text>
         ) : null}

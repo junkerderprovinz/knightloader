@@ -379,11 +379,17 @@ export default function ConnectionsScreen({
       // button that fails every time otherwise looks like one that does
       // nothing.
       const results = await Promise.allSettled(list.map((conn) => setQueueHalted(conn, !gesamt.halted)));
-      const failed = results.filter((r) => r.status === 'rejected') as PromiseRejectedResult[];
-      if (failed.length > 0) {
-        const reason = failed[0].reason;
-        setQueueError(`${failed.length}/${list.length}: ${errorText(t, reason)}`);
-      }
+      const away: string[] = [];
+      const refused: unknown[] = [];
+      results.forEach((r, i) => {
+        if (r.status === 'fulfilled') return;
+        if (r.reason instanceof ApiError) refused.push(r.reason);
+        else away.push(list[i].name);
+      });
+      const lines: string[] = [];
+      if (away.length > 0) lines.push(`${t('instance.notReachable')}: ${away.join(', ')}`);
+      if (refused.length > 0) lines.push(`${refused.length}/${list.length}: ${errorText(t, refused[0])}`);
+      setQueueError(lines.join('\n'));
       refresh();
     } catch (e) {
       setQueueError(e instanceof Error ? e.message : String(e));

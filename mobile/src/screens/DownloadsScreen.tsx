@@ -399,7 +399,7 @@ export default function DownloadsScreen({
                 on a tablet the two stand side by side. The overview's summary
                 card holds both in one box, and this is the same reading of the
                 same instance. */}
-            <NotchCard title={t('downloads.runningTitle')} hue={3}>
+            <NotchCard title={t('downloads.runningTitle')} hue={3} style={styles.runningCard}>
               <View style={styles.running}>
                 <View style={styles.queueBar}>
                   <Text style={[styles.queueLabel, { color: c.textMuted }]}>
@@ -723,6 +723,7 @@ export default function DownloadsScreen({
 const styles = StyleSheet.create({
   container: { flex: 1 },
   connState: { fontSize: TYPE.subline, marginTop: 2 },
+  runningCard: { marginBottom: 12 },
   running: { gap: 10 },
   captchaCard: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14, marginBottom: 12 },
   captchaText: { flex: 1, minWidth: 0, gap: 2 },
