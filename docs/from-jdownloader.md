@@ -90,9 +90,10 @@ switch "Put each package in its own subfolder" under Settings, Downloads.
 
 What a Packagizer rule sets comes over as far as KnightLoader has it: package
 name, download folder, comment, priority, connections per file (at most 16) and
-auto-extract. Placeholders are rewritten to KnightLoader's: `<jd:source:1>`
-becomes `<jd:match:source:1>`, `<jd:orgfilename:1>` becomes
-`<jd:match:filename:1>`, and so on. A placeholder KnightLoader does not have,
+auto-extract. Placeholders lose their `jd:` on the way in and take
+KnightLoader's names: `<jd:packagename>` becomes `<packagename>`,
+`<jd:source:1>` becomes `<match:source:1>`, `<jd:orgfilename:1>` becomes
+`<match:filename:1>`, and so on. A placeholder KnightLoader does not have,
 such as `<jd:subfolderbyplugin>` or `<jd:env:...>`, leaves that one field out.
 Starting, force-starting, moving to the download list, enabling or disabling a
 link, renaming or moving after the download, and skipping the rules below have

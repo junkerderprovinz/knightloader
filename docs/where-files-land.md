@@ -3,14 +3,16 @@
 The download folder may be a plain path or a template:
 
 ```
-/downloads/<jd:date>/<jd:hoster>/<jd:packagename>
+/downloads/<date>/<hoster>/<packagename>
 ```
 
-Available: `<jd:packagename>`, `<jd:hoster>`, `<jd:filename>`, `<jd:date>`,
-`<jd:year>`, `<jd:month>`, `<jd:day>` and `<jd:simpledate:FORMAT>` with the
-usual `yyyy MM dd HH mm ss SSS` pattern letters. A task can also carry its own
-folder, which always wins, and a Packagizer rule can set one per link, which is
-how one paste lands in several places.
+Available: `<packagename>`, `<hoster>`, `<filename>`, `<date>`, `<year>`,
+`<month>`, `<day>` and `<simpledate:FORMAT>` with the usual
+`yyyy MM dd HH mm ss SSS` pattern letters. Anything else in angle brackets
+stays plain text. Templates written the older way, as `<jd:packagename>`, keep
+working, and both spellings can share one template. A task can also carry its
+own folder, which always wins, and a Packagizer rule can set one per link, which
+is how one paste lands in several places.
 
 A category has a folder for its downloads and one for unpacking. With the
 second one set, every download can land in one temporary folder while each
@@ -56,9 +58,9 @@ folder is set.
 
 ## Two variables that differ from JDownloader
 
-The variables menu says so next to each. `<jd:source:N>` here is the **Nth path
+The variables menu says so next to each. `<source:N>` here is the **Nth path
 segment of the source URL**, which is what a rule with no regular expression in
-it can use. JDownloader's meaning, capture group N, is `<jd:match:FIELD:N>`,
+it can use. JDownloader's meaning, capture group N, is `<match:FIELD:N>`,
 which reads a group from any field the rule matched on, not only the source. A
 rule naming a group on a field it has no `matches` condition for is refused when
 you save it, rather than quietly producing the wrong folder.
@@ -66,7 +68,7 @@ you save it, rather than quietly producing the wrong folder.
 ## Renaming a package
 
 When the download folder is named after the package through
-`<jd:packagename>`, renaming the package renames the folder on disk too, with
+`<packagename>`, renaming the package renames the folder on disk too, with
 everything already in it: finished files, partial ones and their share of the
 working folder. Downloads still running stop while the folder moves, then carry
 on in the new one from the bytes they already have, whichever backend fetches

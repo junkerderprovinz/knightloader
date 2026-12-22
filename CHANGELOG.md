@@ -65,6 +65,7 @@ Firefox Add-ons and the app to Google Play, each only when it changed.
 
 - **The built-in JDownloader is gone, and Java with it.** KnightLoader no longer sets up its own JDownloader or the Java runtime it needed, so the image is smaller and the desktop app fetches less at its first start. A hoster without a KnightLoader client goes to a debrid service that carries it, and hoster logins are offered only for the hosters KnightLoader downloads from itself.
 - **Downloads left on it fail with a reason.** Retry sends such a download to a debrid service. The old backend's folder and its Java runtime are removed from the data folder once at the next start.
+- **Placeholders lose their jd: prefix.** Folder and rule templates are written as `<packagename>` now. Templates written the old way keep working.
 - **A .dlc needs the official key.** The Flatpak and your own builds carry no DLC key, so they refuse a .dlc and say why.
 
 ### Fixed
