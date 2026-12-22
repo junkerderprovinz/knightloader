@@ -8,6 +8,7 @@ import (
 	"errors"
 	"net/http"
 	"net/http/httptest"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -134,16 +135,90 @@ func waitForMember(t *testing.T, a *app.App, id string) {
 	t.Fatalf("%s never showed up as a member", id)
 }
 
-// TestTwoInstancesSignTheirCallsAndNobodyElseSpeaksForThem runs two instances
-// and a relay on real sockets. With their Pairing cards open, each instance
-// lists the other as waiting for approval, whichever entered the words, and
-// each owner approves the other; an instance somebody holding the words
-// announces at that moment waits too. A call in an instance's name under
-// another key, or without one, is refused with a code that says why, and so
-// is an unsigned call naming nobody; approvals and removals made by the owner
-// of the first reach the second, while a phone cannot pass one on; and once
-// the second instance is taken out, it forgets the phrase and its old key is
-// refused.
+func enterWords(t *testing.T, token, base, words string) {
+	t.Helper()
+	if code, body := call(t, token, http.MethodPost, base+"/api/connect/join", map[string]string{"phrase": words}); code != http.StatusOK {
+		t.Fatalf("join answered %d: %s", code, body)
+	}
+}
+
+// stepOut takes the instance at base out of its fortress, where only its
+// owner's approval lets another instance in.
+func stepOut(t *testing.T, token, base string) {
+	t.Helper()
+	if code, body := call(t, token, http.MethodPost, base+"/api/fortress/step-out", nil); code != http.StatusOK {
+		t.Fatalf("stepping out answered %d: %s", code, body)
+	}
+}
+
+// waitForAnswer waits until the instance at base gets the tasks of member id.
+func waitForAnswer(t *testing.T, token, base, id string) {
+	t.Helper()
+	waitFor(t, id+" to answer", func() bool {
+		code, _ := call(t, token, http.MethodGet, base+"/api/instances/"+id+"/tasks", nil)
+		return code == http.StatusOK
+	})
+}
+
+func TestTheWordsLetAnInstanceInWithNobodyApprovingItButNotAPhone(t *testing.T) {
+	t.Parallel()
+	relaySrv := httptest.NewServer(relay.New())
+	defer relaySrv.Close()
+	first, firstApp, firstToken := pairingServer(t)
+	second, secondApp, secondToken := pairingServer(t)
+	words := activate(t, firstToken, first.URL)
+	enterWords(t, secondToken, second.URL, words)
+	onOwnRelay(t, firstToken, first.URL, relaySrv.URL)
+	onOwnRelay(t, secondToken, second.URL, relaySrv.URL)
+
+	waitForAnswer(t, firstToken, first.URL, groupID(secondApp))
+	waitForAnswer(t, secondToken, second.URL, groupID(firstApp))
+
+	secret, err := phrase.Decode(words)
+	if err != nil {
+		t.Fatal(err)
+	}
+	phone := ed25519.NewKeyFromSeed([]byte(strings.Repeat("p", ed25519.SeedSize)))
+	phoneID := member.ID(member.KindMobile, phone.Public().(ed25519.PublicKey))
+	if code, body := relayCall(t, relaySrv.URL, secret, phoneID, groupID(firstApp), phone, relay.ProxyCall{Method: http.MethodGet, Path: "/api/tasks", From: phoneID, Kind: member.KindMobile}); code != http.StatusForbidden || refusalCode(body) != "memberPending" {
+		t.Errorf("a new phone = %d %s, want 403 memberPending", code, body)
+	}
+}
+
+func TestAfterARemovalTheWordsLetNoNewInstanceIn(t *testing.T) {
+	t.Parallel()
+	relaySrv := httptest.NewServer(relay.New())
+	defer relaySrv.Close()
+	first, firstApp, firstToken := pairingServer(t)
+	second, secondApp, secondToken := pairingServer(t)
+	third, thirdApp, thirdToken := pairingServer(t)
+	words := activate(t, firstToken, first.URL)
+	enterWords(t, secondToken, second.URL, words)
+	onOwnRelay(t, firstToken, first.URL, relaySrv.URL)
+	onOwnRelay(t, secondToken, second.URL, relaySrv.URL)
+	waitForAnswer(t, firstToken, first.URL, groupID(secondApp))
+	waitForAnswer(t, secondToken, second.URL, groupID(firstApp))
+	if code, body := call(t, firstToken, http.MethodDelete, first.URL+"/api/connect/members/"+groupID(secondApp), nil); code != http.StatusNoContent {
+		t.Fatalf("taking the second instance out = %d %s", code, body)
+	}
+
+	enterWords(t, thirdToken, third.URL, words)
+	onOwnRelay(t, thirdToken, third.URL, relaySrv.URL)
+	thirdID := groupID(thirdApp)
+	waits := func() bool {
+		return slices.ContainsFunc(connectInfoOf(t, firstToken, first.URL).Pending, func(p pendingDevice) bool { return p.ID == thirdID })
+	}
+	waitFor(t, "the third instance to be listed as waiting", waits)
+	// An instance the words let in is approved within a second or two.
+	time.Sleep(4 * time.Second)
+	if !waits() {
+		t.Error("the third instance got in on the words after a removal")
+	}
+}
+
+// TestTwoInstancesSignTheirCallsAndNobodyElseSpeaksForThem pairs two instances
+// outside their fortress over a relay on real sockets, so that each waits for
+// the other owner's approval.
 func TestTwoInstancesSignTheirCallsAndNobodyElseSpeaksForThem(t *testing.T) {
 	t.Parallel()
 	relaySrv := httptest.NewServer(relay.New())
@@ -151,9 +226,9 @@ func TestTwoInstancesSignTheirCallsAndNobodyElseSpeaksForThem(t *testing.T) {
 	first, firstApp, firstToken := pairingServer(t)
 	second, secondApp, secondToken := pairingServer(t)
 	words := activate(t, firstToken, first.URL)
-	if code, body := call(t, secondToken, http.MethodPost, second.URL+"/api/connect/join", map[string]string{"phrase": words}); code != http.StatusOK {
-		t.Fatalf("join answered %d: %s", code, body)
-	}
+	enterWords(t, secondToken, second.URL, words)
+	stepOut(t, firstToken, first.URL)
+	stepOut(t, secondToken, second.URL)
 	onOwnRelay(t, firstToken, first.URL, relaySrv.URL)
 	onOwnRelay(t, secondToken, second.URL, relaySrv.URL)
 	firstID, secondID := groupID(firstApp), groupID(secondApp)

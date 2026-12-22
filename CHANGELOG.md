@@ -43,7 +43,7 @@ Firefox Add-ons and the app to Google Play, each only when it changed.
 - **Open a paired instance in a window.** On the Instances page, Open shows the whole interface of another instance in a window, also when that instance is only reachable through the relay or Yggdrasil.
 - **The same window on the phone.** The Android app opens any instance of your group the same way. The instance needs a sign-in password for that, so a lost phone does not open it.
 - **Thirteen more file hosters.** KnightLoader now downloads from 4shared, BuzzHeavier, FileCat, Filemail, Files.fm, FuckingFast, ModDB, Nexus Mods, pCloud, Smash, TransferNow, transfer.it and UploadHaven itself. Nexus Mods needs the API key of a premium account.
-- **Every paired instance stands in the fortress.** An instance you pair joins the fortress of its pairing phrase by itself, and instances paired earlier join with the update. Leave fortress asks "Really leave?" on the second press, and Join again brings the instance back.
+- **Every paired instance stands in the fortress.** An instance you pair joins the fortress of its pairing phrase by itself, and instances paired earlier join with the update. The twelve words are all another instance needs, while phones and browsers still wait for your approval. Leave fortress asks "Really leave?" on the second press, and Join again brings the instance back.
 - **A fuller bug report.** The Bug report button on the Help card under Settings, Info downloads a ZIP with a short summary, the system, the process with a CPU profile, the tools, the state of pairing, fortress and downloads, the settings without any password and the whole log.
 - **Automatic backups on the phone.** The Android app copies its settings to a folder you pick, at the time you set, and right before an import replaces them. With a backup password, the keys of your instances go in too, encrypted.
 - **The phone's bug report is a ZIP too.** It holds the report of your instance and the details of the phone in one file, ready to attach to an issue.
@@ -62,7 +62,9 @@ Firefox Add-ons and the app to Google Play, each only when it changed.
 - **A card's buttons sit at its bottom right.** Add, test and check are in the same corner on every card.
 - **Buttons in a row are always there.** They no longer wait for the pointer.
 - **New words on the About card.** It tells you who forges KnightLoader, and at what kind of desk.
-- **GlimStone 5.3.0.** The web interface, the Android app and the browser extension follow GlimStone 5.3.0.
+- **Pictures stand out on the light theme.** Their grey parts were so close to the card behind them that half a picture faded away. They are darker there.
+- **The Windows installer has pictures of its own.** A computer with a green seal closes an install, and a window drops into the bin after an uninstall.
+- **GlimStone 5.3.1.** The web interface, the Android app and the browser extension follow GlimStone 5.3.1.
 
 ### Improved
 
@@ -84,6 +86,7 @@ Firefox Add-ons and the app to Google Play, each only when it changed.
 - **The bug report button without its white ring.** The ring belonged to the dot that marks something new.
 - **Videos on the phone play to the end.** The Android app could close the connection to its player before the last bytes went out, so a video stopped short of its end.
 - **A hoster Real-Debrid turns away no longer benches the whole account.** When Real-Debrid's volume for one hoster runs out, or Real-Debrid switches that hoster off, only that hoster's links move on to the next service or a free download. Thanks to [@ivenos](https://github.com/ivenos) for the report ([#403](https://github.com/junkerderprovinz/knightloader/issues/403)).
+- **The Windows installer waits for a file in use.** A virus scanner can hold KnightLoader's program file for a moment, and the update stopped with an error. It tries again for up to five seconds.
 - **An app that is missing a part is not built.** The app from F-Droid closed right at the start because its build had left out a part it needs. Such a build now stops with an error ([#401](https://github.com/junkerderprovinz/knightloader/issues/401), thanks to [@Revan335](https://github.com/Revan335)).
 - **Nothing is written after the shutdown.** A group on its way to a new phrase could start up again while KnightLoader was stopping.
 

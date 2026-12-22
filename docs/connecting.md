@@ -181,30 +181,38 @@ only for the key that sent it, and only once the instance knows that key, so
 nobody can block a member's calls by sending their ids first or by filling the
 record with keys of their own.
 
-**A new device waits for approval.** A phone, a browser or another instance
-that enters the words is listed under **Waiting for approval** on the Pairing
-card of every instance it reaches, with its name, its kind and the start of
-its key's hash, and can do nothing in the group until somebody approves it
-there with **Approve**. The name is whatever the device announced, so compare
+**Another instance needs only the words.** Entering them puts it in the
+fortress of the phrase, and the instances there take it in within a second or
+two, with nobody approving it. Whoever has the words can add an instance of
+their own that way, so give them to nobody else.
+
+**A new phone or browser waits for approval.** One that enters the words is
+listed under **Waiting for approval** on the Pairing card of every instance it
+reaches, with its name, its kind and the start of its key's hash, and can do
+nothing in the group until somebody approves it there with **Approve**. So
+does an instance outside the fortress: one on a version before 3.1.7, one that
+left it with **Leave fortress**, or one that enters the words after an
+instance was removed. The name is whatever the device announced, so compare
 the key instead: every device shows its own in the same four groups, an
 instance on its Pairing card, the Android app under Settings, This device,
-and the extension on its options page under Group. Without a login password that is whoever opens the
-page. The approval, or **Refuse**, reaches the other instances of the group,
-so one decision is enough. The device itself says that it waits and where to
+and the extension on its options page under Group. Without a login password
+anyone who opens the page can approve. The approval, or **Refuse**, reaches
+the other instances of the group, so one decision is enough. The device itself says that it waits and where to
 approve it: the app and the extension with a message, an instance with a line
-on its own Pairing card, even before its owner approved the other instance. Instances approve each other both ways: an instance
-that enters the words of a group waits for approval on the instances already
-there, and they wait on its Pairing card for its owner's approval in turn.
-While the Pairing card is open, an instance calls the others it sees in the
-group, so each lists the other as waiting as soon as both cards are open.
+on its own Pairing card, even before its owner approved the other instance.
+Two instances outside the fortress approve each other both ways, each on its
+own Pairing card. While that card is open, an instance calls the others it
+sees in the group, so each lists the other as waiting as soon as both cards
+are open.
 
 **Removing a device**, or refusing it, takes back its key on every instance
 the decision reaches, and that key is never accepted there again. Like an
 approval, a removal is made on one instance's Pairing page and passed on to
 the others. A removed phone or browser cannot use its old id again either. An
-instance that was removed forgets the words. Whoever still has the words can
-come back with a new key, and so under a new id, but only as a new device that
-waits for approval.
+instance that was removed forgets the words, and from then on they let no new
+instance in by themselves. Whoever still has them can come back with a new
+key, and so under a new id, but only as a new device that waits for approval.
+After **Change phrase** on the fortress card the old words let nobody new in.
 
 The **Relay** card under the phrase card picks the relay: **Project relay**,
 **Own relay**, **Instance as relay** or **No relay**, with a badge that says

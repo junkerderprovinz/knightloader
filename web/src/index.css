@@ -4623,21 +4623,23 @@ div:has(> .kl-net-wide) {
    turns a yellow olive. The ink is deepened first, because a dark accent is
    its own ink there and would get no shade. On the dark ramps the accent
    leans toward its lifted ink and the shade mixes toward black, as the green
-   shade does. The stone shade sinks toward the ground, since black on the
-   light ramp turns a stripe into a heavy band. On the dark ramp it keeps more
-   of the stone, or it lands on a window's surface and half the picture
-   vanishes there. On OLED the black ground already pulls it well under the
-   window. The brightest marks take the text colour, since the surface
-   vanishes into the stone on the dark ramp. */
+   shade does. The light ramp's stone and ground lie so near a card that a
+   body and its opening would fade into it, so there both take in some of the
+   text. The stone shade sinks toward the ground, since black on the light
+   ramp turns a stripe into a heavy band. On the dark ramp it keeps more of
+   the stone, or it lands on a window's surface and half the picture vanishes
+   there. On OLED the black ground already pulls it well under the window. The
+   brightest marks take the text colour, since the surface vanishes into the
+   stone on the dark ramp. */
 .glim-art {
   --art-accent: light-dark(var(--accent), color-mix(in oklab, var(--accent), var(--accent-ink)));
   --art-accent-shade: light-dark(color-mix(in oklab, var(--accent), oklab(from var(--accent-ink) calc(l * 0.8) a b)), color-mix(in oklab, var(--art-accent) 76%, black));
-  --art-stone: var(--stone-surface3);
+  --art-stone: light-dark(color-mix(in oklab, var(--stone-surface3) 72%, var(--stone-text)), var(--stone-surface3));
   --art-stone-shade: light-dark(
     color-mix(in oklab, var(--art-stone) 55%, var(--art-deep)),
     color-mix(in oklab, var(--art-stone) 75%, var(--art-deep))
   );
-  --art-deep: var(--stone-ground);
+  --art-deep: light-dark(color-mix(in oklab, var(--stone-ground) 88%, var(--stone-text)), var(--stone-ground));
   --art-detail: var(--stone-text-muted);
   --art-cut: var(--stone-text);
   --art-ok: var(--status-ok-solid);

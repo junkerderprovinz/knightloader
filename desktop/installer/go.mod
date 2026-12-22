@@ -8,7 +8,7 @@ toolchain go1.27.5
 
 require (
 	github.com/junkerderprovinz/knightloader v0.0.0
-	github.com/junkerderprovinz/pommelporter v1.3.3
+	github.com/junkerderprovinz/pommelporter v1.3.4
 	golang.org/x/sys v0.51.0
 )
 
