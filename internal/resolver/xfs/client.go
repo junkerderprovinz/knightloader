@@ -146,9 +146,10 @@ func (s *Session) signedIn() bool {
 
 // reply is one answer: a page, or where the site sent the request on to.
 type reply struct {
-	status   int
-	body     string
-	location *url.URL
+	status      int
+	contentType string
+	body        string
+	location    *url.URL
 	// at is the address get read the answer from, after the redirects it
 	// followed.
 	at string
@@ -218,7 +219,7 @@ func (s *Session) send(ctx context.Context, method, target string, f *Form, refe
 		return reply{}, err
 	}
 	defer resp.Body.Close()
-	r := reply{status: resp.StatusCode}
+	r := reply{status: resp.StatusCode, contentType: resp.Header.Get("Content-Type")}
 	if loc, err := resp.Location(); err == nil && resp.StatusCode/100 == 3 {
 		r.location = loc
 		return r, nil
@@ -581,7 +582,13 @@ func (p *Page) Send(ctx context.Context, in Input) (*Page, error) {
 	case err != nil:
 		return nil, err
 	case next.form == nil && next.Direct == "":
-		return nil, errors.New("the answer to the download form held no download link")
+		if direct := p.s.c.site.linkNaming(r.body, p.Name); direct != "" {
+			return &Page{Direct: direct, URL: p.URL}, nil
+		}
+		return nil, newNoLinkError(r, pg, p.Captcha != nil)
+	case next.Name == "":
+		// Not every second form names the file again.
+		next.Name = p.Name
 	}
 	return next, nil
 }

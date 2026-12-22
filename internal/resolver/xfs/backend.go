@@ -4,6 +4,8 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"log"
+	"path"
 	"sync"
 	"time"
 
@@ -387,7 +389,7 @@ func (b *Backend) run(ctx context.Context, taskID, link string, _ int) {
 			b.passOn(taskID, err)
 			return
 		default:
-			b.fail(taskID, err)
+			b.fail(taskID, link, err)
 			return
 		}
 	}
@@ -633,8 +635,14 @@ func (b *Backend) save(k Kept) {
 }
 
 // fail reports err, named after the site, with the cause the backend knows.
-func (b *Backend) fail(taskID string, err error) {
-	b.onUpdate(taskID, core.Update{Status: core.StatusError, Err: b.site.Name + ": " + err.Error(), Reason: reasonOf(err)})
+func (b *Backend) fail(taskID, link string, err error) {
+	var none *noLinkError
+	final := errors.As(err, &none) && none.captcha
+	if final {
+		norm, _ := b.site.Normalize(link)
+		log.Printf("%s: no download link after the captcha for file %s: %s", b.site.ID, path.Base(norm), none.page)
+	}
+	b.onUpdate(taskID, core.Update{Status: core.StatusError, Err: b.site.Name + ": " + err.Error(), Reason: reasonOf(err), Final: final})
 }
 
 func reasonOf(err error) core.Reason {

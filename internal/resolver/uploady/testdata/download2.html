@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Download {{.Name}}&#133; | Uploady.io</title>
+</head>
+<body>
+{{if .SignedIn}}<a class="dropdown-item" href="/?op=logout">Logout</a>
+{{else}}<a class="btn btn-login" href="/login.html">Login</a>
+{{end}}<div id="dp">
+  <div class="dp-card dp-verify">
+    <form name="F1" id="F1" method="POST" action="">
+      <input type="hidden" name="op" value="download2">
+      <input type="hidden" name="id" value="{{.ID}}">
+      <input type="hidden" name="rand" value="{{.Rand}}">
+      <input type="hidden" name="referer" value="https://uploady.io/{{.ID}}">
+      <input type="hidden" name="method_free" value="{{if not .Premium}}SLOW SPEED DOWNLOAD{{end}}">
+      <input type="hidden" name="method_premium" value="{{if .Premium}}1{{end}}">
+      <div class="dxm-title"><h3>Security Verification</h3></div>
+      <p class="dxm-sub">Please complete the security check to proceed</p>
+      {{if .Captcha}}<div class="dp-captcha">
+        <div class="{{.Captcha}}" data-sitekey="{{.SiteKey}}"></div>
+      </div>
+      {{end}}{{if .Countdown}}<span id="countdown_str">Wait <span id="cx4kz2">{{.Countdown}}</span> seconds</span>
+      {{end}}<button id="downloadbtn" type="button" class="dp-btn dp-btn-primary dp-btn-cta">Continue Download</button>
+    </form>
+  </div>
+</div>
+<script>
+var LANG_WRONG_CAPTCHA_ORIG = "Wrong captcha";
+document.addEventListener("DOMContentLoaded", function () {
+  var button = document.getElementById("downloadbtn");
+  if (button) {
+    button.addEventListener("click", function () {
+      document.getElementById("F1").submit();
+    });
+  }
+});
+</script>
+</body>
+</html>

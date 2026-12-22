@@ -165,7 +165,8 @@ var Classic = Patterns{
 	// address that does not look like one, such as an advert labelled as the
 	// download, is passed over.
 	Link: []*regexp.Regexp{
-		regexp.MustCompile(`["'](https?://[\w.-]+(?::\d+)?/(?:files|d|dl|cgi-bin/dl\.cgi)/(?:\d+/)?[A-Za-z0-9]+/[^<>"'/]+)["']`),
+		regexp.MustCompile(`"(https?://[\w.-]+(?::\d+)?/(?:files|d|dl|cgi-bin/dl\.cgi)/(?:\d+/)?[A-Za-z0-9]+/[^<>"/]+)"`),
+		regexp.MustCompile(`'(https?://[\w.-]+(?::\d+)?/(?:files|d|dl|cgi-bin/dl\.cgi)/(?:\d+/)?[A-Za-z0-9]+/[^<>"'/]+)'`),
 	},
 	WrongCaptcha:  regexp.MustCompile(`(?i)>[^<]*Wrong captcha`),
 	WrongPassword: regexp.MustCompile(`(?i)>\s*Wrong password`),

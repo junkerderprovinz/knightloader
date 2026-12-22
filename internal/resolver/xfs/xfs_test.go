@@ -5,10 +5,12 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"log"
 	"net"
 	"net/http"
 	"net/http/httptest"
 	"net/url"
+	"os"
 	"regexp"
 	"slices"
 	"strconv"
@@ -969,5 +971,80 @@ func TestAScriptCheckInFrontOfAPageIsPassedAndThePageReadAgain(t *testing.T) {
 	}
 	if reads != 2 || waited != time.Second {
 		t.Errorf("read the page %d times and passed %s of checks, want twice and one", reads, waited)
+	}
+}
+
+func linkPage(body string) fstest.MapFS {
+	return fstest.MapFS{"link.html": {Data: []byte("<html><head><title>Download {{.Name}}</title></head><body>" + body + "</body></html>")}}
+}
+
+func TestTheDownloadLinkIsFoundWhateverThePathInFrontOfTheFilesName(t *testing.T) {
+	const own = `<a href="https://example.net/{{.ID}}/{{.Name}}">Share</a> `
+	for _, c := range []struct{ name, file, page, want string }{
+		{"a path of the site's own", "a.bin", own + `<a href="https://s7.example.net/get/x-4_1/a.bin">Download</a>`, "https://s7.example.net/get/x-4_1/a.bin"},
+		{"a query after the name", "a.bin", own + `<a href='https://cdn.example.org/dl2/9/a.bin?k=1&amp;e=2'>Download</a>`, "https://cdn.example.org/dl2/9/a.bin?k=1&e=2"},
+		{"an encoded name", "Mr Fox.mkv", own + `<a href="https://cdn.example.org/x/y/Mr%20Fox.mkv">Download</a>`, "https://cdn.example.org/x/y/Mr%20Fox.mkv"},
+		{"underscores for spaces", "Mr Fox.mkv", own + `<a href="https://cdn.example.org/x/y/Mr_Fox.mkv">Download</a>`, "https://cdn.example.org/x/y/Mr_Fox.mkv"},
+		{"an apostrophe in the usual link", "Fox's.mkv", `<a href="https://cdn.example.org/d/k4t2/Fox's.mkv">Download</a>`, "https://cdn.example.org/d/k4t2/Fox's.mkv"},
+	} {
+		t.Run(c.name, func(t *testing.T) {
+			srv := xfstest.New(t, site.Host, linkPage(c.page))
+			link := srv.Add("k3m9x2p7q1ab", xfstest.File{Name: c.file, Body: make([]byte, 1024)})
+			b, eng, _ := newBackend(srv)
+
+			b.Download("t1", link, nil, 1)
+			if got := awaitHandoff(t, eng); got.url != c.want {
+				t.Errorf("handed on %q, want %q", got.url, c.want)
+			}
+		})
+	}
+}
+
+func TestACaptchaWhosePageHoldsNoLinkIsNotAskedAgainAndSaysWhatThePageSays(t *testing.T) {
+	var out bytes.Buffer
+	log.SetOutput(&out)
+	t.Cleanup(func() { log.SetOutput(os.Stderr) })
+	srv := xfstest.New(t, site.Host, linkPage(`<div class="dp-note is-err"><b>Too many</b> downloads from your country</div>`+
+		`<a href="https://example.net/{{.ID}}/{{.Name}}">Share</a> <a href="https://s7.example.net/go/s3cr3t0token/part">Go</a>`))
+	srv.Captcha(xfstest.HCaptcha)
+	link := srv.Add("k3m9x2p7q1ab", xfstest.File{Name: "a.bin", Body: make([]byte, 1024)})
+	b, _, h := newBackend(srv)
+
+	b.Download("t1", link, nil, 1)
+	u := awaitFailure(t, h)
+	if !u.Final || len(h.captchas) != 1 {
+		t.Errorf("failed with %+v after %d captchas, want one captcha and no other try", u, len(h.captchas))
+	}
+	if want := `Example: the page after the captcha held no download link and says "Too many downloads from your country"`; u.Err != want {
+		t.Errorf("error %q, want %q", u.Err, want)
+	}
+	got := strings.TrimSpace(out.String())
+	want := `example: no download link after the captcha for file k3m9x2p7q1ab: status 200, text/html; charset=utf-8, title "Download a.bin", ` +
+		`no form, links to example.net/..., s7.example.net/go/..., says "Too many downloads from your country"`
+	if !strings.HasSuffix(got, want) {
+		t.Errorf("logged %q, want it to end in %q", got, want)
+	}
+}
+
+func TestThePagesErrorEndsWhereItsMarkupDoes(t *testing.T) {
+	srv := xfstest.New(t, site.Host, linkPage(`<b class="err">Skipped countdown</b><br><b>Premium plans</b>`))
+	srv.Captcha(xfstest.HCaptcha)
+	link := srv.Add("k3m9x2p7q1ab", xfstest.File{Name: "a.bin", Body: make([]byte, 1024)})
+	b, _, h := newBackend(srv)
+
+	b.Download("t1", link, nil, 1)
+	if u := awaitFailure(t, h); !strings.HasSuffix(u.Err, `and says "Skipped countdown"`) {
+		t.Errorf("error %q, want the page's error alone", u.Err)
+	}
+}
+
+func TestAPageWithoutALinkIsReadAgainLaterWhenNobodySolvedACaptchaForIt(t *testing.T) {
+	srv := xfstest.New(t, site.Host, noLink)
+	link := srv.Add("k3m9x2p7q1ab", xfstest.File{Name: "a.bin", Body: make([]byte, 1024)})
+	b, _, h := newBackend(srv)
+
+	b.Download("t1", link, nil, 1)
+	if u := awaitFailure(t, h); u.Final {
+		t.Errorf("failed with %+v, want a failure that is tried again", u)
 	}
 }
