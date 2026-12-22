@@ -1155,6 +1155,14 @@ body {
 .glim-well button.glim-field:hover {
   background-color: var(--hover);
 }
+/* A quiet button rests on the well's own colour, so it takes the step up that
+   the confirm button beside it takes. */
+.glim-well .glim-btn-subtle.bg-stone-surface2:not(.glim-badge-quiet, :disabled) {
+  background-color: var(--stone-surface3);
+}
+.glim-well .glim-btn-subtle.bg-stone-surface2:not(.glim-badge-quiet, :disabled):is(:hover, :focus-visible) {
+  background-color: var(--hover);
+}
 :is(.glim-well, .glim-subcard) :is(input, textarea).glim-field:focus,
 :is(.glim-well, .glim-subcard) .glim-field:has(input:focus),
 :is(.glim-well, .glim-subcard) .glim-field:has(input:focus) input {
