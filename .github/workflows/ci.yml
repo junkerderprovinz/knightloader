@@ -841,6 +841,9 @@ jobs:
       - name: GlimStone's marks on the buttons
         run: node check-glyphs.mjs
 
+      - name: The (i) in every shape
+        run: node check-info-mark.mjs
+
       - name: Member key
         run: node check-member-key.mjs
 
