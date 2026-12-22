@@ -169,6 +169,9 @@ func TestAnInstanceThatRejoinsIsInTheFortressAgain(t *testing.T) {
 	own := memberKey(a).ID()
 	sendFortress(t, http.MethodPost, srvA.URL, "/api/fortress/step-out")
 	waitFor(t, "b to stop listing a in the fortress", func() bool { return !listsIn(t, srvB.URL, own) })
+	// Calls carry the second they leave in, and b takes one from the second of
+	// stepping out for a call from before it.
+	time.Sleep(time.Second)
 
 	if v := sendFortress(t, http.MethodPost, srvA.URL, "/api/fortress/rejoin"); !v.Joined || v.SteppedOut {
 		t.Fatalf("after rejoining the fortress reads %+v", v)
