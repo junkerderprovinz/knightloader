@@ -1,11 +1,14 @@
 import type { ReactNode } from 'react';
-import { I18nManager, Pressable, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
+import { I18nManager, Image, Pressable, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import { useAppearance } from '../theme/AppearanceContext';
+import { contrastOn } from '../theme/appearance';
 import { raisedShadow } from '../theme/light';
 import { NUM, TYPE } from '../theme/tokens';
 import { Glyph, type GlyphName } from './glyphs';
 import { InfoTip } from './InfoTip';
 import { Text } from './Text';
+
+const APP_MARK = require('../../assets/app-mark.png');
 
 // GlimStone's list parts for the phone, under the names the shared design
 // gives them (row, tile, chev, navtile, sqtile, pill, conn), so each can be
@@ -131,12 +134,12 @@ export function NavTile({
 }
 
 /**
- * The card of a connected service, which an instance wears too: a strip in the
- * service's colour with its mark, then the name with its state, a few lines of
- * facts and the card's buttons at the foot.
+ * The card of a member of the group, instance, phone and extension alike: a
+ * strip with the app's mark in one ink, as a connected service wears its own,
+ * then the name with its state, a few lines of facts and the card's buttons at
+ * the foot.
  */
 export function Conn({
-  mark,
   fill,
   name,
   end,
@@ -145,8 +148,7 @@ export function Conn({
   onPress,
   style,
 }: {
-  mark: ReactNode;
-  /** The strip's colour; the accent's when the service has none. */
+  /** The strip's colour, the accent without one. */
   fill?: string;
   name: string;
   end?: ReactNode;
@@ -163,8 +165,10 @@ export function Conn({
       accessibilityRole={onPress ? 'button' : undefined}
       style={({ pressed }) => [styles.conn, corners.pill, { backgroundColor: pressed ? card.surface3 : card.surface2 }, style]}
     >
-      <View style={[styles.strip, { backgroundColor: fill ?? accent }]}>{mark}</View>
-      <View style={styles.cbody}>
+      <View style={[styles.strip, { backgroundColor: fill ?? accent }]}>
+        <Image source={APP_MARK} style={styles.appMark} tintColor={contrastOn(fill ?? accent)} resizeMode="contain" />
+      </View>
+      <View style={[styles.cbody, !lines && !acts && styles.nameOnly]}>
         <View style={styles.chead}>
           <Text style={[styles.cname, { color: c.text }]} numberOfLines={1}>
             {name}
@@ -193,7 +197,9 @@ const styles = StyleSheet.create({
   navLabel: { flex: 1, minWidth: 0, fontSize: TYPE.body, fontWeight: '500' },
   conn: { flexDirection: 'row', minHeight: 132, overflow: 'hidden' },
   strip: { width: 72, alignItems: 'center', justifyContent: 'center', flexShrink: 0 },
+  appMark: { width: 37, height: 48 },
   cbody: { flex: 1, minWidth: 0, paddingVertical: 12, paddingStart: 14, paddingEnd: 12, gap: 5 },
+  nameOnly: { justifyContent: 'center' },
   chead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
   cname: { flexShrink: 1, fontSize: TYPE.body, fontWeight: '500' },
   cacts: { flexDirection: 'row', justifyContent: 'flex-end', flexWrap: 'wrap', gap: 6, marginTop: 'auto', paddingTop: 4 },

@@ -69,8 +69,8 @@ function embedAt(logo, x, y, w, h) {
   );
 }
 
-function write(name, svg) {
-  const png = new Resvg(svg, { fitTo: { mode: "width", value: SIZE } }).render().asPng();
+function write(name, svg, fitTo = { mode: "width", value: SIZE }) {
+  const png = new Resvg(svg, { fitTo }).render().asPng();
   writeFileSync(join(REPO, "mobile/assets", name), png);
   console.log(`wrote mobile/assets/${name} (${png.length} bytes)`);
 }
@@ -103,5 +103,9 @@ write(
 </svg>
 `,
 );
+
+// The logo in one ink, which the app tints for the ground it stands on: six
+// times the 48dp it is shown at.
+write("app-mark.png", readFileSync(join(REPO, ".github/assets/knightloader-mark.svg"), "utf8"), { mode: "height", value: 288 });
 
 console.log(`ground=${GROUND} panel=${PANEL} split=${(SPLIT * 100).toFixed(1)}% safe=${(SAFE_FRACTION * 100).toFixed(1)}%`);

@@ -1,5 +1,5 @@
 import { useCallback, useRef, useState, type ReactNode } from 'react';
-import { AppState, Image, StyleSheet, View, type StyleProp, type TextStyle } from 'react-native';
+import { AppState, StyleSheet, View, type StyleProp, type TextStyle } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
 import { ApiError, errorText, fetchAbout, setQueueHalted, type InstanceAbout } from '../api/client';
 import { desktopLocked } from '../api/refusal';
@@ -82,17 +82,6 @@ function FiguresLine({
   );
 }
 
-// The app's own mark, beside the name it belongs to.
-//
-// The adaptive icon's foreground layer rather than icon.png, which is the
-// finished launcher tile with mark and ground baked together and reads on a
-// card as a little app icon pasted onto the page. The foreground layer is the
-// mark alone, on nothing.
-//
-// require() rather than a URI: a shipped asset resolved by the bundler is on
-// screen at first paint with nothing to fetch.
-const MARK = require('../../assets/android-icon-foreground.png');
-
 /**
  * blend lays `over` on `base` at `alpha`, returning an opaque colour.
  *
@@ -162,34 +151,17 @@ function behindKind(t: ReturnType<typeof useT>['t'], d: BehindDevice): string {
   return d.deployment;
 }
 
-/** The card of a phone, an extension or a device left behind. */
+/** The card of a phone, an extension or a device left behind, which has nothing to open. */
 function DeviceCard({ name, hue, badges, line }: { name: string; hue?: string; badges: ReactNode; line: string }) {
-  const { c, card, corners, rainbow } = useAppearance();
+  const { c, card, rainbow } = useAppearance();
   return (
-    <View
-      style={[
-        styles.row,
-        { backgroundColor: card.surface, ...corners.card },
-        hue && !rainbow.reactive ? { backgroundColor: blend(card.surface, hue, 0.16) } : null,
-      ]}
-    >
-      <View style={styles.rowMark}>
-        <Image source={MARK} style={styles.rowMarkImg} resizeMode="contain" />
-      </View>
-      <View style={styles.rowText}>
-        <View style={styles.rowTop}>
-          <Text style={[styles.rowName, { color: c.text }]} numberOfLines={1}>
-            {name}
-          </Text>
-          <View style={styles.rowBadges}>{badges}</View>
-        </View>
-        {line !== '' && (
-          <Text style={[styles.rowUrl, { color: c.textMuted }]} numberOfLines={1}>
-            {line}
-          </Text>
-        )}
-      </View>
-    </View>
+    <Conn
+      name={name}
+      fill={hue}
+      end={<View style={styles.rowBadges}>{badges}</View>}
+      lines={line !== '' && <Text style={[styles.rowUrl, { color: c.textMuted }]}>{line}</Text>}
+      style={hue && !rainbow.reactive ? { backgroundColor: blend(card.surface2, hue, 0.16) } : null}
+    />
   );
 }
 
@@ -644,7 +616,6 @@ export default function ConnectionsScreen({
           return (
             <Arrive style={styles.cell}>
               <Conn
-                mark={<Image source={MARK} style={styles.rowMarkImg} resizeMode="contain" />}
                 fill={hue ?? undefined}
                 name={item.name}
                 /* A badge with the word on it rather than a coloured dot: a dot
@@ -788,13 +759,6 @@ const styles = StyleSheet.create({
   // the two stand the same height; in a one-column list neither flex does
   // anything.
   cell: { flex: 1 },
-  row: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    padding: 14,
-    gap: 12,
-    flex: 1,
-  },
   columns: { gap: 8 },
   devices: { marginTop: 16 },
   devicesTitle: { fontSize: TYPE.section, fontWeight: '600', marginBottom: 8 },
@@ -805,18 +769,6 @@ const styles = StyleSheet.create({
   // card taking the line the way the list's own last cell does.
   deviceGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   deviceCellWide: { flexGrow: 1, flexBasis: '40%' },
-  // The logo's box. No ground of its own: see the comment at the call site.
-  //
-  // The shield stands about as tall as the card's text, as on the web's
-  // instance cards. The asset is the adaptive icon's foreground, whose ink
-  // fills only the middle 60% of its height and 38% of its width, so the box is
-  // drawn at 80 and the margins take back the empty safe zone: the card keeps
-  // its padding before the ink and a gap of about 20 after it.
-  rowMark: { width: 80, height: 80, marginVertical: -15, marginStart: -25, marginEnd: -17 },
-  rowMarkImg: { width: 80, height: 80 },
-  rowText: { flex: 1, minWidth: 0, gap: 2 },
-  rowTop: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  rowName: { fontSize: TYPE.body, fontWeight: '600', flexShrink: 1 },
   rowBadges: { marginStart: 'auto', flexDirection: 'row', alignItems: 'center', gap: 6 },
   // File counts, bytes left and a speed, refreshed every five seconds down a
   // stacked list: both halves of the tabular-numerals rule.

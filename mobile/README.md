@@ -471,6 +471,9 @@ the exported foreground layer specifically, a different requirement than the
 plain `icon.png`/`favicon.png` a square source is otherwise already correct
 for.
 
+The same script draws `assets/app-mark.png`, the logo in one ink for the cards
+of the group's members, from `.github/assets/knightloader-mark.svg`.
+
 The logo is the author's own drawing and falls under the repository's licence,
 AGPL-3.0-only, like the code. The KnightLoader name and logo remain the author's
 trademarks, so a fork needs a name and logo of its own.
