@@ -158,13 +158,8 @@ export function Conn({
   style?: StyleProp<ViewStyle>;
 }) {
   const { c, card, accent, corners } = useAppearance();
-  return (
-    <Pressable
-      disabled={!onPress}
-      onPress={onPress}
-      accessibilityRole={onPress ? 'button' : undefined}
-      style={({ pressed }) => [styles.conn, corners.pill, { backgroundColor: pressed ? card.surface3 : card.surface2 }, style]}
-    >
+  const body = (
+    <>
       <View style={[styles.strip, { backgroundColor: fill ?? accent }]}>
         <Image source={APP_MARK} style={styles.appMark} tintColor={contrastOn(fill ?? accent)} resizeMode="contain" />
       </View>
@@ -178,6 +173,18 @@ export function Conn({
         {lines}
         {acts ? <View style={styles.cacts}>{acts}</View> : null}
       </View>
+    </>
+  );
+  // A screen reader takes a pressable card as one piece, so a card with nothing
+  // to open is a plain view and its badges stay reachable.
+  if (!onPress) return <View style={[styles.conn, corners.pill, { backgroundColor: card.surface2 }, style]}>{body}</View>;
+  return (
+    <Pressable
+      onPress={onPress}
+      accessibilityRole="button"
+      style={({ pressed }) => [styles.conn, corners.pill, { backgroundColor: pressed ? card.surface3 : card.surface2 }, style]}
+    >
+      {body}
     </Pressable>
   );
 }

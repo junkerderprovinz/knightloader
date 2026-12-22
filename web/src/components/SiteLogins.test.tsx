@@ -97,10 +97,10 @@ const rowButton = (label: string, which: 'sign-in-here' | 'test' | 'edit' | 'rem
 /** The badge at the top of a row that says its sign-in does not work. */
 const failBadge = (label: string) => row(label)?.querySelector('.glim-connection-badges .bg-statusFailBg') ?? null;
 
-/** What the bubble on a row's badge says, once the pointer is on it. */
+/** What the bubble on a row's badge says, once the keyboard reaches it. */
 async function badgeBubble(label: string): Promise<string> {
   const note = row(label)!.querySelector('.glim-connection-badges [role="note"]')!;
-  await act(async () => note.dispatchEvent(new MouseEvent('mouseover', { bubbles: true })));
+  await act(async () => note.dispatchEvent(new FocusEvent('focusin', { bubbles: true })));
   return document.querySelector('[role="tooltip"]')?.textContent ?? '';
 }
 

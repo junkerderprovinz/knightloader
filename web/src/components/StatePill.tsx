@@ -2,7 +2,7 @@
 // tinted tag for a state somebody should notice, and a dot with plain words
 // for one that is simply fine.
 import { Fragment } from 'react';
-import { InfoBubble } from './ui';
+import { useTooltip } from './ui';
 
 type Tone = 'ok' | 'warn' | 'fail' | 'neutral' | 'run';
 
@@ -16,15 +16,18 @@ const TONE: Record<Tone, string> = {
 };
 
 /** StatePill says in a word or two where something stands, by its wash and
- *  ink alone. `tip` holds the sentence behind the word. */
+ *  ink alone. `tip` holds the sentence behind the word, which a pointer or the
+ *  keyboard opens on the pill itself. */
 export function StatePill({ label, tone, tip }: { label: string; tone: Tone; tip?: string }) {
+  const hint = useTooltip<HTMLSpanElement>(tip);
   return (
     <span
+      {...(tip ? hint.triggerProps : {})}
       className={`inline-flex h-[22px] shrink-0 items-center gap-1.5 whitespace-nowrap rounded-[min(6px,var(--radius-pill))] px-[9px]
-        text-xs font-semibold ${TONE[tone]}`}
+        text-xs font-semibold ${TONE[tone]} ${tip ? 'cursor-help' : ''}`}
     >
       {label}
-      {tip && <InfoBubble tip={tip} onColor />}
+      {hint.node}
     </span>
   );
 }

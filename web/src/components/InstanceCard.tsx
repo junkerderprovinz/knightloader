@@ -365,7 +365,7 @@ export function InstanceCard({
   }, [answered, online]);
 
   // "Not approved yet" and "Locked" are neither up nor down: the instance is
-  // there and waits for its owner, which the (i) says.
+  // there and waits for its owner, which the pill's bubble says.
   const state = online ? (
     <StatePill label={t('instances.connected')} tone="ok" />
   ) : !answered ? (
