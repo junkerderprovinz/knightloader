@@ -283,7 +283,9 @@ func TestAPageWithoutALinkIsLoggedWithWhatItShowsAndNoSessionIDs(t *testing.T) {
 	b, _, ups, _ := newFreeBackend(srv)
 
 	b.Download("t1", link, nil, 1)
-	awaitSettled(t, ups)
+	if u := awaitSettled(t, ups); !u.Final {
+		t.Errorf("failed with %+v, want no other try with another captcha", u)
+	}
 	got := lines()
 	want := "rapidgator: no download link after the captcha for file " + fileID +
 		", answer sent 0s after the countdown (failed_on_captcha not set): the page shows no error" +

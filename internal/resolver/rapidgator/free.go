@@ -243,7 +243,8 @@ func (b *FreeBackend) unlock(ctx context.Context, taskID, link string, ask func(
 		}
 		if !captchaWrong.MatchString(body) {
 			direct, err := freeLink(body)
-			if err == nil && resp.StatusCode != http.StatusOK {
+			var none *ownlogin.NoLinkError
+			if resp.StatusCode != http.StatusOK && (err == nil || errors.As(err, &none)) {
 				err = &APIError{Status: resp.StatusCode, Details: action + " answered " + http.StatusText(resp.StatusCode)}
 			}
 			if err != nil {
@@ -375,7 +376,7 @@ func freeLink(body string) (string, error) {
 	if err := freeRefusal(body); err != nil {
 		return "", err
 	}
-	return "", errors.New("rapidgator: the page after the captcha holds no download link")
+	return "", &ownlogin.NoLinkError{Msg: "rapidgator: the page after the captcha holds no download link"}
 }
 
 // freeRefusal reads why a page lets no free download through, nil for no

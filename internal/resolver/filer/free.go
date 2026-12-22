@@ -102,7 +102,7 @@ func (b *FreeBackend) unlock(ctx context.Context, _, link string, ask func(hoste
 		return "", err
 	}
 	if dl.URL == "" {
-		return "", errors.New("filer.net: the ticket was answered without a download link")
+		return "", &ownlogin.NoLinkError{Msg: "filer.net: the ticket was answered without a download link"}
 	}
 	return dl.URL, nil
 }

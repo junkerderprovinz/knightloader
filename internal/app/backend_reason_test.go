@@ -77,6 +77,17 @@ func TestTheBackendNamedCausesSettleAsGivenUp(t *testing.T) {
 	}
 }
 
+func TestAFailureTheBackendCallsFinalIsNotTriedAgain(t *testing.T) {
+	a := retryApp(t, func(*settings.Settings) {})
+	runningOn(a, "t1", plainHost, simpleResolverID)
+
+	a.onUpdate("t1", core.Update{Status: core.StatusError, Err: "Example: the page after the captcha held no download link", Final: true})
+
+	if got := liveTask(a, "t1"); !got.GaveUp || !got.NextTry.IsZero() || got.Retries != 0 {
+		t.Errorf("gave up %v, next try %s after %d retries, want a settled failure", got.GaveUp, got.NextTry, got.Retries)
+	}
+}
+
 // None of these causes triggers a reconnect, not even the bot check, whose flag
 // is on the address (see addressMayHelp).
 func TestTheBackendNamedCausesNeverRebootTheRouter(t *testing.T) {

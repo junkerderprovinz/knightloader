@@ -259,6 +259,9 @@ type Update struct {
 	// Retry, when set on an error, asks for another attempt after the delay
 	// instead of settling the task.
 	Retry time.Duration
+	// Final says on an error that another try would only repeat it and cost
+	// something each time, such as an answered captcha that led nowhere.
+	Final bool
 	// Unsupported says the backend does not handle this link at all, as
 	// opposed to failing to fetch it. Only this hands the task to the next
 	// backend.

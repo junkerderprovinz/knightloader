@@ -126,7 +126,7 @@ func (b *FreeBackend) unlock(ctx context.Context, taskID, link string, ask func(
 		return "", b.named(err)
 	}
 	if started.URL == "" {
-		return "", b.named(errors.New("the countdown ended without a download link"))
+		return "", b.named(&ownlogin.NoLinkError{Msg: "the countdown ended without a download link"})
 	}
 	return started.URL, nil
 }

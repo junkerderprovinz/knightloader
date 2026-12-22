@@ -1805,9 +1805,9 @@ func (a *App) onUpdate(id string, u core.Update) {
 			// does, and a retry would only ask it again or, after a switch
 			// to rename, place the file after all.
 			t.NextTry = time.Time{}
-		case plan.Never:
-			// Configured never to retry: GaveUp marks a decision rather than
-			// an exhausted counter.
+		case plan.Never, u.Final:
+			// Configured never to retry, or called final by the backend:
+			// GaveUp marks a decision rather than an exhausted counter.
 			t.GaveUp = true
 			t.NextTry = time.Time{}
 		case t.Reason == core.ReasonCaptcha:
