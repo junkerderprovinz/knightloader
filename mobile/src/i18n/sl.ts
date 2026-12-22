@@ -406,11 +406,6 @@ export const sl: Dict = {
   'status.disabled': 'izklopljeno',
 
   'settings.title': 'Nastavitve',
-  'settings.group.app': 'Aplikacija',
-  'settings.group.downloading': 'Prenašanje',
-  'settings.group.services': 'Računi in storitve',
-  'settings.group.connection': 'Povezava',
-  'settings.group.system': 'Sistem',
   'settings.nav.look': 'Splošno',
   'settings.nav.appearance': 'Videz',
   'settings.nav.downloads': 'Prenosi',

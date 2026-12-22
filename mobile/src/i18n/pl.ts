@@ -407,11 +407,6 @@ export const pl: Dict = {
   'status.disabled': 'wyłączono',
 
   'settings.title': 'Ustawienia',
-  'settings.group.app': 'Aplikacja',
-  'settings.group.downloading': 'Pobieranie',
-  'settings.group.services': 'Konta i usługi',
-  'settings.group.connection': 'Połączenie',
-  'settings.group.system': 'System',
   'settings.nav.look': 'Ogólne',
   'settings.nav.appearance': 'Wygląd',
   'settings.nav.downloads': 'Pobieranie',

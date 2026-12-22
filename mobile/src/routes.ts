@@ -60,15 +60,9 @@ export function tabStep(from: Tab | null, to: Tab): TabStep {
 }
 
 /**
- * The settings pages in the web interface's groups and under its ids, so a
+ * The settings pages in the web interface's order and under its ids, so a
  * setting is found in the same place on both. Pages the phone has nothing for
  * are left out.
  */
-export const SETTINGS_GROUPS = [
-  { id: 'app', pages: ['look', 'appearance'] },
-  { id: 'downloading', pages: ['downloads'] },
-  { id: 'services', pages: ['browsertools'] },
-  { id: 'connection', pages: ['pairing'] },
-  { id: 'system', pages: ['help'] },
-] as const;
-export type SettingsPage = (typeof SETTINGS_GROUPS)[number]['pages'][number];
+export const SETTINGS_PAGES = ['look', 'appearance', 'downloads', 'browsertools', 'pairing', 'help'] as const;
+export type SettingsPage = (typeof SETTINGS_PAGES)[number];

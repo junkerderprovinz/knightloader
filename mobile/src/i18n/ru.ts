@@ -406,11 +406,6 @@ export const ru: Dict = {
   'status.disabled': 'выключено',
 
   'settings.title': 'Настройки',
-  'settings.group.app': 'Приложение',
-  'settings.group.downloading': 'Загрузка',
-  'settings.group.services': 'Аккаунты и сервисы',
-  'settings.group.connection': 'Подключение',
-  'settings.group.system': 'Система',
   'settings.nav.look': 'Общее',
   'settings.nav.appearance': 'Оформление',
   'settings.nav.downloads': 'Загрузки',

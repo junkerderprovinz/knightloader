@@ -395,11 +395,6 @@ export const ko: Dict = {
   'status.disabled': '꺼짐',
 
   'settings.title': '설정',
-  'settings.group.app': '앱',
-  'settings.group.downloading': '다운로드',
-  'settings.group.services': '계정 및 서비스',
-  'settings.group.connection': '연결',
-  'settings.group.system': '시스템',
   'settings.nav.look': '일반',
   'settings.nav.appearance': '모양',
   'settings.nav.downloads': '다운로드',

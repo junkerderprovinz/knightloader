@@ -409,11 +409,6 @@ export const el: Dict = {
   'status.disabled': 'ανενεργό',
 
   'settings.title': 'Ρυθμίσεις',
-  'settings.group.app': 'Εφαρμογή',
-  'settings.group.downloading': 'Λήψεις',
-  'settings.group.services': 'Λογαριασμοί και υπηρεσίες',
-  'settings.group.connection': 'Σύνδεση',
-  'settings.group.system': 'Σύστημα',
   'settings.nav.look': 'Γενικά',
   'settings.nav.appearance': 'Εμφάνιση',
   'settings.nav.downloads': 'Λήψεις',

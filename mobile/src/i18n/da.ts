@@ -407,11 +407,6 @@ export const da: Dict = {
   'status.disabled': 'slået fra',
 
   'settings.title': 'Indstillinger',
-  'settings.group.app': 'App',
-  'settings.group.downloading': 'Download',
-  'settings.group.services': 'Konti og tjenester',
-  'settings.group.connection': 'Forbindelse',
-  'settings.group.system': 'System',
   'settings.nav.look': 'Generelt',
   'settings.nav.appearance': 'Udseende',
   'settings.nav.downloads': 'Downloads',

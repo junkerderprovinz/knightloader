@@ -406,11 +406,6 @@ export const vi: Dict = {
   'status.disabled': 'đã tắt',
 
   'settings.title': 'Cài đặt',
-  'settings.group.app': 'Ứng dụng',
-  'settings.group.downloading': 'Tải xuống',
-  'settings.group.services': 'Tài khoản và dịch vụ',
-  'settings.group.connection': 'Kết nối',
-  'settings.group.system': 'Hệ thống',
   'settings.nav.look': 'Chung',
   'settings.nav.appearance': 'Giao diện',
   'settings.nav.downloads': 'Tải xuống',

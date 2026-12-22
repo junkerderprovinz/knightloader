@@ -405,11 +405,6 @@ export const sk: Dict = {
   'status.disabled': 'vypnuté',
 
   'settings.title': 'Nastavenia',
-  'settings.group.app': 'Aplikácia',
-  'settings.group.downloading': 'Sťahovanie',
-  'settings.group.services': 'Účty a služby',
-  'settings.group.connection': 'Pripojenie',
-  'settings.group.system': 'Systém',
   'settings.nav.look': 'Všeobecné',
   'settings.nav.appearance': 'Vzhľad',
   'settings.nav.downloads': 'Sťahovanie',

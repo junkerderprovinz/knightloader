@@ -52,7 +52,7 @@ Firefox Add-ons and the app to Google Play, each only when it changed.
 
 ### Design
 
-- **The Android app has a new design.** Overview, downloads, collector and captchas sit in a bar at the bottom, a card on top shows what is downloading, and the settings are grouped as in the web interface. Windows slide up from the bottom, within reach of your thumb.
+- **The Android app has a new design.** Overview, downloads, collector and captchas sit in a bar at the bottom, a card on top shows what is downloading, and the settings follow the order of the web interface. Windows slide up from the bottom, within reach of your thumb.
 - **What an instance runs on and how it is reached.** Each card on the Instances page names the system, the kind and the version under the name. The badge names the way there: directly, through the relay or over Yggdrasil.
 - **The pairing page lists the group as rows.** Every instance, phone and extension has its own row with its kind and the way to it, the same as in ArrowLoop.
 - **Remove buttons ask on themselves.** The first press turns the button into "Really remove?" and the second one does it. No window opens for that, and at rest the button looks like the ones beside it.

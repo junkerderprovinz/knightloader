@@ -407,11 +407,6 @@ export const id: Dict = {
   'status.disabled': 'nonaktif',
 
   'settings.title': 'Pengaturan',
-  'settings.group.app': 'Aplikasi',
-  'settings.group.downloading': 'Pengunduhan',
-  'settings.group.services': 'Akun dan layanan',
-  'settings.group.connection': 'Koneksi',
-  'settings.group.system': 'Sistem',
   'settings.nav.look': 'Umum',
   'settings.nav.appearance': 'Tampilan',
   'settings.nav.downloads': 'Unduhan',

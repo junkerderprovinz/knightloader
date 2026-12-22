@@ -406,11 +406,6 @@ export const et: Dict = {
   'status.disabled': 'välja lülitatud',
 
   'settings.title': 'Seaded',
-  'settings.group.app': 'Rakendus',
-  'settings.group.downloading': 'Allalaadimine',
-  'settings.group.services': 'Kontod ja teenused',
-  'settings.group.connection': 'Ühendus',
-  'settings.group.system': 'Süsteem',
   'settings.nav.look': 'Üldine',
   'settings.nav.appearance': 'Välimus',
   'settings.nav.downloads': 'Allalaadimised',

@@ -406,11 +406,6 @@ export const lv: Dict = {
   'status.disabled': 'izslēgts',
 
   'settings.title': 'Iestatījumi',
-  'settings.group.app': 'Lietotne',
-  'settings.group.downloading': 'Lejupielāde',
-  'settings.group.services': 'Konti un pakalpojumi',
-  'settings.group.connection': 'Savienojums',
-  'settings.group.system': 'Sistēma',
   'settings.nav.look': 'Vispārīgi',
   'settings.nav.appearance': 'Izskats',
   'settings.nav.downloads': 'Lejupielādes',

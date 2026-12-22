@@ -407,11 +407,6 @@ export const ro: Dict = {
   'status.disabled': 'dezactivată',
 
   'settings.title': 'Setări',
-  'settings.group.app': 'Aplicație',
-  'settings.group.downloading': 'Descărcare',
-  'settings.group.services': 'Conturi și servicii',
-  'settings.group.connection': 'Conexiune',
-  'settings.group.system': 'Sistem',
   'settings.nav.look': 'General',
   'settings.nav.appearance': 'Aspect',
   'settings.nav.downloads': 'Descărcări',

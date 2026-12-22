@@ -406,11 +406,6 @@ export const uk: Dict = {
   'status.disabled': 'вимкнено',
 
   'settings.title': 'Налаштування',
-  'settings.group.app': 'Застосунок',
-  'settings.group.downloading': 'Завантаження',
-  'settings.group.services': 'Облікові записи та сервіси',
-  'settings.group.connection': 'З’єднання',
-  'settings.group.system': 'Система',
   'settings.nav.look': 'Загальне',
   'settings.nav.appearance': 'Оформлення',
   'settings.nav.downloads': 'Завантаження',

@@ -78,7 +78,7 @@ import {
 } from '../components/IconBadge';
 import { SubHead } from '../components/shell';
 import { Chev, NavTile } from '../components/rows';
-import { SETTINGS_GROUPS, type SettingsPage } from '../routes';
+import { SETTINGS_PAGES, type SettingsPage } from '../routes';
 import { Glyph, type GlyphName } from '../components/glyphs';
 import { InfoTip } from '../components/InfoTip';
 import { KnightAppLock } from '../../modules/app-lock';
@@ -475,16 +475,11 @@ export default function SettingsScreen({
     return (
       <MovingScroll style={{ backgroundColor: c.bg }} contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
         <SubHead title={t('settings.title')} onBack={onBack} />
-        {SETTINGS_GROUPS.map((g) => (
-          <View key={g.id} style={styles.tiles}>
-            <Text accessibilityRole="header" style={[styles.groupTitle, { color: c.textMuted }]}>
-              {t(`settings.group.${g.id}`)}
-            </Text>
-            {g.pages.map((p) => (
-              <NavTile key={p} glyph={GLYPHS[p]} label={t(`settings.nav.${p}`)} onPress={() => onOpenPage(p)} />
-            ))}
-          </View>
-        ))}
+        <View style={styles.tiles}>
+          {SETTINGS_PAGES.map((p) => (
+            <NavTile key={p} glyph={GLYPHS[p]} label={t(`settings.nav.${p}`)} onPress={() => onOpenPage(p)} />
+          ))}
+        </View>
       </MovingScroll>
     );
   }
@@ -1274,7 +1269,6 @@ const styles = StyleSheet.create({
   container: { ...capped, paddingHorizontal: 16, paddingBottom: 32 },
   tightMark: { alignItems: 'center' },
   tiles: { gap: 8, marginBottom: 16 },
-  groupTitle: { fontSize: TYPE.meta, lineHeight: 16, fontWeight: '600', paddingHorizontal: 16 },
   // Half-muted and centred: something to look for rather than something that
   // competes for attention.
   aboutText: { fontSize: TYPE.body, lineHeight: 20, marginBottom: 8 },

@@ -406,11 +406,6 @@ export const fi: Dict = {
   'status.disabled': 'pois kytketty',
 
   'settings.title': 'Asetukset',
-  'settings.group.app': 'Sovellus',
-  'settings.group.downloading': 'Lataaminen',
-  'settings.group.services': 'Tilit ja palvelut',
-  'settings.group.connection': 'Yhteys',
-  'settings.group.system': 'Järjestelmä',
   'settings.nav.look': 'Yleiset',
   'settings.nav.appearance': 'Ulkoasu',
   'settings.nav.downloads': 'Lataukset',

@@ -406,11 +406,6 @@ export const tr: Dict = {
   'status.disabled': 'devre dışı',
 
   'settings.title': 'Ayarlar',
-  'settings.group.app': 'Uygulama',
-  'settings.group.downloading': 'İndirme',
-  'settings.group.services': 'Hesaplar ve hizmetler',
-  'settings.group.connection': 'Bağlantı',
-  'settings.group.system': 'Sistem',
   'settings.nav.look': 'Genel',
   'settings.nav.appearance': 'Görünüm',
   'settings.nav.downloads': 'İndirmeler',

@@ -406,11 +406,6 @@ export const bg: Dict = {
   'status.disabled': 'изключено',
 
   'settings.title': 'Настройки',
-  'settings.group.app': 'Приложение',
-  'settings.group.downloading': 'Изтегляне',
-  'settings.group.services': 'Акаунти и услуги',
-  'settings.group.connection': 'Връзка',
-  'settings.group.system': 'Система',
   'settings.nav.look': 'Общи',
   'settings.nav.appearance': 'Външен вид',
   'settings.nav.downloads': 'Изтегляния',

@@ -408,11 +408,6 @@ export const gl: Dict = {
   'status.disabled': 'desactivado',
 
   'settings.title': 'Axustes',
-  'settings.group.app': 'App',
-  'settings.group.downloading': 'Descargas',
-  'settings.group.services': 'Contas e servizos',
-  'settings.group.connection': 'Conexión',
-  'settings.group.system': 'Sistema',
   'settings.nav.look': 'Xeral',
   'settings.nav.appearance': 'Aparencia',
   'settings.nav.downloads': 'Descargas',

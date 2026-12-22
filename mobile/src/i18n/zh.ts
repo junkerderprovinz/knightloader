@@ -390,11 +390,6 @@ export const zh: Dict = {
   'status.disabled': '已停用',
 
   'settings.title': '设置',
-  'settings.group.app': '应用',
-  'settings.group.downloading': '下载',
-  'settings.group.services': '账户和服务',
-  'settings.group.connection': '连接',
-  'settings.group.system': '系统',
   'settings.nav.look': '常规',
   'settings.nav.appearance': '外观',
   'settings.nav.downloads': '下载',

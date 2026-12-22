@@ -406,11 +406,6 @@ export const hu: Dict = {
   'status.disabled': 'kikapcsolva',
 
   'settings.title': 'Beállítások',
-  'settings.group.app': 'Alkalmazás',
-  'settings.group.downloading': 'Letöltés',
-  'settings.group.services': 'Fiókok és szolgáltatások',
-  'settings.group.connection': 'Kapcsolat',
-  'settings.group.system': 'Rendszer',
   'settings.nav.look': 'Általános',
   'settings.nav.appearance': 'Megjelenés',
   'settings.nav.downloads': 'Letöltések',

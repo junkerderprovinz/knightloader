@@ -408,11 +408,6 @@ export const no: Dict = {
   'status.disabled': 'slått av',
 
   'settings.title': 'Innstillinger',
-  'settings.group.app': 'App',
-  'settings.group.downloading': 'Nedlasting',
-  'settings.group.services': 'Kontoer og tjenester',
-  'settings.group.connection': 'Tilkobling',
-  'settings.group.system': 'System',
   'settings.nav.look': 'Generelt',
   'settings.nav.appearance': 'Utseende',
   'settings.nav.downloads': 'Nedlastinger',

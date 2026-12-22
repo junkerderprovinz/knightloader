@@ -464,11 +464,6 @@ export const en = {
   'status.disabled': 'disabled',
 
   'settings.title': 'Settings',
-  'settings.group.app': 'App',
-  'settings.group.downloading': 'Downloading',
-  'settings.group.services': 'Accounts and services',
-  'settings.group.connection': 'Connection',
-  'settings.group.system': 'System',
   'settings.nav.look': 'General',
   'settings.nav.appearance': 'Appearance',
   'settings.nav.downloads': 'Downloads',

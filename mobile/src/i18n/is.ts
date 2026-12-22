@@ -407,11 +407,6 @@ export const is: Dict = {
   'status.disabled': 'slökkt',
 
   'settings.title': 'Stillingar',
-  'settings.group.app': 'Forrit',
-  'settings.group.downloading': 'Niðurhal',
-  'settings.group.services': 'Aðgangar og þjónustur',
-  'settings.group.connection': 'Tenging',
-  'settings.group.system': 'Kerfi',
   'settings.nav.look': 'Almennt',
   'settings.nav.appearance': 'Útlit',
   'settings.nav.downloads': 'Niðurhal',

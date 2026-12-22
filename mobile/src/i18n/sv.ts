@@ -407,11 +407,6 @@ export const sv: Dict = {
   'status.disabled': 'avstängd',
 
   'settings.title': 'Inställningar',
-  'settings.group.app': 'App',
-  'settings.group.downloading': 'Nedladdning',
-  'settings.group.services': 'Konton och tjänster',
-  'settings.group.connection': 'Anslutning',
-  'settings.group.system': 'System',
   'settings.nav.look': 'Allmänt',
   'settings.nav.appearance': 'Utseende',
   'settings.nav.downloads': 'Nedladdningar',

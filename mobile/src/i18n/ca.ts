@@ -408,11 +408,6 @@ export const ca: Dict = {
   'status.disabled': 'desactivat',
 
   'settings.title': 'Configuració',
-  'settings.group.app': 'App',
-  'settings.group.downloading': 'Baixades',
-  'settings.group.services': 'Comptes i serveis',
-  'settings.group.connection': 'Connexió',
-  'settings.group.system': 'Sistema',
   'settings.nav.look': 'General',
   'settings.nav.appearance': 'Aparença',
   'settings.nav.downloads': 'Baixades',

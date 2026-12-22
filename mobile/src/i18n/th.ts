@@ -401,11 +401,6 @@ export const th: Dict = {
   'status.disabled': 'ปิดใช้',
 
   'settings.title': 'การตั้งค่า',
-  'settings.group.app': 'แอป',
-  'settings.group.downloading': 'การดาวน์โหลด',
-  'settings.group.services': 'บัญชีและบริการ',
-  'settings.group.connection': 'การเชื่อมต่อ',
-  'settings.group.system': 'ระบบ',
   'settings.nav.look': 'ทั่วไป',
   'settings.nav.appearance': 'รูปลักษณ์',
   'settings.nav.downloads': 'การดาวน์โหลด',

@@ -406,11 +406,6 @@ export const lt: Dict = {
   'status.disabled': 'išjungta',
 
   'settings.title': 'Nustatymai',
-  'settings.group.app': 'Programėlė',
-  'settings.group.downloading': 'Atsisiuntimas',
-  'settings.group.services': 'Paskyros ir paslaugos',
-  'settings.group.connection': 'Ryšys',
-  'settings.group.system': 'Sistema',
   'settings.nav.look': 'Bendra',
   'settings.nav.appearance': 'Išvaizda',
   'settings.nav.downloads': 'Atsisiuntimai',

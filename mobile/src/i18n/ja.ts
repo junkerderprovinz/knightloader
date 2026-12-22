@@ -396,11 +396,6 @@ export const ja: Dict = {
   'status.disabled': '無効',
 
   'settings.title': '設定',
-  'settings.group.app': 'アプリ',
-  'settings.group.downloading': 'ダウンロード',
-  'settings.group.services': 'アカウントとサービス',
-  'settings.group.connection': '接続',
-  'settings.group.system': 'システム',
   'settings.nav.look': '一般',
   'settings.nav.appearance': '外観',
   'settings.nav.downloads': 'ダウンロード',

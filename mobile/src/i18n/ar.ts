@@ -403,11 +403,6 @@ export const ar: Dict = {
   'status.disabled': 'معطّل',
 
   'settings.title': 'الإعدادات',
-  'settings.group.app': 'التطبيق',
-  'settings.group.downloading': 'التنزيل',
-  'settings.group.services': 'الحسابات والخدمات',
-  'settings.group.connection': 'الاتصال',
-  'settings.group.system': 'النظام',
   'settings.nav.look': 'عام',
   'settings.nav.appearance': 'المظهر',
   'settings.nav.downloads': 'التنزيلات',

@@ -409,11 +409,6 @@ export const ms: Dict = {
   'status.disabled': 'dimatikan',
 
   'settings.title': 'Tetapan',
-  'settings.group.app': 'Aplikasi',
-  'settings.group.downloading': 'Muat turun',
-  'settings.group.services': 'Akaun dan perkhidmatan',
-  'settings.group.connection': 'Sambungan',
-  'settings.group.system': 'Sistem',
   'settings.nav.look': 'Umum',
   'settings.nav.appearance': 'Rupa',
   'settings.nav.downloads': 'Muat turun',

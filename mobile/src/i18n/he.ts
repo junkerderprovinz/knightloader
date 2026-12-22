@@ -402,11 +402,6 @@ export const he: Dict = {
   'status.disabled': 'כבוי',
 
   'settings.title': 'הגדרות',
-  'settings.group.app': 'אפליקציה',
-  'settings.group.downloading': 'הורדה',
-  'settings.group.services': 'חשבונות ושירותים',
-  'settings.group.connection': 'חיבור',
-  'settings.group.system': 'מערכת',
   'settings.nav.look': 'כללי',
   'settings.nav.appearance': 'מראה',
   'settings.nav.downloads': 'הורדות',

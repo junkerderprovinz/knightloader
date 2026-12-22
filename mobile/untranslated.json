@@ -57,7 +57,6 @@
       "settings.hue.magenta",
       "settings.picker.hex",
       "instance.routeYggdrasil",
-      "settings.group.app",
       "settings.nav.look",
       "settings.info.manual"
     ],
@@ -137,8 +136,6 @@
       "instance.routeYggdrasil",
       "instance.kindContainer",
       "instance.kindServer",
-      "settings.group.app",
-      "settings.group.system",
       "settings.nav.downloads",
       "settings.nav.browsertools",
       "settings.nav.help"
@@ -186,7 +183,6 @@
       "settings.hue.magenta",
       "settings.picker.hex",
       "instance.routeYggdrasil",
-      "settings.group.app",
       "settings.nav.look",
       "settings.nav.browsertools",
       "settings.info.manual"
@@ -311,8 +307,7 @@
       "settings.hue.magenta",
       "settings.picker.hex",
       "instance.routeYggdrasil",
-      "backup.minute",
-      "settings.group.app"
+      "backup.minute"
     ],
     "gl": [
       "captcha.screenTitle",
@@ -336,7 +331,6 @@
       "subs.sponsorBlockCard",
       "settings.picker.hex",
       "instance.routeYggdrasil",
-      "settings.group.app",
       "settings.info.manual"
     ],
     "he": [
@@ -499,7 +493,6 @@
       "instance.routeYggdrasil",
       "instance.kindContainer",
       "instance.kindServer",
-      "settings.group.app",
       "settings.nav.help"
     ],
     "ja": [
@@ -650,7 +643,6 @@
       "instance.routeYggdrasil",
       "instance.kindContainer",
       "instance.kindServer",
-      "settings.group.app",
       "settings.nav.downloads",
       "settings.nav.browsertools",
       "settings.nav.help"
@@ -694,8 +686,6 @@
       "instance.routeYggdrasil",
       "instance.kindContainer",
       "instance.kindServer",
-      "settings.group.app",
-      "settings.group.system",
       "settings.nav.help"
     ],
     "pl": [
@@ -720,8 +710,7 @@
       "subs.sb.sponsor",
       "settings.hue.magenta",
       "settings.picker.hex",
-      "instance.routeYggdrasil",
-      "settings.group.system"
+      "instance.routeYggdrasil"
     ],
     "pt": [
       "captcha.screenTitle",
@@ -751,7 +740,6 @@
       "settings.picker.hex",
       "instance.routeRelay",
       "instance.routeYggdrasil",
-      "settings.group.app",
       "settings.info.manual"
     ],
     "ro": [
@@ -907,8 +895,6 @@
       "instance.routeYggdrasil",
       "instance.kindContainer",
       "instance.kindServer",
-      "settings.group.app",
-      "settings.group.system",
       "settings.nav.help"
     ],
     "th": [

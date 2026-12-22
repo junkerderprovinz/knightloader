@@ -409,11 +409,6 @@ export const eu: Dict = {
   'status.disabled': 'itzalita',
 
   'settings.title': 'Ezarpenak',
-  'settings.group.app': 'Aplikazioa',
-  'settings.group.downloading': 'Deskargak',
-  'settings.group.services': 'Kontuak eta zerbitzuak',
-  'settings.group.connection': 'Konexioa',
-  'settings.group.system': 'Sistema',
   'settings.nav.look': 'Orokorra',
   'settings.nav.appearance': 'Itxura',
   'settings.nav.downloads': 'Deskargak',

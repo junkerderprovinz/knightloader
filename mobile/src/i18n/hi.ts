@@ -406,11 +406,6 @@ export const hi: Dict = {
   'status.disabled': 'बंद',
 
   'settings.title': 'सेटिंग्स',
-  'settings.group.app': 'ऐप',
-  'settings.group.downloading': 'डाउनलोड',
-  'settings.group.services': 'खाते और सेवाएँ',
-  'settings.group.connection': 'कनेक्शन',
-  'settings.group.system': 'सिस्टम',
   'settings.nav.look': 'सामान्य',
   'settings.nav.appearance': 'रूप',
   'settings.nav.downloads': 'डाउनलोड',

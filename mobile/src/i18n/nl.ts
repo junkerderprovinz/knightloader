@@ -408,11 +408,6 @@ export const nl: Dict = {
   'status.disabled': 'uitgezet',
 
   'settings.title': 'Instellingen',
-  'settings.group.app': 'App',
-  'settings.group.downloading': 'Downloaden',
-  'settings.group.services': 'Accounts en diensten',
-  'settings.group.connection': 'Verbinding',
-  'settings.group.system': 'Systeem',
   'settings.nav.look': 'Algemeen',
   'settings.nav.appearance': 'Weergave',
   'settings.nav.downloads': 'Downloads',

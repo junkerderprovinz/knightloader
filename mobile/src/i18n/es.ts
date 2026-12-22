@@ -408,11 +408,6 @@ export const es: Dict = {
   'status.disabled': 'desactivado',
 
   'settings.title': 'Ajustes',
-  'settings.group.app': 'App',
-  'settings.group.downloading': 'Descargas',
-  'settings.group.services': 'Cuentas y servicios',
-  'settings.group.connection': 'Conexión',
-  'settings.group.system': 'Sistema',
   'settings.nav.look': 'General',
   'settings.nav.appearance': 'Apariencia',
   'settings.nav.downloads': 'Descargas',

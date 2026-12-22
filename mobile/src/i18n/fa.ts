@@ -406,11 +406,6 @@ export const fa: Dict = {
   'status.disabled': 'خاموش',
 
   'settings.title': 'تنظیمات',
-  'settings.group.app': 'برنامه',
-  'settings.group.downloading': 'دانلود',
-  'settings.group.services': 'حساب‌ها و سرویس‌ها',
-  'settings.group.connection': 'اتصال',
-  'settings.group.system': 'سیستم',
   'settings.nav.look': 'عمومی',
   'settings.nav.appearance': 'ظاهر',
   'settings.nav.downloads': 'دانلودها',
