@@ -27,8 +27,8 @@ github.com/hashicorp/golang-lru/v2 v2.0.7 h1:a+bsQ5rvGLjzHuww6tVxozPZFVghXaHOwFs
 github.com/hashicorp/golang-lru/v2 v2.0.7/go.mod h1:QeFd9opnmA6QUJc5vARoKUSoFhyfM2/ZepoAG6RGpeM=
 github.com/junkerderprovinz/gopeed v0.0.0-20261205142419-6974ad6fecca h1:K0IVJKnpvFo0+ru8igODOlv3qyVwxHnqoMdFI36e/K0=
 github.com/junkerderprovinz/gopeed v0.0.0-20261205142419-6974ad6fecca/go.mod h1:eKdnery16emlCbVdVZxuHmyX5nR9TkGcgkTfWDTw0hc=
-github.com/junkerderprovinz/pommelporter v1.3.3 h1:z5X50kWyKnf3I8RhLluaAPy3QOrbn/HAcQG90fQZabY=
-github.com/junkerderprovinz/pommelporter v1.3.3/go.mod h1:K04ziCK7SOCqZzTf17fYvyRCFbfl0JDuHgLkUbkiNfA=
+github.com/junkerderprovinz/pommelporter v1.3.4 h1:KC7TWuZGk/ZoCOA3EPsfrxvcIJOdWbKjT7sgdUJ9zHk=
+github.com/junkerderprovinz/pommelporter v1.3.4/go.mod h1:K04ziCK7SOCqZzTf17fYvyRCFbfl0JDuHgLkUbkiNfA=
 github.com/klauspost/compress v1.21.0 h1:sGk6j2IOVftytfzKQhHFlCqk29knNsn5S4tp4k0vNGw=
 github.com/klauspost/compress v1.21.0/go.mod h1:LUdAzn7YLVvxLpc7y3V1m40wESHTgc1422pwwBSKYuI=
 github.com/nwaples/rardecode/v2 v2.4.6 h1:ddDMXtry2leooYMOXn0F8RzCvt+9tfq6SpleiRRvS1o=
