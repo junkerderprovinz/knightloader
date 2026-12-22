@@ -831,6 +831,21 @@ export const IconClearSelection = (p: GlyphProps) => (
   </svg>
 );
 
+/** A conflict between two versions: Drawn for GlimStone, and Drawn for GlimStone. */
+export const IconConflict = (p: GlyphProps) => (
+  <svg {...glyph([3, 2, 19, 20], p, true)}>
+    <g className="glim-glyph-filled" transform={onGrid([3, 2, 19, 20], p.tight)}>
+      <path fillRule="evenodd" clipRule="evenodd" d="M3 17V5A3 3 0 0 1 6 2H17A1 1 0 0 1 17 4H6A1 1 0 0 0 5 5V17A1 1 0 0 1 3 17ZM10 6h10a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H10a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2Zm3.9 3.5h2.2v6h-2.2Zm1.1 7.6a1.3 1.3 0 1 0 0 2.6 1.3 1.3 0 0 0 0-2.6Z" />
+    </g>
+    <g className="glim-glyph-line" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M4 17V5a2 2 0 0 1 2-2h11" />
+      <rect width="14" height="16" x="8" y="6" rx="2" />
+      <path d="M15 10v5" />
+      <path d="M15 18.5h.01" />
+    </g>
+  </svg>
+);
+
 /** Keep both versions: Streamline interface-essential/layers-1.svg, and Lucide copy-plus. */
 export const IconKeepBoth = (p: GlyphProps) => (
   <svg {...glyph([0, 0.002, 14, 13.996], p, true)}>

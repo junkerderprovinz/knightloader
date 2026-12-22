@@ -209,9 +209,8 @@ type mydebridHost struct {
 	Resumable json.RawMessage `json:"resumable"`
 }
 
-// Hosts reads /get-hosts, which needs the token. A host whose daily
-// allowance is used up is left out until the list is read again, as
-// JDownloader stops sending it links.
+// Hosts reads /get-hosts, which needs the token. A host whose daily allowance
+// is used up is left out until the list is read again.
 func (m *MyDebrid) Hosts(ctx context.Context) (map[string]bool, error) {
 	raw, err := m.authed(ctx, "/get-hosts", nil)
 	if err != nil {
@@ -256,7 +255,7 @@ func (m *MyDebrid) Hosts(ctx context.Context) (map[string]bool, error) {
 }
 
 // HostLimit satisfies HostLimiter with the host's maxChunks. A host the list
-// has not been read for gets one connection, JDownloader's default here.
+// has not been read for gets one connection.
 func (m *MyDebrid) HostLimit(host string) int {
 	m.capMu.Lock()
 	defer m.capMu.Unlock()
@@ -309,8 +308,7 @@ func (m *MyDebrid) Account(ctx context.Context) (AccountInfo, error) {
 		return AccountInfo{Tier: tier}, nil
 	}
 	info := AccountInfo{Tier: tier}
-	// The documentation's example reads 07-03-2020; JDownloader takes it as
-	// month first.
+	// The documentation's example reads 07-03-2020, month first.
 	if day, err := time.Parse("01-02-2006", expiry); err == nil {
 		info.ExpiresAt = day
 	}

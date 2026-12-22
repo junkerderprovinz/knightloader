@@ -1,9 +1,8 @@
 package app
 
 // Captcha wiring (app_captcha.go), the paid solvers (app_captcha_solvers.go)
-// and dispatchLocked's captcha check. KL_JD is unset, so captcha.JDSource
-// answers ErrJDNotConfigured without a network call; the tests seed challenges
-// straight into the store instead of faking a Source.
+// and dispatchLocked's captcha check. The tests seed challenges straight into
+// the store.
 
 import (
 	"bytes"
@@ -12,7 +11,6 @@ import (
 	"fmt"
 	"path/filepath"
 	"runtime"
-	"sync"
 	"sync/atomic"
 	"testing"
 	"time"
@@ -44,7 +42,7 @@ func TestDispatchLockedHoldsCaptchaWaitingTask(t *testing.T) {
 	a := newCaptchaTestApp(t)
 
 	a.mu.Lock()
-	a.tasks["t1"] = &core.Task{ID: "t1", URL: "https://host.example/t1", Status: core.StatusQueued, Enabled: true, Resolver: "jd"}
+	a.tasks["t1"] = &core.Task{ID: "t1", URL: "https://host.example/t1", Status: core.StatusQueued, Enabled: true, Resolver: "direct"}
 	a.queue = append(a.queue, "t1")
 	a.mu.Unlock()
 
@@ -184,38 +182,12 @@ func TestCaptchaWaitingLockedReflectsTheStore(t *testing.T) {
 	}
 }
 
-// A failing Source (here ErrJDNotConfigured) keeps the last good list rather
-// than reading as "everything resolved".
-func TestPollCaptchasOnceKeepsLastGoodListOnError(t *testing.T) {
-	a := newCaptchaTestApp(t)
-	st := a.captchaStateFor()
-	st.store.Sync([]captcha.Challenge{{ID: "c1", Host: "h", TaskID: "t1"}})
-
-	got := a.pollCaptchasOnce(st)
-	if len(got) != 1 || got[0].ID != "c1" {
-		t.Fatalf("pollCaptchasOnce against an unconfigured JD returned %+v, want the seeded challenge untouched", got)
-	}
-}
-
 // CaptchaChallenges reads the cache and returns at once, although it also
 // starts the poll loop.
 func TestCaptchaChallengesStartsThePollerWithoutBlocking(t *testing.T) {
 	a := newCaptchaTestApp(t)
 	if got := a.CaptchaChallenges(); len(got) != 0 {
 		t.Fatalf("CaptchaChallenges on a fresh App = %+v, want empty", got)
-	}
-}
-
-// Without a sidecar both return an error rather than hanging; the routes map
-// ErrJDNotConfigured to 503.
-func TestAnswerAndAbortCaptchaReportJDNotConfigured(t *testing.T) {
-	a := newCaptchaTestApp(t)
-
-	if _, err := a.AnswerCaptcha(t.Context(), "c1", "text"); err == nil {
-		t.Error("AnswerCaptcha with no JD configured returned no error")
-	}
-	if err := a.AbortCaptcha(t.Context(), "c1", captcha.AbortSkipOnce); err == nil {
-		t.Error("AbortCaptcha with no JD configured returned no error")
 	}
 }
 
@@ -304,12 +276,14 @@ func TestARefusalPassesTheCaptchaToTheNextSolver(t *testing.T) {
 	broke := &fakeSolver{err: &captcha.Refusal{Code: "ERROR_ZERO_BALANCE", Detail: "no funds"}}
 	next := &fakeSolver{text: "EFGH"}
 
+	// Read while the second solver works, since its answer settles the captcha.
+	var r *captcha.SolverReport
+	next.during = func() { r = solverReport(t, a, "c1") }
 	a.solveCaptchaWith(paid(broke, next), pending(a, imageChallenge("c1")))
 
 	if broke.calls.Load() != 1 || next.calls.Load() != 1 {
 		t.Fatalf("solvers called %d and %d times, want once each", broke.calls.Load(), next.calls.Load())
 	}
-	r := solverReport(t, a, "c1")
 	if r == nil || len(r.Refusals) != 1 {
 		t.Fatalf("report = %+v, want the one refusal on it", r)
 	}
@@ -355,8 +329,8 @@ func TestAProviderGivingUpOnATakenTaskEndsTheWalk(t *testing.T) {
 	}
 }
 
-// JD keeps its captchas across a restart of this app, so a captcha is written
-// down before a solver is asked, and the next process does not send it again.
+// A challenge can outlive a restart of this app, so a captcha is written down
+// before a solver is asked, and the next process does not send it again.
 func TestACaptchaSentToASolverIsNotSentAgainAfterARestart(t *testing.T) {
 	a := newCaptchaTestApp(t)
 	restart := func() *paidLedger { return &paidLedger{path: filepath.Join(a.DataDir, paidLedgerFile)} }
@@ -392,8 +366,8 @@ func TestACaptchaHeldBackAtARestartIsStillSolved(t *testing.T) {
 	}
 }
 
-// JD can list a challenge again after it dropped out of one poll; the solvers
-// must not be paid for it twice.
+// A source can list a challenge again after it dropped out of one poll; the
+// solvers must not be paid for it twice.
 func TestTheSameCaptchaIsNeverSentToTheSolversTwice(t *testing.T) {
 	a := newCaptchaTestApp(t)
 	s := &fakeSolver{err: &captcha.Refusal{Code: "ERROR_CAPTCHA_UNSOLVABLE"}}
@@ -408,7 +382,7 @@ func TestTheSameCaptchaIsNeverSentToTheSolversTwice(t *testing.T) {
 }
 
 // A captcha held back for a watcher went to nobody, so when it drops out of one
-// poll and JD lists it again, the solvers still take it once nobody watches.
+// poll and comes back, the solvers still take it once nobody watches.
 func TestAHeldCaptchaThatComesBackIsStillSolved(t *testing.T) {
 	a := newCaptchaTestApp(t)
 	onlyUnwatched(t, a)
@@ -432,7 +406,7 @@ func TestAHeldCaptchaThatComesBackIsStillSolved(t *testing.T) {
 	a.solveCaptchaWith(paid(s), pending(a, c))
 
 	if s.calls.Load() != 1 {
-		t.Errorf("solver called %d times for the captcha JD listed again, want 1", s.calls.Load())
+		t.Errorf("solver called %d times for the captcha that came back, want 1", s.calls.Load())
 	}
 }
 
@@ -460,7 +434,7 @@ func TestACaptchaListedAgainAsItsWaitEndsIsStillSolved(t *testing.T) {
 	a.solveCaptchaWith(paid(s), c)
 
 	// Holding the ledger stops the wait between seeing the captcha gone and
-	// giving up its claim, which is where JD lists it again.
+	// giving up its claim, which is where it comes back.
 	ledger.mu.Lock()
 	a.captchaStateFor().store.Sync(nil)
 	waitForGoroutineIn(t, "(*paidLedger).release")
@@ -470,7 +444,7 @@ func TestACaptchaListedAgainAsItsWaitEndsIsStillSolved(t *testing.T) {
 	a.Hub.SetVisible(viewer, false)
 	<-done
 	if s.calls.Load() != 1 {
-		t.Errorf("solver called %d times for the captcha JD listed again, want 1", s.calls.Load())
+		t.Errorf("solver called %d times for the captcha that came back, want 1", s.calls.Load())
 	}
 }
 
@@ -935,47 +909,6 @@ func TestAViewerThatCannotLoadACaptchaLeavesTheOtherWatching(t *testing.T) {
 	}
 }
 
-// answerLog is a captcha.Source that takes the first answer to a challenge,
-// as JD does, and reports every later one as too late.
-type answerLog struct {
-	mu       sync.Mutex
-	answers  []string
-	answered map[string]bool
-}
-
-func (l *answerLog) List(context.Context) ([]captcha.Challenge, error) {
-	return nil, captcha.ErrJDNotConfigured
-}
-
-func (l *answerLog) Answer(_ context.Context, id, text string) (bool, error) {
-	l.mu.Lock()
-	defer l.mu.Unlock()
-	l.answers = append(l.answers, text)
-	first := !l.answered[id]
-	l.answered[id] = true
-	return first, nil
-}
-
-func (l *answerLog) Abort(context.Context, string, captcha.AbortScope) error { return nil }
-
-func (l *answerLog) got() []string {
-	l.mu.Lock()
-	defer l.mu.Unlock()
-	return append([]string(nil), l.answers...)
-}
-
-// answeringTo swaps a's source for an answerLog, under the lock the poll reads
-// the source under.
-func answeringTo(a *App) *answerLog {
-	l := &answerLog{answered: map[string]bool{}}
-	st := a.captchaStateFor()
-	st.pollMu.Lock()
-	st.source = l
-	st.pollMu.Unlock()
-	return l
-}
-
-// resolutions lists the reasons every captchaResolved for id reached f with.
 func resolutions(f *activityFakeConn, id string) []string {
 	var out []string
 	for _, raw := range f.snapshot() {
@@ -988,64 +921,6 @@ func resolutions(f *activityFakeConn, id string) []string {
 		}
 	}
 	return out
-}
-
-// A solver handed the captcha while the window could not load it keeps the
-// job once the window loads it after all: the provider may bill it anyway, and
-// its answer still counts when it comes first.
-func TestASolverAtWorkCarriesOnWhenTheWindowLoadsTheCaptchaAfterAll(t *testing.T) {
-	a := newCaptchaTestApp(t)
-	onlyUnwatched(t, a)
-	viewer := addViewer(t, a)
-	jd := answeringTo(a)
-	s := &fakeSolver{text: "token", during: func() { a.WithdrawCaptchaUnanswerable("w1", CaptchaWindow) }}
-	c := pending(a, recaptchaChallenge("w1"))
-
-	done := make(chan struct{})
-	go func() {
-		defer close(done)
-		a.solveCaptchaWith(paid(s), c)
-	}()
-	waitFor(t, "the waiting report", func() bool {
-		got, _ := a.captchaStateFor().store.Get("w1")
-		return got.Solver != nil && got.Solver.State == captcha.SolverWaiting
-	})
-	a.ReportCaptchaUnanswerable("w1", CaptchaWindow)
-	<-done
-
-	if got := jd.got(); len(got) != 1 || got[0] != "token" {
-		t.Errorf("JD was sent %q, want the solver's one answer", got)
-	}
-	if a.captchaPending("w1") {
-		t.Error("the solver's answer did not settle the captcha")
-	}
-	waitFor(t, "the captcha's end", func() bool { return len(resolutions(viewer, "w1")) > 0 })
-	if got := resolutions(viewer, "w1"); len(got) != 1 || got[0] != "solved" {
-		t.Errorf("the captcha ended %q, want solved once", got)
-	}
-}
-
-// Somebody who answers in the window while a solver works on the captcha is
-// first to JD, and the solver's answer after it settles nothing a second time.
-func TestAnAnswerInTheWindowBeatsASolverAtWork(t *testing.T) {
-	a := newCaptchaTestApp(t)
-	viewer := addViewer(t, a)
-	jd := answeringTo(a)
-	s := &fakeSolver{text: "token", during: func() {
-		if res, err := a.AnswerCaptcha(context.Background(), "w1", "by hand"); !res.StillValid || err != nil {
-			t.Errorf("the answer in the window came back %v, %v, want still valid", res.StillValid, err)
-		}
-	}}
-
-	a.solveCaptchaWith(paid(s), pending(a, recaptchaChallenge("w1")))
-
-	if got := jd.got(); len(got) != 2 || got[0] != "by hand" {
-		t.Errorf("JD was sent %q, want the answer in the window first", got)
-	}
-	waitFor(t, "the captcha's end", func() bool { return len(resolutions(viewer, "w1")) > 0 })
-	if got := resolutions(viewer, "w1"); len(got) != 1 || got[0] != "solved" {
-		t.Errorf("the captcha ended %q, want solved once", got)
-	}
 }
 
 func TestSolversStartAtOnceWhenNobodyWatches(t *testing.T) {

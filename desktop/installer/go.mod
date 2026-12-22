@@ -38,7 +38,7 @@ require (
 	golang.org/x/text v0.45.0 // indirect
 )
 
-// The installer fetches ffmpeg, Java and JDownloader with the app's own code
+// The installer fetches yt-dlp, ffmpeg, Deno and qBittorrent with the app's own code
 // from the parent checkout.
 replace github.com/junkerderprovinz/knightloader => ../../
 

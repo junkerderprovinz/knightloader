@@ -112,14 +112,12 @@ jobs:
 
       # A bundle that builds can still die on start: the tray and the window
       # both need the main thread on macOS. The app runs for a while with a
-      # throwaway data folder and no JDownloader, and has to be alive with no
-      # crash in its log.
+      # throwaway data folder, and has to be alive with no crash in its log.
       - name: Start the app
         if: runner.os == 'macOS'
         shell: bash
         env:
           KL_DATA: ${{ runner.temp }}/kl-data
-          KL_JD: http://127.0.0.1:9
           KL_STARTUP_CHECK: "0"
         run: |
           log="$RUNNER_TEMP/kl-start.log"
@@ -140,10 +138,8 @@ jobs:
           fi
 
       # What a first install on Windows goes through: the installer, a start
-      # that fetches yt-dlp and provisions its own JDownloader, and the
-      # uninstaller from the Apps entry. A silent install fetches no
-      # components, so the first start does. JDownloader has to run without a
-      # window of its own or a console, and the window must not wait for it.
+      # that fetches yt-dlp, and the uninstaller from the Apps entry. A silent
+      # install fetches no components, so the first start does.
       - name: Install, start and uninstall
         if: matrix.slug == 'windows-amd64'
         shell: pwsh
@@ -166,37 +162,22 @@ jobs:
           Write-Host "UnRAR beside the program: $banner"
 
           $app = Start-Process -FilePath $exe -PassThru
+          $ytdlp = Join-Path $env:KL_DATA 'tools\yt-dlp.exe'
           $deadline = (Get-Date).AddMinutes(8)
-          $java = $null
           do {
             Start-Sleep -Seconds 5
             if ($app.HasExited) { throw "KnightLoader exited with code $($app.ExitCode)" }
-            $java = Get-CimInstance Win32_Process -Filter "Name = 'java.exe'" |
-              Where-Object { $_.CommandLine -like '*JDownloader.jar*' }
-          } until ($java -or (Get-Date) -gt $deadline)
-          if (-not $java) { throw "JDownloader did not start within eight minutes" }
-          foreach ($p in $java) {
-            if ($p.CommandLine -notlike '*-Djava.awt.headless=true*') { throw "JDownloader runs with a window: $($p.CommandLine)" }
-          }
+          } until ((Test-Path $ytdlp) -or (Get-Date) -gt $deadline)
+          if (-not (Test-Path $ytdlp)) { throw "yt-dlp did not arrive within eight minutes" }
           Start-Sleep -Seconds 60
           $app.Refresh()
           if ($app.HasExited) { throw "KnightLoader exited with code $($app.ExitCode)" }
           Write-Host "KnightLoader window: '$($app.MainWindowTitle)'"
-          $ytdlp = Join-Path $env:KL_DATA 'tools\yt-dlp.exe'
           $printed = & $ytdlp --version
           if ($LASTEXITCODE -ne 0) { throw "$ytdlp --version exited with code $LASTEXITCODE" }
           Write-Host "yt-dlp in the data folder: $printed"
-          $windows = Get-Process -Id ($java.ProcessId) -ErrorAction SilentlyContinue |
-            Where-Object { $_.MainWindowHandle -ne 0 }
-          if ($windows) { throw "JDownloader opened a window: $($windows.MainWindowTitle)" }
-          $consoles = Get-CimInstance Win32_Process -Filter "Name = 'conhost.exe'" |
-            Where-Object { $_.ParentProcessId -in @($java.ProcessId) } |
-            ForEach-Object { Get-Process -Id $_.ProcessId -ErrorAction SilentlyContinue } |
-            Where-Object { $_.MainWindowHandle -ne 0 }
-          if ($consoles) { throw "java runs in a console window" }
 
           Stop-Process -Id $app.Id -Force
-          foreach ($p in $java) { Stop-Process -Id $p.ProcessId -Force -ErrorAction SilentlyContinue }
           Start-Sleep -Seconds 3
 
           # The quiet form, since the uninstaller's window would wait for a click.

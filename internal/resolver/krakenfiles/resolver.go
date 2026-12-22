@@ -1,10 +1,9 @@
-// Package krakenfiles downloads Krakenfiles files itself, so they need no
-// JDownloader. The name, size and state of a file come from the JSON the
-// site's embed player reads, and the download link is the answer to the file
-// page's download form, which wants a Cloudflare Turnstile check solved
-// through the app's captcha prompts. A debrid service that carries
-// Krakenfiles and a Krakenfiles login in JDownloader stay ahead of it, and a
-// profile's file list stays with JDownloader.
+// Package krakenfiles downloads Krakenfiles files itself. The name, size and
+// state of a file come from the JSON the site's embed player reads, and the
+// download link is the answer to the file page's download form, which wants a
+// Cloudflare Turnstile check solved through the app's captcha prompts. A debrid
+// service that carries Krakenfiles stays ahead of it, and a profile's file list
+// is not opened.
 //
 // The link forms, the form and its answer follow the KrakenfilesCom plugins
 // of JDownloader and pyLoad (both GPLv3).
@@ -25,9 +24,8 @@ import (
 // ResolverID is the routing id of the resolver and its backend.
 const ResolverID = "krakenfiles"
 
-// prio puts the client below every debrid service (43 and up) and a
-// Krakenfiles login in JDownloader (jd.ActiveLoginPrio), and above
-// JDownloader's own free mode (41), as the other free clients of our own.
+// prio puts the client below every debrid service (43 and up), as the other
+// free clients of our own.
 const prio = 42
 
 // maxConns is the one connection JDownloader's plugin opens for a free

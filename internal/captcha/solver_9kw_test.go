@@ -99,8 +99,8 @@ func TestNineKWSolvesAnImageAfterPolling(t *testing.T) {
 	}
 }
 
-// A click captcha goes up as multimouse, and 9kw's "XxY;XxY" answer becomes
-// the click JSON JD reads.
+// A click captcha goes up as multimouse, and 9kw's "XxY;XxY" answer becomes the
+// click JSON.
 func TestNineKWClickAnswersBecomeJDClickPoints(t *testing.T) {
 	for answer, want := range map[string]string{
 		"324x184":       `{"x":324,"y":184}`,

@@ -15,7 +15,6 @@ import (
 	"github.com/junkerderprovinz/knightloader/internal/container"
 	"github.com/junkerderprovinz/knightloader/internal/core"
 	"github.com/junkerderprovinz/knightloader/internal/hoster"
-	"github.com/junkerderprovinz/knightloader/internal/httpx"
 	"github.com/junkerderprovinz/knightloader/internal/protector"
 	"github.com/junkerderprovinz/knightloader/internal/sitelogin"
 )
@@ -84,36 +83,9 @@ func (a *App) openProtected(u, pkg, password string) {
 			return
 		}
 		log.Printf("%s: %v", core.RedactURL(u), err)
-		if a.handProtectorToJD(u, pkg, err) {
-			return
-		}
 		code, reason := protectorRefusal(err)
 		a.recordSkippedCode(u, "protector", code, map[string]string{"host": protector.Host(u)}, reason)
 	})
-}
-
-// handProtectorToJD gives the JDownloader backend, when one is set up, a page
-// KnightLoader reached but could not read, even from the browser, and reports
-// whether JD took it. A page that needs a browser where there is none stays
-// here, so the person learns why.
-func (a *App) handProtectorToJD(u, pkg string, err error) bool {
-	if protectorAnswered(err) || errors.Is(err, protector.ErrNoBrowser) || !a.ContainerBackendConfigured() {
-		return false
-	}
-	return a.HandContainerToJD(u, u, pkg) == nil
-}
-
-// protectorAnswered reports whether err is the page's own answer, which JD
-// would get as well, an address KnightLoader may not fetch, or the person
-// calling the open off, rather than KnightLoader failing to read or reach the
-// page.
-func protectorAnswered(err error) bool {
-	for _, answer := range []error{protector.ErrOffline, protector.ErrPassword, protector.ErrCaptcha, protector.ErrEmpty, httpx.ErrRefused, context.DeadlineExceeded, context.Canceled} {
-		if errors.Is(err, answer) {
-			return true
-		}
-	}
-	return false
 }
 
 // protectorRefusal is the code and the English sentence the list of links

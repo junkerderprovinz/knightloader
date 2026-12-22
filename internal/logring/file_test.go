@@ -55,7 +55,7 @@ func TestArmingReplaysWhatIsAlreadyInTheRing(t *testing.T) {
 	dir := t.TempDir()
 	r := New(10)
 	r.Write([]byte("data dir: /config\n"))
-	r.Write([]byte("JD provisioning failed: no java\n"))
+	r.Write([]byte("netproxy failed: no route\n"))
 
 	if err := r.OpenFile(FileOptions{Dir: dir, MaxBytes: 1 << 20, Keep: 1}); err != nil {
 		t.Fatal(err)
@@ -64,7 +64,7 @@ func TestArmingReplaysWhatIsAlreadyInTheRing(t *testing.T) {
 	r.Write([]byte("listening on :8080\n"))
 
 	got := read(t, filepath.Join(dir, Name))
-	for _, want := range []string{"data dir: /config", "JD provisioning failed: no java", "listening on :8080"} {
+	for _, want := range []string{"data dir: /config", "netproxy failed: no route", "listening on :8080"} {
 		if !strings.Contains(got, want) {
 			t.Errorf("the log file is missing %q; it reads:\n%s", want, got)
 		}

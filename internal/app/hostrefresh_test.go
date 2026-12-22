@@ -7,9 +7,6 @@ package app
 
 import (
 	"context"
-	"net"
-	"net/http"
-	"net/http/httptest"
 	"testing"
 	"time"
 
@@ -152,68 +149,5 @@ func TestRefreshHostListsIfDueFiresOnceStale(t *testing.T) {
 	hostRefreshMu.Unlock()
 	if time.Since(after) > time.Minute {
 		t.Errorf("refreshHostListsIfDue did not re-attempt once the interval had passed: stamp is still %v", after)
-	}
-}
-
-// Without KL_JD the sidecar is not configured, which is not the same as
-// unreachable.
-func TestJDStatusUnconfigured(t *testing.T) {
-	t.Setenv("KL_JD", "")
-	a, err := New(t.TempDir())
-	if err != nil {
-		t.Fatal(err)
-	}
-	t.Cleanup(func() { a.Close() })
-
-	got := a.JDStatus()
-	if got.Configured || got.Reachable || got.Version != 0 {
-		t.Errorf("JDStatus() with no KL_JD = %+v, want the zero value", got)
-	}
-}
-
-// JDStatus reports the revision a fake sidecar sends on /jd/version.
-func TestJDStatusReachableReportsTheRevision(t *testing.T) {
-	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if r.URL.Path == "/jd/version" {
-			_, _ = w.Write([]byte(`{"data":24471}`))
-			return
-		}
-		w.WriteHeader(http.StatusOK) // /help
-	}))
-	defer srv.Close()
-	t.Setenv("KL_JD", srv.URL)
-
-	a, err := New(t.TempDir())
-	if err != nil {
-		t.Fatal(err)
-	}
-	t.Cleanup(func() { a.Close() })
-
-	got := a.JDStatus()
-	if !got.Configured || !got.Reachable || got.Version != 24471 {
-		t.Errorf("JDStatus() = %+v, want configured+reachable and revision 24471", got)
-	}
-}
-
-// A KL_JD that does not answer is configured but not reachable.
-func TestJDStatusConfiguredButUnreachable(t *testing.T) {
-	// A closed listener refuses at once, so no timeout is waited out.
-	ln, err := net.Listen("tcp", "127.0.0.1:0")
-	if err != nil {
-		t.Fatal(err)
-	}
-	addr := ln.Addr().String()
-	ln.Close()
-	t.Setenv("KL_JD", "http://"+addr)
-
-	a, err := New(t.TempDir())
-	if err != nil {
-		t.Fatal(err)
-	}
-	t.Cleanup(func() { a.Close() })
-
-	got := a.JDStatus()
-	if !got.Configured || got.Reachable || got.Detail == "" {
-		t.Errorf("JDStatus() against an unreachable KL_JD = %+v, want configured, not reachable, and a detail explaining why", got)
 	}
 }

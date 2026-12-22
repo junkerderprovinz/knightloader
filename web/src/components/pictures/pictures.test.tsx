@@ -327,23 +327,23 @@ describe('a trip', () => {
 describe('the priority flow', () => {
   const backends = [
     { id: 'realdebrid', name: 'Real-Debrid' },
-    { id: 'jd', name: 'JDownloader' },
+    { id: 'ytdlp', name: 'yt-dlp' },
     { id: 'direct', name: 'Direct download' },
   ];
   const names = () => [...host.querySelectorAll('foreignObject')].map((f) => f.textContent);
 
   it('stands the backends in the order they are asked', async () => {
     await draw(<PriorityFlow backends={backends} label="Priority order" />);
-    expect(names()).toEqual(['Real-Debrid', 'JDownloader', 'Direct download']);
+    expect(names()).toEqual(['Real-Debrid', 'yt-dlp', 'Direct download']);
     expect(host.querySelector('[role="img"]')!.getAttribute('aria-label')).toBe(
-      'Priority order: 1. Real-Debrid, 2. JDownloader, 3. Direct download',
+      'Priority order: 1. Real-Debrid, 2. yt-dlp, 3. Direct download',
     );
   });
 
   it('follows a new order', async () => {
     await draw(<PriorityFlow backends={backends} label="Priority order" />);
     await draw(<PriorityFlow backends={[backends[2], backends[0], backends[1]]} label="Priority order" />);
-    expect(names()).toEqual(['Direct download', 'Real-Debrid', 'JDownloader']);
+    expect(names()).toEqual(['Direct download', 'Real-Debrid', 'yt-dlp']);
   });
 });
 
@@ -379,7 +379,7 @@ describe('the priority order card', () => {
         if (url === '/api/resolvers/priority') {
           return reply([
             { id: 'torbox', prio: 3 },
-            { id: 'jd', prio: 2 },
+            { id: 'ytdlp', prio: 2 },
             { id: 'direct', prio: 1 },
           ]);
         }
@@ -411,7 +411,7 @@ describe('the priority order card', () => {
     expect(host.querySelector('[aria-label="View"]')).toBeNull();
     const list = host.querySelector('ol[aria-label="Download priority order"]')!;
     expect(list.parentElement!.querySelector(':scope > svg')!.getAttribute('aria-hidden')).toBe('true');
-    expect(order()).toEqual(['torbox', 'jd', 'direct']);
+    expect(order()).toEqual(['torbox', 'ytdlp', 'direct']);
     expect(host.textContent).toContain('Automatic');
     // What the picture is and how it is used stands under the title.
     expect(host.textContent).toContain('Drag a name to move it.');
@@ -424,17 +424,17 @@ describe('the priority order card', () => {
     await act(async () => pointer('pointermove', document, 40));
     await act(async () => pointer('pointermove', document, 120));
     await act(async () => pointer('pointerup', document, 120));
-    expect(saved).toEqual([['jd', 'direct', 'torbox']]);
+    expect(saved).toEqual([['ytdlp', 'direct', 'torbox']]);
   });
 
   it('moves a row with the arrow keys on its grip', async () => {
     await showCard();
-    const grip = row('jd').querySelector('button')!;
+    const grip = row('ytdlp').querySelector('button')!;
     await act(async () => {
       grip.dispatchEvent(new KeyboardEvent('keydown', { bubbles: true, key: 'ArrowUp' }));
     });
-    expect(saved).toEqual([['jd', 'torbox', 'direct']]);
-    expect(order()).toEqual(['jd', 'torbox', 'direct']);
+    expect(saved).toEqual([['ytdlp', 'torbox', 'direct']]);
+    expect(order()).toEqual(['ytdlp', 'torbox', 'direct']);
   });
 });
 

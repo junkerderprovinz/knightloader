@@ -1,10 +1,9 @@
-// Package googledrive downloads files, folders and documents shared from
-// Google Drive itself, so they need no JDownloader. A file comes from Drive's
-// download server, past the warning Drive shows for a file too large to scan
-// for viruses, and a Google document as its Office export. A folder opens
-// through the files API Drive's own folder page calls, with the key that page
-// carries, so no API key of the user's is needed. A debrid service that
-// carries Google Drive and a Google login in JDownloader stay ahead of it.
+// Package googledrive downloads files, folders and documents shared from Google
+// Drive itself. A file comes from Drive's download server, past the warning
+// Drive shows for a file too large to scan for viruses, and a Google document
+// as its Office export. A folder opens through the files API Drive's own folder
+// page calls, with the key that page carries, so no API key of the user's is
+// needed. A debrid service that carries Google Drive stays ahead of it.
 //
 // The link forms, the quota page and the folder listing follow the
 // GoogleDrive plugins of JDownloader (GPLv3) and gdown.
@@ -28,9 +27,8 @@ import (
 // ResolverID is the routing id of the resolver and its backend.
 const ResolverID = "googledrive"
 
-// prio puts the client below every debrid service (43 and up) and a Google
-// login in JDownloader (jd.ActiveLoginPrio), and above JDownloader's own free
-// mode (41), as every free client of KnightLoader's own.
+// prio puts the client below every debrid service (43 and up), as every free
+// client of KnightLoader's own.
 const prio = 42
 
 // site is the domain every link is known by.

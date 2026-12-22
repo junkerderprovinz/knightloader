@@ -543,7 +543,8 @@ func (k fortressKeeper) Keep(secret []byte) error {
 
 // moveKeeper takes the fortress phrase an instance of the group hands over as
 // the group moves into a fortress, and follows it there. It turns away the
-// phrase of another fortress than the one this instance is in.
+// phrase of another fortress than the one this instance is in. One that
+// stepped out stays out there until it rejoins.
 type moveKeeper struct{ a *app.App }
 
 func (k moveKeeper) Keep(secret []byte) error {
@@ -554,8 +555,14 @@ func (k moveKeeper) Keep(secret []byte) error {
 		}
 		return errInFortress
 	}
+	out := steppedOut(k.a)
 	if err := enterOtherFortress(k.a, secret); err != nil {
 		return err
+	}
+	if out {
+		if err := kitfortress.MarkOut(fortressStore(k.a)); err != nil {
+			return err
+		}
 	}
 	// The instance that hands it over waits for this answer.
 	go applyRelay(k.a)

@@ -1,10 +1,9 @@
 // Package xfs downloads from file hosters built on XFileSharing, the script
-// behind most small hosters, so their links need no JDownloader: on the
-// user's premium login when the site's sign-in fits, and for free otherwise,
-// with the captchas the site shows going to the app's captcha prompts and
-// solvers and its waits showing on the task. A debrid service that carries
-// the hoster stays ahead of a free download, and a premium login ranks where
-// the same login in JDownloader would.
+// behind most small hosters: on the user's premium login when the site's
+// sign-in fits, and for free otherwise, with the captchas the site shows going
+// to the app's captcha prompts and solvers and its waits showing on the task. A
+// debrid service that carries the hoster stays ahead of a free download, and a
+// premium login ranks at its login's row.
 //
 // Each hoster is a Site: its domains, its names and the patterns its pages
 // write differently from the script's own. The page patterns, the two
@@ -40,9 +39,8 @@ type Site struct {
 	Cookies map[string]string
 	// LoginPath is the page with the sign-in form, "/login.html" when empty.
 	LoginPath string
-	// OwnLogin is set when KnightLoader signs in with the user's login
-	// itself. Without it the login stays with JDownloader and the client
-	// downloads for free only.
+	// OwnLogin is set when KnightLoader signs in with the user's login itself.
+	// Without it the client downloads for free only.
 	OwnLogin bool
 	// PremiumCaptcha is set when a premium download's form asks for a
 	// captcha too, so a captcha alone does not mark the free page.
@@ -173,7 +171,7 @@ var Classic = Patterns{
 	WrongPassword: regexp.MustCompile(`(?i)>\s*Wrong password`),
 	RefusedLogin:  regexp.MustCompile(`>\s*Incorrect (?:Login|Username) or Password\s*<`),
 	BlockedLogin:  regexp.MustCompile(`>\s*(?:You can't login from this IP|Your IP (?:is|was) banned)`),
-	// A signed-in page links to the sign-out, as JDownloader checks.
+	// A signed-in page links to the sign-out.
 	SignedIn: regexp.MustCompile(`<a\b[^<>]*href="[^"]*(?:[?&]op=logout|/logout(?:\.html)?/?)"`),
 }
 

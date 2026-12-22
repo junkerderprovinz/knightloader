@@ -53,8 +53,7 @@ for is refused with the right it lacks. The rights decide on the next call, so
 a client does not have to reconnect.
 
 These stay in the web interface: settings, accounts, passwords, tokens, the
-speed limits themselves, deleting downloaded files, `.nzb` files and containers
-only the JDownloader backend can open. Whatever an assistant reads goes to the
+speed limits themselves, deleting downloaded files and `.nzb` files. Whatever an assistant reads goes to the
 AI provider behind it, so the answers never carry the passwords or credentials
 a link may hold, whatever the token's rights.
 

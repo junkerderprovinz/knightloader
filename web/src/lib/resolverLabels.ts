@@ -51,7 +51,6 @@ const PRODUCT_NAMES: Record<string, string> = {
   uploadedpremiumlink: 'Uploaded Premium Link',
   zevera: 'Zevera',
   ytdlp: 'yt-dlp',
-  jd: 'JDownloader',
   mega: 'MEGA',
   '1fichier': '1fichier',
   rapidgator: 'Rapidgator',

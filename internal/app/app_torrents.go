@@ -133,7 +133,7 @@ func torrentHost(uri string) string {
 		return "torrent-upload"
 	}
 	// Under the hoster's main domain, so a link to rg.to reads as
-	// rapidgator.net, as JDownloader shows it.
+	// rapidgator.net.
 	return hostalias.Canonical(hostOf(uri))
 }
 

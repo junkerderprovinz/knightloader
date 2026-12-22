@@ -19,7 +19,7 @@ import (
 // HighWay speaks high-way.me's apiV2.php and load.php, which have no public
 // documentation, following JDownloader's HighWayCore.java. Every request
 // carries the download-manager login High-Way shows as Basic authentication
-// besides the cookie session, as JDownloader sends it.
+// besides the cookie session.
 type HighWay struct {
 	user string
 	pass string
@@ -102,7 +102,7 @@ type highwayAnswer struct {
 func (a highwayAnswer) refusal(call string) error {
 	msg := strings.TrimSpace(a.Error)
 	if len(a.Code) == 0 || string(a.Code) == "null" {
-		// Without a code only this one message is a refusal, as in JDownloader.
+		// Without a code only this one message is a refusal.
 		if strings.EqualFold(msg, "UserOrPassInvalid") {
 			return &highwayRefusal{call: call, code: 1}
 		}
@@ -233,7 +233,7 @@ func (h *HighWay) account(ctx context.Context) (highwayAccount, error) {
 }
 
 // highwayNotHosters are entries of the hoster list that are features of
-// High-Way's rather than file hosters, as JDownloader skips them.
+// High-Way's rather than file hosters.
 var highwayNotHosters = map[string]bool{"beta": true, "tv recorder": true, "webdav": true, "usenet": true}
 
 // Hosts reads the hoster list of the account. A hoster High-Way has switched
@@ -322,8 +322,8 @@ func (h *HighWay) Unlock(ctx context.Context, link string) (Direct, error) {
 	return Direct{URL: got.Download}, nil
 }
 
-// awaitCache asks the cache URL until its status is i or s, the two
-// JDownloader takes as the file being ready.
+// awaitCache asks the cache URL until its status is i or s, the two that mean
+// the file is ready.
 func (h *HighWay) awaitCache(ctx context.Context, target string) (highwayLoad, error) {
 	late := func() error {
 		return fmt.Errorf("high-way: the file did not reach High-Way's cache in time: %w", ctx.Err())

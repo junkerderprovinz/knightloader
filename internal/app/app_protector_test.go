@@ -17,7 +17,6 @@ import (
 	"github.com/junkerderprovinz/knightloader/internal/captcha"
 	"github.com/junkerderprovinz/knightloader/internal/httpx"
 	"github.com/junkerderprovinz/knightloader/internal/protector"
-	"github.com/junkerderprovinz/knightloader/internal/resolver"
 	"github.com/junkerderprovinz/knightloader/internal/signinbrowser"
 )
 
@@ -97,10 +96,6 @@ func TestABatchNamesTheProtectorPagesItOpensInTheBackground(t *testing.T) {
 
 func TestAProtectorPageThatNeedsABrowserWithoutOneIsListedAsNotAdded(t *testing.T) {
 	a := newCrawlApp(t, false)
-	j := &protectorJD{got: make(chan string, 1)}
-	a.bmu.Lock()
-	a.jd = j
-	a.bmu.Unlock()
 	withProtector(a, siteAt{err: httpx.ErrBrowserCheck})
 
 	page := "https://filecrypt.cc/Container/ABCDEF1234.html"
@@ -109,11 +104,6 @@ func TestAProtectorPageThatNeedsABrowserWithoutOneIsListedAsNotAdded(t *testing.
 	s := a.SkippedLinks()[0]
 	if s.Kind != "protector" || s.Code != "protectorNoBrowser" || s.Params["host"] != "filecrypt.cc" {
 		t.Errorf("skipped = %+v", s)
-	}
-	select {
-	case got := <-j.got:
-		t.Errorf("JD was given %q", got)
-	default:
 	}
 }
 
@@ -140,80 +130,36 @@ func TestAPageBehindABrowserCheckIsStagedFromTheSignInBrowser(t *testing.T) {
 
 const singleLinksFolder = `<h2>Example Folder</h2><button onclick="openLink('a1b2c3', this);">Download</button>`
 
-func TestAPageTheBrowserShowsButKnightLoaderCannotReadGoesToJD(t *testing.T) {
-	a := newCrawlApp(t, false)
-	j := &protectorJD{got: make(chan string, 1)}
-	a.bmu.Lock()
-	a.jd = j
-	a.bmu.Unlock()
-	browsedProtector(t, a, siteAt{err: httpx.ErrBrowserCheck}, singleLinksFolder)
-
-	page := "https://filecrypt.cc/Container/ABCDEF1234.html"
-	a.AddLinks([]string{page}, "")
-	select {
-	case got := <-j.got:
-		if got != page {
-			t.Errorf("JD was given %q, want the page", got)
-		}
-	case <-time.After(5 * time.Second):
-		t.Fatalf("the page never reached JD, not added: %+v", a.SkippedLinks())
-	}
-	waitFor(t, "JD's links", func() bool { return len(a.Tasks()) == 1 })
-}
-
-func TestAPageTheBrowserShowsButKnightLoaderCannotReadIsListedWithoutJD(t *testing.T) {
+func TestAPageTheBrowserShowsButKnightLoaderCannotReadIsListedAsUnreadable(t *testing.T) {
 	a := newCrawlApp(t, false)
 	browsedProtector(t, a, siteAt{err: httpx.ErrBrowserCheck}, singleLinksFolder)
 
 	a.AddLinks([]string{"https://filecrypt.cc/Container/ABCDEF1234.html"}, "")
 	waitFor(t, "the page to be given up on", func() bool { return len(a.SkippedLinks()) == 1 })
-	if s := a.SkippedLinks()[0]; s.Code != "protectorUnreadable" || strings.Contains(s.Reason, "JDownloader") {
+	if s := a.SkippedLinks()[0]; s.Code != "protectorUnreadable" {
 		t.Errorf("skipped = %+v", s)
 	}
 }
 
-// protectorJD opens a protector page the way JD's crawler does, into the
-// links behind it.
-type protectorJD struct {
-	containerJD
-	got chan string
-}
-
-func (j *protectorJD) AddContainer(_ context.Context, raw, _ string, _ time.Duration) ([]resolver.Result, error) {
-	j.got <- raw
-	return []resolver.Result{{DirectURL: "https://example.com/files/from-jd.rar", Name: "from-jd.rar"}}, nil
-}
-
-func TestAProtectorPageKnightLoaderCannotReachGoesToJD(t *testing.T) {
+func TestAProtectorPageKnightLoaderCannotReachIsListedAsUnreadable(t *testing.T) {
 	a := newCrawlApp(t, false)
-	j := &protectorJD{got: make(chan string, 1)}
-	a.bmu.Lock()
-	a.jd = j
-	a.bmu.Unlock()
 	withProtector(a, siteAt{err: errors.New("tls: failed to verify certificate: x509: certificate signed by unknown authority")})
 
 	a.AddLinks([]string{"https://www.keeplinks.org/p16/5f1c2a3b4d5e6"}, "")
-	select {
-	case <-j.got:
-	case <-time.After(5 * time.Second):
-		t.Fatalf("the page never reached JD, not added: %+v", a.SkippedLinks())
+	waitFor(t, "the page to be given up on", func() bool { return len(a.SkippedLinks()) == 1 })
+	if s := a.SkippedLinks()[0]; s.Code != "protectorUnreadable" {
+		t.Errorf("skipped = %+v", s)
 	}
 }
 
-func TestAProtectorPageOnAnInnerAddressStaysOutOfJD(t *testing.T) {
+func TestAProtectorPageOnAnInnerAddressIsRefused(t *testing.T) {
 	a := newCrawlApp(t, false)
-	j := &protectorJD{got: make(chan string, 1)}
-	a.bmu.Lock()
-	a.jd = j
-	a.bmu.Unlock()
 	withProtector(a, siteAt{err: fmt.Errorf("%w (10.0.0.1)", httpx.ErrRefused)})
 
 	a.AddLinks([]string{"https://www.keeplinks.org/p16/5f1c2a3b4d5e6"}, "")
 	waitFor(t, "the refusal", func() bool { return len(a.SkippedLinks()) == 1 })
-	select {
-	case got := <-j.got:
-		t.Errorf("JD was given %q", got)
-	default:
+	if n := len(a.Tasks()); n != 0 {
+		t.Errorf("%d tasks staged from a refused page, want none", n)
 	}
 }
 
@@ -239,9 +185,7 @@ func TestAFolderPasswordIsAskedThroughTheCaptchaPrompt(t *testing.T) {
 	if c.Kind != captcha.KindPassword || !ok || p.Folder != "Example Folder" || !p.Wrong || c.Host != "filecrypt.cc" {
 		t.Fatalf("prompt = %+v", c)
 	}
-	if _, err := a.AnswerCaptcha(context.Background(), c.ID, "secret"); err != nil {
-		t.Fatal(err)
-	}
+	a.AnswerCaptcha(c.ID, "secret")
 	if pw := <-got; pw != "secret" {
 		t.Errorf("password = %q", pw)
 	}
@@ -367,9 +311,7 @@ func TestSkippingTheBrowserPromptGivesUpOnThePage(t *testing.T) {
 		got <- err
 	}()
 	c := browserPrompt(t, a)
-	if err := a.AbortCaptcha(context.Background(), c.ID, captcha.AbortSkipOnce); err != nil {
-		t.Fatal(err)
-	}
+	a.AbortCaptcha(c.ID)
 	if err := <-got; !errors.Is(err, protector.ErrCaptcha) {
 		t.Errorf("err = %v", err)
 	}

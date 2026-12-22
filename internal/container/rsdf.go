@@ -1,6 +1,7 @@
 package container
 
 import (
+	"bytes"
 	"crypto/aes"
 	"encoding/base64"
 	"encoding/hex"
@@ -9,54 +10,51 @@ import (
 	"strings"
 )
 
-// rsdfKey is the AES-192 key every RSDF is written with, and the reason the
-// format can be read without anybody's help. Format and key follow
-// JDownloader's org.jdownloader.container.R (GPL-3.0).
+// rsdfKey is the AES-192 key the RSDF format fixes for every file.
 var rsdfKey = []byte{
 	0x8c, 0x35, 0x19, 0x2d, 0x96, 0x4d, 0xc3, 0x18, 0x2c, 0x6f, 0x84, 0xf3,
 	0x25, 0x22, 0x39, 0xeb, 0x4a, 0x32, 0x0d, 0x25, 0x00, 0x00, 0x00, 0x00,
 }
 
-// DecodeRSDF returns the links in an RSDF: hex around base64 lines, each one
-// link in AES CFB-8 whose shift register runs on from one line to the next.
+// rsdfIV is the format's fixed starting register for the cipher.
+var rsdfIV = []byte{
+	0xa3, 0xd5, 0xa3, 0x3c, 0xb9, 0x5a, 0xc1, 0xf5,
+	0xcb, 0xdb, 0x1a, 0xd2, 0x5c, 0xb0, 0xa7, 0xaa,
+}
+
+// DecodeRSDF returns the links in an RSDF: a hex dump of base64 lines, one
+// link per line, encrypted in AES CFB-8 as one stream from the first line to
+// the last.
 func DecodeRSDF(data []byte) ([]string, error) {
 	raw, err := hex.DecodeString(strings.Join(strings.Fields(string(data)), ""))
 	if err != nil {
-		return nil, fmt.Errorf("the RSDF is not hex throughout: %w", err)
+		return nil, fmt.Errorf("RSDF: not hex: %w", err)
 	}
 	block, err := aes.NewCipher(rsdfKey)
 	if err != nil {
 		return nil, err
 	}
-	// The IV is the key's encryption of sixteen 0xff bytes.
-	iv := make([]byte, aes.BlockSize)
-	for i := range iv {
-		iv[i] = 0xff
-	}
-	block.Encrypt(iv, iv)
-
-	var plain strings.Builder
-	stream := make([]byte, aes.BlockSize)
-	for _, line := range strings.Split(string(raw), "\n") {
-		line = strings.TrimSpace(line)
-		if line == "" {
-			continue
-		}
+	reg := bytes.Clone(rsdfIV)
+	out := make([]byte, aes.BlockSize)
+	var links []string
+	for _, line := range strings.Fields(string(raw)) {
 		ct, err := base64.StdEncoding.DecodeString(line)
 		if err != nil {
-			return nil, fmt.Errorf("an RSDF line is not base64: %w", err)
+			return nil, fmt.Errorf("RSDF: a line is not base64: %w", err)
 		}
-		for _, c := range ct {
-			block.Encrypt(stream, iv)
-			plain.WriteByte(c ^ stream[0])
-			copy(iv, iv[1:])
-			iv[aes.BlockSize-1] = c
+		plain := make([]byte, len(ct))
+		for i, c := range ct {
+			block.Encrypt(out, reg)
+			plain[i] = c ^ out[0]
+			copy(reg, reg[1:])
+			reg[len(reg)-1] = c
 		}
-		plain.WriteByte('\n')
+		// Files written from a CCF mark each link with where it came from.
+		text := strings.TrimPrefix(strings.TrimSpace(string(plain)), "CCF: ")
+		links = append(links, urlBodyLinks(text)...)
 	}
-	links := parseText(strings.ReplaceAll(plain.String(), "CCF:", " "))
 	if len(links) == 0 {
-		return nil, errors.New("the RSDF decrypted to no links")
+		return nil, errors.New("RSDF: no line decodes to a link")
 	}
 	return links, nil
 }

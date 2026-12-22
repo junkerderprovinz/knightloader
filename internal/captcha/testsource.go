@@ -73,8 +73,8 @@ var ErrTestKind = errors.New("no test captcha of that kind")
 
 // TestSource puts up captchas of its own, an image it draws or a vendor's
 // widget on its test key, so the captcha window, the phone app and the paid
-// solvers can be tried without a hoster asking for one. The
-// app lists them beside the JD ones and routes an answer here by its id. Safe
+// solvers can be tried without a hoster asking for one. The app lists them
+// beside its own clients' captchas and routes an answer here by its id. Safe
 // for concurrent use.
 type TestSource struct {
 	mu      sync.Mutex
@@ -96,7 +96,7 @@ func NewTestSource() *TestSource {
 }
 
 // IsTest reports whether id names a test captcha. It reads the id alone, so an
-// answer that arrives after the captcha expired still comes here and not to JD.
+// answer that arrives after the captcha expired still comes here.
 func IsTest(id string) bool { return strings.HasPrefix(id, testIDPrefix) }
 
 // New puts up a test captcha of kind, TestImage or a widget vendor, and keeps
@@ -184,8 +184,7 @@ func (s *TestSource) Check(id, given string) (want string, correct, live bool) {
 	return p.text, strings.EqualFold(given, p.text), true
 }
 
-// Abort forgets id. A captcha already gone is not an error, as for
-// Source.Abort.
+// Abort forgets id. A captcha already gone is not an error.
 func (s *TestSource) Abort(id string) {
 	s.mu.Lock()
 	delete(s.pending, id)

@@ -185,8 +185,8 @@ HEALTHCHECK uses it, so `docker ps` shows `healthy` once the server is up.
 
 It says nothing about whether anything INSIDE the instance is working, and it is
 not allowed to: a 503 there marks the container unhealthy, which is what an
-auto-restart policy acts on, so a dead JD sidecar would restart KnightLoader in
-a loop for a fault in a different container. Ask the detail route instead, which
+auto-restart policy acts on, so a dead helper would restart KnightLoader in a
+loop for a fault in a different container. Ask the detail route instead, which
 is guarded like everything else under `/api/`:
 
 ```sh

@@ -85,8 +85,8 @@ func TestEveryCaptchaAnOwnClientAsksForReachesThePromptsReadyToAnswer(t *testing
 				t.Errorf("listed %+v, want the task and a deadline", c)
 			}
 
-			if res, err := a.AnswerCaptcha(context.Background(), c.ID, "the-token"); err != nil || !res.StillValid {
-				t.Fatalf("AnswerCaptcha = %+v, %v", res, err)
+			if res := a.AnswerCaptcha(c.ID, "the-token"); !res.StillValid {
+				t.Fatalf("AnswerCaptcha = %+v", res)
 			}
 			select {
 			case got := <-answered:
@@ -116,7 +116,7 @@ func TestAPaidSolverAnswersTheCaptchaOfAFreeDownload(t *testing.T) {
 	got := make(handedLinks, 1)
 	fb := filer.NewFreeBackend(filer.NewClient(srv.URL, srv.Client()), got, a.onUpdate)
 	fb.Sleep = func(ctx context.Context, _ time.Duration) error { return ctx.Err() }
-	a.newOwnFree(filer.FreeResolverID, filer.Site, filer.FreeResolver{}, fb.Free, fb, func() bool { return false })
+	a.newOwnFree(filer.FreeResolverID, filer.Site, filer.FreeResolver{}, fb.Free, fb)
 	solver := &fakeSolver{text: filertest.Token, seen: make(chan captcha.Challenge, 1)}
 	useSolvers(a, paid(solver))
 
@@ -150,7 +150,7 @@ func TestAPaidSolverAnswersTurbobitsTurnstileOnTheFreePage(t *testing.T) {
 	got := make(handedLinks, 1)
 	fb := turbobit.NewFreeBackend(h, turbobit.NewClient(h, srv.Client()), got, a.onUpdate)
 	fb.Sleep = func(ctx context.Context, _ time.Duration) error { return ctx.Err() }
-	a.newOwnFree(h.ID+"-free", h.Site, turbobit.FreeResolver{Host: h}, fb.Free, fb, func() bool { return false })
+	a.newOwnFree(h.ID+"-free", h.Site, turbobit.FreeResolver{Host: h}, fb.Free, fb)
 	solver := &fakeSolver{text: turbobittest.Token, seen: make(chan captcha.Challenge, 1)}
 	useSolvers(a, paid(solver))
 
@@ -212,9 +212,7 @@ func TestThePollSendsNoOwnClientsCaptchaToTheSolversAgain(t *testing.T) {
 	c := askedFor(t, a, "hoster.example")
 	a.RefreshCaptchas(context.Background())
 	time.Sleep(50 * time.Millisecond)
-	if _, err := a.AnswerCaptcha(context.Background(), c.ID, "token"); err != nil {
-		t.Fatal(err)
-	}
+	a.AnswerCaptcha(c.ID, "token")
 	if err := <-answered; err != nil {
 		t.Fatal(err)
 	}

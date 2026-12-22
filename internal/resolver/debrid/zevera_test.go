@@ -11,10 +11,10 @@ import (
 	"time"
 )
 
-// These tests answer with the bodies the Zevera spec documents and the
-// refusals JDownloader's ZeveraCore matches.
+// These tests answer with the bodies the Zevera spec documents and the refusals
+// the open client matches.
 
-// zeveraTestKey has the shape JDownloader checks a Zevera key against.
+// zeveraTestKey has the shape of a Zevera key.
 const zeveraTestKey = "0123456789abcdef"
 
 func zeveraAt(base string) *Zevera {

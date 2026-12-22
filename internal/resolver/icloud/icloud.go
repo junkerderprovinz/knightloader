@@ -1,8 +1,8 @@
-// Package icloud downloads files shared from iCloud Drive with a public
-// link, so they need no JDownloader. iCloud's web page reads a share through
-// CloudKit's public resolve call, which answers the file's name, its size and
-// a download link without a sign-in, and so does this client. A shared
-// folder and the photo streams under icloud.com are left to JDownloader.
+// Package icloud downloads files shared from iCloud Drive with a public link.
+// iCloud's web page reads a share through CloudKit's public resolve call, which
+// answers the file's name, its size and a download link without a sign-in, and
+// so does this client. A shared folder and the photo streams under icloud.com
+// are not opened.
 package icloud
 
 import (
@@ -27,8 +27,8 @@ import (
 // ResolverID is the routing id of the resolver and its backend.
 const ResolverID = "icloud"
 
-// prio puts the client below every debrid service and above JDownloader's
-// own free mode, as the other clients of our own.
+// prio puts the client below every debrid service, as the other clients of our
+// own.
 const prio = 42
 
 // DefaultAPI is CloudKit's web service, which iCloud's own page asks.

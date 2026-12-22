@@ -124,8 +124,8 @@ func TestDecryptCnL(t *testing.T) {
 	}
 }
 
-// JDownloader trims every line of all bytes up to the space, so a payload
-// padded at the front or between its links reaches it whole.
+// A Click'n'Load receiver trims every line of all bytes up to the space, so a
+// payload padded at the front or between its links reaches it whole.
 func TestDecryptCnLSeparatesLinksByControlBytes(t *testing.T) {
 	plain := "\x00\x00\x00https://h.example/f.part1.rar\r\n\x01https://h.example/f.part2.rar\x00\x1fhttps://h.example/f.part3.rar"
 	got, err := DecryptCnL(testKeyHex, encryptCnL(t, testKeyHex, plain))
@@ -476,7 +476,7 @@ func TestAddCryptedV1EmptyContentIsBadRequest(t *testing.T) {
 }
 
 func TestAddCryptedV1BackendFailureAnswersBadGateway(t *testing.T) {
-	rec := &recorder{containerErr: errors.New("jd opened the container but produced no links")}
+	rec := &recorder{containerErr: errors.New("the container held no links")}
 	ts := httptest.NewServer(New(rec).handler())
 	t.Cleanup(ts.Close)
 

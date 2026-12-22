@@ -46,9 +46,9 @@ func (*Zevera) Label() string { return "Zevera" }
 type zeveraAnswer struct {
 	Status  string          `json:"status"`
 	Message json.RawMessage `json:"message"`
-	// Code is the enum JDownloader sorts refusals by, such as not_found.
-	// Error is a word such as "topup_required", or an object carrying the
-	// message on the JSON-RPC shaped answer JDownloader has also seen.
+	// Code is the enum refusals are sorted by, such as not_found. Error is a
+	// word such as "topup_required", or an object carrying the message on the
+	// JSON-RPC shaped answer also seen.
 	Code  json.RawMessage `json:"code"`
 	Error json.RawMessage `json:"error"`
 }
@@ -118,8 +118,8 @@ func (a zeveraAnswer) failure(path string) error {
 	case strings.EqualFold(a.Status, "success"):
 		return nil
 	case strings.EqualFold(a.Status, "deferred"):
-		// Not in the spec: JDownloader keeps asking on this status while
-		// Zevera fetches the file for a host on its queue list.
+		// Not in the spec: This status means to keep asking while Zevera
+		// fetches the file for a host on its queue list.
 		return fmt.Errorf("zevera %s: Zevera has not finished fetching this file yet, try again later", path)
 	case a.Status == "" && msg == "" && code == "" && word == "" && rpc == nil:
 		return nil
@@ -136,8 +136,8 @@ func (a zeveraAnswer) failure(path string) error {
 
 // zeveraPhrase names the kind of refusal, so that a dead file, a hoster Zevera
 // cannot serve and a spent allowance read differently. The codes and sentences
-// are the ones JDownloader's ZeveraCore matches, and the sentences are matched
-// too because not every answer carries a code.
+// are the ones the open client matches, and the sentences are matched too
+// because not every answer carries a code.
 func zeveraPhrase(code, word, msg string) string {
 	has := func(s string) bool { return strings.Contains(strings.ToLower(msg), s) }
 	switch {

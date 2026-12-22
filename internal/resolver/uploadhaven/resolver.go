@@ -1,7 +1,7 @@
-// Package uploadhaven downloads UploadHaven files without JDownloader. The
-// file page names the file and holds the free download form, which wants a
-// Cloudflare Turnstile answer and the page's countdown sat out. Its answer
-// starts the download from one of UploadHaven's servers.
+// Package uploadhaven downloads UploadHaven files. The file page names the file
+// and holds the free download form, which wants a Cloudflare Turnstile answer
+// and the page's countdown sat out. Its answer starts the download from one of
+// UploadHaven's servers.
 //
 // The form's answer follows JDownloader's UploadhavenCom plugin (GPLv3).
 package uploadhaven
@@ -21,9 +21,8 @@ import (
 // ResolverID is the routing id of the resolver and its backend.
 const ResolverID = "uploadhaven"
 
-// prio puts the client below every debrid service (43 and up) and an
-// UploadHaven login in JDownloader (jd.ActiveLoginPrio), and above
-// JDownloader's own free mode (41), as the other free clients of our own.
+// prio puts the client below every debrid service (43 and up), as the other
+// free clients of our own.
 const prio = 42
 
 // maxConns is the one connection JDownloader's plugin opens for a free

@@ -216,9 +216,9 @@ var (
 	deletedText = regexp.MustCompile(`>\s*Status\s*:?\s*</[^>]*>\s*<[^>]*>\s*(?:Deleted|Usuni.to|Usuni.ty|Silindi)\s*</`)
 )
 
-// trouble is why the script's error message msg holds the download back.
-// first is set for the file page, where a message the client does not know
-// means the file is gone, as JDownloader reads it.
+// trouble is why the script's error message msg holds the download back. first
+// is set for the file page, where a message the client does not know means the
+// file is gone.
 func (c *Client) trouble(msg string, first bool) error {
 	switch {
 	case msg == "":

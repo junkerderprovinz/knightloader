@@ -1,7 +1,7 @@
-// Package proxycfg models JDownloader's Connection Manager: a user-ordered list
-// of outbound connections that downloads are spread across. It owns the list,
-// the rules for a usable entry, and a picker that hands out the next
-// connection for a download.
+// Package proxycfg models a connection manager: a user-ordered list of outbound
+// connections that downloads are spread across. It owns the list, the rules for
+// a usable entry, and a picker that hands out the next connection for a
+// download.
 //
 // Nothing here carries a download. Only Probe (probe.go) opens a socket, to
 // tell the connection page whether a proxy works.

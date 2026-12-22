@@ -1,7 +1,6 @@
 package app
 
-// The components the app keeps current: yt-dlp, ffmpeg, Deno, the desktop
-// build's Java and JDownloader. One switch lets the app update all of them on
+// The components the app keeps current: yt-dlp, ffmpeg and Deno. One switch lets the app update all of them on
 // its own, and the Components card's Update now runs the same updates at once.
 
 import (
@@ -20,8 +19,6 @@ const (
 	componentYtdlp  = "yt-dlp"
 	componentFFmpeg = "ffmpeg"
 	componentDeno   = "deno"
-	componentJava   = "java"
-	componentJD     = "jdownloader"
 )
 
 // What one component's update came to.
@@ -29,9 +26,6 @@ const (
 	ComponentChecking = "checking"
 	ComponentUpdated  = "updated"
 	ComponentCurrent  = "current"
-	// ComponentWaits is an update found that waits for JD: until none of
-	// its downloads runs, or until it can take the new Java.
-	ComponentWaits = "waits"
 	// ComponentSkipped is a component this app does not update here, such
 	// as an ffmpeg on PATH or the container's own.
 	ComponentSkipped = "skipped"
@@ -45,7 +39,7 @@ const (
 	ytdlpCheckEvery     = 24 * time.Hour
 	componentCheckEvery = 7 * 24 * time.Hour
 	// componentTick is how often the update loops look whether a component
-	// is due, so an update held back by a JD download is tried again soon.
+	// is due, so a tool that went missing is fetched again soon.
 	componentTick = time.Hour
 )
 
@@ -62,9 +56,6 @@ type ComponentResult struct {
 	State   string `json:"state"`
 	Version string `json:"version,omitempty"`
 	Detail  string `json:"detail,omitempty"`
-	// again has the automatic update ask at its next look rather than once
-	// the component is due, for an update held back or a JD not there yet.
-	again bool
 }
 
 // ComponentUpdate is how far Update now has come.
@@ -130,12 +121,9 @@ func (a *App) componentDue(id string, missing bool) bool {
 	return a.Settings.Get().ComponentsAutoUpdate && (missing || a.componentChecks().due(id, checkEvery(id)))
 }
 
-// asked records an ask after id, unless it is to be asked again at the next
-// look.
-func (a *App) asked(id string, r ComponentResult) {
-	if !r.again {
-		a.componentChecks().mark(id, time.Now())
-	}
+// asked records an ask after id.
+func (a *App) asked(id string) {
+	a.componentChecks().mark(id, time.Now())
 }
 
 // tickLoop runs run after first and then every every, until Close. run reads
@@ -167,43 +155,27 @@ func (a *App) StartComponentUpdate() ComponentUpdate {
 		id  string
 		run func(ctx context.Context) ComponentResult
 	}
-	media := []step{
+	steps := []step{
 		{componentYtdlp, func(ctx context.Context) ComponentResult { return a.updateYtdlpComponent(ctx, true) }},
 		{componentFFmpeg, a.updateFFmpegComponent},
 		{componentDeno, a.updateDenoComponent},
 	}
-	// JD restarts for its own update and for a new Java, so the two go one
-	// after the other.
-	jd := []step{{componentJD, a.updateJDComponent}}
-	if a.SwitchJava != nil {
-		jd = append(jd, step{componentJava, a.updateJavaComponent})
-	}
 	a.run = ComponentUpdate{Running: true, Results: map[string]ComponentResult{}}
-	for _, s := range append(media, jd...) {
+	for _, s := range steps {
 		a.run.Results[s.id] = ComponentResult{State: ComponentChecking}
 	}
-	do := func(s step) {
-		r := s.run(a.ctx)
-		a.asked(s.id, r)
-		a.runMu.Lock()
-		a.run.Results[s.id] = r
-		a.runMu.Unlock()
-	}
 	var wg sync.WaitGroup
-	for _, s := range media {
+	for _, s := range steps {
 		wg.Add(1)
 		a.spawn(func() {
 			defer wg.Done()
-			do(s)
+			r := s.run(a.ctx)
+			a.asked(s.id)
+			a.runMu.Lock()
+			a.run.Results[s.id] = r
+			a.runMu.Unlock()
 		})
 	}
-	wg.Add(1)
-	a.spawn(func() {
-		defer wg.Done()
-		for _, s := range jd {
-			do(s)
-		}
-	})
 	a.spawn(func() {
 		wg.Wait()
 		a.runMu.Lock()

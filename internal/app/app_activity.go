@@ -25,10 +25,6 @@ const (
 	ActivityLinkCheck   ActivityKind = "linkcheck"
 	ActivityCaptcha     ActivityKind = "captcha"
 	ActivityAutoConfirm ActivityKind = "autoconfirm"
-	// ActivityContainer counts encrypted containers handed to the JD backend
-	// and not yet collected. The api package publishes it through
-	// SetContainerActivity, since its relay holds the count.
-	ActivityContainer ActivityKind = "container"
 	// ActivityUsenet counts the .nzb files that are waiting for an account or
 	// being fetched by one, whose files are not in the list yet.
 	ActivityUsenet ActivityKind = "usenet"
@@ -36,7 +32,7 @@ const (
 
 // Activity is the hub's "activity" message: what one kind of background work
 // is currently doing. For burst kinds Active never exceeds Total; gauge kinds
-// (captcha, container, usenet) publish a live count with Active equal to Total.
+// (captcha, usenet) publish a live count with Active equal to Total.
 type Activity struct {
 	Kind   ActivityKind `json:"kind"`
 	Active int          `json:"active"`
@@ -255,12 +251,6 @@ func (a *App) setActivityGauge(kind ActivityKind, n int) {
 	a.Hub.Broadcast("activity", st.signalLocked(kind))
 }
 
-// SetContainerActivity publishes how many handed-over containers are still
-// waiting to be collected. The count lives in the api package's relay.
-func (a *App) SetContainerActivity(n int) {
-	a.setActivityGauge(ActivityContainer, n)
-}
-
 // ActivitySnapshot reports every kind's counters, idle ones included, for a
 // client that just connected. The client replaces its whole map with it, so a
 // missing kind would leave a stale entry behind.
@@ -276,4 +266,4 @@ func (a *App) ActivitySnapshot() []Activity {
 }
 
 // activityOrder is every kind ActivitySnapshot reports.
-var activityOrder = []ActivityKind{ActivityCrawl, ActivityLinkCheck, ActivityCaptcha, ActivityAutoConfirm, ActivityContainer, ActivityUsenet}
+var activityOrder = []ActivityKind{ActivityCrawl, ActivityLinkCheck, ActivityCaptcha, ActivityAutoConfirm, ActivityUsenet}

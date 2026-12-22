@@ -2,7 +2,6 @@ package api
 
 import (
 	"fmt"
-	"net/http"
 	"runtime"
 	"strconv"
 	"strings"
@@ -143,16 +142,7 @@ func (f diagFacts) toolsText() string {
 		}
 		return joinSpace(name, tool.Version)
 	}
-	jd := "JDownloader not set up"
-	switch {
-	case t.JD.Unanswered:
-		jd = "JDownloader did not answer"
-	case t.JD.Reachable:
-		jd = "JDownloader " + strconv.FormatInt(t.JD.Version, 10)
-	case t.JD.Configured:
-		jd = "JDownloader not reachable"
-	}
-	return joinSet(version("yt-dlp", t.Ytdlp), version("ffmpeg", t.FFmpeg), version("ffprobe", t.FFprobe), jd)
+	return joinSet(version("yt-dlp", t.Ytdlp), version("ffmpeg", t.FFmpeg), version("ffprobe", t.FFprobe))
 }
 
 func (f diagFacts) pairingText() string {
@@ -212,9 +202,6 @@ func (f diagFacts) wrongs() []string {
 	}
 	if !f.tools.Ytdlp.Found {
 		out = append(out, "yt-dlp was not found.")
-	}
-	if t := f.tools.JD; t.Configured && !t.Reachable {
-		out = append(out, "JDownloader is set up but does not answer.")
 	}
 	if p := f.state.Pairing; p.Active && p.RelayMode != settings.RelayModeOff && !p.RelayConnected {
 		out = append(out, "The pairing is on, but the relay is not connected.")
@@ -285,13 +272,4 @@ func joinSet(parts ...string) string {
 
 func joinSpace(parts ...string) string {
 	return strings.Join(strings.Fields(strings.Join(parts, " ")), " ")
-}
-
-// serveDiagnosticsSummary answers with summary.md alone, over a shorter CPU
-// window, for the copy button beside the download.
-func serveDiagnosticsSummary(a *app.App) http.HandlerFunc {
-	return func(w http.ResponseWriter, r *http.Request) {
-		f := gatherFacts(a, diagSummaryWindow)
-		writeJSON(w, map[string]string{"summary": f.summaryText()})
-	}
 }

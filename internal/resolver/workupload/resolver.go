@@ -1,8 +1,8 @@
-// Package workupload downloads Workupload files itself, so they need no
-// JDownloader. Every page sits behind Workupload's robot check, a SHA-256
-// puzzle the client solves on its own, and the check comes back after a few
-// requests. The name and size come from the file page, the download link from
-// the API the start page asks. An archive link stays with JDownloader.
+// Package workupload downloads Workupload files itself. Every page sits behind
+// Workupload's robot check, a SHA-256 puzzle the client solves on its own, and
+// the check comes back after a few requests. The name and size come from the
+// file page, the download link from the API the start page asks. An archive
+// link is not opened.
 //
 // The link forms, the puzzle, the password form and the API follow the
 // WorkuploadCom plugins of JDownloader and pyLoad (both GPLv3).
@@ -24,9 +24,8 @@ import (
 // ResolverID is the routing id of the resolver and its backend.
 const ResolverID = "workupload"
 
-// prio puts the client below every debrid service (43) and above
-// JDownloader's own free mode (41), as the other free clients of our own.
-// Workupload has no accounts to rank a login by.
+// prio puts the client below every debrid service (43), as the other free
+// clients of our own. Workupload has no accounts to rank a login by.
 const prio = 42
 
 // maxConns is the one connection JDownloader's plugin opens, since the

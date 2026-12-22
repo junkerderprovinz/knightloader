@@ -297,9 +297,8 @@ func picture(body, pageURL, code, name string) (*Page, error) {
 	return &Page{Name: st.FileName(), Direct: st.URL, Stream: &st, URL: pageURL}, nil
 }
 
-// originalWait is how long the form of the video download wants before it
-// goes in. Sent sooner, the script answers with a security error, which is
-// why JDownloader waits as long.
+// originalWait is how long the form of the video download wants before it goes
+// in. Sent sooner, the script answers with a security error.
 const originalWait = 5 * time.Second
 
 // downloadModes are the qualities the script's video download offers, best
@@ -363,6 +362,6 @@ func (c *Client) original(ctx context.Context, s *Session, body, pageURL, code s
 	return p, nil
 }
 
-// ErrNoPlayer is a page the client finds neither a download nor a player
-// nor a picture on that it can read, which JDownloader may still read.
+// ErrNoPlayer is a page the client finds neither a download nor a player nor a
+// picture on that it can read.
 var ErrNoPlayer = errors.New("the page has neither a download nor a player nor a picture the client can read")

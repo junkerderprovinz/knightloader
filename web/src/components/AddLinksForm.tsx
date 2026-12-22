@@ -35,7 +35,7 @@ import { Button, Field, IconBadge, SectionTitle, TextArea, TextInput, ToggleRow 
 import { SettingRow } from '../pages/settings/controls';
 import { IconAdd, IconCollector, IconFolder, IconGear, IconGlobe } from '../lib/icons';
 
-// The same number JD keeps.
+// Enough for every folder in use without a list that has to scroll.
 const DESTINATION_HISTORY_MAX = 25;
 const DESTINATION_HISTORY_KEY = 'addLinks.recentDestinations';
 const OVERRULE_KEY = 'addLinks.overrule';

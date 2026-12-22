@@ -155,9 +155,9 @@ func (o *Opdeb) Hosts(ctx context.Context) (map[string]bool, error) {
 	return set, nil
 }
 
-// Unlock asks /generator for the link. JDownloader also sends the address
-// the account is tied to, which only matters when the download runs on
-// another machine than the unlock.
+// Unlock asks /generator for the link. The address the account is tied to is
+// left out, since it only matters when the download runs on another machine
+// than the unlock.
 func (o *Opdeb) Unlock(ctx context.Context, link string) (Direct, error) {
 	var got struct {
 		Generator []struct {

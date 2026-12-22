@@ -351,11 +351,27 @@ func taskFileStatus(err error) int {
 		return http.StatusConflict
 	case errors.Is(err, app.ErrTaskFileMending):
 		return http.StatusServiceUnavailable
-	case errors.Is(err, app.ErrTaskFileNotLocal):
-		return http.StatusBadRequest
 	case errors.Is(err, app.ErrTaskFileEscape):
 		return http.StatusForbidden
 	default:
 		return http.StatusInternalServerError
 	}
+}
+
+// quoteFilename puts a name in a Content-Disposition header without letting it
+// end the header. Anything unusual is dropped rather than escaped: the name is
+// a convenience for the reader, and no part of the app depends on it.
+func quoteFilename(name string) string {
+	var b strings.Builder
+	b.WriteByte('"')
+	for _, r := range name {
+		switch {
+		case r < 32 || r == 127, r == '"', r == '\\':
+		case r > 126:
+		default:
+			b.WriteRune(r)
+		}
+	}
+	b.WriteByte('"')
+	return b.String()
 }

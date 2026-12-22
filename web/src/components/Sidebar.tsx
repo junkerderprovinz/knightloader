@@ -304,7 +304,7 @@ export function Sidebar() {
       </NavLink>
 
       <nav data-nav-rail className={`flex flex-col gap-1 flex-1 ${narrow ? 'p-2' : 'p-3'}`}>
-        {/* Downloads before the collector, as in JDownloader. */}
+        {/* Downloads before the collector, where people look first. */}
         {!hideOverview && <Item to="/" end hue={nextHue()} mode={mode} label={t('nav.overview')} icon={<IconDashboard />} badge={needs} />}
         <Item to="/downloads" hue={nextHue()} mode={mode} label={t('nav.downloads')} icon={<IconDownloadArrow />} badge={active} />
         <Item to="/collector" hue={nextHue()} mode={mode} label={t('nav.collector')} icon={<IconCollector />} badge={collected} />

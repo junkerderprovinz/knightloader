@@ -153,7 +153,7 @@ decodes the payload with `cnl.js` (AES-128-CBC,
 key equals IV, both padding conventions found in the wild) and hands the links
 to the service worker, which relays them to the chosen instance with
 `origin: 'cnl'`. The page is answered `success\r\n`, exactly as a local
-JDownloader would answer it. Detection works because `cnl-main.js` sets
+Click'n'Load listener would answer it. Detection works because `cnl-main.js` sets
 `window.jdownloader` at `document_start`, before the site's `jdcheck.js` looks.
 
 It needs access to every site, because a button can be on any of them, and the
@@ -247,8 +247,8 @@ address; a one-time link the browser already used is spent; partitioned and
 first-party-isolated cookies are not read; and a stream whose address carries
 a short-lived token has to be sent while it is still valid.
 
-**Selection Rules** (pre-defining which instance a given file type goes to, the
-way MyJDownloader's extension can) is still not built. Choosing per send and
+**Selection Rules** (pre-defining which instance a given file type goes to)
+is still not built. Choosing per send and
 setting a default are; a rule engine on top of that is real but niche, and
 nothing about this shape blocks it later.
 
@@ -463,8 +463,8 @@ That stands in for the host's preset for this link (`HosterPreset.ForLink`),
 and the preset itself stays as it was. The send also carries
 `"resolver": "ytdlp"`, which pins every row of the link to yt-dlp, as a pin set
 on a task does (`POST /api/tasks/options`). The link skips the crawl and goes
-to yt-dlp even on a host whose links the instance gives to another backend,
-such as archive.org, which JDownloader has a plugin for. Links pasted or sent
+to yt-dlp even on a host whose links the instance gives to another backend.
+Links pasted or sent
 any other way keep their routing. `resolver` takes any backend the instance
 has, and one it lacks refuses the submission.
 
@@ -541,8 +541,8 @@ on its phone card, the one caller, so the event is captured in one place.
 
 ## What this deliberately does not do
 
-There is no account, and no attempt to speak MyJDownloader's own vocabulary or
-protocol. The same ruling `/api/help` states for the API generally applies
+There is no account, and no attempt to speak another download manager's
+remote protocol. The same ruling `/api/help` states for the API generally applies
 here. Sends reach the instances in your group through a relay that forwards
 sealed messages it cannot read: the project's relay
 (`parleyport.halleluja.design`), or the group's own when one is entered. There

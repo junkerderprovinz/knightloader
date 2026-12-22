@@ -1,7 +1,7 @@
-// Package transfernow downloads TransferNow transfers itself, so they need
-// no JDownloader. A transfer opens into one row per file from its metadata,
-// and each file comes from the signed link TransferNow's API hands out for
-// it. A debrid service that carries TransferNow stays ahead of it.
+// Package transfernow downloads TransferNow transfers itself. A transfer opens
+// into one row per file from its metadata, and each file comes from the signed
+// link TransferNow's API hands out for it. A debrid service that carries
+// TransferNow stays ahead of it.
 //
 // The API calls and the link forms follow the TransfernowNet plugin of
 // JDownloader (GPLv3).
@@ -22,9 +22,8 @@ import (
 // ResolverID is the routing id of the resolver and its backend.
 const ResolverID = "transfernow"
 
-// prio puts the client below every debrid service (43 and up) and above
-// JDownloader's own free mode (41), as every free client of KnightLoader's
-// own.
+// prio puts the client below every debrid service (43 and up), as every free
+// client of KnightLoader's own.
 const prio = 42
 
 const site = "transfernow.net"

@@ -52,7 +52,7 @@ var Site = &xfs.Site{
 }
 
 // trafficMax is what a premium plan gets per day, in megabytes, when the
-// account page does not say, as JDownloader assumes.
+// account page does not say.
 const trafficMax = 200000
 
 var (

@@ -1,6 +1,7 @@
 package settings
 
 import (
+	"slices"
 	"strings"
 
 	"github.com/junkerderprovinz/knightloader/internal/resolver/ytdlp"
@@ -8,9 +9,8 @@ import (
 
 // Per-resolver configuration. yt-dlp is the only resolver with anything to
 // configure here: Direct and HTTPFallback take no options, the debrid and
-// TorBox backends are credential and API clients that internal/accounts owns,
-// and the headless-JD backend delegates to JD's own settings. A resolver that
-// grows a per-instance knob gets a field here the way Ytdlp did, rather than a
+// TorBox backends are credential and API clients that internal/accounts owns.
+// A resolver that grows a per-instance knob gets a field here the way Ytdlp did, rather than a
 // second settings page for one field.
 
 func sanitizeResolvers(n Settings) Settings {
@@ -29,8 +29,21 @@ func sanitizeResolvers(n Settings) Settings {
 		presets[host] = p.Sanitize()
 	}
 	n.YtdlpPresets = presets
-	n.ResolverOrder = cleanIDList(n.ResolverOrder)
+	n.ResolverOrder = withoutRetired(cleanIDList(n.ResolverOrder))
 	return n
+}
+
+// retiredResolver is the id of a backend earlier versions shipped and this one
+// does not. Left in an order or a host rule it would rank a service that never
+// answers.
+const retiredResolver = "jd"
+
+func withoutRetired(ids []string) []string {
+	ids = slices.DeleteFunc(ids, func(id string) bool { return id == retiredResolver })
+	if len(ids) == 0 {
+		return nil
+	}
+	return ids
 }
 
 // cleanIDList keeps a list of ids such as ResolverOrder or ModulesOff

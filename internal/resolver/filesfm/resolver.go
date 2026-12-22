@@ -1,8 +1,7 @@
-// Package filesfm downloads Files.fm files and folders itself, so they need
-// no JDownloader. A file is named and sized from the data of its page and
-// comes from the site's download script. A folder opens into its files,
-// subfolders included, through the folder listing Files.fm's API gives
-// anyone with the link.
+// Package filesfm downloads Files.fm files and folders itself. A file is named
+// and sized from the data of its page and comes from the site's download
+// script. A folder opens into its files, subfolders included, through the
+// folder listing Files.fm's API gives anyone with the link.
 //
 // The listing and the download script follow Files.fm's API documentation
 // at https://files.fm/api/docs/filesfm_api_v2.md, the link forms the FilesFm
@@ -24,9 +23,8 @@ import (
 // ResolverID is the routing id of the resolver and its backend.
 const ResolverID = "filesfm"
 
-// prio puts the client below every debrid service (43 and up) and above
-// JDownloader's own free mode (41), as every free client of KnightLoader's
-// own.
+// prio puts the client below every debrid service (43 and up), as every free
+// client of KnightLoader's own.
 const prio = 42
 
 // maxConns is the one connection JDownloader's plugin opens on a Files.fm

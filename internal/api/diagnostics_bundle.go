@@ -15,9 +15,6 @@ import (
 	"github.com/junkerderprovinz/knightloader/internal/logring"
 )
 
-// diagLogCap bounds the log member, which zips to a fraction of it.
-const diagLogCap = 1 << 20
-
 // diagFile is one member of the bundle.
 type diagFile struct {
 	Name string
@@ -65,7 +62,7 @@ var diagAbout = map[string]string{
 	"cpu-top.txt":    "The functions the CPU profile found busiest.",
 	"goroutines.txt": "Every goroutine with its stack, grouped and counted.",
 	"heap.txt":       "Where the live memory was allocated.",
-	"tools.json":     "The yt-dlp, ffmpeg, ffprobe, Deno, UnRAR, JDownloader and Java versions, the libraries and how the start checks found each program.",
+	"tools.json":     "The yt-dlp, ffmpeg, ffprobe, Deno and UnRAR versions, the libraries and how the start checks found each program.",
 	"state.json":     "Pairing, relay, fortress, network discovery, the timetable, the downloads and their speed, and whether each account works.",
 	"startup.json":   "The start checks as they were taken when the process started.",
 	"settings.json":  "The settings with every secret removed.",
@@ -112,11 +109,7 @@ func buildBundle(a *app.App) []diagFile {
 	})
 	add("ownership.json", map[string]any{"ownership": d.Ownership, "folders": d.OwnedFolders})
 
-	logText := facts.mask.apply(core.RedactText(strings.Join(logring.Lines(), "\n") + "\n"))
-	if len(logText) > diagLogCap {
-		logText = "[older output dropped]\n" + logText[len(logText)-diagLogCap:]
-	}
-	text("log.txt", logText)
+	text("log.txt", facts.mask.apply(core.RedactText(strings.Join(logring.Lines(), "\n")+"\n")))
 
 	body := files
 	files = []diagFile{{Name: "summary.md", Data: []byte(facts.summaryText())}}

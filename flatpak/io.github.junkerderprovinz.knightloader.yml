@@ -19,8 +19,7 @@ finish-args:
   - --socket=wayland
   - --socket=fallback-x11
   - --device=dri
-  # Hosters, debrid services, Usenet, torrents, and the JDownloader the app
-  # runs beside itself.
+  # Hosters, debrid services, Usenet and torrents.
   - --share=network
   # Downloads go to whichever folder the person picks: anything in the home
   # folder, and the drives and shares mounted under the other three.
@@ -56,7 +55,7 @@ modules:
       - >-
         version=$(sed -n 's|.*<release version="\([^"]*\)".*|\1|p' flatpak/io.github.junkerderprovinz.knightloader.metainfo.xml | head -1);
         cd desktop && go build -tags production,gtk3 -trimpath -buildvcs=false
-        -ldflags "-s -w -X github.com/junkerderprovinz/knightloader/internal/buildinfo.Version=v$version"
+        -ldflags "-s -w -X github.com/junkerderprovinz/knightloader/internal/buildinfo.Version=v$version $(cat ../flatpak/.dlc-ldflags 2>/dev/null)"
         -o knightloader .
       - install -Dm755 desktop/knightloader $FLATPAK_DEST/bin/knightloader
       - install -Dm644 flatpak/$FLATPAK_ID.desktop $FLATPAK_DEST/share/applications/$FLATPAK_ID.desktop

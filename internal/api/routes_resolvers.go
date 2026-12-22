@@ -1,8 +1,7 @@
 package api
 
 // The resolver registry's own facts: the order configured services are tried
-// in, and the JDownloader backend's status and update. None carries a
-// credential.
+// in, and yt-dlp's presets and formats. None carries a credential.
 
 import (
 	"errors"
@@ -51,49 +50,6 @@ func registerResolvers(reg *Registry, a *app.App) {
 				return
 			}
 			writeJSON(w, rows)
-		})
-
-	reg.Add(http.MethodGet, "/api/resolvers/jd",
-		"whether the JDownloader backend is configured, reachable, and which revision it runs",
-		func(w http.ResponseWriter, r *http.Request) {
-			writeJSON(w, a.JDStatus())
-		})
-
-	reg.Add(http.MethodPost, "/api/resolvers/jd/setup",
-		"desktop: set up the app's own JDownloader and its Java runtime again after a failed try",
-		func(w http.ResponseWriter, r *http.Request) {
-			if a.RetryJDSetup == nil {
-				http.Error(w, "only the desktop build sets up a JDownloader of its own", http.StatusNotImplemented)
-				return
-			}
-			if err := a.RetryJDSetup(); err != nil {
-				writeJSONStatus(w, http.StatusConflict, map[string]string{"status": err.Error()})
-				return
-			}
-			writeJSONStatus(w, http.StatusAccepted, a.JDStatus())
-		})
-
-	reg.Add(http.MethodGet, "/api/jd/update",
-		"have JDownloader look for an update and say whether one is ready to install",
-		func(w http.ResponseWriter, r *http.Request) {
-			available, err := a.CheckJDUpdate(r.Context())
-			if err != nil {
-				writeJDUpdateRefusal(w, err)
-				return
-			}
-			writeJSON(w, map[string]bool{"available": available, "checked": true})
-		})
-
-	// JD is unreachable while it restarts, which GET /api/resolvers/jd shows,
-	// and reports its new revision there once it is back.
-	reg.Add(http.MethodPost, "/api/jd/update",
-		"have JDownloader restart and install its update",
-		func(w http.ResponseWriter, r *http.Request) {
-			if err := a.StartJDUpdate(); err != nil {
-				writeJDUpdateRefusal(w, err)
-				return
-			}
-			writeJSONStatus(w, http.StatusAccepted, map[string]bool{"started": true})
 		})
 
 	// The "Variante" badge's read path (TaskList.tsx's PackageGroup header):
@@ -173,14 +129,4 @@ func registerResolvers(reg *Registry, a *app.App) {
 			}
 			w.WriteHeader(http.StatusNoContent)
 		})
-}
-
-// writeJDUpdateRefusal tells a JD that never answered from one that answered
-// and failed: the first is a setup the user can fix here, the second is JD's.
-func writeJDUpdateRefusal(w http.ResponseWriter, err error) {
-	if errors.Is(err, app.ErrJDUnreachable) {
-		writeRefusal(w, http.StatusConflict, "jdUnreachable", err.Error(), nil)
-		return
-	}
-	writeRefusal(w, http.StatusBadGateway, "jdUpdateCheckFailed", err.Error(), nil)
 }

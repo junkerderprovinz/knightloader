@@ -32,14 +32,11 @@ func TestABrowserCheckHandsTheDownloadOnAndLeavesTheLoginAlone(t *testing.T) {
 	tasks.Download("t1", "https://rapidgator.net/file/1", nil, 1)
 	select {
 	case u := <-got:
-		if !u.Unsupported || u.BrowserCheck != "Rapidgator" || u.Takeover != "" {
+		if !u.Unsupported || u.BrowserCheck != "Rapidgator" {
 			t.Errorf("failed with %+v, want the download handed on for the browser check", u)
 		}
 	case <-time.After(5 * time.Second):
 		t.Fatal("the download never ended")
-	}
-	if login.Handed() {
-		t.Error("a browser check gave the login to JDownloader")
 	}
 }
 

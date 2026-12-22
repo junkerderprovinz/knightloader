@@ -395,8 +395,8 @@ func TestSwitchingOnWithNothingParkedNamesThePageAsACode(t *testing.T) {
 func TestUnswitchableModulesAreRefused(t *testing.T) {
 	t.Parallel()
 	a := testApp(t)
-	// Captchas always show, and JDownloader and yt-dlp always run.
-	for _, id := range []string{"cnl", "jd", "ytdlp", "captcha", "nonsense"} {
+	// Captchas always show, and yt-dlp always runs.
+	for _, id := range []string{"cnl", "ytdlp", "captcha", "nonsense"} {
 		if err := setFeature(a, id, false); err == nil {
 			t.Errorf("%s has no switch but setFeature accepted it", id)
 		}
@@ -561,7 +561,7 @@ var loopbackPorts atomic.Int32
 func init() { loopbackPorts.Store(rand.Int32N(12000)) }
 
 // freeLoopbackPort returns a port nothing listens on, so a test never binds the
-// Click'n'Load port a real JDownloader may hold, and no other test of this
+// Click'n'Load port another downloader may hold, and no other test of this
 // package gets the same one.
 func freeLoopbackPort(t *testing.T) int {
 	t.Helper()

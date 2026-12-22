@@ -3,8 +3,7 @@
 The native desktop build (Windows / macOS / Linux), packaged with
 [Wails 3](https://v3.wails.io). It runs the exact same server as the container build
 (engine, resolvers, REST + WebSocket API, embedded UI) inside a native
-webview window, and provisions a private headless JDownloader on first run so
-hoster coverage works out of the box (JD's own UI is never shown).
+webview window.
 
 This is a **separate Go module** on purpose: the Wails toolchain and its
 per-platform native dependencies never touch the server module, which stays a
@@ -61,9 +60,8 @@ The Windows installer (`installer/`, built on PommelPorter) puts the app under
 Program Files for all users, where it cannot replace itself. It creates the
 scheduled task **KnightLoader Update**, which starts `KnightLoader.exe --update`
 as the system account once a day and five minutes after boot. That run
-(`machine_windows.go`) returns before JDownloader, Click'n'Load or the window
-start, checks that it is the copy named by `InstallLocation` in the uninstall
-entry under HKLM, reads the switch from `%ProgramData%\KnightLoader\settings.json`
+(`machine_windows.go`) returns before Click'n'Load or the window start, checks
+that it is the copy named by `InstallLocation` in the uninstall entry under HKLM, reads the switch from `%ProgramData%\KnightLoader\settings.json`
 and runs the same check, download and swap, logging to `update.log` beside it.
 The installed app keeps the switch in that file too and only watches the entry's
 `DisplayVersion` for a newer version to announce. Any other copy is portable and
@@ -111,10 +109,9 @@ writes there after installing.
 
 ## How it fits together
 
-- `main.go` boots `app.New`, provisions JD if `KL_JD` is unset (`jdsetup.go`:
-  the Java runtime from `internal/jre` first, then JDownloader on it), then starts
-  Wails with the server's `api.Handler` as the whole **asset server**, so the
-  SPA and `/api/*` are served in-window, identical to the browser build.
+- `main.go` boots `app.New`, then starts Wails with the server's `api.Handler`
+  as the whole **asset server**, so the SPA and `/api/*` are served in-window,
+  identical to the browser build.
 - The page calls the Go side through Wails' runtime endpoint by name:
   `main.DesktopFiles` (`files.go`), `main.HubBridge` (`stream.go`) and
   `main.Tray` (`tray.go`). `web/src/lib/desktop.ts` holds every such call and

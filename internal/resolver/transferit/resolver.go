@@ -1,9 +1,9 @@
-// Package transferit downloads transfer.it transfers itself, so they need no
-// JDownloader. transfer.it is MEGA's transfer service and runs on MEGA's API,
-// which this package speaks through the MEGA client: a transfer opens into
-// one row per file from the transfer's node listing, and each file comes from
-// the address MEGA hands out for it, which serves the file already
-// decrypted. A debrid service that carries transfer.it stays ahead of it.
+// Package transferit downloads transfer.it transfers itself. transfer.it is
+// MEGA's transfer service and runs on MEGA's API, which this package speaks
+// through the MEGA client: a transfer opens into one row per file from the
+// transfer's node listing, and each file comes from the address MEGA hands out
+// for it, which serves the file already decrypted. A debrid service that
+// carries transfer.it stays ahead of it.
 //
 // The commands, the password token and the plain node keys follow the
 // TransferIt plugins of JDownloader (GPLv3) and transfer.it's own web client.
@@ -27,9 +27,8 @@ const ResolverID = "transferit"
 // Site is transfer.it's domain.
 const Site = "transfer.it"
 
-// prio puts the client below every debrid service (43 and up) and above
-// JDownloader's own free mode (41), as every free client of KnightLoader's
-// own.
+// prio puts the client below every debrid service (43 and up), as every free
+// client of KnightLoader's own.
 const prio = 42
 
 var linkPattern = regexp.MustCompile(`^/t/([A-Za-z0-9_-]{12,})/?$`)

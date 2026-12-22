@@ -284,8 +284,7 @@ const arrivals = new Map();
 const statusShown = new Set();
 
 /**
- * The countdown before a caught Click'n'Load batch sends itself, as in
- * JDownloader's own extension. The user already decided on the site; the popup
+ * The countdown before a caught Click'n'Load batch sends itself. The user already decided on the site; the popup
  * only shows where the links go and leaves a moment to change that. Any
  * interaction cancels it for good.
  */

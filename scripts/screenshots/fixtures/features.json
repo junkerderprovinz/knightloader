@@ -127,16 +127,6 @@
       "parked": false
     },
     {
-      "id": "jd",
-      "verdict": "shipped",
-      "page": "resolvers",
-      "enabled": true,
-      "switch": "setting",
-      "parked": false,
-      "detail": "reachable; encrypted containers can be opened",
-      "detailCode": "jdReachable"
-    },
-    {
       "id": "ytdlp",
       "verdict": "shipped",
       "page": "resolvers",
@@ -234,7 +224,7 @@
     { "id": "pairing", "modules": null },
     { "id": "instances", "modules": ["federation"] },
     { "id": "access", "modules": ["downloadclient"] },
-    { "id": "resolvers", "modules": ["ytdlp", "jd"] },
+    { "id": "resolvers", "modules": ["ytdlp"] },
     { "id": "torrents", "modules": ["torrents"] },
     { "id": "debriddrive", "modules": ["debriddrive"] },
     { "id": "automation", "modules": ["scheduler", "eventtargets", "scripting"] },

@@ -59,7 +59,7 @@ var (
 	quotaPattern = regexp.MustCompile(`Too many users have viewed or downloaded this file recently|<title>Google[\s\x{a0}]+Drive[\s\x{a0}]+\S[\s\x{a0}]+(Quota|Cuota|Kuota|La quota|Quote)`)
 	titlePattern = regexp.MustCompile(`<title>([^<]*?)[\s\x{a0}]+\S[\s\x{a0}]+Google[\s\x{a0}]+Drive\s*</title>`)
 	// The folder page carries the files API's key as the first of a pair of
-	// keys, as JDownloader's crawler finds it.
+	// keys.
 	keyPattern = regexp.MustCompile(`"(AIza[0-9A-Za-z_-]{35})"\s*,\s*"AIza[0-9A-Za-z_-]{35}"\s*,\s*null`)
 )
 

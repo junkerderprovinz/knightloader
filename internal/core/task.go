@@ -42,12 +42,11 @@ const (
 	// ModeUnknown means the question does not apply, as for a plain HTTP
 	// file, a torrent or a media page.
 	ModeUnknown DownloadMode = ""
-	// ModeFree is a known hoster with no account behind it. JD's plugin still
-	// handles the waiting and the captcha (see jd.PriorityFor), under the
-	// hoster's free limits.
+	// ModeFree is a known hoster with no account behind it. An own client
+	// handles the waiting and the captcha under the hoster's free limits.
 	ModeFree DownloadMode = "free"
 	// ModePremium is a hoster reached through an account: a debrid service, or
-	// a native login JD has confirmed active.
+	// the user's own login at the hoster.
 	ModePremium DownloadMode = "premium"
 )
 
@@ -113,8 +112,8 @@ const (
 	// means a newer image, usually fixes it.
 	ReasonExtractorBroken Reason = "extractorBroken"
 	// ReasonUnsupportedPlayer is a page whose video plays in a player no
-	// backend can read: all JDownloader found on it were the page's own
-	// scripts, styles and images.
+	// backend can read: all that was found on it were the page's own scripts,
+	// styles and images.
 	ReasonUnsupportedPlayer Reason = "unsupportedPlayer"
 	// ReasonNoFFmpeg is a download that needs ffmpeg to merge, convert or embed
 	// and finds none. Nothing on the site side changes that, so it waits for
@@ -149,10 +148,9 @@ const (
 	// WaitingAccount is every backend that claims the link having a benched,
 	// invalid or expired account.
 	WaitingAccount Waiting = "account"
-	// WaitingQuota is the host's daily traffic being spent: its own login,
-	// its free client and JDownloader wait for the refill. The account is
-	// fine, so it is not WaitingAccount. The download starts by itself at the
-	// refill.
+	// WaitingQuota is the host's daily traffic being spent: its own login and
+	// its free client wait for the refill. The account is fine, so it is not
+	// WaitingAccount. The download starts by itself at the refill.
 	WaitingQuota Waiting = "quota"
 	// WaitingHalted is the queue being stopped, by the button or a timetable
 	// window. Every queued task carries it.
@@ -166,12 +164,12 @@ const (
 	// the cap set to hold the queue. It differs from WaitingHalted because it
 	// ends when the period restarts or the cap is raised, not on play.
 	WaitingVolume Waiting = "volumeCap"
-	// WaitingModule is the backend the link needs (JDownloader, yt-dlp, the
-	// torrent engine) being switched off by its module switch. Falling through
+	// WaitingModule is the backend the link needs (yt-dlp, the torrent
+	// engine, a hoster's own client) being switched off by its module switch. Falling through
 	// to the direct download instead would save the hoster's web page.
 	WaitingModule Waiting = "module"
 	// WaitingPremium is premium only holding a link that nothing can fetch on
-	// an account: JDownloader would fetch it in free mode. It ends once an
+	// an account: an own client would fetch it in free mode. It ends once an
 	// account for the hoster, or a debrid service carrying it, is added. A
 	// collected link carries it too, so the collector says what starting it
 	// would do.
@@ -269,9 +267,6 @@ type Update struct {
 	// The task moves on like Unsupported, and the service is passed over for
 	// that site alone instead of being benched for every site.
 	HostDown bool
-	// Takeover names the hoster whose own client could not use the login and
-	// gave it to JDownloader, on an Unsupported that takes the task along.
-	Takeover string
 	// BrowserCheck names the hoster whose own client met a browser check it
 	// cannot pass, on an Unsupported that takes the task along.
 	BrowserCheck string
@@ -742,15 +737,12 @@ type Task struct {
 	// Note is the backend's own word for what is happening now, such as
 	// "Captcha recognition". See Update.Note.
 	Note string `json:"note,omitempty"`
-	// Takeover names the hoster whose own client gave this download to
-	// JDownloader with the login (see Update.Takeover), until it is done.
-	Takeover string `json:"takeover,omitempty"`
 	// BrowserCheck names the hoster whose browser check made its own client
 	// give this download to the next backend (see Update.BrowserCheck), until
 	// it is done.
 	BrowserCheck string `json:"browserCheck,omitempty"`
 	// Mode says whether the download uses a paid account, for display only;
-	// routing is jd.PriorityFor's job. It is not a Reason, which is
+	// routing does not read it. It is not a Reason, which is
 	// failure-only and cleared on requeue.
 	Mode DownloadMode `json:"mode,omitempty"`
 	// ResolverPin fixes this task to a backend; empty leaves the choice to

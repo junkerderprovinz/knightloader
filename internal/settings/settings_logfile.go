@@ -12,7 +12,7 @@ package settings
 // that box that does not exist, or that the account inside the container may
 // not write, would stop the log with nothing on screen connecting the two. The
 // directory is fixed at <dataDir>/logs, and KL_LOG_DIR, read at boot the way
-// KL_DATA, KL_JD and KL_CNL are, puts it on another disk. An environment
+// KL_DATA and KL_CNL are, puts it on another disk. An environment
 // variable is set once by somebody standing at the machine, and a wrong one is
 // visible in the container's configuration rather than in a settings document.
 //

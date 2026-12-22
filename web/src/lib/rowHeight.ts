@@ -13,9 +13,9 @@ export const DEFAULT_ROW_HEIGHT: RowHeight = 'compact';
 /**
  * RowMetrics is what one step sets: the height of every control in a row
  * (badges, switches, dropdowns), which becomes --btn-h inside the list table,
- * and the padding above and below it. Compact is JDownloader's density,
- * Comfortable the size of a button elsewhere in the app with room around it,
- * and Medium halfway between.
+ * and the padding above and below it. Compact is the densest list a desktop
+ * download manager draws, Comfortable the size of a button elsewhere in the
+ * app with room around it, and Medium halfway between.
  */
 export interface RowMetrics {
   control: number;

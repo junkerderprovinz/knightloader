@@ -395,7 +395,7 @@ func TestTroubleAtNitroflareFailsAsUnavailable(t *testing.T) {
 	}
 }
 
-func TestAnAnswerTheClientCannotPlaceGivesTheLoginAndTheDownloadToJDownloader(t *testing.T) {
+func TestAnAnswerTheClientCannotPlaceFailsTheDownload(t *testing.T) {
 	srv := newServer(t, premium())
 	link := srv.Add(fileID, nftest.File{Name: "a.bin", Body: make([]byte, 4096)})
 	srv.Fail("getDownloadLink", http.StatusBadRequest, 99, "Something the API never said before")
@@ -403,13 +403,11 @@ func TestAnAnswerTheClientCannotPlaceGivesTheLoginAndTheDownloadToJDownloader(t 
 	b.SetLogin(email, password)
 
 	b.Download("t1", link, nil, 1)
-	u := awaitSettled(t, ups)
-
-	if !u.Unsupported || u.Takeover != "Nitroflare" {
-		t.Errorf("settled as %+v, want the download handed on with Nitroflare named", u)
+	if u := awaitSettled(t, ups); u.Unsupported || u.Reason != core.ReasonUnknown {
+		t.Errorf("settled as %+v, want a plain failure", u)
 	}
-	if st := b.Status(); !st.Handed || b.Ready() || len(eng.handoffs()) > 0 {
-		t.Errorf("the login reads as %+v, want it with JDownloader and out of routing", st)
+	if !b.Ready() || len(eng.handoffs()) > 0 {
+		t.Error("one answer the client cannot place took the login out of routing")
 	}
 }
 

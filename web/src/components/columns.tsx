@@ -31,6 +31,7 @@ import {
   IconBolt,
   IconBook,
   IconCheck,
+  IconConflict,
   IconCube,
   IconDisc,
   IconFile,
@@ -152,8 +153,7 @@ export const FOLDER_GLYPH = 16;
  * How far a link's name is indented inside its package, in pixels. It is
  * exactly the width of the furniture in front of a package's name, so a link's
  * name starts where its package's name starts and the twisty and the folder
- * hang to the left of both, which is the shape of every tree anyone arriving
- * from JDownloader has used.
+ * hang to the left of both, which is the shape of every file tree.
  */
 export const TREE_INDENT = CELL_PAD + TWISTY_BOX + TREE_GAP + FOLDER_GLYPH + TREE_GAP;
 
@@ -396,7 +396,7 @@ export const reasonKey: Record<string, TranslationKey> = {
 // '' is absent, and that absence is what the fourth state is for: a link nobody
 // has checked says nothing at all, where 'uncheckable' is a link that was
 // checked and whose host would not answer. Drawing them the same way left a
-// Real-Debrid or JD link looking untouched forever.
+// Real-Debrid link looking untouched forever.
 //
 // 'uncheckable' is the quiet shade, never the fail colour and never the accent.
 // It is not activity and it is not a dead link, and painting it red is how
@@ -1044,9 +1044,8 @@ function StatusCell({
       ) : (
         <StatusPill status={state} />
       )}
-      {/* What the backend is doing, when "running" is not the whole truth: JD
-          can report "Captcha recognition (rapidgator.net)" on a package while
-          this column says running with no bytes moving. Beside the status
+      {/* What the backend is doing, when "running" is not the whole truth,
+          such as "Waiting for reconnect" while no bytes move. Beside the status
           rather than in the metadata line, because it answers "why is nothing
           moving", which is the question somebody asks while looking at the
           status. Muted and truncating, since it is a sentence from somebody
@@ -1059,26 +1058,16 @@ function StatusCell({
       {/* A debrid service fetching a torrent onto its own servers, whose
           progress the bar shows until the files start coming here. */}
       {!note && task.status === 'running' && task.remote && <RemoteNote task={task} remote={task.remote} t={t} />}
-      {/* Why JDownloader has a download KnightLoader's own client for the
-          hoster started: the client could not use the login. */}
-      {!note && task.takeover && task.status !== 'done' && (
-        <Tip
-          tip={t('task.takeover', { host: task.takeover })}
-          className="min-w-0 truncate text-meta text-stone-textMuted"
-        >
-          {t('task.takeover', { host: task.takeover })}
-        </Tip>
-      )}
       {/* Why another backend has a download KnightLoader's own client for the
           hoster started: the hoster asked for a browser check. */}
-      {!note && !task.takeover && task.browserCheck && task.status !== 'done' && task.status !== 'error' && (
+      {!note && task.browserCheck && task.status !== 'done' && task.status !== 'error' && (
         <Tip tip={browserCheckNote(task, t)} className="min-w-0 truncate text-meta text-stone-textMuted">
           {browserCheckNote(task, t)}
         </Tip>
       )}
       {/* Why a torrent a debrid service was given first is with another
           backend now, which otherwise only the log says. */}
-      {!note && !task.remote && !task.takeover && !task.browserCheck && task.declined && task.status === 'running' && (
+      {!note && !task.remote && !task.browserCheck && task.declined && task.status === 'running' && (
         <Tip tip={declinedHint(task.declined, t)} className="min-w-0 truncate text-meta text-stone-textMuted">
           {t('task.declined', { service: resolverLabel(task.declined.service, t) })}
         </Tip>
@@ -1092,7 +1081,10 @@ function StatusCell({
           Only when there is no note: a backend's sentence about what it is
           doing right now is more specific than our reason for not having
           started it, and two greys on one line stop the cell being readable. */}
-      {!note && !task.takeover && !task.browserCheck && task.waiting && !queueWideWaiting.has(task.waiting) && (
+      {!note && !task.browserCheck && task.waiting === 'conflict' && (
+        <IconConflict width={13} height={13} className="shrink-0 text-statusWarn" data-waiting="conflict" aria-hidden="true" />
+      )}
+      {!note && !task.browserCheck && task.waiting && !queueWideWaiting.has(task.waiting) && (
         // A bubble for the same reason task.note has one: this column is narrow
         // by default and several of these reasons are longer in German than the
         // space they get, so the ellipsis needs somewhere to lead.
@@ -1385,7 +1377,7 @@ export interface UnpackBar {
 
 /**
  * barOf is what the progress bar shows of an unpacking in place of the
- * finished download, the way JDownloader shows it on an archive's links: how
+ * finished download, on the archive's own links: how
  * far a running job has got, or where a failed one stopped. A job still
  * waiting has nothing to measure, and a finished one gives the bar back to
  * the download. Without a job, after a restart, nobody knows how far it got.
@@ -2057,8 +2049,8 @@ export const COLUMNS: ColumnDef[] = [
     width: 234,
     minWidth: 144,
     // Only the collector has it, where the pick is made. In the download list
-    // the pick is part of the file's name, as JDownloader writes it, and the
-    // row's details name it as well.
+    // the pick is part of the file's name, and the row's details name it as
+    // well.
     lists: ['collector'],
     align: 'start',
     hideable: true,

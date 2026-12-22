@@ -86,10 +86,10 @@ func rejectRule(reason string) rules.Set {
 }
 
 // A link the filter turns down is somewhere the user can find it, carrying the
-// rule that stopped it and the reason that rule gave, rather than disappearing
-// the way JDownloader's filtered links do. It is held rather than collected:
-// kept and persisted, but out of the list, the queue and the counters, or a
-// working filter would fill the collector with what it just caught.
+// rule that stopped it and the reason that rule gave. It is held rather than
+// collected: kept and persisted, but out of the list, the queue and the
+// counters, or a working filter would fill the collector with what it just
+// caught.
 func TestFilteredLinkIsVisibleWithItsReason(t *testing.T) {
 	cases := []struct {
 		name   string

@@ -15,7 +15,7 @@ import (
 	"github.com/junkerderprovinz/knightloader/internal/httpx"
 )
 
-// DropX speaks the API dropx.to keeps for JDownloader at dropx.to/api/jd,
+// DropX speaks the API dropx.to keeps for download managers at dropx.to/api/jd,
 // which has no public documentation. Calls, fields and status ranges follow
 // JDownloader's DropxTo.java.
 type DropX struct {
@@ -29,8 +29,7 @@ type DropX struct {
 	chunkCaps map[string]int
 }
 
-// NewDropX takes the API key generated under Security, JDownloader on
-// dropx.to.
+// NewDropX takes the API key generated under Security on dropx.to.
 func NewDropX(key string) *DropX {
 	return &DropX{
 		key:       strings.TrimSpace(key),
@@ -113,8 +112,7 @@ func (x *DropX) call(ctx context.Context, path string, form url.Values) ([]byte,
 	return raw, nil
 }
 
-// Hosts reads /hosts. A host DropX marks as not working is left out, as
-// JDownloader leaves it.
+// Hosts reads /hosts. A host DropX marks as not working is left out.
 func (x *DropX) Hosts(ctx context.Context) (map[string]bool, error) {
 	raw, err := x.call(ctx, "/hosts", url.Values{})
 	if err != nil {
@@ -161,7 +159,7 @@ func (x *DropX) Hosts(ctx context.Context) (map[string]bool, error) {
 }
 
 // HostLimit satisfies HostLimiter with the host's maxChunks. A host the list
-// has not been read for gets one connection, JDownloader's default here.
+// has not been read for gets one connection.
 func (x *DropX) HostLimit(host string) int {
 	x.capMu.Lock()
 	defer x.capMu.Unlock()

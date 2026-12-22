@@ -270,12 +270,11 @@ function goFiles(dir) {
   return out;
 }
 
-// The two defaults a reader acts on. KL_CNL decides whether the Click'n'Load
-// switch reads on or off on a fresh install, and KL_PROVISION_JD decides
-// whether hoster links have a catch-all. Both have been documented as the
+// A default a reader acts on. KL_CNL decides whether the Click'n'Load switch
+// reads on or off on a fresh install, and it has been documented as the
 // opposite of what main.go does.
 
-for (const env of ['KL_CNL', 'KL_PROVISION_JD']) {
+for (const env of ['KL_CNL']) {
   const found = [...MAIN_GO.matchAll(new RegExp(`envInt\\("${env}", (\\d+)\\)`, 'g'))].map((m) => m[1]);
   if (found.length === 0) {
     fail(`cmd/knightloader/main.go no longer reads ${env} with envInt, so its default cannot be read from here`);
@@ -420,7 +419,6 @@ for (const name of livingDocs) {
 // about how the manual names it, not slip past a lookup that returns nothing.
 const RESOLVER_NAMES = {
   debrid: 'debrid',
-  jd: 'JDownloader',
   gofile: 'Gofile',
   mediafire: 'Mediafire',
   mega: 'MEGA',

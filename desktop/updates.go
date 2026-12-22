@@ -21,7 +21,7 @@ import (
 	"github.com/junkerderprovinz/knightloader/internal/update"
 )
 
-// The first check waits for the window and JDownloader to settle; one a day
+// The first check waits for the window to settle; one a day
 // follows. An installed copy looks every followEvery for a version the
 // scheduled task has put in place.
 var (

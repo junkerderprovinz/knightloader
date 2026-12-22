@@ -9,12 +9,12 @@ import (
 )
 
 // Resolver routes media/streaming pages to yt-dlp. It matches any http(s) URL
-// except hosts handled by a debrid/JD hoster backend (ExcludeHosts), so file
+// except hosts handled by a debrid or hoster backend (ExcludeHosts), so file
 // hosters fall through to those instead of being mis-sent to yt-dlp.
 type Resolver struct {
 	ExcludeHosts map[string]bool
-	// Leave names further file hosters, ones that are only known while the
-	// app runs, such as JDownloader's host list. Nil leaves nothing more out.
+	// Leave names further file hosters, ones that are only known while the app
+	// runs, such as a debrid service's host list. Nil leaves nothing more out.
 	Leave func(host string) bool
 }
 

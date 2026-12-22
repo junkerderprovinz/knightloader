@@ -2041,7 +2041,7 @@ function qrSvg(value, size) {
 function renderCrypto() {
   cryptoTitleEl.textContent = t('options.cryptoTitle');
   glimSetInfo('cryptoHeading', t('options.cryptoIntro'));
-  document.getElementById('cryptoAppeal').textContent = t('options.donateAppeal');
+  document.getElementById('cryptoAppeal').textContent = t('options.donateAppealCrypto');
   cryptoQrEl.replaceChildren(qrSvg(cryptoNetwork.address, 216));
   cryptoAddressEl.textContent = cryptoNetwork.address;
 

@@ -39,9 +39,9 @@ import (
 	"github.com/junkerderprovinz/knightloader/internal/script"
 )
 
-// marker wraps a placeholder name, in JDownloader's spelling, which reconnect
-// already speaks, so an operator who has written a reconnect script knows this
-// syntax before they read a word about it.
+// marker wraps a placeholder name in the spelling reconnect already speaks, so
+// an operator who has written a reconnect script knows this syntax before they
+// read a word about it.
 const marker = "%%"
 
 // Slot is where a value is being put, which decides how it is escaped.

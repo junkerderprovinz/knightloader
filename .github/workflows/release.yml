@@ -77,9 +77,8 @@ jobs:
           fi
           echo "app.json and manifest.json both say $tagged"
 
-      # Without the key every build still succeeds and every .dlc goes to the
-      # JDownloader backend, so a missing secret would only show once people
-      # open DLCs.
+      # Without the key every build still succeeds but cannot open a .dlc, so a
+      # missing secret would only show once people open DLCs.
       - name: The DLC key is available
         if: github.ref_type == 'tag'
         env:
@@ -109,11 +108,12 @@ jobs:
       KL_DLC_KEY: ${{ secrets.KL_DLC_KEY }}
       KL_DLC_IV: ${{ secrets.KL_DLC_IV }}
 
-  # Built from the same manifest Flathub builds, which has no DLC key, so a
-  # .dlc opened in the Flatpak goes to JDownloader.
   flatpak:
     needs: tag
     uses: ./.github/workflows/flatpak.yml
+    secrets:
+      KL_DLC_KEY: ${{ secrets.KL_DLC_KEY }}
+      KL_DLC_IV: ${{ secrets.KL_DLC_IV }}
 
   # Android identifies an app by package name and signing certificate, so the
   # key can never change without an uninstall. expo prebuild signs release

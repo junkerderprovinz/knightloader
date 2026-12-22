@@ -60,7 +60,7 @@ func TestDeepbridHostsMapsTheLiveBareNamesToDomains(t *testing.T) {
 		}
 	}
 	// A bare name matches no link, an unknown one gets no guessed TLD, and a
-	// domain JDownloader marks dead is not claimed.
+	// dead domain is not claimed.
 	for _, bad := range []string{"mega", "somenewhoster", "somenewhoster.com", "turbobit.pw"} {
 		if hosts[bad] {
 			t.Errorf("Hosts claimed %q", bad)

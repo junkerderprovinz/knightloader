@@ -42,9 +42,9 @@ Firefox Add-ons and the app to Google Play, each only when it changed.
 
 - **Open a paired instance in a window.** On the Instances page, Open shows the whole interface of another instance in a window, also when that instance is only reachable through the relay or Yggdrasil.
 - **The same window on the phone.** The Android app opens any instance of your group the same way. The instance needs a sign-in password for that, so a lost phone does not open it.
-- **Thirteen more file hosters without JDownloader.** KnightLoader now downloads from 4shared, BuzzHeavier, FileCat, Filemail, Files.fm, FuckingFast, ModDB, Nexus Mods, pCloud, Smash, TransferNow, transfer.it and UploadHaven itself. Nexus Mods needs the API key of a premium account.
+- **Thirteen more file hosters.** KnightLoader now downloads from 4shared, BuzzHeavier, FileCat, Filemail, Files.fm, FuckingFast, ModDB, Nexus Mods, pCloud, Smash, TransferNow, transfer.it and UploadHaven itself. Nexus Mods needs the API key of a premium account.
 - **Every paired instance stands in the fortress.** An instance you pair joins the fortress of its pairing phrase by itself, and instances paired earlier join with the update. Leave fortress asks "Really leave?" on the second press, and Join again brings the instance back.
-- **A fuller bug report.** The Bug report button on the Help card under Settings, Info downloads a ZIP with a short summary, the system, the process with a CPU profile, the tools, the state of pairing, fortress and downloads, the settings without any password and the latest log lines. The same click copies the short summary for pasting into the issue.
+- **A fuller bug report.** The Bug report button on the Help card under Settings, Info downloads a ZIP with a short summary, the system, the process with a CPU profile, the tools, the state of pairing, fortress and downloads, the settings without any password and the latest log lines.
 - **Removing a download looks for its files first.** If some are still on disk, a window says how many and how big they are, and you choose whether they go too. If none are left, the row goes at once and you can undo it. The Android app asks the same way, so an approved phone can now delete files.
 
 ### Design
@@ -57,9 +57,15 @@ Firefox Add-ons and the app to Google Play, each only when it changed.
 
 ### Improved
 
-- **A shorter hoster list.** 61 small hosters and 12 small video sites are gone from KnightLoader's own list. Their links still go to a debrid service that takes them, to yt-dlp or to JDownloader.
+- **A shorter hoster list.** 61 small hosters and 12 small video sites are gone from KnightLoader's own list. Their links still go to a debrid service that takes them or to yt-dlp.
 - **Two more Turbobit addresses.** Links under turbobita.net and turboget.net download through KnightLoader's Turbobit client.
 - **A faster, smoother loading ring.** The ring turns twice as fast, and its inner arc no longer jumps back once per lap.
+
+### Removed
+
+- **The built-in JDownloader is gone, and Java with it.** KnightLoader no longer sets up its own JDownloader or the Java runtime it needed, so the image is smaller and the desktop app fetches less at its first start. A hoster without a KnightLoader client goes to a debrid service that carries it, and hoster logins are offered only for the hosters KnightLoader downloads from itself.
+- **Downloads left on it fail with a reason.** Retry sends such a download to a debrid service. The old backend's folder and its Java runtime are removed from the data folder once at the next start.
+- **A .dlc needs the official key.** Every download from the releases carries the DLC key, the Flatpak included. A build of your own has none, so it refuses a .dlc and says why.
 
 ### Fixed
 

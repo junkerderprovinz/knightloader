@@ -5,7 +5,6 @@ import {
   answerableHere,
   clickAnswer,
   fmtCountdown,
-  offersToStopAsking,
   secondsLeft,
   solverStatus,
   testNotice,
@@ -14,7 +13,6 @@ import {
   type Phrase,
 } from '../api/captcha';
 import type {
-  CaptchaAbortScope,
   CaptchaChallenge,
   CaptchaImagePayload,
   CaptchaPasswordPayload,
@@ -67,7 +65,6 @@ export function CaptchaCard({
   const [natural, setNatural] = useState<{ w: number; h: number } | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
-  const [more, setMore] = useState(false);
   const [solving, setSolving] = useState(false);
 
   const kind = challenge.kind;
@@ -129,11 +126,11 @@ export function CaptchaCard({
     }
   };
 
-  const skip = async (scope: CaptchaAbortScope) => {
+  const skip = async () => {
     setBusy(true);
     setError('');
     try {
-      await settleHere(challenge.id, () => skipCaptcha(conn, challenge.id, scope));
+      await settleHere(challenge.id, () => skipCaptcha(conn, challenge.id));
       onSettled();
     } catch (e) {
       setError(captchaErrorText(t, e));
@@ -243,7 +240,7 @@ export function CaptchaCard({
           label={t('captcha.cancel')}
           icon={(ink) => <Cross color={ink} />}
           disabled={busy}
-          onPress={() => void skip('skip-once')}
+          onPress={() => void skip()}
         />
         {(typed || kind === 'click') && (
           <GlimButton
@@ -267,28 +264,6 @@ export function CaptchaCard({
           />
         )}
       </View>
-
-      {offersToStopAsking(challenge) && (
-        <View style={styles.more}>
-          <GlimButton tone="quiet" label={t('captcha.moreOptions')} onPress={() => setMore((v) => !v)} />
-          {more && (
-            <>
-              <GlimButton
-                tone="quiet"
-                label={t('captcha.blockHoster', { host: challenge.host || '?' })}
-                disabled={busy}
-                onPress={() => void skip('blacklist-hoster')}
-              />
-              <GlimButton
-                tone="quiet"
-                label={t('captcha.blockEverywhere')}
-                disabled={busy}
-                onPress={() => void skip('blacklist-everywhere')}
-              />
-            </>
-          )}
-        </View>
-      )}
 
       {solving && (
         <CaptchaWidget
@@ -408,5 +383,4 @@ const styles = StyleSheet.create({
   body: { fontSize: TYPE.body, lineHeight: 20, marginTop: 4 },
   error: { fontSize: TYPE.subline, marginTop: 8 },
   actions: { flexDirection: 'row', gap: 8, marginTop: 12 },
-  more: { alignItems: 'flex-start', gap: 8, marginTop: 8 },
 });

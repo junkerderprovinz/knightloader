@@ -23,13 +23,12 @@ export class SaveStopped extends Error {
 }
 
 /**
- * Whether a row offers to save what it downloaded: one that has finished and
- * lies on the instance rather than on a JDownloader somewhere else. Until the
- * link is resolved its name is the link. A torrent of several files saves
+ * Whether a row offers to save what it downloaded: one that has finished.
+ * Until the link is resolved its name is the link. A torrent of several files saves
  * them all, in a folder of its name.
  */
 export function canSave(task: Task): boolean {
-  return task.status === 'done' && task.resolver !== 'jd' && task.name !== '' && task.name !== task.url;
+  return task.status === 'done' && task.name !== '' && task.name !== task.url;
 }
 
 /** Whether a task is a torrent of several files, saved as a set. */

@@ -13,18 +13,10 @@ import (
 	"github.com/junkerderprovinz/knightloader/internal/settings"
 )
 
-// freeLocked reports whether resolverID would fetch t without an account. JD
-// tells that from its host lists, which are empty after a restart until the
-// first pass over the hoster logins has read them, and until then JD counts
-// as free rather than as a backend that has no free mode. Caller holds a.mu.
+// freeLocked reports whether resolverID would fetch t without an account.
+// Caller holds a.mu.
 func (a *App) freeLocked(t *core.Task, resolverID string) bool {
-	switch a.modeForLocked(t, resolverID) {
-	case core.ModeFree:
-		return true
-	case core.ModeUnknown:
-		return resolverID == "jd" && hostOf(t.URL) != "" && !a.hosterAuth().Listed()
-	}
-	return false
+	return a.modeForLocked(t, resolverID) == core.ModeFree
 }
 
 // freeRefusedLocked reports whether t is kept off resolverID, a backend that

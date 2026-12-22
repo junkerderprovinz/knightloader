@@ -1,9 +1,8 @@
-// Hoster logins for the headless JD sidecar (see internal/hosterauth). Saving
-// writes the credential into JD's account config through its Remote API, and
-// JD's hoster plugin performs the login; JD's own UI is never shown. Each login
-// is a connection row in the accounts page's list that says what JD makes of
-// it, and this file adds the host picker. The picker offers no debrid service:
-// KnightLoader speaks to each of those itself. useHosterLogins holds the
+// Hoster logins for KnightLoader's own hoster clients (see internal/hosterauth),
+// which sign in with them. Each login is a connection row in the accounts
+// page's list that says what the hoster makes of it, and this file adds the
+// host picker, which offers only the hosters with such a client. Debrid
+// services have accounts of their own. useHosterLogins holds the
 // window open over the logins, so the rows and the windows can stand apart.
 //
 // The sites signed into through the browser (internal/sitelogin) are added
@@ -13,6 +12,7 @@
 import { pageLang } from '../lib/picker';
 import { type ReactNode, useCallback, useEffect, useRef, useState } from 'react';
 import {
+  ApiError,
   type HosterHost,
   type HosterLogin,
   type SiteLogin,
@@ -53,8 +53,8 @@ const SITE_BRAND = 'site:';
 // to active or rejected within seconds to minutes.
 const POLL_MS = 8000;
 
-// The login window follows a login JD is still checking more closely, since
-// somebody is looking at it.
+// The login window follows a login the hoster is still checking more closely,
+// since somebody is looking at it.
 const TEST_POLL_MS = 2000;
 
 /** The window open over the logins and the sites. */
@@ -128,7 +128,7 @@ export function useHosterLogins(onEnabledHosts?: (hosts: string) => void): Hoste
       .catch(() => {});
   }, []);
 
-  // Optimistic; the reload corrects the rows once JD has reconciled.
+  // Optimistic; the reload corrects the rows.
   async function switchHosts(hosts: string[], enabled: boolean) {
     const changing = new Set(hosts);
     setLogins((cur) => cur?.map((x) => (changing.has(x.host) ? { ...x, enabled } : x)) ?? cur);
@@ -383,11 +383,11 @@ function SiteConnection({
 }
 
 /**
- * HosterConnection is one login as a connection row: once JD has signed in
- * with it, its badge says so with the plan and how long it runs behind it, and
- * a bar shows what is left of its traffic; otherwise the row says why not. A
- * login waiting for a code or a sign-in has its own word, since that names the
- * person's next step.
+ * HosterConnection is one login as a connection row: once KnightLoader has
+ * signed in with it, its badge says so with the plan and how long it runs
+ * behind it, and a bar shows what is left of its traffic; otherwise the row
+ * says why not. A login waiting for a code or a sign-in has its own word, since
+ * that names the person's next step.
  */
 function HosterConnection({
   login,
@@ -418,8 +418,8 @@ function HosterConnection({
       <LabelBadge tone="fail" label={t(refused)} />
     </span>
   ) : login.status === 'queued' ? (
-    // 'queued' covers both "not yet confirmed" and "not yet validated" by
-    // JD; the line under the name says which.
+    // 'queued' covers both "not yet confirmed" and "not yet checked"; the
+    // line under the name says which.
     <LabelBadge label={t('accounts.hoster.status.queued')} />
   ) : (
     <LabelBadge tone="ok" label={t('accounts.connected')} tip={plan} />
@@ -440,11 +440,9 @@ function HosterConnection({
       onRemove={onRemove}
     >
       {why && <p className="glim-connection-status">{why}</p>}
-      {/* JD reports bytes left and max. A hoster that names only the remainder,
-          Keep2Share's daily traffic, still shows that figure and when it refills. */}
+      {/* A hoster that names only the remainder, Keep2Share's daily traffic,
+          still shows that figure and when it refills. */}
       <TrafficLine traffic={hosterTraffic(login)} />
-      {/* Why JD has a login KnightLoader signs in with itself. */}
-      {login.handedOver && <p className="glim-connection-status">{t('accounts.hoster.handedOver', { host: login.host })}</p>}
     </ServiceConnection>
   );
 }
@@ -506,8 +504,8 @@ function HosterLoginDialog({
   const [username, setUsername] = useState(editing?.username ?? '');
   const [password, setPassword] = useState(editing ? REDACTED : '');
   const [saving, setSaving] = useState(false);
-  // The row the last save came back with, followed while JD checks it. A
-  // login opened while a code could get it in starts out on its own row.
+  // The row the last save came back with, followed while the hoster checks
+  // it. A login opened while a code could get it in starts out on its own row.
   const [tested, setTested] = useState<HosterLogin | null>(offersCode(editing) ? editing! : null);
   // The fields as last saved, so a connected login offers Save again once
   // either changes.
@@ -541,8 +539,8 @@ function HosterLoginDialog({
   }, [waitingOn]);
 
   // A site signed into through the browser is offered until it is added, and
-  // stands in for JD's entry of the same host, whose password login the site
-  // does not take.
+  // stands in for a password login of the same host, which the site does not
+  // take.
   // GlimStone's catalog names the hosters it knows and gives their marks, by
   // the domain a login is filed under; the rest bring the logo their site has.
   const configured = new Set(existing.map((e) => e.host));
@@ -593,7 +591,14 @@ function HosterLoginDialog({
       await onSaved();
     } catch (e) {
       // The code stays, since the hoster never saw it.
-      if (mounted.current) setFailure(e instanceof Error ? e.message : String(e));
+      if (!mounted.current) return;
+      setFailure(
+        e instanceof ApiError && e.code === 'noClient'
+          ? t('accounts.hoster.detail.noClient')
+          : e instanceof Error
+            ? e.message
+            : String(e),
+      );
     } finally {
       if (mounted.current) setSaving(false);
     }

@@ -1,9 +1,8 @@
-// Package dropbox downloads files and folders shared from Dropbox itself, so
-// they need no JDownloader. A file comes from where its link leads with
-// dl=1, and a folder opens through the listing Dropbox's own folder page asks
-// for, one row per file. A folder link that is downloaded as it is comes as
-// the zip Dropbox makes of it. A debrid service that carries Dropbox and a
-// Dropbox login in JDownloader stay ahead of it.
+// Package dropbox downloads files and folders shared from Dropbox itself. A
+// file comes from where its link leads with dl=1, and a folder opens through
+// the listing Dropbox's own folder page asks for, one row per file. A folder
+// link that is downloaded as it is comes as the zip Dropbox makes of it. A
+// debrid service that carries Dropbox stays ahead of it.
 //
 // The link forms, the password prompt and the folder listing follow the
 // DropboxCom plugins of JDownloader (GPLv3).
@@ -26,9 +25,8 @@ import (
 // ResolverID is the routing id of the resolver and its backend.
 const ResolverID = "dropbox"
 
-// prio puts the client below every debrid service (43 and up) and a Dropbox
-// login in JDownloader (jd.ActiveLoginPrio), and above JDownloader's own free
-// mode (41), as every free client of KnightLoader's own.
+// prio puts the client below every debrid service (43 and up), as every free
+// client of KnightLoader's own.
 const prio = 42
 
 // link is one parsed shared link. A folder link names the folder by its link

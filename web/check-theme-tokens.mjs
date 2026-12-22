@@ -35,7 +35,21 @@ const css = readFileSync(cssPath, 'utf8');
 const cssLines = css.split('\n');
 
 // The CSS with comments blanked to spaces, keeping offsets and line numbers.
-const masked = css.replace(/\/\*[\s\S]*?\*\//g, (c) => c.replace(/[^\n]/g, ' '));
+// The plain twins for browsers without relative colours are blanked as well:
+// they repeat the theme blocks' selectors, and relativeColourFallback.test.ts
+// keeps them in step with the blocks.
+const masked = blankTwins(css.replace(/\/\*[\s\S]*?\*\//g, (c) => c.replace(/[^\n]/g, ' ')));
+
+function blankTwins(text) {
+  const start = text.indexOf('@supports not (color: oklch(from');
+  if (start < 0) return text;
+  let end = text.indexOf('{', start);
+  for (let depth = 0; end < text.length; end++) {
+    if (text[end] === '{') depth++;
+    else if (text[end] === '}' && --depth === 0) break;
+  }
+  return text.slice(0, start) + text.slice(start, end + 1).replace(/[^\n]/g, ' ') + text.slice(end + 1);
+}
 
 const lineAt = (at) => css.slice(0, at).split('\n').length;
 

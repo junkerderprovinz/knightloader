@@ -4,6 +4,7 @@ import (
 	"archive/zip"
 	"bytes"
 	"compress/gzip"
+	"context"
 	"encoding/hex"
 	"encoding/json"
 	"io"
@@ -21,15 +22,16 @@ import (
 	"github.com/junkerderprovinz/knightloader/internal/app"
 	"github.com/junkerderprovinz/knightloader/internal/appkey"
 	"github.com/junkerderprovinz/knightloader/internal/feed"
+	"github.com/junkerderprovinz/knightloader/internal/logring"
 	"github.com/junkerderprovinz/knightloader/internal/proxycfg"
 	"github.com/junkerderprovinz/knightloader/internal/reconnect"
 	"github.com/junkerderprovinz/knightloader/internal/settings"
+	"github.com/junkerderprovinz/parleyport/kit/group"
+	"github.com/junkerderprovinz/parleyport/kit/member"
 )
 
 func init() {
 	diagCPUWindow = 100 * time.Millisecond
-	diagSummaryWindow = 100 * time.Millisecond
-	diagProbeTimeout = 500 * time.Millisecond
 }
 
 // bundleMember is one file of the zip as a person reads it: a profile is
@@ -354,37 +356,52 @@ func TestTheBundleShipsNoDataFolder(t *testing.T) {
 	}
 }
 
-func TestTheSummaryCanBeCopiedOnItsOwn(t *testing.T) {
+func TestTheBundleCarriesEveryLineTheRingKeeps(t *testing.T) {
 	srv, _ := testServer(t)
 	t.Cleanup(srv.Close)
-	code, raw := call(t, "", http.MethodGet, srv.URL+"/api/diagnostics/summary", nil)
-	var out struct {
-		Summary string `json:"summary"`
+	filler := strings.Repeat("x", 4096)
+	for i := range logring.Capacity + 100 {
+		log.Printf("ring line %04d %s", i, filler)
 	}
-	if code != http.StatusOK || json.Unmarshal(raw, &out) != nil {
-		t.Fatalf("GET /api/diagnostics/summary answered %d: %s", code, raw)
+	oldest := logring.Lines()[0]
+	for _, m := range fetchBundle(t, srv.URL, "") {
+		if m.name != "log.txt" {
+			continue
+		}
+		if !strings.Contains(m.body, oldest[:40]) {
+			t.Errorf("log.txt lost the oldest kept line %q", oldest[:40])
+		}
+		if strings.Contains(m.body, "older output dropped") {
+			t.Error("log.txt was cut short")
+		}
+		return
 	}
-	if !strings.HasPrefix(out.Summary, "## KnightLoader diagnostics") || !strings.Contains(out.Summary, "Goroutines") {
-		t.Errorf("summary = %q", out.Summary)
-	}
+	t.Fatal("the bundle has no log.txt")
 }
 
-func TestTheSummaryAndTheBundleAreRefusedToAPairedSessionAndAnUnsignedVisitor(t *testing.T) {
+func TestTheBundleGoesToAPairedPhoneAlone(t *testing.T) {
 	gate, reached := gateOnly(t, testApp(t))
-	for _, path := range []string{"/api/diagnostics/summary", "/api/diagnostics/bundle"} {
-		w := httptest.NewRecorder()
-		gate.ServeHTTP(w, groupCall(http.MethodGet, path, ""))
-		if !refusedForGroup(w.Code, w.Body.Bytes()) {
-			t.Errorf("%s answered a paired phone %d (%s), want 403 with ownLoginNeeded", path, w.Code, w.Body)
-		}
-		w = httptest.NewRecorder()
-		gate.ServeHTTP(w, httptest.NewRequest(http.MethodGet, path, nil))
-		if w.Code != http.StatusUnauthorized {
-			t.Errorf("%s answered a visitor without a session %d, want 401", path, w.Code)
-		}
+	const path = "/api/diagnostics/bundle"
+	w := httptest.NewRecorder()
+	gate.ServeHTTP(w, groupCall(http.MethodGet, path, ""))
+	if w.Code != http.StatusNoContent {
+		t.Errorf("a paired phone got %d (%s), want the bundle", w.Code, w.Body)
 	}
-	if *reached != 0 {
-		t.Errorf("%d of those calls reached a route", *reached)
+	instance := httptest.NewRequest(http.MethodGet, path, nil)
+	instance.Host = "127.0.0.1:8080"
+	c := group.Caller{ID: idAs("office", member.KindInstance), Kind: member.KindInstance}
+	w = httptest.NewRecorder()
+	gate.ServeHTTP(w, instance.WithContext(context.WithValue(instance.Context(), memberCallKey{}, c)))
+	if !refusedForGroup(w.Code, w.Body.Bytes()) {
+		t.Errorf("another instance of the group got %d (%s), want 403 with ownLoginNeeded", w.Code, w.Body)
+	}
+	w = httptest.NewRecorder()
+	gate.ServeHTTP(w, httptest.NewRequest(http.MethodGet, path, nil))
+	if w.Code != http.StatusUnauthorized {
+		t.Errorf("a visitor without a session got %d, want 401", w.Code)
+	}
+	if *reached != 1 {
+		t.Errorf("%d calls reached the route, want the phone's alone", *reached)
 	}
 }
 

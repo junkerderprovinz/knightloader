@@ -164,8 +164,8 @@ type Settings struct {
 	// where it left off, once per StallTimeout for as long as it stands still,
 	// or once before StallRestart takes over. It keeps the slot, and the bytes
 	// wherever the server can send part of a file, so it is on by default. Only
-	// the built-in engine can do it; a JDownloader or yt-dlp row and a torrent
-	// are only marked.
+	// the built-in engine can do it; a yt-dlp row and a torrent are only
+	// marked.
 	StallReconnect bool `json:"stallReconnect"`
 	// StallRestart hands a marked download back to the wait queue and starts it
 	// again from the top, after a reconnect has not helped. Off by default, and
@@ -299,10 +299,8 @@ type Settings struct {
 	VerifyChecksums bool `json:"verifyChecksums"`
 	// PreParserEnabled turns on internal/linkscan for POST /api/links: the
 	// pasted or dropped blob is scanned for links wherever they sit in it,
-	// instead of one line being taken as one link verbatim. Named and
-	// defaulted after JDownloader's AddLinksPreParserEnabled
-	// (LinkgrabberSettings.java): same key, same true default, same meaning
-	// for off.
+	// instead of one line being taken as one link verbatim. On by
+	// default.
 	PreParserEnabled bool `json:"preParserEnabled"`
 
 	// DownloadClientAPI opens the SABnzbd- and qBittorrent-shaped doors Sonarr
@@ -432,13 +430,13 @@ type Settings struct {
 	// surprise this exists to prevent.
 	KeepAwake bool `json:"keepAwake"`
 
-	// ComponentsAutoUpdate lets the app keep yt-dlp, ffmpeg, Deno, Java and
-	// JDownloader current on its own: it asks after yt-dlp once a day and
+	// ComponentsAutoUpdate lets the app keep yt-dlp, ffmpeg and Deno current
+	// on its own: it asks after yt-dlp once a day and
 	// after the others once a week, and fetches only what is newer, through
 	// the same checks as the Components card's button. On by default: the
 	// container's yt-dlp is the release that was current when the image was
-	// built, a site that changed its page breaks every download from it until
-	// yt-dlp catches up, and a stale JDownloader loses hosters as they change.
+	// built, and a site that changed its page breaks every download from it
+	// until yt-dlp catches up.
 	ComponentsAutoUpdate bool `json:"componentsAutoUpdate"`
 
 	// Packagizer names packages, picks folders and sets download options as
@@ -688,7 +686,7 @@ type Settings struct {
 	CaptchaSolverWait int `json:"captchaSolverWait"`
 
 	// ResolverOrder is the hand-arranged order the download services are asked
-	// in, most-preferred first, by resolver id ("torbox", "alldebrid", "jd",
+	// in, most-preferred first, by resolver id ("torbox", "alldebrid",
 	// "ytdlp", "direct", ...). Empty, the default, means the automatic order.
 	//
 	// An entry names a service and moves every account configured for it: a
@@ -709,7 +707,7 @@ type Settings struct {
 	ResolverOrder []string `json:"resolverOrder"`
 
 	// PremiumOnly holds a link whose only way down is a free download, a
-	// hoster JDownloader would fetch without an account, instead of starting
+	// hoster fetched without an account, instead of starting
 	// it. The link waits with the reason on it and starts once an account for
 	// that hoster, or a debrid service that carries it, is there. A category
 	// may say otherwise, see PremiumOnlyFor. Off by default: a free download
@@ -799,11 +797,11 @@ func (s Settings) ModuleOff(id string) bool {
 	return slices.Contains(s.ModulesOff, id)
 }
 
-// cleanModulesOff is cleanIDList without jd, ytdlp and captcha. All three are
-// always on, and an id of theirs in the list would hold their links or hide
-// their captchas with no switch to let them go.
+// cleanModulesOff is cleanIDList without ytdlp, captcha and the retired
+// backend. The first two are always on, and an id of theirs in the list would
+// hold their links or hide their captchas with no switch to let them go.
 func cleanModulesOff(ids []string) []string {
-	ids = slices.DeleteFunc(cleanIDList(ids), func(id string) bool { return id == "jd" || id == "ytdlp" || id == "captcha" })
+	ids = slices.DeleteFunc(cleanIDList(ids), func(id string) bool { return id == retiredResolver || id == "ytdlp" || id == "captcha" })
 	if len(ids) == 0 {
 		return nil
 	}
@@ -1045,20 +1043,20 @@ func migrateAutoUpdateCheck(raw []byte, n Settings) Settings {
 	return n
 }
 
-// migrateComponentsAutoUpdate folds the switches that kept yt-dlp and
-// JDownloader current one by one into the one switch for every component. It
+// migrateComponentsAutoUpdate folds the switches that kept yt-dlp and the
+// retired backend current one by one into the one switch for every component. It
 // stays off for whoever turned either update off; the two switches that only
 // asked never installed anything, so they count for nothing here.
 func migrateComponentsAutoUpdate(raw []byte, n Settings) Settings {
 	var old struct {
 		Components *bool `json:"componentsAutoUpdate"`
 		Ytdlp      *bool `json:"ytdlpAutoUpdate"`
-		JD         *bool `json:"jdAutoUpdate"`
+		Retired    *bool `json:"jdAutoUpdate"`
 	}
 	if err := json.Unmarshal(raw, &old); err != nil || old.Components != nil {
 		return n
 	}
-	if old.Ytdlp != nil && !*old.Ytdlp || old.JD != nil && !*old.JD {
+	if old.Ytdlp != nil && !*old.Ytdlp || old.Retired != nil && !*old.Retired {
 		n.ComponentsAutoUpdate = false
 	}
 	return n

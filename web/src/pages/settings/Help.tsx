@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { useT } from '../../lib/i18n';
 import { Card, ErrorCard, SectionTitle } from '../../components/ui';
 import { IconDiagnostics, IconDiscord, IconGithub } from '../../lib/icons';
@@ -9,8 +9,7 @@ import { CoffeeDialog } from '../../components/CoffeeDialog';
 import { CryptoDonateDialog } from '../../components/CryptoDonateDialog';
 import { PaypalDialog } from '../../components/PaypalDialog';
 import { PAYPAL_PAGE } from '../../lib/donate';
-import { fetchDeploymentInfo, fetchDiagnosticsSummary } from '../../lib/api';
-import { copyToClipboard } from '../../lib/clipboard';
+import { fetchDeploymentInfo } from '../../lib/api';
 import { openExternal, popupsWork } from '../../lib/external';
 import { useResource } from '../../lib/useResource';
 import { useToast } from '../../lib/toast';
@@ -101,7 +100,7 @@ export function About({ hue }: { hue: number }) {
 /**
  * Report holds the ways to report something: the repository, the Discord
  * server, the manual and the diagnostics bundle as a file to attach to an
- * issue, with its summary to paste there. The sentence sits directly above the buttons it asks for. The glyphs
+ * issue. The sentence sits directly above the buttons it asks for. The glyphs
  * are drawn tight, so they fill the mark's box as the book does, which comes
  * cropped to its ink.
  */
@@ -109,24 +108,7 @@ function Report({ hue }: { hue: number }) {
   const { t } = useT();
   const { toast } = useToast();
 
-  // The button says "Summary copied" for a moment after a copy, as the other
-  // copy buttons do.
-  const [copied, setCopied] = useState(false);
-  const [copies, setCopies] = useState(0);
-  useEffect(() => {
-    if (!copied) return;
-    const id = setTimeout(() => setCopied(false), 1800);
-    return () => clearTimeout(id);
-  }, [copied]);
-
-  // The summary is fetched and copied first, while the click still lets the
-  // page write to the clipboard, and the bundle follows either way.
   async function onBugReport() {
-    const summary = await fetchDiagnosticsSummary().catch(() => null);
-    if (summary !== null && (await copyToClipboard(summary))) {
-      setCopied(true);
-      setCopies((n) => n + 1);
-    }
     try {
       await saveDiagnostics();
     } catch (e) {
@@ -167,13 +149,11 @@ function Report({ hue }: { hue: number }) {
           parts={[
             {
               name: t('settings.info.bugReport'),
-              sub: copied ? t('settings.info.summaryCopied') : t('settings.info.bugReportDownload'),
+              sub: t('settings.info.bugReportDownload'),
               onClick: () => void onBugReport(),
             },
           ]}
           mark={<IconDiagnostics tight />}
-          note={copied}
-          confirm={copies}
         />
       </div>
     </Card>

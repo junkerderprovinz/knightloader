@@ -207,8 +207,8 @@ func TestABackendThatMeetsTheFileUnderAskSendsTheDownloadBackToAsk(t *testing.T)
 	}
 }
 
-// A backend that names its own files, such as JDownloader, is told the
-// numbered name to write once the answer was to keep both.
+// A backend that names its own files, such as TorBox, is told the numbered name
+// to write once the answer was to keep both.
 func TestKeepingBothGivesABackendThatNamesItsFilesTheNextFreeName(t *testing.T) {
 	t.Parallel()
 	a, stub, dir := delegated(t, collide.Ask)

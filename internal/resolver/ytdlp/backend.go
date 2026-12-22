@@ -1653,8 +1653,8 @@ func buildArgs(dir string, o Options) []string {
 // outputTemplate is the -o template this task runs with. Music mode supplies
 // its own only when no template was typed; the cover follows whichever wins
 // (see coverTemplate). Otherwise a media row carries what it fetched in its
-// name, as JDownloader's "*VIDEO_NAME* (*QUALITY*)" does, so two picks of one
-// video land beside each other instead of on one name.
+// name, so two picks of one video land beside each other instead of on one
+// name.
 func outputTemplate(o Options) string {
 	if o.Series != nil && o.Variant == VariantVideo {
 		return seriesTemplate(*o.Series)

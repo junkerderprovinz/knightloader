@@ -33,10 +33,10 @@ var tail = func() string {
 
 func b64(s string) string { return base64.StdEncoding.EncodeToString([]byte(s)) }
 
-// dlcXMLDoc is a DLC's XML as JDownloader writes it, every value in base64.
+// dlcXMLDoc is a DLC's XML as its writers produce it, every value in base64.
 func dlcXMLDoc(packages map[string][]string) string {
 	var b strings.Builder
-	b.WriteString(`<dlc><header><generator><app>` + b64("JDownloader") + `</app></generator>`)
+	b.WriteString(`<dlc><header><generator><app>` + b64("Test Generator") + `</app></generator>`)
 	b.WriteString(`<dlcxmlversion>` + b64("20_02_2008") + `</dlcxmlversion></header><content>`)
 	names := make([]string, 0, len(packages))
 	for n := range packages {
@@ -181,7 +181,7 @@ func TestOpenDLCReadsPlainAndDoubleEncodedURLs(t *testing.T) {
 	}
 }
 
-func TestADLCThatDoesNotOpenGoesToTheBackendWithTheReason(t *testing.T) {
+func TestADLCThatDoesNotOpenSaysWhy(t *testing.T) {
 	xml := dlcXMLDoc(map[string][]string{"p": {"https://hoster.example/file/a"}})
 	tests := []struct {
 		name    string
@@ -224,8 +224,8 @@ func TestADLCThatDoesNotOpenGoesToTheBackendWithTheReason(t *testing.T) {
 				body = tt.file
 			}
 			links, err := Open(context.Background(), "film.dlc", sealDLC(t, body, pkcs7))
-			if !errors.Is(err, ErrNeedsBackend) {
-				t.Fatalf("Open = %v, %v; want ErrNeedsBackend", links, err)
+			if !errors.Is(err, ErrCannotOpen) {
+				t.Fatalf("Open = %v, %v; want ErrCannotOpen", links, err)
 			}
 			if !strings.Contains(err.Error(), tt.want) {
 				t.Errorf("reason %q does not mention %q", err, tt.want)
@@ -243,8 +243,8 @@ func TestADLCServiceThatHangsIsGivenUp(t *testing.T) {
 	defer cancel()
 	file := sealDLC(t, dlcXMLDoc(map[string][]string{"p": {"https://hoster.example/a"}}), pkcs7)
 	_, err := Open(ctx, "slow.dlc", file)
-	if !errors.Is(err, ErrNeedsBackend) {
-		t.Fatalf("Open = %v, want ErrNeedsBackend", err)
+	if !errors.Is(err, ErrCannotOpen) {
+		t.Fatalf("Open = %v, want ErrCannotOpen", err)
 	}
 	if strings.Contains(err.Error(), tail) || strings.Contains(err.Error(), "data=") {
 		t.Errorf("the reason %q carries the request address and with it the DLC's key block", err)
@@ -254,14 +254,14 @@ func TestADLCServiceThatHangsIsGivenUp(t *testing.T) {
 	}
 }
 
-func TestABuildWithoutTheKeyLeavesADLCToTheBackend(t *testing.T) {
+func TestABuildWithoutTheKeyCannotOpenADLC(t *testing.T) {
 	stub := useDLCService(t, "", "", answer(sealedKey(t, testAppAES, testAppIV)))
 	if CanOpenDLC() {
 		t.Fatal("CanOpenDLC with no key")
 	}
 	_, err := Open(context.Background(), "film.dlc", sealDLC(t, dlcXMLDoc(map[string][]string{"p": {"https://hoster.example/a"}}), pkcs7))
-	if !errors.Is(err, ErrNeedsBackend) || !errors.Is(err, errNoDLCKey) {
-		t.Fatalf("Open = %v, want ErrNeedsBackend for want of a key", err)
+	if !errors.Is(err, ErrCannotOpen) || !errors.Is(err, ErrNoDLCKey) {
+		t.Fatalf("Open = %v, want ErrCannotOpen for want of a key", err)
 	}
 	if n := stub.calls.Load(); n != 0 {
 		t.Errorf("the service was asked %d times without a key to read its answer", n)
@@ -270,7 +270,7 @@ func TestABuildWithoutTheKeyLeavesADLCToTheBackend(t *testing.T) {
 
 func TestOpenKeepsTheChecksOfLinks(t *testing.T) {
 	stub := useDLCService(t, testAppAES, testAppIV, answer(sealedKey(t, testAppAES, testAppIV)))
-	if _, err := Open(context.Background(), "film.dlc", []byte("<html>404 not found</html>")); err == nil || errors.Is(err, ErrNeedsBackend) {
+	if _, err := Open(context.Background(), "film.dlc", []byte("<html>404 not found</html>")); err == nil || errors.Is(err, ErrCannotOpen) {
 		t.Errorf("a broken .dlc gave %v, want the ValidateDLC refusal", err)
 	}
 	got, err := Open(context.Background(), "list.txt", []byte("https://example.com/a"))
@@ -292,10 +292,10 @@ func TestDecodeLoose(t *testing.T) {
 }
 
 // TestDLCContentsKeepsEachFilesNameAndSize: a file's <filename> and <size>
-// reach the link they belong to, base64 as JDownloader writes them, and a
+// reach the link they belong to, base64 as the format writes them, and a
 // file that carries neither leaves both empty instead of borrowing another's.
 func TestDLCContentsKeepsEachFilesNameAndSize(t *testing.T) {
-	doc := `<dlc><header><generator><app>` + b64("JDownloader") + `</app></generator></header><content>` +
+	doc := `<dlc><header><generator><app>` + b64("Test Generator") + `</app></generator></header><content>` +
 		`<package name="` + b64("My Package") + `">` +
 		`<file><url>` + b64("https://k2s.cc/file/abc123/") + `</url>` +
 		`<filename>` + b64("[Tag] some_file.part1.rar") + `</filename><size>` + b64("1073741824") + `</size></file>` +
@@ -319,7 +319,7 @@ func TestDLCContentsKeepsEachFilesNameAndSize(t *testing.T) {
 }
 
 // TestDLCContentsReadsAPlainOldDLC: the first DLCs wrote their values as plain
-// text with no <dlc> root, and JDownloader's "n.A." is no package name.
+// text with no <dlc> root, and the writers' "n.A." is no package name.
 func TestDLCContentsReadsAPlainOldDLC(t *testing.T) {
 	doc := `<header></header><content><package name="n.A.">` +
 		`<file><url>https://k2s.cc/file/old999/</url><filename>old file.mkv</filename><size>2048</size></file>` +
@@ -367,10 +367,10 @@ func TestReadGivesTheLinksOfEveryOtherFormat(t *testing.T) {
 func TestReadSaysWhyADLCDoesNotOpen(t *testing.T) {
 	useDLCService(t, testAppAES, testAppIV, func(w http.ResponseWriter, _ *http.Request) { http.Error(w, "down", http.StatusBadGateway) })
 	_, err := Read(context.Background(), "film.dlc", sealDLC(t, dlcXMLDoc(map[string][]string{"p": {"https://hoster.example/a"}}), pkcs7))
-	if !errors.Is(err, ErrNeedsBackend) || !strings.Contains(err.Error(), "502") {
-		t.Fatalf("Read = %v, want ErrNeedsBackend with the service's answer", err)
+	if !errors.Is(err, ErrCannotOpen) || !strings.Contains(err.Error(), "502") {
+		t.Fatalf("Read = %v, want ErrCannotOpen with the service's answer", err)
 	}
-	if strings.Contains(err.Error(), "JDownloader") {
-		t.Errorf("the reason %q sends the person to JDownloader", err)
+	if strings.Contains(err.Error(), "backend") {
+		t.Errorf("the reason %q sends the person to a backend there is not", err)
 	}
 }

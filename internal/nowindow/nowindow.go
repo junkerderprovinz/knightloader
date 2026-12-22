@@ -1,7 +1,7 @@
 // Package nowindow keeps the programs KnightLoader starts from opening a
 // console window. The desktop app is a GUI program without a console of its
 // own, so Windows would give every console program it starts a window, and
-// java, yt-dlp or a batch file would each flash one open.
+// yt-dlp, ffmpeg or a batch file would each flash one open.
 package nowindow
 
 import (

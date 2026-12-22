@@ -14,8 +14,8 @@ import (
 	"github.com/junkerderprovinz/knightloader/internal/settings"
 )
 
-// elsewhereResolver stands for backends that fetch outside this process (JD,
-// TorBox, yt-dlp) and name the file themselves.
+// elsewhereResolver stands for backends that fetch outside this process
+// (TorBox, yt-dlp) and name the file themselves.
 type elsewhereResolver struct{}
 
 func (elsewhereResolver) Info() resolver.Info { return resolver.Info{ID: "elsewhere", Prio: 90} }

@@ -51,6 +51,9 @@ var groupRoutes = map[string]bool{
 	// How this instance is doing, which every member of a fortress may read.
 	"/api/fortress/v1/status": true,
 	"/api/fortress/v1/log":    true,
+	// The bug report, which the phone saves together with its own facts.
+	// A limit below keeps it from the other members.
+	"GET /api/diagnostics/bundle": true,
 
 	// Adding links. A folder outside the download folders is refused below.
 	// The extension's video menu first asks what a video offers, and the
@@ -202,6 +205,11 @@ var groupRoutes = map[string]bool{
 // member may do. Each reports whether the call stays within it; body is the
 // request body, already read.
 var groupLimits = map[string]func(a *app.App, r *http.Request, body []byte) bool{
+	// The bug report carries the log and the settings, which a phone of the
+	// owner's may read and another instance may not.
+	"GET /api/diagnostics/bundle": func(_ *app.App, r *http.Request, _ []byte) bool {
+		return fromPhone(r)
+	},
 	// Where files land on the host is configuration, so a member picks only
 	// among the folders the owner set up.
 	"POST /api/links":         insideDownloadFolders,

@@ -16,6 +16,7 @@ import (
 	"time"
 
 	"github.com/junkerderprovinz/knightloader/internal/app"
+	"github.com/junkerderprovinz/knightloader/internal/captcha"
 	"github.com/junkerderprovinz/knightloader/internal/federation"
 	"github.com/junkerderprovinz/knightloader/internal/settings"
 	"github.com/junkerderprovinz/parleyport/kit/member"
@@ -387,12 +388,13 @@ func TestABodylessRelayCallDoesNotPanic(t *testing.T) {
 }
 
 // TestTheAppCanAnswerCaptchasOverTheRelay drives the captcha calls a phone
-// joined with the phrase makes through the relay, against a JD holding one
-// hCaptcha, and checks that no other route under /api/captcha is forwarded.
+// joined with the phrase makes through the relay, with one hCaptcha pending,
+// and checks that no other route under /api/captcha is forwarded.
 func TestTheAppCanAnswerCaptchasOverTheRelay(t *testing.T) {
-	jd, solvedWith := fakeJDWithHCaptcha(t)
-	t.Setenv("KL_JD", jd.URL)
 	a := testApp(t)
+	if _, err := a.CreateTestCaptcha(captcha.VendorHCaptcha, false); err != nil {
+		t.Fatal(err)
+	}
 	serve := asMember(t, a)
 	// With a password set, a call the relay did not vouch for is a 401.
 	setPassword(t, a, "a-good-password")
@@ -406,7 +408,7 @@ func TestTheAppCanAnswerCaptchasOverTheRelay(t *testing.T) {
 	status, body := call(http.MethodPost, "/api/captcha/refresh", `{}`)
 	var refreshed []listed
 	if status != http.StatusOK || json.Unmarshal(body, &refreshed) != nil || len(refreshed) != 1 {
-		t.Fatalf("POST /api/captcha/refresh = %d (%s), want the one challenge JD holds", status, body)
+		t.Fatalf("POST /api/captcha/refresh = %d (%s), want the one pending challenge", status, body)
 	}
 	id := refreshed[0].ID
 
@@ -421,9 +423,9 @@ func TestTheAppCanAnswerCaptchasOverTheRelay(t *testing.T) {
 	// load and taking that back.
 	status, body = call(http.MethodGet, "/api/captcha/"+id+"/widget/phone?lang=de", "")
 	var page phoneWidgetPage
-	if status != http.StatusOK || json.Unmarshal(body, &page) != nil || page.BaseURL != "https://hoster.example/file" ||
+	if status != http.StatusOK || json.Unmarshal(body, &page) != nil || page.BaseURL != captcha.TestPage ||
 		!strings.Contains(page.HTML, "https://js.hcaptcha.com/1/api.js") {
-		t.Errorf("GET /api/captcha/%s/widget/phone = %d (%s), want hCaptcha's page and the hoster's address", id, status, body)
+		t.Errorf("GET /api/captcha/%s/widget/phone = %d (%s), want hCaptcha's page and the captcha's address", id, status, body)
 	}
 	for _, method := range []string{http.MethodPost, http.MethodDelete} {
 		if status, body := call(method, "/api/captcha/"+id+"/unanswerable/phone", `{}`); status != http.StatusNoContent {
@@ -431,26 +433,15 @@ func TestTheAppCanAnswerCaptchasOverTheRelay(t *testing.T) {
 		}
 	}
 
-	status, body = call(http.MethodPost, "/api/captcha/"+id+"/answer", `{"text":"a-token"}`)
+	status, body = call(http.MethodPost, "/api/captcha/"+id+"/answer", `{"text":"10000000-aaaa-bbbb-cccc-000000000001"}`)
 	var answered struct {
 		StillValid bool `json:"stillValid"`
 	}
 	if status != http.StatusOK || json.Unmarshal(body, &answered) != nil || !answered.StillValid {
 		t.Errorf("POST /api/captcha/%s/answer = %d (%s), want 200 and stillValid", id, status, body)
 	}
-	if len(solvedWith()) == 0 {
-		t.Error("the answer never reached JD")
-	}
-
 	if status, body := call(http.MethodPost, "/api/captcha/"+id+"/skip", `{"scope":"skip-once"}`); status != http.StatusNoContent {
 		t.Errorf("POST /api/captcha/%s/skip = %d (%s), want 204", id, status, body)
-	}
-
-	// An escaped slash keeps the id one segment, so the call reaches the skip
-	// route whole and it is JD's id check that turns it down.
-	if status, body := call(http.MethodPost, "/api/captcha/7%2F8/skip", `{"scope":"skip-once"}`); status != http.StatusBadRequest ||
-		!bytes.Contains(body, []byte(`"7/8"`)) {
-		t.Errorf("POST /api/captcha/7%%2F8/skip = %d (%s), want the skip route's 400 about id 7/8", status, body)
 	}
 
 	for _, c := range []struct{ method, path string }{

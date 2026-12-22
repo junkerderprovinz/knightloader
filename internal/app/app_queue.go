@@ -734,7 +734,7 @@ func listGroup(t *core.Task) string {
 	return t.Name
 }
 
-// The seven priorities, JDownloader's set. Priority only orders the wait queue:
+// The seven priorities. Priority only orders the wait queue:
 // no backend reads it, it buys no bandwidth, and the highest priority still
 // waits for a free slot.
 const (
@@ -1185,8 +1185,8 @@ func (a *App) SetStopMark(id string) {
 //     or each stopped task's freed slot would be refilled at once;
 //   - the ids are copied out, since StopBack takes a.mu and completion events
 //     write a.active from backend goroutines;
-//   - the backends are told last, outside the lock, since stopping a JD or
-//     debrid task goes over the network.
+//   - the backends are told last, outside the lock, since stopping a debrid
+//     task goes over the network.
 //
 // It returns the ids it stopped.
 func (a *App) StopAll() []string {
@@ -1259,8 +1259,8 @@ func (a *App) StopCost() StopCost {
 // not an eighth priority; a forced link must never wait behind a high-priority
 // package.
 //
-// On a stopped queue the selection starts all the same and nothing else does,
-// as JDownloader's forced start works: the master switch is a decision about
+// On a stopped queue the selection starts all the same and nothing else does:
+// the master switch is a decision about
 // the whole box and stays where it is (see App.startNow). Staged links go
 // through StartTasks, where the collector's rules apply. How the flag counts
 // against the limits once the download runs is said where dispatchLocked
@@ -1453,13 +1453,9 @@ func (a *App) applySchedule(st schedule.State) {
 	// at boot, where this is the first dispatch.
 	a.dispatchLocked()
 	a.mu.Unlock()
-	// applyBudget shares the limit in force between the three meters
+	// applyBudget shares the limit in force between the meters
 	// (app_budget.go), which is why it was recorded above first.
 	a.applyBudget()
-	// JD is told over the network, so off this goroutine; a.spawn so Close
-	// waits for it, since it reads a.jd. The limit in force, so JD honours quiet
-	// mode without waiting for the next budget tick.
-	a.spawn(func() { a.pushJDSpeedLimit(limit) })
 	if quietChanged {
 		if err := a.pushTorrentConfig(); err != nil {
 			log.Printf("quiet mode's upload limit not applied: %v", err)

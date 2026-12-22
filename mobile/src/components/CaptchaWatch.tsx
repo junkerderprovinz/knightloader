@@ -26,7 +26,7 @@ export interface CaptchaWatchState {
   error: unknown;
   /** Pulls the list now, for a screen that has just answered or skipped one. */
   reload: () => Promise<void>;
-  /** Has the instance ask JD right away, then pulls the list. */
+  /** Has the instance look for captchas right away, then pulls the list. */
   refresh: () => Promise<void>;
   /** Runs an answer or a skip of challenge `id`. Its card then leaves without
    *  the banner saying it went elsewhere, unless the call fails. */

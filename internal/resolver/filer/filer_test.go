@@ -326,7 +326,7 @@ func TestAMissingFileFailsAsGoneBeforeTheLoginIsAsked(t *testing.T) {
 	}
 }
 
-func TestAnAnswerTheClientCannotPlaceGivesTheLoginAndTheDownloadToJDownloader(t *testing.T) {
+func TestAnAnswerTheClientCannotPlaceFailsTheDownload(t *testing.T) {
 	srv := newServer(t, premium())
 	link := srv.Add(fileID, filertest.File{Name: "a.bin", Body: make([]byte, 4096)})
 	srv.Fail("dl", http.StatusForbidden, 403, "something the API never said before")
@@ -334,11 +334,11 @@ func TestAnAnswerTheClientCannotPlaceGivesTheLoginAndTheDownloadToJDownloader(t 
 	b.SetLogin(email, password)
 
 	b.Download("t1", link, nil, 1)
-	if u := awaitSettled(t, ups); !u.Unsupported || u.Takeover != "filer.net" {
-		t.Errorf("settled as %+v, want the download handed on with filer.net named", u)
+	if u := awaitSettled(t, ups); u.Unsupported || u.Reason != core.ReasonUnknown {
+		t.Errorf("settled as %+v, want a plain failure", u)
 	}
-	if !b.Status().Handed || b.Ready() {
-		t.Error("the login stayed with KnightLoader")
+	if !b.Ready() {
+		t.Error("one answer the client cannot place took the login out of routing")
 	}
 }
 

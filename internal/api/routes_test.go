@@ -95,8 +95,6 @@ func TestOnlyTheseRoutesAreOpen(t *testing.T) {
 	t.Parallel()
 	want := map[string]string{
 		"GET /api/health": "a container orchestrator has to be able to probe a locked instance",
-		"GET /api/containers/relay/{token}": "the fetch comes from the JD backend on another host, " +
-			"with no session; the unguessable single-use token in the path is the credential",
 		"GET /api/sabnzbd/api": "Sonarr and Radarr send their credential as ?apikey=, which the session " +
 			"guard knows nothing about, so a guarded route would answer 401 to every call. The route " +
 			"checks that key against this instance's own API tokens itself, on every request and on " +
@@ -172,7 +170,6 @@ func TestSessionGuardCoversWildcardRoutes(t *testing.T) {
 		path string
 		open bool
 	}{
-		{"/api/containers/relay/abc123", true},
 		{"/api/containers", false},
 		{"/api/qbittorrent/api/v2/torrents/info", true},
 		{"/api/qbittorrent/api/v2", false},

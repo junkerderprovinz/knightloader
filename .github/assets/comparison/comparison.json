@@ -1,6 +1,6 @@
 {
   "repo": "junkerderprovinz/knightloader",
-  "alt": "KnightLoader compared with JDownloader 2, pyLoad, rdt-client and fastRSS on 27 points. It has 25 of them and reaches file hosters and premium logins through a debrid service or JDownloader. JDownloader 2 comes closest with 16, then pyLoad with 9. The same table follows as text.",
+  "alt": "KnightLoader compared with JDownloader 2, pyLoad, rdt-client and fastRSS on 27 points. It has 25 of them and reaches the remaining file hosters and premium logins through a debrid service. JDownloader 2 comes closest with 16, then pyLoad with 9. The same table follows as text.",
   "note": "Every cell about another program comes from its own documentation, source code or forum as of late 2026. If one has changed, please open an issue.",
   "legend": {
     "yes": "yes",
@@ -189,7 +189,7 @@
       "values": [
         {
           "mark": "partly",
-          "note": "Some hosters directly, the rest through a debrid service or the built-in JDownloader."
+          "note": "Some hosters directly, the rest through a debrid service."
         },
         "yes",
         "yes",
@@ -205,7 +205,7 @@
       "values": [
         {
           "mark": "partly",
-          "note": "A few hosters sign in directly, the rest through the built-in JDownloader."
+          "note": "A few hosters sign in directly, the rest through a debrid service."
         },
         "yes",
         "yes",

@@ -149,17 +149,17 @@ func TestAnEnabledCopyIsNoFurtherSource(t *testing.T) {
 	}
 }
 
-// JD and yt-dlp fetch for themselves, so there is no link of theirs to stand
-// further ones beside.
-func TestATaskJDFetchesAsksForNoFurtherSource(t *testing.T) {
+// yt-dlp fetches for itself, so there is no link of theirs to stand further
+// ones beside.
+func TestATaskYtdlpFetchesAsksForNoFurtherSource(t *testing.T) {
 	a := multiSourceApp(t, true)
 	second := wireSlot(a, "two", "https://cdn2.example/second")
-	task := &core.Task{ID: "1", URL: "https://hoster.example/file/abc", Resolver: "jd"}
+	task := &core.Task{ID: "1", URL: "https://hoster.example/file/abc", Resolver: "ytdlp"}
 
 	if got := sourcesOf(a, task); got != nil {
 		t.Fatalf("sources = %v, want none", got)
 	}
 	if second.Load() != 0 {
-		t.Error("an account unlocked a link JD is fetching")
+		t.Error("an account unlocked a link yt-dlp is fetching")
 	}
 }

@@ -68,8 +68,8 @@ async function reported(ctx: CommandContext, send: () => Promise<unknown>): Prom
 // Clean-up always runs on this instance, so it is not offered over a peer's list.
 const cleansFinished = (ctx: CommandContext) => ctx.instance === '' && !!ctx.cleanup.classes?.includes('finished');
 
-// The move shortcuts are JDownloader 2's own (Alt+Home, Alt+Up, Alt+Down,
-// Alt+End in PackageControllerTable), and mod+F is its "Find".
+// The move shortcuts are the ones desktop download managers use (Alt+Home,
+// Alt+Up, Alt+Down, Alt+End), and mod+F is "Find".
 export const downloadsCommands: Command[] = [
   {
     id: 'downloads.pauseAll',

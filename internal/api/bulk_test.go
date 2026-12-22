@@ -366,8 +366,7 @@ func TestTextContainerIsStagedDirectly(t *testing.T) {
 }
 
 // TestEncryptedContainerRefusesWithTheReason: a .dlc needs a key issued to
-// registered clients, so with no JD backend configured the answer has to name
-// that. "Unsupported file" would send somebody looking for a corrupt download
+// registered clients, so a build without one has to say so. "Unsupported file" would send somebody looking for a corrupt download
 // that is not corrupt.
 func TestEncryptedContainerRefusesWithTheReason(t *testing.T) {
 	t.Parallel()
@@ -380,10 +379,10 @@ func TestEncryptedContainerRefusesWithTheReason(t *testing.T) {
 	// download from a file that needs a key.
 	dlc := []byte(strings.Repeat("QUJD", 122))
 	code, body := uploadContainer(t, srv.URL, "release.dlc", dlc)
-	if code != http.StatusServiceUnavailable {
-		t.Fatalf("an encrypted container with no backend = %d, want 503: %s", code, body)
+	if code != http.StatusUnprocessableEntity {
+		t.Fatalf("a DLC this build has no key for = %d, want 422: %s", code, body)
 	}
-	if !strings.Contains(string(body), "JDownloader") {
+	if !strings.Contains(string(body), "DLC key") || !strings.Contains(string(body), "containerUnreadable") {
 		t.Errorf("the refusal does not name what is missing: %s", body)
 	}
 }

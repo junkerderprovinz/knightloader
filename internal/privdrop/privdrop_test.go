@@ -161,7 +161,7 @@ func TestAMountPointInsideTheFolderDoesNotCountAsContent(t *testing.T) {
 
 func TestAFolderThatIsNotAMountPointCountsAsContent(t *testing.T) {
 	data := t.TempDir()
-	if err := os.Mkdir(filepath.Join(data, "jd"), 0o755); err != nil {
+	if err := os.Mkdir(filepath.Join(data, "cache"), 0o755); err != nil {
 		t.Fatal(err)
 	}
 	if empty, _ := emptyBesides(data, map[string]bool{}); empty {

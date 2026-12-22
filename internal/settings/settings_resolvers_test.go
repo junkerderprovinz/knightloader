@@ -79,9 +79,9 @@ func TestYtdlpOptionsCarryNoSecretRedactedIsAPlainCopy(t *testing.T) {
 // the key for a service they had ranked, see ResolverOrder in settings.go.
 func TestResolverOrderIsCleanedNotWhitelisted(t *testing.T) {
 	got := sanitizeResolvers(Settings{
-		ResolverOrder: []string{" TorBox ", "jd", "torbox", "", "   ", "a-service-this-build-never-heard-of"},
+		ResolverOrder: []string{" TorBox ", "alldebrid", "torbox", "", "   ", "a-service-this-build-never-heard-of"},
 	}).ResolverOrder
-	want := []string{"torbox", "jd", "a-service-this-build-never-heard-of"}
+	want := []string{"torbox", "alldebrid", "a-service-this-build-never-heard-of"}
 	if !reflect.DeepEqual(got, want) {
 		t.Errorf("ResolverOrder = %v, want %v (trimmed and lower-cased, repeat collapsed, blanks dropped, unknown id kept)", got, want)
 	}

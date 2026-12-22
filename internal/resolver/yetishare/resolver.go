@@ -11,11 +11,9 @@ import (
 )
 
 const (
-	// prio is that of a premium login in JDownloader (jd.ActiveLoginPrio),
-	// which this login replaces, above every debrid service.
+	// prio ranks a premium login above every debrid service.
 	prio = 60
-	// freePrio puts the free client below every debrid service (43 and up)
-	// and above JDownloader's own free mode (41).
+	// freePrio puts the free client below every debrid service (43 and up).
 	freePrio = 42
 )
 

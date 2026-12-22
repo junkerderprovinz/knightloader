@@ -208,7 +208,6 @@ jobs:
             # change to one of them can break the rewrite.
             pins:
               - 'scripts/pins/**'
-              - 'internal/jre/jre.go'
               - 'Dockerfile'
               - 'desktop/unrar.json'
               - '.github/workflows/ci.yml'
@@ -981,6 +980,9 @@ jobs:
 
       - name: A tap in a window reaches its button while the keyboard is up
         run: node check-keyboard-taps.mjs
+
+      - name: A native module without its Gradle file stops the build
+        run: node check-native-builds.mjs
 
   # Compiles and tests the desktop module on every relevant push, since
   # desktop.yml only runs for releases. Packaging stays in desktop.yml. gtk3 is

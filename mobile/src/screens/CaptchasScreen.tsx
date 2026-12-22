@@ -17,7 +17,7 @@ import { TYPE } from '../theme/tokens';
  * Every captcha waiting on the active connection, nearest deadline first, each
  * answered in its own card. The list is CaptchaWatch's, so this screen and the
  * banner never disagree about what is waiting; pulling the list down has the
- * instance ask JD at once.
+ * instance look again at once.
  */
 export default function CaptchasScreen({
   conn,

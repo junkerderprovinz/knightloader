@@ -111,3 +111,11 @@ it('keeps both files from the button under the two sides', async () => {
 
   expect(fetch).toHaveBeenCalledWith('/api/tasks/t1/conflict', expect.objectContaining({ body: '{"keep":"both"}' }));
 });
+
+it('says the size of a download the hoster has not told yet is not known, and marks no difference in it', () => {
+  show({ ...waiting, size: 0 } as Task, inTheWay);
+
+  const size = side('right').querySelector('.glim-conflict-unknown');
+  expect(size?.textContent).toBe('Not known yet');
+  expect(side('left').querySelectorAll('mark')).toHaveLength(1);
+});

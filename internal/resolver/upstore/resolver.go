@@ -1,7 +1,7 @@
-// Package upstore downloads Upstore links itself, so they need no
-// JDownloader: on the user's own premium login, and for free with the
-// hCaptcha and the countdown the site puts in front of a free download. The
-// link collector gets the name, size and state of a file from its page.
+// Package upstore downloads Upstore links itself: on the user's own premium
+// login, and for free with the hCaptcha and the countdown the site puts in
+// front of a free download. The link collector gets the name, size and state of
+// a file from its page.
 //
 // Upstore has no API. The calls follow its pages as a browser goes through
 // them, and the login, the account page and the premium download follow
@@ -27,8 +27,7 @@ const ResolverID = "upstore"
 // login is stored under.
 const Site = "upstore.net"
 
-// prio is that of a premium login in JDownloader (jd.ActiveLoginPrio), which
-// this login replaces, above every debrid service.
+// prio ranks a premium login above every debrid service.
 const prio = 60
 
 var idPattern = regexp.MustCompile(`^[A-Za-z0-9]{2,}$`)

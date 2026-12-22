@@ -47,8 +47,7 @@ func NewRapids(user, pass string) *Rapids {
 func (*Rapids) ID() string    { return "rapids" }
 func (*Rapids) Label() string { return "Rapids.pl" }
 
-// rapidsTokenLife is how long a token is used before the next login, as
-// JDownloader renews it.
+// rapidsTokenLife is how long a token is used before the next login.
 const rapidsTokenLife = 45 * time.Minute
 
 // rapidsRefusal is an answer with an HTTP error status.
@@ -215,8 +214,7 @@ func (r *Rapids) Hosts(ctx context.Context) (map[string]bool, error) {
 	return set, nil
 }
 
-// HostLimit satisfies HostLimiter with one connection for every host, as
-// JDownloader downloads from Rapids.
+// HostLimit satisfies HostLimiter with one connection for every host.
 func (*Rapids) HostLimit(string) int { return 1 }
 
 // The states /files/check-and-add reports for a file on Rapids' server.
@@ -226,8 +224,8 @@ const (
 )
 
 // Unlock posts the link to /files/check-and-add until the file on Rapids'
-// server is ready. Posting it again asks about the same file rather than
-// adding it twice, which is how JDownloader waits for it.
+// server is ready. Posting it again asks about the same file rather than adding
+// it twice.
 func (r *Rapids) Unlock(ctx context.Context, link string) (Direct, error) {
 	giveUp := time.Now().Add(r.pollFor)
 	for {
@@ -269,8 +267,8 @@ func (r *Rapids) Unlock(ctx context.Context, link string) (Direct, error) {
 	}
 }
 
-// Account reads /users. JDownloader takes the account as premium when it
-// reports its transfer in bytes; the transfer left is all it reports.
+// Account reads /users. The account is premium when it reports its transfer in
+// bytes; the transfer left is all it reports.
 func (r *Rapids) Account(ctx context.Context) (AccountInfo, error) {
 	var got struct {
 		Transfer json.RawMessage `json:"transfer"`

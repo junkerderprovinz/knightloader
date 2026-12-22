@@ -458,7 +458,6 @@ func TestClipWatchLeasesWithThePeerItSendsTo(t *testing.T) {
 
 func newClipApp(t *testing.T) *app.App {
 	t.Helper()
-	t.Setenv("KL_JD", "")
 	a, err := app.New(t.TempDir())
 	if err != nil {
 		t.Fatal(err)

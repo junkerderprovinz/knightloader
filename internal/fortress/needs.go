@@ -298,8 +298,8 @@ func titleOf(group []*core.Task) string {
 	return t.URL
 }
 
-// snake writes a remedy id such as "jd.notWired" the way the contract spells
-// codes, "jd.not_wired".
+// snake writes a remedy id such as "relay.notSetUp" the way the contract spells
+// codes, "relay.not_set_up".
 func snake(id string) string {
 	var b strings.Builder
 	for _, r := range id {

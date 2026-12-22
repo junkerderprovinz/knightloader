@@ -109,12 +109,6 @@ export function testNotice(challenge: CaptchaChallenge, test: CaptchaTestResult 
   return { kind: test.correct ? 'testRight' : 'testWrong', challenge, test };
 }
 
-/** Whether the card offers to stop asking for the hoster or everywhere. A test
- *  captcha has no hoster behind it, so either would only skip it. */
-export function offersToStopAsking(challenge: CaptchaChallenge): boolean {
-  return !challenge.test;
-}
-
 /**
  * The one thing worth a banner after a look at an instance, or null. A new
  * captcha comes first, since it asks for something. While the list is on
@@ -142,8 +136,7 @@ export interface ClickPoint {
 /**
  * The answer to a click challenge, in the picture's own pixels.
  *
- * JD takes ClickedPoint {x, y} for one point and MultiClickedPoint
- * {x: [], y: []} for several. The challenge does not say which it wants, so the
+ * The server takes {x, y} for one point and {x: [], y: []} for several. The challenge does not say which it wants, so the
  * number of points decides.
  */
 export function clickAnswer(points: ClickPoint[], width: number, height: number): string {

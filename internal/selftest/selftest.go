@@ -1,5 +1,5 @@
 // Package selftest is the vocabulary one instance uses to describe itself to
-// its own operator: seven checks, each answered with a typed status, a stable
+// its own operator: six checks, each answered with a typed status, a stable
 // code, the substitutions that code's sentence needs, and, where somebody else
 // did the talking, that other side's own untranslated words.
 //
@@ -12,7 +12,7 @@
 // import it for an unrelated reason.
 //
 // The checks themselves are not here. Every one of them needs the App: the
-// credentials, the folders, the JD address, the relay's live socket. So the
+// credentials, the folders, the yt-dlp binary, the relay's live socket. So the
 // runner lives in internal/app/app_selftest.go and this package never learns
 // what an account is, the split internal/portmap and internal/proxycfg keep.
 //
@@ -33,8 +33,8 @@ import "time"
 // keeps between "this platform cannot be asked" and "zero bytes free":
 //
 //   - skipped: there is nothing configured here to check. The relay is
-//     switched off; no debrid account exists; JD provisioning was opted out
-//     of. Nothing is wrong and nothing needs doing.
+//     switched off; no debrid account exists. Nothing is wrong and nothing
+//     needs doing.
 //   - unknown: it is configured and this build cannot find out. The torrent
 //     port is set and only a machine outside this network could say whether it
 //     is reachable; the platform has no way to measure a volume. Something
@@ -53,8 +53,8 @@ const (
 	// yt-dlp two months old, a download folder that does not exist yet, a
 	// relay that is retrying. Worth a look, not worth an alarm.
 	StatusWarn Status = "warn"
-	// StatusFail is something that is not working now: a sidecar that will
-	// not answer, a folder this process cannot write into, a login the
+	// StatusFail is something that is not working now: a yt-dlp that will
+	// not run, a folder this process cannot write into, a login the
 	// provider refused.
 	StatusFail Status = "fail"
 	// StatusSkipped is "nothing is configured here". See the type's comment
@@ -64,14 +64,11 @@ const (
 	StatusUnknown Status = "unknown"
 )
 
-// The seven check ids. They are stable strings rather than an enum because
+// The six check ids. They are stable strings rather than an enum because
 // they cross the wire into a browser and back into a translation catalogue,
 // and because Run.Planned is a list of them that the page draws as pending
 // rows before a single result has landed.
 const (
-	// CheckJD is the headless JDownloader sidecar: configured, reachable,
-	// which revision.
-	CheckJD = "jd"
 	// CheckYtdlp is the yt-dlp binary: present, which version, how old.
 	CheckYtdlp = "ytdlp"
 	// CheckFolders is the download and working folders: there, writable, how
@@ -95,14 +92,13 @@ const (
 	CheckTorrentPort = "torrentPort"
 )
 
-// Order is the order the seven are reported in, and it is the order the page
-// draws them: the two resolvers that a download actually depends on first,
+// Order is the order the six are reported in, and it is the order the page
+// draws them: the resolver that a download actually depends on first,
 // then the disk, then the credentials, then the three that are configuration
 // rather than machinery. Run.Planned is filled from this, so a check added
 // later appears in every pending list without the browser being taught about
 // it.
 var Order = []string{
-	CheckJD,
 	CheckYtdlp,
 	CheckFolders,
 	CheckAccounts,
@@ -157,7 +153,7 @@ type Run struct {
 	// omitempty has never done anything to one.
 	FinishedAt time.Time `json:"finishedAt,omitzero"`
 	// Planned is every check id this sweep will report, in Order. It is sent
-	// with the first answer so the page can draw all seven rows as pending at
+	// with the first answer so the page can draw all six rows as pending at
 	// once: otherwise the list grows from nothing and the reader cannot tell
 	// a check that has not run yet from one that is not part of this build.
 	Planned []string `json:"planned"`

@@ -11,7 +11,6 @@ import (
 	"testing"
 	"time"
 
-	"github.com/junkerderprovinz/knightloader/internal/resolver"
 	"github.com/junkerderprovinz/knightloader/internal/resolver/torrent"
 	"github.com/junkerderprovinz/knightloader/internal/testenv"
 	"github.com/junkerderprovinz/knightloader/internal/usenet"
@@ -57,27 +56,6 @@ func (*readyService) Link(context.Context, string, string) (string, error) {
 	return "https://cdn.example/show.s01e01.mkv", nil
 }
 func (*readyService) Delete(context.Context, string) error { return nil }
-
-// containerJD records any container it is handed, which a dropped one
-// never is.
-type containerJD struct {
-	mu   sync.Mutex
-	data []byte
-}
-
-func (*containerJD) Download(string, string, map[string]string, int) {}
-func (*containerJD) Pause(string)                                    {}
-func (*containerJD) Resume(string)                                   {}
-func (*containerJD) Remove(string, bool)                             {}
-func (*containerJD) AddContainer(context.Context, string, string, time.Duration) ([]resolver.Result, error) {
-	return nil, errors.New("a dropped container is not fetched from an address")
-}
-func (j *containerJD) AddContainerFile(_ context.Context, _ string, data []byte, _ string, _ time.Duration) ([]resolver.Result, error) {
-	j.mu.Lock()
-	defer j.mu.Unlock()
-	j.data = data
-	return []resolver.Result{{DirectURL: "https://host.example/opened.bin", Name: "opened.bin", Size: 5}}, nil
-}
 
 func TestADroppedTorrentIsStagedWithEveryFile(t *testing.T) {
 	a := newCrawlApp(t, false)
@@ -160,42 +138,26 @@ func TestADroppedNZBWithoutAnAccountIsReadForLinks(t *testing.T) {
 	}
 }
 
-func withContainerJD(a *App) *containerJD {
-	jd := &containerJD{}
-	a.bmu.Lock()
-	a.jd = jd
-	a.bmu.Unlock()
-	return jd
-}
-
 func TestADroppedContainerThatDoesNotOpenHereStaysInTheFolder(t *testing.T) {
 	a := newCrawlApp(t, false)
-	withContainerJD(a)
 	for name, data := range map[string]string{
 		"Links.ccf": "encrypted bytes",
 		// A build without the DLC key cannot open one.
 		"Links.dlc": strings.Repeat("QUJD", 30),
 	} {
 		err := a.checkWatchJob(watch.Job{File: &watch.File{Name: name, Data: []byte(data)}})
-		if err == nil || strings.Contains(err.Error(), "JDownloader") {
+		if err == nil {
 			t.Errorf("%s: err = %v, want the file refused with the reason", name, err)
 		}
 	}
 }
 
-func TestADroppedContainerNeverGoesToJD(t *testing.T) {
+func TestADroppedContainerThatDoesNotOpenIsListedAsSkipped(t *testing.T) {
 	a := newCrawlApp(t, false)
-	jd := withContainerJD(a)
 
 	a.stageWatchJob(watch.Job{File: &watch.File{Name: "Links.CCF", Data: []byte("encrypted bytes")}, Package: "Links"})
-	jd.mu.Lock()
-	handed := jd.data
-	jd.mu.Unlock()
-	if handed != nil {
-		t.Errorf("JD was handed %q", handed)
-	}
 	skipped := a.SkippedLinks()
-	if len(skipped) != 1 || skipped[0].Kind != "container" || strings.Contains(skipped[0].Reason, "JDownloader") {
+	if len(skipped) != 1 || skipped[0].Kind != "container" {
 		t.Fatalf("skipped = %+v, want the container listed with the reason it does not open", skipped)
 	}
 	if n := len(a.Tasks()); n != 0 {

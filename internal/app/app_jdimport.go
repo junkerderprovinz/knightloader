@@ -12,7 +12,6 @@ import (
 	"errors"
 	"fmt"
 	"io/fs"
-	"log"
 	"regexp"
 	"slices"
 	"strings"
@@ -379,8 +378,8 @@ func hosterLoginsToKeep(in []jdimport.Account) map[string]int {
 // hosterLoginBlocked says why a hoster account cannot come over at all.
 func hosterLoginBlocked(host string, acc jdimport.Account) *jdimport.Reason {
 	switch {
-	case multihostersLeftOut[host]:
-		return &jdimport.Reason{Code: "noClient", Text: "KnightLoader has no client for this multihoster."}
+	case !ownLogin(host):
+		return &jdimport.Reason{Code: "noClient", Text: "KnightLoader has no client for this hoster, so it would not use the login."}
 	case strings.TrimSpace(acc.User) == "" && acc.Password == "":
 		return &jdimport.Reason{Code: "noSecret", Text: "This account has neither a user name nor a password in JDownloader."}
 	}
@@ -581,12 +580,7 @@ func (a *App) ApplyJDImport(token string, ids []string, check JDSettingsCheck) (
 		a.rewireBackends()
 	}
 	if hostersTouched {
-		r := a.hosterAuth()
-		a.spawn(func() {
-			if _, err := r.Reconcile(a.ctx); err != nil {
-				log.Printf("jdimport: reconcile after the import failed: %v", err)
-			}
-		})
+		a.syncOwnLogins("")
 	}
 
 	for _, item := range plan.preview.Items {

@@ -44,17 +44,17 @@ func TestAHostsPreferredServiceIsAskedFirst(t *testing.T) {
 }
 
 // A rule written after the link was collected still counts: the collector's
-// pick is only a pick. The preferred service is JD, since a debrid service
-// ranked above the pick would take the link over anyway.
+// pick is only a pick. The preferred service ranks below the pick, since one
+// ranked above would take the link over anyway.
 func TestAPreferredServiceOverrulesThePickFromTheCollector(t *testing.T) {
 	t.Parallel()
 	a, bes := pinApp(t)
-	jd := &pinBackend{got: make(chan string, 4)}
+	lower := &pinBackend{got: make(chan string, 4)}
 	a.bmu.Lock()
-	a.jd = jd
+	a.debrid["lower"] = lower
 	a.bmu.Unlock()
-	a.Registry.Register(pinResolver{id: "jd", host: pinHost, prio: 10})
-	ruleForPinHost(t, a, settings.HostRule{Prefer: "jd"})
+	a.Registry.Register(pinResolver{id: "lower", host: pinHost, prio: 10})
+	ruleForPinHost(t, a, settings.HostRule{Prefer: "lower"})
 	queuePinned(a, "h1", "")
 	a.mu.Lock()
 	a.tasks["h1"].Resolver = "alldebrid"
@@ -62,7 +62,7 @@ func TestAPreferredServiceOverrulesThePickFromTheCollector(t *testing.T) {
 
 	dispatchOnce(a)
 
-	wantHandled(t, jd, "h1")
+	wantHandled(t, lower, "h1")
 	wantNothingHandled(t, bes["alldebrid"], "the collector's pick outranked the host's preferred service")
 }
 

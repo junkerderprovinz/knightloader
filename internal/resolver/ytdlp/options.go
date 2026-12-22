@@ -184,9 +184,9 @@ type Live struct {
 // silence, a late live start), while a broken merge is off by half.
 const DefaultShortPercent = 90
 
-// Variant is which piece of a yt-dlp resource one task downloads. Like JD's
-// "Variante" rows, one link yields video, audio, thumbnail, subtitles and
-// description as separate, independently kept tasks.
+// Variant is which piece of a yt-dlp resource one task downloads. One link
+// yields video, audio, thumbnail, subtitles and description as separate,
+// independently kept tasks.
 type Variant string
 
 const (
@@ -286,9 +286,8 @@ type HosterPreset struct {
 	AudioBitrate string `json:"audioBitrate"`
 }
 
-// DefaultHosterPreset enables all variants for an unconfigured host, as JD
-// shows every row it finds; staging only the video would hide that the other
-// rows exist.
+// DefaultHosterPreset enables all variants for an unconfigured host; staging
+// only the video would hide that the other rows exist.
 func DefaultHosterPreset() HosterPreset {
 	return HosterPreset{Variants: Variants(), VideoFormat: "best", Quality: QualityBest, AudioFormat: "best"}
 }

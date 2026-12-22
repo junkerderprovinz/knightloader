@@ -239,10 +239,10 @@ pick({ name: 'release.ccf', bytes: 'CCF' });
 await choose();
 expect('an instance from before the routes asks to be updated', said().includes(t('addFile.tooOld')), true);
 
-answer = () => new ApiError('no backend', 503, 'noJD');
+answer = () => new ApiError('KnightLoader cannot open this container', 422, 'containerUnreadable');
 pick({ name: 'release.ccf', bytes: 'CCF' });
 await choose();
-expect('an encrypted container with no JD says it as the web does', said().includes(t('addFile.noJD')), true);
+expect('a container that will not open says it as the web does', said().includes(t('addFile.cannotOpen')), true);
 
 answer = () => ({ kind: 'nzb', handedTo: 'usenet', service: 'TorBox', own: false });
 pick({ name: 'release.nzb', bytes: '<?xml version="1.0"?><nzb/>' });

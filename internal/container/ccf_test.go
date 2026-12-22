@@ -37,9 +37,10 @@ func cbcEncrypt(t *testing.T, k ccfKey, plain []byte) []byte {
 	return out
 }
 
-// writeCCF3 runs CryptLoad's 3.0 scrambling backwards. The key sequence does
-// not depend on the data, so it is worked out first and then applied in
-// reverse, step by step against JDownloader's decoder.
+// writeCCF3 writes CryptLoad's 3.0 format: an 11-byte header of the magic, a
+// little-endian seed and the length of the last block, then 64-byte blocks,
+// each scrambled with a key sequence that runs on from the seed through every
+// block.
 func writeCCF3(seed uint32, plain []byte) []byte {
 	last := len(plain) % 64
 	if last == 0 {
@@ -93,7 +94,7 @@ func writeCCF3(seed uint32, plain []byte) []byte {
 	return out
 }
 
-func TestCCFOpensWithoutTheBackend(t *testing.T) {
+func TestCCFOpensHere(t *testing.T) {
 	plain := []byte(cryptLoadXML)
 	cases := map[string][]byte{
 		"0.7 to 1.0, first key":  cbcEncrypt(t, ccf07Keys[0], plain),
@@ -142,7 +143,7 @@ func TestCCF3DropsThePaddingOfItsLastBlock(t *testing.T) {
 	}
 }
 
-func TestCCFNoKeyOpensGoesToTheBackend(t *testing.T) {
+func TestACCFNoKeyOpensCannotBeOpened(t *testing.T) {
 	stranger := ccfKey{"00112233445566778899aabbccddeeff00112233445566778899aabbccddeeff", "000102030405060708090a0b0c0d0e0f"}
 	for name, data := range map[string][]byte{
 		"unknown key":   cbcEncrypt(t, stranger, []byte(cryptLoadXML)),
@@ -150,8 +151,8 @@ func TestCCFNoKeyOpensGoesToTheBackend(t *testing.T) {
 		"bare 3.0":      []byte("CCF3.0"),
 	} {
 		_, err := Links("film.ccf", data)
-		if !errors.Is(err, ErrNeedsBackend) {
-			t.Errorf("%s: Links = %v, want ErrNeedsBackend so JDownloader gets a try", name, err)
+		if !errors.Is(err, ErrCannotOpen) {
+			t.Errorf("%s: Links = %v, want ErrCannotOpen", name, err)
 		}
 	}
 }
@@ -163,8 +164,8 @@ func TestACCFThatOpensButHoldsNoLinkIsRefusedHere(t *testing.T) {
 		`<Download><Url>not a url at all</Url></Download>` +
 		`</Package></CryptLoad>`
 	_, err := Links("film.ccf", cbcEncrypt(t, ccf07Keys[0], []byte(doc)))
-	if errors.Is(err, ErrNeedsBackend) || !errors.Is(err, ErrEmpty) {
-		t.Errorf("Links = %v, want ErrEmpty: JDownloader opens it with the same keys and finds nothing either", err)
+	if errors.Is(err, ErrCannotOpen) || !errors.Is(err, ErrEmpty) {
+		t.Errorf("Links = %v, want ErrEmpty: it opens and holds nothing to fetch", err)
 	}
 }
 

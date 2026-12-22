@@ -44,7 +44,7 @@ func TestRunAnswersForEveryTargetInTheSafeOrder(t *testing.T) {
 	rep := Run(context.Background(), Input{
 		Data: FolderTarget{Dir: base, Role: RoleWork},
 		Tools: []ToolTarget{
-			{ID: IDJava, SkipCode: "javaNotNeeded"},
+			{ID: IDYtdlp, Bin: "kl-no-such-binary-8f2ca1", Args: []string{"--version"}},
 			{ID: IDFfprobe, Bin: "kl-no-such-binary-8f2ca1", Args: []string{"-version"}, Optional: true},
 		},
 		Folders: []FolderTarget{
@@ -53,7 +53,7 @@ func TestRunAnswersForEveryTargetInTheSafeOrder(t *testing.T) {
 		},
 	})
 
-	want := []string{IDData, IDJava, IDFfprobe, IDClock, IDFolder, IDFolder}
+	want := []string{IDData, IDYtdlp, IDFfprobe, IDClock, IDFolder, IDFolder}
 	if got := ids(rep); !sameStrings(got, want) {
 		t.Errorf("rows = %v, want %v", got, want)
 	}
@@ -89,7 +89,7 @@ func TestRunTimesOutIntoRowsRatherThanIntoSilence(t *testing.T) {
 	rep := Run(ctx, Input{
 		Data:    FolderTarget{Dir: base},
 		Folders: []FolderTarget{{Dir: base, Role: RoleDownloads}, {Dir: base, Role: RoleWork}},
-		Tools:   []ToolTarget{{ID: IDJava, SkipCode: "javaNotNeeded"}},
+		Tools:   []ToolTarget{{ID: IDYtdlp, Bin: "kl-no-such-binary-8f2ca1", Args: []string{"--version"}}},
 	})
 
 	if len(rep.Checks) != 5 {

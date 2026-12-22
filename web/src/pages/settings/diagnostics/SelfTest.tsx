@@ -10,8 +10,8 @@ import { IconCheck, IconClose, IconWarning } from '../../../lib/icons';
 import { Fold, VERDICT_WORDS, type FoldVerdict } from '../health/Fold';
 import { CHECK_NAMES, CheckRow, STATUS_WORDS, SubRow, adviceKeyFor, useLine } from './rows';
 
-// The instance's own checks: the JDownloader sidecar, yt-dlp, the target
-// folders, the debrid logins, the relay, the clock and the torrent port.
+// The instance's own checks: yt-dlp, the target folders, the debrid logins,
+// the relay, the clock and the torrent port.
 
 // Params the server sends as raw byte counts or RFC3339 stamps, formatted here
 // in the reader's locale.

@@ -1,9 +1,9 @@
-// Package moddb downloads the files of ModDB, the mod site, itself, so they
-// need no JDownloader. A file's page names the file and links the page that
-// starts its download, whose mirror link redirects to the file. ModDB sits
-// behind Cloudflare's browser check, so the app reads its pages through the
-// hosters' browser window once a plain request meets the check. A debrid
-// service that carries ModDB stays ahead of it.
+// Package moddb downloads the files of ModDB, the mod site, itself. A file's
+// page names the file and links the page that starts its download, whose mirror
+// link redirects to the file. ModDB sits behind Cloudflare's browser check, so
+// the app reads its pages through the hosters' browser window once a plain
+// request meets the check. A debrid service that carries ModDB stays ahead of
+// it.
 package moddb
 
 import (
@@ -24,9 +24,8 @@ const ResolverID = "moddb"
 // Host is ModDB's domain, which the app's browser window may show.
 const Host = "moddb.com"
 
-// prio puts the client below every debrid service (43 and up) and above
-// JDownloader's own free mode (41), as every free client of KnightLoader's
-// own.
+// prio puts the client below every debrid service (43 and up), as every free
+// client of KnightLoader's own.
 const prio = 42
 
 var (

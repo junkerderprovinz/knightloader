@@ -9,41 +9,30 @@ import (
 	"strings"
 	"testing"
 	"time"
-
-	jdresolver "github.com/junkerderprovinz/knightloader/internal/resolver/jd"
 )
 
-// offlineSidecar stands in for a JD that has a plugin for ddownload.com
-// and for gone.example.com, whose site does not answer.
-func offlineSidecar(t *testing.T) *App {
+// offlineApp is an app whose shipped list names katfile.com, a hoster with
+// an own login, as offline.
+func offlineApp(t *testing.T) *App {
 	t.Helper()
-	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if r.URL.Path == "/accounts/listPremiumHoster" {
-			_, _ = w.Write([]byte(`{"data":["ddownload.com","gone.example.com"]}`))
-			return
-		}
-		_, _ = w.Write([]byte(`{"data":[]}`))
-	}))
-	t.Cleanup(srv.Close)
-	t.Setenv("KL_JD", srv.URL)
 	prev := offlineHosters
-	offlineHosters = map[string]bool{"gone.example.com": true}
+	offlineHosters = map[string]bool{"katfile.com": true}
 	t.Cleanup(func() { offlineHosters = prev })
 	return newQueueApp(t)
 }
 
 func offered(a *App) map[string]bool {
 	out := map[string]bool{}
-	for _, h := range a.HosterHosts(context.Background()) {
+	for _, h := range a.HosterHosts() {
 		out[h.ID] = true
 	}
 	return out
 }
 
 func TestThePickerHidesAnOfflineHoster(t *testing.T) {
-	a := offlineSidecar(t)
+	a := offlineApp(t)
 	got := offered(a)
-	if got["gone.example.com"] {
+	if got["katfile.com"] {
 		t.Error("the picker offers a hoster whose site does not answer")
 	}
 	if !got["ddownload.com"] {
@@ -51,37 +40,27 @@ func TestThePickerHidesAnOfflineHoster(t *testing.T) {
 	}
 }
 
-func TestALinkToAnOfflineHosterStillGoesToJD(t *testing.T) {
-	a := offlineSidecar(t)
-	if _, err := a.hosterAuth().Reconcile(context.Background()); err != nil {
-		t.Fatal(err)
-	}
-	if !jdresolver.FileHoster("gone.example.com") {
-		t.Error("a link to an offline hoster is no longer JD's to fetch")
-	}
-}
-
 func TestAnOfflineHosterThatAnswersAgainReappears(t *testing.T) {
-	a := offlineSidecar(t)
+	a := offlineApp(t)
 	prev := hostOfflineReason
 	hostOfflineReason = func(context.Context, string) string { return "" }
 	t.Cleanup(func() { hostOfflineReason = prev })
 
 	a.recheckOfflineHosters(context.Background())
-	if !offered(a)["gone.example.com"] {
+	if !offered(a)["katfile.com"] {
 		t.Error("a hoster that answers again is still hidden")
 	}
 }
 
 func TestAnAbandonedHosterStaysHiddenThoughItsSiteAnswers(t *testing.T) {
-	a := offlineSidecar(t)
+	a := offlineApp(t)
 	prevAbandoned, prevReason := abandonedHosters, hostOfflineReason
-	abandonedHosters = map[string]bool{"gone.example.com": true}
+	abandonedHosters = map[string]bool{"katfile.com": true}
 	hostOfflineReason = func(context.Context, string) string { return "" }
 	t.Cleanup(func() { abandonedHosters, hostOfflineReason = prevAbandoned, prevReason })
 
 	a.recheckOfflineHosters(context.Background())
-	if offered(a)["gone.example.com"] {
+	if offered(a)["katfile.com"] {
 		t.Error("an abandoned hoster is back in the picker because its front page answers")
 	}
 }
@@ -97,16 +76,16 @@ func TestTheOfflineListTellsAbandonedHostersApart(t *testing.T) {
 }
 
 func TestAnOfflineHosterWhoseDomainIsParkedStaysHidden(t *testing.T) {
-	a := offlineSidecar(t)
+	a := offlineApp(t)
 	fakeSites(t, map[string]http.HandlerFunc{
-		"gone.example.com": page(200, "<h1>This domain is for sale!</h1>"),
+		"katfile.com": page(200, "<h1>This domain is for sale!</h1>"),
 	})
 	prev := hostOfflineReason
 	hostOfflineReason = func(ctx context.Context, host string) string { return answers(ctx, "http://"+host) }
 	t.Cleanup(func() { hostOfflineReason = prev })
 
 	a.recheckOfflineHosters(context.Background())
-	if offered(a)["gone.example.com"] {
+	if offered(a)["katfile.com"] {
 		t.Error("a hoster whose domain is now for sale is back in the picker")
 	}
 }

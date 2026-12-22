@@ -137,7 +137,7 @@ var migrations = []string{
 	`ALTER TABLE tasks ADD COLUMN trackers TEXT NOT NULL DEFAULT ''`,
 	// Whether a transfer uses an account or goes anonymously. Stored rather
 	// than re-derived because the hoster lists it depends on arrive from the
-	// JDownloader sidecar a few seconds after boot.
+	// debrid services a few seconds after boot.
 	`ALTER TABLE tasks ADD COLUMN mode TEXT NOT NULL DEFAULT ''`,
 	// The category a link is filed under and the folder its extracted content
 	// moves to. Both are decisions about the task and must survive a restart.

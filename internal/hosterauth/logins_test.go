@@ -1,13 +1,24 @@
 package hosterauth
 
 import (
-	"context"
+	"encoding/json"
+	"slices"
+	"strings"
 	"testing"
 
 	"github.com/junkerderprovinz/knightloader/internal/accounts"
 	"github.com/junkerderprovinz/knightloader/internal/hostalias"
-	jdresolver "github.com/junkerderprovinz/knightloader/internal/resolver/jd"
 )
+
+func newTestLogins(t *testing.T) (*Logins, *Store) {
+	t.Helper()
+	acc, err := accounts.Open(t.TempDir())
+	if err != nil {
+		t.Fatalf("accounts.Open: %v", err)
+	}
+	store := NewStore(acc)
+	return NewLogins(store), store
+}
 
 // ownDdownload stands in for KnightLoader's own ddownload client, which keeps
 // what its check found for a username until the stored login changes.
@@ -31,29 +42,59 @@ func (d *ownDdownload) own(host string) (OwnState, bool) {
 	return OwnState{Waiting: true}, true
 }
 
-func TestALoginKnightLoaderUsesItselfNeverReachesJD(t *testing.T) {
-	fake := &fakeJD{accounts: []jdAccount{{UUID: 7, Hostname: "ddownload.com", InfoMap: &jdAccountInfo{Valid: true}}}}
-	r, store := newTestReconciler(t, fake)
+// LoginState is what every API response and every log line built from the
+// logins can see, and it has no field a password could occupy.
+func TestLoginStateNeverCarriesTheCredential(t *testing.T) {
+	const secret = "hunter2-do-not-leak-me"
+	r, store := newTestLogins(t)
 	r.Own = newOwnDdownload(store).own
-	for _, host := range []string{"ddl.to", "rapidgator.net"} {
-		if err := store.Set(host, accounts.Credential{Username: "u", Password: "p"}); err != nil {
-			t.Fatal(err)
-		}
-	}
-
-	if _, err := r.Reconcile(context.Background()); err != nil {
+	if err := store.Set("ddl.to", accounts.Credential{Username: "u", Password: secret}); err != nil {
 		t.Fatal(err)
 	}
-	if len(fake.added) != 1 || fake.added[0].Host != "rapidgator.net" {
-		t.Errorf("JD was given %+v, want only the rapidgator.net login", fake.added)
+	b, err := json.Marshal(r.States())
+	if err != nil {
+		t.Fatalf("Marshal: %v", err)
 	}
-	if len(fake.removedIDs) != 1 || fake.removedIDs[0] != 7 {
-		t.Errorf("JD removed %v, want the ddownload account it held before", fake.removedIDs)
+	if strings.Contains(string(b), secret) {
+		t.Fatalf("marshalled login states contain the secret: %s", b)
+	}
+}
+
+func TestALoginSavedUnderAnotherDomainOfTheHosterReplacesTheStoredOne(t *testing.T) {
+	r, store := newTestLogins(t)
+	if err := r.SetLogin("rapidgator.net", "a", "pa"); err != nil {
+		t.Fatal(err)
+	}
+	if err := r.SetLogin("rg.to", "b", "pb"); err != nil {
+		t.Fatal(err)
+	}
+	if hosts := store.Hosts(); !slices.Equal(hosts, []string{"rapidgator.net"}) {
+		t.Fatalf("stored hosts %v, want the one login under rapidgator.net", hosts)
+	}
+	if cred, _ := store.Get("rapidgator.net"); cred.Username != "b" {
+		t.Errorf("stored login %q, want the one saved last", cred.Username)
+	}
+}
+
+// A login kept from an earlier version for a hoster KnightLoader has no
+// client for stays visible, so it can be removed, but reads as unused.
+func TestALoginForAHosterWithoutAClientReadsAsUnused(t *testing.T) {
+	r, store := newTestLogins(t)
+	r.Own = newOwnDdownload(store).own
+	if err := store.Set("uploaded.net", accounts.Credential{Username: "u", Password: "p"}); err != nil {
+		t.Fatal(err)
+	}
+	got := r.States()
+	if len(got) != 1 || got[0].Status != StatusOff || got[0].Code != codeNoClient || got[0].Username != "u" {
+		t.Fatalf("the login reads %+v, want it off with code %q", got, codeNoClient)
+	}
+	if r.TrafficSpent("uploaded.net") {
+		t.Error("a login nothing uses reads as spent")
 	}
 }
 
 func TestALoginKnightLoaderUsesItselfShowsWhatItsOwnCheckFound(t *testing.T) {
-	r, store := newTestReconciler(t, &fakeJD{})
+	r, store := newTestLogins(t)
 	client := newOwnDdownload(store)
 	r.Own = client.own
 	if err := store.Set("ddl.to", accounts.Credential{Username: "u", Password: "p"}); err != nil {
@@ -89,67 +130,8 @@ func TestALoginKnightLoaderUsesItselfShowsWhatItsOwnCheckFound(t *testing.T) {
 	}
 }
 
-func TestALoginKnightLoadersClientGaveUpOnGoesToJDAndComesBackWhenTheClientTakesIt(t *testing.T) {
-	fake := &fakeJD{}
-	r, store := newTestReconciler(t, fake)
-	if err := store.Set("rg.to", accounts.Credential{Username: "u", Password: "p"}); err != nil {
-		t.Fatal(err)
-	}
-	t.Cleanup(func() { jdresolver.SetHostActive("rg.to", false) })
-	own := OwnState{Checked: true, Handed: true, TrafficLeft: 0, TrafficMax: 10}
-	r.Own = func(host string) (OwnState, bool) { return own, accountKey(host) == "rapidgator.net" }
-	row := func() LoginState {
-		t.Helper()
-		for _, st := range r.States() {
-			if st.Host == "rg.to" {
-				return st
-			}
-		}
-		t.Fatal("no row for the Rapidgator login")
-		return LoginState{}
-	}
-
-	if _, err := r.Reconcile(context.Background()); err != nil {
-		t.Fatal(err)
-	}
-	if len(fake.added) != 1 || fake.added[0].Host != "rg.to" || fake.added[0].Password != "p" {
-		t.Errorf("JD was given %+v, want the Rapidgator login", fake.added)
-	}
-	if got := row(); got.Status != StatusQueued || got.Code != codeAdding || !got.HandedOver || !got.Enabled {
-		t.Errorf("row = %+v, want JD's word on the login with the handover marked", got)
-	}
-
-	fake.accounts[0].InfoMap = &jdAccountInfo{Username: "u", Valid: true, ValidUntil: 1830297600000, TrafficLeft: 7, TrafficMax: 10}
-	if _, err := r.Reconcile(context.Background()); err != nil {
-		t.Fatal(err)
-	}
-	if got := row(); got.Status != StatusActive || got.Tier != "premium" || got.TrafficLeft != 7 || !got.HandedOver {
-		t.Errorf("row = %+v, want the account as JD reads it", got)
-	}
-	if !jdresolver.HostActive("rapidgator.net") {
-		t.Error("routing does not send the host's links to JD on the login")
-	}
-	if r.TrafficSpent("rg.to") {
-		t.Error("the traffic KnightLoader's client last saw counted over JD's")
-	}
-
-	own = OwnState{Checked: true, Premium: true}
-	if _, err := r.Reconcile(context.Background()); err != nil {
-		t.Fatal(err)
-	}
-	if len(fake.removedIDs) != 1 || len(fake.accounts) != 0 {
-		t.Errorf("JD removed %v and holds %+v, want the login taken off JD again", fake.removedIDs, fake.accounts)
-	}
-	if got := row(); got.HandedOver || got.Status != StatusActive || got.Tier != "premium" {
-		t.Errorf("row = %+v, want KnightLoader's word on the login", got)
-	}
-	if jdresolver.HostActive("rapidgator.net") {
-		t.Error("routing still sends the host's links to JD's login")
-	}
-}
-
 func TestALoginWaitingForATwoFactorCodeAsksForIt(t *testing.T) {
-	r, store := newTestReconciler(t, &fakeJD{})
+	r, store := newTestLogins(t)
 	client := newOwnDdownload(store)
 	r.Own = client.own
 	if err := store.Set("ddl.to", accounts.Credential{Username: "u", Password: "p"}); err != nil {
@@ -175,7 +157,7 @@ func TestALoginWaitingForATwoFactorCodeAsksForIt(t *testing.T) {
 }
 
 func TestALoginThatSignsInOnTheSitesOwnPageSaysSoAndOffersIt(t *testing.T) {
-	r, store := newTestReconciler(t, &fakeJD{})
+	r, store := newTestLogins(t)
 	client := newOwnDdownload(store)
 	r.Own = client.own
 	if err := store.Set("ddl.to", accounts.Credential{Username: "u", Password: "p"}); err != nil {
@@ -195,7 +177,7 @@ func TestALoginThatSignsInOnTheSitesOwnPageSaysSoAndOffersIt(t *testing.T) {
 }
 
 func TestAnOwnPremiumLoginWithNoTrafficLeftReadsAsSpentWithoutATotal(t *testing.T) {
-	r, store := newTestReconciler(t, &fakeJD{})
+	r, store := newTestLogins(t)
 	client := newOwnDdownload(store)
 	r.Own = client.own
 	if err := store.Set("ddl.to", accounts.Credential{Username: "u", Password: "p"}); err != nil {

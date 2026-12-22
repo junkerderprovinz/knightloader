@@ -15,9 +15,8 @@ import (
 // FreeResolverID is the routing id of the free client and its backend.
 const FreeResolverID = "filecat-free"
 
-// freePrio puts the free client below every debrid service (43 and up),
-// which downloads without the captcha, and above JDownloader's own free mode
-// (41).
+// freePrio puts the free client below every debrid service (43 and up), which
+// downloads without the captcha.
 const freePrio = 42
 
 const (

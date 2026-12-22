@@ -34,14 +34,12 @@ import (
 	"github.com/junkerderprovinz/knightloader/internal/keepawake"
 	"github.com/junkerderprovinz/knightloader/internal/logring"
 	"github.com/junkerderprovinz/knightloader/internal/masterkey"
-	"github.com/junkerderprovinz/knightloader/internal/provision"
 )
 
 func main() {
 	// The installer's scheduled task starts the program this way as the system
 	// account, and Update now as an administrator with nowFlag. It must not
-	// provision JDownloader, listen for Click'n'Load or open a window, so it
-	// runs before any of that.
+	// listen for Click'n'Load or open a window, so it runs before any of that.
 	if args := os.Args[1:]; len(args) > 0 && args[0] == updateFlag && (len(args) == 1 || len(args) == 2 && args[1] == nowFlag) {
 		if err := updateInstalled(len(args) == 2); err != nil {
 			os.Exit(1)
@@ -126,17 +124,6 @@ func main() {
 	lockCtx, stopLock := context.WithCancel(context.Background())
 	go lock.Run(lockCtx)
 
-	// A private headless JDownloader gives full hoster coverage out of the box.
-	// Its first run downloads and updates JD for minutes, so it comes up in the
-	// background and joins once it answers, and the window does not wait.
-	jdCtx, stopJD := context.WithCancel(context.Background())
-	jd := &jdSetup{a: a, pv: provision.New(desktopdata.JDDir(dataDir)), dataDir: dataDir, ctx: jdCtx}
-	if os.Getenv("KL_JD") == "" {
-		_ = jd.start()
-		a.RetryJDSetup = jd.start
-		a.SwitchJava = jd.switchJava
-	}
-
 	// The browser whose Click'n'Load buttons post to 127.0.0.1 runs on this
 	// machine, so the desktop build listens the way the server does, KL_CNL
 	// included.
@@ -152,22 +139,14 @@ func main() {
 	// The installer fetches yt-dlp, ffmpeg and Deno into the data folder, and
 	// the automatic update keeps them current. A copy without them, such as
 	// the macOS app, a portable one or a Flatpak, fetches them at its first
-	// start, since a video link that falls through to JDownloader lands as one
-	// plain row, and so does one without ffmpeg, which yt-dlp needs to join
-	// picture and sound.
+	// start, since a video link without yt-dlp lands as one plain row, and so
+	// does one without ffmpeg, which yt-dlp needs to join picture and sound.
 	a.InstallMissingTools = true
 	a.StartYtdlpAutoUpdate()
 	// A site signed in to in a browser here is signed in to in the app.
 	a.StartBrowserSessions()
 	a.StartXFSLogins()
-	// A JD named in KL_JD is kept current here too; without one the daily run
-	// has nothing to ask.
-	a.StartJDAutoUpdate()
 	a.StartOfflineHosterCheck()
-	// Only a JD this program started itself runs on the Java it fetched.
-	if a.SwitchJava != nil {
-		a.StartJavaAutoUpdate()
-	}
 	// The qBittorrent that carries the torrents, which the installer has
 	// usually fetched already.
 	if os.Getenv("KL_QBITTORRENT") != "0" {
@@ -315,11 +294,6 @@ func main() {
 		// Before a.Close, whose task list the guard reads.
 		_ = awake.Close()
 		_ = a.Close()
-		// JD would otherwise keep running without the program that started
-		// it and hold its port against the next start.
-		stopJD()
-		jd.wait()
-		_ = jd.pv.Stop()
 		// After a.Close so the shutdown's own records reach the file.
 		// Writes are unbuffered; closing releases the Windows handle.
 		_ = logring.CloseFile()

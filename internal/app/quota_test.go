@@ -1,46 +1,44 @@
 package app
 
-// JDownloader reports a hoster that wants a captcha from free users as
-// "Skipped - Captcha is required", and it falls back to free mode when the
-// account meant for the link has no volume left. These tests hold the row to
-// naming the volume, and to keeping a captcha nothing explains a captcha.
+// A free hoster client gives up on a captcha nobody answered, and the link
+// lands there when the account meant for it has no volume left. These tests
+// hold the row to naming the volume, and to keeping a captcha nothing explains
+// a captcha.
 
 import (
 	"context"
-	"net/http"
-	"net/http/httptest"
-	"strconv"
 	"strings"
 	"testing"
 	"time"
 
 	"github.com/junkerderprovinz/knightloader/internal/accounts"
 	"github.com/junkerderprovinz/knightloader/internal/core"
-	jdresolver "github.com/junkerderprovinz/knightloader/internal/resolver/jd"
+	"github.com/junkerderprovinz/knightloader/internal/resolver/rapidgator"
+	"github.com/junkerderprovinz/knightloader/internal/resolver/rapidgator/rgtest"
 	"github.com/junkerderprovinz/knightloader/internal/settings"
 )
 
-const jdCaptchaSkipped = "jd: Skipped - Captcha is required"
+const unansweredCaptcha = "rapidgator: nobody answered the captcha: captcha: nobody answered the captcha in time"
 
 // debridLinkSpent is the bench Debrid-Link's refusal leaves, in the words
 // of its client.
 const debridLinkSpent = "debridlink: debrid-link /downloader/add: the daily traffic limit for this account is used up"
 
-// quotaApp routes uploaded.net through Debrid-Link first and JDownloader
-// after it, as a container with a Debrid-Link key does.
+// quotaApp routes rapidgator.net through Debrid-Link and the free Rapidgator
+// client, as a container with a Debrid-Link key does.
 func quotaApp(t *testing.T) *App {
 	t.Helper()
 	a := retryApp(t, func(*settings.Settings) {})
 	isolateResolvers(a,
-		fakeResolver{id: "debridlink", prio: 10, host: "uploaded.net"},
-		fakeResolver{id: "jd", prio: 50, host: "uploaded.net"},
+		fakeResolver{id: "debridlink", prio: 10, host: "rapidgator.net"},
+		fakeResolver{id: rapidgator.FreeResolverID, prio: 50, host: "rapidgator.net"},
 	)
 	return a
 }
 
-func failCaptchaOnJD(a *App, id string) core.Task {
-	runningOn(a, id, "uploaded.net", "jd")
-	a.onUpdate(id, core.Update{Status: core.StatusError, Err: jdCaptchaSkipped, Note: "Skipped - Captcha is required"})
+func failCaptchaOnTheFreeClient(a *App, id string) core.Task {
+	runningOn(a, id, "rapidgator.net", rapidgator.FreeResolverID)
+	a.onUpdate(id, core.Update{Status: core.StatusError, Err: unansweredCaptcha, Reason: core.ReasonCaptcha})
 	return liveTask(a, id)
 }
 
@@ -55,12 +53,12 @@ func TestACaptchaBehindASpentDebridVolumeNamesTheVolume(t *testing.T) {
 	st.mu.Unlock()
 	a.reportAccountFailure("debridlink", "", core.ReasonLimit, debridLinkSpent)
 
-	got := failCaptchaOnJD(a, "q1")
+	got := failCaptchaOnTheFreeClient(a, "q1")
 
 	if got.Reason != core.ReasonLimit || got.ErrorCode != core.CodeQuotaUsed {
 		t.Fatalf("Reason, ErrorCode = %q, %q; want %q, %q", got.Reason, got.ErrorCode, core.ReasonLimit, core.CodeQuotaUsed)
 	}
-	want := map[string]string{"host": "uploaded.net", "service": "Debrid-Link", "resetsAt": reset.Format(time.RFC3339)}
+	want := map[string]string{"host": "rapidgator.net", "service": "Debrid-Link", "resetsAt": reset.Format(time.RFC3339)}
 	for k, v := range want {
 		if got.ErrorParams[k] != v {
 			t.Errorf("ErrorParams[%q] = %q, want %q", k, got.ErrorParams[k], v)
@@ -75,8 +73,8 @@ func TestACaptchaBehindASpentDebridVolumeNamesTheVolume(t *testing.T) {
 	if d := got.NextTry.Sub(reset); d < -time.Second || d > time.Second {
 		t.Errorf("NextTry = %s, want the reset at %s; every attempt before it meets the same refusal", got.NextTry, reset)
 	}
-	if !strings.Contains(got.Error, "Captcha is required") {
-		t.Errorf("Error = %q; JDownloader's own sentence is the evidence and stays", got.Error)
+	if !strings.Contains(got.Error, "nobody answered the captcha") {
+		t.Errorf("Error = %q; the client's own sentence is the evidence and stays", got.Error)
 	}
 }
 
@@ -86,34 +84,11 @@ func TestACaptchaWithNoSpentAccountBehindItStaysACaptcha(t *testing.T) {
 	a.acctHealthTracker().ReportFailure("debridlink", "", accounts.HealthTempDisabled,
 		"debridlink: too many requests: Debrid-Link rate-limited this account, try again in an hour", time.Hour)
 
-	got := failCaptchaOnJD(a, "c1")
+	got := failCaptchaOnTheFreeClient(a, "c1")
 
-	if got.Reason != core.ReasonCaptcha || got.ErrorCode != core.CodeJDCaptcha {
-		t.Fatalf("Reason, ErrorCode = %q, %q; want a captcha JDownloader kept to itself", got.Reason, got.ErrorCode)
+	if got.Reason != core.ReasonCaptcha || got.ErrorCode != core.CodeCaptcha {
+		t.Fatalf("Reason, ErrorCode = %q, %q; want a captcha", got.Reason, got.ErrorCode)
 	}
-	if !got.GaveUp {
-		t.Error("a captcha was set to retry, and time does not answer one")
-	}
-	if got.Note == "" {
-		t.Error("JDownloader's note went missing from a real captcha")
-	}
-}
-
-// fakeJDAccounts answers JDownloader's account list with one uploaded.net
-// login and the traffic given.
-func fakeJDAccounts(t *testing.T, left, max int64) {
-	t.Helper()
-	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if r.URL.Path != "/accounts/queryAccounts" {
-			http.Error(w, "not here", http.StatusInternalServerError)
-			return
-		}
-		_, _ = w.Write([]byte(`{"data":[{"uuid":1,"hostname":"uploaded.net","infoMap":{"username":"u","enabled":true,` +
-			`"valid":true,"validUntil":1893456000000,"trafficLeft":` + strconv.FormatInt(left, 10) + `,"trafficMax":` + strconv.FormatInt(max, 10) + `}}]}`))
-	}))
-	t.Cleanup(srv.Close)
-	t.Setenv("KL_JD", srv.URL)
-	t.Cleanup(func() { jdresolver.SetHostActive("uploaded.net", false) })
 }
 
 func TestACaptchaBehindASpentHosterLoginNamesTheLogin(t *testing.T) {
@@ -126,28 +101,26 @@ func TestACaptchaBehindASpentHosterLoginNamesTheLogin(t *testing.T) {
 		{name: "traffic left", left: 20 << 30},
 	} {
 		t.Run(c.name, func(t *testing.T) {
-			fakeJDAccounts(t, c.left, 50<<30)
 			a := quotaApp(t)
-			r := a.hosterAuth()
-			if err := r.SetLogin("uploaded.net", "u", "p"); err != nil {
-				t.Fatal(err)
-			}
-			if _, err := r.Reconcile(context.Background()); err != nil {
+			srv := rgtest.New(t)
+			srv.AddAccount(rgtest.Account{Email: "john@example.com", Password: "hunter2", Premium: true, TrafficTotal: 50 << 30, TrafficLeft: c.left})
+			useRapidgator(a, srv)
+			if _, err := a.SaveHosterLogin(context.Background(), "rapidgator.net", "john@example.com", "hunter2", ""); err != nil {
 				t.Fatal(err)
 			}
 
-			got := failCaptchaOnJD(a, "h1")
+			got := failCaptchaOnTheFreeClient(a, "h1")
 
 			if !c.wantQuota {
-				if got.ErrorCode != core.CodeJDCaptcha {
-					t.Errorf("ErrorCode = %q, want JDownloader's captcha while the login has traffic", got.ErrorCode)
+				if got.ErrorCode != core.CodeCaptcha {
+					t.Errorf("ErrorCode = %q, want a captcha while the login has traffic", got.ErrorCode)
 				}
 				return
 			}
 			if got.ErrorCode != core.CodeQuotaUsed {
 				t.Fatalf("ErrorCode = %q, want %q", got.ErrorCode, core.CodeQuotaUsed)
 			}
-			if got.ErrorParams["host"] != "uploaded.net" || got.ErrorParams["service"] != "" {
+			if got.ErrorParams["host"] != "rapidgator.net" || got.ErrorParams["service"] != "" {
 				t.Errorf("ErrorParams = %v, want the hoster and no service, since the login is the hoster's own", got.ErrorParams)
 			}
 		})
@@ -159,7 +132,7 @@ func TestACaptchaBehindASpentHosterLoginNamesTheLogin(t *testing.T) {
 // unusable account.
 func TestAPinnedDebridTaskNamesTheSpentVolume(t *testing.T) {
 	a := quotaApp(t)
-	runningOn(a, "p1", "uploaded.net", "debridlink")
+	runningOn(a, "p1", "rapidgator.net", "debridlink")
 	a.mu.Lock()
 	a.tasks["p1"].ResolverPin = "debridlink"
 	a.mu.Unlock()
@@ -171,7 +144,7 @@ func TestAPinnedDebridTaskNamesTheSpentVolume(t *testing.T) {
 	if got.Reason != core.ReasonLimit || got.ErrorCode != core.CodeQuotaUsed {
 		t.Fatalf("Reason, ErrorCode = %q, %q; want %q, %q", got.Reason, got.ErrorCode, core.ReasonLimit, core.CodeQuotaUsed)
 	}
-	if got.ErrorParams["service"] != "Debrid-Link" || got.ErrorParams["host"] != "uploaded.net" {
+	if got.ErrorParams["service"] != "Debrid-Link" || got.ErrorParams["host"] != "rapidgator.net" {
 		t.Errorf("ErrorParams = %v", got.ErrorParams)
 	}
 }

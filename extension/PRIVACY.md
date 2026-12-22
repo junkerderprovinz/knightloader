@@ -188,8 +188,8 @@ This section is about one feature, Click'n'Load. It runs only after you allow it
 and you can switch it off again in the options.
 
 Click'n'Load is how a website hands a list of links to a download manager: its
-button sends the list to `http://127.0.0.1:9666`, the address JDownloader listens
-on. Such a button can be on any site, so to catch it the extension has to run a
+button sends the list to `http://127.0.0.1:9666`, the address download managers
+listen on for it. Such a button can be on any site, so to catch it the extension has to run a
 small script in every page and frame. That needs access to all websites, which
 the extension does not get at install. Your browser asks for it when you switch
 Click'n'Load on, and you can say no.

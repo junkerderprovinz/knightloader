@@ -58,7 +58,7 @@ export function CryptoDonateDialog({ onClose }: { onClose: () => void }) {
         />
       }
     >
-      <p className="text-sm text-stone-text">{t('settings.about.donateAppeal')}</p>
+      <p className="text-sm text-stone-text">{t('settings.about.donateAppealCrypto')}</p>
       <div className="glim-give-well">
         <QRCode matrix={matrix} label={network.address} size={240} />
         {/* Never shortened: an address is checked by eye before sending. */}

@@ -50,6 +50,7 @@
       "./plugins/withGradleMemory",
       "./plugins/withoutDependencyInfo",
       "./plugins/withSharedText",
+      "./plugins/withNativeBuildCheck",
       [
         "expo-share-intent",
         {

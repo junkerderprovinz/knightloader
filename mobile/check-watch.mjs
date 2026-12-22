@@ -39,7 +39,7 @@ const task = (id, status, extra = {}) => ({
   enabled: true,
   ...extra,
 });
-const captcha = (id) => ({ id, source: 'jd', host: 'example.net', kind: 'image', expiresAt: '' });
+const captcha = (id) => ({ id, source: 'ask', host: 'example.net', kind: 'image', expiresAt: '' });
 const names = (list) => list.map((p) => p.name);
 
 // The first look is the baseline.

@@ -1,10 +1,10 @@
 package app
 
 // An account's download volume running out, named as that wherever it
-// surfaces. A debrid service says so in its own refusal. JDownloader does not:
-// with the login for a hoster spent, or with the debrid service ahead of it
-// benched, it fetches the link in free mode, and a hoster that wants a captcha
-// from free users turns the spent volume into "Skipped - Captcha is required".
+// surfaces. A debrid service says so in its own refusal. An own free client
+// does not: with the login for a hoster spent it fetches the link in free mode,
+// and a hoster that wants a captcha from free users turns the spent volume
+// into a captcha.
 
 import (
 	"log"
@@ -134,11 +134,10 @@ func (a *App) quotaResetsAt(service, account string) time.Time {
 // quotaFailureLocked rewords the failure t is settling with, sentence and the
 // code it was given, as a spent volume where that is what it is. It also
 // reports when the volume comes back, zero when nobody says. A debrid refusal
-// is one when its sentence says so; a captcha from JDownloader or an own free
-// client is one when spentQuotaLocked finds the volume behind it. Caller holds
+// is one when its sentence says so; a captcha from an own free client is one when spentQuotaLocked finds the volume behind it. Caller holds
 // a.mu.
 func (a *App) quotaFailureLocked(t *core.Task, sentence string, code core.ErrorCode, params map[string]string) (core.ErrorCode, map[string]string, time.Time) {
-	if t.Reason == core.ReasonCaptcha && (t.Resolver == "jd" || ownFreeID(t.Resolver)) {
+	if t.Reason == core.ReasonCaptcha && ownFreeID(t.Resolver) {
 		p, ok := a.spentQuotaLocked(t)
 		if !ok {
 			return code, params, time.Time{}

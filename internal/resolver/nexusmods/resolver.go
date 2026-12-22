@@ -1,8 +1,7 @@
 // Package nexusmods downloads Nexus Mods files itself, with the API key of a
-// stored Nexus Mods login, so they need no JDownloader. The API hands out
-// download links to premium members only. A free member's download starts
-// from the website, so without a key the links stay with a debrid service
-// or JDownloader. A mod link opens into the mod's current files.
+// stored Nexus Mods login. The API hands out download links to premium members
+// only. A free member's download starts from the website, so without a key the
+// links go to a debrid service. A mod link opens into the mod's current files.
 //
 // The calls follow Nexus Mods' public API documentation at
 // https://app.swaggerhub.com/apis-docs/NexusMods/nexus-mods_public_api_params_in_form_data/1.0,
@@ -26,10 +25,9 @@ import (
 // ResolverID is the routing id of the resolver and its backend.
 const ResolverID = "nexusmods"
 
-// prio puts the client below every debrid service (43 and up) and above
-// JDownloader's own free mode (41), as the other clients of our own. It
-// claims links only with a key, and then ranks at the login's row, see
-// Resolver.LoginHost.
+// prio puts the client below every debrid service (43 and up), as the other
+// clients of our own. It claims links only with a key, and then ranks at the
+// login's row, see Resolver.LoginHost.
 const prio = 42
 
 // Site is the host the login is stored under.

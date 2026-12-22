@@ -233,7 +233,7 @@ export interface CaptchaImagePayload {
 /** The payload of a 'widget' challenge, everything the instance's widget page
  *  needs to render the vendor's script. */
 export interface CaptchaWidgetPayload {
-  /** The service JD's challenge class names, such as "recaptcha"; widgetRuns
+  /** The captcha service, such as "recaptcha"; widgetRuns
    *  says whether the widget page can run it. */
   vendor: string;
   siteKey: string;
@@ -258,7 +258,7 @@ export interface CaptchaBrowserPayload {
   url: string;
 }
 
-/** The payload of an 'unsupported' challenge: JD's own name for it. */
+/** The payload of an 'unsupported' challenge: the name it came with. */
 export interface CaptchaUnsupportedPayload {
   vendor: string;
 }
@@ -318,5 +318,3 @@ export interface CaptchaSolverRefusal {
   taken?: boolean;
 }
 
-/** How far a skip reaches, captcha.AbortScope on the server. */
-export type CaptchaAbortScope = 'skip-once' | 'blacklist-hoster' | 'blacklist-everywhere';

@@ -3,95 +3,15 @@
 // paste box. A file is tried as a torrent first, which the server sniffs by
 // content, and falls back to the container endpoint. The picker's `accept` is
 // a convenience, not a gate.
-import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from 'react';
+import { forwardRef, useImperativeHandle, useRef, useState } from 'react';
 import { parseTorrentUpload, stageTorrent, uploadContainer, type Task, type TorrentTree } from '../lib/api';
-import { ltr } from '../lib/bidi';
 import { fmtBytes } from '../lib/format';
 import { rejectionReason } from '../lib/rejectionReason';
 import { containerRefusal, message } from '../lib/intake';
 import { useT } from '../lib/i18n';
 import { Button, Toggle } from './ui';
 import { Tip } from './columns';
-import { ProgressBar } from './ProgressBar';
 import { IconAdd, IconClearSelection, IconClose, IconSelectAll } from '../lib/icons';
-
-// fmtElapsed prints seconds in fmtEta's compact shape: "12s", "3min 5s", "1h 2min".
-function fmtElapsed(totalSeconds: number): string {
-  const s = Math.max(0, Math.floor(totalSeconds));
-  if (s < 60) return ltr(`${s}s`);
-  const m = Math.floor(s / 60);
-  if (s < 3600) return ltr(`${m}min ${s % 60}s`);
-  const h = Math.floor(s / 3600);
-  return ltr(`${h}h ${Math.floor((s % 3600) / 60)}min`);
-}
-
-/**
- * ContainerHandedProgress shows an indeterminate bar and elapsed time while an
- * encrypted container waits on the JD sidecar. It ends when a container link
- * lands in the collector, or when the relay's TTL runs out.
- *
- * The handover has no id to correlate against, so two containers dropped
- * together end on the first one's links. The rows sit in AddLinksForm's footer
- * slot, which supplies the padding.
- */
-function ContainerHandedProgress({
-  file,
-  expiresIn,
-  startedAt,
-  landedBefore,
-  landedAt,
-  onExpire,
-}: {
-  file: string;
-  expiresIn: number;
-  /** Stamped when the handover response arrived; the server keeps no start. */
-  startedAt: number;
-  /** landedAt as it stood when the upload went out. */
-  landedBefore: number;
-  /** When a container link last landed in the collector, in epoch ms, or 0. */
-  landedAt: number;
-  onExpire: () => void;
-}) {
-  const [now, setNow] = useState(() => Date.now());
-  useEffect(() => {
-    const id = setInterval(() => setNow(Date.now()), 1000);
-    return () => clearInterval(id);
-  }, []);
-  const elapsed = Math.max(0, Math.round((now - startedAt) / 1000));
-  // Both are the server's createdAt, so a browser clock that runs off cannot
-  // end the bar early or keep it running.
-  const landed = landedAt > landedBefore;
-  useEffect(() => {
-    if (landed || elapsed >= expiresIn) onExpire();
-  }, [landed, elapsed, expiresIn, onExpire]);
-  return (
-    <div className="flex flex-col gap-1.5">
-      {/* The bar gets its own full-width line. */}
-      <div className="flex items-baseline gap-2">
-        <Tip dir="ltr" tip={file} className="min-w-0 flex-1 truncate text-xs text-stone-textSub">
-          {file}
-        </Tip>
-        <span className="glim-num shrink-0 text-meta text-stone-textMuted">{fmtElapsed(elapsed)}</span>
-      </div>
-      <ProgressBar active percent={0} indeterminate />
-    </div>
-  );
-}
-
-/**
- * newestContainerLink is when a link from a container file last landed, in
- * epoch milliseconds, or 0. It ends the "handed to JDownloader" bar, read from
- * the task list its caller already holds rather than a second subscription.
- */
-export function newestContainerLink(tasks: Record<string, Task>): number {
-  let newest = 0;
-  for (const id in tasks) {
-    if (tasks[id].origin !== 'container') continue;
-    const at = Date.parse(tasks[id].createdAt);
-    if (Number.isFinite(at) && at > newest) newest = at;
-  }
-  return newest;
-}
 
 /** What the form's owner reaches through the ref, for AddLinksForm's picker
  *  button and paste box drops. */
@@ -112,14 +32,13 @@ const isNZB = (name: string) => name.toLowerCase().endsWith('.nzb');
 // Structured, so the sentence follows a language change after the upload.
 type Outcome =
   | { file: string; kind: 'container-staged'; links: number; created: number; pkg: string }
-  | { file: string; kind: 'container-handed'; expiresIn: number; startedAt: number; landedBefore: number }
   | { file: string; kind: 'nzb-sent'; service: string; own: boolean }
   | { file: string; kind: 'torrent-staged'; task: Task }
   | { file: string; kind: 'torrent-held'; task: Task }
   | { file: string; kind: 'torrent-duplicate' }
   | { file: string; kind: 'failed'; reason: string };
 
-function Result({ o, landedAt, onExpire }: { o: Outcome; landedAt: number; onExpire: () => void }) {
+function Result({ o }: { o: Outcome }) {
   const { t } = useT();
 
   if (o.kind === 'failed') {
@@ -144,19 +63,6 @@ function Result({ o, landedAt, onExpire }: { o: Outcome; landedAt: number; onExp
       <p className="text-xs text-statusOk">
         {o.task.package ? t('torrent.stagedIn', { file: o.file, pkg: o.task.package }) : t('torrent.staged', { file: o.file })}
       </p>
-    );
-  }
-  // Nothing is staged yet; the links arrive over the websocket later.
-  if (o.kind === 'container-handed') {
-    return (
-      <ContainerHandedProgress
-        file={o.file}
-        expiresIn={o.expiresIn}
-        startedAt={o.startedAt}
-        landedBefore={o.landedBefore}
-        landedAt={landedAt}
-        onExpire={onExpire}
-      />
     );
   }
   // Every link was already in the list.
@@ -290,18 +196,12 @@ function TorrentTreeCard({
  * FileDrop handles files handed over through its ref and renders only the
  * torrent review card and a batch's outcome lines.
  */
-export const FileDrop = forwardRef<FileDropHandle, { pkg?: string; landedAt?: number }>(function FileDrop(
-  { pkg = '', landedAt = 0 },
-  ref,
-) {
+export const FileDrop = forwardRef<FileDropHandle, { pkg?: string }>(function FileDrop({ pkg = '' }, ref) {
   const { t } = useT();
   const input = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
   const [results, setResults] = useState<Outcome[]>([]);
   const [pending, setPending] = useState<Pending | null>(null);
-  // Read when an upload goes out, which may be renders after the drop.
-  const lastLanded = useRef(landedAt);
-  lastLanded.current = landedAt;
 
   useImperativeHandle(ref, () => ({
     // Same guard as sendFiles, so the picker does not open when its files
@@ -362,11 +262,7 @@ export const FileDrop = forwardRef<FileDropHandle, { pkg?: string; landedAt?: nu
       return { file: f.name, kind: 'failed', reason: t('container.tooBig', { max: fmtBytes(MAX_CONTAINER_BYTES) }) };
     }
     try {
-      const landedBefore = lastLanded.current;
       const r = await uploadContainer(f, pkg);
-      if (r.handedTo === 'jd') {
-        return { file: f.name, kind: 'container-handed', expiresIn: r.expiresIn, startedAt: Date.now(), landedBefore };
-      }
       if (r.handedTo === 'usenet') {
         return { file: f.name, kind: 'nzb-sent', service: r.service, own: !!r.own };
       }
@@ -437,12 +333,7 @@ export const FileDrop = forwardRef<FileDropHandle, { pkg?: string; landedAt?: nu
       )}
 
       {results.map((o, i) => (
-        <Result
-          key={`${o.file}|${i}`}
-          o={o}
-          landedAt={landedAt}
-          onExpire={() => setResults((r) => r.filter((x) => x !== o))}
-        />
+        <Result key={`${o.file}|${i}`} o={o} />
       ))}
     </div>
   );

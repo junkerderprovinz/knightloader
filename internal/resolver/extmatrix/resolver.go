@@ -1,9 +1,8 @@
-// Package extmatrix downloads ExtMatrix files itself, so they need no
-// JDownloader. With the API key of a stored ExtMatrix login a premium account
-// gets its link from ExtMatrix's API; without one the download is free, with
-// the site's countdown and a Cloudflare Turnstile check answered through the
-// app's captcha prompts. The link collector names and sizes the files through
-// the site's link checker.
+// Package extmatrix downloads ExtMatrix files itself. With the API key of a
+// stored ExtMatrix login a premium account gets its link from ExtMatrix's API;
+// without one the download is free, with the site's countdown and a Cloudflare
+// Turnstile check answered through the app's captcha prompts. The link
+// collector names and sizes the files through the site's link checker.
 //
 // The premium call follows ExtMatrix's API page at
 // https://www.extmatrix.com/v2/api-docs. The free download and the link
@@ -24,9 +23,9 @@ import (
 // ResolverID is the routing id of the resolver and its backend.
 const ResolverID = "extmatrix"
 
-// prio puts the client below every debrid service (43 and up) and above
-// JDownloader's own free mode (41), as the other free clients of our own.
-// With a key it ranks at the login's row, see Resolver.LoginHost.
+// prio puts the client below every debrid service (43 and up), as the other
+// free clients of our own. With a key it ranks at the login's row, see
+// Resolver.LoginHost.
 const prio = 42
 
 // maxConns is the one connection JDownloader's plugin opens on an ExtMatrix

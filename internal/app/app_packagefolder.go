@@ -315,12 +315,6 @@ type halter interface {
 	Halt(taskID string) bool
 }
 
-// redirector is a backend that keeps its own record of where a task's files
-// are, JDownloader, and moves them itself when told the new folder.
-type redirector interface {
-	MoveTo(taskID, dir string) error
-}
-
 // heldTransfer is one transfer of a moving folder and how it was stopped.
 type heldTransfer struct {
 	id, resolver string
@@ -393,9 +387,6 @@ func (a *App) relocate(p *renamePlan) error {
 		h.resume = a.active[h.id]
 	}
 	a.mu.Unlock()
-	if err == nil {
-		a.redirect(held)
-	}
 	if reloc == nil {
 		reloc = relocation{}
 	}
@@ -439,21 +430,6 @@ func (a *App) stopTransfer(h *heldTransfer, running, started bool) holdKind {
 	}
 	be.Pause(h.id)
 	return paused
-}
-
-// redirect tells a backend that records where a task's files are the task's
-// folder now, before anything carries on writing. A task the backend never
-// had is left to find the folder when it starts.
-func (a *App) redirect(held []*heldTransfer) {
-	for _, h := range held {
-		r, ok := a.backendFor(h.resolver).(redirector)
-		if !ok {
-			continue
-		}
-		if err := r.MoveTo(h.id, a.taskDir(h.id)); err != nil {
-			log.Printf("task %s: %s could not be told its new folder: %v", h.id, h.resolver, err)
-		}
-	}
 }
 
 // carryOn lets a stopped transfer go on, from wherever its folder went.

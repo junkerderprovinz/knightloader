@@ -1,8 +1,10 @@
 package app
 
 import (
+	"context"
 	"fmt"
 	"maps"
+	"net/url"
 	"os"
 	"path/filepath"
 	"slices"
@@ -10,24 +12,62 @@ import (
 	"testing"
 
 	"github.com/junkerderprovinz/knightloader/internal/core"
-	"github.com/junkerderprovinz/knightloader/internal/resolver/jd"
+	"github.com/junkerderprovinz/knightloader/internal/resolver"
 	"github.com/junkerderprovinz/knightloader/internal/resolver/xfs"
 	"github.com/junkerderprovinz/knightloader/internal/settings"
 )
 
+// mirrorClient is a hoster client of KnightLoader's own for one.example and
+// two.example. Its link check answers from a table, and its backend reports
+// every start.
+type mirrorClient struct {
+	stubBackend
+	answers map[string]resolver.LinkInfo
+}
+
+const mirrorClientID = "mirrortest"
+
+func (*mirrorClient) Info() resolver.Info { return resolver.Info{ID: mirrorClientID, Prio: 42} }
+
+func (*mirrorClient) Match(raw string) bool {
+	u, err := url.Parse(raw)
+	return err == nil && (u.Hostname() == "one.example" || u.Hostname() == "two.example")
+}
+
+func (*mirrorClient) Resolve(_ context.Context, req resolver.Request) (resolver.Result, error) {
+	return resolver.Result{DirectURL: req.URL, Name: req.URL}, nil
+}
+
+func (*mirrorClient) Domains() []string { return []string{"one.example", "two.example"} }
+
+func (c *mirrorClient) Inspect(_ context.Context, urls []string) []resolver.LinkInfo {
+	out := make([]resolver.LinkInfo, len(urls))
+	for i, u := range urls {
+		out[i] = c.answers[u]
+	}
+	return out
+}
+
+// useMirrorBackend hands the mirror client's downloads to be.
+func useMirrorBackend(a *App, be backend) {
+	a.bmu.Lock()
+	a.debrid[mirrorClientID] = be
+	a.bmu.Unlock()
+}
+
 // lateMirrorApp is an instance at the default mirror policy, which needs a
-// size before it calls two links one file, with JD's link check answered from
-// a table and every start reported on the stub.
-func lateMirrorApp(t *testing.T, mutate func(*settings.Settings)) (*App, *stubInspector) {
+// size before it calls two links one file, with the hosters' link check
+// answered from a table and every start reported on the stub.
+func lateMirrorApp(t *testing.T, mutate func(*settings.Settings)) (*App, *mirrorClient) {
 	t.Helper()
 	a, err := newApp(t.TempDir())
 	if err != nil {
 		t.Fatal(err)
 	}
 	t.Cleanup(func() { a.Close() })
-	stub := &stubInspector{stubBackend: stubBackend{got: make(chan string, 16)}, answers: map[string]jd.LinkInfo{}}
-	useJD(a, stub)
-	a.Registry.Register(jd.Resolver{})
+	stub := &mirrorClient{stubBackend: stubBackend{got: make(chan string, 16)}, answers: map[string]resolver.LinkInfo{}}
+	useMirrorBackend(a, stub)
+	a.Registry.Register(stub)
 	s := settings.Settings{MaxConcurrent: 4, MaxPerHost: 4, MaxRetries: 3, DownloadDir: t.TempDir()}
 	if mutate != nil {
 		mutate(&s)
@@ -44,7 +84,7 @@ func lateMirrorApp(t *testing.T, mutate func(*settings.Settings)) (*App, *stubIn
 func pasteUnsized(t *testing.T, a *App, id, url string) {
 	t.Helper()
 	m, ok := a.put(&core.Task{ID: id, URL: url, Name: url, Package: "Example", Status: core.StatusCollected,
-		Enabled: true, Resolver: "jd", Mode: core.ModeFree, CreatedAt: a.stamps.next()})
+		Enabled: true, Resolver: mirrorClientID, Mode: core.ModeFree, CreatedAt: a.stamps.next()})
 	if !ok {
 		t.Fatalf("%s was folded at staging as a %s of %s, before anything was known about it", url, m.Verdict, m.Of.ID)
 	}
@@ -55,7 +95,7 @@ const (
 	hosterTwo = "https://two.example/file/bbb"
 )
 
-var part04 = jd.LinkInfo{Availability: core.AvailOnline, Name: "example.part04.rar", Size: 1 << 30}
+var part04 = resolver.LinkInfo{Availability: core.AvailOnline, Name: "example.part04.rar", Size: 1 << 30}
 
 // The size arrives from the link check, after both links were staged. Whichever
 // of the two is sized first, the earlier paste stays the download, and the
@@ -181,7 +221,7 @@ func pageSizedCopy(t *testing.T, figure, dir string) core.Task {
 	a.tasks["b"].Dir = dir
 	a.mu.Unlock()
 
-	stub.answers[hosterTwo] = jd.LinkInfo{Availability: core.AvailOnline, Name: part04.Name, Size: xfs.ParseSize(figure, "GB")}
+	stub.answers[hosterTwo] = resolver.LinkInfo{Availability: core.AvailOnline, Name: part04.Name, Size: xfs.ParseSize(figure, "GB")}
 	a.inspectHosterLinks([]string{"b"})
 	return liveTask(a, "b")
 }
@@ -215,7 +255,7 @@ func TestOnlyOneOfTwoQueuedCopiesStarts(t *testing.T) {
 	a.SetHalted(true)
 	for _, c := range []struct{ id, url string }{{"a", hosterOne}, {"b", hosterTwo}} {
 		putTask(t, a, core.Task{ID: c.id, URL: c.url, Name: part04.Name, Size: part04.Size, Package: "Example",
-			Status: core.StatusQueued, Enabled: true, Resolver: "jd", Mode: core.ModeFree})
+			Status: core.StatusQueued, Enabled: true, Resolver: mirrorClientID, Mode: core.ModeFree})
 	}
 	a.mu.Lock()
 	a.queue = append(a.queue, "a", "b")
@@ -239,7 +279,7 @@ func TestPartsOfOneArchiveOfEqualSizeAllDownload(t *testing.T) {
 	a, stub := lateMirrorApp(t, nil)
 	pasteUnsized(t, a, "a", hosterOne)
 	pasteUnsized(t, a, "b", hosterTwo)
-	stub.answers[hosterOne] = jd.LinkInfo{Availability: core.AvailOnline, Name: "example.part03.rar", Size: 1 << 30}
+	stub.answers[hosterOne] = resolver.LinkInfo{Availability: core.AvailOnline, Name: "example.part03.rar", Size: 1 << 30}
 	stub.answers[hosterTwo] = part04
 	a.inspectHosterLinks([]string{"a", "b"})
 
@@ -294,7 +334,7 @@ func TestALateCopyIsNotReleasedWhileCopiesAreNotKept(t *testing.T) {
 	}
 }
 
-// removalSpy is a JD backend that deletes a removed transfer's file by its own
+// removalSpy is a backend that deletes a removed transfer's file by its own
 // record, as the download library does, and notes whether each removal asked
 // for that.
 type removalSpy struct {
@@ -332,7 +372,7 @@ func runningCopies(t *testing.T, files map[string]string, edit func(b *core.Task
 		}
 	})
 	spy := &removalSpy{stubBackend: stubBackend{got: make(chan string, 16)}, wrote: map[string]string{}, removed: map[string]bool{}}
-	useJD(a, spy)
+	useMirrorBackend(a, spy)
 	dir := a.Settings.Get().DownloadDir
 	pasteUnsized(t, a, "a", hosterOne)
 	pasteUnsized(t, a, "b", hosterTwo)

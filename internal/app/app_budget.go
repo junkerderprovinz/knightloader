@@ -8,14 +8,13 @@ import (
 	"github.com/junkerderprovinz/knightloader/internal/core"
 )
 
-// The speed limit is shared out between the three things that move bytes: the
-// engine's throttle, the JDownloader sidecar and yt-dlp. Handing each the whole
-// limit would let all three together exceed it. None of their bytes pass
-// through this app, so the only lever is the number each one is given.
+// The speed limit is shared out between the two things that move bytes: the
+// engine's throttle and yt-dlp. Handing each the whole limit would let both
+// together exceed it. yt-dlp's bytes do not pass through this app, so the only
+// lever is the number it is given.
 
 // budgetInterval is how often the split is recomputed: fast enough that an
-// idle backend's share returns while someone is looking, slow enough not to
-// flood JD with updates.
+// idle backend's share returns while someone is looking.
 const budgetInterval = 3 * time.Second
 
 // budgetFloor is the least a working backend is offered when it reads below
@@ -68,25 +67,20 @@ type budgetFamily int
 
 const (
 	familyEngine budgetFamily = iota
-	familyJD
 	familyYtdlp
 	familyCount
 )
 
 // meterFor returns the meter for a resolver. Debrid services and TorBox hand a
-// direct URL to the engine, so everything but JD and yt-dlp is metered there.
+// direct URL to the engine, so everything but yt-dlp is metered there.
 func meterFor(resolverID string) budgetFamily {
-	switch resolverID {
-	case "jd":
-		return familyJD
-	case "ytdlp":
+	if resolverID == "ytdlp" {
 		return familyYtdlp
-	default:
-		return familyEngine
 	}
+	return familyEngine
 }
 
-// shareOut splits limit between the three meters by what each is pulling:
+// shareOut splits limit between the meters by what each is pulling:
 //
 //  1. A limit of 0 means unlimited and stays unlimited on every meter.
 //  2. A meter with nothing running gets 0. With nothing running anywhere,
@@ -203,7 +197,7 @@ func (a *App) measureLocked() (speed [familyCount]int64, working [familyCount]bo
 	return speed, working
 }
 
-// applyBudget measures, splits and pushes the three shares.
+// applyBudget measures, splits and pushes the shares.
 func (a *App) applyBudget() {
 	a.mu.Lock()
 	limit := a.limitInForceLocked()
@@ -219,7 +213,6 @@ func (a *App) applyBudget() {
 	// This is the only place the engine throttle is set; anything else setting
 	// the raw limit would be undone on the next tick.
 	a.Throttle.Set(share[familyEngine])
-	a.pushJDSpeedLimit(share[familyJD])
 	// yt-dlp reads budget.ytdlpLimit when it spawns, since --limit-rate cannot
 	// be changed on a running process.
 }

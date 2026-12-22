@@ -1,7 +1,7 @@
-// Package onefichier downloads free 1fichier links itself, so they need no
-// JDownloader, and the waits 1fichier puts between free downloads show on the
-// task while they are waited out. A debrid service that carries 1fichier and a
-// 1fichier login in JDownloader stay ahead of it, since neither has to wait.
+// Package onefichier downloads free 1fichier links itself, and the waits
+// 1fichier puts between free downloads show on the task while they are waited
+// out. A debrid service that carries 1fichier stays ahead of it, since it does
+// not have to wait.
 //
 // The page patterns and the form handling follow the OneFichierCom plugins of
 // pyLoad and JDownloader (both GPLv3).
@@ -23,9 +23,8 @@ import (
 // ResolverID is the routing id of the resolver and its backend.
 const ResolverID = "1fichier"
 
-// prio puts the free client below every debrid service (43 and up) and a
-// 1fichier login in JDownloader (jd.ActiveLoginPrio), which download without
-// the waits, and above JDownloader's own free mode (41).
+// prio puts the free client below every debrid service (43 and up), which
+// downloads without the waits.
 const prio = 42
 
 // site is the domain every link is written out with.

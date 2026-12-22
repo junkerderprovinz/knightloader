@@ -17,7 +17,7 @@
 // cmd/knightloader, desktop or internal/api's route registration. Go finishes
 // initialising every package main imports, this one included, before main's
 // body runs, which is before app.New logs its first line about the store, the
-// engine, a failed netproxy start or a failed JD provision. A call made while
+// engine or a failed netproxy start. A call made while
 // route handlers are registered would run after all of those, and a
 // diagnostics bundle meant to explain a bad boot would be missing the boot.
 //

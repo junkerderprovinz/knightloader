@@ -1,9 +1,8 @@
-// Package jumploads downloads Jumploads files for free itself, so they need
-// no JDownloader. The file page names the file and carries the free download
-// link, which the site's own script opens once its countdown is over. The
-// download server does not check that countdown, and it serves a free
-// download over one connection without resuming. A Jumploads login in
-// JDownloader and a debrid service that carries Jumploads stay ahead of it.
+// Package jumploads downloads Jumploads files for free itself. The file page
+// names the file and carries the free download link, which the site's own
+// script opens once its countdown is over. The download server does not check
+// that countdown, and it serves a free download over one connection without
+// resuming. A debrid service that carries Jumploads stays ahead of it.
 //
 // The link forms, the old goloady.com domain and the page's refusals follow
 // JDownloader's JumploadsCom plugin (GPLv3).
@@ -33,9 +32,8 @@ import (
 // ResolverID is the routing id of the resolver and its backend.
 const ResolverID = "jumploads"
 
-// prio puts the client below every debrid service (43 and up) and a
-// Jumploads login in JDownloader (jd.ActiveLoginPrio), and above
-// JDownloader's own free mode (41), as the other free clients of our own.
+// prio puts the client below every debrid service (43 and up), as the other
+// free clients of our own.
 const prio = 42
 
 // DefaultSite is where Jumploads' file pages answer.

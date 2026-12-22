@@ -686,8 +686,8 @@ func TestAnEmptyUnpackFolderLeavesAnEarlierOneStanding(t *testing.T) {
 	}
 }
 
-// A rule can add a link switched off, which is how JDownloader's rules for
-// recovery files keep them in the list without fetching them.
+// A rule can add a link switched off, which is how a rule for recovery files
+// keeps them in the list without fetching them.
 func TestApplySwitchesTheLinkOff(t *testing.T) {
 	off := false
 	m, problems := Compile(Set{Rules: []Rule{{

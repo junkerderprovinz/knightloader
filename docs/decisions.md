@@ -46,14 +46,15 @@ the chown to run on the host.
 
 The switch is Go, in `main`, rather than a shell script, so that root does
 nothing but the hand-over and the switch: no listener, no file in the data
-directory, no JDownloader. The bridge runs after the switch as well. `tini` stays PID 1 as root; it reaps children and forwards signals, and
-starts nothing but the server.
+directory. The bridge runs after the switch as well. `tini` stays PID 1 as
+root. It reaps children, forwards signals and starts nothing but the
+server.
 
 The two kinds of variable need different things. A umask belongs to the
 process, any process may set its own, and the children it starts (yt-dlp,
-ffmpeg, the headless JDownloader) inherit it, so honouring UMASK needs no
-privilege at all. Changing the uid does, which is why PUID and PGID depend on how
-the container was started.
+ffmpeg, qBittorrent) inherit it, so honouring UMASK needs no privilege at all.
+Changing the uid does, which is why PUID and PGID depend on how the container
+was started.
 
 For the mask to decide anything, every file a download produces is requested as
 0666 and every folder as 0777 (`internal/filemode`), extracted files included.
@@ -66,9 +67,7 @@ when it completes, before the app moves them on.
 
 The mask widens nothing the app keeps for itself. The database, settings, keys,
 sessions and backups are written with explicit modes, and a umask only takes
-bits away. JDownloader is the one child that writes secrets with modes of its
-own choosing, the hoster logins it is handed, so its folder in the data
-directory is kept at 0700.
+bits away.
 
 Three consequences are load-bearing and must not be "tidied":
 
@@ -161,15 +160,15 @@ points at the UPnP button, which is the thing that CAN be pressed.
 
 ## The components: fetched, verified and kept current behind one switch
 
-**Built:** yt-dlp, ffmpeg, Deno, the desktop app's Java and JDownloader are kept
-current by one switch, **Update components automatically**, which ships on.
-While it is on, the app asks after yt-dlp once a day and after the others once
-a week, and downloads only a version newer than the one in use. Every fetch
-verifies its checksum, proves the program RUNS on this machine, and only then
-swaps it in. **Update components** on the Components card runs the same updates at
-once, whatever the switch says. When each component was last asked after is
-kept in `tools/checks.json` in the data folder, so a restart does not ask again
-before one is due.
+**Built:** yt-dlp, ffmpeg and Deno are kept current by one switch, **Update
+components automatically**, which ships on. While it is on, the app asks after
+yt-dlp once a day and after the others once a week, and downloads only a
+version newer than the one in use. Every fetch verifies its checksum, proves
+the program RUNS on this machine, and only then swaps it in. **Update
+components** on the Components card runs the same updates at once, whatever the
+switch says. When each component was last asked after is kept in
+`tools/checks.json` in the data folder, so a restart does not ask again before
+one is due.
 
 **Not built:** a switch per component, and a switch that only checks. One
 switch is what somebody looking for "keep this current" expects to find, and a
@@ -195,16 +194,15 @@ answer would make updating yt-dlp a silent no-op in exactly the situation it
 exists for. The card says plainly which yt-dlp runs.
 
 The desktop app fetches yt-dlp rather than shipping it, like every other
-component, because a video link that no yt-dlp reads falls through to
-JDownloader and lands as one plain row, and the copy the app keeps current is
-the fetched one anyway: the program's folder is read-only to the app. The
-installer on Windows and Linux fetches it into the data folder, checked against
-the release's signed `SHA2-256SUMS`, as the last step of the install. The macOS app, a
-copy from the zip, the Flatpak and a silent install fetch it at the first
-start, where the app finds none. The Windows and Linux zips stay the program
-alone, because every installed copy updates itself from them and refuses a zip
-that holds more. A yt-dlp beside the program, which older installs carry, ranks
-below a fetched one and below `KL_YTDLP`.
+component, because a video link that no yt-dlp reads fails, and the copy the
+app keeps current is the fetched one anyway: the program's folder is read-only
+to the app. The installer on Windows and Linux fetches it into the data folder,
+checked against the release's signed `SHA2-256SUMS`, as the last step of the
+install. The macOS app, a copy from the zip, the Flatpak and a silent install
+fetch it at the first start, where the app finds none. The Windows and Linux
+zips stay the program alone, because every installed copy updates itself from
+them and refuses a zip that holds more. A yt-dlp beside the program, which
+older installs carry, ranks below a fetched one and below `KL_YTDLP`.
 
 ffmpeg is fetched rather than shipped. It is about 180 MB on Windows, more than
 the program and yt-dlp together, and most of a download that is never needed
@@ -414,24 +412,23 @@ would belong to every fork and every script that copies it, and whatever they
 did with it would be done under KnightLoader's name, up to the service
 withdrawing it from every installation at once. A setting or a variable would
 only move the same problem to wherever people paste their configuration. The
-cost is that a build from source opens no `.dlc` itself and hands every one to
-the JDownloader backend; CI builds and tests without the secrets. The key does
-end up in the shipped binary, and somebody determined can dig it out of there.
-What keeping it out of the source prevents is publishing it next to the code.
+cost is that a build from source opens no `.dlc` at all. CI builds and tests
+without the secrets. The key does end up in the shipped binary, and somebody
+determined can dig it out of there. What keeping it out of the source prevents
+is publishing it next to the code.
 
 ## Torrents: qBittorrent, run by KnightLoader
 
 **Built:** a qbittorrent-nox that KnightLoader fetches, starts on `127.0.0.1`
-with a WebUI login it generates, watches and stops with itself, the way it
-runs its JDownloader. The version is pinned in
-`internal/qbittorrent/nox/versions.json`, with the SHA-256 of every build, and
-moves only when somebody picks another one. An install where nobody picked one
-runs the table's default, the newest build. Linux and the container fetch the
-static build from userdocs/qbittorrent-nox-static at run time. Windows and
-macOS fetch a build without a window that `qbittorrent-nox.yml` makes. Every
-KnightLoader release carries those builds with their sources, and an app
-fetches them from the release it is, so the files always match its table and
-no release of their own is needed.
+with a WebUI login it generates, watches and stops with itself. The version is
+pinned in `internal/qbittorrent/nox/versions.json`, with the SHA-256 of every
+build, and moves only when somebody picks another one. An install where nobody
+picked one runs the table's default, the newest build. Linux and the container
+fetch the static build from userdocs/qbittorrent-nox-static at run time.
+Windows and macOS fetch a build without a window that `qbittorrent-nox.yml`
+makes. Every KnightLoader release carries those builds with their sources, and
+an app fetches them from the release it is, so the files always match its table
+and no release of their own is needed.
 
 Every torrent runs in it. KnightLoader keeps the decisions it made before,
 where a torrent lands, which files it fetches, which trackers it may use and

@@ -4,9 +4,9 @@ package captcha
 // Sync step that decides what changed, kept apart from anything that talks to a
 // network or a browser.
 //
-// Nothing here is persisted. Source.List answers "everything pending" fresh
-// from JD on every call, so a challenge this store forgot is picked up again on
-// the next poll or is genuinely gone.
+// Nothing here is persisted. The sources answer "everything pending" fresh on
+// every poll, so a challenge this store forgot is picked up again on the next
+// poll or is genuinely gone.
 //
 // A task's Reason already carries core.ReasonCaptcha. Which challenge a given
 // task is waiting on is what byTask below answers; internal/app/app_captcha.go
@@ -37,15 +37,15 @@ func NewStore() *Store {
 // reports what changed:
 //
 //   - added is a challenge under an id this Store has not seen.
-//   - changed is a known one whose visible fields moved, most often a later
-//     ExpiresAt, which JD recomputes on every list call.
+//   - changed is a known one whose visible fields moved, such as its solver
+//     report.
 //   - removed is every challenge that was active and is gone, carrying its
 //     last known snapshot: a caller deciding what a disappearance means needs
 //     the task and host, and this is the last place that snapshot exists.
 //
 // The Store's state is replaced by current before returning, so one call
 // converges. A known challenge keeps the SolverReport it had unless current
-// brings one: JD's never do, and the app reports on those through Report.
+// brings one, since the app reports on the solvers through Report.
 func (s *Store) Sync(current []Challenge) (added, changed, removed []Challenge) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
@@ -80,7 +80,7 @@ func (s *Store) Sync(current []Challenge) (added, changed, removed []Challenge) 
 // sameChallenge reports whether two snapshots of the same id carry the same
 // visible facts, treating an ExpiresAt move under one second as noise.
 //
-// JD recomputes ExpiresAt from its live countdown on every list call, so
+// A source may recompute ExpiresAt from a live countdown on every list, so
 // without the tolerance two polls milliseconds apart would read as changed from
 // jitter alone and a caller would re-broadcast on every tick.
 func sameChallenge(a, b Challenge) bool {
@@ -111,7 +111,7 @@ func expiresAtClose(a, b time.Time) bool {
 // Remove drops one challenge ahead of the next Sync, for a caller that learned
 // the outcome directly rather than by noticing an absence on the next poll. It
 // reports whether id was present and is a no-op otherwise, the same
-// idempotent-on-gone rule Source.Abort follows.
+// idempotent-on-gone rule every Abort follows.
 func (s *Store) Remove(id string) (Challenge, bool) {
 	s.mu.Lock()
 	defer s.mu.Unlock()

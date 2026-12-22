@@ -4,7 +4,7 @@ import (
 	"testing"
 
 	"github.com/junkerderprovinz/knightloader/internal/core"
-	jdresolver "github.com/junkerderprovinz/knightloader/internal/resolver/jd"
+	"github.com/junkerderprovinz/knightloader/internal/resolver/rapidgator"
 )
 
 // The download mode: whether a hoster link goes out on an account or in free
@@ -38,44 +38,20 @@ func TestModeIsPremiumThroughADebridService(t *testing.T) {
 	}
 }
 
-// The same URL and resolver differ only in whether JD has confirmed a login.
-func TestModeTellsFreeFromPremiumOnTheSameHost(t *testing.T) {
+// The same URL goes out free on the hoster's free client and premium on the
+// client that signs in with the login.
+func TestModeTellsTheFreeClientFromTheLoginOnTheSameHost(t *testing.T) {
 	a := newOrderApp(t)
 	task := &core.Task{ID: "x", URL: "https://rapidgator.net/file/abc"}
-	t.Cleanup(func() {
-		jdresolver.SetKnownHosts(nil)
-		jdresolver.SetHostActive("rapidgator.net", false)
-	})
 
-	// JD has a plugin for the host and nobody has a login: free mode.
-	jdresolver.SetKnownHosts([]string{"rapidgator.net"})
 	a.mu.Lock()
-	free := a.modeForLocked(task, "jd")
+	free := a.modeForLocked(task, rapidgator.FreeResolverID)
+	paid := a.modeForLocked(task, rapidgator.ResolverID)
 	a.mu.Unlock()
 	if free != core.ModeFree {
-		t.Errorf("mode with a known host and no login = %q, want %q", free, core.ModeFree)
+		t.Errorf("mode on the free client = %q, want %q", free, core.ModeFree)
 	}
-
-	// A login the sidecar has confirmed: premium, same url, same resolver.
-	jdresolver.SetHostActive("rapidgator.net", true)
-	a.mu.Lock()
-	paid := a.modeForLocked(task, "jd")
-	a.mu.Unlock()
 	if paid != core.ModePremium {
-		t.Errorf("mode with a confirmed login = %q, want %q", paid, core.ModePremium)
-	}
-}
-
-// JD is the catch-all, but "free mode" is only claimed for hosts it knows.
-func TestModeSaysNothingForAHostJDDoesNotKnow(t *testing.T) {
-	a := newOrderApp(t)
-	task := &core.Task{ID: "x", URL: "https://some-random-site.example/dl/9"}
-
-	a.mu.Lock()
-	got := a.modeForLocked(task, "jd")
-	a.mu.Unlock()
-
-	if got != core.ModeUnknown {
-		t.Errorf("mode for a host JD does not know = %q, want %q", got, core.ModeUnknown)
+		t.Errorf("mode on the login = %q, want %q", paid, core.ModePremium)
 	}
 }

@@ -164,8 +164,8 @@ func TestARestoredQuotaHoldLeavesALiveQueueRunning(t *testing.T) {
 	}
 }
 
-// The held host's own clients and JDownloader wait. Other hosts, and a debrid
-// service on the held host's link, are left alone.
+// The held host's own clients wait. Other hosts, and a debrid service on the
+// held host's link, are left alone.
 func TestARestoredQuotaHoldKeepsOnlyItsHostOutOfRouting(t *testing.T) {
 	until := time.Now().Add(time.Hour).UTC().Truncate(time.Second)
 	a := bootWithAKeep2ShareHold(t, nil, "https://rapidgator.net/file/abc/x.mp4", until)
@@ -178,10 +178,8 @@ func TestARestoredQuotaHoldKeepsOnlyItsHostOutOfRouting(t *testing.T) {
 	}{
 		{"keep2share", k2s, true},
 		{"keep2share-free", k2s, true},
-		{"jd", k2s, true},
 		{"torbox", k2s, false},
 		{"rapidgator", rg, false},
-		{"jd", rg, false},
 	} {
 		a.mu.Lock()
 		got := a.quotaBlocksLocked(tc.resolver, tc.url)

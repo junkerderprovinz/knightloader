@@ -64,8 +64,7 @@ func NewPliko(user, pass string) *Pliko {
 func (*Pliko) ID() string    { return "pliko" }
 func (*Pliko) Label() string { return "pliko.pl" }
 
-// plikoKeyMargin is how long before its end a key is renewed, as JDownloader
-// renews it.
+// plikoKeyMargin is how long before its end a key is renewed.
 const plikoKeyMargin = 35 * time.Minute
 
 // plikoAnswer is the envelope every call shares. A job still running comes
@@ -279,7 +278,7 @@ func (p *Pliko) Hosts(ctx context.Context) (map[string]bool, error) {
 }
 
 // HostLimit satisfies HostLimiter with the host's maxChunks. A host the list
-// has not been read for gets one connection, JDownloader's default here.
+// has not been read for gets one connection.
 func (p *Pliko) HostLimit(host string) int {
 	p.capMu.Lock()
 	defer p.capMu.Unlock()

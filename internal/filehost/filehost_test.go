@@ -83,14 +83,3 @@ func TestSettingAgainReplacesTheLastList(t *testing.T) {
 		t.Error("a host dropped from the list still counts")
 	}
 }
-
-func TestAConsultedListCounts(t *testing.T) {
-	var l List
-	l.Consult(func(host string) bool { return host == "only-elsewhere.example" })
-	if !l.Hoster("only-elsewhere.example") {
-		t.Error("a host the consulted list names does not count")
-	}
-	if l.Hoster("example.com") {
-		t.Error("Hoster(example.com) = true, want false")
-	}
-}

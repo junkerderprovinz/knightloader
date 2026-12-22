@@ -45,14 +45,6 @@ describe('linkRenameNote', () => {
     expect(linkRenameNote(task({ infoHash: 'c12fe1c06bba254a9dc9f519b335aa7c1367a88a' }))?.blocked).toBe(true);
     expect(linkRenameNote(task({ status: 'done', name: 'film.part2.rar', archivePart: 2 }))?.blocked).toBe(true);
   });
-
-  // JDownloader names its files itself, so the settle path never reaches them,
-  // whatever state the link is in.
-  it('refuses a JDownloader link before it has finished too', () => {
-    for (const status of ['collected', 'queued', 'running', 'done'] as const) {
-      expect(linkRenameNote(task({ status, resolver: 'jd' }))).toEqual({ key: 'rename.remote', blocked: true });
-    }
-  });
 });
 
 // A refusal the window cannot see coming, such as a part of an archive nothing

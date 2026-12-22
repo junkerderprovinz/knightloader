@@ -10,15 +10,14 @@ package app
 //
 // It is separate from /api/health, which must keep answering a plain "ok": the
 // phone app's discovery, the container HEALTHCHECK and the Click'n'Load bridge
-// depend on it, and reporting a dead JD sidecar there would restart the app in
-// a loop for a fault in another container.
+// depend on it, and reporting a failed part there would restart the app in a
+// loop for a fault a restart does not mend.
 //
 // Every row is derived on read; the cache only keeps probes from running once
 // per caller. States and remedies are ids that the client translates.
 
 import (
 	"context"
-	"os"
 	"strings"
 	"sync"
 	"time"
@@ -45,7 +44,7 @@ const (
 	// StateFailed is set up on this instance and not working.
 	StateFailed SubsystemState = "failed"
 	// StateUnused is not set up here. It is not a fault; an instance without a
-	// relay or JD sidecar is healthy.
+	// relay is healthy.
 	StateUnused SubsystemState = "unused"
 	// StateUnknown is a part that cannot be asked on this build or platform.
 	StateUnknown SubsystemState = "unknown"
@@ -57,7 +56,6 @@ const (
 	SubsystemStore    = "store"
 	SubsystemQueue    = "queue"
 	SubsystemDisk     = "disk"
-	SubsystemJD       = "jd"
 	SubsystemYtdlp    = "ytdlp"
 	SubsystemAccounts = "accounts"
 	SubsystemFeeds    = "feeds"
@@ -73,7 +71,6 @@ var subsystemOrder = []string{
 	SubsystemStore,
 	SubsystemQueue,
 	SubsystemDisk,
-	SubsystemJD,
 	SubsystemYtdlp,
 	SubsystemAccounts,
 	SubsystemFeeds,
@@ -86,8 +83,6 @@ var subsystemOrder = []string{
 // be done about carries none.
 const (
 	remedyStoreFailed     = "store.failed"
-	remedyJDUnreachable   = "jd.unreachable"
-	remedyJDNotWired      = "jd.notWired"
 	remedyYtdlpMissing    = "ytdlp.missing"
 	remedyDiskLow         = "disk.low"
 	remedyDiskElsewhere   = "disk.elsewhere"
@@ -107,7 +102,6 @@ const (
 // to, for the parts that write any. A row that is degraded or failed carries
 // it, so the page can open the log at those lines.
 var subsystemLog = map[string]string{
-	SubsystemJD:       "JD",
 	SubsystemAccounts: "account health",
 	SubsystemFeeds:    "feed",
 	SubsystemRelay:    "relay",
@@ -196,9 +190,9 @@ type HealthReport struct {
 	SampledAt time.Time `json:"sampledAt"`
 }
 
-// sysHealthTTL is how long one probe is shared. JDStatus can take up to thirty
-// seconds against a dead sidecar, and a monitor scraping faster than that
-// against an uncached probe would pile up goroutines.
+// sysHealthTTL is how long one probe is shared. The disk walk can wait on a
+// sleeping array, and a monitor scraping faster than that against an uncached
+// probe would pile up goroutines.
 const sysHealthTTL = 30 * time.Second
 
 // storePingTimeout bounds the database ping. The store's single connection can
@@ -206,8 +200,8 @@ const sysHealthTTL = 30 * time.Second
 // right thing to report.
 const storePingTimeout = 2 * time.Second
 
-// sysProbe is the costly part of the report: the database ping, the JD status
-// and the disk walk.
+// sysProbe is the costly part of the report: the database ping and the disk
+// walk.
 type sysProbe struct {
 	// rows maps id to row for everything except the queue, which is built per
 	// call so its halt flag matches the live task counts.
@@ -351,7 +345,6 @@ func (a *App) sampleSysHealth() sysProbe {
 	for _, row := range []Subsystem{
 		a.storeSubsystem(),
 		diskSubsystem(disk, cfg),
-		a.jdSubsystem(),
 		a.ytdlpSubsystem(),
 		a.accountsSubsystem(),
 		a.feedsSubsystem(cfg),
@@ -434,32 +427,6 @@ func diskSubsystem(rep DiskReport, cfg settings.Settings) Subsystem {
 	default:
 		row.State = StateOK
 	}
-	return row
-}
-
-// jdSubsystem asks the JD sidecar itself. The feature registry only checks
-// that a.jd is set, which stays true after JD dies and stays false when JD
-// comes back, because rewireBackends only runs at boot and on account changes.
-// It runs inside the probe cache, since JDStatus can take thirty seconds.
-func (a *App) jdSubsystem() Subsystem {
-	row := Subsystem{ID: SubsystemJD}
-	if strings.TrimSpace(os.Getenv("KL_JD")) == "" {
-		row.State = StateUnused
-		return row
-	}
-	st := a.JDStatus()
-	if !st.Reachable {
-		row.State, row.Detail, row.Remedy = StateFailed, st.Detail, remedyJDUnreachable
-		return row
-	}
-	a.bmu.RLock()
-	wired := a.jd != nil
-	a.bmu.RUnlock()
-	if !wired {
-		row.State, row.Remedy = StateDegraded, remedyJDNotWired
-		return row
-	}
-	row.State, row.Detail = StateOK, st.Detail
 	return row
 }
 
@@ -583,11 +550,6 @@ func (a *App) relaySubsystem(cfg settings.Settings) Subsystem {
 // is behind it has stopped.
 func (a *App) captchaSubsystem() Subsystem {
 	row := Subsystem{ID: SubsystemCaptcha}
-	if strings.TrimSpace(os.Getenv("KL_JD")) == "" {
-		// The JD sidecar is the only captcha source.
-		row.State = StateUnused
-		return row
-	}
 	// A test captcha holds up no download.
 	for _, c := range a.CaptchaChallenges() {
 		if !c.Test {

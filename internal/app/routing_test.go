@@ -4,13 +4,12 @@ import (
 	"testing"
 
 	"github.com/junkerderprovinz/knightloader/internal/resolver"
-	"github.com/junkerderprovinz/knightloader/internal/resolver/jd"
 	"github.com/junkerderprovinz/knightloader/internal/resolver/torbox"
 	"github.com/junkerderprovinz/knightloader/internal/resolver/ytdlp"
 )
 
 // Files go to the engine, supported hosters to TorBox, everything else to
-// yt-dlp, with JD as the backup when no TorBox key is present.
+// yt-dlp, and a hoster link nobody takes is left unmatched.
 func TestRouting(t *testing.T) {
 	hosts := map[string]bool{"rapidgator.net": true}
 
@@ -18,7 +17,6 @@ func TestRouting(t *testing.T) {
 	full.Register(resolver.Direct{})
 	full.Register(ytdlp.Resolver{ExcludeHosts: hosts})
 	full.Register(torbox.Resolver{Hosts: hosts})
-	full.Register(jd.Resolver{})
 
 	cases := []struct{ url, want string }{
 		{"https://example.com/movie.mp4", "direct"},
@@ -39,18 +37,12 @@ func TestRouting(t *testing.T) {
 		}
 	}
 
-	// No TorBox key: the hoster resolver isn't registered, yt-dlp still excludes
-	// the hoster host, so the link falls through to JD (the backup).
+	// Without a TorBox key yt-dlp still excludes the hoster host, so nothing
+	// takes the link.
 	noKey := resolver.NewRegistry()
 	noKey.Register(resolver.Direct{})
 	noKey.Register(ytdlp.Resolver{ExcludeHosts: hosts})
-	noKey.Register(jd.Resolver{})
-	got := noKey.For("https://rapidgator.net/file/abc")
-	if got == nil || got.Info().ID != "jd" {
-		id := "nil"
-		if got != nil {
-			id = got.Info().ID
-		}
-		t.Errorf("hoster link without TorBox -> %s, want jd", id)
+	if got := noKey.For("https://rapidgator.net/file/abc"); got != nil {
+		t.Errorf("hoster link without TorBox -> %s, want no resolver", got.Info().ID)
 	}
 }

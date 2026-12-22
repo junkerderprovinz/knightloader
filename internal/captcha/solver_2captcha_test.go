@@ -57,7 +57,7 @@ func TestDecodeSolverImageRejectsEmptyAndGarbage(t *testing.T) {
 	}
 }
 
-// The two shapes JD parses a click answer as.
+// The two shapes a click answer takes.
 func TestEncodeClickAnswerSingleVsMulti(t *testing.T) {
 	one, err := encodeClickAnswer([]solverPoint{{X: 12, Y: 34}})
 	if err != nil {

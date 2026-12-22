@@ -1,6 +1,6 @@
 // Package mega downloads public MEGA file and folder links itself, decrypting
-// as the bytes arrive, so a MEGA link needs neither JDownloader nor a debrid
-// service. Both stay behind it in the chain for when it cannot help.
+// as the bytes arrive, so a MEGA link needs no debrid service. Debrid services
+// stay behind it in the chain for when it cannot help.
 package mega
 
 import (
@@ -19,9 +19,7 @@ import (
 // ResolverID is the routing id of the resolver and its backend.
 const ResolverID = "mega"
 
-// prio puts MEGA's own client above every debrid service (up to 50) and below
-// a MEGA login in JDownloader (jd.ActiveLoginPrio), which downloads without
-// the free transfer quota.
+// prio puts MEGA's own client above every debrid service (up to 50).
 const prio = 55
 
 // maxListing caps the files one folder link stages, as the crawler caps a

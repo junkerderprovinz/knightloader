@@ -12,8 +12,8 @@ import (
 	"time"
 )
 
-// The refusals are the ones the live API sends; the other bodies have the
-// shape JDownloader's UploadedpremiumlinkNet reads.
+// The refusals are the ones the live API sends; the other bodies have the shape
+// the open client reads.
 
 const uplTestKey = "abcdefghijklmnopqrstuvwx"
 

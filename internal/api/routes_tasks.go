@@ -158,7 +158,7 @@ func registerTasks(reg *Registry, a *app.App) {
 				Ids []string `json:"ids"`
 				app.TaskOptions
 				// Resolver pins these tasks to one download backend, by
-				// resolver id ("torbox", "jd", "alldebrid#work"). An empty
+				// resolver id ("torbox", "ytdlp", "alldebrid#work"). An empty
 				// string takes the pin off; a field left out of the body is
 				// untouched, the contract every TaskOptions field follows.
 				//

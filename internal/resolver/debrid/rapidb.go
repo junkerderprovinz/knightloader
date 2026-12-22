@@ -297,7 +297,7 @@ func (r *Rapidb) forget(link string) {
 
 // Account reads /users/me and the plans of /system/config. Plan 0 is the free
 // one. The transfer left is the points bought plus the plan's free megabytes
-// less what of those is used, as JDownloader counts it.
+// less what of those is used.
 func (r *Rapidb) Account(ctx context.Context) (AccountInfo, error) {
 	var user struct {
 		LevelID    json.RawMessage `json:"level_id"`

@@ -48,9 +48,6 @@ export interface Task {
   /** What the backend is doing for a running task that is not moving bytes,
    *  such as "Waiting for reconnect". Not a failure. */
   note?: string;
-  /** The hoster whose own client in KnightLoader could not use the login and
-   *  gave this download to JDownloader with it. */
-  takeover?: string;
   /** The hoster whose browser check made its own client in KnightLoader give
    *  this download to the next backend. */
   browserCheck?: string;
@@ -642,8 +639,8 @@ export interface Settings {
   /**
    * Drops a marked download's connections and asks for the rest of the file
    * on new ones, keeping its slot, and its bytes where the server can send
-   * part of a file. On by default. Only the built-in engine can; JD, yt-dlp
-   * and torrent rows are only marked.
+   * part of a file. On by default. Only the built-in engine can; yt-dlp and
+   * torrent rows are only marked.
    */
   stallReconnect: boolean;
   /**
@@ -709,8 +706,8 @@ export interface Settings {
   resumeOnStart: string;
   /**
    * 'rename' | 'skip' | 'overwrite' when the destination name is taken. Only
-   * the built-in engine can be told a name, so JDownloader, TorBox and yt-dlp
-   * honour skip and nothing else.
+   * the built-in engine can be told a name, so TorBox and yt-dlp honour skip
+   * and nothing else.
    */
   collisionPolicy: string;
   /** Names "rename" tries before giving up. 0 means 1000. Omitted from the JSON
@@ -786,8 +783,7 @@ export interface Settings {
    */
   eventPrograms?: EventProgramRow[] | null;
   verifyChecksums: boolean;
-  /** Finds links anywhere in a paste instead of reading one line as one link
-   *  (JDownloader's AddLinksPreParserEnabled). */
+  /** Finds links anywhere in a paste instead of reading one line as one link. */
   preParserEnabled: boolean;
   shape: Shape;
   accent: string;
@@ -830,7 +826,7 @@ export interface Settings {
   /** Holds off sleep while a download runs. Only the desktop build acts on it. */
   keepAwake: boolean;
 
-  /** Keeps yt-dlp, ffmpeg, Deno, Java and the JDownloader backend current:
+  /** Keeps yt-dlp, ffmpeg and Deno current:
    *  yt-dlp is asked after daily, the others weekly, and only a newer
    *  version is fetched. */
   componentsAutoUpdate: boolean;
@@ -1178,18 +1174,6 @@ export interface ContainerStaged {
 }
 
 /**
- * A container the server could not open itself: a DLC, RSDF or CCF that would
- * not decode here. It goes to the headless JDownloader backend. Nothing is staged yet when this comes
- * back; the links appear once JD has fetched it.
- */
-export interface ContainerHandedOver {
-  kind: string;
-  handedTo: 'jd';
-  /** Seconds the handover address stays fetchable. */
-  expiresIn: number;
-}
-
-/**
  * An .nzb, sent to the account named in `service`. With `own` that is the own
  * Usenet servers, whose files appear at once; a debrid service's appear once
  * it has fetched them.
@@ -1201,7 +1185,7 @@ export interface ContainerSentToUsenet {
   own?: boolean;
 }
 
-export type ContainerResult = ContainerStaged | ContainerHandedOver | ContainerSentToUsenet;
+export type ContainerResult = ContainerStaged | ContainerSentToUsenet;
 
 /**
  * ApiError is a refusal the server explained. `code` and `params` make it
@@ -1364,10 +1348,9 @@ export const isLocalBase = (base: string): boolean => base === '/api';
 /**
  * What GET /api/tasks/{id}/file would answer, asked with HEAD. The status is
  * kept as a number because each refusal needs its own sentence: 404 is nothing
- * on disk yet, 400 is a file this app does not serve (fetched by the JD
- * sidecar), 403 is a stored path outside its folder. `bytes` is what is on
- * disk this second, and `contentType` comes from the server's extension
- * allowlist, never from sniffing.
+ * on disk yet, 400 is a request this app does not serve, 403 is a stored path
+ * outside its folder. `bytes` is what is on disk this second, and `contentType`
+ * comes from the server's extension allowlist, never from sniffing.
  */
 export interface TaskFileHead {
   ok: boolean;
@@ -1803,11 +1786,10 @@ export const clearSkipped = () => fetch('/api/collector/skipped', { method: 'DEL
 
 /**
  * uploadContainer sends a .txt/.dlc/.ccf/.rsdf/.nzb file. A link list, RSDF,
- * CCF or DLC comes back staged in `created`; one that does not open here is
- * handed to the JD backend and an .nzb to a Usenet-capable account, and their links arrive later over the
- * websocket, which the caller has to say rather than report
- * "0 links added". A failure throws the server's sentence, with a code when
- * nothing here can open the file.
+ * CCF or DLC comes back staged in `created`. An .nzb goes to a Usenet-capable
+ * account and its files arrive later over the websocket, which the caller has
+ * to say rather than report "0 links added". A file that does not open throws
+ * the server's sentence with the code containerUnreadable.
  */
 export async function uploadContainer(file: File, pkg = ''): Promise<ContainerResult> {
   const form = new FormData();
@@ -1933,7 +1915,7 @@ export async function fetchDiskSpace(): Promise<DiskReport> {
 export type HealthState = 'ok' | 'degraded' | 'failed' | 'unused' | 'unknown' | (string & {});
 
 export interface HealthSubsystem {
-  /** A stable id the UI translates: store, queue, disk, jd, ytdlp, accounts,
+  /** A stable id the UI translates: store, queue, disk, ytdlp, accounts,
    *  feeds, relay, captcha. */
   id: string;
   state: HealthState;
@@ -2465,16 +2447,14 @@ export async function abortActivity(kind: string): Promise<number> {
 export interface ResolverInfo {
   id: string;
   prio: number;
-  /** Set on the row of a hoster login KnightLoader signs in with itself. */
-  ownLogin?: boolean;
   /** Set on the row of one of KnightLoader's own hoster clients, which the card leaves out. */
   ownHoster?: boolean;
 }
 
 /**
- * fetchResolverPriority is the order configured services are asked in,
- * highest first, after the hand-arranged order and JD's per-host boost. With
- * `host` it narrows to the chain that host walks.
+ * fetchResolverPriority is the order configured services are asked in, highest
+ * first, after the hand-arranged order. With `host` it narrows to the chain
+ * that host walks.
  */
 export async function fetchResolverPriority(host?: string): Promise<ResolverInfo[]> {
   const q = host ? `?host=${encodeURIComponent(host)}` : '';
@@ -2498,39 +2478,9 @@ export async function saveResolverPriority(order: string[]): Promise<ResolverInf
   );
 }
 
-/** The headless JD sidecar's status (app.JDStatus). */
-export interface JDStatus {
-  configured: boolean;
-  reachable: boolean;
-  /** JDownloader's revision number, a plain integer; absent while unreachable. */
-  version?: number;
-  detail?: string;
-  /** How far the desktop build has come with its own JDownloader while it is not configured yet. */
-  setup?: 'starting' | 'failed';
-  /** How much of the Java runtime has arrived meanwhile; setupTotal is -1 while unknown. */
-  setupDone?: number;
-  setupTotal?: number;
-  /** The Java runtime the desktop build fetched for JDownloader. */
-  runtime?: { vendor: string; version: string };
-  /** A newer Java runtime the weekly question found that JDownloader does not run on yet. */
-  runtimeUpdate?: string;
-  /** Whether the automatic question found an update JDownloader has not installed yet. */
-  updateWaits?: boolean;
-}
-
-export async function fetchJDStatus(): Promise<JDStatus> {
-  return json<JDStatus>(await fetch('/api/resolvers/jd'));
-}
-
-/** Has the desktop build set up its own JDownloader again after a try that failed. */
-export async function retryJDSetup(): Promise<JDStatus> {
-  return json<JDStatus>(await fetch('/api/resolvers/jd/setup', { method: 'POST' }));
-}
-
-/** What one component's update came to; "waits" is an update JDownloader
- *  installs once none of its downloads runs, "skipped" a copy that is not
+/** What one component's update came to; "skipped" is a copy that is not
  *  KnightLoader's to update, such as one on PATH. */
-export type ComponentState = 'checking' | 'updated' | 'current' | 'waits' | 'skipped' | 'failed';
+export type ComponentState = 'checking' | 'updated' | 'current' | 'skipped' | 'failed';
 
 export interface ComponentResult {
   state: ComponentState;
@@ -2539,8 +2489,7 @@ export interface ComponentResult {
   detail?: string;
 }
 
-/** How far Update now has come, by component: "yt-dlp", "ffmpeg", "deno",
- *  "java" and "jdownloader". */
+/** How far Update now has come, by component: "yt-dlp", "ffmpeg" and "deno". */
 export interface ComponentUpdate {
   running: boolean;
   results?: Record<string, ComponentResult>;
@@ -3356,10 +3305,9 @@ export async function resolveFeed(url: string): Promise<FeedResolved> {
   return json<FeedResolved>(await post('/api/feeds/resolve', { url }));
 }
 
-// Native hoster logins are written into the headless JD sidecar's account
-// config through its Remote API, and JD's plugin does the login. One row per
-// host from a list that runs into the hundreds, so this is its own API rather
-// than part of /api/accounts.
+// Hoster logins KnightLoader's own clients sign in with. One row per host,
+// kept apart from /api/accounts because a login belongs to a hoster rather
+// than to a service.
 
 /** One host the "add a login" picker offers (hosterauth.Host). */
 export interface HosterHost {
@@ -3368,8 +3316,8 @@ export interface HosterHost {
 }
 
 /**
- * The sync status of a stored login against JD. 'queued' means JD has not
- * checked it yet and must not read as a wrong password.
+ * What the hoster made of a stored login. 'queued' means it has not answered
+ * yet and must not read as a wrong password.
  */
 export type HosterLoginStatus = 'queued' | 'active' | 'rejected' | 'off';
 
@@ -3381,11 +3329,10 @@ export interface HosterLogin {
   detail?: string;
   /** Names `detail`, so it can be translated. */
   code?: string;
-  /** The user's own switch. `status` is what JD thinks of the login; this is
-   *  whether JD was given it. */
+  /** The user's own switch. `status` is what the hoster thinks of the login. */
   enabled: boolean;
-  /** What JD says about the account, all optional because JD may say nothing,
-   *  which has to stay distinct from zero. */
+  /** What the hoster says about the account, all optional because it may say
+   *  nothing, which has to stay distinct from zero. */
   tier?: string;
   expiry?: string;
   trafficLeft?: number;
@@ -3394,9 +3341,6 @@ export interface HosterLogin {
   trafficKnown?: boolean;
   /** RFC3339, when a daily allowance comes back. */
   quotaReset?: string;
-  /** A login KnightLoader signs in with itself whose client could not use it,
-   *  so JDownloader has it and `status` is what JD thinks. */
-  handedOver?: boolean;
   /** The hoster takes the login again only with the one-time code of its
    *  second factor, which `code` says why. */
   askCode?: boolean;
@@ -3433,7 +3377,7 @@ export async function saveHosterLogin(
   return json<HosterLogin>(await post('/api/hosterauth/logins', { host, username, password, code }));
 }
 
-/** setHosterLoginEnabled takes a login out of JD's list or puts it back,
+/** setHosterLoginEnabled takes a login out of use or puts it back,
  *  keeping the sealed credential so no password has to be retyped. */
 export async function setHosterLoginEnabled(host: string, enabled: boolean): Promise<void> {
   await ok(await post('/api/hosterauth/logins/enabled', { host, enabled }));
@@ -3487,7 +3431,7 @@ export interface CaptchaBrowserPayload {
 
 /** The payload for 'unsupported'. */
 export interface CaptchaUnsupportedPayload {
-  /** JD's own challenge class name. */
+  /** The challenge's real origin. */
   vendor: string;
 }
 
@@ -3540,9 +3484,6 @@ export interface CaptchaSolverRefusal {
   taken?: boolean;
 }
 
-/** How far a skipped challenge's effect reaches (captcha.AbortScope). */
-export type CaptchaAbortScope = 'skip-once' | 'blacklist-hoster' | 'blacklist-everywhere';
-
 /** One challenge's end, as broadcast over the hub. */
 export interface CaptchaResolution {
   id: string;
@@ -3589,8 +3530,8 @@ export async function refreshCaptchas(): Promise<CaptchaChallenge[]> {
 }
 
 /**
- * answerCaptcha submits text as id's solution. stillValid comes from JD and
- * says whether the answer arrived in time; trust it over any local countdown.
+ * answerCaptcha submits text as id's solution. stillValid says whether the
+ * answer arrived in time; trust it over any local countdown.
  * test is set for a test captcha.
  */
 export async function answerCaptcha(
@@ -3615,12 +3556,9 @@ export async function createTestCaptcha(solvers: boolean, kind: TestCaptchaKind 
 export const TEST_CAPTCHA_KINDS = ['image', 'turnstile', 'hcaptcha', 'recaptcha'] as const;
 export type TestCaptchaKind = (typeof TEST_CAPTCHA_KINDS)[number];
 
-/**
- * skipCaptcha gives up on one challenge. JD keeps its own blacklist for the
- * two blacklist scopes, so nothing here has to remember it.
- */
-export async function skipCaptcha(id: string, scope: CaptchaAbortScope): Promise<void> {
-  await ok(await post(`/api/captcha/${encodeURIComponent(id)}/skip`, { scope }));
+/** skipCaptcha gives up on one challenge. */
+export async function skipCaptcha(id: string): Promise<void> {
+  await ok(await post(`/api/captcha/${encodeURIComponent(id)}/skip`, {}));
 }
 
 /**
@@ -3642,9 +3580,9 @@ export async function withdrawCaptchaUnanswerable(id: string): Promise<void> {
 
 /**
  * captchaWidgetUrl builds the widget page address. The rendering data goes in
- * the query string because the caller already holds it, which spares the
- * server a second lookup at JD. lang is the interface language, which the
- * vendor's widget then speaks too.
+ * the query string because the caller already holds it, which spares the server
+ * a second lookup. lang is the interface language, which the vendor's widget
+ * then speaks too.
  */
 export function captchaWidgetUrl(ch: CaptchaChallenge, lang: string): string {
   const p = (ch.payload ?? {}) as CaptchaWidgetPayload;
@@ -3900,11 +3838,6 @@ export async function fetchDiagnosticsBundle(): Promise<Blob> {
   return (await ok(await fetch('/api/diagnostics/bundle'))).blob();
 }
 
-/** GET /api/diagnostics/summary: the short text from the top of the bug report, to paste into an issue. */
-export async function fetchDiagnosticsSummary(): Promise<string> {
-  return (await json<{ summary: string }>(await fetch('/api/diagnostics/summary'))).summary;
-}
-
 // The start report, the log, the file owners and the self-test answer the
 // questions asked while the diagnostics page is still open.
 
@@ -3913,7 +3846,7 @@ export async function fetchDiagnosticsSummary(): Promise<string> {
  * `verdict` and `code` are stable ids that the UI translates.
  */
 export interface StartupCheck {
-  /** "data" | "java" | "ytdlp" | "ffmpeg" | "ffprobe" | "deno" | "folder" | "clock",
+  /** "data" | "ytdlp" | "ffmpeg" | "ffprobe" | "deno" | "folder" | "clock",
    *  open so an unknown id still draws as a row. */
   id: string;
   /** Folder rows only: "downloads" | "work" | "category" | "extract" | "extractMove" | "watch". */
@@ -4176,7 +4109,7 @@ export type SelfTestStatus = 'pass' | 'warn' | 'fail' | 'skipped' | 'unknown';
 
 /** One check, mirroring internal/selftest.Result field for field. */
 export interface SelfTestResult {
-  /** "jd" | "ytdlp" | "folders" | "accounts" | "relay" | "clock" | "torrentPort",
+  /** "ytdlp" | "folders" | "accounts" | "relay" | "clock" | "torrentPort",
    *  or inside `rows` the folder path or account key the row describes. */
   id: string;
   status: SelfTestStatus;

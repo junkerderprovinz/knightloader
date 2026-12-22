@@ -34,8 +34,8 @@ const maxCaptchaTries = 3
 const maxSteps = 4
 
 // answerLife is how long a captcha's answer is sure to be taken. A countdown
-// longer than that is sat out mostly before the captcha is asked, as
-// JDownloader does, so the answer is still fresh when the form goes in.
+// longer than that is sat out mostly before the captcha is asked, so the
+// answer is still fresh when the form goes in.
 const answerLife = 100 * time.Second
 
 // LoginState is what the backend found out about the stored login.
@@ -74,8 +74,6 @@ type Kept struct {
 // the engine. A wait keeps the task running with the time left in its note.
 type Backend struct {
 	*hoster.Runs
-	// Handback gives the login to JDownloader when the client cannot use it.
-	ownlogin.Handback
 
 	client   *Client
 	site     *Site
@@ -126,13 +124,13 @@ func NewBackend(c *Client, eng Downloader, onUpdate func(taskID string, u core.U
 func (b *Backend) Client() *Client { return b.client }
 
 // Premium reports whether the stored login was last found with premium and
-// traffic left, and is not with JDownloader. It asks nothing, so the app may
+// traffic left. It asks nothing, so the app may
 // call it holding its lock.
 func (b *Backend) Premium() bool {
 	b.stateMu.Lock()
 	defer b.stateMu.Unlock()
 	st := b.state
-	return b.known && !st.Refused && st.Premium && (st.TrafficLeft > 0 || st.TrafficMax == 0 && !st.TrafficKnown) && !b.Handed()
+	return b.known && !st.Refused && st.Premium && (st.TrafficLeft > 0 || st.TrafficMax == 0 && !st.TrafficKnown)
 }
 
 // LoginStatus is what is known about the stored login, and whether a sign-in
@@ -153,7 +151,6 @@ func (b *Backend) Forget() {
 	b.stateMu.Lock()
 	b.state, b.known = LoginState{}, false
 	b.stateMu.Unlock()
-	b.Reclaim()
 }
 
 // UseSession takes up the session the user signed in to on the site's own
@@ -182,7 +179,6 @@ func (b *Backend) CheckLogin(ctx context.Context, signIn bool) {
 		}
 		if err != nil {
 			b.learn(err, nil)
-			b.Fail(err, misread(err))
 			return
 		}
 		acct, err := b.client.Account(ctx, s)
@@ -191,9 +187,6 @@ func (b *Backend) CheckLogin(ctx context.Context, signIn bool) {
 			continue
 		}
 		b.learn(err, &acct)
-		if err != nil {
-			b.Fail(err, misread(err))
-		}
 		return
 	}
 }
@@ -264,7 +257,6 @@ func (b *Backend) SignInCode(ctx context.Context, code string) {
 	}
 	if err := b.sendCode(ctx, code); err != nil {
 		b.learn(err, nil)
-		b.Fail(err, misread(err))
 		return
 	}
 	b.CheckLogin(ctx, false)
@@ -371,12 +363,6 @@ func (b *Backend) learnAccount(change func(*Account)) {
 // run is one go at a download, with the connections the site allows rather
 // than those the task asks for.
 func (b *Backend) run(ctx context.Context, taskID, link string, _ int) {
-	// A download routed here before the login went to JDownloader follows
-	// the login.
-	if b.Handed() {
-		b.handBack(taskID, errors.New("the login is with JDownloader"))
-		return
-	}
 	premium := b.Premium()
 	captchas := 1
 	for {
@@ -387,9 +373,6 @@ func (b *Backend) run(ctx context.Context, taskID, link string, _ int) {
 			// Pause and Remove set the task's state themselves.
 			return
 		case err == nil:
-			if premium {
-				b.Worked()
-			}
 			b.handOn(ctx, taskID, link, direct, terms)
 			return
 		case errors.As(err, &w):
@@ -402,9 +385,6 @@ func (b *Backend) run(ctx context.Context, taskID, link string, _ int) {
 			return
 		case errors.Is(err, ErrNoPlayer):
 			b.passOn(taskID, err)
-			return
-		case premium && (b.Fail(err, misread(err)) || b.Handed() && ownlogin.Unexplained(misread(err))):
-			b.handBack(taskID, err)
 			return
 		default:
 			b.fail(taskID, err)
@@ -613,7 +593,7 @@ func (b *Backend) handStream(taskID, link string, s Stream, conns int) {
 }
 
 // passOn hands the task to the next backend, for a video or picture the
-// client cannot fetch while JDownloader may.
+// client cannot fetch while another backend may.
 func (b *Backend) passOn(taskID string, err error) {
 	b.onUpdate(taskID, core.Update{Status: core.StatusError, Err: b.site.Name + ": " + err.Error(), Unsupported: true})
 }
@@ -657,13 +637,6 @@ func (b *Backend) fail(taskID string, err error) {
 	b.onUpdate(taskID, core.Update{Status: core.StatusError, Err: b.site.Name + ": " + err.Error(), Reason: reasonOf(err)})
 }
 
-// handBack hands the download to the next backend, which is JDownloader on
-// the login once the reconciler has given it there.
-func (b *Backend) handBack(taskID string, err error) {
-	b.onUpdate(taskID, core.Update{Status: core.StatusError, Err: b.site.Name + ": " + err.Error(),
-		Unsupported: true, Takeover: b.site.Name})
-}
-
 func reasonOf(err error) core.Reason {
 	var w *WaitError
 	switch {
@@ -682,14 +655,4 @@ func reasonOf(err error) core.Reason {
 		return core.ReasonUnavailable
 	}
 	return core.ReasonUnknown
-}
-
-// misread is how a failure on the login is weighed (see ownlogin.Handback):
-// by its cause, except a sign-in the site neither took nor turned down in
-// words the client knows, which may be the client misreading the page.
-func misread(err error) core.Reason {
-	if errors.Is(err, ErrSignInFailed) {
-		return core.ReasonUnknown
-	}
-	return reasonOf(err)
 }

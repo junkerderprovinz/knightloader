@@ -170,8 +170,8 @@ func TestDeathByCaptchaRejectedUploadIsARefusal(t *testing.T) {
 	}
 }
 
-// "?" with is_correct false is Death By Captcha giving up on a captcha it
-// took, which must not be handed to JD as the answer.
+// "?" with is_correct false is Death By Captcha giving up on a captcha it took,
+// which must not be handed on as the answer.
 func TestDeathByCaptchaUnsolvableCaptchaIsATakenTaskWithoutAnAnswer(t *testing.T) {
 	withFastPolling(t)
 	srv := newDBCServer(t, http.StatusSeeOther, `{"status":0,"captcha":123,"is_correct":1,"text":""}`,

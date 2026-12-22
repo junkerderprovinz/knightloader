@@ -11,8 +11,8 @@ import (
 	"time"
 )
 
-// The host list is cut from the live /supportedHosts; the other bodies have
-// the shape JDownloader's PremboxCom reads.
+// The host list is cut from the live /supportedHosts; the other bodies have the
+// shape the open client reads.
 
 const (
 	premboxTestUser = "knight"

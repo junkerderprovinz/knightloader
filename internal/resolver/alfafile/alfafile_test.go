@@ -224,7 +224,7 @@ func TestEveryFailureReadsAsItsCause(t *testing.T) {
 		want  core.Reason
 	}{
 		{"a missing file is gone", func(*fakeAlfafile) {}, "https://alfafile.net/file/Gh", core.ReasonGone},
-		{"a free login stays with JDownloader", func(f *fakeAlfafile) { f.premium = false }, "https://alfafile.net/file/Gc", core.ReasonAuth},
+		{"a free login is turned down", func(f *fakeAlfafile) { f.premium = false }, "https://alfafile.net/file/Gc", core.ReasonAuth},
 		{"too little traffic is the limit", func(f *fakeAlfafile) { f.left = 10 }, "https://alfafile.net/file/Gc", core.ReasonLimit},
 		{"a file held back is unavailable", func(f *fakeAlfafile) { f.busy = "Conflict. File temporarily unavailable." }, "https://alfafile.net/file/Gc", core.ReasonUnavailable},
 	}

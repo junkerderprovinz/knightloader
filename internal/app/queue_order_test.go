@@ -294,8 +294,8 @@ func TestRestartRoutesFromScratch(t *testing.T) {
 	stage(a, "a")
 	a.mu.Lock()
 	a.tasks["a"].Status = core.StatusError
-	a.tasks["a"].Resolver = "jd"
-	a.tasks["a"].Error = "jd: the link never reached JDownloader's download list"
+	a.tasks["a"].Resolver = "ytdlp"
+	a.tasks["a"].Error = "yt-dlp: exit status 1"
 	a.mu.Unlock()
 
 	a.RestartTasks(nil)

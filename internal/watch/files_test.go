@@ -263,7 +263,7 @@ func TestAnNZBBeyondTheListCapIsStillRead(t *testing.T) {
 
 func TestAFileTheCheckRefusesStaysWhereItWasDropped(t *testing.T) {
 	p, dir, rec := newPolled(t, false)
-	refused := errors.New("no JDownloader to open it")
+	refused := errors.New("the container cannot be opened")
 	p.check = func(j Job) error {
 		if j.File != nil && strings.HasSuffix(j.File.Name, ".dlc") {
 			return refused
