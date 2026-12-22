@@ -89,8 +89,8 @@ export interface OpGrammar {
 export interface ActionGrammar {
   id: keyof RuleAction;
   // 'category' is a pick, not a template: a template would let the link choose
-  // its drawer and escape settings.ValidateCategories. The server refuses
-  // "<jd:" in that field.
+  // its drawer and escape settings.ValidateCategories. The server refuses a
+  // placeholder in that field.
   kind: 'template' | 'int' | 'bool' | 'category' | 'reject';
   flavour?: string;
   min?: number;
@@ -281,7 +281,7 @@ function VariablesMenu({
     >
       <div className="flex items-center px-2 py-1.5 text-meta font-semibold text-stone-textSub">
         {t('settings.rules.variablesTitle')}
-        {/* How <jd:source:N> differs from JDownloader's, where a JD template gets pasted. */}
+        {/* How <source:N> differs from JDownloader's, where a JD template gets pasted. */}
         <InfoBubble
           tip={
             <span className="flex flex-col gap-1.5">
@@ -376,7 +376,7 @@ function TemplateInput({
           onClick={() => setBrowsing(true)}
         />
       )}
-      {/* The chooser keeps the <jd:…> tail and replaces only the real folder
+      {/* The chooser keeps the placeholder tail and replaces only the real folder
           in front of it. */}
       {browsing &&
         createPortal(

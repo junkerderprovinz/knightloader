@@ -161,7 +161,7 @@ describe('a new job in ArrowLoop', () => {
 
   it('starts from the folder of the category and picks the new job', async () => {
     server.create.mockResolvedValue('Series to the archive');
-    const { onChange } = await openWindow({ id: 'serien', dir: '/media/serien/<jd:packagename>' });
+    const { onChange } = await openWindow({ id: 'serien', dir: '/media/serien/<packagename>' });
     expect(dialog().textContent).toContain('/media/serien');
 
     await typeName('Series to the archive');
@@ -172,7 +172,7 @@ describe('a new job in ArrowLoop', () => {
     expect(server.create).toHaveBeenCalledWith({ category: 'serien', member: 'm-tower', name: 'Series to the archive', target: 'nas', mode: 'mirror' });
     expect(onChange).toHaveBeenCalledWith({
       id: 'serien',
-      dir: '/media/serien/<jd:packagename>',
+      dir: '/media/serien/<packagename>',
       afterDownload: { member: 'm-tower', device: 'Tower', job: 'Series to the archive' },
     });
     expect(document.querySelector('[role="dialog"]')).toBeNull();

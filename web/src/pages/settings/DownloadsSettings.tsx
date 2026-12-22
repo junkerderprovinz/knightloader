@@ -49,7 +49,7 @@ export function DownloadsSettings() {
           label={t('settings.downloadDir')}
           hint={`${t('settings.downloadDirHint')} ${t('settings.pathVars')}`}
         >
-          {/* The chooser browses the server and keeps a <jd:…> tail. */}
+          {/* The chooser browses the server and keeps a placeholder tail. */}
           <SettingPathInput
             field="downloadDir"
             value={cfg.downloadDir}

@@ -30,7 +30,7 @@
 // file is that a value of some length carrying several words may not be
 // byte-identical to English unless the ledger says so, in either list. de.ts
 // passes it with nothing listed, which is the calibration that makes it
-// trustworthy. The eleven it does catch are right to be English: the <jd:...>
+// trustworthy. The eleven it does catch are right to be English: the template
 // variable names, and "{peers} peers, {seeds} seeds" in the languages that took
 // the BitTorrent words over unchanged.
 //
@@ -160,7 +160,7 @@ for (const [loc, keys] of Object.entries(ledger.identical ?? {})) {
 
 // No sentence left in English that nobody has written down.
 //
-// Both thresholds together: length alone would catch the <jd:...> variable
+// Both thresholds together: length alone would catch the template variable
 // list, word count alone the "Home End Del" style labels. A value that is long
 // and several words is prose, and prose byte-identical across two languages was
 // not translated. Either list counts as having written it down.
