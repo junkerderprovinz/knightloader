@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
+import * as Clipboard from 'expo-clipboard';
 import { ApiError, errorText } from '../api/client';
 import {
   addLinksWithOptions,
@@ -23,7 +24,7 @@ import { useT } from '../i18n/I18nContext';
 import { AddFileSection } from '../components/AddFileSection';
 import { IndexerSearchSection } from '../components/IndexerSearchSection';
 import { CardButton, GlimButton, GlimRow, GlimToggle, WellSelector } from '../components/glim';
-import { Cross, Plus } from '../components/IconBadge';
+import { Cross, Paste, Plus } from '../components/IconBadge';
 import { EditBox, EditField, PickChips, categoryOptions } from '../components/TaskEdit';
 import { InfoTip } from '../components/InfoTip';
 import { Text, TextInput } from '../components/Text';
@@ -49,6 +50,12 @@ export default function AddDownloadScreen({
   const [options, setOptions] = useState<AddOptions>(NO_ADD_OPTIONS);
   const [choice, setChoice] = useState<LinkChoice | null>(null);
   const video = singleLink(text);
+
+  // Under what is there already, on a line of its own.
+  const paste = async () => {
+    const links = (await Clipboard.getStringAsync()).trim();
+    if (links) setText((had) => (had.trim() ? `${had.trimEnd()}\n${links}` : links));
+  };
 
   const submit = async () => {
     const links = text
@@ -95,17 +102,26 @@ export default function AddDownloadScreen({
 
       {/* Filled and borderless, as every field in the family is: a surface is
           told apart by its shade, never by a drawn line. */}
-      <TextInput
-        style={[styles.textArea, { backgroundColor: c.field, boxShadow: c.fieldSink, color: c.text, ...corners.control }]}
-        multiline
-        placeholder={t('addDownload.placeholder')}
-        placeholderTextColor={c.fieldPlaceholder}
-        value={text}
-        onChangeText={setText}
-        autoCapitalize="none"
-        autoCorrect={false}
-        textAlignVertical="top"
-      />
+      <View style={[styles.box, { backgroundColor: c.field, boxShadow: c.fieldSink, ...corners.control }]}>
+        <TextInput
+          style={[styles.textArea, { color: c.text }]}
+          multiline
+          placeholder={t('addDownload.placeholder')}
+          placeholderTextColor={c.fieldPlaceholder}
+          value={text}
+          onChangeText={setText}
+          autoCapitalize="none"
+          autoCorrect={false}
+          textAlignVertical="top"
+        />
+        <GlimButton
+          tone="quiet"
+          style={styles.paste}
+          label={t('relay.pasteButton')}
+          icon={(ink) => <Paste color={ink} />}
+          onPress={() => void paste()}
+        />
+      </View>
 
       <AddOptionsSection conn={conn} base={base} value={options} onChange={setOptions} />
       <AddFileSection conn={conn} base={base} pkg={options.package} onAdded={() => void startWatch()} />
@@ -260,6 +276,8 @@ const styles = StyleSheet.create({
   container: { flexGrow: 1, padding: 24 },
   titleRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 16 },
   title: { fontSize: TYPE.status, fontWeight: '600', flexShrink: 1 },
+  box: { flex: 1 },
+  paste: { alignSelf: 'flex-end', margin: 10 },
   textArea: {
     flex: 1,
     minHeight: 160,

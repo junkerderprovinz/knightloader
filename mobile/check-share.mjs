@@ -96,6 +96,7 @@ class ApiError extends Error {
     this.code = code;
   }
 }
+let clipboard = '';
 const modules = {
   react: React,
   'react/jsx-runtime': { jsx: element, jsxs: element, Fragment: 'Fragment' },
@@ -106,6 +107,7 @@ const modules = {
     View: 'View',
     StyleSheet: { create: (styles) => styles },
   },
+  'expo-clipboard': { getStringAsync: async () => clipboard },
   '../api/client': {
     ApiError,
     addSharedText: async (conn, text, title) => {
@@ -152,7 +154,7 @@ const modules = {
   '../components/TaskEdit': {},
   '../components/AddFileSection': { AddFileSection: 'AddFileSection' },
   '../components/IndexerSearchSection': { IndexerSearchSection: 'IndexerSearchSection' },
-  '../components/IconBadge': { Connect: 'Connect', Cross: 'Cross', Plus: 'Plus' },
+  '../components/IconBadge': { Connect: 'Connect', Cross: 'Cross', Paste: 'Paste', Plus: 'Plus' },
   '../components/InfoTip': { InfoTip: 'InfoTip' },
   '../components/Moving': { Arrive: 'Arrive' },
   '../components/rows': { Conn: 'Conn' },
@@ -354,6 +356,16 @@ const office = { id: 'office', name: 'Office', transport: 'relay' };
   const two = await open([], () => AddDownloadScreen({ conn: home, onDone() {} }));
   (await two.settle()).fields[0]?.onChangeText('https://a.example/1\nhttps://b.example/2');
   if ((await two.settle()).pickers[0]?.props.url !== null) fail('several links are looked at as one video');
+
+  const pasted = await open([], () => AddDownloadScreen({ conn: home, onDone() {} }));
+  const paste = async () => {
+    (await pasted.settle()).presses.find((p) => p.label === en['relay.pasteButton'])?.props.onPress();
+    return (await pasted.settle()).fields[0]?.value;
+  };
+  clipboard = 'https://a.example/1\n';
+  if ((await paste()) !== 'https://a.example/1') fail('the paste button does not put the clipboard into the field');
+  clipboard = 'https://b.example/2';
+  if ((await paste()) !== 'https://a.example/1\nhttps://b.example/2') fail('a second paste does not start a line of its own');
   menus = null;
 }
 

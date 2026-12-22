@@ -73,6 +73,11 @@ for (const hex of [...PRESETS, '#777777']) {
         check(`${look} ${text} on ${ground} for ${hex} reads at 4.5:1, not ${r.toFixed(2)}`, r >= 4.5);
       }
     }
+    // A grey status badge on a card of the group.
+    const badge = phone.contrastRatio(step('textSub'), step('surface3'));
+    check(`${look} grey badge for ${hex} reads at 4.5:1, not ${badge.toFixed(2)}`, badge >= 4.5);
+    const stands = phone.contrastRatio(step('surface3'), step('surface2'));
+    check(`${look} grey badge for ${hex} stands 1.08:1 off its card, not ${stands.toFixed(2)}`, stands >= 1.08);
     for (const against of ['surface', 'toggleKnob']) {
       const r = phone.contrastRatio(step('toggleOff'), step(against));
       check(`${look} switch track stands 3:1 off its ${against} for ${hex}, not ${r.toFixed(2)}`, r >= 3);

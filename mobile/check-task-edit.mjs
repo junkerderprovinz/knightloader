@@ -54,6 +54,7 @@ const ownLogin = () => refusal.refusedCall(403, JSON.stringify({ error: 'sign in
 const api = compile(join(here, 'src', 'api', 'taskEdit.ts'), { './client': { request }, './refusal': refusal });
 
 const view = {
+  'expo-clipboard': { getStringAsync: async () => '' },
   'react-native': {
     Modal: 'Modal',
     ScrollView: 'ScrollView',
@@ -258,7 +259,7 @@ expect('a comment alone counts as set', api.addOptionsSet({ ...api.NO_ADD_OPTION
 const add = compile(join(here, 'src', 'screens', 'AddDownloadScreen.tsx'), {
   ...view,
   '../components/glim': { CardButton: 'CardButton', GlimButton: 'GlimButton', GlimRow: 'GlimRow', GlimToggle: 'GlimToggle', WellSelector: 'WellSelector' },
-  '../components/IconBadge': { Cross: 'Cross', Plus: 'Plus' },
+  '../components/IconBadge': { Cross: 'Cross', Paste: 'Paste', Plus: 'Plus' },
   '../components/TaskEdit': edit,
   '../components/AddFileSection': { AddFileSection: 'AddFileSection' },
   '../components/IndexerSearchSection': { IndexerSearchSection: 'IndexerSearchSection' },
