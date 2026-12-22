@@ -73,6 +73,7 @@ Firefox Add-ons and the app to Google Play, each only when it changed.
 - **New files in a MEGA folder show up.** When you paste a folder link again, KnightLoader asks MEGA for the current files. It used to keep the first list for ten minutes, so files added in between were missing.
 - **The bug report button without its white ring.** The ring belonged to the dot that marks something new.
 - **Videos on the phone play to the end.** The Android app could close the connection to its player before the last bytes went out, so a video stopped short of its end.
+- **A hoster Real-Debrid turns away no longer benches the whole account.** When Real-Debrid's volume for one hoster runs out, or Real-Debrid switches that hoster off, only that hoster's links move on to the next service or a free download ([#403](https://github.com/junkerderprovinz/knightloader/issues/403)).
 
 ## [3.1.6] - 2026-12-19
 
