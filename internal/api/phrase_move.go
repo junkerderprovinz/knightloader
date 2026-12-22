@@ -79,7 +79,7 @@ func takeNewPhrase(a *app.App) func(group.NewPhrase) error {
 		if err := keepNewPhrase(a, p.Secret, p.Changed); err != nil {
 			return err
 		}
-		go applyRelay(a)
+		a.Go(func() { applyRelay(a) })
 		return nil
 	}
 }
@@ -286,7 +286,7 @@ func (g *movedGroup) moveOn() bool {
 		forgetPreviousPhrase(g.a)
 		// With nobody left to hand the new phrase to, the group comes into
 		// the fortress of it.
-		go applyRelay(g.a)
+		g.a.Go(func() { applyRelay(g.a) })
 		return true
 	}
 	secret := groupSecret(g.a)
