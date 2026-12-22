@@ -12,6 +12,9 @@ export interface GroupApp {
   approved: boolean;
   /** Unix seconds, 0 for a device no instance has seen yet. */
   lastSeen: number;
+  /** A phone's app version and Android, absent where it did not say them. */
+  version?: string;
+  system?: string;
 }
 
 /** The group's phones and extensions, and the instances approved in it that are away. */

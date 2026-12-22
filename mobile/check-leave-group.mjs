@@ -73,13 +73,13 @@ const client = compile(src('api', 'client.ts'), {
       saved = saved.filter((c) => c.relayUrl !== url || c.relayKey !== key);
     },
   },
-  './deviceName': { deviceName: () => 'Phone', loadDeviceName: async () => {} },
+  './deviceName': { androidName: () => 'Android 16', deviceName: () => 'Phone', loadDeviceName: async () => {} },
   './refusal': {
     ApiError: Error,
     errorText: () => '',
     refusedCall: (status, text) => Object.assign(new Error(text), { status }),
   },
-  './appCalls': { withAppVersion: (p) => p },
+  './appCalls': { withAppFacts: (p) => p },
   'expo-constants': { expoConfig: { version: '1.0.0' } },
 });
 client.onRemovedFromGroup(() => removedHeard++);
@@ -128,9 +128,9 @@ const lastRemoves = compile(src('api', 'client.ts'), {
       saved = [];
     },
   },
-  './deviceName': { deviceName: () => 'Phone', loadDeviceName: async () => {} },
+  './deviceName': { androidName: () => 'Android 16', deviceName: () => 'Phone', loadDeviceName: async () => {} },
   './refusal': { ApiError: Error, errorText: () => '', refusedCall: (status, text) => Object.assign(new Error(text), { status }) },
-  './appCalls': { withAppVersion: (p) => p },
+  './appCalls': { withAppFacts: (p) => p },
   'expo-constants': { expoConfig: { version: '1.0.0' } },
 });
 await lastRemoves.request({ ...home, id: 'h1' }, '/api', '/tasks').catch(() => {});

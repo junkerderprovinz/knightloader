@@ -4660,6 +4660,8 @@ export interface GroupApp {
   /** What a phone said it runs on its last call; absent for one too old to
    *  say or not heard from since the server started. */
   version?: string;
+  /** The Android a phone runs on, such as "Android 16"; absent likewise. */
+  system?: string;
   /** The version a phone heard from has to update to; absent when it needs
    *  none. */
   update?: string;

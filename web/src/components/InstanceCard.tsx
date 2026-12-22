@@ -464,6 +464,8 @@ export function AppCard({
   connected,
   approved,
   lastSeen,
+  system,
+  version,
   removal,
   onRemoved,
   hot = false,
@@ -479,6 +481,9 @@ export function AppCard({
   approved: boolean;
   /** Unix seconds. */
   lastSeen: number;
+  /** A phone's Android and app version, where it said them. */
+  system?: string;
+  version?: string;
   removal: Removal;
   onRemoved: () => void;
   hot?: boolean;
@@ -505,7 +510,7 @@ export function AppCard({
       }
       name={name}
       state={<StateWithRoute>{state}</StateWithRoute>}
-      facts={[KINDS[deployment] ? t(KINDS[deployment]) : '', lastSeenOf(t, lastSeen)]}
+      facts={[system || (KINDS[deployment] ? t(KINDS[deployment]) : ''), version ?? '', lastSeenOf(t, lastSeen)]}
       actions={
         <RemovalButton removal={removal} onRemoved={onRemoved} />
       }

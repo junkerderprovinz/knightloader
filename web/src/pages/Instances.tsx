@@ -302,6 +302,8 @@ export function Instances({
               connected={a.connected}
               approved={a.approved}
               lastSeen={a.lastSeen}
+              system={a.system}
+              version={a.version}
               removal={{ kind: 'app', id: a.id, name: a.name || a.id }}
               onRemoved={load}
             />

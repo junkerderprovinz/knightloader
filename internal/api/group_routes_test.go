@@ -1143,9 +1143,12 @@ func TestAPhoneRowNamesTheVersionToUpdateTo(t *testing.T) {
 		t.Errorf("the row of a 2.9.10 phone = %v, want its version and %s to update to", r, app.MinPhoneApp)
 	}
 
-	readAsPhone(t, a, "/api/tasks?appVersion="+app.MinPhoneApp+"&appCan=turnstile", &tasks)
+	readAsPhone(t, a, "/api/tasks?appVersion="+app.MinPhoneApp+"&appSystem=Android+16&appCan=turnstile", &tasks)
 	if r := row(); r["version"] != app.MinPhoneApp || r["update"] != nil {
 		t.Errorf("the row of a current phone = %v, want no update", r)
+	}
+	if r := row(); r["system"] != "Android 16" {
+		t.Errorf("the row of a phone on Android 16 = %v, want its system", r)
 	}
 	if seen, ok := a.AppSeen(caller); !ok || !seen.Turnstile {
 		t.Errorf("the phone's Turnstile was not kept: %+v", seen)

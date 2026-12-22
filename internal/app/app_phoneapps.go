@@ -1,8 +1,9 @@
 package app
 
 // What the paired phone apps say about themselves on every call: the version
-// they run and whether they can show a Cloudflare Turnstile. An app from
-// before 3.0.0 says neither, which is how it is told apart.
+// they run, the Android under it and whether they can show a Cloudflare
+// Turnstile. An app from before 3.0.0 says none of it, which is how it is told
+// apart.
 
 import (
 	"strconv"
@@ -19,7 +20,10 @@ const MinPhoneApp = "3.0.0"
 // AppSeenCall is what a paired app said about itself on its last call.
 type AppSeenCall struct {
 	// Version is "" from an app too old to say.
-	Version   string
+	Version string
+	// System is the phone's Android, such as "Android 16", "" from an app
+	// that does not say.
+	System    string
 	Turnstile bool
 	At        time.Time
 }
@@ -60,14 +64,14 @@ func olderVersion(a, b string) bool {
 // NoteAppCall keeps what app id said about itself on a call. An app that
 // once showed it runs a Turnstile keeps doing so: one from before 3.0.0 says
 // it only when it reads the captcha list.
-func (a *App) NoteAppCall(id, version string, turnstile bool) {
+func (a *App) NoteAppCall(id, version, system string, turnstile bool) {
 	appCallMu.Lock()
 	defer appCallMu.Unlock()
 	if appCallReg[a] == nil {
 		appCallReg[a] = map[string]AppSeenCall{}
 	}
 	turnstile = turnstile || appCallReg[a][id].Turnstile
-	appCallReg[a][id] = AppSeenCall{Version: version, Turnstile: turnstile, At: time.Now()}
+	appCallReg[a][id] = AppSeenCall{Version: version, System: system, Turnstile: turnstile, At: time.Now()}
 }
 
 // AppSeen is what app id said on its last call since this server started.
