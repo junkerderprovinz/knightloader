@@ -5099,6 +5099,17 @@ export interface VpnProvider {
    *  vpn-config-no-dns, vpn-login-refused, vpn-timeout, vpn-dropped, vpn-device-limit,
    *  vpn-account-expired, vpn-location-unknown or vpn-resume-failed. */
   errorCode?: string;
+  /** The WireGuard files kept for a provider that takes them, by name. The
+   *  files themselves never come back to the page. */
+  configs?: VpnConfig[];
+  /** The ID of the file the tunnel holds or starts with. */
+  configInUse?: string;
+}
+
+/** One WireGuard file a provider keeps, under the name the user gave it. */
+export interface VpnConfig {
+  id: string;
+  name: string;
 }
 
 /** Which downloads go through the VPN while a provider is in use. */
@@ -5133,11 +5144,14 @@ async function vpnRoute(path: string, init?: RequestInit): Promise<VpnState> {
 
 export const fetchVpn = (): Promise<VpnState> => vpnRoute('');
 
+/** What a connect sends: the form's fields and, with a WireGuard file, the name it is kept under. */
+export type VpnConnectFields = Partial<Record<VpnField | 'name', string>>;
+
 /**
  * connectVpn makes `id` the provider the VPN uses, ending any other
  * connection. Empty fields keep the stored login.
  */
-export const connectVpn = (id: string, fields: Partial<Record<VpnField, string>>): Promise<VpnState> =>
+export const connectVpn = (id: string, fields: VpnConnectFields): Promise<VpnState> =>
   vpnRoute(`/${encodeURIComponent(id)}/connect`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -5150,6 +5164,33 @@ export const disconnectVpn = (): Promise<VpnState> => vpnRoute('/disconnect', { 
 /** forgetVpn deletes a provider's stored login, disconnecting it first. */
 export const forgetVpn = (id: string): Promise<VpnState> =>
   vpnRoute(`/${encodeURIComponent(id)}`, { method: 'DELETE' });
+
+const configPath = (id: string, config?: string) =>
+  `/${encodeURIComponent(id)}/configs${config === undefined ? '' : `/${encodeURIComponent(config)}`}`;
+
+/** addVpnConfig keeps another WireGuard file for a provider; the tunnel stays on the one in use. */
+export const addVpnConfig = (id: string, name: string, config: string): Promise<VpnState> =>
+  vpnRoute(configPath(id), {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ name, config }),
+  });
+
+/** renameVpnConfig gives a kept file another name. */
+export const renameVpnConfig = (id: string, config: string, name: string): Promise<VpnState> =>
+  vpnRoute(configPath(id, config), {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ name }),
+  });
+
+/** pickVpnConfig picks the file a provider connects with, at once while it is in use. */
+export const pickVpnConfig = (id: string, config: string): Promise<VpnState> =>
+  vpnRoute(`${configPath(id, config)}/use`, { method: 'POST' });
+
+/** removeVpnConfig drops a kept file; the last one takes the provider's login with it. */
+export const removeVpnConfig = (id: string, config: string): Promise<VpnState> =>
+  vpnRoute(configPath(id, config), { method: 'DELETE' });
 
 /** setVpnRoutes says which downloads go through the VPN. */
 export const setVpnRoutes = (routes: VpnRoutes): Promise<VpnState> =>

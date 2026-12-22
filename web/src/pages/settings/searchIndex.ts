@@ -524,6 +524,10 @@ export const SETTINGS_INDEX: Record<string, SettingsCard[]> = {
         'settings.vpn.field.locationHint.azirevpn',
         'settings.vpn.field.locationHint.obscura',
         'settings.vpn.col.portHint',
+        'settings.vpn.configs.hint',
+        'settings.vpn.configs.inUse',
+        'settings.vpn.configs.name',
+        'settings.vpn.configs.nameHint',
       ],
     },
     {
