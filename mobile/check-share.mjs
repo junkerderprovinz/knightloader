@@ -137,7 +137,7 @@ const modules = {
   '../components/VideoChoice': { VideoChoice: 'VideoChoice', VideoPicker: 'VideoPicker' },
   '../storage/connections': { listConnections: async () => connections },
   '../watch/watch': { startWatch: async () => {} },
-  '../theme/AppearanceContext': { useAppearance: () => ({ c: {}, card: {}, corners: { card: {} } }) },
+  '../theme/AppearanceContext': { useAppearance: () => ({ c: {}, card: {}, corners: { card: {} }, hueAt: () => null }) },
   '../theme/layout': { useScreenTop: () => 56 },
   '../theme/tokens': { TYPE: {} },
   '../i18n/I18nContext': { useT: () => ({ t }) },
@@ -155,8 +155,8 @@ const modules = {
   '../components/IconBadge': { Connect: 'Connect', Cross: 'Cross', Plus: 'Plus' },
   '../components/InfoTip': { InfoTip: 'InfoTip' },
   '../components/Moving': { Arrive: 'Arrive' },
+  '../components/rows': { Conn: 'Conn' },
   '../components/Text': { Text: 'Text', TextInput: 'TextInput' },
-  '../../assets/android-icon-foreground.png': 1,
 };
 
 const babel = require('@babel/core');
@@ -242,7 +242,7 @@ const office = { id: 'office', name: 'Office', transport: 'relay' };
   const s = await open([home]);
   const shown = await s.settle();
   if (sent.length) fail('with one instance paired, a share is sent before anybody taps anything');
-  const card = shown.presses.find((p) => p.type === 'CardButton');
+  const card = shown.presses.find((p) => p.type === 'Conn');
   if (!card) {
     fail('with one instance paired, the screen offers no instance to tap');
   } else {
@@ -264,14 +264,14 @@ const office = { id: 'office', name: 'Office', transport: 'relay' };
   sendFails = new Error(reason);
   const s = await open([home, office]);
   const shown = await s.settle();
-  shown.presses.find((p) => p.type === 'CardButton')?.props.onPress();
+  shown.presses.find((p) => p.type === 'Conn')?.props.onPress();
   const after = await s.settle();
   const said = after.words.join(' ');
   if (!said.includes(reason)) fail(`a share the relay could not carry says "${said}" and drops the reason "${reason}"`);
 
   sendFails = new ApiError('link filter refused it', 400);
   const again = await open([home]);
-  (await again.settle()).presses.find((p) => p.type === 'CardButton')?.props.onPress();
+  (await again.settle()).presses.find((p) => p.type === 'Conn')?.props.onPress();
   if (!(await again.settle()).words.join(' ').includes('link filter refused it')) fail("a refused share drops the instance's own sentence");
 }
 
@@ -279,7 +279,7 @@ const office = { id: 'office', name: 'Office', transport: 'relay' };
   sendFails = null;
   shared = { tasks: [], opening: ['https://www.keeplinks.org/p16/abc'] };
   const s = await open([home]);
-  (await s.settle()).presses.find((p) => p.type === 'CardButton')?.props.onPress();
+  (await s.settle()).presses.find((p) => p.type === 'Conn')?.props.onPress();
   const said = (await s.settle()).words.join(' ');
   shared = { tasks: [{ id: 't1' }], opening: [] };
   if (said.includes(t('share.none'))) fail(`a shared protected page says "${said}" although the instance is opening it`);
@@ -293,7 +293,7 @@ const office = { id: 'office', name: 'Office', transport: 'relay' };
   const said = shown.words.join(' ');
   if (!said.includes(t('share.fileUnreadable'))) fail(`a shared file with no text in it says "${said}" instead of why nothing came of it`);
   if (said.includes(UNREADABLE_FILE)) fail('a shared file with no text in it shows the marker the app passes it on with');
-  if (shown.presses.some((p) => p.type === 'CardButton')) fail('a shared file with no text in it still offers to send it to an instance');
+  if (shown.presses.some((p) => p.type === 'Conn')) fail('a shared file with no text in it still offers to send it to an instance');
   if (!shown.presses.some((p) => p.label === en['share.close'])) fail('a shared file with no text in it leaves no way back');
 }
 
@@ -329,7 +329,7 @@ const office = { id: 'office', name: 'Office', transport: 'relay' };
   const s = await open([home], () =>
     ShareScreen({ text: 'https://video.example/watch?v=1', title: 'A film', onOpen() {}, onConnect() {}, onClose() {} }),
   );
-  (await s.settle()).presses.find((p) => p.type === 'CardButton')?.props.onPress();
+  (await s.settle()).presses.find((p) => p.type === 'Conn')?.props.onPress();
   const choosing = await s.settle();
   const picker = choosing.pickers.find((p) => p.type === 'VideoPicker');
   if (sent.length) fail('a shared video went in before its format was picked');

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Image, ScrollView, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, ScrollView, StyleSheet, View } from 'react-native';
 import { addSharedText, errorText } from '../api/client';
 import type { ServerConnection } from '../api/types';
 import { addVideo, fetchLinkMenus } from '../api/videoLink';
@@ -9,14 +9,13 @@ import { useAppearance } from '../theme/AppearanceContext';
 import { useScreenTop } from '../theme/layout';
 import { TYPE } from '../theme/tokens';
 import { useT } from '../i18n/I18nContext';
-import { CardButton, DefaultBadge, GlimButton } from '../components/glim';
+import { DefaultBadge, GlimButton } from '../components/glim';
 import { Connect, Cross, Plus, Retry } from '../components/IconBadge';
 import { InfoTip } from '../components/InfoTip';
 import { Arrive } from '../components/Moving';
+import { Conn } from '../components/rows';
 import { Text } from '../components/Text';
 import { VideoPicker } from '../components/VideoChoice';
-
-const MARK = require('../../assets/android-icon-foreground.png');
 
 /** What plugins/withSharedText.js passes on for a shared file that gave no text, empty or not readable. */
 export const UNREADABLE_FILE = 'knightloader:unreadable-shared-file';
@@ -59,7 +58,7 @@ export default function ShareScreen({
   onClose: () => void;
 }) {
   const { t } = useT();
-  const { c, card, corners } = useAppearance();
+  const { c, card, corners, hueAt } = useAppearance();
   const top = useScreenTop();
   const unreadable = text === UNREADABLE_FILE;
   const [phase, setPhase] = useState<Phase>({ kind: unreadable ? 'unreadable' : 'loading' });
@@ -154,18 +153,15 @@ export default function ShareScreen({
         <>
           <Text style={[styles.pick, { color: c.text }]}>{t(phase.list.length === 1 ? 'share.pickOne' : 'share.pick')}</Text>
           <ScrollView contentContainerStyle={styles.list}>
-            {phase.list.map((conn) => (
+            {phase.list.map((conn, i) => (
               <Arrive key={conn.id}>
-                <CardButton
-                  style={[styles.row, { backgroundColor: card.surface, ...corners.card }]}
+                <Conn
+                  name={conn.name}
+                  fill={hueAt(i) ?? undefined}
+                  end={conn.id === defaultId && <DefaultBadge />}
                   onPress={() => void send(conn)}
-                >
-                  <Image source={MARK} style={styles.rowMark} resizeMode="contain" />
-                  <Text style={[styles.rowName, { color: c.text }]} numberOfLines={1}>
-                    {conn.name}
-                  </Text>
-                  {conn.id === defaultId && <DefaultBadge />}
-                </CardButton>
+                  style={styles.pickRow}
+                />
               </Arrive>
             ))}
           </ScrollView>
@@ -251,8 +247,7 @@ const styles = StyleSheet.create({
   list: { gap: 8 },
   card: { alignItems: 'center', gap: 14, paddingVertical: 24, paddingHorizontal: 20 },
   message: { fontSize: TYPE.body, textAlign: 'center' },
-  row: { flexDirection: 'row', alignItems: 'center', padding: 14, gap: 12 },
-  rowMark: { width: 32, height: 32 },
-  rowName: { flex: 1, fontSize: TYPE.body, fontWeight: '600' },
+  // Nothing but a name to show, so the card is no taller than its mark needs.
+  pickRow: { minHeight: 72 },
   actions: { flexDirection: 'row', gap: 12, marginTop: 'auto' },
 });
