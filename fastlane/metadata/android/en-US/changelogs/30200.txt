@@ -1,0 +1,5 @@
+The app got a new suit of armour: a bar at the bottom for overview, downloads, collector and captchas, and windows within reach of your thumb.
+
+It opens any instance of your group in a window, drawbridge included. The instance needs a sign-in password for that.
+
+Click'n'Load works in the phone's browser, Usenet indexers can be searched, the settings back themselves up, and your screen lock can guard the app.

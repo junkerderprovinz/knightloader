@@ -1,1 +1,0 @@
-Click'n'Load buttons in the phone's browser now reach the app, and the empty screens show pictures.

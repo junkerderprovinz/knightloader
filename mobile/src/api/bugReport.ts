@@ -46,7 +46,7 @@ export async function reportZip(
 /** Why the instance's part is missing, as the line in phone.txt says it. */
 function refusalReason(e: unknown): string {
   const { status, code, message } = (e ?? {}) as { status?: number; code?: string; message?: string };
-  // An instance before 3.1.7 hands the bundle to its own sign-in only.
+  // An instance before 3.2.0 hands the bundle to its own sign-in only.
   if (code === 'ownLoginNeeded') return 'the instance gives its bug report to its own web interface only';
   if (status === 401) return 'the instance asked for a sign-in';
   return message || String(e);

@@ -192,7 +192,7 @@ their own that way, so give them to nobody else.
 listed under **Waiting for approval** on the Pairing card of every instance it
 reaches, with its name, its kind and the start of its key's hash, and can do
 nothing in the group until somebody approves it there with **Approve**. So
-does an instance outside the fortress: one on a version before 3.1.7, one that
+does an instance outside the fortress: one on a version before 3.2.0, one that
 left it with **Leave fortress**, or one that enters the words after an
 instance was removed. The name is whatever the device announced, so compare
 the key instead: every device shows its own in the same four groups, an

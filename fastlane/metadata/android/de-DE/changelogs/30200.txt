@@ -1,0 +1,5 @@
+Die App trägt eine neue Rüstung: unten eine Leiste für Übersicht, Downloads, Sammler und Captchas, und Fenster in Daumennähe.
+
+Sie öffnet jede Instanz deiner Gruppe in einem Fenster, Zugbrücke inklusive. Die Instanz braucht dafür ein Anmeldepasswort.
+
+Click'n'Load klappt im Browser des Handys, Usenet-Indexer sind durchsuchbar, die Einstellungen sichern sich selbst, und die Displaysperre bewacht die App.

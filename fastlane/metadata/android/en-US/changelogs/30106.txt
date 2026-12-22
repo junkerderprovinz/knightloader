@@ -1,1 +1,0 @@
-Your phone app learned to pack its own suitcase: the settings now export and come back on a new phone. The top bar stops hiding under tall status bars, and GlimStone 5.2.3 gives everything a fresh coat.

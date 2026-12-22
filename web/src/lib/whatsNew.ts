@@ -51,7 +51,7 @@ const INTEGRATIONS = ['/settings/integrations'];
 /** Every release that brought something new, newest first. */
 export const RELEASES: Release[] = [
   {
-    version: '3.1.7',
+    version: '3.2.0',
     changes: [
       {
         id: 'remote-window',
@@ -61,17 +61,11 @@ export const RELEASES: Release[] = [
       },
       { id: 'instance-route', to: INSTANCES, text: 'whatsnew.change.instanceRoute', names: { name: 'instances.title' } },
       { id: 'vpn-configs', to: INTEGRATIONS, text: 'whatsnew.change.vpnConfigs', names: { name: 'settings.vpn.title' } },
-      { id: 'more-hosters', text: 'whatsnew.change.moreHosters' },
       { id: 'debrid-fallback', text: 'whatsnew.change.debridFallback' },
       { id: 'phone-window', text: 'whatsnew.change.phoneWindow' },
       { id: 'phone-backups', text: 'whatsnew.change.phoneBackups' },
       { id: 'ask-again', text: 'whatsnew.change.askAgain' },
       { id: 'remove-files', text: 'whatsnew.change.removeFiles' },
-    ],
-  },
-  {
-    version: '3.1.6',
-    changes: [
       { id: 'own-hosters', text: 'whatsnew.change.ownHosters' },
       { id: 'captcha-desk', text: 'whatsnew.change.captchaDesk' },
       { id: 'protector-pages', text: 'whatsnew.change.protectorPages' },
@@ -83,15 +77,7 @@ export const RELEASES: Release[] = [
       { id: 'backup-schedule', text: 'whatsnew.change.backupSchedule' },
       { id: 'ask-overwrite', text: 'whatsnew.change.askOverwrite', names: { ask: 'conflict.policyAsk' } },
       { id: 'binary-sizes', text: 'whatsnew.change.binarySizes' },
-    ],
-  },
-  {
-    version: '3.1.5',
-    changes: [{ id: 'phone-cnl', text: 'whatsnew.change.phoneCnl' }],
-  },
-  {
-    version: '3.1.4',
-    changes: [
+      { id: 'phone-cnl', text: 'whatsnew.change.phoneCnl' },
       { id: 'link-protectors', text: 'whatsnew.change.linkProtectors' },
       { id: 'protector-browser', text: 'whatsnew.change.protectorBrowser' },
       {
