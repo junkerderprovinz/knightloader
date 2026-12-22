@@ -1599,7 +1599,7 @@ Instances of this version refuse a relay call that is not stamped against being 
 - **The phone** does not crash when the camera will not start and uses the front camera where there is no back one, keeps its id in its other groups when one group removes it, and does not act on an old notification when reopened from Recents.
 - **The desktop app.** Update now does not report a failure after it succeeded, a second unattended update works while a window still runs the old program, the UnRAR beside the program follows the version the build pins, and the installer leaves the components to the first start when it runs under another account. The Version card shows the version that is installed, and a failed update is offered again and says what went wrong in your language.
 - **Router and port map.** A reconnect and the UPnP port map reach the router directly instead of through the environment's proxy, a reconnect script runs through cmd or PowerShell, and the IP check counts only real public addresses.
-`,"3.2.0":`JDownloader got the boot. I opened the castle gate, gave it a hearty kick in the backside, and all the old code ballast went flying out after it, Java included. KnightLoader 3.2.0 downloads from 93 more file hosters itself, signs in to 24 more debrid services and opens your other instances right where you are, on the web and on the phone.
+`,"3.2.0":`JDownloader got the boot. I opened the castle gate, gave it a hearty kick in the ass, and all the old code ballast went flying out after it, Java included. KnightLoader 3.2.0 downloads from 93 more file hosters itself, signs in to 24 more debrid services and opens your other instances right where you are, on the web and on the phone.
 
 ## ✨ Added
 
@@ -2849,7 +2849,7 @@ Instances of this version refuse a relay call that is not stamped against being 
 - **The phone** does not crash when the camera will not start and uses the front camera where there is no back one, keeps its id in its other groups when one group removes it, and does not act on an old notification when reopened from Recents.
 - **The desktop app.** Update now does not report a failure after it succeeded, a second unattended update works while a window still runs the old program, the UnRAR beside the program follows the version the build pins, and the installer leaves the components to the first start when it runs under another account. The Version card shows the version that is installed, and a failed update is offered again and says what went wrong in your language.
 - **Router and port map.** A reconnect and the UPnP port map reach the router directly instead of through the environment's proxy, a reconnect script runs through cmd or PowerShell, and the IP check counts only real public addresses.
-`,"3.2.0":`JDownloader got the boot. I opened the castle gate, gave it a hearty kick in the backside, and all the old code ballast went flying out after it, Java included. KnightLoader 3.2.0 downloads from 93 more file hosters itself, signs in to 24 more debrid services and opens your other instances right where you are, on the web and on the phone.
+`,"3.2.0":`JDownloader got the boot. I opened the castle gate, gave it a hearty kick in the ass, and all the old code ballast went flying out after it, Java included. KnightLoader 3.2.0 downloads from 93 more file hosters itself, signs in to 24 more debrid services and opens your other instances right where you are, on the web and on the phone.
 
 ## ✨ Added
 
