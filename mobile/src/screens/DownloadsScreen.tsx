@@ -700,7 +700,7 @@ export default function DownloadsScreen({
 const styles = StyleSheet.create({
   container: { flex: 1 },
   connState: { fontSize: TYPE.subline, marginTop: 2 },
-  runningCard: { marginBottom: 12 },
+  runningCard: { marginTop: 20, marginBottom: 12 },
   running: { gap: 10 },
   captchaCard: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14, marginBottom: 12 },
   captchaText: { flex: 1, minWidth: 0, gap: 2 },
