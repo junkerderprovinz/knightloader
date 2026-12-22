@@ -71,6 +71,7 @@ Firefox Add-ons and the app to Google Play, each only when it changed.
 - **A shorter hoster list.** 61 small hosters and 12 small video sites are gone from KnightLoader's own list. Their links still go to a debrid service that takes them or to yt-dlp.
 - **Two more Turbobit addresses.** Links under turbobita.net and turboget.net download through KnightLoader's Turbobit client.
 - **A faster, smoother loading ring.** The ring turns twice as fast, and its inner arc no longer jumps back once per lap.
+- **No relay address to enter on the phone.** If your instances use their own relay, its address comes with the QR code or with the phrase you copy. The Android app has no field for it any more, and the browser extension fills in its own when you paste.
 - **Fresh building blocks.** UnRAR 7.30 and ParleyPort 1.5.8.
 
 ### Removed

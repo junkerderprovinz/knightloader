@@ -4,7 +4,7 @@ import QRScanner from '../components/QRScanner';
 import { closeRelayClient, relayClientFor, type RelaySibling } from '../api/relayClient';
 import { DEFAULT_RELAY_URL, PhraseError, WORD_COUNT, frameKeyFromPhrase, keyFromPhrase, peerAuthFromPhrase } from '../api/seedphrase';
 import { checkPhrase, splitPhrase } from '../api/phraseWords';
-import { readPairingCode, relayAddress } from '../api/pairingCode';
+import { readPairingCode, type PairingCode } from '../api/pairingCode';
 import { currentRelay } from '../api/savedConnections';
 import { deviceName } from '../api/deviceName';
 import { toHex } from '../api/sha256';
@@ -18,7 +18,6 @@ import { useT } from '../i18n/I18nContext';
 import { EmptyState, GlimButton } from '../components/glim';
 import { Connect, Paste, Plus, Scan } from '../components/IconBadge';
 import { SubHead } from '../components/shell';
-import { InfoTip } from '../components/InfoTip';
 import { MovingScroll } from '../components/Moving';
 import * as Clipboard from 'expo-clipboard';
 import { Text, TextInput } from '../components/Text';
@@ -55,9 +54,9 @@ export default function RelayConnectScreen({
   const { t } = useT();
   const { c, card, accent, corners } = useAppearance();
   const [phrase, setPhrase] = useState('');
-  // The relay field as typed, or as the last scanned code filled it. Empty is
-  // the project relay, as in the browser extension.
-  const [relayText, setRelayText] = useState('');
+  // The last scanned or pasted code that named a relay. It counts for as long
+  // as its words are the ones in the field.
+  const [named, setNamed] = useState<PairingCode | null>(null);
   const [searching, setSearching] = useState(false);
   const [scanning, setScanning] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -102,25 +101,36 @@ export default function RelayConnectScreen({
 
   useEffect(() => () => void releaseIfUnused(), [releaseIfUnused]);
 
+  const entered: PairingCode =
+    named && splitPhrase(named.words).join(' ') === splitPhrase(phrase).join(' ') ? named : { words: phrase };
+
+  // takeCode puts a scanned or pasted text in the field, its relay address
+  // left out.
+  const takeCode = (text: string): PairingCode => {
+    const code = readPairingCode(text);
+    setPhrase(code.words);
+    setNamed('refused' in code || code.relay ? code : null);
+    setError(null);
+    return code;
+  };
+
   // The checksum catches a mistyped or swapped word before anything is dialled,
   // so the failure reads as "word 3 is not one of the words" rather than as a
   // socket that never finds anybody. It earns its keep twice over for a scan,
   // where a QR code decodes to whatever it decodes to and pointing the camera
   // at some other code should say that it is not a phrase.
   //
-  // `entered` exists for the scan path. The caller has just set state this
-  // render does not see yet, so it passes the scanned words in directly; the
-  // button path passes nothing and reads state, the relay field included.
-  const join = async (entered?: string, address = relayText) => {
-    const words = splitPhrase(entered ?? phrase).join(' ');
+  // A scan passes its code in, since the state set just before is not in this
+  // render yet.
+  const join = async (code = entered) => {
+    const words = splitPhrase(code.words).join(' ');
     setError(null);
-    const typed = address.trim() ? relayAddress(address) : DEFAULT_RELAY_URL;
-    const relay = typed && currentRelay(typed, DEFAULT_RELAY_URL);
-    if (!relay) {
-      setError(t('relay.errRelayAddress'));
+    if ('refused' in code) {
+      setError(t('relay.errInsecureRelay', { address: code.refused }));
       zittern();
       return;
     }
+    const relay = currentRelay(code.relay ?? DEFAULT_RELAY_URL, DEFAULT_RELAY_URL);
     let key: string;
     // Both keys come out of the phrase here, in the one place it exists, and
     // the words are then gone. The frame key travels alongside the relay key
@@ -269,6 +279,10 @@ export default function RelayConnectScreen({
           placeholderTextColor={c.fieldPlaceholder}
           value={phrase}
           onChangeText={(text) => {
+            if (text.includes('://')) {
+              takeCode(text);
+              return;
+            }
             setPhrase(text);
             setError(null);
           }}
@@ -302,29 +316,6 @@ export default function RelayConnectScreen({
         </View>
         {problem && <Text style={[styles.error, { color: c.statusFailSolid }]}>{problem}</Text>}
 
-        {/* A scanned code fills it, and typed words pair on what it says. */}
-        <View style={styles.labelRow}>
-          <View style={styles.labelWithTip}>
-            <Text style={[styles.label, { color: c.textMuted }]}>{t('relay.relayLabel')}</Text>
-            <InfoTip text={t('relay.relayHint')} />
-          </View>
-        </View>
-        <TextInput
-          style={[styles.input, inputStyle]}
-          placeholder={t('relay.relayPlaceholder')}
-          placeholderTextColor={c.textMuted}
-          value={relayText}
-          onChangeText={(text) => {
-            setRelayText(text);
-            setError(null);
-          }}
-          autoCapitalize="none"
-          autoCorrect={false}
-          autoComplete="off"
-          keyboardType="url"
-          accessibilityLabel={t('relay.relayLabel')}
-        />
-
         {/* Paste, because twelve words is the input a phone keyboard is worst at
             and the phrase usually arrives in a message somebody already copied.
             Between the field and Connect, in the order the hands move.
@@ -343,9 +334,7 @@ export default function RelayConnectScreen({
           onPress={async () => {
             setError(null);
             const text = await Clipboard.getStringAsync();
-            if (text.trim()) {
-              setPhrase(text.trim());
-            }
+            if (text.trim()) takeCode(text);
           }}
         />
 
@@ -390,7 +379,12 @@ export default function RelayConnectScreen({
               </View>
             ))}
             {sibs.length === 0 && !searching && (
-              <EmptyState art="computer" title={t('relay.noInstances')} style={styles.empty} />
+              <EmptyState
+                art="computer"
+                title={t('relay.noInstances')}
+                hint={live.url === DEFAULT_RELAY_URL ? t('relay.ownRelayHint') : undefined}
+                style={styles.empty}
+              />
             )}
             {saveable.length > 0 && (
               <GlimButton
@@ -404,27 +398,14 @@ export default function RelayConnectScreen({
         )}
 
         {/* A scanned phrase joins straight away rather than only filling the
-            field: the code carries the twelve words the button below would be
-            pressed with. join() reads `phrase` from state, so the scanned value
-            is put there first and passed explicitly, since React has not
-            re-rendered and joining off the stale state would use whatever was
-            typed before the scan. The field gets the words alone, without the
-            relay line an instance on its own relay adds. */}
+            field: the code carries the twelve words the button above would be
+            pressed with. */}
         <QRScanner
           visible={scanning}
           hint={t('relay.qrHintPhrase')}
           onScanned={(data) => {
             setScanning(false);
-            const code = readPairingCode(data);
-            const relay = 'refused' in code ? code.refused : (code.relay ?? '');
-            setPhrase(code.words);
-            setRelayText(relay);
-            if ('refused' in code) {
-              setError(t('relay.errInsecureRelay', { address: code.refused }));
-              zittern();
-              return;
-            }
-            void join(code.words, relay);
+            void join(takeCode(data));
           }}
           onClose={() => setScanning(false)}
         />
@@ -443,7 +424,6 @@ const styles = StyleSheet.create({
   // measure the same.
   labelRow: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', gap: 12, marginTop: 12, marginBottom: 6 },
   label: { fontSize: TYPE.subline, flexShrink: 1 },
-  labelWithTip: { flexDirection: 'row', alignItems: 'center', gap: 6, flexShrink: 1 },
   count: { fontSize: TYPE.subline },
   // Three to a row, so a word of eight letters still fits its slot on a
   // narrow phone.

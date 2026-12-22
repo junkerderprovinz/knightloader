@@ -30,13 +30,10 @@ export const de: Dict = {
   'phrase.errUnknownWord': 'Wort {position} („{word}“) steht nicht auf der Wortliste.',
   'phrase.errWordCount': 'Das sind {count} Wörter. Es müssen genau zwölf sein.',
   'relay.errInsecureRelay': 'Dieser Code nennt das Relay {address}. Die App verbindet sich nur mit einem Relay unter einer wss://-Adresse.',
-  'relay.relayLabel': 'Relay',
-  'relay.relayPlaceholder': 'Projekt-Relay',
-  'relay.relayHint': 'Leer lassen für das Projekt-Relay. Nutzen deine Instanzen ein eigenes Relay, trag dieselbe Adresse ein wie dort, etwa https://knightloader.example.org.',
-  'relay.errRelayAddress': 'Die App verbindet sich nur mit einem Relay unter einer https://- oder wss://-Adresse.',
   'phrase.wordCount': '{n} von 12 Wörtern',
   'relay.instancesTitle': 'An diesem Relay',
   'relay.noInstances': 'Gerade ist keine Instanz dieser Gruppe online. Prüf die Phrase, und ob mindestens eine Instanz läuft.',
+  'relay.ownRelayHint': 'Nutzen deine Instanzen ein eigenes Relay, scann den QR-Code neben den Wörtern. Er bringt die Adresse mit.',
 
 
   'downloads.connected': 'verbunden',

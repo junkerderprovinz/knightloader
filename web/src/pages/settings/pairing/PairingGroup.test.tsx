@@ -268,6 +268,21 @@ describe('PairingGroup', () => {
     expect(row.slice(-2)).toEqual(['Close', 'Copy']);
   });
 
+  it('copies the words with the address of an own relay, as the QR code has it', async () => {
+    shell.desktop = true;
+    answer({ phrase: WORDS });
+    const copied: string[] = [];
+    Object.defineProperty(navigator, 'clipboard', {
+      value: { writeText: async (text: string) => void copied.push(text) },
+      configurable: true,
+    });
+    draw({ joinedAgo: 75, passwordSet: false, relayMode: 'own', relayUrl: 'https://relay.example.com' });
+    await act(async () => tile('Nothing entered over there yet?').click());
+    await act(async () => button('Copy').click());
+    Reflect.deleteProperty(navigator, 'clipboard');
+    expect(copied).toEqual([`${WORDS}\nwss://relay.example.com/relay/connect`]);
+  });
+
   it('keeps the words across a poll of the same group and drops them once the group changes', async () => {
     shell.desktop = true;
     const calls = answer({ phrase: WORDS });

@@ -5,10 +5,9 @@
 // TestPairingCode in internal/federation/wire_test.go, is scanned here: a code
 // without a second line pairs on the project relay, a wss:// relay is taken
 // over, and anything else is refused rather than dialled, since the app
-// permits no cleartext traffic. The connect screen puts a scanned relay into
-// its Relay field, which a typed address goes through by the same rule as the
-// browser extension's, and a second press on Add while the first one saves
-// adds nothing.
+// permits no cleartext traffic. The connect screen has no field for a relay:
+// scanned or pasted words search the relay that came with them, other words the
+// project relay. A second press on Add while the first one saves adds nothing.
 //
 // Run by hand and by CI, from mobile/: `node check-pairing-code.mjs`
 import { readFileSync } from 'node:fs';
@@ -17,7 +16,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { compile, mount } from './stand-in-react.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
-const { readPairingCode, relayAddress } = await import(pathToFileURL(join(here, 'src', 'api', 'pairingCode.ts')).href);
+const { readPairingCode } = await import(pathToFileURL(join(here, 'src', 'api', 'pairingCode.ts')).href);
 const goTest = readFileSync(join(here, '..', 'internal', 'federation', 'wire_test.go'), 'utf8');
 
 const problems = [];
@@ -68,17 +67,6 @@ for (const address of [
   expect(`${address} is refused`, readPairingCode(`${phrase}\n${address}`), { words: phrase, refused: address });
 }
 
-// A typed relay address dials what the server dials for it over TLS, and
-// nothing else, the rule the browser extension's relayDialURL keeps against the
-// same rows.
-const connectTable = goTest.match(/^func TestConnectURL\([\s\S]*?^\}$/m);
-const connectRows = connectTable ? [...connectTable[0].matchAll(/\{"([^"]*)", "([^"]*)", "([^"]*)"\}/g)] : [];
-if (connectRows.length === 0) problems.push('TestConnectURL has no rows this check can read');
-for (const [, name, input, want] of connectRows) {
-  expect(`a typed ${JSON.stringify(input)}: ${name}`, relayAddress(input), want.startsWith('wss://') ? want : null);
-}
-expect('a typed address with a name in it', relayAddress('wss://user@relay.example.com'), null);
-
 const DEFAULT = 'wss://project.example/relay/connect';
 const split = (p) => p.split(/[\s,]+/).filter(Boolean);
 const connectScreen = ({ relayClientFor, clipboard = () => '', connections }) =>
@@ -99,7 +87,7 @@ const connectScreen = ({ relayClientFor, clipboard = () => '', connections }) =>
       splitPhrase: split,
       checkPhrase: (p) => ({ words: split(p), unknown: [], complete: split(p).length === 12 }),
     },
-    '../api/pairingCode': { readPairingCode, relayAddress },
+    '../api/pairingCode': { readPairingCode },
     '../api/savedConnections': { currentRelay: (url) => url },
     '../api/deviceName': { deviceName: () => 'Phone' },
     '../api/sha256': { toHex: () => 'ab' },
@@ -114,25 +102,26 @@ const connectScreen = ({ relayClientFor, clipboard = () => '', connections }) =>
     '../theme/MotionContext': { useShake: () => ({ style: {}, shake() {} }) },
     '../theme/tokens': { NUM: {}, TYPE: {} },
     '../i18n/I18nContext': { useT: () => ({ t: (key) => key }) },
-    '../components/glim': { GlimButton: 'GlimButton' },
+    '../components/glim': { EmptyState: 'EmptyState', GlimButton: 'GlimButton' },
     '../components/IconBadge': {
       Connect: 'Connect',
       Paste: 'Paste',
       Scan: 'Scan',
       boxForInk: (n) => n,
     },
-    '../components/InfoTip': { InfoTip: 'InfoTip' },
     '../components/Moving': { MovingScroll: 'MovingScroll' },
     '../components/shell': { SubHead: 'SubHead' },
     '../components/Text': { Text: 'Text', TextInput: 'TextInput' },
   }).default;
 
-// The connect screen keeps the relay a scanned code names. When the instance
+// The connect screen keeps the relay that came with the words. When the instance
 // has not answered by the time the spinner stops, Connect is what somebody
 // presses next, and it has to search the same relay again rather than the
-// project relay, where that instance never shows up. The code fills the relay
-// field, so words typed after it pair there too until the field is cleared.
+// project relay, where that instance never shows up.
 {
+  // The empty list says its piece once the screen stops searching.
+  const { setTimeout: wait } = globalThis;
+  globalThis.setTimeout = (fn) => wait(fn);
   const dialled = [];
   let clipboard = '';
   const RelayConnectScreen = connectScreen({
@@ -168,31 +157,42 @@ const connectScreen = ({ relayClientFor, clipboard = () => '', connections }) =>
   await scan(phrase);
   await press('relay.joinButton');
   expect('Connect after a code without a relay searches the project relay', last(), DEFAULT);
-  await scan(`${phrase}\n${relay}`);
-  expect('a scanned code fills the relay field', field('relay.relayPlaceholder').value, relay);
-  await type('relay.phrasePlaceholder', phrase);
+  const words = () => field('relay.phrasePlaceholder').value;
+  const says = (key) => screen.shown().elements.some((e) => [e.props.children, e.props.hint].flat().includes(key));
+
+  expect('the words are all there is to enter', screen.shown().elements.filter((e) => e.type === 'TextInput').length, 1);
+  expect('words that name no relay say how to reach a group on its own', says('relay.ownRelayHint'), true);
+  clipboard = `${phrase}\n${relay}`;
+  await press('relay.pasteButton');
+  expect('a pasted address stays out of the word field', words(), phrase);
   await press('relay.joinButton');
-  expect('typed words search the relay in the field', last(), relay);
-  clipboard = phrase;
+  expect('pasted words search the relay copied with them', last(), relay);
+  expect('words that name their relay need no hint', says('relay.ownRelayHint'), false);
+  await type('relay.phrasePlaceholder', `${phrase} `);
+  await press('relay.joinButton');
+  expect('a space after the words changes nothing', last(), relay);
+
+  const other = phrase.split(' ').reverse().join(' ');
+  await type('relay.phrasePlaceholder', other);
+  await press('relay.joinButton');
+  expect('other words search the project relay', last(), DEFAULT);
+  await type('relay.phrasePlaceholder', `${other}\n${relay}`);
+  expect("the keyboard's own paste keeps the address out of the word field too", words(), other);
+  await press('relay.joinButton');
+  expect('and searches the relay in it', last(), relay);
+  clipboard = other;
   await press('relay.pasteButton');
   await press('relay.joinButton');
-  expect('pasted words search the relay in the field', last(), relay);
-  await type('relay.relayPlaceholder', '');
-  await press('relay.joinButton');
-  expect('an emptied field searches the project relay', last(), DEFAULT);
-  await type('relay.relayPlaceholder', 'https://kl.example.org/kl');
-  await press('relay.joinButton');
-  expect('a typed instance address searches the relay below it', last(), 'wss://kl.example.org/kl/relay/connect');
+  expect('the same words copied without an address search the project relay', last(), DEFAULT);
+
   const before = dialled.length;
-  await type('relay.relayPlaceholder', 'ws://kl.example.org');
+  clipboard = `${phrase}\nws://relay.example.com/relay/connect`;
+  await press('relay.pasteButton');
   await press('relay.joinButton');
   expect('a cleartext address searches nothing', dialled.length, before);
-  expect(
-    'and says why',
-    screen.shown().elements.some((e) => e.type === 'Text' && [e.props.children].flat().includes('relay.errRelayAddress')),
-    true,
-  );
+  expect('and says why', says('relay.errInsecureRelay'), true);
   screen.unmount();
+  globalThis.setTimeout = wait;
 }
 
 // A second press on Add while the first save still runs saves nothing more:
@@ -291,4 +291,4 @@ if (problems.length) {
   console.error('The app reads the pairing code differently from how the server writes it:\n' + problems.map((p) => '  ' + p).join('\n'));
   process.exit(1);
 }
-console.log(`Pairing codes: ${rows.length} server cases and the app's own read as written, the relay field dials what the server dials, and Add saves once.`);
+console.log(`Pairing codes: ${rows.length} server cases and the app's own read as written, the words search the relay that came with them, and Add saves once.`);

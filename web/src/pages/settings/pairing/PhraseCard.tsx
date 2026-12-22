@@ -38,6 +38,7 @@ import { useShake } from '../../../lib/useShake';
 import { useToast } from '../../../lib/toast';
 import { PhraseGlyph } from './pairingArt';
 import { SubCard } from '../controls';
+import { phraseCode } from './fortressModel';
 import { usePhraseEntry } from './PhraseInput';
 import { WordSlots } from './WordSlots';
 import type { PairStage } from './pairStage';
@@ -242,7 +243,7 @@ export function PhraseCard({
 
   async function copy() {
     if (!phrase) return;
-    if (await copyToClipboard(phrase)) setCopies((n) => n + 1);
+    if (await copyToClipboard(phraseCode(phrase.split(' '), group))) setCopies((n) => n + 1);
     else setShake((n) => n + 1);
   }
 
