@@ -64,7 +64,7 @@ Firefox Add-ons and the app to Google Play, each only when it changed.
 - **New words on the About card.** It tells you who forges KnightLoader, and at what kind of desk.
 - **Pictures stand out on the light theme.** Their grey parts were so close to the card behind them that half a picture faded away. They are darker there.
 - **The Windows installer has pictures of its own.** A computer with a green seal closes an install, and a window drops into the bin after an uninstall.
-- **GlimStone 5.3.1.** The web interface, the Android app and the browser extension follow GlimStone 5.3.1.
+- **GlimStone 5.3.2.** The web interface, the Android app and the browser extension follow GlimStone 5.3.2. The info sign is filled when your glyphs are filled and a ring when they are lines, and its corners follow the shape you picked.
 
 ### Improved
 

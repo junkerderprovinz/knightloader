@@ -1274,16 +1274,19 @@ body {
   line-height: 1.25rem;
 }
 
-/* The "(i)" trigger is a bare stroked glyph, since a fill would read as a
-   control. Opacity shows hover; the focus outline is the one allowed line,
-   because the keyboard has no other signal. */
+/* The "(i)" trigger is a neutral glyph whose outline is its box, so it follows
+   the shape engine: the filled drawing covers the box with the letter cut out,
+   the line one leaves it a ring. Opacity shows hover; the focus outline is
+   there because the keyboard has no other signal. */
 .glim-info-icon {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   width: var(--glyph-s); height: var(--glyph-s);
   flex-shrink: 0;
-  border-radius: var(--radius-pill);
+  box-sizing: border-box;
+  overflow: hidden;
+  border-radius: calc(var(--radius-control) / 2);
   color: var(--stone-text-muted);
   opacity: .8;
   cursor: help;
@@ -1292,7 +1295,8 @@ body {
   box-shadow: none;
   padding: 0;
 }
-.glim-info-icon svg { width: var(--glyph-s); height: var(--glyph-s); display: block; }
+.glim-info-icon svg { width: var(--glyph-s); height: var(--glyph-s); flex-shrink: 0; display: block; }
+:root[data-glyphs="line"] .glim-info-icon { border: 1.25px solid currentColor; }
 .glim-info-icon:hover { opacity: 1; }
 .glim-info-icon:focus-visible {
   opacity: 1;

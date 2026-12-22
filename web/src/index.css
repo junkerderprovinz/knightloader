@@ -5479,6 +5479,8 @@ a.glim-version-number {
     padding: 1rem 1.25rem;
   }}
 @layer components {
+  /* The box is the mark's outline, so it follows the shape engine: the filled
+     drawing covers it with the letter cut out, the line one leaves it a ring. */
   .glim-info-icon {
     display: inline-flex;
     align-items: center;
@@ -5486,7 +5488,9 @@ a.glim-version-number {
     width: var(--glyph-s);
     height: var(--glyph-s);
     flex-shrink: 0;
-    border-radius: var(--radius-pill);
+    box-sizing: border-box;
+    overflow: hidden;
+    border-radius: calc(var(--radius-control) / 2);
     color: var(--stone-text-muted);
     opacity: .8;
     cursor: help;
@@ -5494,7 +5498,11 @@ a.glim-version-number {
   .glim-info-icon svg {
     width: var(--glyph-s);
     height: var(--glyph-s);
+    flex-shrink: 0;
     display: block;
+  }
+  :root[data-glyphs="line"] .glim-info-icon {
+    border: 1.25px solid currentColor;
   }
   .glim-info-icon:hover {
     opacity: 1;
