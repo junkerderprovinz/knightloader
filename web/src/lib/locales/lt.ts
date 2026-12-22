@@ -4535,6 +4535,7 @@ export const lt: Dict = {
   'whatsnew.change.moreHosters': 'KnightLoader pats atsisiunčia iš daugiau failų talpyklų, tarp jų 4shared, pCloud, Filemail, ModDB ir Nexus Mods.',
   'whatsnew.change.debridFallback': 'Nuorodos iš talpinimo paslaugų, kurioms KnightLoader neturi kliento, keliauja į jas palaikančią debrid paslaugą, o nuoroda, kurios niekas negali paimti, pasako kodėl. KnightLoader nebereikia Java, todėl jis užima mažiau vietos.',
   'whatsnew.change.phoneWindow': 'Android programa atidaro kitą grupės egzempliorių lange, jei tas egzempliorius turi prisijungimo slaptažodį.',
+  'whatsnew.change.phoneBackups': 'Android programa pagal planą daro savo nustatymų atsarginę kopiją į tavo pasirinktą telefono aplanką.',
   'whatsnew.change.askAgain': 'Mygtukai, kurie ką nors pašalina, pasiklausia patys. Tai padaro antras paspaudimas, ir joks langas neatsidaro.',
   'whatsnew.change.removeFiles': 'Šalinant atsiuntimą „KnightLoader“ pirmiausia patikrina, ar failai dar yra. Jei yra, tu pasirenki, ar ištrinti ir juos. Jei nėra, eilutė dingsta iš karto ir gali tai atšaukti.',
   'whatsnew.change.noticesDismiss': 'Patarimai užveriami kryželiu, o „{name}“ nustatymuose juos sugrąžina.',

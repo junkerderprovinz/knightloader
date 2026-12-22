@@ -4524,6 +4524,7 @@ export const et: Dict = {
   'whatsnew.change.moreHosters': 'KnightLoader laadib ise alla veel mitmest failimajutusest, nende seas 4shared, pCloud, Filemail, ModDB ja Nexus Mods.',
   'whatsnew.change.debridFallback': 'Lingid hostingutelt, mille jaoks KnightLoaderil pole klienti, lähevad debrid-teenusele, mis neid toetab, ja link, mida miski võtta ei saa, ütleb põhjuse. KnightLoader ei vaja enam Javat ja võtab seega vähem ruumi.',
   'whatsnew.change.phoneWindow': 'Androidi rakendus avab rühma teise eksemplari aknas, kui sellel eksemplaril on sisselogimisparool.',
+  'whatsnew.change.phoneBackups': 'Androidi rakendus varundab oma seaded ajakava järgi telefoni kausta, mille sa valid.',
   'whatsnew.change.askAgain': 'Nupud, mis midagi eemaldavad, küsivad ise üle. Teine vajutus teeb selle ära ja akent ei avane.',
   'whatsnew.change.removeFiles': 'Allalaadimise eemaldamisel vaatab KnightLoader kõigepealt, kas failid on veel alles. Kui on, valid sina, kas ka need kustutada. Kui ei ole, kaob rida kohe ja saad selle tagasi võtta.',
   'whatsnew.change.noticesDismiss': 'Vihjed sulguvad ristiga ja „{name}“ seadetes toob need tagasi.',

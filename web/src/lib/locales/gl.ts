@@ -4530,6 +4530,7 @@ export const gl: Dict = {
   'whatsnew.change.moreHosters': 'KnightLoader descarga por si mesmo de máis aloxadores de ficheiros, entre eles 4shared, pCloud, Filemail, ModDB e Nexus Mods.',
   'whatsnew.change.debridFallback': 'As ligazóns de aloxamentos para os que KnightLoader non ten cliente van a un servizo debrid que os admita, e unha ligazón que nada pode tomar di por que. KnightLoader xa non precisa Java, así que ocupa menos espazo.',
   'whatsnew.change.phoneWindow': 'A app de Android abre outra instancia do grupo nunha xanela, sempre que esa instancia teña un contrasinal de acceso.',
+  'whatsnew.change.phoneBackups': 'A app de Android garda copias da súa configuración de forma programada nun cartafol do teléfono que ti elixes.',
   'whatsnew.change.askAgain': 'Os botóns que eliminan algo preguntan eles mesmos. A segunda pulsación faino, e non se abre ningunha xanela.',
   'whatsnew.change.removeFiles': 'Ao quitar unha descarga, KnightLoader mira primeiro se os seus ficheiros seguen aí. Se están, ti decides se tamén se borran. Se non, a fila desaparece ao momento e podes desfacelo.',
   'whatsnew.change.noticesDismiss': 'Os avisos péchanse cunha cruz, e «{name}» na configuración devólveos.',

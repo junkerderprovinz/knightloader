@@ -4529,6 +4529,7 @@ export const eu: Dict = {
   'whatsnew.change.moreHosters': 'KnightLoaderrek berak deskargatzen du fitxategi-ostalari gehiagotatik, horien artean 4shared, pCloud, Filemail, ModDB eta Nexus Mods.',
   'whatsnew.change.debridFallback': 'KnightLoaderrek bezerorik ez duen ostatuetako estekak haiek onartzen dituen debrid zerbitzu batera doaz, eta ezerk har ezin duen esteka batek zergatik esaten du. KnightLoaderrek jada ez du Java behar, beraz leku gutxiago hartzen du.',
   'whatsnew.change.phoneWindow': 'Android aplikazioak taldeko beste instantzia bat leiho batean irekitzen du, instantzia horrek saioa hasteko pasahitza badu.',
+  'whatsnew.change.phoneBackups': 'Android aplikazioak bere ezarpenen babeskopia egiten du programazioaren arabera, telefonoan zuk aukeratutako karpeta batean.',
   'whatsnew.change.askAgain': 'Zerbait kentzen duten botoiek beraiek galdetzen dute. Bigarren sakatzeak egiten du, eta ez da leihorik irekitzen.',
   'whatsnew.change.removeFiles': 'Deskarga bat kentzean, KnightLoader-ek lehenik begiratzen du fitxategiak oraindik hor dauden. Badaude, zuk erabakitzen duzu haiek ere ezabatu ala ez. Ez badaude, errenkada berehala desagertzen da eta desegin dezakezu.',
   'whatsnew.change.noticesDismiss': 'Iradokizunak gurutze batekin ixten dira, eta ezarpenetako «{name}» atalak itzultzen ditu.',

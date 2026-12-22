@@ -4533,6 +4533,7 @@ export const vi: Dict = {
   'whatsnew.change.moreHosters': 'KnightLoader tự tải từ nhiều dịch vụ lưu trữ tệp hơn, trong đó có 4shared, pCloud, Filemail, ModDB và Nexus Mods.',
   'whatsnew.change.debridFallback': 'Liên kết từ các dịch vụ lưu trữ mà KnightLoader không có trình khách sẽ đi tới một dịch vụ debrid hỗ trợ chúng, và liên kết không gì nhận được sẽ nói lý do. KnightLoader không còn cần Java nên chiếm ít chỗ hơn.',
   'whatsnew.change.phoneWindow': 'Ứng dụng Android mở một phiên bản khác trong nhóm trong một cửa sổ, miễn là phiên bản đó có mật khẩu đăng nhập.',
+  'whatsnew.change.phoneBackups': 'Ứng dụng Android sao lưu cài đặt của nó theo lịch vào một thư mục trên điện thoại do bạn chọn.',
   'whatsnew.change.askAgain': 'Các nút xóa thứ gì đó sẽ tự hỏi lại. Lần nhấn thứ hai mới thực hiện, và không có cửa sổ nào mở ra.',
   'whatsnew.change.removeFiles': 'Khi bỏ một lượt tải, KnightLoader xem trước các tệp của nó còn không. Nếu còn, bạn chọn có xóa luôn chúng hay không. Nếu không, dòng biến mất ngay và bạn có thể hoàn tác.',
   'whatsnew.change.noticesDismiss': 'Gợi ý đóng bằng dấu X, và “{name}” trong phần cài đặt sẽ đưa chúng trở lại.',

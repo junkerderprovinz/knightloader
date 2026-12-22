@@ -4550,6 +4550,7 @@ export const he: Dict = {
   'whatsnew.change.moreHosters': 'KnightLoader מוריד בעצמו משירותי אחסון קבצים נוספים, ביניהם 4shared,‏ pCloud,‏ Filemail,‏ ModDB ו-Nexus Mods.',
   'whatsnew.change.debridFallback': 'קישורים משירותי אחסון שאין ל-KnightLoader לקוח עבורם הולכים לשירות debrid שתומך בהם, וקישור ששום דבר לא יכול לקחת מסביר למה. KnightLoader כבר לא צריך Java, ולכן הוא תופס פחות מקום.',
   'whatsnew.change.phoneWindow': 'אפליקציית Android פותחת מופע אחר של הקבוצה בחלון, כל עוד יש לאותו מופע סיסמת כניסה.',
+  'whatsnew.change.phoneBackups': 'אפליקציית Android מגבה את ההגדרות שלה לפי תזמון לתיקייה בטלפון שאתם בוחרים.',
   'whatsnew.change.askAgain': 'כפתורים שמסירים משהו שואלים בעצמם. הלחיצה השנייה מבצעת, ולא נפתח חלון.',
   'whatsnew.change.removeFiles': 'כשמסירים הורדה, KnightLoader בודק קודם אם הקבצים שלה עדיין שם. אם כן, אתם בוחרים אם למחוק גם אותם. אם לא, השורה נעלמת מיד ואפשר לבטל.',
   'whatsnew.change.noticesDismiss': 'רמזים נסגרים באיקס, ו־„{name}” בהגדרות מחזיר אותם.',

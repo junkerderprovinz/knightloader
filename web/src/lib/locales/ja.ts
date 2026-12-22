@@ -4530,6 +4530,7 @@ export const ja: Dict = {
   'whatsnew.change.moreHosters': 'KnightLoader は 4shared、pCloud、Filemail、ModDB、Nexus Mods など、さらに多くのファイルホスターから自分でダウンロードします。',
   'whatsnew.change.debridFallback': 'KnightLoader にクライアントがないホスターのリンクは、対応する Debrid サービスに送られます。どこも受け取れないリンクには理由が表示されます。KnightLoader は Java が不要になり、サイズが小さくなりました。',
   'whatsnew.change.phoneWindow': 'Android アプリは、サインイン用パスワードが設定されているグループ内の別のインスタンスをウィンドウで開きます。',
+  'whatsnew.change.phoneBackups': 'Android アプリは、スマートフォン内の選んだフォルダーに、予定に沿って設定をバックアップします。',
   'whatsnew.change.askAgain': '何かを削除するボタンは、ボタン自体が確認します。2 回目に押すと実行され、ウィンドウは開きません。',
   'whatsnew.change.removeFiles': 'ダウンロードを外すとき、KnightLoader はまずファイルが残っているか確かめます。残っていれば、ファイルも削除するかを選べます。残っていなければ、行はすぐに消え、元に戻すこともできます。',
   'whatsnew.change.noticesDismiss': 'ヒントは × で閉じられ、設定の 「{name}」 から再表示できます。',

@@ -4532,6 +4532,7 @@ export const sl: Dict = {
   'whatsnew.change.moreHosters': 'KnightLoader sam prenaša z več gostiteljev datotek, med njimi 4shared, pCloud, Filemail, ModDB in Nexus Mods.',
   'whatsnew.change.debridFallback': 'Povezave z gostiteljev, za katere KnightLoader nima odjemalca, gredo debrid storitvi, ki jih podpira, povezava, ki je nič ne more prevzeti, pa pove zakaj. KnightLoader ne potrebuje več Jave, zato zasede manj prostora.',
   'whatsnew.change.phoneWindow': 'Aplikacija za Android odpre drugo instanco skupine v oknu, če ima ta instanca geslo za prijavo.',
+  'whatsnew.change.phoneBackups': 'Aplikacija za Android po načrtu varnostno kopira svoje nastavitve v mapo na telefonu, ki jo izbereš.',
   'whatsnew.change.askAgain': 'Gumbi, ki nekaj odstranijo, vprašajo sami. To naredi drugi pritisk in nobeno okno se ne odpre.',
   'whatsnew.change.removeFiles': 'Ko odstraniš prenos, KnightLoader najprej preveri, ali so datoteke še tam. Če so, izbereš, ali naj se izbrišejo tudi te. Če niso, vrstica takoj izgine in to lahko razveljaviš.',
   'whatsnew.change.noticesDismiss': 'Namigi se zaprejo s križcem, »{name}« v nastavitvah pa jih vrne.',

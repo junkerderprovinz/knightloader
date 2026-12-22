@@ -4532,6 +4532,7 @@ export const th: Dict = {
   'whatsnew.change.moreHosters': 'KnightLoader ดาวน์โหลดเองจากโฮสต์ไฟล์ได้มากขึ้น เช่น 4shared, pCloud, Filemail, ModDB และ Nexus Mods',
   'whatsnew.change.debridFallback': 'ลิงก์จากโฮสต์ที่ KnightLoader ไม่มีไคลเอนต์จะไปที่บริการ debrid ที่รองรับ และลิงก์ที่ไม่มีอะไรรับได้จะบอกเหตุผล KnightLoader ไม่ต้องใช้ Java อีกต่อไป จึงใช้พื้นที่น้อยลง',
   'whatsnew.change.phoneWindow': 'แอป Android เปิดอินสแตนซ์อื่นในกลุ่มในหน้าต่างได้ หากอินสแตนซ์นั้นมีรหัสผ่านเข้าสู่ระบบ',
+  'whatsnew.change.phoneBackups': 'แอป Android สำรองการตั้งค่าของตัวเองตามกำหนดเวลาไว้ในโฟลเดอร์บนโทรศัพท์ที่คุณเลือก',
   'whatsnew.change.askAgain': 'ปุ่มที่ลบบางสิ่งจะถามในตัวเอง การกดครั้งที่สองจึงจะลบ และไม่มีหน้าต่างเปิดขึ้นมา',
   'whatsnew.change.removeFiles': 'เมื่อเอาดาวน์โหลดออก KnightLoader จะดูก่อนว่าไฟล์ยังอยู่หรือไม่ ถ้ายังอยู่ คุณเลือกได้ว่าจะลบไฟล์ด้วยหรือไม่ ถ้าไม่อยู่แล้ว แถวจะหายไปทันทีและเลิกทำได้',
   'whatsnew.change.noticesDismiss': 'คำแนะนำปิดได้ด้วยกากบาท และ “{name}” ในการตั้งค่าจะนำกลับมา',

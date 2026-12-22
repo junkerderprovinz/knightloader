@@ -4531,6 +4531,7 @@ export const ar: Dict = {
   'whatsnew.change.moreHosters': 'يحمّل KnightLoader بنفسه من خدمات استضافة ملفات إضافية، منها 4shared وpCloud وFilemail وModDB وNexus Mods.',
   'whatsnew.change.debridFallback': 'تذهب روابط الاستضافات التي لا يملك KnightLoader عميلًا لها إلى خدمة debrid تدعمها، والرابط الذي لا يستطيع شيء أخذه يقول السبب. لم يعد KnightLoader يحتاج إلى Java، لذا يشغل مساحة أقل.',
   'whatsnew.change.phoneWindow': 'يفتح تطبيق Android مثيلاً آخر من المجموعة في نافذة، ما دام لذلك المثيل كلمة مرور لتسجيل الدخول.',
+  'whatsnew.change.phoneBackups': 'ينسخ تطبيق Android إعداداته احتياطيًا حسب جدول إلى مجلد تختاره على الهاتف.',
   'whatsnew.change.askAgain': 'الأزرار التي تزيل شيئاً تسأل بنفسها. الضغطة الثانية هي التي تنفّذ، ولا تُفتح نافذة.',
   'whatsnew.change.removeFiles': 'عند إزالة تنزيل، يتحقق KnightLoader أولًا مما إذا كانت ملفاته ما زالت موجودة. إن كانت موجودة، تختار أنت هل تُحذف أيضًا. وإن لم تكن، يختفي الصف فورًا ويمكنك التراجع.',
   'whatsnew.change.noticesDismiss': 'تُغلق التلميحات بعلامة إغلاق، ويعيدها «{name}» في الإعدادات.',

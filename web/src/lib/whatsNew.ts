@@ -64,6 +64,7 @@ export const RELEASES: Release[] = [
       { id: 'more-hosters', text: 'whatsnew.change.moreHosters' },
       { id: 'debrid-fallback', text: 'whatsnew.change.debridFallback' },
       { id: 'phone-window', text: 'whatsnew.change.phoneWindow' },
+      { id: 'phone-backups', text: 'whatsnew.change.phoneBackups' },
       { id: 'ask-again', text: 'whatsnew.change.askAgain' },
       { id: 'remove-files', text: 'whatsnew.change.removeFiles' },
     ],

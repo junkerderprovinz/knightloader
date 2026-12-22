@@ -4533,6 +4533,7 @@ export const sv: Dict = {
   'whatsnew.change.moreHosters': 'KnightLoader laddar själv ner från fler filvärdar, bland dem 4shared, pCloud, Filemail, ModDB och Nexus Mods.',
   'whatsnew.change.debridFallback': 'Länkar från hostrar som KnightLoader saknar klient för går till en debridtjänst som stöder dem, och en länk som ingenting kan ta säger varför. KnightLoader behöver inte längre Java och tar därför mindre plats.',
   'whatsnew.change.phoneWindow': 'Android-appen öppnar en annan instans i gruppen i ett fönster, så länge den instansen har ett inloggningslösenord.',
+  'whatsnew.change.phoneBackups': 'Android-appen säkerhetskopierar sina inställningar enligt ett schema till en mapp på telefonen som du väljer.',
   'whatsnew.change.askAgain': 'Knappar som tar bort något frågar själva. Det andra trycket gör det, och inget fönster öppnas.',
   'whatsnew.change.removeFiles': 'När du tar bort en nedladdning tittar KnightLoader först om filerna finns kvar. Finns de kvar väljer du om de också ska raderas. Annars försvinner raden direkt och du kan ångra.',
   'whatsnew.change.noticesDismiss': 'Tips stängs med ett kryss, och ”{name}” i inställningarna tar tillbaka dem.',

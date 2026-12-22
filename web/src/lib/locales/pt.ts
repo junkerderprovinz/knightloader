@@ -4523,6 +4523,7 @@ export const pt: Dict = {
   'whatsnew.change.moreHosters': 'O KnightLoader transfere sozinho de mais servidores de ficheiros, entre eles 4shared, pCloud, Filemail, ModDB e Nexus Mods.',
   'whatsnew.change.debridFallback': 'As ligações de alojamentos para os quais o KnightLoader não tem cliente vão para um serviço debrid que os suporte, e uma ligação que nada consegue aceitar diz porquê. O KnightLoader já não precisa de Java, por isso ocupa menos espaço.',
   'whatsnew.change.phoneWindow': 'A app Android abre outra instância do grupo numa janela, desde que essa instância tenha uma palavra-passe de início de sessão.',
+  'whatsnew.change.phoneBackups': 'A app Android guarda cópias das suas definições de forma programada, numa pasta do telemóvel que escolhes.',
   'whatsnew.change.askAgain': 'Os botões que removem algo perguntam eles próprios. O segundo toque fá-lo, e não se abre nenhuma janela.',
   'whatsnew.change.removeFiles': 'Ao retirar uma transferência, o KnightLoader vê primeiro se os ficheiros ainda lá estão. Se estiverem, escolhes se também são apagados. Se não, a linha desaparece logo e podes anular.',
   'whatsnew.change.noticesDismiss': 'As dicas fecham com uma cruz, e «{name}» nas definições trá-las de volta.',

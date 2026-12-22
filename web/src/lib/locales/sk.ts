@@ -4543,6 +4543,7 @@ export const sk: Dict = {
   'whatsnew.change.moreHosters': 'KnightLoader sám sťahuje z ďalších file hostingov, medzi nimi 4shared, pCloud, Filemail, ModDB a Nexus Mods.',
   'whatsnew.change.debridFallback': 'Odkazy z hostingov, pre ktoré KnightLoader nemá klienta, idú debrid službe, ktorá ich podporuje, a odkaz, ktorý nič nemôže prevziať, povie prečo. KnightLoader už nepotrebuje Javu, takže zaberá menej miesta.',
   'whatsnew.change.phoneWindow': 'Aplikácia pre Android otvorí inú inštanciu skupiny v okne, ak má táto inštancia prihlasovacie heslo.',
+  'whatsnew.change.phoneBackups': 'Aplikácia pre Android zálohuje svoje nastavenia podľa plánu do priečinka v telefóne, ktorý si vyberieš.',
   'whatsnew.change.askAgain': 'Tlačidlá, ktoré niečo odstraňujú, sa opýtajú samy. Urobí to až druhé stlačenie a žiadne okno sa neotvorí.',
   'whatsnew.change.removeFiles': 'Pri odobratí KnightLoader najprv zistí, či súbory ešte existujú. Ak áno, rozhodneš, či sa zmažú tiež. Ak nie, riadok hneď zmizne a môžeš to vrátiť späť.',
   'whatsnew.change.noticesDismiss': 'Tipy sa zatvárajú krížikom a „{name}“ v nastaveniach ich vráti späť.',

@@ -4533,6 +4533,7 @@ export const id: Dict = {
   'whatsnew.change.moreHosters': 'KnightLoader mengunduh sendiri dari lebih banyak hoster file, di antaranya 4shared, pCloud, Filemail, ModDB, dan Nexus Mods.',
   'whatsnew.change.debridFallback': 'Tautan dari hoster yang tidak punya klien di KnightLoader masuk ke layanan debrid yang mendukungnya, dan tautan yang tidak bisa diambil apa pun menyebutkan alasannya. KnightLoader tidak lagi butuh Java, jadi ukurannya lebih kecil.',
   'whatsnew.change.phoneWindow': 'Aplikasi Android membuka instans lain dari grup dalam sebuah jendela, asalkan instans itu memiliki kata sandi masuk.',
+  'whatsnew.change.phoneBackups': 'Aplikasi Android mencadangkan pengaturannya sesuai jadwal ke folder di ponsel yang kamu pilih.',
   'whatsnew.change.askAgain': 'Tombol yang menghapus sesuatu bertanya sendiri. Tekanan kedua yang melakukannya, dan tidak ada jendela yang terbuka.',
   'whatsnew.change.removeFiles': 'Saat unduhan diangkat, KnightLoader lebih dulu melihat apakah berkasnya masih ada. Kalau ada, kamu yang memilih apakah berkas itu ikut dihapus. Kalau tidak, barisnya langsung hilang dan bisa kamu urungkan.',
   'whatsnew.change.noticesDismiss': 'Petunjuk ditutup dengan tanda silang, dan “{name}” di pengaturan memunculkannya kembali.',

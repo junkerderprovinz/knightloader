@@ -4520,6 +4520,7 @@ export const ca: Dict = {
   'whatsnew.change.moreHosters': 'KnightLoader baixa per si mateix de més allotjadors de fitxers, entre ells 4shared, pCloud, Filemail, ModDB i Nexus Mods.',
   'whatsnew.change.debridFallback': "Els enllaços d'allotjaments per als quals KnightLoader no té client van a un servei debrid que els admeti, i un enllaç que res no pot agafar diu per què. KnightLoader ja no necessita Java, així que ocupa menys espai.",
   'whatsnew.change.phoneWindow': 'L’aplicació d’Android obre una altra instància del grup en una finestra, sempre que aquella instància tingui una contrasenya d’accés.',
+  'whatsnew.change.phoneBackups': 'L’aplicació d’Android desa còpies de la seva configuració de manera programada en una carpeta del telèfon que tu tries.',
   'whatsnew.change.askAgain': 'Els botons que eliminen alguna cosa pregunten ells mateixos. La segona pulsació ho fa, i no s’obre cap finestra.',
   'whatsnew.change.removeFiles': 'En treure una baixada, KnightLoader mira primer si els fitxers encara hi són. Si hi són, tries si també s’esborren. Si no, la fila desapareix de seguida i ho pots desfer.',
   'whatsnew.change.noticesDismiss': 'Els avisos es tanquen amb una creu, i «{name}» a la configuració els torna a mostrar.',

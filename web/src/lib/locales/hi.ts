@@ -4534,6 +4534,7 @@ export const hi: Dict = {
   'whatsnew.change.moreHosters': 'KnightLoader और भी फ़ाइल होस्टरों से खुद डाउनलोड करता है, जिनमें 4shared, pCloud, Filemail, ModDB और Nexus Mods हैं।',
   'whatsnew.change.debridFallback': 'जिन होस्टरों के लिए KnightLoader के पास क्लाइंट नहीं है, उनके लिंक ऐसी debrid सेवा को जाते हैं जो उन्हें सपोर्ट करती है, और जिस लिंक को कुछ नहीं ले सकता वह वजह बताता है। KnightLoader को अब Java की ज़रूरत नहीं, इसलिए यह कम जगह लेता है।',
   'whatsnew.change.phoneWindow': 'Android ऐप समूह के किसी दूसरे इंस्टेंस को एक विंडो में खोलता है, बशर्ते उस इंस्टेंस पर साइन-इन पासवर्ड हो।',
+  'whatsnew.change.phoneBackups': 'Android ऐप अपनी सेटिंग्स का बैकअप तय समय पर फ़ोन के उस फ़ोल्डर में रखता है जिसे आप चुनते हैं।',
   'whatsnew.change.askAgain': 'कुछ हटाने वाले बटन खुद पूछते हैं। दूसरी बार दबाने पर काम होता है और कोई विंडो नहीं खुलती।',
   'whatsnew.change.removeFiles': 'डाउनलोड हटाते समय KnightLoader पहले देखता है कि उसकी फ़ाइलें अब भी हैं या नहीं। हों, तो आप चुनते हैं कि वे भी मिटें या नहीं। न हों, तो पंक्ति तुरंत हट जाती है और आप इसे पूर्ववत कर सकते हैं।',
   'whatsnew.change.noticesDismiss': 'संकेत क्रॉस से बंद होते हैं, और सेटिंग्स में “{name}” उन्हें वापस लाता है।',

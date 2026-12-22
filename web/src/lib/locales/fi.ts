@@ -4534,6 +4534,7 @@ export const fi: Dict = {
   'whatsnew.change.moreHosters': 'KnightLoader lataa itse useammasta tiedostopalvelusta, muun muassa 4sharedista, pCloudista, Filemailista, ModDB:stä ja Nexus Modsista.',
   'whatsnew.change.debridFallback': 'Linkit palveluista, joille KnightLoaderilla ei ole asiakasta, menevät niitä tukevalle debrid-palvelulle, ja linkki, jota mikään ei voi ottaa, kertoo syyn. KnightLoader ei enää tarvitse Javaa, joten se vie vähemmän tilaa.',
   'whatsnew.change.phoneWindow': 'Android-sovellus avaa ryhmän toisen instanssin ikkunassa, kun kyseisellä instanssilla on kirjautumissalasana.',
+  'whatsnew.change.phoneBackups': 'Android-sovellus varmuuskopioi asetuksensa aikataulun mukaan puhelimen kansioon, jonka valitset.',
   'whatsnew.change.askAgain': 'Painikkeet, jotka poistavat jotain, kysyvät itse. Toinen painallus tekee sen, eikä ikkunaa avaudu.',
   'whatsnew.change.removeFiles': 'Kun poistat latauksen, KnightLoader katsoo ensin, ovatko tiedostot vielä tallella. Jos ovat, sinä päätät, poistetaanko nekin. Jos eivät, rivi katoaa heti ja voit kumota sen.',
   'whatsnew.change.noticesDismiss': 'Vihjeet suljetaan rastista, ja asetusten ”{name}” tuo ne takaisin.',

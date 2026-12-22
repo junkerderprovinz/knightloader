@@ -4517,6 +4517,7 @@ export const zh: Dict = {
   'whatsnew.change.moreHosters': 'KnightLoader 可自行从更多文件托管站下载，包括 4shared、pCloud、Filemail、ModDB 和 Nexus Mods。',
   'whatsnew.change.debridFallback': 'KnightLoader 没有客户端的网盘链接会交给支持它们的 debrid 服务，无处可去的链接会说明原因。KnightLoader 不再需要 Java，因此占用更少空间。',
   'whatsnew.change.phoneWindow': 'Android 应用可以在窗口中打开群组里的另一个实例，前提是该实例设有登录密码。',
+  'whatsnew.change.phoneBackups': 'Android 应用会按计划把自己的设置备份到你在手机上选定的文件夹。',
   'whatsnew.change.askAgain': '移除内容的按钮会自己询问。再按一次才会执行，不会弹出窗口。',
   'whatsnew.change.removeFiles': '移除下载时，KnightLoader 会先看它的文件是否还在。如果还在，由你决定是否一并删除。如果不在，这一行会立即消失，并且可以撤销。',
   'whatsnew.change.noticesDismiss': '提示可以用叉号关闭，设置中的 “{name}” 可以让它们重新出现。',
