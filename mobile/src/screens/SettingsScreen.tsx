@@ -42,9 +42,8 @@ import {
   UnavailableNotice,
   WellSelector,
 } from '../components/glim';
-import IconBadge, {
+import {
   AppleMark,
-  Back,
   BitcoinLetter,
   BraveMark,
   ChromeMark,
@@ -78,7 +77,7 @@ import IconBadge, {
   ZipMark,
 } from '../components/IconBadge';
 import { SubHead } from '../components/shell';
-import { NavTile } from '../components/rows';
+import { Chev, NavTile } from '../components/rows';
 import { SETTINGS_GROUPS, type SettingsPage } from '../routes';
 import { Glyph, type GlyphName } from '../components/glyphs';
 import { InfoTip } from '../components/InfoTip';
@@ -513,9 +512,7 @@ export default function SettingsScreen({
               <Text style={[styles.languageName, { color: c.text }]} numberOfLines={1}>
                 {current.label}
               </Text>
-              <View style={styles.chevron}>
-                <Back color={c.textMuted} size={14} />
-              </View>
+              <Chev />
             </CardButton>
           </NotchCard>
 
@@ -1312,9 +1309,6 @@ const styles = StyleSheet.create({
   // as the same entry.
   flag: { fontSize: 20, width: 30 },
   languageName: { flex: 1, fontSize: TYPE.body, fontWeight: '600' },
-  // The back triangle turned round in either direction, since Android already
-  // mirrors its border triangle in a right-to-left layout.
-  chevron: { transform: [{ scaleX: -1 }] },
   hint: { fontSize: TYPE.subline, lineHeight: 18, marginBottom: 8 },
   axisLabel: { fontSize: TYPE.meta, marginTop: 12, marginBottom: 6 },
   // A caption with its (i) beside it: the line carries the spacing instead.

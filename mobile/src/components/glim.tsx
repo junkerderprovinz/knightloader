@@ -22,7 +22,8 @@ import { useT } from '../i18n/I18nContext';
 import { EmptyPicture } from '../pictures/EmptyPicture';
 import type { EmptyKind } from '../pictures/emptyArt';
 import { InfoTip, Tip } from './InfoTip';
-import { Back, Check, boxForInk } from './IconBadge';
+import { Glyph } from './glyphs';
+import { Check, boxForInk } from './IconBadge';
 import { Arrive, NoArrival } from './Moving';
 import { Text } from './Text';
 import { SEGMENT_PAD, WELL_GAP, WELL_PAD, segmentFlex, wellForm } from './wellForm';
@@ -276,7 +277,7 @@ export function WellSelector<T extends string>({
               {chosen?.label}
             </Text>
             <View style={styles.listCaret}>
-              <Back color={c.textSub} size={SEGMENT_GLYPH} />
+              <Glyph name="back" color={c.textSub} size={SEGMENT_GLYPH} />
             </View>
           </TouchableOpacity>
           <WellList options={options} value={value} open={open} onClose={() => setOpen(false)} onPick={onPick} />
@@ -698,7 +699,7 @@ const styles = StyleSheet.create({
   // A chosen row's words stand out by weight as well as by the fill, as the
   // main button's do.
   chosenText: { fontWeight: '600' },
-  // The triangle points back; a quarter turn points it down, as a dropdown's caret does.
+  // The chevron points back; a quarter turn points it down, as a dropdown's caret does.
   listCaret: { transform: [{ rotate: '-90deg' }] },
   listScrim: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24 },
   listCard: { width: '100%', maxWidth: 420, padding: 6, gap: 2 },

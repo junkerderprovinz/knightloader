@@ -814,6 +814,7 @@ async function editor(open, more = {}) {
     ...view,
     ...local,
     './glim': { ...view['../components/glim'], UnavailableNotice: 'UnavailableNotice' },
+    './rows': { Chev: 'Chev' },
   });
   const opened = [];
   const home = { id: 'home', name: 'Home' };

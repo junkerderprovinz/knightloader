@@ -4,7 +4,7 @@ import { useT } from '../i18n/I18nContext';
 import { useAppearance } from '../theme/AppearanceContext';
 import { TYPE } from '../theme/tokens';
 import { CardButton, NotchCard, UnavailableNotice } from './glim';
-import { Back } from './IconBadge';
+import { Chev } from './rows';
 import { Text } from './Text';
 
 /**
@@ -39,10 +39,7 @@ export function SubscriptionsCard({
               <Text style={[styles.name, { color: c.text }]} numberOfLines={1}>
                 {conn.name}
               </Text>
-              {/* The back triangle turned round, as on the language button. */}
-              <View style={styles.chevron}>
-                <Back color={c.textMuted} size={14} />
-              </View>
+              <Chev />
             </CardButton>
           ))}
         </View>
@@ -55,5 +52,4 @@ const styles = StyleSheet.create({
   list: { gap: 8 },
   button: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 48, paddingHorizontal: 14 },
   name: { flex: 1, fontSize: TYPE.body, fontWeight: '600' },
-  chevron: { transform: [{ scaleX: -1 }] },
 });
