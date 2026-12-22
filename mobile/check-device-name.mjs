@@ -112,7 +112,7 @@ const stored = new Map([['knightloader-device-name', "Anna's phone"]]);
 let reintroduced = 0;
 let closedAll = 0;
 const names = compile(src('api', 'deviceName.ts'), {
-  'react-native': { Platform: { constants: { Model: 'Pixel 8', Manufacturer: 'Google' } } },
+  'react-native': { Platform: { constants: { Model: 'Pixel 8', Manufacturer: 'Google', Release: '16' } } },
   '@react-native-async-storage/async-storage': {
     __esModule: true,
     default: {
@@ -126,6 +126,7 @@ const names = compile(src('api', 'deviceName.ts'), {
     closeAllRelayClients: () => closedAll++,
   },
 });
+expect('the phone names its Android', names.androidName(), 'Android 16');
 await names.setDeviceName('Kitchen tablet');
 expect('a rename introduces the phone again without closing its relays', [reintroduced, closedAll], [1, 0]);
 
@@ -146,6 +147,7 @@ const client2 = compile(src('api', 'client.ts'), {
   '../storage/relayIdentity': { memberOptions: async () => ({ selfId: 'phone-1', memberSeed: null }), leaveGroupIdentity: async () => {} },
   '../storage/connections': { followConnections: async () => false, listConnections: async () => [], removeGroupConnections: async () => {} },
   './deviceName': {
+    androidName: () => 'Android 16',
     deviceName: () => (loaded ? "Anna's phone" : 'Google Pixel 8'),
     loadDeviceName: async () => {
       await flush();
@@ -153,7 +155,7 @@ const client2 = compile(src('api', 'client.ts'), {
     },
   },
   './refusal': { ApiError: Error, errorText: () => '', refusedCall: (status, text) => Object.assign(new Error(text), { status }) },
-  './appCalls': { withAppVersion: (p) => p },
+  './appCalls': { withAppFacts: (p) => p },
   'expo-constants': { expoConfig: { version: '1.0.0' } },
 });
 const conn = { kind: 'relay', relayUrl: 'wss://relay', relayKey: 'home', relayFrameKey: '00'.repeat(32), instanceId: 'bottich' };

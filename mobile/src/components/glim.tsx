@@ -765,7 +765,8 @@ const styles = StyleSheet.create({
 
 /**
  * A status badge: the word on a wash of that status's own colour, in its ink.
- * A neutral state rests on the quiet surface. The word carries the meaning and
+ * A neutral state rests on the stone's next step above the card, since the
+ * card's own step would leave the bare word. The word carries the meaning and
  * the colour carries the urgency, the pairing every other status in this family
  * uses.
  *
@@ -794,10 +795,10 @@ export function StatusBadge({
     pending: [c.statusWarnText, c.statusWarnBgStrong, t('devices.pending')],
     // A locked desktop app answers and waits for its owner, as a pending device does.
     locked: [c.statusWarnText, c.statusWarnBgStrong, t('instance.locked')],
-    paired: [c.textSub, c.surface2, t('devices.paired')],
+    paired: [c.textSub, c.surface3, t('devices.paired')],
     offline: [c.statusFailText, c.statusFailBg, t('instance.notReachable')],
     // Grey like paired: an instance or phone that is closed or away is no fault.
-    inactive: [c.textSub, c.surface2, t('instance.notReachable')],
+    inactive: [c.textSub, c.surface3, t('instance.notReachable')],
   }[status];
   return (
     <View style={[styles.statusBadge, { backgroundColor: ground, ...corners.pill }]}>
@@ -811,7 +812,7 @@ export function StatusBadge({
 export function QuietBadge({ label }: { label: string }) {
   const { c, corners } = useAppearance();
   return (
-    <View style={[styles.statusBadge, { backgroundColor: c.surface2, ...corners.pill }]}>
+    <View style={[styles.statusBadge, { backgroundColor: c.surface3, ...corners.pill }]}>
       <Text style={[styles.statusText, { color: c.textSub }]}>{label}</Text>
     </View>
   );

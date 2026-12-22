@@ -4,8 +4,8 @@
 //
 // It imports nothing at run time, so check-app-calls.mjs can load it in node.
 
-/** withAppVersion is path with this app's version and its Turnstile on it. */
-export function withAppVersion(path: string, version: string): string {
+/** withAppFacts is path with this app's version, the Android it runs on and its Turnstile on it. */
+export function withAppFacts(path: string, version: string, system: string): string {
   const sep = path.includes('?') ? '&' : '?';
-  return `${path}${sep}appVersion=${encodeURIComponent(version)}&appCan=turnstile`;
+  return `${path}${sep}appVersion=${encodeURIComponent(version)}&appSystem=${encodeURIComponent(system)}&appCan=turnstile`;
 }

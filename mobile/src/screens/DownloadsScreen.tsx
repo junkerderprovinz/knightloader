@@ -658,26 +658,28 @@ export default function DownloadsScreen({
         />
       )}
 
-      <Fab
-        actions={[
-          ...(!peer && onMakeDefault && !isDefault
-            ? [
-                {
-                  label: t('connections.makeDefault'),
-                  glyph: 'pin' as const,
-                  onPress: () => {
-                    onMakeDefault();
-                    toast(t('connections.madeDefault', { name: conn.name }));
+      {tab === 'collector' && (
+        <Fab
+          actions={[
+            ...(!peer && onMakeDefault && !isDefault
+              ? [
+                  {
+                    label: t('connections.makeDefault'),
+                    glyph: 'pin' as const,
+                    onPress: () => {
+                      onMakeDefault();
+                      toast(t('connections.madeDefault', { name: conn.name }));
+                    },
                   },
-                },
-              ]
-            : []),
-          ...(!peer && onRemoveConnection
-            ? [{ label: t('connections.remove'), glyph: 'trash' as const, ask: t('ask.remove'), onPress: onRemoveConnection }]
-            : []),
-          { label: t('addDownload.title'), glyph: 'add', onPress: onAddPress },
-        ]}
-      />
+                ]
+              : []),
+            ...(!peer && onRemoveConnection
+              ? [{ label: t('connections.remove'), glyph: 'trash' as const, ask: t('ask.remove'), onPress: onRemoveConnection }]
+              : []),
+            { label: t('addDownload.title'), glyph: 'add', onPress: onAddPress },
+          ]}
+        />
+      )}
 
       {startAsk && (
         <StartQuestion

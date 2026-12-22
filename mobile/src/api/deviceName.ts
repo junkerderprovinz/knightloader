@@ -75,3 +75,8 @@ export function modelName(): string {
   const name = maker && model && !model.toLowerCase().startsWith(maker.toLowerCase()) ? `${maker} ${model}` : model;
   return clipName(name || 'Android');
 }
+
+/** The Android this phone runs, such as "Android 16". */
+export function androidName(): string {
+  return `Android ${(Platform.constants as { Release: string }).Release}`;
+}

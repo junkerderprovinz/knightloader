@@ -139,7 +139,7 @@ func TestTheCaptchaWindowLearnsWhetherAPhoneForTurnstileCheckedIn(t *testing.T) 
 	if read() {
 		t.Error("a phone for Turnstile is reported before any phone called")
 	}
-	a.NoteAppCall("phone", app.MinPhoneApp, true)
+	a.NoteAppCall("phone", app.MinPhoneApp, "", true)
 	if !read() {
 		t.Error("a phone for Turnstile that just called is not reported")
 	}

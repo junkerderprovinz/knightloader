@@ -1,8 +1,10 @@
 import { useCallback, useRef, useState, type ReactNode } from 'react';
 import { AppState, StyleSheet, View, type StyleProp, type TextStyle } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
+import Constants from 'expo-constants';
 import { ApiError, errorText, fetchAbout, setQueueHalted, type InstanceAbout } from '../api/client';
 import { desktopLocked } from '../api/refusal';
+import { androidName } from '../api/deviceName';
 import type { GroupApp } from '../api/groupApps';
 import { followGroups, type Reach } from '../api/groupSync';
 import { awayFor, type AwayInstance, type BehindDevice, type Route } from '../api/away';
@@ -141,6 +143,16 @@ function deviceStatus(a: GroupApp): 'online' | 'paired' | 'pending' | 'inactive'
   if (a.connected) return 'online';
   if (!a.approved) return 'pending';
   return a.deployment === 'extension' ? 'paired' : 'inactive';
+}
+
+/** What stands under a phone's or an extension's name: the Android and the app
+ *  version of a phone, which this one knows of itself, else its kind. */
+function deviceLine(t: T, lang: string, a: GroupApp, self: boolean): string {
+  const kind = a.deployment === 'mobile' ? t('devices.kindMobile') : t('devices.kindExtension');
+  const system = self ? androidName() : a.system;
+  const version = self ? Constants.expoConfig?.version : a.version;
+  const seen = !a.connected && a.lastSeen > 0 ? t('devices.lastSeen', { time: seenAt(lang, a.lastSeen) }) : '';
+  return [system || kind, version, seen].filter(Boolean).join(' · ');
 }
 
 // What a device left behind is: a phone or an extension by its kind, an
@@ -425,17 +437,16 @@ export default function ConnectionsScreen({
                   <View style={wide ? styles.deviceGrid : styles.deviceColumn}>
                     {apps.map((a, i) => {
                       const status = deviceStatus(a);
-                      const facts = [a.deployment === 'mobile' ? t('devices.kindMobile') : t('devices.kindExtension')];
-                      if (!a.connected && a.lastSeen > 0) facts.push(t('devices.lastSeen', { time: seenAt(lang, a.lastSeen) }));
+                      const self = selfIds.includes(a.id);
                       return (
                         <Arrive key={a.id} style={wide ? styles.deviceCellWide : undefined}>
                           <DeviceCard
                             name={a.name || a.id}
                             hue={hueAt(connections.length + i)}
-                            line={facts.join(' · ')}
+                            line={deviceLine(t, lang, a, self)}
                             badges={
                               <>
-                                {selfIds.includes(a.id) && <ThisDeviceBadge />}
+                                {self && <ThisDeviceBadge />}
                                 <StatusBadge status={status} />
                                 {status === 'paired' && <InfoTip text={t('devices.pairedHint')} />}
                               </>

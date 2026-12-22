@@ -18,10 +18,10 @@ import type { CardSwitches } from './taskState';
 import type { StartChoice } from './startQuestion';
 import { leaveGroupIdentity, memberOptions } from '../storage/relayIdentity';
 import { followConnections, listConnections, removeGroupConnections } from '../storage/connections';
-import { deviceName, loadDeviceName } from './deviceName';
+import { androidName, deviceName, loadDeviceName } from './deviceName';
 import type { TranslationKey } from '../i18n/en';
 import { ApiError, errorText, refusedCall } from './refusal';
-import { withAppVersion } from './appCalls';
+import { withAppFacts } from './appCalls';
 import Constants from 'expo-constants';
 
 export { ApiError, errorText } from './refusal';
@@ -67,7 +67,7 @@ async function answer(saved: ServerConnection, base: string, path: string, init?
   if (!conn.relayFrameKey) {
     throw new ApiError('this connection has to be added again with the phrase', 0, 'addAgain');
   }
-  const r = await relayRequest(conn, conn.relayFrameKey, withAppVersion(base + path, Constants.expoConfig?.version ?? ''), init);
+  const r = await relayRequest(conn, conn.relayFrameKey, withAppFacts(base + path, Constants.expoConfig?.version ?? '', androidName()), init);
   if (askDue(conn, Date.now())) void followIfMoved(conn, conn.relayFrameKey);
   if (r.status < 200 || r.status >= 300) throw refusedCall(r.status, r.body || `relay ${r.status}`);
   return r;

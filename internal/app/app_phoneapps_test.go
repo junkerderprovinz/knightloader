@@ -26,8 +26,8 @@ func TestAnAppOlderThanTheMinimumIsToldToUpdate(t *testing.T) {
 func TestEveryCallKeepsWhatTheAppLastSaid(t *testing.T) {
 	a := newQueueApp(t)
 
-	a.NoteAppCall("phone-1", "2.9.10", false)
-	a.NoteAppCall("phone-1", "3.0.0", true)
+	a.NoteAppCall("phone-1", "2.9.10", "", false)
+	a.NoteAppCall("phone-1", "3.0.0", "", true)
 	got, ok := a.AppSeen("phone-1")
 	if !ok || got.Version != "3.0.0" || !got.Turnstile || time.Since(got.At) > time.Minute {
 		t.Errorf("AppSeen = %+v, %v; want the last call's version and its Turnstile", got, ok)
@@ -41,8 +41,8 @@ func TestEveryCallKeepsWhatTheAppLastSaid(t *testing.T) {
 // captcha list, and its other calls do not take that back.
 func TestAnAppThatShowedItRunsTurnstileKeepsSaying(t *testing.T) {
 	a := newQueueApp(t)
-	a.NoteAppCall("phone", "", true)
-	a.NoteAppCall("phone", "", false)
+	a.NoteAppCall("phone", "", "", true)
+	a.NoteAppCall("phone", "", "", false)
 	if got, _ := a.AppSeen("phone"); !got.Turnstile {
 		t.Errorf("AppSeen = %+v, want the Turnstile kept", got)
 	}
@@ -54,12 +54,12 @@ func TestOnlyARecentAppThatRunsTurnstileCounts(t *testing.T) {
 		t.Fatal("a Turnstile app is seen before any app called")
 	}
 
-	a.NoteAppCall("old-phone", "", false)
+	a.NoteAppCall("old-phone", "", "", false)
 	if a.TurnstileAppSeen(15 * time.Minute) {
 		t.Error("an app that cannot run a Turnstile counts")
 	}
 
-	a.NoteAppCall("phone", "3.0.0", true)
+	a.NoteAppCall("phone", "3.0.0", "", true)
 	if !a.TurnstileAppSeen(15 * time.Minute) {
 		t.Error("an app that runs Turnstile and just called does not count")
 	}

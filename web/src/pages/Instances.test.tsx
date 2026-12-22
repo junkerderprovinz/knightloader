@@ -216,6 +216,22 @@ describe('Instances', () => {
     expect(route('Attic')).toBe('Yggdrasil');
   });
 
+  it('names the Android version and the app version on a phone that said them', async () => {
+    serve({
+      ...noGroup,
+      active: true,
+      apps: [
+        { id: 'p1', name: 'Pixel 8', deployment: 'mobile', connected: true, lastSeen: 1, system: 'Android 16', version: '3.1.7' },
+        { id: 'p2', name: 'Pixel 5', deployment: 'mobile', connected: true, lastSeen: 1 },
+      ],
+    });
+    await draw();
+    expect(card('Pixel 8').textContent).toContain('Android 16');
+    expect(card('Pixel 8').textContent).toContain('3.1.7');
+    expect(card('Pixel 8').textContent).not.toContain('Android app');
+    expect(card('Pixel 5').textContent).toContain('Android app');
+  });
+
   it('draws the group as a net above the cards and lights a card with its node', async () => {
     serve(
       { ...noGroup, active: true, apps: [{ id: 'p1', name: 'Pixel 8', deployment: 'mobile', connected: false, lastSeen: 1 }] },

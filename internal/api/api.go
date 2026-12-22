@@ -92,10 +92,10 @@ func addsAsAdmin(a *app.App, r *http.Request) bool {
 	return ok && (tok == nil || tok.Has(apitoken.ScopeAdmin))
 }
 
-// noteAppCall keeps what a phone said about itself on r: the version it runs
-// and whether it shows a Cloudflare Turnstile. The relay carries no headers,
-// so a phone puts both on the query. One that lists the Turnstile among the
-// captchas it watches can show one too.
+// noteAppCall keeps what a phone said about itself on r: the version it runs,
+// its Android and whether it shows a Cloudflare Turnstile. The relay carries no
+// headers, so a phone puts them on the query. One that lists the Turnstile
+// among the captchas it watches can show one too.
 func noteAppCall(a *app.App, r *http.Request) {
 	c, ok := memberOf(r)
 	if !ok || c.Kind != member.KindMobile {
@@ -104,7 +104,7 @@ func noteAppCall(a *app.App, r *http.Request) {
 	q := r.URL.Query()
 	turnstile := slices.Contains(strings.Split(q.Get("appCan"), ","), "turnstile") ||
 		r.URL.Path == "/api/captcha" && slices.Contains(strings.Split(q.Get("watch"), ","), "turnstile")
-	a.NoteAppCall(c.ID, q.Get("appVersion"), turnstile)
+	a.NoteAppCall(c.ID, q.Get("appVersion"), q.Get("appSystem"), turnstile)
 }
 
 // bearerToken reads the RFC 6750 Authorization header, which is how scripts,

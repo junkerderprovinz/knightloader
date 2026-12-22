@@ -129,6 +129,8 @@ type groupApp struct {
 	// Version is what a phone said it runs on its last call, "" for one too
 	// old to say or not heard from since this server started.
 	Version string `json:"version,omitempty"`
+	// System is the Android a phone said it runs on, "" for one that did not.
+	System string `json:"system,omitempty"`
 	// Update is the version a phone heard from has to update to, "" for one
 	// that needs no update.
 	Update string `json:"update,omitempty"`
@@ -180,7 +182,7 @@ func viewOf(a *app.App) groupView {
 			row := groupApp{ID: m.ID, Name: m.Name, Deployment: string(m.Kind), Connected: m.Online(),
 				Approved: m.State == group.StateApproved, LastSeen: m.LastSeen.Unix()}
 			if seen, ok := a.AppSeen(m.ID); ok && m.Kind == member.KindMobile {
-				row.Version, row.Update = seen.Version, app.AppUpdate(seen.Version)
+				row.Version, row.System, row.Update = seen.Version, seen.System, app.AppUpdate(seen.Version)
 			}
 			v.apps = append(v.apps, row)
 		case m.Kind == member.KindInstance && m.State == group.StateApproved && !m.Online():
