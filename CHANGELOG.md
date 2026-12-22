@@ -38,7 +38,7 @@ Firefox Add-ons and the app to Google Play, each only when it changed.
 
 ## [3.2.0] - 2026-12-23
 
-KnightLoader 3.2.0 downloads from 93 more file hosters itself, signs in to 24 more debrid services and opens your other instances right where you are, on the web and on the phone. The built-in JDownloader has handed in its keys and left through the front gate, with Java carrying the luggage.
+JDownloader got the boot. I opened the castle gate, gave it a hearty kick in the backside, and all the old code ballast went flying out after it, Java included. KnightLoader 3.2.0 downloads from 93 more file hosters itself, signs in to 24 more debrid services and opens your other instances right where you are, on the web and on the phone.
 
 ### Added
 
