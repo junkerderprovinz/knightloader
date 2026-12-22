@@ -19,6 +19,7 @@ import { listenForPageHue } from './lib/pageHue';
 import { sendApiCallsUnderBase, settleUnderBase, withBase } from './lib/basePath';
 import { keepPageInHistory } from './lib/remoteHistory';
 import { followWindowGround } from './lib/desktop';
+import { takeOlderStyles } from './lib/olderStyles';
 import { watchSystemAccent } from './lib/systemAccent';
 import { setStoragePrefix } from '@glimstone/core';
 import { setGlyphResolver } from '@glimstone/react/glyphs';
@@ -29,6 +30,8 @@ import { askBeforeStaleChanges } from './lib/signin/kit';
 // glyphs from KnightLoader's set.
 setStoragePrefix('kl');
 setGlyphResolver(glyphFor);
+
+takeOlderStyles();
 
 // Before anything fetches or routes.
 sendApiCallsUnderBase();
