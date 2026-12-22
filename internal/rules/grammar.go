@@ -161,19 +161,19 @@ func Describe() Grammar {
 // simpledate pattern language is Java's.
 func variables() []Variable {
 	return []Variable{
-		{Tag: "<jd:packagename>", ID: "packagename"},
-		{Tag: "<jd:hoster>", ID: "hoster"},
-		{Tag: "<jd:filename>", ID: "filename"},
-		{Tag: "<jd:orgfilename>", ID: "orgfilename"},
-		{Tag: "<jd:orgfilenamewithoutext>", ID: "orgfilenamewithoutext"},
-		{Tag: "<jd:orgfiletype>", ID: "orgfiletype"},
-		{Tag: "<jd:date>", ID: "date"},
-		{Tag: "<jd:year>", ID: "year"},
-		{Tag: "<jd:month>", ID: "month"},
-		{Tag: "<jd:day>", ID: "day"},
-		{Tag: "<jd:simpledate:yyyy-MM>", ID: "simpledate", Params: []string{"pattern"}},
-		{Tag: "<jd:source:N>", ID: "source", Params: []string{"n"}},
-		{Tag: "<jd:match:FIELD:N>", ID: "match", Params: []string{"field", "n"}},
-		{Tag: "<jd:append>", ID: "append"},
+		{Tag: "<packagename>", ID: "packagename"},
+		{Tag: "<hoster>", ID: "hoster"},
+		{Tag: "<filename>", ID: "filename"},
+		{Tag: "<orgfilename>", ID: "orgfilename"},
+		{Tag: "<orgfilenamewithoutext>", ID: "orgfilenamewithoutext"},
+		{Tag: "<orgfiletype>", ID: "orgfiletype"},
+		{Tag: "<date>", ID: "date"},
+		{Tag: "<year>", ID: "year"},
+		{Tag: "<month>", ID: "month"},
+		{Tag: "<day>", ID: "day"},
+		{Tag: "<simpledate:yyyy-MM>", ID: "simpledate", Params: []string{"pattern"}},
+		{Tag: "<source:N>", ID: "source", Params: []string{"n"}},
+		{Tag: "<match:FIELD:N>", ID: "match", Params: []string{"field", "n"}},
+		{Tag: "<append>", ID: "append"},
 	}
 }

@@ -24,7 +24,7 @@ func sanitizeStaging(n Settings) Settings {
 	}
 	n.ExtractMoveTo = strings.TrimSpace(n.ExtractMoveTo)
 	// Checked against the fixed prefix, matching ExtractTo in
-	// settings_archives.go: "/serien/<jd:packagename>" is absolute and the
+	// settings_archives.go: "/serien/<packagename>" is absolute and the
 	// angle brackets in its tail must not make it read as relative.
 	if relative(n.ExtractMoveTo, true) {
 		n.ExtractMoveTo = ""

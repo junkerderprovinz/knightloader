@@ -168,7 +168,7 @@ func fixedPrefix(dir string) string {
 		return out
 	}
 	// Everything after the root is a placeholder, so the root is what is left,
-	// and only when there was one. "<jd:packagename>/unpacked" has no fixed
+	// and only when there was one. "<packagename>/unpacked" has no fixed
 	// part and stays relative.
 	//
 	// Returning the bare separator for that case makes the answer depend on the
@@ -185,7 +185,7 @@ func fixedPrefix(dir string) string {
 // of a configured folder that is a real path rather than a placeholder.
 //
 // Anything that measures a configured folder needs it. Stat-ing
-// "/downloads/<jd:date>" asks about a directory that never exists, and the
+// "/downloads/<date>" asks about a directory that never exists, and the
 // answer comes from whatever the walk up lands on, which on a fresh install is
 // the volume root reported as the download disk. Exported rather than copied,
 // and internal/api's splitTemplate takes the folder chooser's fixed part from
@@ -234,7 +234,7 @@ func Validate(dataDir, what, dir string) error {
 	if err := dataFolderProblem(dataDir, what, dir); err != nil {
 		return err
 	}
-	// A folder may be a template like /downloads/<jd:date>/<jd:packagename>.
+	// A folder may be a template like /downloads/<date>/<packagename>.
 	// Only the part before the first placeholder is a real path: checking the
 	// rest would test a path that never exists at download time.
 	fixed := fixedPrefix(dir)

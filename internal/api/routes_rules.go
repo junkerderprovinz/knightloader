@@ -26,7 +26,7 @@ const maxPreviewLinks = 50
 
 // previewLink is one sample as the editor sends it. Not rules.Candidate
 // itself, whose Added is the server's to fill in: the date variables preview
-// against this machine's clock, or a folder named by <jd:year> reads back
+// against this machine's clock, or a folder named by <year> reads back
 // whatever the browser claimed.
 type previewLink struct {
 	URL      string `json:"url"`
@@ -83,7 +83,7 @@ func registerRules(reg *Registry, _ *app.App) {
 					Added:    now,
 				})
 			}
-			// Preview builds its own Matcher, so the live one's <jd:append> counter
+			// Preview builds its own Matcher, so the live one's <append> counter
 			// is untouched: previewing three links must not make the next real
 			// download call itself "_4".
 			writeJSON(w, rules.Preview(body.Set, cands))

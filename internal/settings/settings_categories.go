@@ -342,7 +342,7 @@ func sanitizeCategories(n Settings) Settings {
 			// The rule sanitizePaths applies to DownloadDir: nobody can say
 			// where a relative folder is. A template counts as absolute when it
 			// starts with a real path level, which is how
-			// "/media/serien/<jd:packagename>" survives.
+			// "/media/serien/<packagename>" survives.
 			c.Dir = ""
 		}
 		c.ExtractTo = strings.TrimSpace(c.ExtractTo)

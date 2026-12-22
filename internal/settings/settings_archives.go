@@ -24,7 +24,7 @@ func sanitizeArchives(n Settings) Settings {
 	// always somewhere real.
 	//
 	// The check is against the fixed prefix, because this folder may be a
-	// template: "/unpacked/<jd:packagename>" is absolute and "<jd:date>" alone
+	// template: "/unpacked/<packagename>" is absolute and "<date>" alone
 	// is not, and testing the raw string would refuse the first one for the
 	// angle brackets in its tail.
 	if relative(n.ExtractTo, true) {

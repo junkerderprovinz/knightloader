@@ -31,9 +31,9 @@ func categoryProblem(raw string) string {
 	// A template would let a link's own host pick its category, and with it
 	// the download folder, priority and collision rule. An expanded id also
 	// cannot be validated at save time, so a miss would fail silently.
-	if strings.Contains(strings.ToLower(id), openTag) {
+	if opener.MatchString(id) {
 		return fmt.Sprintf(
-			"the category %q holds a %s... placeholder; a drawer is picked by name, not assembled from the link", id, openTag)
+			"the category %q holds a placeholder; a drawer is picked by name, not assembled from the link", id)
 	}
 	// Pure punctuation normalises to nothing and can never match a stored id.
 	if !strings.ContainsFunc(id, func(r rune) bool { return unicode.IsLetter(r) || unicode.IsDigit(r) }) {
