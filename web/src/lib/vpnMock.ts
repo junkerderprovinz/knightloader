@@ -7,13 +7,19 @@
 //   a config without [Interface] or a private key that is not one   vpn-config-invalid
 //   a login or token with "fail" in it                               vpn-login-refused
 //   the location "timeout"                                           vpn-timeout
-import { ApiError, type VpnField, type VpnProvider, type VpnRoutes, type VpnState } from './api';
+import { ApiError, type VpnConnectFields, type VpnProvider, type VpnRoutes, type VpnState } from './api';
 import { VPN_SETUPS } from './vpnProviders';
 
 const KEY = 'kl-vpn-mock';
 export const CONNECT_MS = 2500;
 
-type Login = Partial<Record<VpnField, string>>;
+type Login = VpnConnectFields;
+
+/** The WireGuard files of a provider that takes them, the way the engine keeps them. */
+interface Files {
+  list: { id: string; name: string; config: string }[];
+  use: string;
+}
 
 interface Stored {
   active: string;
@@ -24,6 +30,7 @@ interface Stored {
   exitIp: string;
   port: number;
   routes?: VpnRoutes;
+  files?: Record<string, Files>;
 }
 
 const DEFAULT_ROUTES: VpnRoutes = { torrents: true, hosters: false, ytdlp: false, debrid: false, usenet: false };
@@ -70,6 +77,11 @@ function state(s: Stored, now: number): VpnState {
       configured: p.id in s.logins,
       state: 'idle',
     };
+    const files = s.files?.[p.id];
+    if (files) {
+      base.configs = files.list.map(({ id, name }) => ({ id, name }));
+      base.configInUse = files.use;
+    }
     if (p.id !== s.active) return base;
     if (now < s.readyAt) return { ...base, state: 'connecting' };
     if (s.failCode) return { ...base, state: 'failed', error: ERRORS[s.failCode], errorCode: s.failCode };
@@ -95,13 +107,44 @@ function failureOf(login: Login): string {
   return '';
 }
 
-function connect(s: Stored, id: string, fields: Login, now: number): Stored {
+/** serverOf names a file after the server it is for, as the engine does. */
+function serverOf(config: string): string {
+  const peer = config.split(/\[Peer\]/i)[1] ?? '';
+  const comment = /^\s*#\s*(\S.*)$/m.exec(peer);
+  if (comment) return comment[1].trim();
+  return /Endpoint\s*=\s*\[?([^\]\s]+?)\]?:\d+/i.exec(peer)?.[1] ?? '';
+}
+
+/** addFile keeps a file beside a provider's others, the same file once. */
+function addFile(files: Files | undefined, name: string, config: string): { files: Files; id: string } {
+  const list = files?.list ?? [];
+  const same = list.find((f) => f.config === config);
+  if (same) return { files: { list, use: files?.use ?? same.id }, id: same.id };
+  const id = String(Math.max(0, ...list.map((f) => Number(f.id) || 0)) + 1);
+  const next = [...list, { id, name: name.trim() || serverOf(config), config }];
+  return { files: { list: next, use: files?.use || id }, id };
+}
+
+function setupOf(id: string) {
   const provider = VPN_SETUPS.find((p) => p.id === id);
   if (!provider) throw new ApiError(`no VPN provider "${id}"`, 'vpn-unknown', undefined, 404);
+  return provider;
+}
+
+function connect(s: Stored, id: string, fields: Login, now: number): Stored {
+  const provider = setupOf(id);
   const login: Login = { ...s.logins[id] };
-  for (const [k, v] of Object.entries(fields) as [VpnField, string][]) {
-    if (v.trim() !== '') login[k] = v;
+  let files = s.files ?? {};
+  const config = fields.config ?? '';
+  if (provider.fields.includes('config') && config.trim() !== '') {
+    const added = addFile(files[id], fields.name ?? '', config);
+    files = { ...files, [id]: { ...added.files, use: added.id } };
   }
+  for (const [k, v] of Object.entries(fields) as [keyof Login, string][]) {
+    if (k !== 'name' && v.trim() !== '') login[k] = v;
+  }
+  const kept = files[id];
+  if (kept) login.config = kept.list.find((f) => f.id === kept.use)?.config ?? kept.list[0].config;
   const missing = provider.fields.find((f) => f !== 'location' && !login[f]?.trim());
   if (missing) {
     const err = new ApiError(`${missing} is missing`, 'vpn-field-missing', { field: missing }, 400);
@@ -109,6 +152,8 @@ function connect(s: Stored, id: string, fields: Login, now: number): Stored {
     throw err;
   }
   return {
+    ...s,
+    files,
     active: id,
     logins: { ...s.logins, [id]: login },
     readyAt: now + CONNECT_MS,
@@ -116,6 +161,53 @@ function connect(s: Stored, id: string, fields: Login, now: number): Stored {
     exitIp: `203.0.113.${2 + Math.floor(Math.random() * 252)}`,
     port: 49152 + Math.floor(Math.random() * 16383),
   };
+}
+
+/** changeFiles answers the calls on a provider's WireGuard files. */
+function changeFiles(s: Stored, method: string, path: string, body: string, now: number): Stored | null {
+  const at = /^\/([^/]+)\/configs(?:\/([^/]+))?(\/use)?$/.exec(path);
+  if (!at) return null;
+  const id = decodeURIComponent(at[1]);
+  const config = at[2] === undefined ? undefined : decodeURIComponent(at[2]);
+  if (!setupOf(id).fields.includes('config')) {
+    throw new ApiError('this provider keeps no WireGuard files', 'vpn-configs-unsupported', undefined, 400);
+  }
+  const files = s.files?.[id];
+  const keep = (next: Files | undefined): Stored => {
+    const all = { ...s.files };
+    if (next) all[id] = next;
+    else delete all[id];
+    return { ...s, files: all };
+  };
+  if (method === 'POST' && config === undefined) {
+    const { name, config: text } = JSON.parse(body) as { name: string; config: string };
+    if (failureOf({ config: text })) throw new ApiError('This is not a WireGuard configuration.', 'vpn-config-invalid', { field: 'config' }, 400);
+    const next = keep(addFile(files, name, text).files);
+    return { ...next, logins: { ...next.logins, [id]: next.logins[id] ?? {} } };
+  }
+  if (!files || !files.list.some((f) => f.id === config)) {
+    throw new ApiError(`no file "${config}"`, 'vpn-config-unknown', undefined, 404);
+  }
+  if (method === 'PUT' && !at[3]) {
+    const { name } = JSON.parse(body) as { name: string };
+    return keep({ ...files, list: files.list.map((f) => (f.id === config ? { ...f, name: name.trim() || f.name } : f)) });
+  }
+  if (method === 'POST' && at[3]) {
+    const next = keep({ ...files, use: config! });
+    return next.active === id ? connect(next, id, {}, now) : next;
+  }
+  if (method === 'DELETE' && !at[3]) {
+    if (files.list.length === 1) {
+      const logins = { ...s.logins };
+      delete logins[id];
+      return { ...keep(undefined), logins, active: s.active === id ? '' : s.active };
+    }
+    const i = files.list.findIndex((f) => f.id === config);
+    const use = files.use === config ? files.list[(i + 1) % files.list.length].id : files.use;
+    const next = keep({ list: files.list.filter((f) => f.id !== config), use });
+    return next.active === id && use !== files.use ? connect(next, id, {}, now) : next;
+  }
+  return null;
 }
 
 /** mockVpn answers one call to /api/vpn{path}. */
@@ -126,6 +218,10 @@ export async function mockVpn(path: string, init?: RequestInit, now = Date.now()
   if (method === 'POST' && connectTo) {
     const body = JSON.parse(String(init?.body ?? '{}')) as { fields?: Login };
     s = connect(s, decodeURIComponent(connectTo[1]), body.fields ?? {}, now);
+  } else if (path.includes('/configs')) {
+    const next = changeFiles(s, method, path, String(init?.body ?? '{}'), now);
+    if (!next) throw new ApiError(`${method} /api/vpn${path} is not a VPN route`, undefined, undefined, 404);
+    s = next;
   } else if (method === 'PUT' && path === '/routes') {
     s = { ...s, routes: JSON.parse(String(init?.body ?? '{}')) as VpnRoutes };
   } else if (method === 'POST' && path === '/disconnect') {
@@ -134,7 +230,9 @@ export async function mockVpn(path: string, init?: RequestInit, now = Date.now()
     const id = decodeURIComponent(path.slice(1));
     const logins = { ...s.logins };
     delete logins[id];
-    s = { ...s, logins, active: s.active === id ? '' : s.active };
+    const files = { ...s.files };
+    delete files[id];
+    s = { ...s, logins, files, active: s.active === id ? '' : s.active };
   } else if (method !== 'GET' || path !== '') {
     throw new ApiError(`${method} /api/vpn${path} is not a VPN route`, undefined, undefined, 404);
   }

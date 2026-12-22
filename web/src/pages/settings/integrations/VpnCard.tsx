@@ -26,6 +26,7 @@ import { IconAdd, IconCopy, IconGear } from '../../../lib/icons';
 import { useToast } from '../../../lib/toast';
 import { refusalText } from '../tx';
 import { VpnMark, VpnStateBadge, failureOf } from './VpnMark';
+import { VpnConfigs } from './VpnConfigs';
 import { VpnPicker } from './VpnPicker';
 
 // A connect settles within seconds, and a tunnel that drops shows within the
@@ -118,6 +119,11 @@ export function VpnCard({ hue, routesHue }: { hue: number; routesHue: number }) 
                 {failureOf(t, active)}
               </p>
             )}
+            {setUp
+              .filter((p) => p.configs?.length)
+              .map((p) => (
+                <VpnConfigs key={p.id} provider={p} inUse={p.id === vpn?.active} hue={hue} act={act} onState={setVpn} />
+              ))}
           </>
         )}
 

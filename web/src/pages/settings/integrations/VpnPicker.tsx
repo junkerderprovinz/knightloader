@@ -2,7 +2,14 @@ import { useRef, useState } from 'react';
 import { Notice } from '@glimstone/react/Notice';
 import { PickerGroups, catalogBrands } from '../../../components/CatalogTiles';
 import { Button, HintBubble, Modal, PasswordInput, TextArea, TextInput } from '../../../components/ui';
-import { ApiError, connectVpn, type VpnField, type VpnProvider, type VpnState } from '../../../lib/api';
+import {
+  ApiError,
+  connectVpn,
+  type VpnConnectFields,
+  type VpnField,
+  type VpnProvider,
+  type VpnState,
+} from '../../../lib/api';
 import { VPN_PROVIDERS, type VpnProviderId } from '../../../lib/catalogs/vpnProviders';
 import { IconShieldOn } from '../../../lib/glyphs';
 import { useT, type TranslationKey } from '../../../lib/i18n';
@@ -28,7 +35,7 @@ const FIELDS: Record<VpnField, { label: TranslationKey; hint?: TranslationKey; s
   location: { label: 'settings.vpn.field.location', hint: 'settings.vpn.field.locationHint' },
 };
 
-type Values = Partial<Record<VpnField, string>>;
+type Values = VpnConnectFields;
 
 /** What a provider's own configuration needs said before it is pasted. */
 const NOTES: Partial<Record<string, TranslationKey>> = {
@@ -117,7 +124,7 @@ export function VpnPicker({
     }
   }
 
-  const set = (f: VpnField, v: string) => {
+  const set = (f: VpnField | 'name', v: string) => {
     setValues((prev) => ({ ...prev, [f]: v }));
     if (missing === f) setMissing('');
   };
@@ -200,7 +207,7 @@ function ConnectForm({
   current?: VpnProvider;
   values: Values;
   missing: VpnField | '';
-  onValue: (f: VpnField, v: string) => void;
+  onValue: (f: VpnField | 'name', v: string) => void;
 }) {
   const { t } = useT();
   const name = p.name;
@@ -231,6 +238,7 @@ function ConnectForm({
       {p.configured && <p className="text-meta text-stone-textSub">{t('settings.vpn.keepSaved')}</p>}
       {p.fields.map((f) => (
         <div key={f} className="flex flex-col gap-1.5">
+          {f === 'config' && <ConfigNameField value={values.name ?? ''} onValue={(v) => onValue('name', v)} />}
           {f === 'config' ? (
             <ConfigField
               hint={t(p.id === 'custom' ? 'settings.vpn.field.configHintOwn' : 'settings.vpn.field.configHint', { name })}
@@ -270,7 +278,7 @@ function ConnectForm({
 }
 
 /** ConfigField takes a .conf file, picked or pasted. Its name stands above it, as for any text area. */
-function ConfigField({ hint, value, onValue }: { hint: string; value: string; onValue: (v: string) => void }) {
+export function ConfigField({ hint, value, onValue }: { hint: string; value: string; onValue: (v: string) => void }) {
   const { t } = useT();
   const file = useRef<HTMLInputElement>(null);
   const label = t('settings.vpn.field.config');
@@ -307,5 +315,15 @@ function ConfigField({ hint, value, onValue }: { hint: string; value: string; on
         }}
       />
     </>
+  );
+}
+
+/** ConfigNameField is the name a file is kept under, such as its server or country. */
+export function ConfigNameField({ value, onValue }: { value: string; onValue: (v: string) => void }) {
+  const { t } = useT();
+  return (
+    <SettingRow control="long" label={t('settings.vpn.configs.name')} hint={t('settings.vpn.configs.nameHint')}>
+      <TextInput autoComplete="off" spellCheck={false} value={value} onChange={(e) => onValue(e.target.value)} />
+    </SettingRow>
   );
 }
