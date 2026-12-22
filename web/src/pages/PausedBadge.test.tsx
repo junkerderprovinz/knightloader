@@ -32,7 +32,7 @@ async function show(pauses: AccountPause[]) {
       </I18nProvider>,
     ),
   );
-  await act(async () => host.querySelector('[role="note"]')!.dispatchEvent(new MouseEvent('mouseover', { bubbles: true })));
+  await act(async () => host.querySelector('[role="note"]')!.dispatchEvent(new FocusEvent('focusin', { bubbles: true })));
   return { word: host.textContent ?? '', bubble: document.querySelector('[role="tooltip"]')?.textContent ?? '' };
 }
 

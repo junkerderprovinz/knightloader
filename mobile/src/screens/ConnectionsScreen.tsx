@@ -11,7 +11,7 @@ import { awayFor, type AwayInstance, type BehindDevice, type Route } from '../ap
 import { subscribeAllRelays, wakeRelayClients } from '../api/relayClient';
 import { memberOptions } from '../storage/relayIdentity';
 import { isolate } from '../i18n/bidi';
-import { InfoTip } from '../components/InfoTip';
+import { InfoTip, Tip } from '../components/InfoTip';
 import { listConnections, loadDefaultConnection, setActiveConnectionId } from '../storage/connections';
 import type { ServerConnection } from '../api/types';
 import { useAppearance } from '../theme/AppearanceContext';
@@ -447,8 +447,13 @@ export default function ConnectionsScreen({
                             badges={
                               <>
                                 {self && <ThisDeviceBadge />}
-                                <StatusBadge status={status} />
-                                {status === 'paired' && <InfoTip text={t('devices.pairedHint')} />}
+                                {status === 'paired' ? (
+                                  <Tip text={t('devices.pairedHint')} label={`${t('devices.paired')}. ${t('devices.pairedHint')}`}>
+                                    <StatusBadge status={status} />
+                                  </Tip>
+                                ) : (
+                                  <StatusBadge status={status} />
+                                )}
                               </>
                             }
                           />

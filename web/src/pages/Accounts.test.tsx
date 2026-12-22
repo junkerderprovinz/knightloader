@@ -778,10 +778,10 @@ describe('every connected service as a connection row', () => {
   const statuses = (name: string) => [...row(name).querySelectorAll('.glim-connection-status')].map((p) => p.textContent);
   const buttons = (name: string) => [...row(name).querySelectorAll('.glim-connection-actions button')].map((b) => b.textContent);
 
-  /** What the bubble on a row's badge says, once the pointer is on it. */
+  /** What the bubble on a row's badge says, once the keyboard reaches it. */
   async function badgeBubble(name: string): Promise<string> {
     const note = row(name).querySelector('.glim-connection-badges [role="note"]')!;
-    await act(async () => note.dispatchEvent(new MouseEvent('mouseover', { bubbles: true })));
+    await act(async () => note.dispatchEvent(new FocusEvent('focusin', { bubbles: true })));
     return document.querySelector('[role="tooltip"]')?.textContent ?? '';
   }
 

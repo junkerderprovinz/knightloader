@@ -445,11 +445,12 @@ const LABEL_TONE_HOVER: Record<LabelTone, string> = {
 };
 
 /**
- * LabelBadge is the text-carrying member of the same family: one line of label,
- * optionally an InfoBubble, at the shared badge height. `hue` puts it in the
- * rainbow engine; `tone` paints it in a status colour instead, because running
- * "up or down" through the rainbow would let the palette decide what connected
- * looks like. The status variant carries no dot, being the indicator itself.
+ * LabelBadge is the text-carrying member of the same family: one line of label
+ * at the shared badge height, with an optional `tip` the badge itself opens.
+ * `hue` puts it in the rainbow engine; `tone` paints it in a status colour
+ * instead, because running "up or down" through the rainbow would let the
+ * palette decide what connected looks like. The status variant carries no dot,
+ * being the indicator itself.
  */
 export function LabelBadge({
   label,
@@ -471,18 +472,20 @@ export function LabelBadge({
   // reports. The neutral badge takes the next tier of the ramp, and the hue
   // wash, an inset shadow, lies over that tier and moves with it.
   const hoverClass = tone ? LABEL_TONE_HOVER[tone] : 'hover:bg-hover';
+  const hint = useTooltip<HTMLSpanElement & HTMLButtonElement>(tip);
   const Tag = onClick ? 'button' : 'span';
   return (
     <Tag
-      {...(onClick ? { type: 'button' as const, onClick } : {})}
+      {...(tip ? hint.triggerProps : {})}
+      {...(onClick ? { type: 'button' as const, role: undefined, onClick } : {})}
       className={`glim-badge inline-flex ${BTN_H} shrink-0 items-center gap-1.5 rounded-[var(--radius-pill)] px-3
         text-meta font-medium transition
         ${hued ? 'glim-tint-badge bg-stone-surface2 text-stone-textSub' : toneClass}
-        ${onClick ? `motion-safe:active:scale-[.97] ${hoverClass}` : ''}`}
+        ${onClick ? `motion-safe:active:scale-[.97] ${hoverClass}` : tip ? 'cursor-help' : ''}`}
       style={hued ? (hueVars(hue) as CSSProperties) : undefined}
     >
       <span className="whitespace-nowrap">{label}</span>
-      {tip && <InfoBubble tip={tip} label={label} />}
+      {hint.node}
     </Tag>
   );
 }

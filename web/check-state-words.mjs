@@ -1,5 +1,5 @@
 // A state badge says its state in a word or two, and the sentence behind it
-// goes into the badge's (i).
+// goes into the bubble the badge opens.
 //
 // LabelBadge is the pill beside a name that reports where something stands:
 // Online, Offline, Failed. A paragraph in that pill, the explanation and the

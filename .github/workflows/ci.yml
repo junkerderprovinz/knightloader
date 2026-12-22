@@ -844,6 +844,9 @@ jobs:
       - name: The (i) in every shape
         run: node check-info-mark.mjs
 
+      - name: Badges that explain themselves
+        run: node check-badge-hint.mjs
+
       - name: Member key
         run: node check-member-key.mjs
 
