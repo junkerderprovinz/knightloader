@@ -411,7 +411,7 @@ const styles = StyleSheet.create({
   chosenLabel: { fontWeight: '600' },
   detail: { fontSize: TYPE.subline },
   chevron: { fontSize: 17, lineHeight: 20, width: 12, textAlign: 'center' },
-  retryFailed: { alignSelf: 'flex-start', marginBottom: 12 },
+  retryFailed: { marginTop: 12, alignSelf: 'flex-start', marginBottom: 12 },
   // Above the add button, which owns the trailing corner.
   slot: { position: 'absolute', bottom: 100, start: 0, end: 0, paddingHorizontal: 16, alignItems: 'center' },
   notice: {
