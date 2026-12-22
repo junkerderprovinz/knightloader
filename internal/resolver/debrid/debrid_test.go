@@ -276,6 +276,55 @@ func TestBackendReportsARefusalWithTheServicesName(t *testing.T) {
 	}
 }
 
+// A Real-Debrid refusal of one hoster reaches the task in words and flags the
+// app reads as that hoster's alone, so the account stays in use for the rest.
+func TestRealDebridNamesARefusalOfOneHosterAsThatHostersAlone(t *testing.T) {
+	cases := []struct {
+		body     string
+		err      string
+		hostDown bool
+	}{
+		{`{"error":"hoster_limit_reached","error_code":18}`,
+			"realdebrid: realdebrid /unrestrict/link: the limit for this hoster is used up (hoster_limit_reached)", false},
+		{`{"error":"traffic_exhausted","error_code":23}`,
+			"realdebrid: realdebrid /unrestrict/link: the traffic for this hoster is used up (traffic_exhausted)", false},
+		{`{"error":"hoster_unavailable","error_code":19}`,
+			"realdebrid: realdebrid /unrestrict/link: the service has switched this hoster off for now (hoster_unavailable)", true},
+		{`{"error":"bad_token","error_code":8}`,
+			"realdebrid: realdebrid /unrestrict/link: bad_token", false},
+	}
+	for _, c := range cases {
+		t.Run(c.body, func(t *testing.T) {
+			srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				w.WriteHeader(http.StatusServiceUnavailable)
+				_, _ = w.Write([]byte(c.body))
+			}))
+			defer srv.Close()
+			rd := NewRealDebrid("T")
+			rd.base = srv.URL
+			updates := make(chan core.Update, 8)
+			b := NewBackend(rd, &fakeEngine{got: make(chan handoff, 1)}, NewHandovers(), func(_ string, u core.Update) { updates <- u })
+
+			b.Download("t1", "https://ddownload.com/file/x", nil, 1)
+			giveUp := time.After(10 * time.Second)
+			for {
+				select {
+				case u := <-updates:
+					if u.Status != core.StatusError {
+						continue
+					}
+					if u.Err != c.err || u.HostDown != c.hostDown || u.Code != core.CodeDebridRefused {
+						t.Errorf("update %q HostDown=%v Code=%q, want %q HostDown=%v as a refusal", u.Err, u.HostDown, u.Code, c.err, c.hostDown)
+					}
+					return
+				case <-giveUp:
+					t.Fatal("the refusal never reached the task")
+				}
+			}
+		})
+	}
+}
+
 // The task keeps the name it has until the service names the file: the list
 // shows it and the download is saved under it.
 func TestAnUnlockSaysWhatItDoesInTheNoteAndLeavesTheName(t *testing.T) {

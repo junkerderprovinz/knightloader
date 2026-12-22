@@ -44,7 +44,7 @@ func (r *RealDebrid) do(ctx context.Context, method, path string, form url.Value
 	if status >= 400 {
 		var e rdError
 		if json.Unmarshal(raw, &e) == nil && e.Error != "" {
-			return fmt.Errorf("realdebrid %s: %s", path, e.Error)
+			return rdFailure(path, e)
 		}
 		return fmt.Errorf("realdebrid %s: HTTP %d", path, status)
 	}
@@ -59,6 +59,21 @@ func (r *RealDebrid) do(ctx context.Context, method, path string, form url.Value
 type rdError struct {
 	Error string `json:"error"`
 	Code  int    `json:"error_code"`
+}
+
+// rdFailure words the codes by which Real-Debrid turns away one hoster while
+// the account and every other hoster stay usable, so the link moves on without
+// benching the account.
+func rdFailure(path string, e rdError) error {
+	switch e.Code {
+	case 18: // hoster_limit_reached
+		return fmt.Errorf("realdebrid %s: the limit for this hoster is used up (%s)", path, e.Error)
+	case 23: // traffic_exhausted
+		return fmt.Errorf("realdebrid %s: the traffic for this hoster is used up (%s)", path, e.Error)
+	case 19: // hoster_unavailable
+		return fmt.Errorf("realdebrid %s: %w (%s)", path, ErrHostDown, e.Error)
+	}
+	return fmt.Errorf("realdebrid %s: %s", path, e.Error)
 }
 
 // raw performs the call and returns status and body, so a check can read the
