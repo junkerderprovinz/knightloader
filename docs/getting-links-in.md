@@ -260,6 +260,19 @@ port the provider forwards does not reach torrents
 forwarded ports to the torrents of earlier versions). For ratio on private
 trackers, a VPN container of your own or your own qBittorrent works better.
 
+Some providers, Proton VPN among them, hand out one WireGuard file per
+server. The VPN card keeps several of them for such a provider, each under a
+name you give it, such as the server or the country. Add configuration on the
+card adds one without leaving the one in use, and the list under the table
+picks, renames and removes them. Removing the last one removes the provider.
+When the file in use does not come up, or the tunnel drops and does not come
+back, KnightLoader moves on to the next file in the list and starts again at
+the top after the last. The file that comes up stays in use after a restart.
+While none of them is up, whatever goes through the VPN waits as before.
+Providers that pick their servers themselves, such as Mullvad or NordVPN,
+keep a single login. A provider set up with one file shows it as the only
+entry of its list.
+
 ## Usenet
 
 An `.nzb` is fetched from your own Usenet servers, or by a debrid service that
