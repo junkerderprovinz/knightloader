@@ -405,13 +405,15 @@ body {
 /* The field steps: a text field, a select and a listbox trigger sit a little
    into the surface they stand on. They are translucent, so the same steps read
    on a card, in a well and on the page, and the field carries no line or ring.
-   Rest and hover are a faint wash of the theme's ink, focus lifts the field to
-   its brightest, and a wrong value turns the wash red. */
+   Rest and hover are a faint wash of the theme's ink. Focus lifts the field to
+   its brightest step on the dark ramp and washes it in the accent on the light
+   one, where white would vanish on a white card. A wrong value turns the wash
+   red. */
 :root,
 [data-theme] {
   --field-rest: light-dark(rgba(0, 0, 0, 0.05), rgba(255, 255, 255, 0.075));
   --field-hover: light-dark(rgba(0, 0, 0, 0.07), rgba(255, 255, 255, 0.095));
-  --field-focus: light-dark(#ffffff, rgba(255, 255, 255, 0.13));
+  --field-focus: light-dark(color-mix(in srgb, var(--accent) 14%, transparent), rgba(255, 255, 255, 0.13));
   --field-invalid: color-mix(in srgb, var(--status-fail-solid) 14%, transparent);
   --field-invalid-focus: color-mix(in srgb, var(--status-fail-solid) 20%, transparent);
   --field-sink: inset 0 1px 0 light-dark(rgba(0, 0, 0, 0.05), rgba(0, 0, 0, 0.28));
@@ -1414,6 +1416,7 @@ body {
   --accent-glyph: var(--item-hue-glyph);
   --accent-hover: color-mix(in srgb, var(--item-hue) 85%, var(--stone-text));
   --focus-ring: var(--item-hue-ring);
+  --field-focus: light-dark(color-mix(in srgb, var(--accent) 14%, transparent), rgba(255, 255, 255, 0.13));
 }
 /* A glyph rests grey and takes its element's hue when it is reached, as
    every resting glyph does. The chosen one is filled and reads the fill's
@@ -1644,7 +1647,7 @@ body {
 @media (hover: hover) {
   .glim-listbox-trigger:hover:not(:focus-visible, [aria-expanded='true']) { background: var(--field-hover); }
 }
-/* A field, so the focus is the field's brightest step rather than a ring. */
+/* A field, so the focus shows in the fill rather than as a ring. */
 .glim-listbox-trigger:is(:focus-visible, [aria-expanded='true']) { outline: none; background: var(--field-focus); }
 .glim-listbox-caret { margin-inline-start: auto; color: var(--stone-text-sub); }
 /* The open list starts where the trigger's text starts, ends with the trigger

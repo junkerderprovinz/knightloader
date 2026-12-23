@@ -5695,7 +5695,7 @@ a.glim-version-number {
     cursor: pointer;
     box-shadow: var(--field-sink);
   }
-  /* A field, so the focus is the field's brightest step, not a ring. */
+  /* A field, so the focus shows in the fill, not as a ring. */
   .glim-select-trigger:focus-visible {
     outline: none;
     background-color: var(--field-focus);
@@ -7200,17 +7200,25 @@ a.glim-version-number {
   --z-menu: 60;
   --z-toast: 70;
 }
-/* GlimStone's fields rest, hover and focus on translucent washes of the
-   theme's ink, so the same steps read on a card, in a well and on the page. */
+/* GlimStone's fields rest, hover and focus on translucent washes, so the same
+   steps read on a card, in a well and on the page. Rest and hover take the
+   theme's ink. Focus takes the accent on the light ramp, where white would
+   vanish on a white card. */
 :root,
 [data-theme] {
   --field-rest: light-dark(rgba(0, 0, 0, 0.05), rgba(255, 255, 255, 0.075));
   --field-hover: light-dark(rgba(0, 0, 0, 0.07), rgba(255, 255, 255, 0.095));
-  --field-focus: light-dark(#ffffff, rgba(255, 255, 255, 0.13));
+  --field-focus: light-dark(color-mix(in srgb, var(--accent) 14%, transparent), rgba(255, 255, 255, 0.13));
   /* A part inside a field: a wash on top of the field's own. */
   --field-part: light-dark(rgba(0, 0, 0, 0.06), rgba(255, 255, 255, 0.08));
   --field-sink: inset 0 1px 0 light-dark(rgba(0, 0, 0, 0.05), rgba(0, 0, 0, 0.28));
   --field-part-strong: light-dark(rgba(0, 0, 0, 0.09), rgba(255, 255, 255, 0.12));
+}
+/* Declared again inside a rainbow position, so its fields take its hue. Mixed
+   from the accent rather than from --accent-soft, which is transparent while
+   reactive mode rests. */
+[data-rainbow] .glim-hue {
+  --field-focus: light-dark(color-mix(in srgb, var(--accent) 14%, transparent), rgba(255, 255, 255, 0.13));
 }
 @layer components {
   :is(.glim-modal-foot, .glim-window-actions) > :is(.glim-btn-sm, .glim-btn-md, .glim-btn-lg),
@@ -7696,7 +7704,9 @@ a.glim-version-number {
      only in a card of 40rem or more. A narrower one, also beside a rail on a
      wide window, would run them into each other, so there the buttons take a
      line of their own under the title, still at the end. On a phone they stand
-     in the middle of it. */
+     in the middle of it. WebKit up to 26 keeps a :has() with a sibling in it
+     after the empty state is gone, so each selector also asks that nothing else
+     stands in the card. */
   .glim-empty-foot {
     display: flex;
     flex-wrap: wrap;
@@ -7707,20 +7717,20 @@ a.glim-version-number {
   .glim-panel:has(.glim-empty:not(.glim-card) + .glim-empty-foot:last-child) { container: empty-card / inline-size; }
   @media (min-width: 40rem) {
     .glim-empty:not(.glim-card) + .glim-empty-foot { justify-content: flex-end; }
-    :is(.glim-panel, .glim-panel > *):has(> .glim-empty:not(.glim-card):first-child + .glim-empty-foot:last-child),
-    .glim-panel:has(> .glim-panel-heading:first-child + .glim-empty:not(.glim-card):last-child),
-    .glim-panel:has(> .glim-panel-heading:first-child + .glim-empty:not(.glim-card) + .glim-empty-foot:last-child),
-    .glim-panel:has(> .glim-panel-heading:first-child + :last-child > .glim-empty:not(.glim-card):only-child),
-    .glim-panel:has(> .glim-panel-heading:first-child + :last-child > .glim-empty:not(.glim-card):first-child + .glim-empty-foot:last-child) {
+    :is(.glim-panel, .glim-panel > *):has(> .glim-empty:not(.glim-card):first-child + .glim-empty-foot:last-child):not(:has(> :not(.glim-empty:not(.glim-card), .glim-empty-foot))),
+    .glim-panel:has(> .glim-panel-heading:first-child + .glim-empty:not(.glim-card):last-child):not(:has(> :not(.glim-panel-heading, .glim-empty:not(.glim-card)))),
+    .glim-panel:has(> .glim-panel-heading:first-child + .glim-empty:not(.glim-card) + .glim-empty-foot:last-child):not(:has(> :not(.glim-panel-heading, .glim-empty:not(.glim-card), .glim-empty-foot))),
+    .glim-panel:has(> .glim-panel-heading:first-child + :last-child > .glim-empty:not(.glim-card):only-child):not(:has(> :not(.glim-panel-heading) > :not(.glim-empty:not(.glim-card)))),
+    .glim-panel:has(> .glim-panel-heading:first-child + :last-child > .glim-empty:not(.glim-card):first-child + .glim-empty-foot:last-child):not(:has(> :not(.glim-panel-heading) > :not(.glim-empty:not(.glim-card), .glim-empty-foot))) {
       display: grid;
       grid-template: minmax(0, 1fr) / minmax(0, 1fr);
     }
     :where(
-        :is(.glim-panel, .glim-panel > *):has(> .glim-empty:not(.glim-card):first-child + .glim-empty-foot:last-child),
-        .glim-panel:has(> .glim-panel-heading:first-child + .glim-empty:not(.glim-card):last-child),
-        .glim-panel:has(> .glim-panel-heading:first-child + .glim-empty:not(.glim-card) + .glim-empty-foot:last-child),
-        .glim-panel:has(> .glim-panel-heading:first-child + :last-child > .glim-empty:not(.glim-card):only-child),
-        .glim-panel:has(> .glim-panel-heading:first-child + :last-child > .glim-empty:not(.glim-card):first-child + .glim-empty-foot:last-child)
+        :is(.glim-panel, .glim-panel > *):has(> .glim-empty:not(.glim-card):first-child + .glim-empty-foot:last-child):not(:has(> :not(.glim-empty:not(.glim-card), .glim-empty-foot))),
+        .glim-panel:has(> .glim-panel-heading:first-child + .glim-empty:not(.glim-card):last-child):not(:has(> :not(.glim-panel-heading, .glim-empty:not(.glim-card)))),
+        .glim-panel:has(> .glim-panel-heading:first-child + .glim-empty:not(.glim-card) + .glim-empty-foot:last-child):not(:has(> :not(.glim-panel-heading, .glim-empty:not(.glim-card), .glim-empty-foot))),
+        .glim-panel:has(> .glim-panel-heading:first-child + :last-child > .glim-empty:not(.glim-card):only-child):not(:has(> :not(.glim-panel-heading) > :not(.glim-empty:not(.glim-card)))),
+        .glim-panel:has(> .glim-panel-heading:first-child + :last-child > .glim-empty:not(.glim-card):first-child + .glim-empty-foot:last-child):not(:has(> :not(.glim-panel-heading) > :not(.glim-empty:not(.glim-card), .glim-empty-foot)))
       )
       > * {
       grid-area: 1 / 1;
@@ -8008,6 +8018,7 @@ a.glim-version-number {
     min-width: 0;
   }
   .glim-secret-confirm-live { display: block; }
+  :is(.glim-field-row, .glim-field-row-controls) > .glim-secret-confirm .glim-field-error { justify-content: flex-end; }
   .glim-field-row-controls:has(> .glim-secret-confirm) { flex-wrap: wrap; }
   /* In a group both labels stand in the name column and both fields in the next. */
   @container field-rows (width > 26rem) {
@@ -8446,7 +8457,7 @@ a.glim-version-number {
   }
 
   /* GlimStone's shell for a number field's wrapper: a text field's fill and
-     its sink, brightest while it has the keys. */
+     its sink, on the focus step while it has the keys. */
   .glim-num-wrap:has(> .glim-num-field) {
     border-radius: var(--radius-control);
     background-color: var(--field-rest);

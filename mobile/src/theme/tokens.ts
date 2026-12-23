@@ -46,7 +46,8 @@ export interface Palette {
   fieldPlaceholder: string;
   /** A field at rest, a translucent wash that reads on any ground. */
   field: string;
-  /** A field while it has focus. */
+  /** A field while it has focus: its brightest step on dark, a wash of the
+   *  accent on light, where white would vanish on a white card. */
   fieldFocus: string;
   /** The faint line under a field's top edge that sinks it into its ground. */
   fieldSink: string;
@@ -125,12 +126,11 @@ const OK = { dark: '#78d694', light: '#1a763f' };
 const FAIL = { dark: '#f68482', light: '#be2e31' };
 const WARN = { dark: '#fb9d59', light: '#b2580b' };
 
-type Fixed = Omit<Palette, keyof ReturnType<typeof stoneSteps> | 'disabledText' | 'tileEdge'>;
+type Fixed = Omit<Palette, keyof ReturnType<typeof stoneSteps> | 'fieldFocus' | 'disabledText' | 'tileEdge'>;
 
 const FIXED: Record<Scheme, Fixed> = {
   dark: {
     field: 'rgba(255, 255, 255, 0.075)',
-    fieldFocus: 'rgba(255, 255, 255, 0.13)',
     fieldSink: 'inset 0 1px 0 rgba(0, 0, 0, 0.28)',
     tileRest: 'rgba(255, 255, 255, 0.055)',
     disabledWash: 'rgba(255, 255, 255, 0.06)',
@@ -169,7 +169,6 @@ const FIXED: Record<Scheme, Fixed> = {
   },
   light: {
     field: 'rgba(0, 0, 0, 0.05)',
-    fieldFocus: '#ffffff',
     fieldSink: 'inset 0 1px 0 rgba(0, 0, 0, 0.05)',
     tileRest: 'rgba(0, 0, 0, 0.045)',
     disabledWash: 'rgba(0, 0, 0, 0.05)',
@@ -264,6 +263,7 @@ export function paletteFor(look: Look, accent: string, ground: Ground = 'card', 
   return {
     ...FIXED[scheme],
     ...steps,
+    fieldFocus: scheme === 'light' ? share(accent, 0.14) : 'rgba(255, 255, 255, 0.13)',
     disabledText: share(steps.text, 0.38),
     ...(look === 'oled' ? { tileEdge: 'rgba(255, 255, 255, 0.2)' } : {}),
   };

@@ -51,7 +51,7 @@ One password for everything. The password you sign in with now encrypts what Kni
 
 ### Design
 
-- **GlimStone 5.3.3.** Icons keep a clean accent colour on the light theme, and the automatic backups show interval, time and count in one row. On a phone they stand under each other.
+- **GlimStone 5.3.4.** Icons keep a clean accent colour on the light theme, and the automatic backups show interval, time and count in one row. On a phone they stand under each other.
 - **Fewer info signs.** The ones that only repeated their label are gone.
 
 ### Improved

@@ -14,7 +14,7 @@ import { React, compile, mount } from './stand-in-react.mjs';
 const here = dirname(fileURLToPath(import.meta.url));
 
 const flatten = (s) => (Array.isArray(s) ? Object.assign({}, ...s.map(flatten)) : (s ?? {}));
-const palette = { field: 'rgba(0, 0, 0, 0.05)', fieldFocus: '#ffffff', surface: '#fff', surface2: '#eee', surface3: '#ddd', hoverRaised: '#ccc' };
+const palette = { field: 'rgba(0, 0, 0, 0.05)', fieldFocus: 'rgba(252, 196, 25, 0.14)', surface: '#fff', surface2: '#eee', surface3: '#ddd', hoverRaised: '#ccc' };
 const text = compile(join(here, 'src', 'components', 'Text.tsx'), {
   react: { ...React, createContext: (value) => ({ value, Provider: 'Provider' }), useContext: (ctx) => ctx.value },
   'react-native': { StyleSheet: { flatten }, Text: 'NativeText', TextInput: 'NativeTextInput', View: 'View' },
