@@ -126,6 +126,7 @@ export function words(t: Translate, lang: string) {
       remove: t('accounts.remove'),
       ...eye,
       confirmPassword: field.confirm,
+      again: field.again,
       mismatch: field.mismatch,
       failed: s('failed'),
       needsPassword: { title: tile('needsPassword.title') },
