@@ -1373,13 +1373,6 @@
     },
     {
         "type": "file",
-        "url": "https://proxy.golang.org/golang.org/toolchain/@v/v0.0.1-go1.27.5.windows-amd64.zip",
-        "sha256": "3c723b5608c6d2b010c6630aa84da3471880731447dc122892e004897e0f01f6",
-        "dest": "gomod/golang.org/toolchain/@v",
-        "dest-filename": "v0.0.1-go1.27.5.windows-amd64.zip"
-    },
-    {
-        "type": "file",
         "url": "https://proxy.golang.org/golang.org/x/crypto/@v/v0.62.0.mod",
         "sha256": "2b4aa4fccd7882b4fb3e7793a599fef246915111f390a6daf4f439ce30b62d4a",
         "dest": "gomod/golang.org/x/crypto/@v",
