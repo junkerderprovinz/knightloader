@@ -76,7 +76,8 @@ you remove the password, the files go back to being readable.
 
 Downloaded files are not encrypted. Neither is what other programs keep in the
 data folder: the torrents qBittorrent knows, the profile of the sign-in browser
-and, in the desktop app, the files of the window's web view.
+and, in the desktop app, the files of the window's web view. The hosters' icons
+in `icons/` are named after their sites.
 
 KnightLoader opens its files by itself on the machine it runs on, so downloads
 go on after a restart without anyone signing in. The key for that lies in
@@ -120,6 +121,9 @@ password once more, and it becomes the password of the app.
 
 KnightLoader does not know your password until you sign in with it. After the
 update, sign in once, and it starts to encrypt.
+
+Versions up to 3.2.0 cannot read an encrypted folder. Remove the password under
+Settings, Security before you go back to one of them.
 
 #### Backups
 
