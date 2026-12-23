@@ -74,7 +74,7 @@ export function ListNarrowing({
   views?: ReactNode;
 }) {
   const { t } = useT();
-  const { c, corners, accentContrast, accentInk } = useAppearance();
+  const { c, corners, accentContrast, accentGlyph } = useAppearance();
   const [open, setOpen] = useState(false);
   const chipsOn = narrowing.filters.size > 0 || facets.some((k) => narrowing.facets[k].size > 0);
   const offered = offeredFilters(filters, tasks, narrowing.filters);
@@ -115,7 +115,7 @@ export function ListNarrowing({
           )}
         </View>
         <IconBadge
-          icon={<Filter color={chipsOn ? accentContrast : accentInk} />}
+          icon={<Filter color={chipsOn ? accentContrast : accentGlyph} />}
           accent={chipsOn}
           onPress={() => setOpen((o) => !o)}
           accessibilityLabel={t('filter.label')}

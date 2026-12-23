@@ -25,13 +25,13 @@ export function Chev({ color, size = 16 }: { color?: string; size?: number }) {
   );
 }
 
-/** The square at the start of a row: a glyph in the accent's ink on its soft
+/** The square at the start of a row: a glyph in the accent on its soft
  *  wash, or a brand's own mark on a neutral ground. */
 export function Tile({ glyph, mark }: { glyph?: GlyphName; mark?: ReactNode }) {
-  const { c, accentSoft, accentInk, corners } = useAppearance();
+  const { c, accentSoft, accentGlyph, corners } = useAppearance();
   return (
     <View style={[styles.tile, corners.control, { backgroundColor: mark ? c.tileRest : accentSoft }]}>
-      {mark ?? (glyph && <Glyph name={glyph} size={22} color={accentInk} />)}
+      {mark ?? (glyph && <Glyph name={glyph} size={22} color={accentGlyph} />)}
     </View>
   );
 }
@@ -111,7 +111,7 @@ export function NavTile({
   end?: ReactNode;
   onPress: () => void;
 }) {
-  const { c, card, dark, light, accentInk, corners } = useAppearance();
+  const { c, card, dark, light, accentGlyph, corners } = useAppearance();
   return (
     <Pressable
       onPress={onPress}
@@ -123,7 +123,7 @@ export function NavTile({
         { backgroundColor: pressed ? c.hover : card.surface, boxShadow: raisedShadow(light, dark) },
       ]}
     >
-      <Glyph name={glyph} size={20} color={accentInk} />
+      <Glyph name={glyph} size={20} color={accentGlyph} />
       <Text style={[styles.navLabel, { color: c.text }]} numberOfLines={2}>
         {label}
       </Text>

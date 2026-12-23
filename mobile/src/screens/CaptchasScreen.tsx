@@ -27,7 +27,7 @@ export default function CaptchasScreen({
   onOpenSettings: () => void;
 }) {
   const { t } = useT();
-  const { c, accentInk } = useAppearance();
+  const { c, accentGlyph } = useAppearance();
   const { list, loaded, error, reload, refresh } = useCaptchas();
   const [now, setNow] = useState(() => Date.now());
   const [pulling, setPulling] = useState(false);
@@ -83,7 +83,7 @@ export default function CaptchasScreen({
         // closing the keyboard.
         keyboardShouldPersistTaps="handled"
         refreshControl={
-          <RefreshControl refreshing={pulling} onRefresh={pull} colors={[accentInk]} progressBackgroundColor={c.surface} />
+          <RefreshControl refreshing={pulling} onRefresh={pull} colors={[accentGlyph]} progressBackgroundColor={c.surface} />
         }
         contentContainerStyle={styles.list}
         ListHeaderComponent={

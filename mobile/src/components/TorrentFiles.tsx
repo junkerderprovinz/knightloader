@@ -49,7 +49,7 @@ export function TorrentFiles({
   hue: string;
 }) {
   const { t } = useT();
-  const { c, corners, accentInk } = useAppearance();
+  const { c, corners, accentGlyph } = useAppearance();
   const finished = torrentFinished(task);
   return (
     <View style={styles.box}>
@@ -91,7 +91,7 @@ export function TorrentFiles({
               </View>
             </View>
             {onSave && canSaveTorrentFile(task, f) && (
-              <IconBadge icon={<SaveDown color={accentInk} />} onPress={() => onSave(i)} accessibilityLabel={t('task.save')} />
+              <IconBadge icon={<SaveDown color={accentGlyph} />} onPress={() => onSave(i)} accessibilityLabel={t('task.save')} />
             )}
             {!finished && (
               <GlimToggle

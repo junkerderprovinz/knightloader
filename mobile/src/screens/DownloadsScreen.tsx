@@ -83,7 +83,7 @@ export default function DownloadsScreen({
   onReached?: () => void;
 }) {
   const { t } = useT();
-  const { c, accentInk, corners } = useAppearance();
+  const { c, accentGlyph, corners } = useAppearance();
   // The watch follows the connection, so a peer's queue shows none of them.
   const { list: captchas } = useCaptchas();
   const waiting = peer ? [] : captchas;
@@ -404,14 +404,14 @@ export default function DownloadsScreen({
                     {/* The fill marks the state in force, so pressing the filled one does
                         nothing. */}
                     {queueBusy ? (
-                      <ActivityIndicator color={accentInk} size="small" />
+                      <ActivityIndicator color={accentGlyph} size="small" />
                     ) : (
                       <View style={styles.queueActions}>
                         {/* How fast and how many, beside the switch they qualify,
                             on the instance's own list alone. */}
                         {!peer && (
                           <IconBadge
-                            icon={<SpeedLimit color={accentInk} />}
+                            icon={<SpeedLimit color={accentGlyph} />}
                             onPress={() => setLimitsOpen(true)}
                             accessibilityLabel={t('quick.title')}
                           />

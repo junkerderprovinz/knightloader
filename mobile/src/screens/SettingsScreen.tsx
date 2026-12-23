@@ -1085,7 +1085,7 @@ export default function SettingsScreen({
             {/* The Info tile's four cards in their order: Version, Components, Help
                 and About. The store the app came from updates it, so the Version
                 card checks nothing and names that store. */}
-            <NotchCard title={t('settings.aboutVersion')} hue={9} info={t('versionCard.hint', { app: 'KnightLoader' })}>
+            <NotchCard title={t('settings.aboutVersion')} hue={9}>
               <View style={styles.versionHead}>
                 <Text style={[styles.versionApp, { color: c.text }]}>KnightLoader</Text>
                 <VersionNumber version={appVersion} repo={REPO_URL} ink={c.text} />
@@ -1107,7 +1107,7 @@ export default function SettingsScreen({
               </View>
             </NotchCard>
 
-            <NotchCard title={t('componentsCard.title')} hue={10} info={t('componentsCard.hint', { app: 'KnightLoader' })}>
+            <NotchCard title={t('componentsCard.title')} hue={10}>
               {/* The app brings no program of its own, so GlimStone is its one row. */}
               <View style={styles.versionRow}>
                 <View style={styles.versionName}>

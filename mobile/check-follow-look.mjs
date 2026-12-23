@@ -44,7 +44,7 @@ function start(stored = {}) {
     './discoLoop': discoLoop,
     './MotionContext': { useMotion: () => ({ chosen: 'subtle', reduced: false }) },
     './systemAccent': { useSystemTones: () => undefined, watchSystemAccent: () => () => {} },
-    './tokens': { TYPE: {}, cornersFor: () => ({}), inkFor: () => '', paletteFor: (look) => ({ look }) },
+    './tokens': { TYPE: {}, cornersFor: () => ({}), glyphFor: () => '', inkFor: () => '', paletteFor: (look) => ({ look }) },
   });
   const view = mount(() => AppearanceProvider({ children: null }));
   const now = () => view.shown().elements[0].props.value;

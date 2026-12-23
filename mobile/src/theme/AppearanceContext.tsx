@@ -33,7 +33,7 @@ import { SYSTEM_ACCENT, resolveAccent } from './accentSource';
 import { buildLoop } from './discoLoop';
 import { useMotion } from './MotionContext';
 import { useSystemTones, watchSystemAccent } from './systemAccent';
-import { TYPE, cornersFor, inkFor, paletteFor, type Corners, type Palette } from './tokens';
+import { TYPE, cornersFor, glyphFor, inkFor, paletteFor, type Corners, type Palette } from './tokens';
 import type { FiledLook } from '../backup/settingsFile';
 
 // Where the app's look comes from, and in which order.
@@ -70,9 +70,11 @@ export interface Appearance {
   accent: string;
   /** Ink to put on the accent, computed rather than configured. */
   accentContrast: string;
-  /** The accent used as ink, on the page's own ground, at 4.5:1 in both
-   *  themes. See tokens.inkFor. */
+  /** The accent used as ink for text, on the page's own ground, at 4.5:1 in
+   *  both themes. See tokens.inkFor. */
   accentInk: string;
+  /** The accent used for a glyph or a spinner. See tokens.glyphFor. */
+  accentGlyph: string;
   /** The accent at low opacity, for a fill behind it. */
   accentSoft: string;
   /** The shape in force, for the picker that marks it. */
@@ -431,6 +433,7 @@ export function AppearanceProvider({ children }: { children: ReactNode }) {
       accent,
       accentContrast: contrastOn(accent),
       accentInk: inkFor(accent, dark),
+      accentGlyph: glyphFor(accent, dark),
       accentSoft: softOn(accent),
       shape,
       corners: cornersFor(shape),

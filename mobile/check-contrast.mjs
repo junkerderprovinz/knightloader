@@ -61,6 +61,12 @@ check(
 for (const hex of PRESETS) {
   check(`preset ${hex} keeps its own ink as text`, phone.accentInks(hex).light === undefined && phone.accentInks(hex).dark === undefined);
   check(`preset ${hex} carries near-black`, phone.contrastOn(hex) === '#161616');
+  check(`preset ${hex} stays clean as a glyph on the light theme`, phone.darkenTo(hex, phone.GLYPH_LIGHTNESS) === hex);
+}
+{
+  const glyph = phone.darkenTo('#FFFFFF', phone.GLYPH_LIGHTNESS);
+  const seen = phone.contrastRatio(glyph, on('#FFFFFF', RAMPS.light.surface));
+  check(`a white accent leaves a glyph to see on the light card, not ${seen.toFixed(2)}`, seen > 1.4);
 }
 
 // The stone of every preset and of a grey, which leaves the stone untinted.
