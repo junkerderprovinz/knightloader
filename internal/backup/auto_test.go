@@ -10,6 +10,8 @@ import (
 	"strings"
 	"testing"
 	"time"
+
+	"github.com/junkerderprovinz/knightloader/internal/appkey"
 )
 
 // at is a fixed instant in UTC, offset by whole days.
@@ -303,6 +305,46 @@ func TestAnAutomaticBackupIsReadableByItsOwnerAlone(t *testing.T) {
 		}
 		if got := info.Mode().Perm(); got&^want != 0 {
 			t.Errorf("%s has mode %o, want no more than %o", path, got, want)
+		}
+	}
+}
+
+func TestTheReadableBackupsAreLockedOnceThereIsAPassword(t *testing.T) {
+	dir := t.TempDir()
+	key, _ := appkey.Generate()
+	lock, err := NewPasswordLock("open sesame")
+	if err != nil {
+		t.Fatal(err)
+	}
+	stamp := func(n int) string { return at(n).UTC().Format(autoStamp) }
+	byHand := downloadPrefix + stamp(1) + plainSuffix
+	keep := []string{autoPrefix + stamp(3) + ".zip" + SealedExt, autoPrefix + stamp(4) + lockedSuffix, byHand}
+	for _, name := range append([]string{AutoName(at(1), false), autoPrefix + stamp(2) + ".zip"}, keep...) {
+		if err := os.WriteFile(filepath.Join(dir, name), []byte("content of "+name), 0o600); err != nil {
+			t.Fatal(err)
+		}
+	}
+
+	for range 2 {
+		if err := LockKept(dir, []PasswordLock{lock}, key); err != nil {
+			t.Fatal(err)
+		}
+	}
+	for n, was := range map[int]string{1: AutoName(at(1), false), 2: autoPrefix + stamp(2) + ".zip"} {
+		if _, err := os.Stat(filepath.Join(dir, was)); !os.IsNotExist(err) {
+			t.Errorf("%s is still there: %v", was, err)
+		}
+		raw, err := os.ReadFile(filepath.Join(dir, AutoName(at(n), true)))
+		if err != nil {
+			t.Fatal(err)
+		}
+		if got, err := Open(raw, "open sesame"); err != nil || string(got) != "content of "+was {
+			t.Errorf("%s locked holds %q, %v", was, got, err)
+		}
+	}
+	for _, name := range keep {
+		if b, err := os.ReadFile(filepath.Join(dir, name)); err != nil || string(b) != "content of "+name {
+			t.Errorf("%s became %q, %v", name, b, err)
 		}
 	}
 }

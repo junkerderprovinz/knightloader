@@ -1,10 +1,10 @@
 package app
 
 // Backups: what goes into the archive, shared by the download route, the
-// fortress and the schedule, and the schedule itself. An archive carries the
-// secrets only locked with a password: the one typed for a download, or the
-// backup password (backup.Lock) for an automatic backup, an export and the
-// fortress while settings.BackupCredentials lets them in. Without one they stay out.
+// fortress and the schedule, and the schedule itself. While the app has a
+// password (backup.Lock) an archive is locked to it and carries everything, or
+// everything but the secrets with settings.BackupCredentials off. Without one
+// it is readable and the secrets stay out.
 // The schedule keeps no record of its own: when the next backup is due is
 // read off the newest file in its folder, so a restart changes nothing about
 // it.
@@ -33,6 +33,7 @@ import (
 	"github.com/junkerderprovinz/knightloader/internal/auth"
 	"github.com/junkerderprovinz/knightloader/internal/backup"
 	"github.com/junkerderprovinz/knightloader/internal/buildinfo"
+	"github.com/junkerderprovinz/knightloader/internal/dbimage"
 	"github.com/junkerderprovinz/knightloader/internal/diskspace"
 	"github.com/junkerderprovinz/knightloader/internal/federation"
 	"github.com/junkerderprovinz/knightloader/internal/settings"
@@ -43,20 +44,22 @@ import (
 type BackupParts struct {
 	Manifest backup.Manifest
 	// Settings is settings.json, with every secret in the clear when the
-	// archive is locked, because a backup that cannot put a router or proxy
+	// archive carries them, because a backup that cannot put a router or proxy
 	// password back is not a backup, and with none otherwise.
 	Settings []byte
-	// DBPath is a consistent snapshot of the store, never the live file, in a
-	// folder of its own that Discard removes. The task passwords in it are in
-	// the clear or gone, as the secrets in Settings are.
-	DBPath string
+	// DB is a consistent snapshot of the store in the clear. The task passwords
+	// in it are readable or gone, as the secrets in Settings are.
+	DB []byte
 	// Files are the instance's state files (backup.StateFiles) it has, the
 	// login and the credential key in the clear, or without
 	// backup.SecretFiles.
 	Files map[string][]byte
-	// password is what WriteBackup locks the archive with, empty for one
-	// without the secrets.
-	password string
+	// SecretsLeftOut is why the archive holds no secrets although a backup
+	// password of version 3.2.0 is set.
+	SecretsLeftOut string
+	// locks are the passwords WriteBackup locks the archive to, none for one
+	// that anybody can read.
+	locks []backup.PasswordLock
 }
 
 // backupSnapshotPrefix starts the name of the folder each backup snapshots
@@ -64,58 +67,71 @@ type BackupParts struct {
 // account alone, and never in a backup folder that may be shared.
 const backupSnapshotPrefix = ".backup-snapshot-"
 
-// PrepareBackup snapshots the store and collects the rest of an archive,
-// which WriteBackup locks with password. With a password everything the app
-// key seals is put in the clear, so the archive restores under another key or
-// none. Without one every secret is left out. The caller calls Discard once
-// the archive is written.
-func (a *App) PrepareBackup(password string) (parts BackupParts, err error) {
-	dir, err := os.MkdirTemp(a.DataDir, backupSnapshotPrefix)
-	if err != nil {
-		return BackupParts{}, fmt.Errorf("could not make a folder for the snapshot: %w", err)
-	}
-	defer func() {
-		if err != nil {
-			os.RemoveAll(dir)
-		}
-	}()
-	dbPath := filepath.Join(dir, "knightloader.db")
-	// VACUUM INTO through the connection every other write goes through, never
-	// a raw copy of the live file, which hands back a torn database if a task
-	// settles mid-copy.
-	if err := a.Store.BackupTo(dbPath); err != nil {
-		return BackupParts{}, fmt.Errorf("could not snapshot the database: %w", err)
-	}
-	parts = BackupParts{
-		Manifest: backup.Manifest{
-			Version:    buildinfo.Version,
-			Deployment: buildinfo.Deployment,
-			CreatedAt:  time.Now().UTC(),
-			Files:      backup.StateFiles,
-			KeyID:      a.AppKey.ID(),
-		},
-		DBPath:   dbPath,
-		password: password,
+// PrepareBackup snapshots the store and collects the rest of an archive, which
+// WriteBackup locks. Everything the install's key seals is put in the clear
+// for a locked one, so that it restores on an install with another key.
+func (a *App) PrepareBackup() (BackupParts, error) {
+	locks, err := a.BackupLock.Locks()
+	parts := BackupParts{locks: locks}
+	// Only an install without a password still has that one, so its backup is
+	// one without the secrets.
+	if errors.Is(err, backup.ErrOlderPassword) {
+		parts.SecretsLeftOut = err.Error()
+	} else if err != nil {
+		return BackupParts{}, fmt.Errorf("could not lock the backup: %w", err)
 	}
 	cfg := a.Settings.Get()
-	if password == "" {
-		tasks, err := store.StripSecretsIn(dbPath)
+	secrets := parts.Locked() && cfg.BackupCredentials
+	parts.Manifest = backup.Manifest{
+		Version:    buildinfo.Version,
+		Deployment: buildinfo.Deployment,
+		CreatedAt:  time.Now().UTC(),
+		Files:      backup.StateFiles,
+		KeyID:      a.AppKey.ID(),
+	}
+
+	db, err := a.snapshot()
+	if err != nil {
+		return BackupParts{}, fmt.Errorf("could not snapshot the database: %w", err)
+	}
+	defer db.Close()
+	if !secrets {
+		tasks, err := store.StripSecretsIn(db.DB)
 		if err != nil {
 			return BackupParts{}, fmt.Errorf("could not take the secrets out of the snapshot: %w", err)
 		}
 		parts.Manifest.Files = backup.StateFilesWithoutSecrets()
 		parts.Manifest.LeftOut = &backup.LeftOut{Settings: cfg.SecretGroups(), Tasks: tasks, Accounts: a.hasAccounts()}
 		cfg = cfg.WithoutSecrets()
-	} else if err := store.OpenPasswordsIn(dbPath, a.AppKey); err != nil {
+	} else if err := store.OpenPasswordsIn(db.DB, a.AppKey); err != nil {
 		return BackupParts{}, fmt.Errorf("could not open the task passwords in the snapshot: %w", err)
+	}
+	if parts.DB, err = db.Bytes(); err != nil {
+		return BackupParts{}, fmt.Errorf("could not read the snapshot: %w", err)
 	}
 	if parts.Settings, err = json.MarshalIndent(cfg, "", "  "); err != nil {
 		return BackupParts{}, fmt.Errorf("could not encode settings: %w", err)
 	}
-	if parts.Files, err = a.stateFiles(password != ""); err != nil {
+	if parts.Files, err = a.stateFiles(secrets); err != nil {
 		return BackupParts{}, err
 	}
 	return parts, nil
+}
+
+// snapshot copies the store into memory. It goes through the connection every
+// other write goes through and never reads the live file, which could be torn
+// by a task that settles meanwhile.
+func (a *App) snapshot() (*dbimage.Image, error) {
+	dir, err := os.MkdirTemp(a.DataDir, backupSnapshotPrefix)
+	if err != nil {
+		return nil, err
+	}
+	defer os.RemoveAll(dir)
+	path := filepath.Join(dir, "knightloader.db")
+	if err := a.Store.BackupTo(path); err != nil {
+		return nil, err
+	}
+	return dbimage.Read(path, a.AppKey)
 }
 
 // hasAccounts reports whether the credential store keeps an account somebody
@@ -124,11 +140,6 @@ func (a *App) hasAccounts() bool {
 	return slices.ContainsFunc(a.Accounts.Services(), func(service string) bool {
 		return !slices.Contains(federation.PairingAccounts, service)
 	})
-}
-
-// Discard removes the snapshot.
-func (p BackupParts) Discard() {
-	os.RemoveAll(filepath.Dir(p.DBPath))
 }
 
 // removeBackupSnapshots takes out the snapshots a backup interrupted by a
@@ -190,22 +201,21 @@ func readStateFile(files map[string][]byte, dataDir, name string) error {
 	return nil
 }
 
-// Locked reports whether the archive for parts carries the secrets, locked
-// with a password.
-func (p BackupParts) Locked() bool { return p.password != "" }
+// Locked reports whether the archive for parts opens only with a password.
+func (p BackupParts) Locked() bool { return len(p.locks) > 0 }
 
-// WriteBackup writes the archive for parts to w, locked with the password
-// PrepareBackup was given. Locking needs the whole archive, so a locked one is
-// built in memory and written in one piece.
+// WriteBackup writes the archive for parts to w, locked where PrepareBackup
+// found a password. Locking needs the whole archive, so a locked one is built
+// in memory and written in one piece.
 func (a *App) WriteBackup(w io.Writer, parts BackupParts) error {
 	if !parts.Locked() {
-		return backup.Build(w, parts.Manifest, parts.Settings, parts.DBPath, parts.Files)
+		return backup.Build(w, parts.Manifest, parts.Settings, parts.DB, parts.Files)
 	}
 	var buf bytes.Buffer
-	if err := backup.Build(&buf, parts.Manifest, parts.Settings, parts.DBPath, parts.Files); err != nil {
+	if err := backup.Build(&buf, parts.Manifest, parts.Settings, parts.DB, parts.Files); err != nil {
 		return err
 	}
-	locked, err := backup.LockArchive(buf.Bytes(), parts.password)
+	locked, err := backup.LockArchive(buf.Bytes(), parts.locks, a.AppKey)
 	if err != nil {
 		return fmt.Errorf("could not lock the backup: %w", err)
 	}
@@ -213,37 +223,28 @@ func (a *App) WriteBackup(w io.Writer, parts BackupParts) error {
 	return err
 }
 
-// SetBackupPassword sets the password the automatic backups and the fortress
-// export are locked with, or removes it when password is empty.
-func (a *App) SetBackupPassword(password string) error {
-	return a.BackupLock.Set(password)
+// LockBackups locks the next backups to the password of account, and in the
+// background the automatic ones already there that anybody can read. It is
+// called with every password somebody sets or signs in with.
+func (a *App) LockBackups(account, password string) error {
+	was := a.BackupLock.On()
+	if err := a.BackupLock.Set(account, password); err != nil {
+		return err
+	}
+	if !was {
+		a.spawn(a.lockKeptBackups)
+	}
+	return nil
 }
 
-// ExportPassword is the password a download is locked with: typed when one
-// was, otherwise what the schedule would lock with, so the export asks for
-// nothing the schedule already knows.
-func (a *App) ExportPassword(typed string) string {
-	if typed != "" {
-		return typed
+func (a *App) lockKeptBackups() {
+	locks, err := a.BackupLock.Locks()
+	if err == nil && len(locks) > 0 {
+		err = backup.LockKept(a.AutoBackupDir(), locks, a.AppKey)
 	}
-	password, _ := a.backupPassword()
-	return password
-}
-
-// backupPassword is what the automatic backups and the fortress export lock
-// with: the backup password while backups carry the stored passwords
-// (settings.BackupCredentials), and none otherwise. One that does not open
-// comes back as none, with why: the backup then goes without the secrets
-// rather than not at all.
-func (a *App) backupPassword() (password, leftOut string) {
-	if !a.Settings.Get().BackupCredentials {
-		return "", ""
-	}
-	password, err := a.BackupLock.Password()
 	if err != nil {
-		return "", err.Error()
+		log.Printf("backup: some older automatic backups stay readable until the next one is made: %v", err)
 	}
-	return password, ""
 }
 
 // RestoreLive is what a restore check needs to know of this instance.
@@ -266,48 +267,34 @@ func (a *App) RestoreLive() (backup.Live, error) {
 }
 
 // FortressExport hands the archive an automatic backup writes to an app of
-// the fortress that keeps backups, for fortress.Config.Export: locked with the
-// backup password, or without the secrets. It is staged next to the snapshot
-// because the kit needs its length before it streams.
+// the fortress that keeps backups, for fortress.Config.Export. It is built in
+// memory because the kit needs its length before it streams.
 func (a *App) FortressExport(ctx context.Context, from kitfortress.Caller) (io.ReadCloser, int64, error) {
-	password, leftOut := a.backupPassword()
-	if leftOut != "" {
-		log.Printf("backup: the backup for %s on %s goes without the secrets: %s", from.App, from.Device, leftOut)
-	}
-	parts, err := a.PrepareBackup(password)
+	parts, err := a.PrepareBackup()
 	if err != nil {
 		return nil, 0, err
 	}
-	f, err := os.Create(filepath.Join(filepath.Dir(parts.DBPath), "export"))
-	if err != nil {
-		parts.Discard()
-		return nil, 0, fmt.Errorf("could not stage the backup: %w", err)
+	if parts.SecretsLeftOut != "" {
+		log.Printf("backup: the backup for %s on %s goes without the secrets: %s", from.App, from.Device, parts.SecretsLeftOut)
 	}
-	export := &stagedExport{File: f, parts: parts}
-	if err := a.WriteBackup(f, parts); err != nil {
-		export.Close()
+	var buf bytes.Buffer
+	if err := a.WriteBackup(&buf, parts); err != nil {
 		return nil, 0, fmt.Errorf("could not build the backup: %w", err)
 	}
-	n, err := f.Seek(0, io.SeekCurrent)
-	if err == nil {
-		_, err = f.Seek(0, io.SeekStart)
-	}
-	if err == nil {
-		err = ctx.Err()
-	}
-	if err != nil {
-		export.Close()
+	if err := ctx.Err(); err != nil {
 		return nil, 0, err
 	}
+	n := int64(buf.Len())
 	log.Printf("backup: handing a backup of %d bytes to %s on %s", n, from.App, from.Device)
-	return export, n, nil
+	return io.NopCloser(&buf), n, nil
 }
 
 // FortressImport takes a backup an app of the fortress hands back, for
 // fortress.Config.Import, the way an uploaded restore is taken: it is read to
 // the end before anything happens, so a stream that breaks on the way leaves
 // the instance as it was, then checked and staged for the next start. A
-// locked one opens with the backup password, as FortressExport locked it.
+// locked one has to be this install's own, since nobody is there to type the
+// password of another.
 func (a *App) FortressImport(ctx context.Context, from kitfortress.Caller, r io.Reader, n int64) error {
 	if n > backup.MaxUploadBytes {
 		return &kitfortress.Refusal{Status: http.StatusRequestEntityTooLarge, Code: "too_large"}
@@ -319,8 +306,7 @@ func (a *App) FortressImport(ctx context.Context, from kitfortress.Caller, r io.
 	if len(data) > backup.MaxUploadBytes {
 		return &kitfortress.Refusal{Status: http.StatusRequestEntityTooLarge, Code: "too_large"}
 	}
-	password, _ := a.BackupLock.Password()
-	data, err = backup.Open(data, password, a.AppKey)
+	data, err = backup.OpenOwn(data, a.AppKey)
 	switch {
 	case errors.Is(err, backup.ErrNeedsKey):
 		return &kitfortress.Refusal{Status: http.StatusBadRequest, Code: "needs_app_key"}
@@ -328,8 +314,6 @@ func (a *App) FortressImport(ctx context.Context, from kitfortress.Caller, r io.
 		return &kitfortress.Refusal{Status: http.StatusBadRequest, Code: "wrong_app_key"}
 	case errors.Is(err, backup.ErrLocked):
 		return &kitfortress.Refusal{Status: http.StatusBadRequest, Code: "backup_locked"}
-	case errors.Is(err, backup.ErrLockPassword):
-		return &kitfortress.Refusal{Status: http.StatusBadRequest, Code: "wrong_backup_password"}
 	case err != nil:
 		log.Printf("backup: refused the backup %s on %s handed back: %v", from.App, from.Device, err)
 		return &kitfortress.Refusal{Status: http.StatusBadRequest, Code: "invalid_backup"}
@@ -352,19 +336,6 @@ func (a *App) FortressImport(ctx context.Context, from kitfortress.Caller, r io.
 	return nil
 }
 
-// stagedExport is a staged backup that takes its snapshot folder with it when
-// it is closed.
-type stagedExport struct {
-	*os.File
-	parts BackupParts
-}
-
-func (e *stagedExport) Close() error {
-	err := e.File.Close()
-	e.parts.Discard()
-	return err
-}
-
 // autoBackupRetry is how long the schedule waits after a failed run. Trying
 // on every tick would write a log line a minute about the same broken disk.
 const autoBackupRetry = time.Hour
@@ -385,8 +356,7 @@ type AutoBackupRun struct {
 	Skipped    string `json:"skipped,omitempty"`
 	FreeBytes  int64  `json:"freeBytes,omitempty"`
 	FloorBytes int64  `json:"floorBytes,omitempty"`
-	// SecretsLeftOut says why a backup written while a backup password is
-	// set holds no secrets.
+	// SecretsLeftOut is BackupParts.SecretsLeftOut.
 	SecretsLeftOut string `json:"secretsLeftOut,omitempty"`
 }
 
@@ -402,8 +372,7 @@ type AutoBackupState struct {
 	// NextRunAt is nil while the schedule is off.
 	NextRunAt *time.Time     `json:"nextRunAt"`
 	Last      *AutoBackupRun `json:"last"`
-	// Locked says a backup password locks the secrets in each backup. The
-	// password itself never leaves the instance.
+	// Locked says the next backup opens only with a password.
 	Locked bool `json:"locked"`
 }
 
@@ -528,33 +497,31 @@ func autoSchedule(cfg settings.Settings) backup.AutoSchedule {
 // backup is there.
 func (a *App) makeAutoBackup(dir string, keep int) AutoBackupRun {
 	run := AutoBackupRun{At: time.Now()}
-	password, leftOut := a.backupPassword()
-	run.SecretsLeftOut = leftOut
-	file, err := backup.WriteAuto(dir, run.At, password != "", func(w io.Writer) error {
-		parts, err := a.PrepareBackup(password)
-		if err != nil {
-			return err
-		}
-		defer parts.Discard()
-		return a.WriteBackup(w, parts)
-	})
+	parts, err := a.PrepareBackup()
+	if err != nil {
+		run.Error = err.Error()
+		return run
+	}
+	run.SecretsLeftOut = parts.SecretsLeftOut
+	file, err := backup.WriteAuto(dir, run.At, parts.Locked(), func(w io.Writer) error { return a.WriteBackup(w, parts) })
 	if err != nil {
 		run.Error = err.Error()
 		return run
 	}
 	run.File = file.Name
+	a.lockKeptBackups()
 	removed, err := backup.PruneAuto(dir, keep)
 	if err != nil {
 		log.Printf("backup: wrote %s, but older automatic backups could not be removed: %v", file.Name, err)
 	}
 	log.Printf("backup: wrote the automatic backup %s (%d bytes) and removed %d older ones", file.Name, file.Bytes, len(removed))
 	switch {
-	case leftOut != "":
-		log.Printf("backup: %s holds no passwords or keys, since the backup password does not open: %s", file.Name, leftOut)
-	case password == "" && !a.Settings.Get().BackupCredentials:
+	case parts.SecretsLeftOut != "":
+		log.Printf("backup: %s holds no passwords or keys: %s", file.Name, parts.SecretsLeftOut)
+	case !parts.Locked():
+		log.Printf("backup: %s holds no passwords or keys, since KnightLoader has no password to lock it with", file.Name)
+	case parts.Manifest.LeftOut != nil:
 		log.Printf("backup: %s holds no passwords or keys, since the credentials are switched off for backups", file.Name)
-	case password == "":
-		log.Printf("backup: %s holds no passwords or keys, since no backup password is set", file.Name)
 	}
 	return run
 }

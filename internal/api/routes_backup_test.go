@@ -16,6 +16,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/junkerderprovinz/knightloader/internal/access"
 	"github.com/junkerderprovinz/knightloader/internal/app"
 	"github.com/junkerderprovinz/knightloader/internal/backup"
 	"github.com/junkerderprovinz/knightloader/internal/core"
@@ -29,9 +30,11 @@ const backupPassword = "a-good-password"
 func backupServer(t *testing.T) (*app.App, *httptest.Server) {
 	t.Helper()
 	a, srv := openBackupServer(t)
-	// A backup carries every password in the settings, so one is set. The
-	// bare mux has no session guard, so the tests need no sign-in.
+	// The bare mux has no session guard, so the tests need no sign-in.
 	setPassword(t, a, backupPassword)
+	if err := a.BackupLock.Set(access.Owner, backupPassword); err != nil {
+		t.Fatal(err)
+	}
 	return a, srv
 }
 

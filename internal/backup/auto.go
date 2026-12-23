@@ -1,6 +1,7 @@
 package backup
 
 import (
+	"bytes"
 	"errors"
 	"fmt"
 	"io"
@@ -11,6 +12,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/junkerderprovinz/knightloader/internal/appkey"
 	"github.com/junkerderprovinz/knightloader/internal/fsretry"
 )
 
@@ -211,4 +213,43 @@ func PruneAuto(dir string, keep int) ([]string, error) {
 		removed = append(removed, f.Name)
 	}
 	return removed, nil
+}
+
+// LockKept locks the automatic backups in dir that anybody can read, which an
+// install without a password and older versions wrote. A readable one goes only
+// once the locked one beside it has been read back.
+func LockKept(dir string, locks []PasswordLock, own *appkey.Key) error {
+	files, err := ListAuto(dir)
+	if err != nil {
+		return err
+	}
+	for _, f := range files {
+		if !strings.HasSuffix(f.Name, ".zip") {
+			continue
+		}
+		if err := lockFileIn(dir, f, locks, own); err != nil && !errors.Is(err, fs.ErrNotExist) {
+			return fmt.Errorf("backup: could not lock %s: %w", f.Name, err)
+		}
+	}
+	return nil
+}
+
+func lockFileIn(dir string, f AutoFile, locks []PasswordLock, own *appkey.Key) error {
+	path := filepath.Join(dir, f.Name)
+	archive, err := os.ReadFile(path)
+	if err != nil {
+		return err
+	}
+	locked, err := LockArchive(archive, locks, own)
+	if err != nil {
+		return err
+	}
+	beside := filepath.Join(dir, AutoName(f.CreatedAt, true))
+	if err := fsretry.Replace(beside, locked, 0o600); err != nil {
+		return err
+	}
+	if back, err := os.ReadFile(beside); err != nil || !bytes.Equal(back, locked) {
+		return errors.Join(errors.New("the locked copy does not read back"), err)
+	}
+	return os.Remove(path)
 }

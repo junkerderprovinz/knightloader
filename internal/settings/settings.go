@@ -647,9 +647,9 @@ type Settings struct {
 	// BackupDir is where they are written. Empty is the backups folder in the
 	// data directory.
 	BackupDir string `json:"backupDir"`
-	// BackupCredentials says whether backups and exports carry the stored
-	// passwords and keys, locked with the backup password. On by default, so
-	// a file from before the switch keeps them wherever a password is set.
+	// BackupCredentials says whether a locked backup carries the stored
+	// passwords and keys. On by default, so a file from before the switch
+	// keeps them wherever a password is set.
 	BackupCredentials bool `json:"backupCredentials"`
 
 	// LogFile is the optional copy of this process's own log output on disk:
