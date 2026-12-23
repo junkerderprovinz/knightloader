@@ -387,14 +387,14 @@ export const de: Dict = {
     'Ein Passwort, das schon gesetzt ist, zeigt das Handy nicht an. Lass das Feld leer, dann bleibt es.',
   'edit.comment': 'Kommentar',
   'edit.commentHint':
-    'Deine eigene Notiz zu diesem Link. Sie wird gespeichert und in der Liste angezeigt; die App richtet sich nicht danach.',
+    'Deine eigene Notiz zu diesem Link. Sie wird gespeichert und in der Liste angezeigt, die App richtet sich nicht danach.',
   'edit.chunks': 'Verbindungen (0 = die globale Einstellung)',
   'edit.chunksHint':
     'Wie viele Verbindungen dieser eine Download öffnet. Er sticht die globale Einstellung und jede Regel, die sie gesetzt hat, aber nie den Hoster: Ein Hoster, der weniger verträgt, bekommt trotzdem weniger. 0 nimmt die Ausnahme wieder zurück und gibt die Zahl ab.',
   'edit.chunksRange': 'Gib eine ganze Zahl von 0 bis 16 ein.',
   'edit.priority': 'Priorität',
   'edit.priorityHint':
-    'Höher läuft zuerst. Es ordnet um, was noch wartet; ein bereits laufender Download wird nicht in die Warteschlange zurückgeschickt.',
+    'Höher läuft zuerst. Es ordnet um, was noch wartet. Ein bereits laufender Download wird nicht in die Warteschlange zurückgeschickt.',
   'edit.autoExtract': 'Archive entpacken',
   'edit.autoExtractHint':
     'Ob ein Archiv nach dem Download entpackt wird. Erben überlässt die Entscheidung der Einstellungsseite Archive, und das ist etwas anderes als Aus. Der Schalter wird erst beim Entpacken gelesen: Schaltest du ihn jetzt ein, wird auch etwas entpackt, das schon vorher fertig war.',
@@ -739,7 +739,7 @@ export const de: Dict = {
   'settings.motionReduced': 'Auf deinem Handy ist reduzierte Bewegung eingestellt. Solange das gilt, bewegt sich hier nichts, egal welche Stufe gewählt ist.',
   'settings.rainbowPaletteNoInstance': 'Die Palette gehört zur Instanz. Ohne Verbindung lässt sich nirgends eine Farbe speichern, also behalten die Positionen die acht eingebauten Farben.',
 
-  'settings.motionHint': 'Aus schaltet jede nicht notwendige Animation ab; Dezent hält Einblendungen kurz; Wild hat am meisten Bewegung.',
+  'settings.motionHint': 'Aus schaltet jede nicht notwendige Animation ab, Dezent hält Einblendungen kurz und Wild hat am meisten Bewegung.',
 
   'settings.notifications': 'Benachrichtigungen',
   'settings.notificationsHint': 'KnightLoader meldet sich bei Captchas und Downloads, auch wenn die App geschlossen ist. Dafür hält sie eine eigene Verbindung zu deinen Instanzen, und Android zeigt dabei eine leise Benachrichtigung.',

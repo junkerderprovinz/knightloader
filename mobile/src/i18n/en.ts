@@ -738,7 +738,7 @@ export const en = {
   'settings.motionReduced': 'Your phone is set to reduce motion. While it is, nothing here moves, whichever level is chosen.',
   'settings.rainbowPaletteNoInstance': 'The palette belongs to the instance. With no connection there is nowhere to write a colour, so the positions keep the eight built-in ones.',
 
-  'settings.motionHint': 'Off turns off every non-essential animation; Subtle keeps entrances brief; Wild has the most movement.',
+  'settings.motionHint': 'Off turns off every non-essential animation, Subtle keeps entrances brief and Wild has the most movement.',
   'settings.notifications': 'Notifications',
   'settings.notificationsHint': 'KnightLoader tells you about captchas and downloads even when the app is closed. To do that it keeps its own connection to your instances, and Android shows a quiet notification while it does.',
   'settings.notifyCaptcha': 'A captcha is waiting',
