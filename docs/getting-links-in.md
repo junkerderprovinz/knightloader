@@ -484,10 +484,10 @@ With **Allow free downloads** off, a 1fichier link waits for one.
 
 Rapidgator, Keep2Share, FileBoom, TezFiles, Nitroflare, filer.net, Turbobit,
 Hitfile, GigaPeta, Upstore, Webshare, Alfafile, IcerBox, FileFactory, FileCat,
-ddownload, KatFile, Clicknupload, FileSpace and Uploadrar logins stay with
-KnightLoader. When the hoster answers a download in a way the client does not
-understand, that download fails with the reason on its row and the login
-stays as it is. A retry tries again, and a debrid service that carries the
+archive.org, ddownload, KatFile, Clicknupload, FileSpace and Uploadrar logins
+stay with KnightLoader. When the hoster answers a download in a way the client
+does not understand, that download fails with the reason on its row and the
+login stays as it is. A retry tries again, and a debrid service that carries the
 hoster can take the link instead.
 
 A hoster that turns the login down, for a wrong password for instance, shows
@@ -1710,6 +1710,22 @@ its size and a download link. The link collector asks about a whole paste at
 once, and a share that has been taken back fails as gone. A shared folder
 fails with that reason, and photo links on `icloud.com` go to the next
 backend on the priority card.
+
+## archive.org
+
+A link to an item, such as `archive.org/details/…`, opens into the files that
+were uploaded to it, one row each, in a folder with the item's title. The
+archive makes files of its own from them, such as thumbnails or an MP3 of every
+FLAC, which stay out of the list. Paste the link to one of them to get it.
+
+The archive gives its files to everybody at full speed, so you need no login,
+and the links go to KnightLoader's own client before any debrid service. Some
+items are for signed-in visitors only. Save your archive.org login under
+**Hoster accounts**, and KnightLoader signs in for those. The login stays with
+KnightLoader.
+
+Books the archive only lends out and files it shows to nobody fail with that
+reason. So does the link to a collection: paste the links of the items in it.
 
 ## Kernel Video Sharing sites
 

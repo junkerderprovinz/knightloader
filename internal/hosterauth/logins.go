@@ -193,7 +193,9 @@ type OwnState struct {
 	SignInHere bool
 	SignInSite string
 	Premium    bool
-	Expiry     time.Time
+	// NoPlans is a site without paid plans, whose row names none.
+	NoPlans bool
+	Expiry  time.Time
 	// TrafficLeft and TrafficMax are bytes, 0 when the plan has no quota.
 	TrafficLeft, TrafficMax int64
 	TrafficKnown            bool
@@ -226,9 +228,12 @@ func (o OwnState) row(host, username string) LoginState {
 	case o.Refused:
 		st.Status, st.Code, st.Detail = StatusRejected, codeOwnInvalid, o.Detail
 	default:
-		st.Status, st.Tier = StatusActive, "free"
-		if o.Premium {
+		st.Status = StatusActive
+		switch {
+		case o.Premium:
 			st.Tier = "premium"
+		case !o.NoPlans:
+			st.Tier = "free"
 		}
 		if !o.Expiry.IsZero() {
 			st.Expiry = o.Expiry.UTC().Format(time.RFC3339)

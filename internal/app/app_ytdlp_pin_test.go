@@ -10,9 +10,9 @@ import (
 	"github.com/junkerderprovinz/knightloader/internal/settings"
 )
 
-// archive.org's item pages hold their videos as files with a height and no
+// An archive's item page holds its videos as files with a height and no
 // codec.
-const archiveItem = "https://archive.org/details/BigBuckBunny_124"
+const archiveItem = "https://videos.example/details/BigBuckBunny_124"
 
 var archiveFormats = []ytdlp.FormatEntry{
 	{FormatID: "ogv", Ext: "ogv", Width: 533, Height: 300},
@@ -34,7 +34,7 @@ func ytdlpLeaving(t *testing.T, host string) *App {
 }
 
 func TestAPinnedProbeAsksYtdlpAboutAHostItLeaves(t *testing.T) {
-	a := ytdlpLeaving(t, "archive.org")
+	a := ytdlpLeaving(t, "videos.example")
 	if _, err := a.LinkQualities(context.Background(), archiveItem, false, false); !errors.Is(err, ErrNotAMediaLink) {
 		t.Errorf("unpinned, the probe answers %v, want ErrNotAMediaLink", err)
 	}
@@ -48,11 +48,11 @@ func TestAPinnedProbeAsksYtdlpAboutAHostItLeaves(t *testing.T) {
 }
 
 func TestALinkPinnedToYtdlpStagesEveryRowThereWhileAPasteKeepsItsRouting(t *testing.T) {
-	a := ytdlpLeaving(t, "archive.org")
+	a := ytdlpLeaving(t, "videos.example")
 
-	pasted := a.AddLinks([]string{"https://archive.org/details/another_item"}, "")
+	pasted := a.AddLinks([]string{"https://videos.example/details/another_item"}, "")
 	if len(pasted) != 1 || pasted[0].Resolver != "hosterclient" || pasted[0].ResolverPin != "" {
-		t.Fatalf("a pasted archive.org link staged as %+v, want one unpinned row on the hoster client", pasted)
+		t.Fatalf("a pasted videos.example link staged as %+v, want one unpinned row on the hoster client", pasted)
 	}
 
 	choice := &ytdlp.LinkChoice{Variants: []ytdlp.Variant{ytdlp.VariantVideo, ytdlp.VariantDescription}}
@@ -68,18 +68,18 @@ func TestALinkPinnedToYtdlpStagesEveryRowThereWhileAPasteKeepsItsRouting(t *test
 }
 
 func TestATaskPinnedToYtdlpGoesThereOnAHostItLeaves(t *testing.T) {
-	a := ytdlpLeaving(t, "archive.org")
+	a := ytdlpLeaving(t, "videos.example")
 
 	if got := resolverIDOf(a.resolverForTaskLocked(&core.Task{URL: archiveItem})); got != "hosterclient" {
-		t.Errorf("an unpinned archive.org link goes to %q, want the hoster client", got)
+		t.Errorf("an unpinned videos.example link goes to %q, want the hoster client", got)
 	}
 	if got := resolverIDOf(a.resolverForTaskLocked(&core.Task{URL: archiveItem, ResolverPin: "ytdlp"})); got != "ytdlp" {
-		t.Errorf("an archive.org link pinned to ytdlp goes to %q, want ytdlp", got)
+		t.Errorf("a videos.example link pinned to ytdlp goes to %q, want ytdlp", got)
 	}
 }
 
 func TestABatchWithAPinItCannotHaveIsRefused(t *testing.T) {
-	a := ytdlpLeaving(t, "archive.org")
+	a := ytdlpLeaving(t, "videos.example")
 	for name, opts := range map[string]LinkBatchOptions{
 		"an unknown backend":      {Resolver: "nosuch"},
 		"a file from the browser": {Resolver: "ytdlp", File: true},

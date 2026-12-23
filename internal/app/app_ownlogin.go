@@ -26,6 +26,7 @@ import (
 	"github.com/junkerderprovinz/knightloader/internal/ownlogin"
 	"github.com/junkerderprovinz/knightloader/internal/resolver"
 	"github.com/junkerderprovinz/knightloader/internal/resolver/alfafile"
+	"github.com/junkerderprovinz/knightloader/internal/resolver/archiveorg"
 	"github.com/junkerderprovinz/knightloader/internal/resolver/filecat"
 	"github.com/junkerderprovinz/knightloader/internal/resolver/filefactory"
 	"github.com/junkerderprovinz/knightloader/internal/resolver/filer"
@@ -114,14 +115,15 @@ func ownFreeID(id string) bool {
 }
 
 // ownSites maps the resolver of every hoster downloaded on a premium login
-// only to the site its login is stored under.
+// only to the site its login is stored under, and that of archive.org, which
+// needs its login for some files.
 var ownSites = func() map[string]string {
 	m := map[string]string{
 		rapidgator.ResolverID: rapidgator.Site, nitroflare.ResolverID: nitroflare.Site, filer.ResolverID: filer.Site,
 		gigapeta.ResolverID: gigapeta.Site, upstore.ResolverID: upstore.Site,
 		webshare.ResolverID: webshare.Site, alfafile.ResolverID: alfafile.Site,
 		icerbox.ResolverID: icerbox.Site, filefactory.ResolverID: filefactory.Site,
-		filecat.ResolverID: filecat.Site,
+		filecat.ResolverID: filecat.Site, archiveorg.ResolverID: archiveorg.Site,
 	}
 	for _, h := range keep2share.Hosts {
 		m[h.ID] = h.Site
@@ -187,7 +189,7 @@ func ownLoginHosts() []string {
 
 // ownHosters returns the app's hosters KnightLoader signs in to itself, made
 // on first use. They live across rewires, which hand them the logins.
-func (a *App) ownHosters(eng ownlogin.Downloader) []*ownHoster {
+func (a *App) ownHosters(eng engineHandoff) []*ownHoster {
 	a.bmu.Lock()
 	defer a.bmu.Unlock()
 	if a.own != nil {
@@ -274,6 +276,10 @@ func (a *App) ownHosters(eng ownlogin.Downloader) []*ownHoster {
 	a.own = append(a.own, &ownHoster{id: filecat.ResolverID, site: filecat.Site,
 		normalize: filecat.Normalize, be: fc, res: filecat.Resolver{Backend: fc},
 		free: a.newOwnFree(filecat.FreeResolverID, filecat.Site, filecat.FreeResolver{}, fcFree.Free, fcFree)})
+	ia := archiveorg.NewClient(archiveorg.DefaultSite, hc)
+	ia.Login.Checked = a.refreshPremiumHolds
+	a.own = append(a.own, &ownHoster{id: archiveorg.ResolverID, site: archiveorg.Site,
+		normalize: archiveorg.Normalize, be: archiveorg.NewBackend(ia, eng, a.onUpdate), res: archiveorg.Resolver{Client: ia}})
 	a.addYetiShare(eng, hc)
 	return a.own
 }
@@ -400,8 +406,8 @@ func (a *App) ownLoginState(host string) (hosterauth.OwnState, bool) {
 			return hosterauth.OwnState{
 				Checked: st.Checked, Refused: st.Refused, Detail: st.Err, Captcha: st.Captcha, Code: string(st.Code),
 				Activate: st.Activate, NewAddress: st.NewAddress, CodeMayHelp: st.CodeMayHelp,
-				Premium: st.Premium,
-				Expiry:  st.Expiry, TrafficLeft: st.TrafficLeft, TrafficMax: st.TrafficMax,
+				Premium: st.Premium, NoPlans: h.id == archiveorg.ResolverID,
+				Expiry: st.Expiry, TrafficLeft: st.TrafficLeft, TrafficMax: st.TrafficMax,
 				TrafficKnown: st.TrafficKnown, QuotaReset: st.QuotaReset,
 			}, true
 		}

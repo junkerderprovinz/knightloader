@@ -446,6 +446,7 @@ const RESOLVER_NAMES = {
   turbobit: 'Turbobit',
   webshare: 'Webshare',
   alfafile: 'Alfafile',
+  archiveorg: 'archive.org',
   icerbox: 'IcerBox',
   filefactory: 'FileFactory',
   ddownload: 'ddownload',

@@ -49,6 +49,15 @@
       "captcha": true
     },
     {
+      "id": "archiveorg",
+      "package": "archiveorg",
+      "domains": [
+        "archive.org"
+      ],
+      "login": true,
+      "captcha": false
+    },
+    {
       "id": "asdocs",
       "name": "ASDocs",
       "package": "yetishare",

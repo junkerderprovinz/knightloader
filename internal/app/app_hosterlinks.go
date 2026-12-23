@@ -2,6 +2,7 @@ package app
 
 import (
 	"github.com/junkerderprovinz/knightloader/internal/resolver/alfafile"
+	"github.com/junkerderprovinz/knightloader/internal/resolver/archiveorg"
 	"github.com/junkerderprovinz/knightloader/internal/resolver/buzzheavier"
 	"github.com/junkerderprovinz/knightloader/internal/resolver/extmatrix"
 	"github.com/junkerderprovinz/knightloader/internal/resolver/filecat"
@@ -50,7 +51,7 @@ var hosterLinks = func() []func(string) (string, bool) {
 		upstore.Normalize, webshare.Normalize, alfafile.Normalize, icerbox.Normalize,
 		yandexdisk.Normalize, pcloud.Normalize, filefactory.Normalize, filecat.Normalize, jumploads.Normalize,
 		mixdrop.Normalize, streamtape.Normalize, sendspace.Normalize, icloud.Normalize, kvs.Normalize,
-		transferit.Normalize, fourshared.Normalize,
+		transferit.Normalize, fourshared.Normalize, archiveorg.Normalize,
 		buzzheavier.Normalize, fuckingfast.Normalize, uploadhaven.Normalize,
 		megaLink,
 	}

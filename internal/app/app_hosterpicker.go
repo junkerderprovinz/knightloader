@@ -14,6 +14,7 @@ import (
 // ownNames name the hosters whose client code carries no name.
 var ownNames = map[string]string{
 	"alfafile.net":    "Alfafile",
+	"archive.org":     "archive.org",
 	"filecat.net":     "FileCat",
 	"filefactory.com": "FileFactory",
 	"filer.net":       "Filer.net",

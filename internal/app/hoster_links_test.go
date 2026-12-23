@@ -43,6 +43,7 @@ var sameHosterFile = []struct {
 	{"streamtape", "https://streamtape.com/v/x9vek9lxJ4hDpZ/Film.mp4", "https://streamtape.cc/e/x9vek9lxJ4hDpZ"},
 	{"sendspace", "https://www.sendspace.com/file/v765gd", "http://sendspace.com/file/V765GD"},
 	{"icloud", "https://www.icloud.com/iclouddrive/013pnd8NLJa8Ax1c5tcXyPmyQ#Film", "https://icloud.com/iclouddrive/013pnd8NLJa8Ax1c5tcXyPmyQ"},
+	{"archive.org", "https://archive.org/download/harbour-tapes/side%20a.flac", "https://ia801201.us.archive.org/3/items/harbour-tapes/side%20a.flac"},
 	{"kvs", "https://www.boundhub.com/video/105/sample-clip/?utm=x", "http://boundhub.com/video/105/sample-clip"},
 }
 

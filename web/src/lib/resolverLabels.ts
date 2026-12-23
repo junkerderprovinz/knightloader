@@ -70,6 +70,7 @@ const PRODUCT_NAMES: Record<string, string> = {
   upstore: 'Upstore',
   webshare: 'Webshare',
   alfafile: 'Alfafile',
+  archiveorg: 'archive.org',
   icerbox: 'IcerBox',
   filefactory: 'FileFactory',
   filecat: 'FileCat',

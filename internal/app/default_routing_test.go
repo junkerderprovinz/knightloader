@@ -26,7 +26,6 @@ var torboxFileHosters = []string{
 // plainFiles are files on those hosts that a plain GET fetches as they are.
 var plainFiles = []string{
 	"https://github.com/cli/cli/releases/download/v2.60.0/gh_2.60.0_linux_amd64.tar.gz",
-	"https://archive.org/download/x/x.mp4",
 	"https://lh3.googleusercontent.com/abc/photo.jpg",
 	"https://cdn.discordapp.com/attachments/1/2/file.zip",
 	"https://i.imgur.com/abc123.png",

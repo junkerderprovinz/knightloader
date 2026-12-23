@@ -26,6 +26,7 @@ import (
 	"github.com/junkerderprovinz/knightloader/internal/reconnect"
 	"github.com/junkerderprovinz/knightloader/internal/resolver"
 	"github.com/junkerderprovinz/knightloader/internal/resolver/alfafile"
+	"github.com/junkerderprovinz/knightloader/internal/resolver/archiveorg"
 	"github.com/junkerderprovinz/knightloader/internal/resolver/debrid"
 	"github.com/junkerderprovinz/knightloader/internal/resolver/filecat"
 	"github.com/junkerderprovinz/knightloader/internal/resolver/filefactory"
@@ -64,6 +65,11 @@ func (a *App) modeForLocked(t *core.Task, resolverID string) core.DownloadMode {
 	}
 	host := hostOf(t.URL)
 	if host == "" || torrent.IsURI(t.URL) {
+		return core.ModeUnknown
+	}
+	// The archive gives its files to everybody at full speed, so premium only
+	// has nothing to keep a link off for.
+	if resolverID == archiveorg.ResolverID {
 		return core.ModeUnknown
 	}
 	// A debrid service is itself the account, and a hoster KnightLoader signs
@@ -254,9 +260,10 @@ func barredPastOff(id string) bool {
 // signs in to itself. The first three take only links that were pointed at
 // them, so there is nothing to rank, and the fallback is by definition last.
 // dynamicPrio ignores an order entry naming any of them. A hoster
-// KnightLoader signs in to itself is ranked by its login's row.
+// KnightLoader signs in to itself is ranked by its login's row. archive.org
+// keeps a row of its own, since it needs no login for most files.
 func offCard(id string) bool {
-	return id == "http" || id == hostheaders.ResolverID || id == remotefs.ResolverID || id == usenet.ResolverID || ownSites[id] != ""
+	return id == "http" || id == hostheaders.ResolverID || id == remotefs.ResolverID || id == usenet.ResolverID || ownSites[id] != "" && id != archiveorg.ResolverID
 }
 
 // ownHosterID reports whether id is the resolver of one of KnightLoader's own
@@ -1359,7 +1366,7 @@ func (a *App) HonoursCollisionPolicy(resolverID string) bool {
 		*gigapeta.Backend, *gigapeta.FreeBackend, *upstore.Backend, *upstore.FreeBackend,
 		*webshare.Backend, *webshare.FreeBackend, *alfafile.Backend, *icerbox.Backend,
 		*filefactory.Backend, *filefactory.FreeBackend, *filecat.Backend, *filecat.FreeBackend,
-		*yetishare.Backend, *yetishare.FreeBackend:
+		*yetishare.Backend, *yetishare.FreeBackend, *archiveorg.Backend:
 		return true
 	}
 	return false
