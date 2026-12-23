@@ -131,6 +131,9 @@ type Patterns struct {
 	Countdown []*regexp.Regexp
 	// Link finds the download link in group 1.
 	Link []*regexp.Regexp
+	// Handout finds the download link in group 1 of a page that hands the
+	// file out and still holds a download form.
+	Handout []*regexp.Regexp
 	// The answers a form can come back with.
 	WrongCaptcha  *regexp.Regexp
 	WrongPassword *regexp.Regexp
@@ -201,6 +204,7 @@ func (p Patterns) with(base Patterns) Patterns {
 		Traffic:       pick(p.Traffic, base.Traffic),
 		Countdown:     list(p.Countdown, base.Countdown),
 		Link:          list(p.Link, base.Link),
+		Handout:       list(p.Handout, base.Handout),
 		WrongCaptcha:  pick(p.WrongCaptcha, base.WrongCaptcha),
 		WrongPassword: pick(p.WrongPassword, base.WrongPassword),
 		RefusedLogin:  pick(p.RefusedLogin, base.RefusedLogin),

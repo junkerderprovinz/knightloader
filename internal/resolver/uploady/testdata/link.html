@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Download {{.Name}} | Uploady.io</title>
+</head>
+<body>
+{{if .SignedIn}}<a class="dropdown-item" href="/?op=logout">Logout</a>
+{{else}}<a class="btn btn-login" href="/login.html">Login</a>
+{{end}}<div id="dp">
+<div class="dp-wrap is-narrow">
+  <form name="F1" method="POST" action="">
+    <input type="hidden" name="op" value="download2">
+    <input type="hidden" name="id" value="{{.ID}}">
+    <input type="hidden" name="rand" value="">
+    <input type="hidden" name="referer" value="">
+    <input type="hidden" name="method_free" value="">
+    <input type="hidden" name="method_premium" value="">
+  </form>
+  <div class="dxm dxm-ready">
+    <div class="dxm-file">
+      <div class="dxm-name" id="fileName" title="{{.Name}}">{{.Name}}</div>
+      <span class="dp-chip"><span id="fsize">{{.Size}}</span></span>
+    </div>
+    <div class="dxm-body">
+      <h3>Your download is ready</h3>
+      <a href="{{.Link}}" id="downloadbtn" class="dp-btn dp-btn-primary dp-btn-cta">
+        Start Free Download
+      </a>
+    </div>
+  </div>
+  <a href="/?op=payments" class="dp-btn dp-btn-soft dp-btn-sm tryprem">Download Instantly</a>
+</div>
+</div>
+</body>
+</html>

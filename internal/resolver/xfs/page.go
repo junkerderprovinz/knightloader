@@ -119,9 +119,13 @@ func readPage(body string, p Patterns) page {
 	for _, m := range formPattern.FindAllStringSubmatch(body, -1) {
 		pg.forms = append(pg.forms, readForm(m[1], m[2]))
 	}
-	// A page that still holds a download form has not handed the file out,
-	// so a link on it is an advert.
-	if m := first(p.Link, body); m != nil && pg.downloadForm(false) == nil {
+	// Unless the site's Handout says otherwise, a page that still holds a
+	// download form has not handed the file out, so a link on it is an advert.
+	m := first(p.Handout, body)
+	if m == nil && pg.downloadForm(false) == nil {
+		m = first(p.Link, body)
+	}
+	if m != nil {
 		pg.link = plainLink(html.UnescapeString(m[1]))
 	}
 	return pg
