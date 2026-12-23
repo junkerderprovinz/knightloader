@@ -6,7 +6,7 @@ import (
 	"testing"
 )
 
-func TestTheComponentsNameTheYggdrasilAndAgeTheBuildCarries(t *testing.T) {
+func TestTheComponentsNameWhatTheBuildCarries(t *testing.T) {
 	t.Parallel()
 	srv, _ := testServer(t)
 	defer srv.Close()
@@ -19,7 +19,7 @@ func TestTheComponentsNameTheYggdrasilAndAgeTheBuildCarries(t *testing.T) {
 	for _, c := range got {
 		byName[c["name"]] = c
 	}
-	for _, name := range []string{"Yggdrasil", "age"} {
+	for _, name := range []string{"Yggdrasil", "age", "Adiantum"} {
 		c, ok := byName[name]
 		if !ok {
 			t.Errorf("%s is missing from %+v", name, got)

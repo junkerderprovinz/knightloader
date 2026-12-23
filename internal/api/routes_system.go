@@ -95,12 +95,8 @@ func registerSystem(reg *Registry, a *app.App) {
 		})
 
 	reg.Add(http.MethodGet, "/api/system/access",
-		"what the Security page says beside the sign-in: until when the copies from before the encryption key are kept, and whether a reverse proxy sent requests lately",
+		"what the Security page says beside the sign-in: whether a reverse proxy sent requests lately",
 		func(w http.ResponseWriter, r *http.Request) {
-			out := map[string]any{"appKey": a.AppKey != nil, "behindProxy": reg.proxySeen.recently()}
-			if until, ok := a.KeyCopiesUntil(); ok {
-				out["appKeyCopiesUntil"] = until
-			}
-			writeJSON(w, out)
+			writeJSON(w, map[string]any{"behindProxy": reg.proxySeen.recently()})
 		})
 }

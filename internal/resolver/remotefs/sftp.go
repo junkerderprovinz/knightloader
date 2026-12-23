@@ -168,6 +168,8 @@ func (d Dialer) hostKeys() (ssh.HostKeyCallback, error) {
 	return func(hostport string, remote net.Addr, key ssh.PublicKey) error {
 		knownHostsMu.Lock()
 		defer knownHostsMu.Unlock()
+		// Read again on every dial, so a line removed by hand takes effect
+		// without a restart.
 		accepted, err := sealed.ReadFile(path)
 		if err != nil && !errors.Is(err, fs.ErrNotExist) {
 			return fmt.Errorf("remotefs: sftp: %w", err)
@@ -191,8 +193,6 @@ func (d Dialer) hostKeys() (ssh.HostKeyCallback, error) {
 			return fmt.Errorf("remotefs: sftp %s: the server's host key changed since it was first accepted; "+
 				"if the server really was rebuilt, %s: %w", hostport, mend, err)
 		}
-		// The file is read again on every dial, so a line removed by hand
-		// takes effect without a restart.
 		// The format is what ssh(1) reads, with the address normalised
 		// ("[host]:port" for a non-standard port).
 		if len(accepted) > 0 && !bytes.HasSuffix(accepted, []byte("\n")) {

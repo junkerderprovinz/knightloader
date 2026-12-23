@@ -74,12 +74,3 @@ func (a *App) sweepKeyCopies() {
 		}
 	}
 }
-
-// KeyCopiesUntil reports when the copies from before the app key go, and
-// false when there are none.
-func (a *App) KeyCopiesUntil() (time.Time, bool) {
-	if a.AppKey == nil {
-		return time.Time{}, false
-	}
-	return appkey.CopiesUntil(a.DataDir, time.Now())
-}

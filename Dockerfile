@@ -24,7 +24,7 @@ ARG COMMIT=
 #
 # Without them the build cannot open a .dlc.
 #
-# Pure Go (modernc SQLite), so a static binary needs no cgo.
+# Pure Go, SQLite included, so a static binary needs no cgo.
 RUN --mount=type=secret,id=kl_dlc_key --mount=type=secret,id=kl_dlc_iv \
     [ -n "${COMMIT}" ] || echo 'WARNING: no --build-arg COMMIT, so this image will not know its revision: GET /api/health answers an empty commit and the About crest cannot turn' >&2; \
     dlc=""; \

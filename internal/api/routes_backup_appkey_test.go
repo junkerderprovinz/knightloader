@@ -11,7 +11,6 @@ import (
 	"slices"
 	"strings"
 	"testing"
-	"time"
 
 	"github.com/junkerderprovinz/knightloader/internal/access"
 	"github.com/junkerderprovinz/knightloader/internal/app"
@@ -259,43 +258,6 @@ func TestASealedBackupIsRefusedWithoutItsKey(t *testing.T) {
 	b.AppKey = key
 	if status, body := postRestore(t, same.URL+"/api/system/restore", sealed, map[string]string{"password": backupPassword}); status != http.StatusAccepted {
 		t.Errorf("restoring a sealed backup with its own key = %d %s", status, body)
-	}
-}
-
-func TestTheSecurityPageSaysWhetherAnAppKeyIsSet(t *testing.T) {
-	t.Parallel()
-	srv, a := testServer(t)
-	defer srv.Close()
-	read := func() map[string]any {
-		resp, err := http.Get(srv.URL + "/api/system/access")
-		if err != nil {
-			t.Fatal(err)
-		}
-		defer resp.Body.Close()
-		var out map[string]any
-		if err := json.NewDecoder(resp.Body).Decode(&out); err != nil {
-			t.Fatal(err)
-		}
-		return out
-	}
-	if got := read()["appKey"]; got != false {
-		t.Fatalf("appKey = %v without a key, want false", got)
-	}
-	a.AppKey = newAppKey(t)
-	state := read()
-	if got := state["appKey"]; got != true {
-		t.Fatalf("appKey = %v with a key, want true", got)
-	}
-	if _, ok := state["appKeyCopiesUntil"]; ok {
-		t.Fatal("appKeyCopiesUntil is set with no copies in the data folder")
-	}
-	made := time.Now()
-	if _, err := appkey.KeepCopies(a.DataDir, []string{"settings.json", access.KeyFile}, made); err != nil {
-		t.Fatal(err)
-	}
-	until, _ := read()["appKeyCopiesUntil"].(string)
-	if got, err := time.Parse(time.RFC3339, until); err != nil || got.Before(made.Add(appkey.CopiesKept-time.Second)) {
-		t.Fatalf("appKeyCopiesUntil = %q, want about seven days from now", until)
 	}
 }
 

@@ -2,6 +2,7 @@ package api
 
 import (
 	"net/http"
+	"runtime/debug"
 
 	"github.com/junkerderprovinz/knightloader/internal/app"
 	"github.com/junkerderprovinz/parleyport/kit/components"
@@ -23,7 +24,7 @@ func registerComponents(reg *Registry, a *app.App) {
 		})
 
 	reg.Add(http.MethodGet, "/api/components/kit",
-		"what ParleyPort brings along, Yggdrasil and age, each with the version this build carries",
+		"the parts the group connections and the encryption are built on, Yggdrasil, age and Adiantum, each with the version this build carries",
 		func(w http.ResponseWriter, r *http.Request) {
 			writeJSON(w, kitComponents())
 		})
@@ -54,6 +55,14 @@ func kitComponents() []kitComponent {
 	var out []kitComponent
 	for _, c := range components.List() {
 		out = append(out, kitComponent{Name: c.Name, Version: c.Version, RepoURL: c.RepoURL})
+	}
+	// Adiantum encrypts the database, and ParleyPort's list leaves it out.
+	if info, ok := debug.ReadBuildInfo(); ok {
+		for _, dep := range info.Deps {
+			if dep.Path == "lukechampine.com/adiantum" {
+				out = append(out, kitComponent{Name: "Adiantum", Version: dep.Version, RepoURL: "https://github.com/lukechampine/adiantum"})
+			}
+		}
 	}
 	return out
 }
