@@ -1,7 +1,5 @@
-// Package appkey is the optional app key: 32 random bytes kept outside the data
-// folder, in KL_APP_KEY for a container and in the operating system's
-// credential store on the desktop. What the data folder keeps secret is sealed
-// with it, so a copy of the folder alone opens nothing.
+// Package appkey is the app key: 32 random bytes that everything the data folder
+// keeps secret is sealed with. Package lockbox keeps the key itself.
 //
 // Every use derives its own subkey from a purpose string, and the purpose is
 // also the AEAD's additional data, so a value sealed as one thing cannot be
@@ -23,7 +21,7 @@ import (
 	"sync/atomic"
 )
 
-// EnvVar names the environment variable a container passes the key in.
+// EnvVar names the environment variable that held the key of an older install.
 const EnvVar = "KL_APP_KEY"
 
 // keyLen is the key's length in bytes; the variable holds twice as many hex
@@ -32,10 +30,10 @@ const keyLen = 32
 
 var (
 	// ErrMissing is sealed data met without a key.
-	ErrMissing = errors.New("it is sealed with an encryption key, and none is set; start KnightLoader with the same " + EnvVar)
+	ErrMissing = errors.New("it is sealed with an encryption key that is not in this folder")
 	// ErrWrongKey is sealed data the key in use does not open, or that was
 	// changed after sealing.
-	ErrWrongKey = errors.New("it is sealed with a different encryption key; start KnightLoader with the " + EnvVar + " it was sealed with")
+	ErrWrongKey = errors.New("it is sealed with a different encryption key")
 )
 
 // Key is the app key. A nil *Key means the install runs without one, and

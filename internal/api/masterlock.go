@@ -1,32 +1,33 @@
 package api
 
 import (
-	"errors"
 	"log"
 	"net/http"
 	"strings"
 	"time"
 
+	"github.com/junkerderprovinz/knightloader/internal/app"
 	"github.com/junkerderprovinz/knightloader/internal/masterkey"
 	"github.com/junkerderprovinz/parleyport/kit/group"
 )
 
 const masterPath = "/api/masterpassword"
 
-// LockedHandler serves a desktop start that waits for the master password:
-// the interface, so it can ask for the password, and the master password's
-// own routes. Everything else is refused as locked, since no app runs yet.
-func LockedHandler(g *masterkey.Guard) http.Handler {
-	return withBasePath(masterGate(g, nil))
+// masterStatus is what the desktop window shows of its lock.
+type masterStatus struct {
+	Available bool `json:"available"`
+	Set       bool `json:"set"`
+	Locked    bool `json:"locked"`
+	LockAfter int  `json:"lockAfterMinutes"`
 }
 
-// masterGate puts the master password in front of next. While the window is
+// masterGate puts the window's lock in front of next. While the window is
 // locked it serves only the interface's files and the unlock; a phone, an
 // extension or another instance of the group is told the desktop app is
-// locked and never reaches the password routes at all.
-func masterGate(g *masterkey.Guard, next http.Handler) http.Handler {
+// locked and never reaches the routes of the lock at all.
+func masterGate(a *app.App, tries *guesses, next http.Handler) http.Handler {
 	spa := spaHandler()
-	master := sameOrigin(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { serveMaster(g, w, r) }))
+	master := sameOrigin(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { serveMaster(a.MasterLock, tries, w, r) }))
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		path := r.URL.Path
 		if path == masterPath || strings.HasPrefix(path, masterPath+"/") {
@@ -41,7 +42,7 @@ func masterGate(g *masterkey.Guard, next http.Handler) http.Handler {
 		// and a member's call comes back through here refused as locked. What
 		// the group itself settles, such as an approval made on another
 		// instance, still has to land.
-		if next != nil && (!g.Locked() || path == group.DirectPath) {
+		if !a.MasterLock.Locked() || path == group.DirectPath {
 			next.ServeHTTP(w, r)
 			return
 		}
@@ -49,15 +50,25 @@ func masterGate(g *masterkey.Guard, next http.Handler) http.Handler {
 			spa.ServeHTTP(w, r)
 			return
 		}
-		writeRefusal(w, http.StatusLocked, "desktopLocked", "the desktop app is locked; unlock it with the master password at the computer", nil)
+		refuseDesktopLocked(w)
 	})
 }
 
-func serveMaster(g *masterkey.Guard, w http.ResponseWriter, r *http.Request) {
+func refuseDesktopLocked(w http.ResponseWriter) {
+	writeRefusal(w, http.StatusLocked, "desktopLocked", "the desktop app is locked. Unlock it at the computer with its password", nil)
+}
+
+func serveMaster(g *masterkey.Guard, tries *guesses, w http.ResponseWriter, r *http.Request) {
+	status := func() {
+		writeJSON(w, masterStatus{
+			Available: true, Set: g.PasswordSet(), Locked: g.Locked(),
+			LockAfter: int(g.LockAfter() / time.Minute),
+		})
+	}
 	sub := strings.TrimPrefix(r.URL.Path, masterPath)
 	switch {
 	case sub == "" && r.Method == http.MethodGet:
-		writeJSON(w, g.Status())
+		status()
 	case sub == "/unlock" && r.Method == http.MethodPost:
 		var body struct {
 			Password string `json:"password"`
@@ -65,44 +76,19 @@ func serveMaster(g *masterkey.Guard, w http.ResponseWriter, r *http.Request) {
 		if !decodeJSONUpTo(w, r, &body, 4<<10) {
 			return
 		}
-		if err := g.Unlock(body.Password); err != nil {
-			refuseMaster(w, err)
+		fits, err := tries.try(func() (bool, error) { return g.Unlock(body.Password) == nil, nil })
+		if !answerMaster(w, fits, err) {
 			return
 		}
 		w.WriteHeader(http.StatusNoContent)
 	case g.Locked():
-		writeRefusal(w, http.StatusLocked, "desktopLocked", "the desktop app is locked", nil)
+		refuseDesktopLocked(w)
 	case sub == "/lock" && r.Method == http.MethodPost:
 		g.Lock()
 		w.WriteHeader(http.StatusNoContent)
 	case sub == "/activity" && r.Method == http.MethodPost:
 		g.Touch()
 		w.WriteHeader(http.StatusNoContent)
-	case sub == "" && r.Method == http.MethodPut:
-		var body struct {
-			Current  string `json:"current"`
-			Password string `json:"password"`
-		}
-		if !decodeJSONUpTo(w, r, &body, 4<<10) {
-			return
-		}
-		if err := g.SetPassword(body.Current, body.Password); err != nil {
-			refuseMaster(w, err)
-			return
-		}
-		writeJSON(w, g.Status())
-	case sub == "" && r.Method == http.MethodDelete:
-		var body struct {
-			Current string `json:"current"`
-		}
-		if !decodeJSONUpTo(w, r, &body, 4<<10) {
-			return
-		}
-		if err := g.Remove(body.Current); err != nil {
-			refuseMaster(w, err)
-			return
-		}
-		writeJSON(w, g.Status())
 	case sub == "/lockafter" && r.Method == http.MethodPut:
 		var body struct {
 			Minutes int `json:"minutes"`
@@ -114,29 +100,22 @@ func serveMaster(g *masterkey.Guard, w http.ResponseWriter, r *http.Request) {
 			writeRefusal(w, http.StatusBadRequest, "lockAfterRange", err.Error(), nil)
 			return
 		}
-		writeJSON(w, g.Status())
+		status()
 	default:
 		http.NotFound(w, r)
 	}
 }
 
-func refuseMaster(w http.ResponseWriter, err error) {
+// answerMaster refuses a password that did not fit or could not be tried, and
+// reports whether it did.
+func answerMaster(w http.ResponseWriter, fits bool, err error) bool {
 	switch {
-	case errors.Is(err, masterkey.ErrWrongPassword):
-		writeRefusal(w, http.StatusForbidden, "masterWrong", err.Error(), nil)
-	case errors.Is(err, masterkey.ErrTooShort):
-		writeRefusal(w, http.StatusBadRequest, "masterTooShort", err.Error(), nil)
-	case errors.Is(err, masterkey.ErrKeyFromEnv):
-		writeRefusal(w, http.StatusConflict, "masterKeyFromEnv", err.Error(), nil)
-	case errors.Is(err, masterkey.ErrNoStore):
-		writeRefusal(w, http.StatusConflict, "masterNoStore", err.Error(), nil)
-	case errors.Is(err, masterkey.ErrNotSet):
-		writeRefusal(w, http.StatusConflict, "masterNotSet", err.Error(), nil)
-	case errors.Is(err, masterkey.ErrDamaged):
-		log.Printf("master password: %v", err)
-		writeRefusal(w, http.StatusInternalServerError, "masterDamaged", err.Error(), nil)
-	default:
-		log.Printf("master password: %v", err)
+	case refuseGuess(w, err):
+	case err != nil:
+		log.Printf("desktop password: %v", err)
 		writeRefusal(w, http.StatusInternalServerError, "masterFailed", err.Error(), nil)
+	case !fits:
+		writeRefusal(w, http.StatusForbidden, "masterWrong", "the password is not right", nil)
 	}
+	return fits
 }

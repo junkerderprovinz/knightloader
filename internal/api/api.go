@@ -45,9 +45,14 @@ func Handler(a *app.App) http.Handler {
 		reg.windows.endAll()
 		return end(ctx, account, what)
 	})
-	var inner http.Handler = reg.windows.front(bearerScheme(a.SignIn.Guard(fortressTabs(a, reg.proxySeen.note(sameOrigin(signInRoutes(a, guard(a, reg, mux))))))))
+	switched := func() {
+		// Streams and windows were let in under the other rule.
+		reg.windows.endAll()
+		a.Hub.DropAll()
+	}
+	var inner http.Handler = reg.windows.front(bearerScheme(a.SignIn.Guard(fortressTabs(a, reg.proxySeen.note(sameOrigin(signInRoutes(a, switched, guard(a, reg, mux))))))))
 	if a.MasterLock != nil {
-		inner = masterGate(a.MasterLock, inner)
+		inner = masterGate(a, reg.tries, inner)
 	}
 	h := withBasePath(inner)
 

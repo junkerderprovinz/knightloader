@@ -1,10 +1,7 @@
-// Package masterkey keeps the desktop app's app key wrapped with a master
-// password. The key itself never changes with the password: a new password
-// wraps the same key again, so nothing the key sealed is rewritten.
-//
-// The wrapped key lives in the data folder, so the folder and the password
-// are all it takes to open the data on another computer, and the operating
-// system's credential store holds no copy.
+// Package masterkey reads the file in which the desktop app of version 3.2.0
+// and before kept its key wrapped with a master password, for package lockbox
+// to take over, and locks the desktop window with the password that took its
+// place.
 package masterkey
 
 import (
@@ -28,8 +25,11 @@ import (
 // FileName is the file in the data folder the wrapped key lives in.
 const FileName = "master-key.json"
 
-// The Argon2id cost of a new password: RFC 9106's recommendation for
-// machines that cannot spare 2 GiB, 64 MiB over three passes.
+// lockFileName keeps the idle time of the window lock.
+const lockFileName = "window-lock.json"
+
+// The Argon2id cost Wrap uses: RFC 9106's recommendation for machines that
+// cannot spare 2 GiB, 64 MiB over three passes.
 const (
 	argonMemory  = 64 * 1024
 	argonTime    = 3
@@ -45,17 +45,14 @@ const (
 	maxThreads = 64
 )
 
-// MinPassword is the shortest master password taken. The wrapped key sits in
-// the data folder, where a copy can be guessed at offline.
-const MinPassword = 8
-
 // DefaultLockAfter is zero, so the window locks only on demand until the owner
 // picks an idle time.
 const DefaultLockAfter = 0
 
 var (
-	// ErrWrongPassword is a password that does not open the wrapped key.
-	ErrWrongPassword = errors.New("the master password is not right")
+	// ErrWrongPassword is a password that does not open the wrapped key, or
+	// is not the one of the window.
+	ErrWrongPassword = errors.New("the password is not right")
 	// ErrDamaged is a key file that cannot be read.
 	ErrDamaged = errors.New("the master key file is damaged")
 )
@@ -69,8 +66,8 @@ type stored struct {
 	Salt    []byte `json:"salt"`
 	// Sealed is the nonce followed by the AES-256-GCM sealed key.
 	Sealed []byte `json:"sealed"`
-	// KeyID names the wrapped key (appkey.Key.ID), so a start handed a key
-	// can tell it is the one this folder belongs to.
+	// KeyID names the wrapped key (appkey.Key.ID), so it can be told which
+	// folder's it is without the password.
 	KeyID            string `json:"keyId"`
 	LockAfterMinutes int    `json:"lockAfterMinutes"`
 }
@@ -95,14 +92,6 @@ func read(dir string) (stored, error) {
 	return s, nil
 }
 
-func write(dir string, s stored) error {
-	b, err := json.MarshalIndent(s, "", "  ")
-	if err != nil {
-		return err
-	}
-	return fsretry.Replace(filepath.Join(dir, FileName), b, 0o600)
-}
-
 // additionalData binds the sealed key to the cost and salt it was derived
 // with and to this use.
 func additionalData(s stored) []byte {
@@ -118,8 +107,8 @@ func aead(password string, s stored) (cipher.AEAD, error) {
 	return cipher.NewGCM(block)
 }
 
-// Wrap writes key into dir sealed with password, under a fresh salt. The file
-// is replaced in one step, so a crash leaves the old password or the new one.
+// Wrap writes key into dir sealed with password, as version 3.2.0 did. The
+// tests of taking it over make such a folder with it.
 func Wrap(dir, password string, key *appkey.Key, lockAfter time.Duration) error {
 	s := stored{
 		Version: 1, KDF: "argon2id", Memory: argonMemory, Time: argonTime, Threads: argonThreads,
@@ -137,7 +126,15 @@ func Wrap(dir, password string, key *appkey.Key, lockAfter time.Duration) error 
 		return err
 	}
 	s.Sealed = gcm.Seal(nonce, nonce, []byte(key.Hex()), additionalData(s))
-	return write(dir, s)
+	return writeJSON(filepath.Join(dir, FileName), s)
+}
+
+func writeJSON(path string, v any) error {
+	b, err := json.MarshalIndent(v, "", "  ")
+	if err != nil {
+		return err
+	}
+	return fsretry.Replace(path, b, 0o600)
 }
 
 // Open returns the key in dir that password unwraps.
@@ -171,28 +168,35 @@ func Belongs(dir string, key *appkey.Key) bool {
 	return err == nil && key != nil && key.ID() == s.KeyID
 }
 
+type windowLock struct {
+	LockAfterMinutes int `json:"lockAfterMinutes"`
+}
+
 // LockAfter is the idle time stored in dir, DefaultLockAfter without a file
 // that says.
 func LockAfter(dir string) time.Duration {
-	s, err := read(dir)
-	if err != nil {
-		return DefaultLockAfter
+	var l windowLock
+	if b, err := os.ReadFile(filepath.Join(dir, lockFileName)); err != nil || json.Unmarshal(b, &l) != nil {
+		s, err := read(dir)
+		if err != nil {
+			return DefaultLockAfter
+		}
+		l.LockAfterMinutes = s.LockAfterMinutes
 	}
-	return time.Duration(s.LockAfterMinutes) * time.Minute
+	return time.Duration(l.LockAfterMinutes) * time.Minute
 }
 
 // SetLockAfter stores the idle time in dir; zero never locks.
 func SetLockAfter(dir string, d time.Duration) error {
-	s, err := read(dir)
-	if err != nil {
-		return err
-	}
-	s.LockAfterMinutes = int(d / time.Minute)
-	return write(dir, s)
+	return writeJSON(filepath.Join(dir, lockFileName), windowLock{int(d / time.Minute)})
 }
 
-// Remove deletes the wrapped key from dir.
+// Remove deletes the wrapped key from dir and keeps the idle time that lay in
+// the same file.
 func Remove(dir string) error {
+	if err := SetLockAfter(dir, LockAfter(dir)); err != nil {
+		return err
+	}
 	err := os.Remove(filepath.Join(dir, FileName))
 	if errors.Is(err, fs.ErrNotExist) {
 		return nil

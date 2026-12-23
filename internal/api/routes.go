@@ -22,6 +22,7 @@ import (
 // in tests and missing from the running server.
 func registerAll(reg *Registry, a *app.App) {
 	registerSystem(reg, a)
+	registerKey(reg, a)
 	registerTasks(reg, a)
 	registerExtract(reg, a)
 	registerBulk(reg, a)
@@ -144,6 +145,8 @@ type Registry struct {
 	proxySeen *proxySeen
 	// windows are the windows this interface opened on other instances.
 	windows *remoteWindows
+	// tries slows down guesses at the desktop app's password.
+	tries *guesses
 
 	openOnce   sync.Once
 	openExact  map[string]bool
@@ -158,6 +161,7 @@ func newRegistry() *Registry {
 	return &Registry{
 		seen:      map[string]bool{},
 		proxySeen: newProxySeen(),
+		tries:     &guesses{},
 	}
 }
 

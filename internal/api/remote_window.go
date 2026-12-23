@@ -311,7 +311,7 @@ func (o *remoteWindows) slot(ctx context.Context, member string) (func(), bool) 
 // guarded reports whether only somebody who signed in reaches this
 // interface. The desktop app opens no port, so its window alone does.
 func guarded(a *app.App) bool {
-	return closed(a) || buildinfo.Deployment == "desktop"
+	return asksSignIn(a) || buildinfo.Deployment == "desktop"
 }
 
 // windowLasts is what keeps a window r opens open, and the phone it is for,
@@ -332,15 +332,10 @@ func windowLasts(a *app.App, r *http.Request) (string, func() bool, bool) {
 	if _, opened := kitfortress.Opened(r); opened {
 		return "", nil, false
 	}
-	if !closed(a) {
-		return "", func() bool { return !closed(a) }, true
+	if v, ok := signin.From(r.Context()); ok && v.Session() != "" {
+		return "", func() bool { return a.SignIn.Alive(context.Background(), v.Session()) }, true
 	}
-	v, ok := signin.From(r.Context())
-	if !ok || v.Via == signin.ViaToken || v.Session() == "" {
-		return "", nil, false
-	}
-	session := v.Session()
-	return "", func() bool { return a.SignIn.Alive(context.Background(), session) }, true
+	return "", func() bool { return !asksSignIn(a) }, !asksSignIn(a)
 }
 
 // open opens a window on member {id} for the browser that asks and answers

@@ -1,28 +1,29 @@
 package main
 
 import (
+	"encoding/json"
 	"strings"
 	"testing"
 
-	"github.com/junkerderprovinz/knightloader/internal/appkey"
-	"github.com/junkerderprovinz/knightloader/internal/masterkey"
+	"github.com/junkerderprovinz/knightloader/internal/lockbox"
 )
 
-func TestAStartTakesOnlyTheKeyItsFolderWraps(t *testing.T) {
-	dir := t.TempDir()
-	key, _ := appkey.Generate()
-	if err := masterkey.Wrap(dir, "long enough", key, masterkey.DefaultLockAfter); err != nil {
-		t.Fatal(err)
+func TestAStartTakesOnlyTheHandoverOfItsOwnFolder(t *testing.T) {
+	box := openFolder(t, t.TempDir(), &memCredentials{})
+	other := openFolder(t, t.TempDir(), &memCredentials{})
+	text := func(b *lockbox.Box) string {
+		raw, err := json.Marshal(handover{Key: b.Key().ID(), Secret: "open sesame"})
+		if err != nil {
+			t.Fatal(err)
+		}
+		return string(raw) + "\n"
 	}
-	got, err := readHandedKey(strings.NewReader(key.Hex()+"\n"), dir)
-	if err != nil || got.Hex() != key.Hex() {
-		t.Fatalf("the handed key was refused: %v", err)
+	if h, err := readHandover(strings.NewReader(text(box)), box); err != nil || h.Secret != "open sesame" {
+		t.Fatalf("the handover was refused: %v", err)
 	}
-	other, _ := appkey.Generate()
-	if _, err := readHandedKey(strings.NewReader(other.Hex()+"\n"), dir); err == nil {
-		t.Fatal("a key the folder does not wrap was taken")
-	}
-	if _, err := readHandedKey(strings.NewReader(""), dir); err == nil {
-		t.Fatal("a start without a key on its input went ahead")
+	for _, in := range []string{text(other), "", "{"} {
+		if _, err := readHandover(strings.NewReader(in), box); err == nil {
+			t.Errorf("a start took %q", in)
+		}
 	}
 }

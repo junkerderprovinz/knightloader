@@ -28,6 +28,7 @@ import (
 	"github.com/junkerderprovinz/knightloader/internal/cnl"
 	"github.com/junkerderprovinz/knightloader/internal/filemode"
 	"github.com/junkerderprovinz/knightloader/internal/fileowner"
+	"github.com/junkerderprovinz/knightloader/internal/lockbox"
 	"github.com/junkerderprovinz/knightloader/internal/logring"
 	"github.com/junkerderprovinz/knightloader/internal/privdrop"
 	"github.com/junkerderprovinz/knightloader/internal/settings"
@@ -57,6 +58,14 @@ func main() {
 		return
 	}
 
+	// Beside the running server, whose data it only reads.
+	if flag.Arg(0) == "unseal" {
+		if err := unseal(env("KL_DATA", defaultDataDir()), flag.Args()[1:], os.Stdin, os.Stdout, os.Stderr); err != nil {
+			log.Fatalf("unseal: %v", err)
+		}
+		return
+	}
+
 	// First, so nothing below runs as root: the reset, the bridge, the store
 	// and the listener all start as PUID:PGID. A bridge keeps no
 	// data, so it has no folders to hand over.
@@ -79,13 +88,6 @@ func main() {
 	}
 
 	dataDir := env("KL_DATA", defaultDataDir())
-
-	// A key that does not parse stops the start rather than running without
-	// one, which would refuse every file it sealed.
-	key, err := appkey.FromEnv()
-	if err != nil {
-		log.Fatal(err)
-	}
 
 	if *resetTwoFactor {
 		log.Fatal("reset-2fa: this is gone. Ask for a reset code on the sign-in page instead: it shows in this log, " +
@@ -112,9 +114,32 @@ func main() {
 		log.Fatalf("data dir: %v", err)
 	}
 
+	box, err := lockbox.Open(dataDir, lockbox.Options{Env: os.Getenv(appkey.EnvVar)})
+	if err != nil {
+		log.Fatalf("start: %v", err)
+	}
+
+	addr := env("KL_ADDR", ":8749")
+	var on *front
+	var gate *api.StartGate
+	if box.Locked() {
+		if on, err = listen(addr); err != nil {
+			log.Fatalf("listen: %v", err)
+		}
+		gate = api.NewStartGate(box.Unlock)
+		on.serve(gate)
+		log.Printf("the data in %s is locked: open KnightLoader on %s and enter the password or a recovery code", dataDir, addr)
+		if err := on.waitFor(gate.Unlocked()); err != nil {
+			on.shutdown()
+			log.Printf("stopped before the data was unlocked: %v", err)
+			return
+		}
+		log.Printf("the data in %s is unlocked, starting", dataDir)
+	}
+
 	// A staged restore has to land before anything opens the store or
 	// settings.json; see internal/backup.
-	if applied, manifest, err := backup.ApplyPending(dataDir, key); err != nil {
+	if applied, manifest, err := backup.ApplyPending(dataDir, box.Key()); err != nil {
 		// By the time ApplyPending can fail, either nothing live was touched or
 		// only its cleanup is left, so starting up is safe.
 		log.Printf("a staged restore could not be fully applied (%v); starting with the data already on disk", err)
@@ -132,14 +157,14 @@ func main() {
 		}
 	}()
 
-	a, err := app.NewWithKey(dataDir, key)
+	a, err := app.NewWithBox(dataDir, box)
 	if err != nil {
 		log.Printf("start: %v", err)
 		failed = true
 		return
 	}
-	if key == nil {
-		log.Printf("no %s is set, so the passwords and keys in %s are not sealed; the Security page in Settings says how to add one", appkey.EnvVar, dataDir)
+	if !box.State().Recoverable {
+		log.Printf("the data in %s is not encrypted yet. Set a password, or sign in once with the one you have", dataDir)
 	}
 	defer a.Close()
 	// app.New armed the optional log file. Records are written unbuffered, so
@@ -183,21 +208,11 @@ func main() {
 		}
 	}
 
-	addr := env("KL_ADDR", ":8749")
-	listener, err := net.Listen("tcp", addr)
-	if err != nil {
-		log.Printf("listen: %v", err)
-		failed = true
-		return
-	}
-	// Only the resolved address says whether we listen beyond loopback, since
-	// the default ":8749" means every interface. It also carries the port that
-	// kit/lan announces.
-	if host, portStr, err := net.SplitHostPort(listener.Addr().String()); err == nil {
-		ip := net.ParseIP(host)
-		buildinfo.ListensWidely = host == "" || (ip != nil && !ip.IsLoopback())
-		if n, err := strconv.Atoi(portStr); err == nil {
-			buildinfo.ListenPort = n
+	if on == nil {
+		if on, err = listen(addr); err != nil {
+			log.Printf("listen: %v", err)
+			failed = true
+			return
 		}
 	}
 	buildinfo.DiscoveryEnabled = true
@@ -209,18 +224,12 @@ func main() {
 		defer func() { _ = stun.Close() }()
 		go func() { _ = api.ServeSTUN(a, stun) }()
 	}
-	srv := newServer(api.Handler(a))
-
-	serveErr := make(chan error, 1)
-	go func() {
-		log.Printf("KnightLoader listening on %s (data: %s)", addr, dataDir)
-		err := srv.Serve(listener)
-		if err != nil && !errors.Is(err, http.ErrServerClosed) {
-			serveErr <- err
-			return
-		}
-		serveErr <- nil
-	}()
+	if gate == nil {
+		on.serve(api.Handler(a))
+	} else {
+		gate.Through(api.Handler(a))
+	}
+	log.Printf("KnightLoader listening on %s (data: %s)", addr, dataDir)
 
 	// The start report runs after net.Listen because statting a folder on a
 	// dead mount blocks until the mount times out, and the HEALTHCHECK's ten
@@ -245,7 +254,7 @@ func main() {
 		} else {
 			log.Printf("shutting down (requested over the API)")
 		}
-	case err := <-serveErr:
+	case err := <-on.ended:
 		// The listener stopped without Shutdown, usually because the address
 		// was already in use.
 		if err != nil {
@@ -257,11 +266,66 @@ func main() {
 
 	// Quit and restart are the same from here on: under Docker or Unraid the
 	// supervisor brings the process back, so exiting is what a restart is.
+	on.shutdown()
+}
+
+// front is the port of the server and what answers on it.
+type front struct {
+	listener net.Listener
+	srv      *http.Server
+	// ended gets why the server stopped, nil after shutdown.
+	ended chan error
+}
+
+func listen(addr string) (*front, error) {
+	listener, err := net.Listen("tcp", addr)
+	if err != nil {
+		return nil, err
+	}
+	// Only the resolved address says whether we listen beyond loopback, since
+	// the default ":8749" means every interface. It also carries the port that
+	// kit/lan announces.
+	if host, portStr, err := net.SplitHostPort(listener.Addr().String()); err == nil {
+		ip := net.ParseIP(host)
+		buildinfo.ListensWidely = host == "" || (ip != nil && !ip.IsLoopback())
+		if n, err := strconv.Atoi(portStr); err == nil {
+			buildinfo.ListenPort = n
+		}
+	}
+	return &front{listener: listener, ended: make(chan error, 1)}, nil
+}
+
+func (f *front) serve(h http.Handler) {
+	f.srv = newServer(h)
+	go func() {
+		err := f.srv.Serve(f.listener)
+		if errors.Is(err, http.ErrServerClosed) {
+			err = nil
+		}
+		f.ended <- err
+	}()
+}
+
+// waitFor returns once done is closed, or why the server stops before that.
+func (f *front) waitFor(done <-chan struct{}) error {
+	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+	defer stop()
+	select {
+	case <-done:
+		return nil
+	case <-ctx.Done():
+		return context.Cause(ctx)
+	case err := <-f.ended:
+		return err
+	}
+}
+
+func (f *front) shutdown() {
 	ctx, cancel := context.WithTimeout(context.Background(), shutdownGrace)
-	if err := srv.Shutdown(ctx); err != nil {
+	defer cancel()
+	if err := f.srv.Shutdown(ctx); err != nil {
 		log.Printf("shutdown: not every in-flight request finished within %s: %v", shutdownGrace, err)
 	}
-	cancel()
 }
 
 // newServer bounds what a connection may hold without doing anything: the

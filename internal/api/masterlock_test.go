@@ -9,7 +9,7 @@ import (
 	"testing"
 
 	"github.com/junkerderprovinz/knightloader/internal/app"
-	"github.com/junkerderprovinz/knightloader/internal/appkey"
+	"github.com/junkerderprovinz/knightloader/internal/lockbox"
 	"github.com/junkerderprovinz/knightloader/internal/masterkey"
 	"github.com/junkerderprovinz/parleyport/kit/member"
 	"github.com/junkerderprovinz/parleyport/kit/relay"
@@ -21,24 +21,16 @@ func lockedDesktop(t *testing.T) (http.Handler, *masterkey.Guard) {
 	return a.SelfServeHandler(), a.MasterLock
 }
 
-// desktopWithPassword is a desktop app with a master password set, still
+// desktopWithPassword is a desktop app with a password set, still
 // unlocked, its handler built.
 func desktopWithPassword(t *testing.T) *app.App {
 	t.Helper()
-	dir := t.TempDir()
-	key, err := appkey.Generate()
-	if err != nil {
+	a, _ := boxedApp(t)
+	a.MasterLock = masterkey.NewGuard(a.DataDir, a.Box.AppPassword())
+	if err := a.Box.ChangeAppPassword("", "long enough"); err != nil {
 		t.Fatal(err)
 	}
-	a, err := app.NewWithKey(dir, key)
-	if err != nil {
-		t.Fatal(err)
-	}
-	t.Cleanup(func() { a.Close() })
-	a.MasterLock = masterkey.Running(dir, key, nil, false)
-	if err := a.MasterLock.SetPassword("", "long enough"); err != nil {
-		t.Fatal(err)
-	}
+	asDesktop(t)
 	Handler(a)
 	return a
 }
@@ -62,15 +54,15 @@ func TestALockedDesktopRefusesTheAPIAndServesTheUnlock(t *testing.T) {
 	if w := serve(h, httptest.NewRequest(http.MethodGet, "/", nil)); w.Code != http.StatusOK {
 		t.Fatalf("locked: the interface itself = %d; the unlock screen needs it", w.Code)
 	}
-	var st masterkey.Status
+	var st masterStatus
 	w = serve(h, httptest.NewRequest(http.MethodGet, masterPath, nil))
 	if err := json.Unmarshal(w.Body.Bytes(), &st); err != nil || !st.Locked || !st.Set {
 		t.Fatalf("status = %s", w.Body)
 	}
 	for _, change := range []*http.Request{
 		httptest.NewRequest(http.MethodPost, masterPath+"/lock", nil),
-		httptest.NewRequest(http.MethodPut, masterPath, strings.NewReader(`{"current":"long enough","password":"another one"}`)),
-		httptest.NewRequest(http.MethodDelete, masterPath, strings.NewReader(`{"current":"long enough"}`)),
+		httptest.NewRequest(http.MethodPut, masterPath+"/lockafter", strings.NewReader(`{"minutes":0}`)),
+		httptest.NewRequest(http.MethodPut, "/api/key/password", strings.NewReader(`{"current":"long enough","password":"another one"}`)),
 	} {
 		if w := serve(h, change); w.Code != http.StatusLocked {
 			t.Fatalf("locked: %s %s = %d", change.Method, change.URL.Path, w.Code)
@@ -139,22 +131,36 @@ func TestALockedDesktopTakesAnApprovalAnotherInstancePassesOn(t *testing.T) {
 }
 
 func TestAWaitingStartServesOnlyTheUnlock(t *testing.T) {
+	key := newAppKey(t)
 	dir := t.TempDir()
-	key, _ := appkey.Generate()
 	if err := masterkey.Wrap(dir, "long enough", key, masterkey.DefaultLockAfter); err != nil {
 		t.Fatal(err)
 	}
-	var booted *appkey.Key
-	h := LockedHandler(masterkey.AtStart(dir, func(k *appkey.Key) { booted = k }))
+	box, err := lockbox.Open(dir, lockbox.Options{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	var secret string
+	h := LockedHandler(box.Unlock, func(s string) { secret = s })
+	var st masterStatus
+	w := serve(h, httptest.NewRequest(http.MethodGet, masterPath, nil))
+	if err := json.Unmarshal(w.Body.Bytes(), &st); err != nil || !st.Locked || !st.Set {
+		t.Fatalf("status = %s", w.Body)
+	}
 	if w := serve(h, httptest.NewRequest(http.MethodGet, "/api/settings", nil)); w.Code != http.StatusLocked {
 		t.Fatalf("GET /api/settings before the unlock = %d", w.Code)
 	}
 	if w := serve(h, httptest.NewRequest(http.MethodGet, "/", nil)); w.Code != http.StatusOK {
 		t.Fatalf("the interface before the unlock = %d", w.Code)
 	}
-	serve(h, httptest.NewRequest(http.MethodPost, masterPath+"/unlock", strings.NewReader(`{"password":"long enough"}`)))
-	if booted == nil || booted.Hex() != key.Hex() {
-		t.Fatal("the right password did not hand the key to the boot")
+	if w := serve(h, httptest.NewRequest(http.MethodPost, masterPath+"/unlock", strings.NewReader(`{"password":"wrong one"}`))); w.Code != http.StatusForbidden || secret != "" {
+		t.Fatalf("a wrong password = %d", w.Code)
+	}
+	if w := serve(h, httptest.NewRequest(http.MethodPost, masterPath+"/unlock", strings.NewReader(`{"password":"long enough"}`))); w.Code != http.StatusNoContent {
+		t.Fatalf("the right password = %d %s", w.Code, w.Body)
+	}
+	if secret != "long enough" || box.Key().ID() != key.ID() {
+		t.Fatal("the right password did not open the key for the start")
 	}
 }
 

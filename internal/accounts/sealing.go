@@ -12,7 +12,8 @@ import (
 // KeyringName is the file the credential key lives in, beside accounts.json.
 const KeyringName = ".keyring"
 
-const keyringPurpose = "keyring"
+// KeyringPurpose is what a sealed .keyring is sealed for.
+const KeyringPurpose = "keyring"
 
 // OpenWithKey is Open with an app key. The credential key in .keyring is then
 // sealed with it, so accounts.json and .keyring copied together still open
@@ -43,7 +44,7 @@ func (s *Store) readKeyring() (raw []byte, sealed bool, err error) {
 	if err != nil || !appkey.IsSealed(string(b)) {
 		return b, false, err
 	}
-	plain, err := s.appKey.OpenString(keyringPurpose, string(b))
+	plain, err := s.appKey.OpenString(KeyringPurpose, string(b))
 	if err != nil {
 		return nil, true, fmt.Errorf("accounts: the credential key %s cannot be read: %w", s.keyPath, err)
 	}
@@ -54,7 +55,7 @@ func (s *Store) writeKeyring(k []byte) error {
 	if s.appKey == nil {
 		return os.WriteFile(s.keyPath, k, 0o600)
 	}
-	sealed, err := s.appKey.SealString(keyringPurpose, string(k))
+	sealed, err := s.appKey.SealString(KeyringPurpose, string(k))
 	if err != nil {
 		return err
 	}

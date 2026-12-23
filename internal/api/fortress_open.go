@@ -73,28 +73,26 @@ func openedBy(a *app.App, from kitfortress.Caller) {
 // belongs to a sign-in where there is one.
 const visitorCookieName = "kl_visitor"
 
-// openerSession is the secret of r's browser session: the sign-in where there
-// is a password, the visitor cookie where there is none. An API token, a
-// member of the group and a page opened through the fortress have none.
-func openerSession(a *app.App, r *http.Request) (string, bool) {
+// openerSession is the secret of r's browser session and what keeps it
+// valid: the sign-in of somebody who signed in, the visitor cookie of one who
+// did not have to. An API token, a member of the group and a page opened
+// through the fortress have none.
+func openerSession(a *app.App, r *http.Request) (secret string, valid func() bool, ok bool) {
 	if tokenSecret(r) != "" || fromGroup(r) {
-		return "", false
+		return "", nil, false
 	}
 	if _, ok := kitfortress.Opened(r); ok {
-		return "", false
+		return "", nil, false
 	}
-	if !closed(a) {
-		c, err := r.Cookie(visitorCookieName)
-		if err != nil || c.Value == "" {
-			return "", false
-		}
-		return c.Value, true
+	if v, ok := signin.From(r.Context()); ok && v.Session() != "" {
+		valid := func() bool { return a.SignIn.Alive(context.Background(), v.Session()) }
+		return v.Session(), valid, valid()
 	}
-	v, ok := signin.From(r.Context())
-	if !ok || v.Session() == "" || !a.SignIn.Alive(r.Context(), v.Session()) {
-		return "", false
+	c, err := r.Cookie(visitorCookieName)
+	if err != nil || c.Value == "" || asksSignIn(a) {
+		return "", nil, false
 	}
-	return v.Session(), true
+	return c.Value, func() bool { return !asksSignIn(a) }, true
 }
 
 // sessionName is what the kit knows a session by. The token stays here.
@@ -108,7 +106,7 @@ func sessionName(token string) string {
 // one before end with it.
 func fortressTabs(a *app.App, next http.Handler) http.Handler {
 	session := func(r *http.Request) (string, bool) {
-		secret, ok := openerSession(a, r)
+		secret, _, ok := openerSession(a, r)
 		return sessionName(secret), ok
 	}
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -142,8 +140,9 @@ func fortressTabs(a *app.App, next http.Handler) http.Handler {
 // tunnelShut are the routes a page opened through the fortress never reaches,
 // by pattern: resetting the password, the credentials other programs sign in
 // with and the doors they use, the dashboards' reading, the archives that
-// carry every stored secret and the restore that can replace the login, and
-// the fortress's own ways in.
+// carry every stored secret and the restore that can replace the login, the
+// password and the codes that open the data folder, and the fortress's own
+// ways in.
 var tunnelShut = map[string]bool{
 	"/mcp":                         true,
 	"GET /api/mcp":                 true,
@@ -168,6 +167,8 @@ var tunnelShut = map[string]bool{
 	"GET /api/system/backups/{name}":  true,
 	"POST /api/system/restore":        true,
 	"POST /api/system/restore/check":  true,
+	"PUT /api/key/password":           true,
+	"POST /api/key/codes":             true,
 
 	"POST /api/fortress/open/{id}": true,
 	"POST /api/group/call":         true,
@@ -246,15 +247,12 @@ const statusLogLines = 10
 func registerFortressOpen(reg *Registry, a *app.App) {
 	reg.Add(http.MethodPost, "/api/fortress/open/{id}",
 		"open the web interface of a member of the fortress in a new tab, behind that member's own sign-in where it has one; "+
-			"only for a browser, signed in here where there is a password; setting a password here closes the tab; "+
+			"only for a browser, signed in here where that is asked for; asking for a sign-in here closes the tab of one that has none; "+
 			"answers the tab's path below the base path, or a refusal code",
 		func(w http.ResponseWriter, r *http.Request) {
-			secret, ok := openerSession(a, r)
-			valid := func() bool { return !closed(a) }
-			if closed(a) {
-				valid = func() bool { return a.SignIn.Alive(context.Background(), secret) }
-			} else if !ok && tokenSecret(r) == "" && !fromGroup(r) {
-				secret, ok = rand.Text(), true
+			secret, valid, ok := openerSession(a, r)
+			if !ok && !asksSignIn(a) && tokenSecret(r) == "" && !fromGroup(r) {
+				secret, valid, ok = rand.Text(), func() bool { return !asksSignIn(a) }, true
 				http.SetCookie(w, &http.Cookie{
 					Name: visitorCookieName, Value: secret, Path: cookiePath(r), HttpOnly: true,
 					Secure: requestScheme(r) == "https", SameSite: http.SameSiteLaxMode, MaxAge: 30 * 24 * 60 * 60,

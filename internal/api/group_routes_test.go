@@ -42,6 +42,11 @@ var groupRefused = []string{
 	"POST /api/mcp/clients",
 	"DELETE /api/mcp/clients/{id}",
 
+	// The key of the data folder and what opens it.
+	"GET /api/key",
+	"PUT /api/key/password",
+	"POST /api/key/codes",
+
 	// The phrase, the group and the relay.
 	"DELETE /api/connect",
 	"GET /api/connect",
