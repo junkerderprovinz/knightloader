@@ -79,7 +79,7 @@
   <releases>
     <release version="3.2.3" date="2026-12-23">
       <description>
-        <p>Your password can be changed at any time, even with the sign-in switched off.</p>
+        <p>Your password can be changed at any time, even with the sign-in switched off. Uploady downloads start after the captcha.</p>
       </description>
     </release>
     <release version="3.2.2" date="2026-12-23">

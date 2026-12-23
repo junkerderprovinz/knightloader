@@ -38,7 +38,7 @@ Firefox Add-ons and the app to Google Play, each only when it changed.
 
 ## [3.2.3] - 2026-12-23
 
-You can change your password again, even with the sign-in switched off.
+You can change your password with the sign-in switched off, and Uploady downloads start after the captcha.
 
 ### Improved
 
@@ -47,6 +47,7 @@ You can change your password again, even with the sign-in switched off.
 ### Fixed
 
 - **The password card stays when the sign-in is off.** Settings, Security used to hide it until you turned the sign-in back on, although your password also encrypts your data. You find it there at any time, and changing it takes the current password.
+- **Uploady downloads start after the captcha.** Uploady's last page keeps an empty form beside the download link, and KnightLoader sent that form again instead of taking the link. Thanks to [@MueChris82](https://github.com/MueChris82) for testing again and sending the log line ([#404](https://github.com/junkerderprovinz/knightloader/issues/404)).
 
 ## [3.2.2] - 2026-12-23
 
