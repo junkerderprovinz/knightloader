@@ -5,7 +5,6 @@ import (
 	"errors"
 	"net/http"
 	"net/http/httptest"
-	"net/url"
 	"strings"
 	"sync"
 	"testing"
@@ -47,7 +46,7 @@ func TestALockedStartOpensWithThePasswordAndHandsOverToTheApp(t *testing.T) {
 	if code, refusal, _ := sendJSON(t, http.DefaultClient, http.MethodGet, srv.URL+"/api/tasks", nil); code != http.StatusLocked || refusal != "startLocked" {
 		t.Errorf("the list while locked = %d %s", code, refusal)
 	}
-	if code, body := pageAt(t, srv.URL+"/downloads"); code != http.StatusOK || !strings.Contains(body, `name="secret"`) {
+	if code, body := pageAt(t, srv.URL+"/downloads"); code != http.StatusOK || !strings.Contains(body, `<div id="root">`) {
 		t.Errorf("the page while locked = %d %s", code, body)
 	}
 
@@ -67,8 +66,8 @@ func TestALockedStartOpensWithThePasswordAndHandsOverToTheApp(t *testing.T) {
 		t.Fatalf("the right password = %d %s", code, body)
 	}
 	<-g.Unlocked()
-	if _, body := pageAt(t, srv.URL+"/"); !strings.Contains(body, "starting") || strings.Contains(body, `name="secret"`) {
-		t.Errorf("the page while the app starts = %s", body)
+	if _, body := pageAt(t, srv.URL+"/api/signin/v1/options"); !strings.Contains(body, `"waitsFor":"key"`) {
+		t.Errorf("the sign-in's options while the app starts = %s", body)
 	}
 
 	g.Through(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) { _, _ = w.Write([]byte("the app")) }))
@@ -77,35 +76,21 @@ func TestALockedStartOpensWithThePasswordAndHandsOverToTheApp(t *testing.T) {
 	}
 }
 
-func TestTheUnlockPageWorksWithoutAScript(t *testing.T) {
+func TestALockedStartTakesNoPasswordFromAnotherSite(t *testing.T) {
 	g, srv := waitingGate(t)
-	post := func(secret, origin string) (int, string) {
-		req, err := http.NewRequest(http.MethodPost, srv.URL+"/downloads", strings.NewReader(url.Values{"secret": {secret}}.Encode()))
-		if err != nil {
-			t.Fatal(err)
-		}
-		req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
-		req.Header.Set("Origin", origin)
-		resp, err := http.DefaultClient.Do(req)
-		if err != nil {
-			t.Fatal(err)
-		}
-		body, err := readAll(resp)
-		if err != nil {
-			t.Fatal(err)
-		}
-		return resp.StatusCode, string(body)
+	req, err := http.NewRequest(http.MethodPost, srv.URL+"/api/start-secret", strings.NewReader(`{"for":"key","secret":"right"}`))
+	if err != nil {
+		t.Fatal(err)
 	}
-	if code, _ := post("right", "https://elsewhere.example"); code != http.StatusForbidden {
-		t.Errorf("a form on another site = %d", code)
+	req.Header.Set("Origin", "https://elsewhere.example")
+	resp, err := http.DefaultClient.Do(req)
+	if err != nil {
+		t.Fatal(err)
 	}
-	if code, body := post("<b>wrong", srv.URL); code != http.StatusForbidden || !strings.Contains(body, `role="alert"`) || strings.Contains(body, "<b>") {
-		t.Errorf("a wrong password = %d %s", code, body)
+	defer resp.Body.Close()
+	if resp.StatusCode != http.StatusForbidden || g.isOpen() {
+		t.Errorf("a password from another site answered %d, open: %v", resp.StatusCode, g.isOpen())
 	}
-	if code, body := post("right", srv.URL); code != http.StatusOK || !strings.Contains(body, "starting") {
-		t.Errorf("the right password = %d %s", code, body)
-	}
-	<-g.Unlocked()
 }
 
 func TestAWrongPasswordHoldsTheNextOneBackLongerEachTime(t *testing.T) {
