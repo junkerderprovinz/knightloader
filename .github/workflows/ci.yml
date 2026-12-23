@@ -550,6 +550,9 @@ jobs:
       - name: Server sentences name the pages the rail shows
         run: node check-server-page-names.mjs
 
+      - name: Every class of a kit component has its rules
+        run: node check-kit-classes.mjs
+
       - name: Build UI
         run: npm run build
 
