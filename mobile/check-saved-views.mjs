@@ -121,7 +121,7 @@ const facets = (over = {}) => ({ host: new Set(), fileType: new Set(), package: 
         c: {},
         accent: '#336699',
         accentContrast: '#ffffff',
-        accentInk: '#000000',
+        accentGlyph: '#000000',
         corners: { pill: {}, control: {} },
         hueAt: () => undefined,
       }),

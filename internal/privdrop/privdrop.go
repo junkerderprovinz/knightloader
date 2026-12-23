@@ -2,6 +2,9 @@
 // just created for it to the account it is going to run as, and become that
 // account before anything else happens.
 //
+// Root alone may read the mainboard's UUID, so Drop reads what MachineIDs
+// answers before it gives root up for good.
+//
 // Docker creates a missing bind-mount source as root:root 0755, so an image
 // that starts as an unprivileged user cannot write its own fresh data
 // directory. The account comes from PUID and PGID, 1000:1000 (the image's
@@ -13,8 +16,7 @@
 // folder with something in it is somebody's existing data or share, and
 // chowning it would rewrite its ownership; the boot line from fileowner.Advise
 // explains that case instead. A process started as anyone but root (--user
-// 99:100 on Unraid, runAsUser, rootless Docker) is left as it is, and PUID and
-// PGID are not read.
+// 99:100, runAsUser) is left as it is, and PUID and PGID are not read.
 package privdrop
 
 import (
@@ -23,8 +25,11 @@ import (
 	"io/fs"
 	"os"
 	"path/filepath"
+	"slices"
 	"strconv"
 	"strings"
+
+	"github.com/junkerderprovinz/parleyport/kit/sealedkey"
 )
 
 // DefaultUID and DefaultGID are the knight account the Dockerfile creates.
@@ -46,13 +51,26 @@ type Result struct {
 	Failed []error
 }
 
-// applied is written once by Drop, before main starts a goroutine, and only
-// read afterwards.
-var applied bool
+// applied and machine are written once by Drop, before main starts a goroutine,
+// and only read afterwards.
+var (
+	applied bool
+	machine []string
+)
 
 // Applied reports whether this process started as root and switched to PUID
 // and PGID.
 func Applied() bool { return applied }
+
+// MachineIDs is sealedkey.MachineIDs as Drop read it while the process was
+// root. A process started as another account may not read the mainboard's UUID
+// and gets the disks.
+func MachineIDs() []string {
+	if applied {
+		return slices.Clone(machine)
+	}
+	return sealedkey.MachineIDs()
+}
 
 // folder is one candidate as a single look saw it.
 type folder struct {

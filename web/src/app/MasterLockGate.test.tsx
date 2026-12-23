@@ -89,7 +89,7 @@ describe('MasterLockGate', () => {
       host.querySelector('form')!.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
     });
     expect(master.unlock).toHaveBeenCalledWith('not it at all');
-    expect(host.textContent).toContain(en['master.wrong']);
+    expect(host.textContent).toContain(en['signin.errors.wrongPassword']);
     expect(host.textContent).not.toContain('the app');
   });
 });

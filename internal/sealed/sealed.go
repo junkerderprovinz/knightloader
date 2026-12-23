@@ -275,3 +275,12 @@ func Database(ctx context.Context, path string) (*sealeddb.DB, error) {
 	}
 	return sealeddb.Open(ctx, DatabasePath(path), o)
 }
+
+// CopyDatabase writes a copy of db to a new file at path in the form in use.
+func CopyDatabase(ctx context.Context, db *sealeddb.DB, path string) error {
+	var raw []byte
+	if key, on := inUse(); on {
+		raw = key.Bytes()
+	}
+	return db.Copy(ctx, DatabasePath(path), raw)
+}

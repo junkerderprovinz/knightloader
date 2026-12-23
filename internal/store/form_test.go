@@ -249,7 +249,7 @@ func TestASealedDatabaseStaysAsItIsWithoutItsKey(t *testing.T) {
 	}
 }
 
-func TestABackupOfASealedDatabaseIsInTheClear(t *testing.T) {
+func TestABackupOfADatabaseHasTheFormInUse(t *testing.T) {
 	dir := t.TempDir()
 	path := filepath.Join(dir, "knightloader.db")
 	key := formKey(1)
@@ -260,16 +260,21 @@ func TestABackupOfASealedDatabaseIsInTheClear(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer s.Close()
-	copied := filepath.Join(dir, "copy.db")
-	if err := s.BackupTo(copied); err != nil {
-		t.Fatal(err)
-	}
-	if !readsInTheClear(t, copied) || readsInTheClear(t, path) {
-		t.Error("want the copy in the clear and the database sealed")
-	}
-	ids, err := StripSecretsIn(copied)
-	if err != nil || len(ids) != 500 {
-		t.Errorf("%d tasks had a password in the copy, %v", len(ids), err)
+	for _, on := range []bool{true, false} {
+		sealWith(t, key, on)
+		copied := filepath.Join(dir, fmt.Sprintf("copy-%v.db", on))
+		if err := s.BackupTo(copied); err != nil {
+			t.Fatal(err)
+		}
+		if readsInTheClear(t, copied) == on || readsInTheClear(t, path) {
+			t.Errorf("sealed %v: the copy has the other form, or the database left its own", on)
+		}
+		c, err := OpenWithKey(copied, key)
+		if err != nil {
+			t.Fatal(err)
+		}
+		checkWrittenBy320(t, c)
+		c.Close()
 	}
 }
 
@@ -287,7 +292,7 @@ func TestARestoredDatabaseTakesOverFromASealedOne(t *testing.T) {
 	if _, err := l.AddPasskey(Passkey{ID: "p2", CredentialID: []byte{9}, PublicKey: []byte{9}}); err != nil {
 		t.Fatal(err)
 	}
-	l.Close()
+	defer l.Close()
 	r, err := OpenWithKey(restored, key)
 	if err != nil {
 		t.Fatal(err)
@@ -299,13 +304,13 @@ func TestARestoredDatabaseTakesOverFromASealedOne(t *testing.T) {
 	if _, err := r.db.Exec(`UPDATE tasks SET password = ''`); err != nil {
 		t.Fatal(err)
 	}
-	if err := r.ReplacePasskeysFrom(live); err != nil {
+	if err := r.ReplacePasskeysFrom(l.DB()); err != nil {
 		t.Fatal(err)
 	}
-	if err := r.ReplaceSignInFrom(live); err != nil {
+	if err := r.ReplaceSignInFrom(l.DB()); err != nil {
 		t.Fatal(err)
 	}
-	if err := r.KeepPasswordsFrom(live); err != nil {
+	if err := r.KeepPasswordsFrom(l.DB()); err != nil {
 		t.Fatal(err)
 	}
 	if keys, err := r.ListPasskeys(); err != nil || len(keys) != 2 {
@@ -314,7 +319,7 @@ func TestARestoredDatabaseTakesOverFromASealedOne(t *testing.T) {
 	if ok, err := r.SignInHasPassword(); err != nil || !ok {
 		t.Errorf("the sign-in did not come along: %v", err)
 	}
-	if ok, err := SignInPasswordIn(live); err != nil || !ok {
+	if ok, err := SignInPasswordIn(l.DB()); err != nil || !ok {
 		t.Errorf("the live sign-in has no password: %v", err)
 	}
 	if tasks, err := r.All(); err != nil || tasks[3].Password != "open sesame" {

@@ -60,7 +60,7 @@ const { default: DownloadsScreen } = compile(join(here, 'src', 'screens', 'Downl
   '../components/glim': { GlimButton: 'GlimButton', NotchCard: 'NotchCard', WellSelector: 'WellSelector' },
   '../components/shell': { AppHead: 'AppHead', Fab: 'Fab', HeadIcon: 'HeadIcon', useToast: () => () => {} },
   '../components/CaptchaWatch': { useCaptchas: () => ({ list: [] }) },
-  '../theme/AppearanceContext': { useAppearance: () => ({ c: {}, card: {}, accent: '', accentInk: '', accentContrast: '', corners: {} }) },
+  '../theme/AppearanceContext': { useAppearance: () => ({ c: {}, card: {}, accent: '', accentGlyph: '', accentContrast: '', corners: {} }) },
   '../theme/tokens': { TYPE: {} },
   '../i18n/I18nContext': { useT: () => ({ t: (key) => key }) },
   '../components/IconBadge': { __esModule: true, default: 'IconBadge', SpeedLimit: 'SpeedLimit' },

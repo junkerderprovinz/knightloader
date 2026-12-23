@@ -95,7 +95,7 @@ export const RELEASES: Release[] = [
       // Drawn only while the subscriptions module is on.
       { id: 'feed-discovery', to: ['/settings/downloads'], text: 'whatsnew.change.feedDiscovery', names: { add: 'settings.feeds.add' } },
       // The card is drawn in the desktop app only, so a server shows no way there.
-      { id: 'master-password', text: 'whatsnew.change.masterPassword', names: { name: 'master.title', page: 'settings.nav.access' } },
+      { id: 'master-password', text: 'whatsnew.change.masterPassword', names: { name: 'signin.password', page: 'settings.nav.access' } },
       { id: 'picture-style', text: 'whatsnew.change.pictureStyle' },
       { id: 'app-lock', text: 'whatsnew.change.appLock' },
     ],

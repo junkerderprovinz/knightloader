@@ -8,6 +8,7 @@ import (
 	"path/filepath"
 	"testing"
 
+	"github.com/junkerderprovinz/knightloader/internal/sealed"
 	"github.com/junkerderprovinz/knightloader/internal/store"
 )
 
@@ -36,7 +37,7 @@ func databaseWith(t *testing.T, passkeys []string, extra ...string) string {
 	}
 	s.Close()
 	if len(extra) > 0 {
-		db, err := sql.Open("sqlite", path)
+		db, err := sql.Open("sqlite3", sealed.DatabasePath(path))
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -70,7 +71,7 @@ func archiveOf(t *testing.T, dbPath string) []byte {
 // schemaCode counts the triggers and views in the database at path.
 func schemaCode(t *testing.T, path string) int {
 	t.Helper()
-	db, err := sql.Open("sqlite", path)
+	db, err := sql.Open("sqlite3", sealed.DatabasePath(path))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -194,7 +195,7 @@ var firing = []string{
 // spelling of their type, the way a hand-edited file can.
 func retype(t *testing.T, path, trigger, view string) {
 	t.Helper()
-	db, err := sql.Open("sqlite", path)
+	db, err := sql.Open("sqlite3", sealed.DatabasePath(path))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -224,7 +225,7 @@ func TestCleaningRunsNoTriggerHoweverItsTypeIsSpelled(t *testing.T) {
 				t.Fatalf("Stage: %v", err)
 			}
 			staged := stagedDatabase(t, dataDir)
-			db, err := sql.Open("sqlite", staged)
+			db, err := sql.Open("sqlite3", sealed.DatabasePath(staged))
 			if err != nil {
 				t.Fatal(err)
 			}

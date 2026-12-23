@@ -3616,11 +3616,6 @@ export function phoneOnly(ch: CaptchaChallenge): boolean {
 
 /** What guards the instance besides the sign-in, for the Security page. */
 export interface AccessState {
-  /** Whether the install has an app key, which seals its backups. */
-  appKey: boolean;
-  /** When the copies of the files from before the encryption key are deleted, while
-   *  they are still in the data folder. */
-  appKeyCopiesUntil?: string;
   /** Whether a request came through a reverse proxy lately, which is when
    *  the trusted proxies field is worth showing. */
   behindProxy: boolean;
@@ -4313,11 +4308,10 @@ export async function requestRestart(): Promise<{ status: string }> {
   return json(await fetch('/api/system/restart', { method: 'POST' }));
 }
 
-/** downloadBackup fetches a backup archive and the name the server gives it.
- *  With a password every stored password goes in, locked with it; without one
- *  they stay out. The password goes in the body, never in the address. */
-export async function downloadBackup(password: string): Promise<{ blob: Blob; name: string }> {
-  const r = await ok(await post('/api/system/backup', { password }));
+/** downloadBackup fetches a backup archive, locked with the password while
+ *  there is one, and the name the server gives it. */
+export async function downloadBackup(): Promise<{ blob: Blob; name: string }> {
+  const r = await ok(await post('/api/system/backup', {}));
   const name = /filename="([^"]+)"/.exec(r.headers.get('Content-Disposition') ?? '')?.[1] ?? 'knightloader-backup.zip';
   return { blob: await r.blob(), name };
 }
@@ -4359,18 +4353,6 @@ export interface AutoBackupState {
 
 export async function fetchAutoBackups(): Promise<AutoBackupState> {
   return json<AutoBackupState>(await fetch('/api/system/backups'));
-}
-
-/** setBackupPassword sets the password the automatic backups are locked with,
- *  or removes it when it is empty. */
-export async function setBackupPassword(password: string): Promise<AutoBackupState> {
-  return json(
-    await fetch('/api/system/backup-password', {
-      method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ password }),
-    }),
-  );
 }
 
 /** autoBackupHref is the download address of one automatic backup, used as a

@@ -200,8 +200,7 @@ type App struct {
 	// app_appkey.go).
 	AppKey *appkey.Key
 
-	// BackupLock is the password the automatic backups and the fortress
-	// export lock the secrets with.
+	// BackupLock is what every backup is locked with.
 	BackupLock *backup.Lock
 
 	// MasterLock is the desktop app's master password, which locks the

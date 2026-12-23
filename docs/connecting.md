@@ -645,9 +645,7 @@ marks as started by another site (`Sec-Fetch-Site: cross-site`) gets a 403 on
 every route.
 
 Without a password set, the API is open to whoever reaches the port, under any
-name, downloading a backup with every stored password in it under a password
-of their own choosing. Set a
-password once someone other than you can reach the port.
+name. Set a password once someone other than you can reach the port.
 
 The rights are kept in `token-scopes.json` beside `tokens.json` in the data
 directory. A token stays as narrow as it was even after going back to a

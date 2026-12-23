@@ -135,7 +135,7 @@ export default function TaskRow({
   files?: (hue: string) => ReactNode;
 }) {
   const { t } = useT();
-  const { c, card, accent, accentInk, corners, hueAt, rainbow } = useAppearance();
+  const { c, card, accent, accentGlyph, corners, hueAt, rainbow } = useAppearance();
   // The rainbow hands colours out by position, so this row's colour comes from
   // where it sits rather than from its id. A hash keeps a row's colour when the
   // rows above it finish, and with three rows and eight colours it gives two
@@ -304,7 +304,7 @@ export default function TaskRow({
         <IconBadge symbol="▶" onPress={onPlay} accessibilityLabel={t('task.play')} />
       )}
 
-      {onSave && <IconBadge icon={<SaveDown color={accentInk} />} onPress={onSave} accessibilityLabel={t('task.save')} />}
+      {onSave && <IconBadge icon={<SaveDown color={accentGlyph} />} onPress={onSave} accessibilityLabel={t('task.save')} />}
 
       {/* The package header's switch, per link, so one mirror or one part can
           be parked on its own. */}

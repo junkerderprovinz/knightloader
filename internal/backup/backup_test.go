@@ -13,6 +13,8 @@ import (
 	"testing"
 	"time"
 
+	"github.com/junkerderprovinz/knightloader/internal/dbimage"
+	"github.com/junkerderprovinz/knightloader/internal/sealed"
 	"github.com/junkerderprovinz/knightloader/internal/settings"
 	"github.com/junkerderprovinz/knightloader/internal/store"
 )
@@ -29,8 +31,8 @@ func buildDB(t *testing.T, path string) {
 }
 
 // snapshotDB snapshots the database at dbPath the way the backup route does
-// and returns the snapshot's path.
-func snapshotDB(t *testing.T, dbPath string) string {
+// and returns the snapshot's content.
+func snapshotDB(t *testing.T, dbPath string) []byte {
 	t.Helper()
 	s, err := store.Open(dbPath)
 	if err != nil {
@@ -41,7 +43,11 @@ func snapshotDB(t *testing.T, dbPath string) string {
 	if err := s.BackupTo(dst); err != nil {
 		t.Fatal(err)
 	}
-	return dst
+	b, err := os.ReadFile(dst)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return b
 }
 
 func testManifest() Manifest {
@@ -203,16 +209,12 @@ func TestStageRejectsAMismatchedSettingsShape(t *testing.T) {
 	mf, _ := json.Marshal(testManifest())
 	mustWriteEntry(t, zw, manifestEntry, mf)
 	mustWriteEntry(t, zw, settingsEntry, []byte(`{"maxConcurrent":"not a number"}`))
-	dbBytes, err := os.ReadFile(snap)
-	if err != nil {
-		t.Fatal(err)
-	}
-	mustWriteEntry(t, zw, dbEntry, dbBytes)
+	mustWriteEntry(t, zw, dbEntry, snap)
 	if err := zw.Close(); err != nil {
 		t.Fatal(err)
 	}
 
-	_, err = Stage(t.TempDir(), archive.Bytes(), "v1.0.0", nil)
+	_, err := Stage(t.TempDir(), archive.Bytes(), "v1.0.0", nil)
 	if err == nil {
 		t.Fatal("expected an error")
 	}
@@ -322,10 +324,6 @@ func TestStageOversizedEntryIsBounded(t *testing.T) {
 	dbPath := filepath.Join(t.TempDir(), "knightloader.db")
 	buildDB(t, dbPath)
 	snap := snapshotDB(t, dbPath)
-	dbBytes, err := os.ReadFile(snap)
-	if err != nil {
-		t.Fatal(err)
-	}
 
 	var archive bytes.Buffer
 	zw := zip.NewWriter(&archive)
@@ -333,12 +331,12 @@ func TestStageOversizedEntryIsBounded(t *testing.T) {
 	mustWriteEntry(t, zw, manifestEntry, mf)
 	huge := bytes.Repeat([]byte("a"), MaxUploadBytes+1024)
 	mustWriteEntry(t, zw, settingsEntry, huge)
-	mustWriteEntry(t, zw, dbEntry, dbBytes)
+	mustWriteEntry(t, zw, dbEntry, snap)
 	if err := zw.Close(); err != nil {
 		t.Fatal(err)
 	}
 
-	_, err = Stage(t.TempDir(), archive.Bytes(), "v1.0.0", nil)
+	_, err := Stage(t.TempDir(), archive.Bytes(), "v1.0.0", nil)
 	if err == nil {
 		t.Fatal("expected an error for a truncated, oversized settings entry")
 	}
@@ -383,7 +381,7 @@ func TestStageReplacesAPreviouslyStagedRestore(t *testing.T) {
 // store.Open cannot provide since its migrations always create tables.
 func openEmptySQLite(t *testing.T, path string) *sql.DB {
 	t.Helper()
-	db, err := sql.Open("sqlite", path)
+	db, err := sql.Open("sqlite3", sealed.DatabasePath(path))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -424,15 +422,18 @@ func sqliteEmptyFileHeader(t *testing.T, unusedPathForSchema string) []byte {
 func TestStageRejectsADatabaseFromANewerSchema(t *testing.T) {
 	dbPath := filepath.Join(t.TempDir(), "knightloader.db")
 	buildDB(t, dbPath)
-	snap := snapshotDB(t, dbPath)
-	db, err := sql.Open("sqlite", snap)
+	db, err := dbimage.New(snapshotDB(t, dbPath))
 	if err != nil {
 		t.Fatal(err)
 	}
+	defer db.Close()
 	if _, err := db.Exec(fmt.Sprintf(`PRAGMA user_version = %d`, store.SchemaVersion()+1)); err != nil {
 		t.Fatal(err)
 	}
-	db.Close()
+	snap, err := db.Bytes()
+	if err != nil {
+		t.Fatal(err)
+	}
 	var archive bytes.Buffer
 	if err := Build(&archive, testManifest(), testSettingsJSON(t), snap, nil); err != nil {
 		t.Fatal(err)

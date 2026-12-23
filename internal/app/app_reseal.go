@@ -14,6 +14,7 @@ import (
 	"github.com/junkerderprovinz/knightloader/internal/accounts"
 	"github.com/junkerderprovinz/knightloader/internal/appkey"
 	"github.com/junkerderprovinz/knightloader/internal/auth"
+	"github.com/junkerderprovinz/knightloader/internal/backup"
 	"github.com/junkerderprovinz/knightloader/internal/crossseed"
 	"github.com/junkerderprovinz/knightloader/internal/logring"
 	"github.com/junkerderprovinz/knightloader/internal/sealed"
@@ -36,7 +37,10 @@ var namingFiles = []string{
 	"mcp-clients.json",
 	"scripts.json",
 	"group.json",
+	"instances.json",
+	backup.LockFile,
 	"vpn.json",
+	"known_hosts",
 	"trackerlist.json",
 	allowanceFile,
 	quotaHoldsFile,

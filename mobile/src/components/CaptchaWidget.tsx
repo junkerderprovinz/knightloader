@@ -8,7 +8,7 @@ import { useT, type TranslationKey } from '../i18n/I18nContext';
 import { useAppearance } from '../theme/AppearanceContext';
 import { useScreenTop } from '../theme/layout';
 import { useMotion } from '../theme/MotionContext';
-import { TYPE, inkFor } from '../theme/tokens';
+import { TYPE, glyphFor } from '../theme/tokens';
 import { useCaptchas } from './CaptchaWatch';
 import { GlimButton } from './glim';
 import IconBadge, { Cross, Retry } from './IconBadge';
@@ -191,9 +191,9 @@ export function CaptchaWidget({
               )}
               {status === 'loading' && (
                 <View style={styles.loading} pointerEvents="none">
-                  {/* The accent as ink on white in either theme, since the page
-                      under it is white in both. */}
-                  <ActivityIndicator color={inkFor(accent)} size="large" />
+                  {/* The light theme's glyph colour in either theme, since the
+                      page under it is white in both. */}
+                  <ActivityIndicator color={glyphFor(accent)} size="large" />
                 </View>
               )}
             </View>

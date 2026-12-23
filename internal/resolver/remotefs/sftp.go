@@ -1,10 +1,12 @@
 package remotefs
 
 import (
+	"bytes"
 	"context"
 	"errors"
 	"fmt"
 	"io"
+	"io/fs"
 	"net"
 	"os"
 	"path/filepath"
@@ -15,6 +17,8 @@ import (
 	"github.com/pkg/sftp"
 	"golang.org/x/crypto/ssh"
 	"golang.org/x/crypto/ssh/knownhosts"
+
+	"github.com/junkerderprovinz/knightloader/internal/sealed"
 )
 
 // sftpTimeout bounds the TCP dial and the SSH handshake, never the transfer
@@ -161,18 +165,14 @@ func (d Dialer) hostKeys() (ssh.HostKeyCallback, error) {
 	if err := os.MkdirAll(filepath.Dir(path), 0o700); err != nil {
 		return nil, fmt.Errorf("remotefs: sftp: %w", err)
 	}
-	// knownhosts.New refuses a missing file, which is normal on a fresh
-	// install.
-	f, err := os.OpenFile(path, os.O_CREATE|os.O_APPEND|os.O_WRONLY, 0o600)
-	if err != nil {
-		return nil, fmt.Errorf("remotefs: sftp: %w", err)
-	}
-	_ = f.Close()
-
 	return func(hostport string, remote net.Addr, key ssh.PublicKey) error {
 		knownHostsMu.Lock()
 		defer knownHostsMu.Unlock()
-		verify, err := knownhosts.New(path)
+		accepted, err := sealed.ReadFile(path)
+		if err != nil && !errors.Is(err, fs.ErrNotExist) {
+			return fmt.Errorf("remotefs: sftp: %w", err)
+		}
+		verify, err := knownKeys(accepted)
 		if err != nil {
 			return fmt.Errorf("remotefs: sftp: %s is unreadable: %w", path, err)
 		}
@@ -184,26 +184,39 @@ func (d Dialer) hostKeys() (ssh.HostKeyCallback, error) {
 		if !errors.As(err, &ke) || len(ke.Want) > 0 {
 			// A known host offered a different key: a rebuilt server or a
 			// machine in the middle, which cannot be told apart.
+			mend := "remove its line from " + path
+			if sealed.On() {
+				mend = "delete " + path + ", and every server's key is accepted once more"
+			}
 			return fmt.Errorf("remotefs: sftp %s: the server's host key changed since it was first accepted; "+
-				"if the server really was rebuilt, remove its line from %s: %w", hostport, path, err)
+				"if the server really was rebuilt, %s: %w", hostport, mend, err)
 		}
 		// The file is read again on every dial, so a line removed by hand
 		// takes effect without a restart.
-		return appendKnownHost(path, hostport, key)
+		// The format is what ssh(1) reads, with the address normalised
+		// ("[host]:port" for a non-standard port).
+		if len(accepted) > 0 && !bytes.HasSuffix(accepted, []byte("\n")) {
+			accepted = append(accepted, '\n')
+		}
+		line := knownhosts.Line([]string{knownhosts.Normalize(hostport)}, key)
+		if err := sealed.Replace(path, append(accepted, line+"\n"...), 0o600); err != nil {
+			return fmt.Errorf("remotefs: sftp: %w", err)
+		}
+		return nil
 	}, nil
 }
 
-// appendKnownHost writes one host's key in the format ssh(1) reads, with the
-// address normalised ("[host]:port" for a non-standard port).
-func appendKnownHost(path, hostport string, key ssh.PublicKey) error {
-	f, err := os.OpenFile(path, os.O_CREATE|os.O_APPEND|os.O_WRONLY, 0o600)
+// knownKeys reads the content of a known-hosts file. The knownhosts package
+// takes files alone, so a copy lies in the temporary folder while it reads.
+func knownKeys(content []byte) (ssh.HostKeyCallback, error) {
+	f, err := os.CreateTemp("", "kl-known-hosts-*")
 	if err != nil {
-		return fmt.Errorf("remotefs: sftp: %w", err)
+		return nil, err
 	}
-	defer f.Close()
-	line := knownhosts.Line([]string{knownhosts.Normalize(hostport)}, key)
-	if _, err := f.WriteString(line + "\n"); err != nil {
-		return fmt.Errorf("remotefs: sftp: %w", err)
+	defer os.Remove(f.Name())
+	_, err = f.Write(content)
+	if err := errors.Join(err, f.Close()); err != nil {
+		return nil, err
 	}
-	return nil
+	return knownhosts.New(f.Name())
 }

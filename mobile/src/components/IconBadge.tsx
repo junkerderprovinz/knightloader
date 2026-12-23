@@ -93,7 +93,7 @@ export default function IconBadge({
    *  surface for a secondary one (e.g. the settings gear). */
   accent?: boolean;
 }) {
-  const { c, accent: accentColor, accentContrast, accentInk, corners } = useAppearance();
+  const { c, accent: accentColor, accentContrast, accentGlyph, corners } = useAppearance();
   const press = usePress();
 
   return (
@@ -119,13 +119,13 @@ export default function IconBadge({
       {/* The glyph on a filled badge takes the computed ink rather than the
           body text colour, because the accent is user-chosen and white on
           Sunflower is the unreadable pairing contrastOn rules out. On an
-          unfilled badge the glyph is accent-coloured ink on a pale surface,
-          which is what accentInk is for (see tokens.ts).
+          unfilled badge the glyph wears the accent on a pale surface, which is
+          what accentGlyph is for (see tokens.ts).
 
           It reaches a `symbol` glyph and not an `icon` one: a caller that hands
           over a finished element has already chosen the colour it wants there,
           such as the textSub bin in a package header. */}
-      {drawGlyph(icon, symbol, accent ? accentContrast : accentInk)}
+      {drawGlyph(icon, symbol, accent ? accentContrast : accentGlyph)}
     </TouchableOpacity>
   );
 }

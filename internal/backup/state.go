@@ -64,6 +64,17 @@ func StateFilesWithoutSecrets() []string {
 	})
 }
 
+// ownFormFiles are the state files package sealed leaves alone: those that are
+// sealed by the package that reads them, and those that name nobody.
+var ownFormFiles = []string{
+	auth.FileName,
+	access.KeyFile,
+	accounts.KeyringName,
+	"instance-id",
+	"torrent-totals.json",
+	"captcha-order-checked",
+}
+
 // checkStateNames refuses a manifest naming a file outside StateFiles, which
 // a restore would otherwise write or remove anywhere.
 func checkStateNames(names []string) error {

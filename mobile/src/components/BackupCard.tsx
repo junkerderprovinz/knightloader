@@ -217,7 +217,7 @@ function nextLine(t: (key: TranslationKey, vars?: Record<string, string>) => str
  */
 export function BackupCard({ hue, onRestored }: { hue: number; onRestored: (language: string | null) => void }) {
   const { t, lang } = useT();
-  const { c, card, corners, accent, accentSoft, accentInk } = useAppearance();
+  const { c, card, corners, accent, accentSoft, accentGlyph } = useAppearance();
   const backup = useSettingsBackup(onRestored);
   const [prefs, setPrefs] = useState<AutoPrefs | null>(null);
   const [days, setDays] = useState('');
@@ -313,10 +313,7 @@ export function BackupCard({ hue, onRestored }: { hue: number; onRestored: (lang
             />
           </View>
           <View style={tile}>
-            <View style={styles.tileName}>
-              <Text style={[styles.tileLabel, { color: c.text }]}>{t('backup.at')}</Text>
-              <InfoTip text={t('backup.atHint')} />
-            </View>
+            <Text style={[styles.tileLabel, { color: c.text }]}>{t('backup.at')}</Text>
             <Pressable
               onPress={() => setTimeOpen(true)}
               accessibilityRole="button"
@@ -328,10 +325,7 @@ export function BackupCard({ hue, onRestored }: { hue: number; onRestored: (lang
             </Pressable>
           </View>
           <View style={tile}>
-            <View style={styles.tileName}>
-              <Text style={[styles.tileLabel, { color: c.text }]}>{t('backup.keep')}</Text>
-              <InfoTip text={t('backup.keepHint')} />
-            </View>
+            <Text style={[styles.tileLabel, { color: c.text }]}>{t('backup.keep')}</Text>
             <NumberField
               value={keep}
               onChange={(x) => typed(x, setKeep, 'keep')}
@@ -354,7 +348,7 @@ export function BackupCard({ hue, onRestored }: { hue: number; onRestored: (lang
       <View style={[corners.control, styles.guardGround, { backgroundColor: card.surface2 }]}>
         <View style={[styles.guard, { backgroundColor: accentSoft }]}>
           <View style={styles.guardHead}>
-            <Glyph name={sealed ? 'shieldOn' : 'unlock'} color={accentInk} size={20} />
+            <Glyph name={sealed ? 'shieldOn' : 'unlock'} color={accentGlyph} size={20} />
             <View style={styles.bandText}>
               <Text style={[styles.guardTitle, { color: c.text }]}>{sealed ? t('backup.sealed') : t('backup.open')}</Text>
               <Text style={[styles.line, { color: c.textSub }]}>
@@ -451,7 +445,6 @@ const styles = StyleSheet.create({
   slot: { width: 10, height: 22, borderRadius: 3 },
   tiles: { gap: 6, marginTop: 8 },
   tile: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 4, paddingVertical: 6, paddingHorizontal: 12 },
-  tileName: { flexDirection: 'row', alignItems: 'center', gap: 3 },
   tileLabel: { fontSize: TYPE.subline },
   guardGround: { marginTop: 8, overflow: 'hidden' },
   guard: { padding: 12, gap: 4 },

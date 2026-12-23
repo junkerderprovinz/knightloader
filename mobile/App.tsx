@@ -85,7 +85,7 @@ export default function App() {
 }
 
 function Shell() {
-  const { c, accent, accentInk, dark, light, setInstanceAppearance } = useAppearance();
+  const { c, accent, accentGlyph, dark, light, setInstanceAppearance } = useAppearance();
   // Android draws every app edge to edge, so with three-button navigation the
   // bar covers the foot of each screen unless the screens stop above it.
   const insets = useSafeAreaInsets();
@@ -236,10 +236,7 @@ function Shell() {
   if (loading || (!fontLoaded && !fontError)) {
     return (
       <View style={[styles.loading, { backgroundColor: c.bg }]}>
-        {/* accentInk rather than accent: a spinner is ink on the page's ground,
-            and a bright Sunflower on the light theme's near-white is a shape
-            you cannot see. */}
-        <ActivityIndicator color={accentInk} size="large" />
+        <ActivityIndicator color={accentGlyph} size="large" />
       </View>
     );
   }

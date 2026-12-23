@@ -90,6 +90,8 @@ describe('the fallback for browsers without relative colours', () => {
       for (const prop of decls.keys()) {
         // check-scrim asks every block that sets the surface for its scrim too.
         if (prop === '--glim-scrim' && decls.has('--stone-surface')) continue;
+        // The contrast step lowers --glyph-l-light, which :root's mix reads.
+        if (prop === '--accent-glyph' && where.startsWith('@media (prefers-contrast: more)')) continue;
         const original = all.find((r) => !r.within.includes(FALLBACK) && key(r.within, r.selector) === where && r.decls.has(prop));
         if (!original || !mixed(original.decls.get(prop)!)) extra.push(`${where} ${prop}`);
       }

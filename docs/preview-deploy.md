@@ -45,7 +45,7 @@ ssh -p <ssh-port> root@<host> '
   docker rm -f knightloader;
   docker run -d --name knightloader \
     --restart unless-stopped \
-    --user 99:100 \
+    -e PUID=99 -e PGID=100 \
     -e UMASK=000 \
     --cpus 2 --memory 1g \
     --network br0.20 --ip <instance-ip> \
@@ -65,8 +65,8 @@ what makes it editable in the Docker tab. Keep the two in step: a flag changed
 in only one of them is undone the next time somebody presses Apply in the
 Docker tab, or the next time the preview is redeployed from here.
 
-`--user 99:100` makes downloaded files land as `nobody:users`, which is what the
-rest of an Unraid box expects, and `UMASK=000` makes them 0666 and their
+`PUID=99` and `PGID=100` make downloaded files land as `nobody:users`, which is
+what the rest of an Unraid box expects, and `UMASK=000` makes them 0666 and their
 folders 0777, so the SMB account can move and delete them. The template needs
 the same `UMASK` variable. `VERSION` is stamped into the binary and shown
 under the wordmark in the sidebar; `COMMIT` is stamped the same way and is what
@@ -116,6 +116,7 @@ keeping lives on the volumes:
 
 | File | Holds |
 |---|---|
+| `key.json` | the key everything here is encrypted with, see [What the password encrypts](installing.md#what-the-password-encrypts) |
 | `knightloader.db` | tasks; migrated in place on start, tracked by `PRAGMA user_version` |
 | `settings.json` | download folder, limits, extraction, archive passwords |
 | `.keyring` + account store | the encrypted credentials |

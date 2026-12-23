@@ -22,6 +22,9 @@ import (
 	"github.com/pkg/sftp"
 	"golang.org/x/crypto/ssh"
 	"golang.org/x/crypto/ssh/knownhosts"
+
+	"github.com/junkerderprovinz/knightloader/internal/appkey"
+	"github.com/junkerderprovinz/knightloader/internal/sealed"
 )
 
 // fakeSFTP is a real SSH server, needed to exercise the handshake, host keys
@@ -298,5 +301,38 @@ func TestSFTPRemembersAHostKeyAndRefusesAChangedOne(t *testing.T) {
 		t.Fatal("a changed host key was accepted")
 	} else if !strings.Contains(err.Error(), "host key changed") {
 		t.Errorf("error = %v, want it to name the changed host key", err)
+	}
+}
+
+func TestSFTPKeepsTheHostKeysInTheFormInUse(t *testing.T) {
+	s := newFakeSFTP(t, "alice", "secret", ftpTree())
+	d := Dialer{KnownHostsFile: filepath.Join(t.TempDir(), "known_hosts")}
+	login := Login{Username: "alice", Password: "secret"}
+	key, err := appkey.Generate()
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { sealed.Use(nil, false) })
+	sealed.Use(key, true)
+	earlier := knownhosts.Line([]string{"files.example"}, testSigner(t).PublicKey())
+	if err := os.WriteFile(d.KnownHostsFile, []byte(earlier), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	for range 2 {
+		fs, err := d.Dial(context.Background(), s.target("/"), login)
+		if err != nil {
+			t.Fatal(err)
+		}
+		_ = fs.Close()
+	}
+	if raw, _ := os.ReadFile(d.KnownHostsFile); strings.Contains(string(raw), "files.example") {
+		t.Error("the file names a server in the clear")
+	}
+	kept, err := sealed.ReadFile(d.KnownHostsFile)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if lines := strings.Split(strings.TrimSpace(string(kept)), "\n"); len(lines) != 2 || lines[0] != earlier {
+		t.Errorf("the file holds %q", lines)
 	}
 }

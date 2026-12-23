@@ -715,17 +715,17 @@
     },
     {
         "type": "file",
-        "url": "https://proxy.golang.org/github.com/junkerderprovinz/parleyport/@v/v1.5.8.mod",
-        "sha256": "63115cb6a9409bc906cb2f067afa72761c25162ec1606d6b6a15266b1001838f",
+        "url": "https://proxy.golang.org/github.com/junkerderprovinz/parleyport/@v/v1.5.9.mod",
+        "sha256": "563f0226b46fcf7cab988c9f715d7424325d52c0810859679ac8685c37eb1775",
         "dest": "gomod/github.com/junkerderprovinz/parleyport/@v",
-        "dest-filename": "v1.5.8.mod"
+        "dest-filename": "v1.5.9.mod"
     },
     {
         "type": "file",
-        "url": "https://proxy.golang.org/github.com/junkerderprovinz/parleyport/@v/v1.5.8.zip",
-        "sha256": "b492583e32e924a97951fd22cd1df705da18bccc902c872accde50312e969364",
+        "url": "https://proxy.golang.org/github.com/junkerderprovinz/parleyport/@v/v1.5.9.zip",
+        "sha256": "8fb563e0e8a31782f7e85a793f3e91bfb5a950e489a22897c317aeddb9f960a1",
         "dest": "gomod/github.com/junkerderprovinz/parleyport/@v",
-        "dest-filename": "v1.5.8.zip"
+        "dest-filename": "v1.5.9.zip"
     },
     {
         "type": "file",
@@ -936,6 +936,48 @@
         "sha256": "3c5281ca6c411c6fb20de8784f5fbe22005f5c8372f5c1f5b9983c00e0a7a972",
         "dest": "gomod/github.com/modelcontextprotocol/go-sdk/@v",
         "dest-filename": "v1.9.1.zip"
+    },
+    {
+        "type": "file",
+        "url": "https://proxy.golang.org/github.com/ncruces/go-sqlite3-wasm/v6/@v/v6.7.35401.mod",
+        "sha256": "98298c0cd0bedcbdc62e30e377e1228a77b6754d34bb72fdd8da0479cd18bbfc",
+        "dest": "gomod/github.com/ncruces/go-sqlite3-wasm/v6/@v",
+        "dest-filename": "v6.7.35401.mod"
+    },
+    {
+        "type": "file",
+        "url": "https://proxy.golang.org/github.com/ncruces/go-sqlite3-wasm/v6/@v/v6.7.35401.zip",
+        "sha256": "e795cd3592b9472a5bb13bda8ce7902f07dfcf6b5c420993633332256666a130",
+        "dest": "gomod/github.com/ncruces/go-sqlite3-wasm/v6/@v",
+        "dest-filename": "v6.7.35401.zip"
+    },
+    {
+        "type": "file",
+        "url": "https://proxy.golang.org/github.com/ncruces/go-sqlite3/@v/v0.38.0.mod",
+        "sha256": "aa553d2ef0f6afda8733449d459375a9d8f083c959e08da3d47751c6e1918721",
+        "dest": "gomod/github.com/ncruces/go-sqlite3/@v",
+        "dest-filename": "v0.38.0.mod"
+    },
+    {
+        "type": "file",
+        "url": "https://proxy.golang.org/github.com/ncruces/go-sqlite3/@v/v0.38.0.zip",
+        "sha256": "52244cdb9f1f5c7a05b780929d4b5765a3d6437de46d2952990a5737a89a01d4",
+        "dest": "gomod/github.com/ncruces/go-sqlite3/@v",
+        "dest-filename": "v0.38.0.zip"
+    },
+    {
+        "type": "file",
+        "url": "https://proxy.golang.org/github.com/ncruces/julianday/@v/v1.0.0.mod",
+        "sha256": "59aaafe38567d1f3d09ab7885ef06519e52d6008bfd74d3ecb108010854e1940",
+        "dest": "gomod/github.com/ncruces/julianday/@v",
+        "dest-filename": "v1.0.0.mod"
+    },
+    {
+        "type": "file",
+        "url": "https://proxy.golang.org/github.com/ncruces/julianday/@v/v1.0.0.zip",
+        "sha256": "f66d44790fa44062db6e03b8987dd24ec7e73ddf0fb78835e5e19d2bf3eb34e7",
+        "dest": "gomod/github.com/ncruces/julianday/@v",
+        "dest-filename": "v1.0.0.zip"
     },
     {
         "type": "file",
@@ -1331,6 +1373,13 @@
     },
     {
         "type": "file",
+        "url": "https://proxy.golang.org/golang.org/toolchain/@v/v0.0.1-go1.27.5.windows-amd64.zip",
+        "sha256": "3c723b5608c6d2b010c6630aa84da3471880731447dc122892e004897e0f01f6",
+        "dest": "gomod/golang.org/toolchain/@v",
+        "dest-filename": "v0.0.1-go1.27.5.windows-amd64.zip"
+    },
+    {
+        "type": "file",
         "url": "https://proxy.golang.org/golang.org/x/crypto/@v/v0.62.0.mod",
         "sha256": "2b4aa4fccd7882b4fb3e7793a599fef246915111f390a6daf4f439ce30b62d4a",
         "dest": "gomod/golang.org/x/crypto/@v",
@@ -1510,6 +1559,20 @@
         "sha256": "95f02328a5ee7f20f996c2cd41c76777d6ac68aa1d84379d988cdfd33ea8f885",
         "dest": "gomod/gvisor.dev/gvisor/@v",
         "dest-filename": "v0.0.0-20261008000517-3b87f090dbda.zip"
+    },
+    {
+        "type": "file",
+        "url": "https://proxy.golang.org/lukechampine.com/adiantum/@v/v1.1.1.mod",
+        "sha256": "2190a7e11c3330281edc954625a5eaf87c83ed247001370f7246d1075f5118c8",
+        "dest": "gomod/lukechampine.com/adiantum/@v",
+        "dest-filename": "v1.1.1.mod"
+    },
+    {
+        "type": "file",
+        "url": "https://proxy.golang.org/lukechampine.com/adiantum/@v/v1.1.1.zip",
+        "sha256": "ddf058440ad397f19f605f1cdd73397cc954c37d70ad8716e255c05f450b6ff4",
+        "dest": "gomod/lukechampine.com/adiantum/@v",
+        "dest-filename": "v1.1.1.zip"
     },
     {
         "type": "file",

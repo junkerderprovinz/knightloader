@@ -4,9 +4,8 @@ import (
 	"database/sql"
 	"encoding/json"
 	"fmt"
-	"os"
 
-	"github.com/junkerderprovinz/parleyport/kit/signin"
+	"github.com/junkerderprovinz/parleyport/kit/sealeddb"
 	"github.com/junkerderprovinz/parleyport/kit/signin/sqlstore"
 )
 
@@ -22,7 +21,7 @@ func (s *Store) DB() *sql.DB { return s.db.DB }
 // SignInHasPassword reports whether the sign-in documents hold an account
 // with a password, its own or one the kit took over and has not rewritten yet.
 func (s *Store) SignInHasPassword() (bool, error) {
-	if ok, err := s.hasSignIn(); err != nil || !ok {
+	if ok, err := hasSignIn(s.db.DB); err != nil || !ok {
 		return false, err
 	}
 	rows, err := s.db.Query(`SELECT data FROM ` + SignInTable + ` WHERE kind = 'account'`)
@@ -46,60 +45,22 @@ func (s *Store) SignInHasPassword() (bool, error) {
 	return false, rows.Err()
 }
 
-// ReplaceSignInFrom puts the sign-in documents of the database at path in
-// place of this one's, for a restore that keeps the sign-in it replaces.
-func (s *Store) ReplaceSignInFrom(path string) error {
-	if err := s.DropSignIn(); err != nil {
+// ReplaceSignInFrom puts the sign-in documents of live in place of this one's,
+// for a restore that keeps the sign-in it replaces. A nil live has none.
+func (s *Store) ReplaceSignInFrom(live *sql.DB) error {
+	if err := s.DropSignIn(); err != nil || live == nil {
 		return err
 	}
-	docs, err := signInDocsIn(path)
-	if err != nil || docs == nil {
+	if ok, err := hasSignIn(live); err != nil || !ok {
 		return err
 	}
-	tx, err := s.db.Begin()
-	if err != nil {
+	if _, err := s.db.Exec(sqlstore.Schema(SignInTable)); err != nil {
 		return fmt.Errorf("store: ReplaceSignInFrom: %w", err)
 	}
-	defer tx.Rollback()
-	if _, err := tx.Exec(sqlstore.Schema(SignInTable)); err != nil {
+	if err := copyRows(live, `SELECT kind, id, data FROM `+SignInTable, s.db.DB, `INSERT INTO `+SignInTable+` (kind, id, data) VALUES (?, ?, ?)`); err != nil {
 		return fmt.Errorf("store: ReplaceSignInFrom: %w", err)
 	}
-	for _, d := range docs {
-		if _, err := tx.Exec(`INSERT INTO `+SignInTable+` (kind, id, data) VALUES (?, ?, ?)`, d.Kind, d.ID, d.Data); err != nil {
-			return fmt.Errorf("store: ReplaceSignInFrom: %w", err)
-		}
-	}
-	return tx.Commit()
-}
-
-// signInDocsIn reads the sign-in documents of the database at path, nil where
-// it has no table for them.
-func signInDocsIn(path string) ([]signin.Doc, error) {
-	if _, err := os.Stat(path); err != nil {
-		return nil, nil
-	}
-	src, err := openAsIs(path)
-	if err != nil {
-		return nil, err
-	}
-	defer src.Close()
-	if ok, err := src.hasSignIn(); err != nil || !ok {
-		return nil, err
-	}
-	rows, err := src.db.Query(`SELECT kind, id, data FROM ` + SignInTable)
-	if err != nil {
-		return nil, fmt.Errorf("store: reading the sign-in: %w", err)
-	}
-	defer rows.Close()
-	docs := []signin.Doc{}
-	for rows.Next() {
-		var d signin.Doc
-		if err := rows.Scan(&d.Kind, &d.ID, &d.Data); err != nil {
-			return nil, fmt.Errorf("store: reading the sign-in: %w", err)
-		}
-		docs = append(docs, d)
-	}
-	return docs, rows.Err()
+	return nil
 }
 
 // DropSignIn removes the sign-in documents, so the next start imports the
@@ -111,19 +72,18 @@ func (s *Store) DropSignIn() error {
 	return nil
 }
 
-func (s *Store) hasSignIn() (bool, error) {
-	var n int
-	err := s.db.QueryRow(`SELECT count(*) FROM sqlite_master WHERE type = 'table' AND name = ?`, SignInTable).Scan(&n)
+func hasSignIn(db *sql.DB) (bool, error) {
+	ok, err := hasTable(db, SignInTable)
 	if err != nil {
 		return false, fmt.Errorf("store: looking for the sign-in: %w", err)
 	}
-	return n > 0, nil
+	return ok, nil
 }
 
 // DropSignInPasskeys removes the passkeys from the sign-in documents, which
 // a restore never takes from a backup.
 func (s *Store) DropSignInPasskeys() error {
-	if ok, err := s.hasSignIn(); err != nil || !ok {
+	if ok, err := hasSignIn(s.db.DB); err != nil || !ok {
 		return err
 	}
 	if _, err := s.db.Exec(`DELETE FROM ` + SignInTable + ` WHERE kind = 'passkey'`); err != nil {
@@ -132,24 +92,16 @@ func (s *Store) DropSignInPasskeys() error {
 	return nil
 }
 
-// SignInPasswordIn is SignInHasPassword for the database at path, opened
-// without bringing it to this build's schema.
-func SignInPasswordIn(path string) (bool, error) {
-	if _, err := os.Stat(path); err != nil {
-		return false, nil
-	}
-	s, err := openAsIs(path)
-	if err != nil {
-		return false, err
-	}
-	defer s.Close()
-	return s.SignInHasPassword()
+// SignInPasswordIn is SignInHasPassword for db as it is, without bringing it
+// to this build's schema.
+func SignInPasswordIn(db *sql.DB) (bool, error) {
+	return (&Store{db: &sealeddb.DB{DB: db}}).SignInHasPassword()
 }
 
 // SignInTokenScopes lists the scopes of every API token the sign-in keeps,
 // for the health page, which says whether one of them can do a job.
 func (s *Store) SignInTokenScopes() ([][]string, error) {
-	if ok, err := s.hasSignIn(); err != nil || !ok {
+	if ok, err := hasSignIn(s.db.DB); err != nil || !ok {
 		return nil, err
 	}
 	rows, err := s.db.Query(`SELECT data FROM ` + SignInTable + ` WHERE kind = 'token'`)

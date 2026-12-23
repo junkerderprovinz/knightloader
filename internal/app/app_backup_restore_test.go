@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -14,6 +15,7 @@ import (
 	"github.com/junkerderprovinz/knightloader/internal/backup"
 	"github.com/junkerderprovinz/knightloader/internal/buildinfo"
 	"github.com/junkerderprovinz/knightloader/internal/core"
+	"github.com/junkerderprovinz/knightloader/internal/sealed"
 )
 
 func newKey(t *testing.T) *appkey.Key {
@@ -34,6 +36,14 @@ func openApp(t *testing.T, dir string, key *appkey.Key) *App {
 		t.Fatal(err)
 	}
 	return a
+}
+
+// lockBackups gives a the password its backups are locked with.
+func lockBackups(t *testing.T, a *App, password string) {
+	t.Helper()
+	if err := a.BackupLock.Set(access.Owner, password); err != nil {
+		t.Fatal(err)
+	}
 }
 
 // sourceBackupPassword is the password sourceBackup locks its archive with.
@@ -63,11 +73,11 @@ func sourceBackup(t *testing.T, key *appkey.Key) (archive []byte, token string) 
 	}
 	token = kitToken(t, a, session)
 
-	parts, err := a.PrepareBackup(sourceBackupPassword)
+	lockBackups(t, a, sourceBackupPassword)
+	parts, err := a.PrepareBackup()
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer parts.Discard()
 	var buf bytes.Buffer
 	if err := a.WriteBackup(&buf, parts); err != nil {
 		t.Fatal(err)
@@ -174,5 +184,29 @@ func TestTheLoginComesAlongWhereTheTargetCanCheckIt(t *testing.T) {
 				t.Error("the target's old login password still works")
 			}
 		})
+	}
+}
+
+func TestABackupOfASealedInstallRestoresOntoAnother(t *testing.T) {
+	keyA, keyB := newKey(t), newKey(t)
+	sealFilesWith(t, keyA, true)
+	archive, token := sourceBackup(t, keyA)
+	sealed.Use(keyB, true)
+	a := restoreOnto(t, archive, keyA, keyB)
+	assertRestored(t, a, token)
+	files := heldIn(t, a.DataDir)
+	for _, word := range []string{"set.rar", "rapidgator", "reconnect"} {
+		if left := naming(files, word); len(left) != 0 {
+			t.Errorf("%q is in the clear in %v", word, left)
+		}
+	}
+
+	sealed.Use(keyB, false)
+	if err := a.Reseal(t.Context()); err != nil {
+		t.Fatal(err)
+	}
+	assertRestored(t, a, token)
+	if clear := naming(heldIn(t, a.DataDir), "rapidgator"); !slices.Contains(clear, "accounts.json") {
+		t.Errorf("back in the clear, only %v name the account", clear)
 	}
 }

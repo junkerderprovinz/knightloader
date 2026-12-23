@@ -82,6 +82,9 @@ description = "Invented credentials that are test fixtures for the parsers that 
 # internal/resolver/transferit holds the token transfer.it's web client
 # derives from the made-up password "sesame", which the client's PBKDF2 is
 # checked against.
+#
+# internal/backup/passwordlock.go names the kind of recipient age writes into the
+# header of an archive, which is the name of an algorithm.
 regexes = [
   '''demo:s3cret''',
   '''49d9b435b124f28a7945db16a27bd58ae8e44a03aa7140c0583a42da69fca3ef''',
@@ -109,4 +112,5 @@ regexes = [
   '''bnoc3Smwt4/ROvTFWY/v9O8qlxZuPKby5Pv8zYBQW/E=''',
   '''7UkoxijRwsbq6QM4kFmVYSlZJzpcY/k2NsFGFKyHN9E=''',
   '''ZIZOHduocuGhnKEJi3iNJ1LHgAACuH7_N3TcdoNPKjs''',
+  '''mlkem768x25519''',
 ]

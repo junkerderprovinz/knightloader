@@ -31,7 +31,7 @@ func TestARestoreCanKeepTheSignInItReplaces(t *testing.T) {
 	if ok, err := live.SignInHasPassword(); err != nil || !ok {
 		t.Fatalf("SignInHasPassword = %v, %v, want a password", ok, err)
 	}
-	live.Close()
+	defer live.Close()
 
 	restored, err := Open(filepath.Join(dir, "restored.db"))
 	if err != nil {
@@ -41,7 +41,7 @@ func TestARestoreCanKeepTheSignInItReplaces(t *testing.T) {
 	if ok, err := restored.SignInHasPassword(); err != nil || ok {
 		t.Fatalf("a database without the sign-in has a password: %v, %v", ok, err)
 	}
-	if err := restored.ReplaceSignInFrom(filepath.Join(dir, "live.db")); err != nil {
+	if err := restored.ReplaceSignInFrom(live.DB()); err != nil {
 		t.Fatal(err)
 	}
 	if ok, err := restored.SignInHasPassword(); err != nil || !ok {
@@ -57,7 +57,7 @@ func TestARestoreCanKeepTheSignInItReplaces(t *testing.T) {
 	if err := restored.DropSignIn(); err != nil {
 		t.Fatal(err)
 	}
-	if ok, err := restored.hasSignIn(); err != nil || ok {
+	if ok, err := hasSignIn(restored.db.DB); err != nil || ok {
 		t.Errorf("after DropSignIn the table is still there: %v, %v", ok, err)
 	}
 }

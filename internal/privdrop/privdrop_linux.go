@@ -8,6 +8,8 @@ import (
 	"os/user"
 	"strconv"
 	"syscall"
+
+	"github.com/junkerderprovinz/parleyport/kit/sealedkey"
 )
 
 // Drop hands the empty, root-owned folders among dirs to PUID:PGID and
@@ -31,6 +33,8 @@ func Drop(dirs []string) (Result, error) {
 		}
 		res.Handed = append(res.Handed, d)
 	}
+
+	ids := sealedkey.MachineIDs()
 
 	if err := syscall.Setgroups([]int{}); err != nil {
 		return Result{}, fmt.Errorf("setgroups: %w", err)
@@ -56,7 +60,7 @@ func Drop(dirs []string) (Result, error) {
 	if err := os.Setenv("HOME", home); err != nil {
 		return Result{}, err
 	}
-	applied = true
+	applied, machine = true, ids
 	return res, nil
 }
 

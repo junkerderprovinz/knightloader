@@ -6,6 +6,8 @@ import (
 	"encoding/json"
 	"io"
 	"net/http"
+	"os"
+	"path/filepath"
 	"slices"
 	"strings"
 	"testing"
@@ -16,9 +18,6 @@ import (
 	"github.com/junkerderprovinz/knightloader/internal/appkey"
 	"github.com/junkerderprovinz/knightloader/internal/backup"
 )
-
-// lockPassword is the password the tests lock a downloaded backup with.
-const lockPassword = "a-backup-password"
 
 func newAppKey(t *testing.T) *appkey.Key {
 	t.Helper()
@@ -45,24 +44,22 @@ func postBackup(t *testing.T, base string, body map[string]string) (*http.Respon
 	return resp, raw
 }
 
-// downloadLocked downloads a backup locked with password, or one without the
-// secrets when password is empty, as it arrives. The login password of
-// backupServer goes along, as the web's password question would send it.
-func downloadLocked(t *testing.T, base, password string) (*http.Response, []byte) {
+// downloadBackupFile downloads a backup as it arrives.
+func downloadBackupFile(t *testing.T, base string) (*http.Response, []byte) {
 	t.Helper()
-	resp, raw := postBackup(t, base, map[string]string{"password": password, "loginPassword": backupPassword})
+	resp, raw := postBackup(t, base, map[string]string{"password": ""})
 	if resp.StatusCode != http.StatusOK {
 		t.Fatalf("POST backup = %d: %s", resp.StatusCode, raw)
 	}
 	return resp, raw
 }
 
-// downloadArchive downloads a backup with every secret in it and opens it,
-// which leaves the plain archive older builds wrote.
+// downloadArchive downloads a backup and opens it, which leaves the plain
+// archive older builds wrote.
 func downloadArchive(t *testing.T, base string) (*http.Response, []byte) {
 	t.Helper()
-	resp, raw := downloadLocked(t, base, lockPassword)
-	archive, err := backup.Open(raw, lockPassword)
+	resp, raw := downloadBackupFile(t, base)
+	archive, err := backup.Open(raw, backupPassword)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -96,14 +93,14 @@ func withRouterPassword(t *testing.T, a *app.App) {
 	}
 }
 
-func TestADownloadWithAPasswordIsLockedAndRestoresOnlyWithIt(t *testing.T) {
+func TestADownloadIsLockedWithTheAccessPasswordAndRestoresOnlyWithIt(t *testing.T) {
 	t.Parallel()
 	a, srv := backupServer(t)
 	withRouterPassword(t, a)
 
-	resp, locked := downloadLocked(t, srv.URL, lockPassword)
+	resp, locked := downloadBackupFile(t, srv.URL)
 	if !backup.IsLocked(locked) || bytes.Contains(locked, []byte("correct-router-password")) {
-		t.Fatal("a backup downloaded with a password is readable without it")
+		t.Fatal("the download is readable without the password")
 	}
 	if cd := resp.Header.Get("Content-Disposition"); !strings.HasSuffix(cd, `-locked.age"`) {
 		t.Errorf("Content-Disposition = %q, want a -locked.age name", cd)
@@ -120,18 +117,18 @@ func TestADownloadWithAPasswordIsLockedAndRestoresOnlyWithIt(t *testing.T) {
 			}
 		}
 	}
-	status, body := postRestore(t, srv.URL+"/api/system/restore", locked, map[string]string{"backupPassword": lockPassword, "password": backupPassword})
+	status, body := postRestore(t, srv.URL+"/api/system/restore", locked, map[string]string{"backupPassword": backupPassword, "password": backupPassword})
 	if status != http.StatusAccepted {
 		t.Fatalf("restoring with the backup password = %d: %s", status, body)
 	}
 }
 
-func TestADownloadWithoutAPasswordLeavesTheSecretsOut(t *testing.T) {
+func TestWithoutAnAccessPasswordADownloadLeavesTheSecretsOut(t *testing.T) {
 	t.Parallel()
-	a, srv := backupServer(t)
+	a, srv := openBackupServer(t)
 	withRouterPassword(t, a)
 
-	resp, archive := downloadLocked(t, srv.URL, "")
+	resp, archive := downloadBackupFile(t, srv.URL)
 	if cd := resp.Header.Get("Content-Disposition"); !strings.HasSuffix(cd, `-without-passwords.zip"`) {
 		t.Errorf("Content-Disposition = %q, want a -without-passwords.zip name", cd)
 	}
@@ -163,71 +160,64 @@ func TestADownloadWithoutAPasswordLeavesTheSecretsOut(t *testing.T) {
 	}
 }
 
-// Every stored password leaves only for a sign-in from moments ago, as a
-// restore does, since a session on a screen nobody watches or a token could
-// otherwise pick a password of its own and take them all.
-func TestALockedBackupWantsTheLoginPasswordTypedAgain(t *testing.T) {
+// The interfaces of version 3.2.0 still send a password of their own. An
+// archive locked with another one, or with none, would only show at the restore.
+func TestABackupTakesNoPasswordOfItsOwn(t *testing.T) {
 	t.Parallel()
-	_, srv := backupServer(t)
-	for login, want := range map[string]string{"": "signInAgain", "not-it": "passwordWrong"} {
-		resp, body := postBackup(t, srv.URL, map[string]string{"password": lockPassword, "loginPassword": login})
-		if resp.StatusCode != http.StatusForbidden || !bytes.Contains(body, []byte(want)) {
-			t.Errorf("a locked download with login password %q = %d %.120s, want 403 %s", login, resp.StatusCode, body, want)
-		}
-		code, _, raw := sendJSON(t, http.DefaultClient, http.MethodPut, srv.URL+"/api/system/backup-password",
-			map[string]string{"password": lockPassword, "loginPassword": login})
-		if code != http.StatusForbidden || !bytes.Contains(raw, []byte(want)) {
-			t.Errorf("setting the backup password with login password %q = %d %.120s, want 403 %s", login, code, raw, want)
-		}
+	a, srv := backupServer(t)
+	typed := map[string]string{"password": "a-backup-password", "loginPassword": backupPassword}
+	resp, body := postBackup(t, srv.URL, typed)
+	if resp.StatusCode != http.StatusGone || refusalCode(body) != "backup.ownPassword" {
+		t.Errorf("a download with a password of its own = %d %.120s", resp.StatusCode, body)
 	}
-	if resp, body := postBackup(t, srv.URL, map[string]string{"password": ""}); resp.StatusCode != http.StatusOK {
-		t.Errorf("a download without the stored passwords = %d %.120s, want 200", resp.StatusCode, body)
+	code, _, body := sendJSON(t, http.DefaultClient, http.MethodPut, srv.URL+"/api/system/backup-password", typed)
+	if code != http.StatusGone || refusalCode(body) != "backup.ownPassword" {
+		t.Errorf("setting a backup password = %d %.120s", code, body)
 	}
-	if code, _, raw := sendJSON(t, http.DefaultClient, http.MethodPut, srv.URL+"/api/system/backup-password", map[string]string{"password": ""}); code != http.StatusOK {
-		t.Errorf("removing the backup password = %d %.120s, want 200", code, raw)
+	if !a.BackupLock.Fits(access.Owner, backupPassword) {
+		t.Error("the refused password changed the lock")
+	}
+}
+
+func TestRemovingTheBackupPasswordDropsOnlyTheOneOfTheVersionBefore(t *testing.T) {
+	t.Parallel()
+	a, srv := openBackupServer(t)
+	if err := os.WriteFile(filepath.Join(a.DataDir, backup.LockFile), []byte(`{"password":"an-older-password"}`), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	remove := func() app.AutoBackupState {
+		t.Helper()
+		code, _, body := sendJSON(t, http.DefaultClient, http.MethodPut, srv.URL+"/api/system/backup-password", map[string]string{"password": ""})
+		var st app.AutoBackupState
+		if err := json.Unmarshal(body, &st); code != http.StatusOK || err != nil {
+			t.Fatalf("PUT backup-password = %d %s", code, body)
+		}
+		return st
+	}
+	if !a.AutoBackupState().Locked {
+		t.Error("the older password does not show as a lock")
+	}
+	if remove().Locked {
+		t.Error("the older password still locks the backups")
+	}
+	if err := a.BackupLock.Set(access.Owner, backupPassword); err != nil {
+		t.Fatal(err)
+	}
+	if !remove().Locked {
+		t.Error("the access password left the backups unlocked")
 	}
 }
 
 func TestTheBackupDownloadTakesNoPasswordInTheAddress(t *testing.T) {
 	t.Parallel()
 	_, srv := backupServer(t)
-	resp, err := http.Get(srv.URL + "/api/system/backup?password=" + lockPassword)
+	resp, err := http.Get(srv.URL + "/api/system/backup?password=a-backup-password")
 	if err != nil {
 		t.Fatal(err)
 	}
 	resp.Body.Close()
 	if resp.StatusCode < 400 {
 		t.Errorf("GET backup = %d, want a refusal", resp.StatusCode)
-	}
-}
-
-func TestTheBackupPasswordIsShownOnlyAsSet(t *testing.T) {
-	t.Parallel()
-	a, srv := backupServer(t)
-	put := func(password string) app.AutoBackupState {
-		t.Helper()
-		code, _, body := sendJSON(t, http.DefaultClient, http.MethodPut, srv.URL+"/api/system/backup-password",
-			map[string]string{"password": password, "loginPassword": backupPassword})
-		if code != http.StatusOK {
-			t.Fatalf("PUT backup-password = %d %s", code, body)
-		}
-		if password != "" && bytes.Contains(body, []byte(password)) {
-			t.Fatal("the answer carries the backup password")
-		}
-		var st app.AutoBackupState
-		if err := json.Unmarshal(body, &st); err != nil {
-			t.Fatal(err)
-		}
-		return st
-	}
-	if st := put(lockPassword); !st.Locked || !a.BackupLock.On() {
-		t.Fatal("a backup password set is not shown as locked")
-	}
-	if a.AutoBackupState().Locked != true {
-		t.Error("GET backups does not say the backups are locked")
-	}
-	if st := put(""); st.Locked || a.BackupLock.On() {
-		t.Fatal("removing the backup password left it set")
 	}
 }
 
@@ -334,64 +324,20 @@ func TestASealedBackupRestoresElsewhereWithItsKeyGiven(t *testing.T) {
 	}
 }
 
-// Without a login password there is nothing to type again, so a locked
-// download and the backup password go through as they are.
-func TestALockedBackupAsksNothingMoreWithoutALoginPassword(t *testing.T) {
-	t.Parallel()
-	_, srv := openBackupServer(t)
-	if resp, body := postBackup(t, srv.URL, map[string]string{"password": lockPassword}); resp.StatusCode != http.StatusOK {
-		t.Errorf("a locked download without a login password = %d %.120s, want 200", resp.StatusCode, body)
-	}
-	code, _, raw := sendJSON(t, http.DefaultClient, http.MethodPut, srv.URL+"/api/system/backup-password", map[string]string{"password": lockPassword})
-	if code != http.StatusOK {
-		t.Errorf("setting the backup password without a login password = %d %.120s, want 200", code, raw)
-	}
-}
-
-// With a backup password stored, a download that names none is locked with
-// the stored one, so the export asks for nothing a schedule already knows.
-func TestADownloadWithoutAPasswordIsLockedWithTheStoredOne(t *testing.T) {
-	t.Parallel()
-	_, srv := backupServer(t)
-	code, _, raw := sendJSON(t, http.DefaultClient, http.MethodPut, srv.URL+"/api/system/backup-password",
-		map[string]string{"password": lockPassword, "loginPassword": backupPassword})
-	if code != http.StatusOK {
-		t.Fatalf("PUT backup-password = %d %s", code, raw)
-	}
-	if resp, body := postBackup(t, srv.URL, map[string]string{"password": ""}); resp.StatusCode != http.StatusForbidden || !bytes.Contains(body, []byte("signInAgain")) {
-		t.Errorf("a download locked with the stored password without signing in again = %d %.120s, want 403 signInAgain", resp.StatusCode, body)
-	}
-	resp, locked := downloadLocked(t, srv.URL, "")
-	if !strings.Contains(resp.Header.Get("Content-Disposition"), "-locked") {
-		t.Errorf("the download is called %q, want a locked one", resp.Header.Get("Content-Disposition"))
-	}
-	if _, err := backup.Open(locked, lockPassword); err != nil {
-		t.Errorf("the stored password does not open the download: %v", err)
-	}
-}
-
-func TestADownloadWithoutAPasswordLeavesTheSecretsOutWithoutCredentials(t *testing.T) {
+func TestWithoutCredentialsTheLockedDownloadLeavesTheSecretsOut(t *testing.T) {
 	t.Parallel()
 	a, srv := backupServer(t)
-	code, _, raw := sendJSON(t, http.DefaultClient, http.MethodPut, srv.URL+"/api/system/backup-password",
-		map[string]string{"password": lockPassword, "loginPassword": backupPassword})
-	if code != http.StatusOK {
-		t.Fatalf("PUT backup-password = %d %s", code, raw)
-	}
+	withRouterPassword(t, a)
 	cfg := a.Settings.Get()
 	cfg.BackupCredentials = false
 	if _, err := a.Settings.Set(cfg); err != nil {
 		t.Fatal(err)
 	}
-
-	resp, plain := downloadLocked(t, srv.URL, "")
-	if !strings.Contains(resp.Header.Get("Content-Disposition"), "-without-passwords") {
-		t.Errorf("the download is called %q, want one without passwords", resp.Header.Get("Content-Disposition"))
+	resp, archive := downloadArchive(t, srv.URL)
+	if !strings.Contains(resp.Header.Get("Content-Disposition"), "-locked") {
+		t.Errorf("the download is called %q, want a locked one", resp.Header.Get("Content-Disposition"))
 	}
-	if _, err := backup.Open(plain, ""); err != nil {
-		t.Errorf("the download is locked: %v", err)
-	}
-	if _, typed := downloadLocked(t, srv.URL, "typed"); func() bool { _, err := backup.Open(typed, "typed"); return err != nil }() {
-		t.Error("a typed password does not lock the download")
+	if bytes.Contains(archiveEntry(t, archive, "settings.json"), []byte("correct-router-password")) {
+		t.Error("the download carries the router password")
 	}
 }
