@@ -45,7 +45,7 @@ const USED = [
   'IconFileRaw', 'IconFileDesign', 'IconFilePlaylist', 'IconFilePdf', 'IconFileDoc', 'IconFileSheet',
   'IconFileSlides', 'IconBook', 'IconDisc', 'IconFileProgram', 'IconFont', 'IconHash', 'IconMagnet', 'IconCube',
   'IconFleet',
-  'IconAccounts', 'IconNetwork', 'IconPhone', 'IconBrowser', 'IconApp',
+  'IconAccounts', 'IconNetwork', 'IconPhone', 'IconLaptop', 'IconBrowser', 'IconApp',
   'IconModules', 'IconCaptcha', 'IconCloud', 'IconRestore', 'IconSync', 'IconGithub', 'IconDiscord', 'IconTabGeneral',
   'IconTabLook', 'IconTabSecurity', 'IconTabAdvanced', 'IconTabApp', 'IconSchedules',
   'IconNotifications', 'IconSliders', 'IconDiagnostics', 'IconKeyboard', 'IconPaste',

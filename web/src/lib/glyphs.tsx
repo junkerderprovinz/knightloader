@@ -1907,6 +1907,19 @@ export const IconPhone = (p: GlyphProps) => (
   </svg>
 );
 
+/** A laptop: Drawn for GlimStone, and Lucide laptop. */
+export const IconLaptop = (p: GlyphProps) => (
+  <svg {...glyph([0, 1.5, 14, 11.5], p, true)}>
+    <g className="glim-glyph-filled" transform={onGrid([0, 1.5, 14, 11.5], p.tight)}>
+      <path fillRule="evenodd" d="M2.5 1.5h9A1.5 1.5 0 0 1 13 3v6.25H1V3A1.5 1.5 0 0 1 2.5 1.5ZM2.5 3v4.75h9V3ZM0 10.75h14v0.75A1.5 1.5 0 0 1 12.5 13h-11A1.5 1.5 0 0 1 0 11.5Z" />
+    </g>
+    <g className="glim-glyph-line" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M18 5a2 2 0 0 1 2 2v8.526a2 2 0 0 0 .212.897l1.068 2.127a1 1 0 0 1-.9 1.45H3.62a1 1 0 0 1-.9-1.45l1.068-2.127A2 2 0 0 0 4 15.526V7a2 2 0 0 1 2-2z" />
+      <path d="M20.054 15.987H3.946" />
+    </g>
+  </svg>
+);
+
 /** Browser: Streamline programming/browser-website-1.svg, and Lucide app-window. */
 export const IconBrowser = (p: GlyphProps) => (
   <svg {...glyph([0.046, 0.047, 13.908, 13.908], p, true)}>

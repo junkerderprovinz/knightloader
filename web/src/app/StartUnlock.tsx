@@ -33,6 +33,7 @@ export function StartUnlock({ onOpen }: { onOpen: () => void }) {
       logo={logoUrl}
       appName="KnightLoader"
       text={{ ...w.card(), password: t('startLock.secret'), signIn: t('startLock.open'), signingIn: t('startLock.opening') }}
+      labelKeys={{ signIn: 'startLock.open' }}
       note={t('startLock.waiting')}
       idPrefix="kl-start"
       autoFocus
