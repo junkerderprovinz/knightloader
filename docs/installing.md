@@ -22,21 +22,30 @@ docker run -d --name knightloader \
 
 Then open `http://<host>:8749`.
 
-The container starts as root only for a moment. Folders that Docker has just
-created for it, which belong to root and are empty, are given to uid and gid
-1000; then KnightLoader switches to that account and runs as it from then on. A
-folder that already holds something keeps its owner, and if KnightLoader cannot
-write it, the log names the `chown` to run on the host. `-e PUID=<uid>` and
-`-e PGID=<gid>` choose another account.
+The container starts as root only for a moment and then runs as uid and gid 1000.
+Folders that Docker has just created for it, which belong to root and are empty,
+are given to that account. A folder that already holds something keeps its owner, and if
+KnightLoader cannot write it, the log names the `chown` to run on the host.
+`-e PUID=<uid>` and `-e PGID=<gid>` choose another account.
 
-On Unraid, install KnightLoader from Community Applications. Its template puts
-`--user 99:100` in Extra Parameters and sets the variable `UMASK` to `000`.
-Finished files then land as `nobody:users` with mode 0666 and their folders
-with 0777, so the account you use over SMB can
-move, rename and delete them. `UMASK` is read the way linuxserver.io images
-read it, as an octal mask such as `000`, `002` or `022`. With `--user` the
-container starts as that account straight away, and `PUID` and `PGID` are not
-read. Settings, Health & diagnostics shows which user and mask are in force.
+While it is root, KnightLoader also reads the identifier of the mainboard, which
+opens [its key](#what-the-password-encrypts) after a restart. Then it gives root
+up for good. Every file it writes belongs to `PUID`:`PGID`, and the programs it
+starts, such as yt-dlp, ffmpeg, qBittorrent and your own scripts, run as that
+account too.
+
+On Unraid, install KnightLoader from Community Applications. Its template sets
+`PUID` to `99`, `PGID` to `100` and `UMASK` to `000`. Finished files then land
+as `nobody:users` with mode 0666 and their folders with 0777, so the account you
+use over SMB can move, rename and delete them. `UMASK` is read the way
+linuxserver.io images read it, as an octal mask such as `000`, `002` or `022`.
+Settings, Health & diagnostics shows which user and mask are in force.
+
+A container started with `--user 99:100`, as older versions of the template do,
+works too. It runs as that account from the start and does not read `PUID` and
+`PGID`. It cannot read the mainboard's identifier, so the identifiers of the
+built-in disks open the key instead. If you add or remove `--user` while a
+password is set, KnightLoader asks for the password once.
 
 On TrueNAS, install KnightLoader from the
 [app catalog](https://apps.truenas.com/catalog/knightloader_community/): open
@@ -50,54 +59,91 @@ the new image the way you deployed this one, with `docker pull` and a new
 container, an update in Unraid's Docker tab, or Watchtower. Settings, accounts
 and downloads live in `/data` and stay.
 
-<!-- The Security page of an installed release links to the old name. -->
+<!-- The Security pages of installed releases link to the two old names. -->
 <a id="app-key"></a>
+<a id="encryption-key"></a>
 
-### Encryption key
+### What the password encrypts
 
-`KL_APP_KEY` makes the secrets in the data folder useless without it. The login
-password is hashed with Argon2id and peppered with the key. The session key,
-the second factor and its recovery codes, the key that seals the stored
-accounts, every password, token and command line in `settings.json`, and the
-archive and download passwords stored with each download are sealed with it,
-and so is the backup password of the automatic backups. Somebody who
-copies the appdata folder, through a backup plugin for instance, gets nothing
-they can use.
+One password does everything: it is asked for at the sign-in, it encrypts what
+KnightLoader keeps, and it locks the backups. Without a password KnightLoader
+works the same, but everything it keeps stays readable, and the settings say so.
 
-Generate a value once and keep it with your other passwords:
+While a password is set, KnightLoader encrypts its settings, the stored logins,
+the hosters, the history, the databases and the logs in the data folder. Whoever
+copies the folder, through a backup plugin for instance, can read none of it. If
+you remove the password, the files go back to being readable.
+
+Downloaded files are not encrypted. Neither is what other programs keep in the
+data folder: the torrents qBittorrent knows, the profile of the sign-in browser
+and, in the desktop app, the files of the window's web view.
+
+KnightLoader opens its files by itself on the machine it runs on, so downloads
+go on after a restart without anyone signing in. The key for that lies in
+`key.json` in the data folder, sealed to your password, to your recovery codes
+and to the machine: to the identifier of its mainboard, or to those of its
+built-in disks where the mainboard has none. The desktop app seals it to the
+operating system's credential store instead. If KnightLoader finds none of
+these, the key stays readable in the file, and the settings say so.
+
+**Require sign-in** decides whether visitors need the password. With it off,
+everyone who reaches KnightLoader can use it, and its files stay encrypted all
+the same.
+
+#### Moving to another machine
+
+Copy the data folder and start KnightLoader on the new machine. It asks once for
+the password or a recovery code, and its downloads wait until then. After that
+the new machine opens the folder by itself. A new mainboard in the same machine
+counts as another machine.
+
+A code from **Forgot password?** does not open a folder that was moved. It sets a
+new password where the key is already open.
+
+#### Recovery codes
+
+A recovery code opens the data folder when the password is gone. The settings
+create five of them and show them once, so keep them away from the machine. Each
+code works a single time, and new codes replace the old ones. If you lose the
+password and all codes, nobody can open the folder on another machine.
+
+These are not the codes of two-factor authentication, which stand in for the
+authenticator app at the sign-in.
+
+#### Updating from an older version
+
+Older versions could be given a key in the variable `KL_APP_KEY`. KnightLoader
+moves that key into `key.json` at the first start and does not use the variable
+after that, so you can remove it. It does the same with the key the desktop app
+had in the credential store or behind its master password. Type the master
+password once more, and it becomes the password of the app.
+
+KnightLoader does not know your password until you sign in with it. After the
+update, sign in once, and it starts to encrypt.
+
+#### Backups
+
+While a password is set, the backups you download and the automatic ones are
+locked with it. To restore one, type the password it was made with, on any
+machine. A backup keeps that password when you change yours later.
+
+Backups of older versions restore as before, with the password they were made
+with. Files that end in `.zip.sealed` need the key of the instance that made
+them, so keep that key as long as you keep such a file.
+
+#### Reading an encrypted file
+
+`knightloader unseal` prints a file of the data folder as it reads without the
+encryption. The file itself stays encrypted.
 
 ```sh
-openssl rand -hex 32
+docker exec knightloader knightloader unseal /data/settings.json
 ```
 
-Pass it as `-e KL_APP_KEY=<the 64 characters>`, or on Unraid add a variable
-named `KL_APP_KEY` to the template, and restart. The value has to stay the same
-from then on. KnightLoader refuses to start on a data folder sealed with a
-different key, or with none, instead of overwriting it.
-
-An install that ran without the key seals its files at the first start with
-it. It copies them to a `before-app-key-<date>` folder in the data folder first,
-so a sealing that goes wrong can be undone by hand. The copies are as readable
-as the files were, so KnightLoader deletes the folder itself once it has run
-for seven days without a value failing to seal or open; each such failure, a
-start with the wrong key included, starts the seven days over. Until then the
-Security page says when the folder goes. The password itself moves to Argon2id
-the next time you sign in. Without the variable everything works as before. On
-the Security page the info bubble beside **Encryption key** says what the key does and
-how to add one.
-
-Backups do not depend on the key. A backup carries the stored passwords only
-locked with a password of its own, the one typed for a download or the backup
-password of the automatic backups, so it restores on an instance with any key
-or none. That backup password is kept in `backup-lock.json` in the data
-folder, sealed with the key. Without a key it is stored as it is, readable
-only by the account KnightLoader runs as, like every other secret in the
-folder then, and it never goes into a backup.
-
-Older backups sealed with the key end in `.zip.sealed`. On an instance with
-another key or none, enter the key of the instance that made it with the
-upload. Everything in it is then sealed again with the key of the instance it
-lands on. Older backups made without a key hold every password readable.
+On a machine that does not open the folder by itself, it asks for the password
+or a recovery code, so add `-it` after `docker exec` there. It changes nothing in
+the data folder, so a recovery code used here stays good. The databases have no
+text to print.
 
 ### Behind a reverse proxy
 
@@ -268,39 +314,20 @@ against the SHA-256 KnightLoader carries for it before it runs.
 On Linux the window needs WebKitGTK: `libwebkit2gtk-4.1-0`. The
 [AppImage](#the-appimage) and the [Flatpak](#the-flatpak) bring their own.
 
-The desktop app makes its own [encryption key](#encryption-key) at the first start and keeps
-it in the operating system's credential store (Windows Credential Manager, the
-macOS Keychain, the Secret Service on Linux) as `app-key` under `KnightLoader`.
-Its data folder then opens only with that key. To move them to
-another computer, copy the value and, before KnightLoader first starts there,
-store it under the same name or set it as `KL_APP_KEY`. Without a usable
-credential store the app runs without a key, as before.
+The desktop app encrypts its data folder with
+[the same one password](#what-the-password-encrypts). It keeps what opens the
+folder in the operating system's credential store: Windows Credential Manager,
+the macOS Keychain or the Secret Service on Linux. Without a usable credential
+store the key lies readable in the data folder, and the settings say so.
 
-#### Master password
-
-Under Settings, Access, a master password keeps that key locked with the
-password instead of in the credential store. The key is then wrapped in
-`master-key.json` in the data folder: Argon2id with 64 MiB, three passes and
-four lanes turns the password into a key, and AES-256-GCM seals the app key
-with it. The app asks for the password at every start, and without it the
-stored logins, API keys, tokens, cookies and VPN logins stay sealed. A
-forgotten master password cannot be recovered, so those are gone with it.
-Older backups made before the app had a key hold the logins in readable form.
-Make a new one and delete them.
-
-Downloaded files, the download list and history in the database, and the log
-files are not encrypted, and neither are the files the window's web view keeps.
-A copy of the data folder or a stolen disk then gives away no accounts, but it
-still shows what was downloaded.
+<a id="master-password"></a>
 
 The window locks on **Lock now**. It locks after an idle time as well once you
-pick one, which is off until you do. Locking hides the interface and refuses the API, but
-downloads keep running, since the key stays in memory until the app quits. The
-phone app and the browser extension say that the desktop app is locked until
-someone unlocks it at the computer, and they can never unlock it or change the
-password themselves. Removing the master password puts the key back into the
-credential store, so it needs one. With `KL_APP_KEY` set the key comes from
-there and no master password can be set.
+pick one, which is off until you do. Locking hides the interface and refuses the
+API, but downloads keep running, since the key stays in memory until the app
+quits. The phone app and the browser extension say that the desktop app is
+locked until someone unlocks it at the computer, and they can never unlock it or
+change the password themselves.
 
 While a download is running, or its files are being checked, unpacked or moved,
 the desktop app keeps the computer from going to sleep, and once nothing is

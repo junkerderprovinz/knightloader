@@ -175,8 +175,9 @@ EXPOSE 8749 8749/udp
 
 # No USER: Docker creates a missing bind-mount source as root, so the server
 # starts as root, gives the empty folders it was just handed to PUID:PGID
-# (knight, 1000:1000, by default) and switches to that account before it does
-# anything else (internal/privdrop). --user skips all of that, as on Unraid.
+# (knight, 1000:1000, by default), reads the mainboard's UUID, which root alone
+# may, and switches to that account before it does anything else
+# (internal/privdrop). --user skips all of that.
 
 # The health check asks the address KL_ADDR names, with loopback for an empty
 # or wildcard host.

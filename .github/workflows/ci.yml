@@ -312,15 +312,22 @@ jobs:
           tar -xzf "$RUNNER_TEMP/rar.tar.gz" -C "$RUNNER_TEMP"
           echo "$RUNNER_TEMP/rar" >> "$GITHUB_PATH"
 
+      - name: Test the switch from root as root
+        env:
+          CGO_ENABLED: "0"
+        run: |
+          go test -c -o "$RUNNER_TEMP/privdrop.test" ./internal/privdrop
+          sudo "$RUNNER_TEMP/privdrop.test" -test.v
+
       - name: Test (race)
         env:
           KNIGHTLOADER_NET_TESTS: "1"
         run: go test -race ./... -count=1 -timeout 35m
 
   # Starts the built image the way a first `docker run` does, as root on bind
-  # mounts Docker has just created, and checks which account the server
-  # switched to and which folders it took over (docs/decisions.md,
-  # "Ownership").
+  # mounts Docker has just created, and checks which account the server and its
+  # programs run as, whose their files are and which folders the server took
+  # over (docs/decisions.md, "Ownership").
   image:
     needs: changes
     if: needs.changes.outputs.image == 'true'
