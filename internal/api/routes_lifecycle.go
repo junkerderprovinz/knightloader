@@ -47,7 +47,7 @@ var engineModules = []string{
 	"github.com/nwaples/rardecode/v2",
 	"github.com/bodgit/sevenzip",
 	"github.com/dop251/goja",
-	"modernc.org/sqlite",
+	"github.com/ncruces/go-sqlite3",
 }
 
 // instanceAbout is what the other instances of the group show under this

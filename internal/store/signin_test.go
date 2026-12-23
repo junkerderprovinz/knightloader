@@ -57,7 +57,7 @@ func TestARestoreCanKeepTheSignInItReplaces(t *testing.T) {
 	if err := restored.DropSignIn(); err != nil {
 		t.Fatal(err)
 	}
-	if ok, err := restored.hasSignIn("main"); err != nil || ok {
+	if ok, err := restored.hasSignIn(); err != nil || ok {
 		t.Errorf("after DropSignIn the table is still there: %v, %v", ok, err)
 	}
 }

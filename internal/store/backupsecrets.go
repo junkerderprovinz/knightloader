@@ -8,6 +8,7 @@ import (
 	"strings"
 
 	"github.com/junkerderprovinz/knightloader/internal/core"
+	"github.com/junkerderprovinz/knightloader/internal/sealed"
 )
 
 // StripSecretsIn empties the task passwords of the database file at path,
@@ -16,7 +17,7 @@ import (
 // had a password. The file is rebuilt, so none of them stays behind on a free
 // page. It is never the live database.
 func StripSecretsIn(path string) ([]string, error) {
-	db, err := sql.Open("sqlite", path)
+	db, err := sql.Open("sqlite3", sealed.DatabasePath(path))
 	if err != nil {
 		return nil, err
 	}
@@ -136,19 +137,35 @@ func (s *Store) KeepPasswordsFrom(path string) error {
 	if _, err := os.Stat(path); errors.Is(err, os.ErrNotExist) {
 		return nil
 	}
-	if _, err := s.db.Exec(`ATTACH DATABASE ? AS source`, path); err != nil {
-		return fmt.Errorf("store: KeepPasswordsFrom: %w", err)
+	src, err := openAsIs(path)
+	if err != nil {
+		return err
 	}
-	defer s.db.Exec(`DETACH DATABASE source`) //nolint:errcheck // the connection closes with the store
-	_, err := s.db.Exec(`UPDATE main.tasks SET
-	   password = (SELECT l.password FROM source.tasks l WHERE l.id = main.tasks.id),
-	   download_password = (SELECT l.download_password FROM source.tasks l WHERE l.id = main.tasks.id)
-	 WHERE password = '' AND download_password = ''
-	   AND EXISTS (SELECT 1 FROM source.tasks l WHERE l.id = main.tasks.id AND (l.password != '' OR l.download_password != ''))`)
+	defer src.Close()
+	rows, err := src.db.Query(`SELECT id, password, download_password FROM tasks WHERE password != '' OR download_password != ''`)
 	if err != nil {
 		return fmt.Errorf("store: KeepPasswordsFrom: %w", err)
 	}
-	return nil
+	defer rows.Close()
+	tx, err := s.db.Begin()
+	if err != nil {
+		return fmt.Errorf("store: KeepPasswordsFrom: %w", err)
+	}
+	defer tx.Rollback()
+	for rows.Next() {
+		var id, password, download string
+		if err := rows.Scan(&id, &password, &download); err != nil {
+			return fmt.Errorf("store: KeepPasswordsFrom: %w", err)
+		}
+		if _, err := tx.Exec(`UPDATE tasks SET password = ?, download_password = ?
+		 WHERE id = ? AND password = '' AND download_password = ''`, password, download, id); err != nil {
+			return fmt.Errorf("store: KeepPasswordsFrom: %w", err)
+		}
+	}
+	if err := rows.Err(); err != nil {
+		return fmt.Errorf("store: KeepPasswordsFrom: %w", err)
+	}
+	return tx.Commit()
 }
 
 func scanIDs(rows *sql.Rows) ([]string, error) {

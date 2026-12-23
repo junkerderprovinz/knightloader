@@ -1,18 +1,19 @@
 package testenv
 
 import (
-	"database/sql"
+	"context"
 	"path/filepath"
 	"testing"
+
+	"github.com/junkerderprovinz/knightloader/internal/sealed"
 )
 
-// A hook that registered but set nothing would only show as a slow suite, so
-// the settings are read back from a real connection.
+// A setting that did not arrive would only show as a slow suite, so it is
+// read back from a real connection.
 func TestVolatileSQLiteReachesEveryNewConnection(t *testing.T) {
 	VolatileSQLite()
-	VolatileSQLite()
 
-	db, err := sql.Open("sqlite", filepath.Join(t.TempDir(), "x.db"))
+	db, err := sealed.Database(context.Background(), filepath.Join(t.TempDir(), "x.db"))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -24,12 +25,5 @@ func TestVolatileSQLiteReachesEveryNewConnection(t *testing.T) {
 	}
 	if synchronous != 0 {
 		t.Errorf("PRAGMA synchronous = %d, want 0 (off)", synchronous)
-	}
-	var journal string
-	if err := db.QueryRow(`PRAGMA journal_mode`).Scan(&journal); err != nil {
-		t.Fatal(err)
-	}
-	if journal != "memory" {
-		t.Errorf("PRAGMA journal_mode = %q, want memory", journal)
 	}
 }

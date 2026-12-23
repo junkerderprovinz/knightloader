@@ -1,4 +1,5 @@
-// Package store persists tasks in a local SQLite database (pure-Go driver, no cgo).
+// Package store persists tasks in a local SQLite database, sealed as package
+// sealed has it (pure-Go driver, no cgo).
 package store
 
 import (
@@ -12,16 +13,18 @@ import (
 	"sync/atomic"
 	"time"
 
+	"github.com/junkerderprovinz/parleyport/kit/sealeddb"
+
 	"github.com/junkerderprovinz/knightloader/internal/appkey"
 	"github.com/junkerderprovinz/knightloader/internal/core"
-	_ "modernc.org/sqlite"
+	"github.com/junkerderprovinz/knightloader/internal/sealed"
 )
 
 // Store is the one handle on the database. path is kept for callers that need
 // to talk about the file itself (see Path), rather than spelling the file name
 // a third time besides internal/app and internal/backup.
 type Store struct {
-	db   *sql.DB
+	db   *sealeddb.DB
 	path string
 	// historyRev counts the writes to the history (see HistoryRevision).
 	historyRev atomic.Uint64
@@ -281,29 +284,46 @@ var ErrNewerSchema = errors.New("store: this database was written by a newer Kni
 // SchemaVersion is the schema version this build brings a database to.
 func SchemaVersion() int { return len(migrations) }
 
+// Open opens the database at path in the form package sealed has in use and
+// brings it to this build's schema.
 func Open(path string) (*Store, error) {
-	db, err := sql.Open("sqlite", path)
+	s, err := openAsIs(path)
 	if err != nil {
 		return nil, err
 	}
-	// One connection: SQLite locks the whole file to write, a second writer
-	// gets SQLITE_BUSY at once, and callers ignore Save's error, so one of two
-	// concurrent updates would be lost. A single connection queues them.
+	if err := migrate(s.db.DB, migrations); err != nil {
+		s.Close()
+		return nil, err
+	}
+	if err := createTables(s.db.DB, tables); err != nil {
+		s.Close()
+		return nil, err
+	}
+	if err := openFeedSeen(s.db.DB); err != nil {
+		s.Close()
+		return nil, err
+	}
+	return s, nil
+}
+
+// openAsIs opens the database at path and leaves its schema alone.
+func openAsIs(path string) (*Store, error) {
+	db, err := sealed.Database(context.Background(), path)
+	if err != nil {
+		return nil, fmt.Errorf("store: %w", err)
+	}
+	// One connection: SQLite locks the whole file to write, and a second
+	// writer would wait in its busy handler or fail, while callers ignore
+	// Save's error. A single connection queues them.
 	db.SetMaxOpenConns(1)
-	if err := migrate(db, migrations); err != nil {
-		db.Close()
-		return nil, err
-	}
-	if err := createTables(db, tables); err != nil {
-		db.Close()
-		return nil, err
-	}
-	if err := openFeedSeen(db); err != nil {
-		db.Close()
-		return nil, err
-	}
 	return &Store{db: db, path: path}, nil
 }
+
+// Reseal brings the open database into the form package sealed has in use.
+// Calls that come in meanwhile wait. It fails while a backup or a compaction
+// holds the connection for longer than ten seconds, and the database then
+// keeps its form until the next Reseal or Open.
+func (s *Store) Reseal(ctx context.Context) error { return s.db.Reseal(ctx, !sealed.On()) }
 
 // tables are created on every open beside the numbered migrations and leave
 // PRAGMA user_version alone, so a build from before them still opens the
@@ -397,12 +417,12 @@ func applySteps(db *sql.DB, steps []string, from, to int) error {
 func (s *Store) Close() error { return s.db.Close() }
 
 // BackupTo writes a consistent, standalone copy of the database to path with
-// VACUUM INTO. Through the single shared connection it runs wholly before or
-// after any concurrent write, which a raw file copy could not promise. path
-// must not exist yet; VACUUM INTO refuses to overwrite.
+// VACUUM INTO, in the clear, since the archive it goes into is locked whole.
+// Through the single shared connection it runs wholly before or after any
+// concurrent write, which a raw file copy could not promise. path must not
+// exist yet; VACUUM INTO refuses to overwrite.
 func (s *Store) BackupTo(path string) error {
-	_, err := s.db.Exec(`VACUUM INTO ?`, path)
-	if err != nil {
+	if err := s.db.Copy(context.Background(), sealed.DatabasePath(path), nil); err != nil {
 		return fmt.Errorf("store: backup: %w", err)
 	}
 	return nil

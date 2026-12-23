@@ -170,10 +170,10 @@ func TestTheArchiveLeavesTheSchemaVersionAlone(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer s.Close()
-	if v := versionOf(t, s.db); v != len(migrations) {
+	if v := versionOf(t, s.db.DB); v != len(migrations) {
 		t.Errorf("the schema version is %d, want %d as the numbered migrations leave it", v, len(migrations))
 	}
-	if err := migrate(s.db, migrations); err != nil {
+	if err := migrate(s.db.DB, migrations); err != nil {
 		t.Errorf("the numbered migrations refuse the database: %v", err)
 	}
 	var n int

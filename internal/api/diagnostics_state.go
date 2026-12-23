@@ -20,7 +20,7 @@ import (
 var diagLibraries = []string{
 	"github.com/GopeedLab/gopeed",
 	"github.com/junkerderprovinz/parleyport",
-	"modernc.org/sqlite",
+	"github.com/ncruces/go-sqlite3",
 	"github.com/modelcontextprotocol/go-sdk",
 	"golang.zx2c4.com/wireguard",
 	"gvisor.dev/gvisor",

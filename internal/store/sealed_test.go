@@ -145,14 +145,16 @@ func TestNoPlainPasswordIsLeftInTheFileAfterSealing(t *testing.T) {
 		t.Fatal("the file holds no password before sealing, so this test would prove nothing")
 	}
 
-	openAt(t, path, newKey(t)).Close()
-	raw, err = os.ReadFile(path)
-	if err != nil {
-		t.Fatal(err)
-	}
-	for _, secret := range []string{archivePassword, downloadPassword} {
-		if bytes.Contains(raw, []byte(secret)) {
-			t.Errorf("the file still holds %q in the clear after sealing", secret)
+	defer openAt(t, path, newKey(t)).Close()
+	for _, name := range []string{path, path + "-wal"} {
+		raw, err := os.ReadFile(name)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, secret := range []string{archivePassword, downloadPassword} {
+			if bytes.Contains(raw, []byte(secret)) {
+				t.Errorf("%s still holds %q in the clear after sealing", filepath.Base(name), secret)
+			}
 		}
 	}
 }

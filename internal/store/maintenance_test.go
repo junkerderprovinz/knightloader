@@ -198,7 +198,7 @@ func TestIntegrityCheckIsSilentOnAHealthyDatabase(t *testing.T) {
 }
 
 // TestIntegrityCheckReportsEveryProblem: every finding is reported, one per
-// entry. The driver returns all findings in one newline-separated row, so the
+// entry. SQLite returns all findings in one newline-separated row, so the
 // count shown to the user depends on the flattening. The file is damaged on
 // disk with the store closed, since the app cannot be driven into corruption.
 func TestIntegrityCheckReportsEveryProblem(t *testing.T) {
@@ -212,10 +212,17 @@ func TestIntegrityCheckReportsEveryProblem(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	if err := s.Close(); err != nil {
+		t.Fatal(err)
+	}
 	// The schema outgrows page 1 as columns are added, and the file does not
-	// open without it either.
+	// open without it either. Of the two drivers only this one has dbstat.
+	pages, err := sql.Open("sqlite", path)
+	if err != nil {
+		t.Fatal(err)
+	}
 	schema := map[int]bool{}
-	rows, err := s.db.Query(`SELECT pageno FROM dbstat WHERE name = 'sqlite_schema'`)
+	rows, err := pages.Query(`SELECT pageno FROM dbstat WHERE name = 'sqlite_schema'`)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -230,7 +237,7 @@ func TestIntegrityCheckReportsEveryProblem(t *testing.T) {
 		t.Fatal(err)
 	}
 	rows.Close()
-	if err := s.Close(); err != nil {
+	if err := pages.Close(); err != nil {
 		t.Fatal(err)
 	}
 

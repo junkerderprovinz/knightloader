@@ -384,12 +384,12 @@ func TestAFreshStoreHasTheSchemaAnUpgradeReaches(t *testing.T) {
 	defer upgraded.Close()
 
 	for name, s := range map[string]*Store{"fresh": fresh, "upgraded": upgraded} {
-		if v := versionOf(t, s.db); v != len(migrations) {
+		if v := versionOf(t, s.db.DB); v != len(migrations) {
 			t.Errorf("the %s store is at schema version %d, want %d", name, v, len(migrations))
 		}
 	}
-	want := schemaOf(t, fresh.db)
-	got := schemaOf(t, upgraded.db)
+	want := schemaOf(t, fresh.db.DB)
+	got := schemaOf(t, upgraded.db.DB)
 	if fmt.Sprint(got) != fmt.Sprint(want) {
 		t.Errorf("the upgraded schema differs from a fresh one\n got  %q\n want %q", got, want)
 	}

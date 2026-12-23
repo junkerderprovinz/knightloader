@@ -14,6 +14,7 @@ package store
 
 import (
 	"context"
+	"database/sql"
 	"fmt"
 	"os"
 	"strconv"
@@ -45,7 +46,7 @@ type Sizes struct {
 
 // journalSuffixes are the working files SQLite may keep beside the database.
 // All three are counted, since another build, tool or crash may have left one
-// this process's journal mode would not create. internal/backup's
+// this process's journal mode does not create. internal/backup's
 // ApplyPending clears the same list.
 var journalSuffixes = []string{"-journal", "-wal", "-shm"}
 
@@ -108,9 +109,9 @@ const maxIntegrityCheckMax = 10000
 // file is whole.
 //
 // Every row is read, unlike the restore check in internal/backup, because here
-// the list of damaged pages is the answer. The modernc.org/sqlite driver also
-// returns all problems as one row of newline-separated lines, so both levels
-// are flattened here and the cap applies to lines.
+// the list of damaged pages is the answer. A row can hold several problems on
+// lines of their own, so both levels are flattened here and the cap applies to
+// lines.
 //
 // "ok" is folded away so len(problems) == 0 is the whole test for intact.
 // SQLite's "*** in database main ***" banner is kept: it is SQLite's wording
@@ -158,17 +159,29 @@ func (s *Store) IntegrityCheck(ctx context.Context, max int) ([]string, error) {
 //
 //   - It holds the one connection for the entire rewrite.
 //   - It needs room for a full second copy in the temporary directory
-//     (SQLITE_TMPDIR, TMPDIR, /var/tmp, /usr/tmp, /tmp), which in a container
-//     is the writable layer, not the data volume. The app reports that
-//     directory's free space alongside.
+//     (SQLITE_TMPDIR, or the system's), which in a container is the writable
+//     layer, not the data volume. The app reports that directory's free space
+//     alongside.
 //
 // It preserves user_version, which maintenance_test.go checks: a lost stamp
 // would re-run non-idempotent migrations and stop the app from starting.
 func (s *Store) Vacuum(ctx context.Context) error {
-	if _, err := s.db.ExecContext(ctx, `VACUUM`); err != nil {
+	if err := rebuild(ctx, s.db); err != nil {
 		return fmt.Errorf("store: compact: %w", err)
 	}
 	return nil
+}
+
+// rebuild writes the file anew from the live rows. VACUUM leaves the result in
+// the write-ahead log, so the file itself changes only with the checkpoint.
+func rebuild(ctx context.Context, db interface {
+	ExecContext(ctx context.Context, query string, args ...any) (sql.Result, error)
+}) error {
+	if _, err := db.ExecContext(ctx, `VACUUM`); err != nil {
+		return err
+	}
+	_, err := db.ExecContext(ctx, `PRAGMA wal_checkpoint(TRUNCATE)`)
+	return err
 }
 
 // Analyze re-measures the tables so the query planner has current statistics.

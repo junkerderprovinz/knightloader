@@ -130,16 +130,7 @@ func (s *Store) AddPasskey(p Passkey) (Passkey, error) {
 	if p.CreatedAt == 0 {
 		p.CreatedAt = time.Now().Unix()
 	}
-	// A nil slice reaches SQLite as NULL, which the column refuses, and many
-	// security keys report no AAGUID.
-	if p.AAGUID == nil {
-		p.AAGUID = []byte{}
-	}
-	_, err := s.db.Exec(`INSERT INTO passkeys (`+passkeyCols+`)
-		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-		p.ID, p.Name, p.CredentialID, p.PublicKey, p.AAGUID,
-		p.SignCount, p.Transports, p.RPID, p.BackedUp, p.CreatedAt, p.LastUsedAt)
-	if err != nil {
+	if err := insertPasskey(s.db, p); err != nil {
 		// The UNIQUE index on credential_id refused a duplicate; say so
 		// plainly.
 		if _, ok, gErr := s.PasskeyByCredentialID(p.CredentialID); gErr == nil && ok {
@@ -148,6 +139,21 @@ func (s *Store) AddPasskey(p Passkey) (Passkey, error) {
 		return Passkey{}, fmt.Errorf("store: AddPasskey: %w", err)
 	}
 	return p, nil
+}
+
+func insertPasskey(db interface {
+	Exec(query string, args ...any) (sql.Result, error)
+}, p Passkey) error {
+	// A nil slice reaches SQLite as NULL, which the column refuses, and many
+	// security keys report no AAGUID.
+	if p.AAGUID == nil {
+		p.AAGUID = []byte{}
+	}
+	_, err := db.Exec(`INSERT INTO passkeys (`+passkeyCols+`)
+		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+		p.ID, p.Name, p.CredentialID, p.PublicKey, p.AAGUID,
+		p.SignCount, p.Transports, p.RPID, p.BackedUp, p.CreatedAt, p.LastUsedAt)
+	return err
 }
 
 // TouchPasskey records a successful login: the authenticator's new sign counter
@@ -186,36 +192,45 @@ func (s *Store) DeletePasskey(id string) error {
 // restored database keeps the ones registered on the running server rather than
 // the ones the backup brought along. No file at path leaves none.
 func (s *Store) ReplacePasskeysFrom(path string) error {
-	if _, err := os.Stat(path); errors.Is(err, os.ErrNotExist) {
-		if _, err := s.db.Exec(`DELETE FROM passkeys`); err != nil {
-			return fmt.Errorf("store: ReplacePasskeysFrom: %w", err)
-		}
-		return nil
-	}
-	// ATTACH cannot run inside a transaction; the single connection keeps the
-	// attachment for the statements below.
-	if _, err := s.db.Exec(`ATTACH DATABASE ? AS source`, path); err != nil {
-		return fmt.Errorf("store: ReplacePasskeysFrom: %w", err)
-	}
-	defer s.db.Exec(`DETACH DATABASE source`) //nolint:errcheck // the connection closes with the store
-	var n int
-	if err := s.db.QueryRow(`SELECT count(*) FROM source.sqlite_master WHERE type = 'table' AND name = 'passkeys'`).Scan(&n); err != nil {
-		return fmt.Errorf("store: ReplacePasskeysFrom: %w", err)
+	keys, err := passkeysIn(path)
+	if err != nil {
+		return err
 	}
 	tx, err := s.db.Begin()
 	if err != nil {
 		return fmt.Errorf("store: ReplacePasskeysFrom: %w", err)
 	}
 	defer tx.Rollback()
-	if _, err := tx.Exec(`DELETE FROM main.passkeys`); err != nil {
+	if _, err := tx.Exec(`DELETE FROM passkeys`); err != nil {
 		return fmt.Errorf("store: ReplacePasskeysFrom: %w", err)
 	}
-	if n > 0 {
-		if _, err := tx.Exec(`INSERT INTO main.passkeys (` + passkeyCols + `) SELECT ` + passkeyCols + ` FROM source.passkeys`); err != nil {
+	for _, p := range keys {
+		if err := insertPasskey(tx, p); err != nil {
 			return fmt.Errorf("store: ReplacePasskeysFrom: %w", err)
 		}
 	}
 	return tx.Commit()
+}
+
+// passkeysIn reads the passkeys of the database at path, none where there is
+// no file or it is from before they had a table.
+func passkeysIn(path string) ([]Passkey, error) {
+	if _, err := os.Stat(path); errors.Is(err, os.ErrNotExist) {
+		return nil, nil
+	}
+	src, err := openAsIs(path)
+	if err != nil {
+		return nil, err
+	}
+	defer src.Close()
+	var n int
+	if err := src.db.QueryRow(`SELECT count(*) FROM sqlite_master WHERE type = 'table' AND name = 'passkeys'`).Scan(&n); err != nil {
+		return nil, fmt.Errorf("store: reading the passkeys: %w", err)
+	}
+	if n == 0 {
+		return nil, nil
+	}
+	return src.ListPasskeys()
 }
 
 // DeleteAllPasskeys removes every credential and reports how many there were.

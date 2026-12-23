@@ -92,7 +92,7 @@ func (s *Store) sealPlainPasswords() error {
 		return fmt.Errorf("store: sealing task passwords: %w", err)
 	}
 	// A failed rebuild leaves zeroed space behind, not the passwords.
-	if _, err := conn.ExecContext(ctx, `VACUUM`); err != nil {
+	if err := rebuild(ctx, conn); err != nil {
 		log.Printf("store: the file could not be rebuilt after sealing the task passwords: %v", err)
 	}
 	log.Printf("store: sealed the passwords of %d task(s) with the encryption key", len(plain))
