@@ -77,6 +77,11 @@
   <content_rating type="oars-1.1"/>
 
   <releases>
+    <release version="3.2.3" date="2026-12-23">
+      <description>
+        <p>Your password can be changed at any time, even with the sign-in switched off.</p>
+      </description>
+    </release>
     <release version="3.2.2" date="2026-12-23">
       <description>
         <p>Downloads from archive.org with your own login again and opens an item into its files. An idle KnightLoader leaves the CPU alone, where it could keep several cores busy before.</p>

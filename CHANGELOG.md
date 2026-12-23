@@ -36,6 +36,18 @@ release is a fixed download. Once a release is out and is the newest one,
 `stores.yml` sends the extension to the Chrome Web Store, Edge Add-ons and
 Firefox Add-ons and the app to Google Play, each only when it changed.
 
+## [3.2.3] - 2026-12-23
+
+You can change your password again, even with the sign-in switched off.
+
+### Improved
+
+- **Fresh building blocks.** ParleyPort 1.6.2.
+
+### Fixed
+
+- **The password card stays when the sign-in is off.** Settings, Security used to hide it until you turned the sign-in back on, although your password also encrypts your data. You find it there at any time, and changing it takes the current password.
+
 ## [3.2.2] - 2026-12-23
 
 Your fans can calm down, and archive.org is back with a login of its own.
