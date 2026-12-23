@@ -128,7 +128,7 @@ func registerFiles(reg *Registry, a *app.App) {
 			if v, ok := signin.From(r.Context()); ok && v.Session() != "" {
 				by = sessionTicket + v.Session()
 			}
-			path := "/api/tasks/" + id + "/file?ticket=" + playTicket(id, file, by, signInEpoch(a), time.Now().Add(playTicketTTL))
+			path := "/api/tasks/" + id + "/file?ticket=" + playTicket(id, file, by, time.Now().Add(playTicketTTL))
 			if file != "" {
 				path += "&file=" + file
 			}
@@ -271,20 +271,19 @@ const memberTicket = "member-"
 const sessionTicket = "session-"
 
 // playTicket is the credential in a play link: when it runs out, who asked for
-// it (an API token, a member of the group, or empty for a session), and a MAC
-// over both, the task, the link's ?file (empty for the task's own file) and
-// the session epoch. A lost phone's links then end with its token or with its
-// removal from the group, or when every session is signed out.
-func playTicket(id, file, by string, epoch uint64, until time.Time) string {
+// it (an API token, a member of the group, a session, or empty where nobody has
+// to sign in), and a MAC over both, the task and the link's ?file, which is
+// empty for the task's own file.
+func playTicket(id, file, by string, until time.Time) string {
 	exp := strconv.FormatInt(until.Unix(), 36)
 	mac := hmac.New(sha256.New, playKey())
-	mac.Write([]byte(id + "\x00" + file + "\x00" + by + "\x00" + strconv.FormatUint(epoch, 10) + "\x00" + exp))
+	mac.Write([]byte(id + "\x00" + file + "\x00" + by + "\x00" + exp))
 	return exp + "." + by + "." + base64.RawURLEncoding.EncodeToString(mac.Sum(nil))
 }
 
 // playTicketOpens reports whether r reads a task's file with a play link for
-// that task and that file that has not run out, from a token that still
-// exists. It opens that route and nothing else.
+// that task and that file that has not run out and whose maker would still be
+// let in. It opens that route and nothing else.
 func playTicketOpens(a *app.App, r *http.Request) bool {
 	if r.Method != http.MethodGet && r.Method != http.MethodHead {
 		return false
@@ -319,10 +318,14 @@ func playTicketOpens(a *app.App, r *http.Request) bool {
 		if !a.SignIn.Alive(r.Context(), session) {
 			return false
 		}
-	} else if by != "" && !tokenIDCounts(a, by) {
+	} else if by == "" {
+		if asksSignIn(a) {
+			return false
+		}
+	} else if !tokenIDCounts(a, by) {
 		return false
 	}
-	return hmac.Equal([]byte(ticket), []byte(playTicket(id, q.Get("file"), by, signInEpoch(a), time.Unix(until, 0))))
+	return hmac.Equal([]byte(ticket), []byte(playTicket(id, q.Get("file"), by, time.Unix(until, 0))))
 }
 
 // inlineType is the Content-Type this route answers with and whether it goes
