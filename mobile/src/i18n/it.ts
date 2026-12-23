@@ -295,7 +295,7 @@ export const it: Dict = {
   'error.memberKeyChanged': 'L’istanza conosce questo dispositivo con un’altra chiave. Rimuovi lì il dispositivo in Impostazioni, Associazione, poi associalo di nuovo con le dodici parole.',
   'error.memberUnsigned': 'Questo dispositivo non è riuscito a firmare la propria richiesta, e ogni istanza del gruppo lo richiede. Aggiorna l’app, poi riprova.',
   'error.groupReset': 'Questa istanza è stata reimpostata. Associa di nuovo l’app con le sue nuove dodici parole, che trovi lì in Impostazioni, Associazione.',
-  'error.desktopLocked': "L'app desktop è bloccata. Sbloccala al computer con la password principale.",
+  'error.desktopLocked': 'L’app desktop è bloccata. Sbloccala al computer con la sua password.',
   'error.memberBusy': 'Questo dispositivo ha troppe richieste in attesa sull’istanza. Riprova tra un momento.',
   'error.groupFull': 'Il gruppo ha già tutti i dispositivi che può accogliere. Rimuovine uno in Impostazioni, Associazione su un’istanza, poi riprova.',
   'error.groupJoinsBusy': 'Troppi nuovi dispositivi sono entrati nel gruppo nell’ultima ora. Riprova più tardi.',

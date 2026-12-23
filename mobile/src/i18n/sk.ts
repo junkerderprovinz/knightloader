@@ -295,7 +295,7 @@ export const sk: Dict = {
   'error.memberKeyChanged': 'Inštancia pozná toto zariadenie pod iným kľúčom. Odstráň tam zariadenie v Nastavenia, Párovanie a spáruj ho znova pomocou dvanástich slov.',
   'error.memberUnsigned': 'Toto zariadenie nedokázalo podpísať svoju požiadavku a každá inštancia v skupine to vyžaduje. Aktualizuj aplikáciu a skús to znova.',
   'error.groupReset': 'Táto inštancia bola resetovaná. Spáruj aplikáciu znova s jej novými dvanástimi slovami, ktoré nájdeš tam v Nastavenia, Párovanie.',
-  'error.desktopLocked': 'Desktopová aplikácia je zamknutá. Odomknite ju pri počítači hlavným heslom.',
+  'error.desktopLocked': 'Desktopová aplikácia je zamknutá. Odomkni ju pri počítači jej heslom.',
   'error.memberBusy': 'Toto zariadenie má na inštancii priveľa čakajúcich požiadaviek. Skús to o chvíľu znova.',
   'error.groupFull': 'Skupina už má toľko zariadení, koľko pojme. Odstráň jedno v Nastavenia, Párovanie na niektorej inštancii a skús to znova.',
   'error.groupJoinsBusy': 'Za poslednú hodinu sa ku skupine pripojilo priveľa nových zariadení. Skús to neskôr.',

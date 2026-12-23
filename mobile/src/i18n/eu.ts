@@ -295,7 +295,7 @@ export const eu: Dict = {
   'error.memberKeyChanged': 'Instantziak beste gako batekin ezagutzen du gailu hau. Kendu gailua han, Ezarpenak, Parekatzea atalean, eta parekatu berriro hamabi hitzekin.',
   'error.memberUnsigned': 'Gailu honek ezin izan du bere eskaera sinatu, eta taldeko instantzia guztiek hori eskatzen dute. Eguneratu aplikazioa eta saiatu berriro.',
   'error.groupReset': 'Instantzia hau berrezarri da. Parekatu aplikazioa berriro bere hamabi hitz berriekin, han aurkituko dituzu Ezarpenak, Parekatzea atalean.',
-  'error.desktopLocked': 'Mahaigaineko aplikazioa blokeatuta dago. Desblokeatu ordenagailuan pasahitz nagusiarekin.',
+  'error.desktopLocked': 'Mahaigaineko aplikazioa blokeatuta dago. Desblokeatu ordenagailuan bere pasahitzarekin.',
   'error.memberBusy': 'Gailu honek eskaera gehiegi ditu instantzian zain. Saiatu berriro une batean.',
   'error.groupFull': 'Taldeak jada har ditzakeen gailu guztiak ditu. Kendu bat instantzia batean, Ezarpenak, Parekatzea atalean, eta saiatu berriro.',
   'error.groupJoinsBusy': 'Azken orduan gailu berri gehiegi batu dira taldera. Saiatu berriro geroago.',

@@ -295,7 +295,7 @@ export const pt: Dict = {
   'error.memberKeyChanged': 'A instância conhece este dispositivo por outra chave. Remove lá o dispositivo em Definições, Emparelhamento e emparelha-o de novo com as doze palavras.',
   'error.memberUnsigned': 'Este dispositivo não conseguiu assinar o seu pedido, e todas as instâncias do grupo exigem isso. Atualiza a app e tenta de novo.',
   'error.groupReset': 'Esta instância foi reposta. Emparelha a app de novo com as suas novas doze palavras, que encontras lá em Definições, Emparelhamento.',
-  'error.desktopLocked': 'A aplicação de ambiente de trabalho está bloqueada. Desbloqueie-a no computador com a palavra-passe mestra.',
+  'error.desktopLocked': 'A aplicação de ambiente de trabalho está bloqueada. Desbloqueia-a no computador com a palavra-passe dela.',
   'error.memberBusy': 'Este dispositivo tem demasiados pedidos à espera na instância. Tenta de novo daqui a pouco.',
   'error.groupFull': 'O grupo já tem tantos dispositivos quanto consegue ter. Remove um em Definições, Emparelhamento numa instância e tenta de novo.',
   'error.groupJoinsBusy': 'Demasiados dispositivos novos entraram no grupo na última hora. Tenta de novo mais tarde.',

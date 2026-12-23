@@ -295,7 +295,7 @@ export const no: Dict = {
   'error.memberKeyChanged': 'Instansen kjenner denne enheten under en annen nøkkel. Fjern enheten der under Innstillinger, Paring, og par den på nytt med de tolv ordene.',
   'error.memberUnsigned': 'Denne enheten kunne ikke signere forespørselen sin, og alle instanser i gruppen krever det. Oppdater appen og prøv igjen.',
   'error.groupReset': 'Denne instansen ble tilbakestilt. Par appen på nytt med de nye tolv ordene, som du finner der under Innstillinger, Paring.',
-  'error.desktopLocked': 'Skrivebordsappen er låst. Lås den opp ved datamaskinen med hovedpassordet.',
+  'error.desktopLocked': 'Skrivebordsappen er låst. Lås den opp ved datamaskinen med passordet til appen.',
   'error.memberBusy': 'Denne enheten har for mange forespørsler som venter på instansen. Prøv igjen om litt.',
   'error.groupFull': 'Gruppen har allerede så mange enheter som den har plass til. Fjern en under Innstillinger, Paring på en instans, og prøv igjen.',
   'error.groupJoinsBusy': 'For mange nye enheter ble med i gruppen den siste timen. Prøv igjen senere.',

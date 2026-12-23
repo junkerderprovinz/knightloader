@@ -295,7 +295,7 @@ export const pl: Dict = {
   'error.memberKeyChanged': 'Instancja zna to urządzenie pod innym kluczem. Usuń tam urządzenie w Ustawienia, Parowanie i sparuj je ponownie za pomocą dwunastu słów.',
   'error.memberUnsigned': 'To urządzenie nie mogło podpisać swojego żądania, a wymaga tego każda instancja w grupie. Zaktualizuj aplikację i spróbuj ponownie.',
   'error.groupReset': 'Ta instancja została zresetowana. Sparuj aplikację ponownie za pomocą jej nowych dwunastu słów, które znajdziesz tam w Ustawienia, Parowanie.',
-  'error.desktopLocked': 'Aplikacja na komputer jest zablokowana. Odblokuj ją przy komputerze hasłem głównym.',
+  'error.desktopLocked': 'Aplikacja na komputer jest zablokowana. Odblokuj ją przy komputerze jej hasłem.',
   'error.memberBusy': 'To urządzenie ma zbyt wiele żądań czekających na instancji. Spróbuj ponownie za chwilę.',
   'error.groupFull': 'Grupa ma już tyle urządzeń, ile może pomieścić. Usuń jedno w Ustawienia, Parowanie na którejś instancji i spróbuj ponownie.',
   'error.groupJoinsBusy': 'W ciągu ostatniej godziny do grupy dołączyło zbyt wiele nowych urządzeń. Spróbuj ponownie później.',

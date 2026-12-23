@@ -295,7 +295,7 @@ export const fr: Dict = {
   'error.memberKeyChanged': 'L’instance connaît cet appareil sous une autre clé. Supprimez l’appareil là-bas dans Paramètres, Appairage, puis appairez-le à nouveau avec les douze mots.',
   'error.memberUnsigned': 'Cet appareil n’a pas pu signer sa requête, et chaque instance du groupe l’exige. Mettez l’application à jour, puis réessayez.',
   'error.groupReset': 'Cette instance a été réinitialisée. Appairez à nouveau l’application avec ses douze nouveaux mots, que vous trouverez là-bas dans Paramètres, Appairage.',
-  'error.desktopLocked': "L'application de bureau est verrouillée. Déverrouillez-la sur l'ordinateur avec le mot de passe principal.",
+  'error.desktopLocked': 'L’application de bureau est verrouillée. Déverrouille-la sur l’ordinateur avec son mot de passe.',
   'error.memberBusy': 'Cet appareil a trop de requêtes en attente sur l’instance. Réessayez dans un instant.',
   'error.groupFull': 'Le groupe compte déjà autant d’appareils qu’il peut en accueillir. Supprimez-en un dans Paramètres, Appairage sur une instance, puis réessayez.',
   'error.groupJoinsBusy': 'Trop de nouveaux appareils ont rejoint le groupe au cours de la dernière heure. Réessayez plus tard.',

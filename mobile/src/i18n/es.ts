@@ -295,7 +295,7 @@ export const es: Dict = {
   'error.memberKeyChanged': 'La instancia conoce este dispositivo con otra clave. Quita el dispositivo allí en Ajustes, Emparejamiento y vuelve a emparejarlo con las doce palabras.',
   'error.memberUnsigned': 'Este dispositivo no pudo firmar su solicitud, y todas las instancias del grupo lo exigen. Actualiza la app y vuelve a intentarlo.',
   'error.groupReset': 'Esta instancia se restableció. Vuelve a emparejar la app con sus nuevas doce palabras, que encontrarás allí en Ajustes, Emparejamiento.',
-  'error.desktopLocked': 'La aplicación de escritorio está bloqueada. Desbloquéala en el equipo con la contraseña maestra.',
+  'error.desktopLocked': 'La aplicación de escritorio está bloqueada. Desbloquéala en el equipo con su contraseña.',
   'error.memberBusy': 'Este dispositivo tiene demasiadas solicitudes esperando en la instancia. Vuelve a intentarlo en un momento.',
   'error.groupFull': 'El grupo ya tiene todos los dispositivos que admite. Quita uno en Ajustes, Emparejamiento de una instancia y vuelve a intentarlo.',
   'error.groupJoinsBusy': 'Demasiados dispositivos nuevos se unieron al grupo en la última hora. Vuelve a intentarlo más tarde.',

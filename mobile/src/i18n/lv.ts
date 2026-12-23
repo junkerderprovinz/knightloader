@@ -295,7 +295,7 @@ export const lv: Dict = {
   'error.memberKeyChanged': 'Instance šo ierīci pazīst ar citu atslēgu. Noņem tur ierīci sadaļā Iestatījumi, Pārošana un savieno to vēlreiz ar divpadsmit vārdiem.',
   'error.memberUnsigned': 'Šī ierīce nevarēja parakstīt savu pieprasījumu, un to prasa katra grupas instance. Atjaunini lietotni un mēģini vēlreiz.',
   'error.groupReset': 'Šī instance tika atiestatīta. Savieno lietotni vēlreiz ar tās jaunajiem divpadsmit vārdiem, ko atradīsi tur sadaļā Iestatījumi, Pārošana.',
-  'error.desktopLocked': 'Darbvirsmas lietotne ir bloķēta. Atbloķējiet to pie datora ar galveno paroli.',
+  'error.desktopLocked': 'Darbvirsmas lietotne ir bloķēta. Atbloķē to pie datora ar tās paroli.',
   'error.memberBusy': 'Šai ierīcei instancē gaida pārāk daudz pieprasījumu. Mēģini vēlreiz pēc brīža.',
   'error.groupFull': 'Grupā jau ir tik daudz ierīču, cik tajā ietilpst. Noņem vienu sadaļā Iestatījumi, Pārošana kādā instancē un mēģini vēlreiz.',
   'error.groupJoinsBusy': 'Pēdējās stundas laikā grupai pievienojās pārāk daudz jaunu ierīču. Mēģini vēlāk.',

@@ -295,7 +295,7 @@ export const hu: Dict = {
   'error.memberKeyChanged': 'A példány más kulccsal ismeri ezt az eszközt. Távolítsd el ott az eszközt a Beállítások, Párosítás alatt, majd párosítsd újra a tizenkét szóval.',
   'error.memberUnsigned': 'Ez az eszköz nem tudta aláírni a kérését, és a csoport minden példánya ezt megköveteli. Frissítsd az alkalmazást, aztán próbáld újra.',
   'error.groupReset': 'Ezt a példányt visszaállították. Párosítsd újra az alkalmazást az új tizenkét szavával, amelyeket ott találsz a Beállítások, Párosítás alatt.',
-  'error.desktopLocked': 'Az asztali alkalmazás zárolva van. Oldd fel a számítógépnél a mesterjelszóval.',
+  'error.desktopLocked': 'Az asztali alkalmazás zárolva van. Oldd fel a számítógépnél a saját jelszavával.',
   'error.memberBusy': 'Ennek az eszköznek túl sok kérése vár a példányon. Próbáld újra egy kis idő múlva.',
   'error.groupFull': 'A csoportban már annyi eszköz van, amennyi elfér. Távolíts el egyet valamelyik példányon a Beállítások, Párosítás alatt, majd próbáld újra.',
   'error.groupJoinsBusy': 'Az elmúlt órában túl sok új eszköz csatlakozott a csoporthoz. Próbáld újra később.',

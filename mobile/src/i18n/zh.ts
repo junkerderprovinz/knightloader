@@ -294,7 +294,7 @@ export const zh: Dict = {
   'error.memberKeyChanged': '实例以另一个密钥认识此设备。请在那里的“设置”、“配对”中移除该设备，再用十二个词重新配对。',
   'error.memberUnsigned': '此设备无法对请求签名，而组内每个实例都要求签名。请更新应用，然后重试。',
   'error.groupReset': '此实例已重置。请用它新的十二个词重新配对应用，你可以在那里的“设置”、“配对”中找到这些词。',
-  'error.desktopLocked': '桌面应用已锁定。请在电脑上用主密码解锁。',
+  'error.desktopLocked': '桌面应用已锁定。请在电脑上用它的密码解锁。',
   'error.memberBusy': '此设备在实例上等待的请求太多。请稍后再试。',
   'error.groupFull': '组内设备已达上限。请在某个实例的“设置”、“配对”中移除一台，然后再试。',
   'error.groupJoinsBusy': '过去一小时内加入组的新设备太多。请稍后再试。',

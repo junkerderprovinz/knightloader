@@ -295,7 +295,7 @@ export const da: Dict = {
   'error.memberKeyChanged': 'Instansen kender denne enhed under en anden nøgle. Fjern enheden der under Indstillinger, Parring, og par den igen med de tolv ord.',
   'error.memberUnsigned': 'Denne enhed kunne ikke signere sin forespørgsel, og det kræver alle instanser i gruppen. Opdater appen, og prøv igen.',
   'error.groupReset': 'Denne instans blev nulstillet. Par appen igen med dens nye tolv ord, som du finder der under Indstillinger, Parring.',
-  'error.desktopLocked': 'Skrivebordsappen er låst. Lås den op ved computeren med hovedadgangskoden.',
+  'error.desktopLocked': 'Skrivebordsappen er låst. Lås den op ved computeren med dens adgangskode.',
   'error.memberBusy': 'Denne enhed har for mange forespørgsler, der venter på instansen. Prøv igen om lidt.',
   'error.groupFull': 'Gruppen har allerede så mange enheder, som den kan rumme. Fjern en under Indstillinger, Parring på en instans, og prøv igen.',
   'error.groupJoinsBusy': 'For mange nye enheder kom med i gruppen inden for den seneste time. Prøv igen senere.',

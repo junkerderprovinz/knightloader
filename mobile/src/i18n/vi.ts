@@ -295,7 +295,7 @@ export const vi: Dict = {
   'error.memberKeyChanged': 'Phiên bản nhận biết thiết bị này bằng một khóa khác. Hãy gỡ thiết bị ở đó tại Cài đặt, Ghép nối rồi ghép nối lại bằng mười hai từ.',
   'error.memberUnsigned': 'Thiết bị này không thể ký yêu cầu của mình, và mọi phiên bản trong nhóm đều đòi hỏi điều đó. Hãy cập nhật ứng dụng rồi thử lại.',
   'error.groupReset': 'Phiên bản này đã được đặt lại. Hãy ghép nối lại ứng dụng bằng mười hai từ mới của phiên bản, bạn sẽ thấy chúng ở đó tại Cài đặt, Ghép nối.',
-  'error.desktopLocked': 'Ứng dụng máy tính đang bị khóa. Hãy mở khóa tại máy tính bằng mật khẩu chính.',
+  'error.desktopLocked': 'Ứng dụng máy tính đang bị khóa. Hãy mở khóa tại máy tính bằng mật khẩu của ứng dụng.',
   'error.memberBusy': 'Thiết bị này có quá nhiều yêu cầu đang chờ trên phiên bản. Hãy thử lại sau giây lát.',
   'error.groupFull': 'Nhóm đã có đủ số thiết bị tối đa. Hãy gỡ một thiết bị tại Cài đặt, Ghép nối trên một phiên bản rồi thử lại.',
   'error.groupJoinsBusy': 'Có quá nhiều thiết bị mới tham gia nhóm trong giờ qua. Hãy thử lại sau.',

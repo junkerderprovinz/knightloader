@@ -295,7 +295,7 @@ export const lt: Dict = {
   'error.memberKeyChanged': 'Egzempliorius šį įrenginį pažįsta kitu raktu. Pašalink ten įrenginį skiltyje Nustatymai, Susiejimas ir susiek jį iš naujo dvylika žodžių.',
   'error.memberUnsigned': 'Šis įrenginys negalėjo pasirašyti savo užklausos, o to reikalauja kiekvienas grupės egzempliorius. Atnaujink programėlę ir bandyk dar kartą.',
   'error.groupReset': 'Šis egzempliorius buvo atkurtas. Susiek programėlę iš naujo su jo dvylika naujų žodžių, kuriuos rasi ten skiltyje Nustatymai, Susiejimas.',
-  'error.desktopLocked': 'Darbalaukio programa užrakinta. Atrakinkite ją kompiuteryje pagrindiniu slaptažodžiu.',
+  'error.desktopLocked': 'Darbalaukio programa užrakinta. Atrakink ją kompiuteryje jos slaptažodžiu.',
   'error.memberBusy': 'Šis įrenginys turi per daug egzemplioriuje laukiančių užklausų. Bandyk dar kartą po akimirkos.',
   'error.groupFull': 'Grupėje jau tiek įrenginių, kiek telpa. Pašalink vieną skiltyje Nustatymai, Susiejimas kuriame nors egzemplioriuje ir bandyk dar kartą.',
   'error.groupJoinsBusy': 'Per paskutinę valandą prie grupės prisijungė per daug naujų įrenginių. Bandyk vėliau.',

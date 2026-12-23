@@ -295,7 +295,7 @@ export const is: Dict = {
   'error.memberKeyChanged': 'Tilvikið þekkir þetta tæki undir öðrum lykli. Fjarlægðu tækið þar undir Stillingar, Pörun og paraðu það aftur með orðunum tólf.',
   'error.memberUnsigned': 'Þetta tæki gat ekki undirritað beiðni sína og öll tilvik í hópnum krefjast þess. Uppfærðu forritið og reyndu aftur.',
   'error.groupReset': 'Þetta tilvik var endurstillt. Paraðu forritið aftur með nýju orðunum tólf, sem þú finnur þar undir Stillingar, Pörun.',
-  'error.desktopLocked': 'Skjáborðsforritið er læst. Aflæstu því við tölvuna með aðallykilorðinu.',
+  'error.desktopLocked': 'Skjáborðsforritið er læst. Aflæstu því við tölvuna með lykilorði þess.',
   'error.memberBusy': 'Þetta tæki á of margar beiðnir sem bíða á tilvikinu. Reyndu aftur eftir smástund.',
   'error.groupFull': 'Hópurinn er þegar með eins mörg tæki og hann rúmar. Fjarlægðu eitt undir Stillingar, Pörun á einhverju tilviki og reyndu aftur.',
   'error.groupJoinsBusy': 'Of mörg ný tæki bættust í hópinn síðustu klukkustundina. Reyndu aftur síðar.',

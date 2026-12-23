@@ -295,7 +295,7 @@ export const et: Dict = {
   'error.memberKeyChanged': 'Eksemplar tunneb seda seadet teise võtmega. Eemalda seade seal jaotises Seaded, Sidumine ja seo see uuesti kaheteistkümne sõnaga.',
   'error.memberUnsigned': 'See seade ei saanud oma päringut allkirjastada ja seda nõuab iga grupi eksemplar. Uuenda rakendust ja proovi uuesti.',
   'error.groupReset': 'See eksemplar lähtestati. Seo rakendus uuesti selle uue kaheteistkümne sõnaga, mille leiad sealt jaotisest Seaded, Sidumine.',
-  'error.desktopLocked': 'Töölauarakendus on lukus. Ava see arvutis ülemparooliga.',
+  'error.desktopLocked': 'Töölauarakendus on lukus. Ava see arvutis rakenduse parooliga.',
   'error.memberBusy': 'Sellel seadmel on eksemplaris liiga palju ootel päringuid. Proovi hetke pärast uuesti.',
   'error.groupFull': 'Grupis on juba nii palju seadmeid, kui sinna mahub. Eemalda üks mõnes eksemplaris jaotises Seaded, Sidumine ja proovi uuesti.',
   'error.groupJoinsBusy': 'Viimase tunni jooksul liitus grupiga liiga palju uusi seadmeid. Proovi hiljem uuesti.',

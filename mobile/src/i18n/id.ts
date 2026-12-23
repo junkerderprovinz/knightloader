@@ -295,7 +295,7 @@ export const id: Dict = {
   'error.memberKeyChanged': 'Instans mengenal perangkat ini dengan kunci lain. Hapus perangkat di sana di Pengaturan, Pemasangan, lalu pasangkan lagi dengan dua belas kata.',
   'error.memberUnsigned': 'Perangkat ini tidak dapat menandatangani permintaannya, dan setiap instans dalam grup mewajibkannya. Perbarui aplikasi, lalu coba lagi.',
   'error.groupReset': 'Instans ini telah direset. Pasangkan aplikasi lagi dengan dua belas kata barunya, yang dapat Anda temukan di sana di Pengaturan, Pemasangan.',
-  'error.desktopLocked': 'Aplikasi desktop terkunci. Buka kuncinya di komputer dengan kata sandi utama.',
+  'error.desktopLocked': 'Aplikasi desktop terkunci. Buka kuncinya di komputer dengan kata sandinya.',
   'error.memberBusy': 'Perangkat ini punya terlalu banyak permintaan yang menunggu di instans. Coba lagi sebentar lagi.',
   'error.groupFull': 'Grup sudah berisi perangkat sebanyak yang bisa ditampung. Hapus satu di Pengaturan, Pemasangan pada sebuah instans, lalu coba lagi.',
   'error.groupJoinsBusy': 'Terlalu banyak perangkat baru bergabung ke grup dalam satu jam terakhir. Coba lagi nanti.',

@@ -295,7 +295,7 @@ export const tr: Dict = {
   'error.memberKeyChanged': 'Örnek bu cihazı başka bir anahtarla tanıyor. Cihazı oradaki Ayarlar, Eşleştirme altında kaldır ve on iki kelimeyle yeniden eşleştir.',
   'error.memberUnsigned': 'Bu cihaz isteğini imzalayamadı ve gruptaki her örnek bunu gerektiriyor. Uygulamayı güncelle, sonra yeniden dene.',
   'error.groupReset': 'Bu örnek sıfırlandı. Uygulamayı örneğin yeni on iki kelimesiyle yeniden eşleştir; kelimeleri orada Ayarlar, Eşleştirme altında bulursun.',
-  'error.desktopLocked': 'Masaüstü uygulaması kilitli. Kilidi bilgisayarda ana parolayla açın.',
+  'error.desktopLocked': 'Masaüstü uygulaması kilitli. Kilidi bilgisayarda uygulamanın parolasıyla aç.',
   'error.memberBusy': 'Bu cihazın örnekte bekleyen çok fazla isteği var. Birazdan yeniden dene.',
   'error.groupFull': 'Grup alabileceği kadar cihaza zaten sahip. Bir örnekte Ayarlar, Eşleştirme altında birini kaldır ve yeniden dene.',
   'error.groupJoinsBusy': 'Son bir saatte gruba çok fazla yeni cihaz katıldı. Daha sonra yeniden dene.',

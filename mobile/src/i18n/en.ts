@@ -351,7 +351,7 @@ export const en = {
   'error.memberKeyChanged': 'The instance knows this device by a different key. Remove the device there under Settings, Pairing, then pair it again with the twelve words.',
   'error.memberUnsigned': "This device couldn't sign its request, and every instance in the group requires that. Update the app, then try again.",
   'error.groupReset': "This instance was reset. Pair the app again with its new twelve words, which you'll find there under Settings, Pairing.",
-  'error.desktopLocked': 'The desktop app is locked. Unlock it at the computer with the master password.',
+  'error.desktopLocked': 'The desktop app is locked. Unlock it at the computer with its password.',
   'error.memberBusy': 'This device has too many requests waiting on the instance. Try again in a moment.',
   'error.groupFull': 'The group already has as many devices as it can hold. Remove one under Settings, Pairing on an instance, then try again.',
   'error.groupJoinsBusy': 'Too many new devices joined the group in the last hour. Try again later.',

@@ -295,7 +295,7 @@ export const cs: Dict = {
   'error.memberKeyChanged': 'Instance zná toto zařízení pod jiným klíčem. Odeber tam zařízení v Nastavení, Párování a spáruj ho znovu pomocí dvanácti slov.',
   'error.memberUnsigned': 'Toto zařízení nedokázalo podepsat svůj požadavek a každá instance ve skupině to vyžaduje. Aktualizuj aplikaci a zkus to znovu.',
   'error.groupReset': 'Tato instance byla resetována. Spáruj aplikaci znovu s jejími novými dvanácti slovy, najdeš je tam v Nastavení, Párování.',
-  'error.desktopLocked': 'Desktopová aplikace je zamčená. Odemkněte ji u počítače hlavním heslem.',
+  'error.desktopLocked': 'Desktopová aplikace je zamčená. Odemkni ji u počítače jejím heslem.',
   'error.memberBusy': 'Toto zařízení má na instanci příliš mnoho čekajících požadavků. Zkus to za chvíli znovu.',
   'error.groupFull': 'Skupina už má tolik zařízení, kolik pojme. Odeber jedno v Nastavení, Párování na některé instanci a zkus to znovu.',
   'error.groupJoinsBusy': 'Za poslední hodinu se ke skupině připojilo příliš mnoho nových zařízení. Zkus to později.',

@@ -295,7 +295,7 @@ export const gl: Dict = {
   'error.memberKeyChanged': 'A instancia coñece este dispositivo con outra chave. Elimina alí o dispositivo en Axustes, Emparellamento e volve emparellalo coas doce palabras.',
   'error.memberUnsigned': 'Este dispositivo non puido asinar a súa solicitude, e todas as instancias do grupo esíxeno. Actualiza a app e téntao de novo.',
   'error.groupReset': 'Esta instancia restableceuse. Volve emparellar a app coas súas novas doce palabras, que atoparás alí en Axustes, Emparellamento.',
-  'error.desktopLocked': 'A aplicación de escritorio está bloqueada. Desbloquéaa no ordenador co contrasinal mestre.',
+  'error.desktopLocked': 'A aplicación de escritorio está bloqueada. Desbloquéaa no ordenador co seu contrasinal.',
   'error.memberBusy': 'Este dispositivo ten demasiadas solicitudes agardando na instancia. Téntao de novo nun momento.',
   'error.groupFull': 'O grupo xa ten tantos dispositivos como admite. Elimina un en Axustes, Emparellamento nunha instancia e téntao de novo.',
   'error.groupJoinsBusy': 'Demasiados dispositivos novos uníronse ao grupo na última hora. Téntao de novo máis tarde.',

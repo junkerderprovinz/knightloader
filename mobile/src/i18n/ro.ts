@@ -295,7 +295,7 @@ export const ro: Dict = {
   'error.memberKeyChanged': 'Instanța cunoaște acest dispozitiv după altă cheie. Elimină acolo dispozitivul în Setări, Împerechere și împerechează-l din nou cu cele douăsprezece cuvinte.',
   'error.memberUnsigned': 'Acest dispozitiv nu a putut semna cererea sa, iar fiecare instanță din grup cere acest lucru. Actualizează aplicația și încearcă din nou.',
   'error.groupReset': 'Această instanță a fost resetată. Împerechează din nou aplicația cu cele douăsprezece cuvinte noi ale ei, pe care le găsești acolo în Setări, Împerechere.',
-  'error.desktopLocked': 'Aplicația desktop este blocată. Deblocheaz-o la computer cu parola principală.',
+  'error.desktopLocked': 'Aplicația desktop este blocată. Deblocheaz-o la computer cu parola ei.',
   'error.memberBusy': 'Acest dispozitiv are prea multe cereri care așteaptă pe instanță. Încearcă din nou peste câteva momente.',
   'error.groupFull': 'Grupul are deja atâtea dispozitive câte poate primi. Elimină unul în Setări, Împerechere pe o instanță și încearcă din nou.',
   'error.groupJoinsBusy': 'Prea multe dispozitive noi s-au alăturat grupului în ultima oră. Încearcă din nou mai târziu.',

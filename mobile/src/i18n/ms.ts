@@ -295,7 +295,7 @@ export const ms: Dict = {
   'error.memberKeyChanged': 'Instans mengenali peranti ini dengan kunci lain. Alih keluar peranti di sana di Tetapan, Gandingan, kemudian gandingkannya semula dengan dua belas perkataan itu.',
   'error.memberUnsigned': 'Peranti ini tidak dapat menandatangani permintaannya, dan setiap instans dalam kumpulan memerlukannya. Kemas kini apl, kemudian cuba lagi.',
   'error.groupReset': 'Instans ini telah ditetapkan semula. Gandingkan apl semula dengan dua belas perkataan barunya, yang anda boleh temui di sana di Tetapan, Gandingan.',
-  'error.desktopLocked': 'Aplikasi desktop berkunci. Buka kuncinya di komputer dengan kata laluan induk.',
+  'error.desktopLocked': 'Aplikasi desktop berkunci. Buka kuncinya di komputer dengan kata laluannya.',
   'error.memberBusy': 'Peranti ini mempunyai terlalu banyak permintaan yang menunggu pada instans. Cuba lagi sebentar nanti.',
   'error.groupFull': 'Kumpulan sudah mempunyai seberapa banyak peranti yang boleh dimuatkan. Alih keluar satu di Tetapan, Gandingan pada sebuah instans, kemudian cuba lagi.',
   'error.groupJoinsBusy': 'Terlalu banyak peranti baharu menyertai kumpulan dalam sejam yang lalu. Cuba lagi kemudian.',

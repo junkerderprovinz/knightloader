@@ -295,7 +295,7 @@ export const hr: Dict = {
   'error.memberKeyChanged': 'Instanca poznaje ovaj uređaj pod drugim ključem. Ukloni ondje uređaj pod Postavke, Uparivanje i ponovno ga upari s dvanaest riječi.',
   'error.memberUnsigned': 'Ovaj uređaj nije mogao potpisati svoj zahtjev, a to traži svaka instanca u grupi. Ažuriraj aplikaciju i pokušaj ponovno.',
   'error.groupReset': 'Ova instanca je resetirana. Ponovno upari aplikaciju s dvanaest novih riječi te instance, koje ćeš ondje naći pod Postavke, Uparivanje.',
-  'error.desktopLocked': 'Aplikacija za računalo je zaključana. Otključajte je na računalu glavnom lozinkom.',
+  'error.desktopLocked': 'Aplikacija za računalo je zaključana. Otključaj je na računalu njezinom lozinkom.',
   'error.memberBusy': 'Ovaj uređaj ima previše zahtjeva koji čekaju na instanci. Pokušaj ponovno za trenutak.',
   'error.groupFull': 'Grupa već ima onoliko uređaja koliko može primiti. Ukloni jedan pod Postavke, Uparivanje na nekoj instanci i pokušaj ponovno.',
   'error.groupJoinsBusy': 'U posljednjih sat vremena grupi se pridružilo previše novih uređaja. Pokušaj ponovno kasnije.',

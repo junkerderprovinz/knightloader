@@ -295,7 +295,7 @@ export const sv: Dict = {
   'error.memberKeyChanged': 'Instansen känner den här enheten under en annan nyckel. Ta bort enheten där under Inställningar, Parkoppling och parkoppla den igen med de tolv orden.',
   'error.memberUnsigned': 'Den här enheten kunde inte signera sin förfrågan, och varje instans i gruppen kräver det. Uppdatera appen och försök igen.',
   'error.groupReset': 'Den här instansen har återställts. Parkoppla appen igen med de nya tolv orden, som du hittar där under Inställningar, Parkoppling.',
-  'error.desktopLocked': 'Skrivbordsappen är låst. Lås upp den vid datorn med huvudlösenordet.',
+  'error.desktopLocked': 'Skrivbordsappen är låst. Lås upp den vid datorn med dess lösenord.',
   'error.memberBusy': 'Den här enheten har för många förfrågningar som väntar på instansen. Försök igen om en stund.',
   'error.groupFull': 'Gruppen har redan så många enheter som den rymmer. Ta bort en under Inställningar, Parkoppling på en instans och försök igen.',
   'error.groupJoinsBusy': 'För många nya enheter gick med i gruppen under den senaste timmen. Försök igen senare.',

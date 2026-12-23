@@ -295,7 +295,7 @@ export const sl: Dict = {
   'error.memberKeyChanged': 'Primerek pozna to napravo pod drugim ključem. Tam odstrani napravo pod Nastavitve, Seznanjanje in jo znova seznani z dvanajstimi besedami.',
   'error.memberUnsigned': 'Ta naprava ni mogla podpisati svoje zahteve, to pa zahteva vsak primerek v skupini. Posodobi aplikacijo in poskusi znova.',
   'error.groupReset': 'Ta primerek je bil ponastavljen. Aplikacijo znova seznani z njegovimi novimi dvanajstimi besedami, ki jih najdeš tam pod Nastavitve, Seznanjanje.',
-  'error.desktopLocked': 'Namizna aplikacija je zaklenjena. Odklenite jo pri računalniku z glavnim geslom.',
+  'error.desktopLocked': 'Namizna aplikacija je zaklenjena. Odkleni jo pri računalniku z njenim geslom.',
   'error.memberBusy': 'Ta naprava ima na primerku preveč čakajočih zahtev. Poskusi znova čez trenutek.',
   'error.groupFull': 'Skupina ima že toliko naprav, kot jih lahko sprejme. Odstrani eno pod Nastavitve, Seznanjanje na kakšnem primerku in poskusi znova.',
   'error.groupJoinsBusy': 'V zadnji uri se je skupini pridružilo preveč novih naprav. Poskusi znova pozneje.',

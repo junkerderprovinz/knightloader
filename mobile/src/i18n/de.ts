@@ -350,7 +350,7 @@ export const de: Dict = {
   'error.memberKeyChanged': 'Die Instanz kennt dieses Gerät unter einem anderen Schlüssel. Entfern das Gerät dort unter Einstellungen, Kopplung und kopple es mit den zwölf Wörtern neu.',
   'error.memberUnsigned': 'Dieses Gerät konnte seine Anfrage nicht signieren, und das verlangt jede Instanz der Gruppe. Aktualisier die App und versuch es dann noch einmal.',
   'error.groupReset': 'Diese Instanz wurde zurückgesetzt. Kopple die App mit ihren neuen zwölf Wörtern neu, du findest sie dort unter Einstellungen, Kopplung.',
-  'error.desktopLocked': 'Die Desktop-App ist gesperrt. Entsperre sie am Computer mit dem Masterpasswort.',
+  'error.desktopLocked': 'Die Desktop-App ist gesperrt. Entsperre sie am Computer mit ihrem Passwort.',
   'error.memberBusy': 'Von diesem Gerät warten zu viele Anfragen auf die Instanz. Versuch es gleich noch einmal.',
   'error.groupFull': 'Die Gruppe hat schon so viele Geräte, wie sie aufnehmen kann. Entfern auf einer Instanz unter Einstellungen, Kopplung eines und versuch es dann noch einmal.',
   'error.groupJoinsBusy': 'In der letzten Stunde sind zu viele neue Geräte der Gruppe beigetreten. Versuch es später noch einmal.',

@@ -295,7 +295,7 @@ export const ca: Dict = {
   'error.memberKeyChanged': 'La instància coneix aquest dispositiu amb una altra clau. Elimina-hi el dispositiu a Configuració, Aparellament i torna’l a aparellar amb les dotze paraules.',
   'error.memberUnsigned': 'Aquest dispositiu no ha pogut signar la seva sol·licitud, i totes les instàncies del grup ho exigeixen. Actualitza l’aplicació i torna-ho a provar.',
   'error.groupReset': 'Aquesta instància s’ha restablert. Torna a aparellar l’aplicació amb les seves dotze paraules noves, que hi trobaràs a Configuració, Aparellament.',
-  'error.desktopLocked': "L'aplicació d'escriptori està bloquejada. Desbloqueja-la a l'ordinador amb la contrasenya mestra.",
+  'error.desktopLocked': 'L’aplicació d’escriptori està bloquejada. Desbloqueja-la a l’ordinador amb la seva contrasenya.',
   'error.memberBusy': 'Aquest dispositiu té massa sol·licituds esperant a la instància. Torna-ho a provar d’aquí a un moment.',
   'error.groupFull': 'El grup ja té tants dispositius com admet. Elimina’n un a Configuració, Aparellament d’una instància i torna-ho a provar.',
   'error.groupJoinsBusy': 'Massa dispositius nous s’han unit al grup en l’última hora. Torna-ho a provar més tard.',

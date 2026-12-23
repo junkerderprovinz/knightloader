@@ -295,7 +295,7 @@ export const fi: Dict = {
   'error.memberKeyChanged': 'Instanssi tuntee tämän laitteen eri avaimella. Poista laite siellä kohdassa Asetukset, Pariliitos ja yhdistä se uudelleen kahdellatoista sanalla.',
   'error.memberUnsigned': 'Tämä laite ei voinut allekirjoittaa pyyntöään, ja jokainen ryhmän instanssi vaatii sen. Päivitä sovellus ja yritä uudelleen.',
   'error.groupReset': 'Tämä instanssi nollattiin. Yhdistä sovellus uudelleen sen uusilla kahdellatoista sanalla, jotka löydät sieltä kohdasta Asetukset, Pariliitos.',
-  'error.desktopLocked': 'Työpöytäsovellus on lukittu. Avaa lukitus tietokoneella pääsalasanalla.',
+  'error.desktopLocked': 'Työpöytäsovellus on lukittu. Avaa lukitus tietokoneella sovelluksen salasanalla.',
   'error.memberBusy': 'Tällä laitteella on liian monta pyyntöä odottamassa instanssissa. Yritä hetken päästä uudelleen.',
   'error.groupFull': 'Ryhmässä on jo niin monta laitetta kuin siihen mahtuu. Poista yksi kohdassa Asetukset, Pariliitos jossakin instanssissa ja yritä uudelleen.',
   'error.groupJoinsBusy': 'Ryhmään liittyi viimeisen tunnin aikana liian monta uutta laitetta. Yritä myöhemmin uudelleen.',
