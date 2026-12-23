@@ -146,11 +146,11 @@ export const SETTINGS_INDEX: Record<string, SettingsCard[]> = {
     {
       title: 'settings.downloads.limitsTitle',
       rows: [
-        { key: 'settings.maxConcurrent', hint: 'settings.maxConcurrentHint' },
+        { key: 'settings.maxConcurrent' },
         { key: 'settings.maxPerHost', hint: 'settings.maxPerHostHint' },
         { key: 'settings.chunks', hint: 'settings.chunksHint' },
         { key: 'settings.multiSource', hint: 'settings.multiSourceHint' },
-        { key: 'settings.globalSpeedLimit', hint: 'settings.speedHint' },
+        { key: 'settings.globalSpeedLimit' },
         { key: 'settings.maxRetries', hint: 'settings.maxRetriesHint' },
         { key: 'settings.resumeOnStart', hint: 'settings.resumeOnStartHint' },
         { key: 'settings.keepFinishedDays', hint: 'settings.keepFinishedDaysHint' },
@@ -299,9 +299,9 @@ export const SETTINGS_INDEX: Record<string, SettingsCard[]> = {
       title: 'settings.autoBackup.title',
       hint: 'settings.autoBackup.titleHint',
       rows: [
-        { key: 'settings.autoBackup.interval', hint: 'settings.autoBackup.intervalHint' },
-        { key: 'settings.backupCard.at', hint: 'settings.backupCard.atHint' },
-        { key: 'settings.backupCard.keep', hint: 'settings.autoBackup.keepHint' },
+        { key: 'settings.autoBackup.interval' },
+        { key: 'settings.backupCard.at' },
+        { key: 'settings.backupCard.keep' },
         { key: 'settings.backupCard.folder', hint: 'settings.autoBackup.whereHint' },
       ],
       // The sign-ins switch and the buttons, with no anchor of their own. The
@@ -333,8 +333,8 @@ export const SETTINGS_INDEX: Record<string, SettingsCard[]> = {
       rows: [
         { key: 'tray.startHidden', hint: 'settings.window.startHiddenHint' },
         { key: 'tray.closeToTray', hint: 'settings.window.closeToTrayHint' },
-        { key: 'tray.minimiseToTray', hint: 'settings.window.minimiseToTrayHint' },
-        { key: 'tray.captcha', hint: 'settings.window.captchaHint' },
+        { key: 'tray.minimiseToTray' },
+        { key: 'tray.captcha' },
         { key: 'settings.module.keepawake', hint: 'settings.downloads.keepAwakeHint' },
       ],
       body: [
@@ -354,7 +354,7 @@ export const SETTINGS_INDEX: Record<string, SettingsCard[]> = {
         { key: 'settings.theme', hint: 'settings.themeHint' },
         { key: 'settings.oled', hint: 'settings.oledHint' },
         { key: 'settings.toneStrength' },
-        { key: 'settings.shape', hint: 'settings.shapeHint' },
+        { key: 'settings.shape' },
         { key: 'settings.motion.title', hint: 'settings.motion.hint' },
         { key: 'settings.light.title', hint: 'settings.light.hint' },
         { key: 'settings.glyphs.title', hint: 'settings.glyphs.hint' },
@@ -380,8 +380,8 @@ export const SETTINGS_INDEX: Record<string, SettingsCard[]> = {
       title: 'settings.sidebar.title',
       rows: [
         { key: 'settings.sidebar.overview', hint: 'settings.sidebar.overviewHint' },
-        { key: 'settings.sidebar.accounts', hint: 'settings.sidebar.accountsHint' },
-        { key: 'settings.sidebar.instances', hint: 'settings.sidebar.instancesHint' },
+        { key: 'settings.sidebar.accounts' },
+        { key: 'settings.sidebar.instances' },
       ],
     },
     {
@@ -1114,7 +1114,7 @@ export const SETTINGS_INDEX: Record<string, SettingsCard[]> = {
         { key: 'settings.playback.pausedMinutes', hint: 'settings.playback.pausedMinutesHint' },
         { key: 'settings.playback.holdExtraction', hint: 'settings.playback.holdExtractionHint' },
       ],
-      also: ['settings.playback.add', 'settings.playback.kindHint', 'settings.playback.test', 'settings.playback.waive'],
+      also: ['settings.playback.add', 'settings.playback.test', 'settings.playback.waive'],
       body: ['settings.playback.empty', 'settings.playback.statusIdle'],
     },
     {

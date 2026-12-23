@@ -575,7 +575,7 @@ export function Look({ section = 'general' }: { section?: LookSection } = {}) {
           </SettingRow>
           {/* The leaf joins the shapes only while it has just been found or is
               in force. */}
-          <SettingRow label={t('settings.shape')} hint={t('settings.shapeHint')}>
+          <SettingRow label={t('settings.shape')}>
             <Tabs
               label={t('settings.shape')}
               variant="well"
@@ -777,7 +777,6 @@ export function Look({ section = 'general' }: { section?: LookSection } = {}) {
           <ToggleRow
             hue={1}
             label={t('settings.sidebar.accounts')}
-            hint={t('settings.sidebar.accountsHint')}
             checked={!cfg.hideAccountsFromSidebar}
             onChange={(v) => {
               patch({ hideAccountsFromSidebar: !v });
@@ -787,7 +786,6 @@ export function Look({ section = 'general' }: { section?: LookSection } = {}) {
           <ToggleRow
             hue={2}
             label={t('settings.sidebar.instances')}
-            hint={t('settings.sidebar.instancesHint')}
             checked={!cfg.hideInstancesFromSidebar}
             onChange={(v) => {
               patch({ hideInstancesFromSidebar: !v });

@@ -77,12 +77,11 @@ export function WindowCard({ hue }: { hue: number }) {
       <ToggleRow
         hue={2}
         label={t('tray.minimiseToTray')}
-        hint={t('settings.window.minimiseToTrayHint')}
         checked={prefs.onMinimize === 'tray'}
         disabled={noTray}
         onChange={(v) => void change({ onMinimize: v ? 'tray' : 'taskbar' })}
       />
-      <SettingRow control="long" label={t('tray.captcha')} hint={t('settings.window.captchaHint')}>
+      <SettingRow control="long" label={t('tray.captcha')}>
         <Dropdown
           label={t('tray.captcha')}
           value={prefs.raiseOnAttention}

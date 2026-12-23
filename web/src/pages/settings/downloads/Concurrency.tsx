@@ -14,7 +14,7 @@ interface CountProps {
 export function MaxConcurrentField({ value, onValue }: CountProps) {
   const { t } = useT();
   return (
-    <SettingRow control="short" label={t('settings.maxConcurrent')} hint={t('settings.maxConcurrentHint')}>
+    <SettingRow control="short" label={t('settings.maxConcurrent')}>
       <NumberInput value={value} min={1} max={64} onValue={onValue} />
     </SettingRow>
   );

@@ -224,7 +224,7 @@ export function words(t: Translate, lang: string) {
       },
       sessions: {
         title: tile('sessions.title'),
-        hint: tile('sessions.hint'),
+        hint: '',
         current: tile('sessions.current'),
         end: s('logout'),
         endOthers: tile('sessions.endOthers'),

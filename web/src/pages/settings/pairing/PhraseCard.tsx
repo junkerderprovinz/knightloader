@@ -103,7 +103,7 @@ function JoinWindow({
 }: {
   id: string;
   title: string;
-  hint: string;
+  hint?: string;
   label: string;
   tip: string;
   busy: boolean;
@@ -390,7 +390,6 @@ export function PhraseCard({
       <JoinWindow
         id="pairing-phrase"
         title={t('pairing.enter')}
-        hint={t('pairing.enterSub')}
         label={t('pairing.enterLabel')}
         tip={enterTip}
         busy={busy}

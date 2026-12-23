@@ -12,7 +12,7 @@ import { SettingRow } from '../controls';
 export function SpeedLimitField({ value, onValue }: { value: number; onValue: (bytes: number) => void }) {
   const { t } = useT();
   return (
-    <SettingRow control="short" label={t('settings.globalSpeedLimit')} hint={t('settings.speedHint')}>
+    <SettingRow control="short" label={t('settings.globalSpeedLimit')}>
       <span data-new="decimal-units" className="flex items-center gap-2">
         <span className="min-w-0 flex-1">
           <RateInput value={value} onValue={onValue} label={t('settings.globalSpeedLimit')} />

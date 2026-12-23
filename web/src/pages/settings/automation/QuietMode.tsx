@@ -495,7 +495,6 @@ function ServerWindow({
     return (
       <Modal
         title={t('settings.playback.add')}
-        hint={t('settings.playback.kindHint')}
         wide
         onClose={onClose}
         footer={
