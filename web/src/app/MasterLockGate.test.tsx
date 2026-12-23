@@ -3,7 +3,7 @@ import { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { ApiError } from '../lib/api';
+import { ApiError, refusal } from '../lib/api';
 import { I18nProvider } from '../lib/i18n';
 import { en } from '../lib/locales/en';
 import { MasterLockGate } from './MasterLockGate';
@@ -74,6 +74,21 @@ describe('MasterLockGate', () => {
     await draw();
     expect(host.textContent).not.toContain('the app');
     expect(host.textContent).toContain(en['unlock.title']);
+  });
+
+  it('locks once a refused call finds the window locked', async () => {
+    master.locked = false;
+    await draw();
+    master.locked = true;
+    await act(async () => void (await refusal(new Response('', { status: 423 }))));
+    expect(host.textContent).not.toContain('the app');
+  });
+
+  it('stays open when the refusal was not about the window', async () => {
+    master.locked = false;
+    await draw();
+    await act(async () => void (await refusal(new Response('', { status: 423 }))));
+    expect(host.textContent).toContain('the app');
   });
 
   it('says so when the password is wrong', async () => {

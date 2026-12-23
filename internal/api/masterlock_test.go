@@ -144,10 +144,11 @@ func TestAWaitingStartServesOnlyTheUnlock(t *testing.T) {
 	}
 	var secret string
 	h := LockedHandler(box.Unlock, func(s string) { secret = s })
-	var st masterStatus
-	w := serve(h, httptest.NewRequest(http.MethodGet, masterPath, nil))
-	if err := json.Unmarshal(w.Body.Bytes(), &st); err != nil || !st.Locked || !st.Set {
-		t.Fatalf("status = %s", w.Body)
+	if w := serve(h, httptest.NewRequest(http.MethodGet, masterPath, nil)); w.Code != http.StatusLocked || !strings.Contains(w.Body.String(), `"startLocked"`) {
+		t.Fatalf("the window's lock before the start = %d %s", w.Code, w.Body)
+	}
+	if w := serve(h, httptest.NewRequest(http.MethodGet, "/api/signin/v1/options", nil)); !strings.Contains(w.Body.String(), `"waitsFor":"key"`) {
+		t.Fatalf("sign-in options = %d %s", w.Code, w.Body)
 	}
 	if w := serve(h, httptest.NewRequest(http.MethodGet, "/api/settings", nil)); w.Code != http.StatusLocked {
 		t.Fatalf("GET /api/settings before the unlock = %d", w.Code)
@@ -155,10 +156,10 @@ func TestAWaitingStartServesOnlyTheUnlock(t *testing.T) {
 	if w := serve(h, httptest.NewRequest(http.MethodGet, "/", nil)); w.Code != http.StatusOK {
 		t.Fatalf("the interface before the unlock = %d", w.Code)
 	}
-	if w := serve(h, httptest.NewRequest(http.MethodPost, masterPath+"/unlock", strings.NewReader(`{"password":"wrong one"}`))); w.Code != http.StatusForbidden || secret != "" {
+	if w := serve(h, httptest.NewRequest(http.MethodPost, "/api/start-secret", strings.NewReader(`{"for":"key","secret":"wrong one"}`))); w.Code != http.StatusForbidden || secret != "" {
 		t.Fatalf("a wrong password = %d", w.Code)
 	}
-	if w := serve(h, httptest.NewRequest(http.MethodPost, masterPath+"/unlock", strings.NewReader(`{"password":"long enough"}`))); w.Code != http.StatusNoContent {
+	if w := serve(h, httptest.NewRequest(http.MethodPost, "/api/start-secret", strings.NewReader(`{"for":"key","secret":"long enough"}`))); w.Code != http.StatusOK {
 		t.Fatalf("the right password = %d %s", w.Code, w.Body)
 	}
 	if secret != "long enough" || box.Key().ID() != key.ID() {

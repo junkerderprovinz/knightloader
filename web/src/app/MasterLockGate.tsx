@@ -29,7 +29,12 @@ export function MasterLockGate({ children }: { children: ReactNode }) {
       if (locked) setGate('locked');
       else location.reload();
     });
-    const offRefusal = onDesktopLocked(() => setGate('locked'));
+    // Another instance and a start that waits for its key refuse with the same status.
+    const offRefusal = onDesktopLocked(() => {
+      void fetchMasterStatus().then((s) => {
+        if (s?.locked) setGate('locked');
+      });
+    });
     return () => {
       offEvent();
       offRefusal();

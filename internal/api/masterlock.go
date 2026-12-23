@@ -1,7 +1,6 @@
 package api
 
 import (
-	"log"
 	"net/http"
 	"strings"
 	"time"
@@ -77,10 +76,13 @@ func serveMaster(g *masterkey.Guard, tries *guesses, w http.ResponseWriter, r *h
 			return
 		}
 		fits, err := tries.try(func() (bool, error) { return g.Unlock(body.Password) == nil, nil })
-		if !answerMaster(w, fits, err) {
-			return
+		switch {
+		case refuseGuess(w, err):
+		case !fits:
+			writeRefusal(w, http.StatusForbidden, "masterWrong", "the password is not right", nil)
+		default:
+			w.WriteHeader(http.StatusNoContent)
 		}
-		w.WriteHeader(http.StatusNoContent)
 	case g.Locked():
 		refuseDesktopLocked(w)
 	case sub == "/lock" && r.Method == http.MethodPost:
@@ -104,18 +106,4 @@ func serveMaster(g *masterkey.Guard, tries *guesses, w http.ResponseWriter, r *h
 	default:
 		http.NotFound(w, r)
 	}
-}
-
-// answerMaster refuses a password that did not fit or could not be tried, and
-// reports whether it did.
-func answerMaster(w http.ResponseWriter, fits bool, err error) bool {
-	switch {
-	case refuseGuess(w, err):
-	case err != nil:
-		log.Printf("desktop password: %v", err)
-		writeRefusal(w, http.StatusInternalServerError, "masterFailed", err.Error(), nil)
-	case !fits:
-		writeRefusal(w, http.StatusForbidden, "masterWrong", "the password is not right", nil)
-	}
-	return fits
 }

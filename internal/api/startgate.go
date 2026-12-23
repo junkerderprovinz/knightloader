@@ -21,10 +21,8 @@ const startFor = "key"
 type StartGate struct {
 	unlock func(secret string) error
 	// page is the interface, which asks for the secret.
-	page http.Handler
-	// desktop is set for the window, whose clients know another code.
-	desktop bool
-	tries   guesses
+	page  http.Handler
+	tries guesses
 
 	waiting http.Handler
 	app     atomic.Pointer[http.Handler]
@@ -32,7 +30,7 @@ type StartGate struct {
 	opened  chan struct{}
 }
 
-// NewStartGate is the gate of a server. unlock opens the key with a secret,
+// NewStartGate is the gate of a start. unlock opens the key with a secret,
 // and answers sealedkey.ErrWrong for one that does not fit.
 func NewStartGate(unlock func(secret string) error) *StartGate {
 	g := &StartGate{unlock: unlock, page: spaHandler(), opened: make(chan struct{})}
@@ -43,15 +41,13 @@ func NewStartGate(unlock func(secret string) error) *StartGate {
 // LockedHandler serves a desktop start that waits for the password. opened
 // runs once the key is open.
 func LockedHandler(unlock func(secret string) error, opened func(secret string)) http.Handler {
-	g := NewStartGate(func(secret string) error {
+	return NewStartGate(func(secret string) error {
 		err := unlock(secret)
 		if err == nil {
 			opened(secret)
 		}
 		return err
 	})
-	g.desktop = true
-	return g
 }
 
 // Unlocked is closed once the key is open.
@@ -109,15 +105,7 @@ func (g *StartGate) wait(w http.ResponseWriter, r *http.Request) {
 		})
 	case path == "/api/start-secret" && r.Method == http.MethodPost:
 		g.take(w, r)
-	case g.desktop && path == masterPath && get:
-		writeJSON(w, masterStatus{Available: true, Set: true, Locked: true})
-	case g.desktop && path == masterPath+"/unlock" && r.Method == http.MethodPost:
-		g.takeMaster(w, r)
 	case strings.HasPrefix(path, "/api/") || strings.HasPrefix(path, "/signin/") || path == "/mcp":
-		if g.desktop {
-			refuseDesktopLocked(w)
-			return
-		}
 		writeRefusal(w, http.StatusLocked, "startLocked", "KnightLoader waits for its password before it starts", nil)
 	default:
 		g.page.ServeHTTP(w, r)
@@ -147,18 +135,5 @@ func (g *StartGate) take(w http.ResponseWriter, r *http.Request) {
 		writeRefusal(w, http.StatusForbidden, "startSecret", "that is neither the password nor a recovery code", nil)
 	default:
 		writeJSON(w, struct{}{})
-	}
-}
-
-func (g *StartGate) takeMaster(w http.ResponseWriter, r *http.Request) {
-	var body struct {
-		Password string `json:"password"`
-	}
-	if !decodeJSONUpTo(w, r, &body, 4<<10) {
-		return
-	}
-	fits, err := g.try(body.Password)
-	if answerMaster(w, fits, err) {
-		w.WriteHeader(http.StatusNoContent)
 	}
 }
