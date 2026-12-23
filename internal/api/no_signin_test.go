@@ -80,6 +80,29 @@ func TestWithTheSignInOffWhatLastsStillAsksForThePassword(t *testing.T) {
 	}
 }
 
+func TestWithTheSignInOffWhoeverKnowsThePasswordChangesIt(t *testing.T) {
+	srv, a, box := boxedServer(t)
+	relayOff(t, a)
+	signInOff(t, a, openerPassword)
+	c := &http.Client{Transport: samePage{}}
+	path := srv.URL + "/api/signin/v1/me/password"
+	if code, _, body := sendJSON(t, c, http.MethodPut, path, map[string]string{"current": "a guess", "next": memberPassword}); code != http.StatusUnauthorized || !strings.Contains(string(body), "wrongPassword") {
+		t.Errorf("with a wrong password = %d %s", code, body)
+	}
+	if code, _, body := sendJSON(t, c, http.MethodPut, path, map[string]string{"current": openerPassword, "next": memberPassword}); code != http.StatusOK {
+		t.Fatalf("with the password = %d %s", code, body)
+	}
+	if !a.SignIn.NoSignIn() {
+		t.Error("the change turns the sign-in on")
+	}
+	if s := box.State(); s.Readable || !s.Recoverable {
+		t.Errorf("after the change the key is kept as %+v", s)
+	}
+	if code, _, body := sendJSON(t, c, http.MethodPost, srv.URL+"/api/key/codes", map[string]string{"password": memberPassword}); code != http.StatusOK {
+		t.Errorf("codes with the new password = %d %s", code, body)
+	}
+}
+
 func TestAnybodyTurnsTheSignInOnAgain(t *testing.T) {
 	srv, a, _ := boxedServer(t)
 	relayOff(t, a)

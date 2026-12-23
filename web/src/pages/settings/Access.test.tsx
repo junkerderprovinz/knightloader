@@ -128,11 +128,12 @@ describe('Access', () => {
     expect(host.querySelector('[data-signin-card="services"]')?.textContent).toContain('Pocket ID');
   });
 
-  it('leaves only the switch and the encryption while the sign-in is off', async () => {
+  it('keeps the password beside the switch and the encryption while the sign-in is off', async () => {
     me = { ...ME, via: 'noSignIn', password: true };
     key = { ...KEY, sealed: true, readable: false, codes: 5, password: true };
     await render({ behindProxy: false });
-    expect(cards()).toEqual(['signIn', 'encryption']);
+    expect(cards()).toEqual(['password', 'signIn', 'encryption']);
+    expect(host.querySelector('[data-signin-tile="edit-password"]')).not.toBeNull();
   });
 
   it('shows new recovery codes once', async () => {

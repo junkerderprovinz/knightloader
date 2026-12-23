@@ -44,7 +44,8 @@ export function Access() {
  * Passwords holds what lets somebody in and what the password encrypts. The
  * desktop app has a password of its own in place of the sign-in, which shows
  * there only while an older password still closes it. With the sign-in turned
- * off nobody may change the ways in, so only its switch is left.
+ * off the other ways in wait for it, and the password stays, since it also
+ * encrypts the data.
  */
 function Passwords() {
   const { t, lang } = useT();
@@ -99,7 +100,7 @@ function Passwords() {
   }
   return (
     <div className={TILE}>
-      {!signedOff && tile(['password'], 0)}
+      {tile(['password'], 0)}
       {via !== 'open' && <div data-new="sign-in-switch">{tile(['signIn'], 1)}</div>}
       {appKey && encryption(<Encryption appKey={appKey} hueIndex={2} signedOff={signedOff} {...card} />)}
       {!signedOff && tile(waysIn, 3, arrived)}
