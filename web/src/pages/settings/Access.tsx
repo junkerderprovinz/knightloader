@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { Navigate, useLocation } from 'react-router-dom';
 import { SignInTile } from '@glimstone/react';
 import { SIGN_IN_TILE_CARDS, takeSignInCode, type SignInTileCard, type SignInVia, type ToastSeverity } from '@glimstone/core';
@@ -71,13 +71,19 @@ function Passwords() {
     />
   );
   const card = { onKey: setAppKey, notify };
+  // Two changes share the card. The wrappers are boxes, since a dot needs one to stand on.
+  const encryption = (drawn: ReactNode) => (
+    <div data-new="encryption">
+      <div data-new="recovery-codes">{drawn}</div>
+    </div>
+  );
   const signedOff = via === 'noSignIn';
 
   if (appKey?.ownPassword) {
     return (
       <div className="glim-signin-tile">
         <AppPassword appKey={appKey} hueIndex={0} {...card} />
-        <Encryption appKey={appKey} hueIndex={1} {...card} />
+        {encryption(<Encryption appKey={appKey} hueIndex={1} {...card} />)}
         <WindowLock hue={2} passwordSet={appKey.password} />
         {via !== 'open' && tile([...SIGN_IN_TILE_CARDS], 3, arrived)}
       </div>
@@ -86,8 +92,8 @@ function Passwords() {
   return (
     <div className="glim-signin-tile">
       {!signedOff && tile(['password'], 0)}
-      {via !== 'open' && tile(['signIn'], 1)}
-      {appKey && <Encryption appKey={appKey} hueIndex={2} signedOff={signedOff} {...card} />}
+      {via !== 'open' && <div data-new="sign-in-switch">{tile(['signIn'], 1)}</div>}
+      {appKey && encryption(<Encryption appKey={appKey} hueIndex={2} signedOff={signedOff} {...card} />)}
       {!signedOff && tile(WAYS_IN, 3, arrived)}
     </div>
   );

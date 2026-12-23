@@ -47,9 +47,23 @@ const ACCOUNTS = ['/accounts', '/settings/accounts'];
 const INSTANCES = ['/instances', '/settings/instances'];
 const LISTS = ['/downloads', '/collector'];
 const INTEGRATIONS = ['/settings/integrations'];
+const SECURITY = ['/settings/access'];
 
 /** Every release that brought something new, newest first. */
 export const RELEASES: Release[] = [
+  {
+    version: '3.2.1',
+    changes: [
+      { id: 'encryption', to: SECURITY, text: 'whatsnew.change.encryption', names: { page: 'settings.nav.access' } },
+      { id: 'recovery-codes', to: SECURITY, text: 'whatsnew.change.recoveryCodes' },
+      { id: 'locked-start', text: 'whatsnew.change.lockedStart' },
+      { id: 'unseal', text: 'whatsnew.change.unseal' },
+      { id: 'sign-in-switch', to: SECURITY, text: 'whatsnew.change.signInSwitch' },
+      { id: 'one-password-backups', text: 'whatsnew.change.onePasswordBackups' },
+      // The card is drawn in the desktop app only, so a server shows no way there.
+      { id: 'desktop-password', text: 'whatsnew.change.desktopPassword' },
+    ],
+  },
   {
     version: '3.2.0',
     changes: [
