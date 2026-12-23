@@ -48,11 +48,6 @@ const UNREACHABLE = {
   // A member is refused the master password's routes before they answer.
   lockAfterRange: 'a member never reaches the master password',
   masterWrong: 'a member never reaches the master password',
-  masterTooShort: 'a member never reaches the master password',
-  masterKeyFromEnv: 'a member never reaches the master password',
-  masterNoStore: 'a member never reaches the master password',
-  masterNotSet: 'a member never reaches the master password',
-  masterDamaged: 'a member never reaches the master password',
   masterFailed: 'a member never reaches the master password',
 };
 
