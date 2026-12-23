@@ -2,9 +2,8 @@
 // just created for it to the account it is going to run as, and become that
 // account before anything else happens.
 //
-// Root stays behind as the saved user id alone. The kernel gives every file the
-// process writes to PUID:PGID, and a program it starts loses root for good,
-// while MachineIDs can still read the mainboard's UUID, which root alone may.
+// Root alone may read the mainboard's UUID, so Drop reads what MachineIDs
+// answers before it gives root up for good.
 //
 // Docker creates a missing bind-mount source as root:root 0755, so an image
 // that starts as an unprivileged user cannot write its own fresh data
@@ -26,8 +25,11 @@ import (
 	"io/fs"
 	"os"
 	"path/filepath"
+	"slices"
 	"strconv"
 	"strings"
+
+	"github.com/junkerderprovinz/parleyport/kit/sealedkey"
 )
 
 // DefaultUID and DefaultGID are the knight account the Dockerfile creates.
@@ -38,7 +40,7 @@ const (
 
 // Result is what Drop did.
 type Result struct {
-	// Applied is true when the process started as root and now works as UID
+	// Applied is true when the process started as root and now runs as UID
 	// and GID.
 	Applied  bool
 	UID, GID int
@@ -49,13 +51,26 @@ type Result struct {
 	Failed []error
 }
 
-// applied is written once by Drop, before main starts a goroutine, and only
-// read afterwards.
-var applied bool
+// applied and machine are written once by Drop, before main starts a goroutine,
+// and only read afterwards.
+var (
+	applied bool
+	machine []string
+)
 
 // Applied reports whether this process started as root and switched to PUID
 // and PGID.
 func Applied() bool { return applied }
+
+// MachineIDs is sealedkey.MachineIDs as Drop read it while the process was
+// root. A process started as another account may not read the mainboard's UUID
+// and gets the disks.
+func MachineIDs() []string {
+	if applied {
+		return slices.Clone(machine)
+	}
+	return sealedkey.MachineIDs()
+}
 
 // folder is one candidate as a single look saw it.
 type folder struct {
@@ -105,8 +120,8 @@ func makePlan(euid int, getenv func(string) string, dirs []string, look func(str
 	return p, nil
 }
 
-// id reads PUID or PGID. Zero is refused: downloads would belong to root, and
-// yt-dlp, ffmpeg and the browser would run as root. A value that does not parse
+// id reads PUID or PGID. Zero is refused: it would keep the server running as
+// root, which is what the switch exists to end. A value that does not parse
 // stops the start too, since falling back to 1000 would hand the folders to an
 // account nobody asked for.
 func id(getenv func(string) string, name string, def int) (int, error) {
@@ -119,7 +134,7 @@ func id(getenv func(string) string, name string, def int) (int, error) {
 		return 0, fmt.Errorf("%s=%q is not a numeric id", name, v)
 	}
 	if n == 0 {
-		return 0, fmt.Errorf("%s=0 would give the downloads to root; leave it unset for %d or name another account", name, def)
+		return 0, fmt.Errorf("%s=0 would keep KnightLoader running as root; leave it unset for %d or name another account", name, def)
 	}
 	return n, nil
 }

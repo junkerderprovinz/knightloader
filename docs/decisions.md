@@ -50,19 +50,19 @@ directory. The bridge runs after the switch as well. `tini` stays PID 1 as
 root. It reaps children, forwards signals and starts nothing but the
 server.
 
-The server keeps root as its saved uid, because root alone may read the
-mainboard's UUID, which opens `key.json` after a restart. `privdrop.MachineIDs`
-makes root the effective uid of a single thread, reads the identifiers and goes
-back. Everything else is written with PUID and PGID as the effective ids, so the
-kernel decides the owner of every file, whether it was downloaded, unpacked or
-moved. An exec replaces the saved uid with the effective one, so yt-dlp, ffmpeg,
-qBittorrent, the browser and the user's own programs cannot become root. The
-server itself can, so code that takes it over has root in the container.
+Root alone may read the mainboard's UUID, which opens `key.json` after a restart.
+So `privdrop.Drop` reads the machine's identifiers before the switch and
+`privdrop.MachineIDs` answers with them from memory. After the switch the real,
+the effective and the saved uid are all PUID. The kernel gives every file to
+PUID:PGID, whether it was downloaded, unpacked or moved, and neither the server
+nor a program it starts can become root again.
 
-Rejected: root as the effective uid with a chown after each write. Dozens of
-places create, rename or unpack files, libraries among them. One place without
-its chown leaves a file on the share that nobody can delete over SMB, and every
-start of a program would have to give up root by itself.
+Rejected: a server that stays root and changes the owner after each write. Dozens
+of places create, rename or unpack files, libraries among them, and one without
+its chown leaves a file on the share that nobody can delete over SMB. Keeping
+root only as the saved uid would get the owners right, but whoever takes over
+the server would have root in the container, and nothing after the start needs
+it.
 
 The two kinds of variable need different things. A umask belongs to the
 process, any process may set its own, and the children it starts (yt-dlp,

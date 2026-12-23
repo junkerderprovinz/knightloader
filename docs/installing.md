@@ -22,17 +22,17 @@ docker run -d --name knightloader \
 
 Then open `http://<host>:8749`.
 
-The container starts as root and works as uid and gid 1000. Folders that Docker
-has just created for it, which belong to root and are empty, are given to that
-account. A folder that already holds something keeps its owner, and if
+The container starts as root only for a moment and then runs as uid and gid 1000.
+Folders that Docker has just created for it, which belong to root and are empty,
+are given to that account. A folder that already holds something keeps its owner, and if
 KnightLoader cannot write it, the log names the `chown` to run on the host.
 `-e PUID=<uid>` and `-e PGID=<gid>` choose another account.
 
-Every file KnightLoader writes belongs to `PUID`:`PGID`. It goes back to root
-for one thing only, to read the identifier of the mainboard, which opens
-[its key](#what-the-password-encrypts) after a restart. The programs it starts,
-such as yt-dlp, ffmpeg, qBittorrent and your own scripts, run as `PUID`:`PGID`
-and cannot become root.
+While it is root, KnightLoader also reads the identifier of the mainboard, which
+opens [its key](#what-the-password-encrypts) after a restart. Then it gives root
+up for good. Every file it writes belongs to `PUID`:`PGID`, and the programs it
+starts, such as yt-dlp, ffmpeg, qBittorrent and your own scripts, run as that
+account too.
 
 On Unraid, install KnightLoader from Community Applications. Its template sets
 `PUID` to `99`, `PGID` to `100` and `UMASK` to `000`. Finished files then land

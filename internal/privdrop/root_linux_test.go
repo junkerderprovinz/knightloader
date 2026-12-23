@@ -10,10 +10,13 @@ import (
 	"os/exec"
 	"path/filepath"
 	"runtime"
+	"slices"
 	"strings"
 	"sync"
 	"syscall"
 	"testing"
+
+	"github.com/junkerderprovinz/parleyport/kit/sealedkey"
 )
 
 const (
@@ -24,8 +27,12 @@ const (
 
 // seen is what the process saw of itself after the switch.
 type seen struct {
-	Self, Child           string
-	Before, Raised, After string
+	Self, Child string
+	// Wanted is what the machine is known by to root, Kept what MachineIDs
+	// answers after the switch.
+	Wanted, Kept []string
+	// Back holds the error of an attempt to become root again.
+	Back string
 }
 
 func TestMain(m *testing.M) {
@@ -44,19 +51,11 @@ func TestMain(m *testing.M) {
 }
 
 func switchAndLook(dir string) (seen, error) {
+	s := seen{Wanted: sealedkey.MachineIDs()}
 	if _, err := Drop(nil); err != nil {
-		return seen{}, err
+		return s, err
 	}
-	secret := filepath.Join(dir, "root-only")
-	read := func() string {
-		b, err := os.ReadFile(secret)
-		if err != nil {
-			return "refused"
-		}
-		return string(b)
-	}
-	s := seen{Before: read()}
-	asRoot(func() { s.Raised = read() })
+	s.Kept = MachineIDs()
 
 	// Each goroutine holds a thread, so the files come from old threads and
 	// from ones the runtime starts after the switch.
@@ -86,7 +85,9 @@ func switchAndLook(dir string) (seen, error) {
 		return s, fmt.Errorf("touch: %w: %s", err, out)
 	}
 
-	s.After = read()
+	if err := syscall.Setresuid(-1, 0, -1); err != nil {
+		s.Back = err.Error()
+	}
 	self, err := os.ReadFile("/proc/self/status")
 	if err != nil {
 		return s, err
@@ -105,7 +106,7 @@ func statusLine(status, name string) string {
 	return "missing"
 }
 
-func TestAfterTheSwitchOnlyReadingTheMachineIsDoneAsRoot(t *testing.T) {
+func TestTheSwitchGivesRootUpForGoodAndKeepsWhatTheMachineIsKnownBy(t *testing.T) {
 	if os.Geteuid() != 0 {
 		t.Skip("needs root")
 	}
@@ -115,9 +116,6 @@ func TestAfterTheSwitchOnlyReadingTheMachineIsDoneAsRoot(t *testing.T) {
 		t.Fatal(err)
 	}
 	t.Cleanup(func() { _ = os.RemoveAll(dir) })
-	if err := os.WriteFile(filepath.Join(dir, "root-only"), []byte("board"), 0o400); err != nil {
-		t.Fatal(err)
-	}
 	if err := os.Chown(dir, helperUID, helperGID); err != nil {
 		t.Fatal(err)
 	}
@@ -135,14 +133,19 @@ func TestAfterTheSwitchOnlyReadingTheMachineIsDoneAsRoot(t *testing.T) {
 		t.Fatalf("%v in %s", err, out)
 	}
 
-	if s.Before != "refused" || s.Raised != "board" || s.After != "refused" {
-		t.Errorf("a file of root's read %q before, %q as root and %q after, want refused, board, refused", s.Before, s.Raised, s.After)
+	// The identifiers open the key of an install, so a failure prints none.
+	if !slices.Equal(s.Kept, s.Wanted) {
+		t.Errorf("after the switch %d identifiers are left of the %d root read, or others", len(s.Kept), len(s.Wanted))
+	}
+	if s.Back == "" {
+		t.Error("the server could become root again")
 	}
 	for _, c := range []struct{ who, status, line, want string }{
-		{"the server", s.Self, "Uid", "1234 1234 0 1234"},
+		{"the server", s.Self, "Uid", "1234 1234 1234 1234"},
 		{"the server", s.Self, "Gid", "2345 2345 2345 2345"},
 		{"the server", s.Self, "Groups", ""},
 		{"the server", s.Self, "CapEff", "0000000000000000"},
+		{"the server", s.Self, "CapPrm", "0000000000000000"},
 		{"a child", s.Child, "Uid", "1234 1234 1234 1234"},
 		{"a child", s.Child, "Gid", "2345 2345 2345 2345"},
 		{"a child", s.Child, "Groups", ""},
@@ -158,13 +161,10 @@ func TestAfterTheSwitchOnlyReadingTheMachineIsDoneAsRoot(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(entries) != 35 {
-		t.Errorf("found %d entries, want root's file, 32 files, a folder and the child's file", len(entries))
+	if len(entries) != 34 {
+		t.Errorf("found %d entries, want 32 files, a folder and the child's file", len(entries))
 	}
 	for _, e := range entries {
-		if e.Name() == "root-only" {
-			continue
-		}
 		fi, err := e.Info()
 		if err != nil {
 			t.Fatal(err)

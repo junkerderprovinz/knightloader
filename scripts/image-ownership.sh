@@ -53,13 +53,12 @@ stopped() {
 }
 
 # expect_ids compares the real, effective, saved and file-system ids of the
-# server process, and its supplementary groups, with the account given. The
-# saved user id is 0 where the server started as root and may go back to it.
+# server process, and its supplementary groups, with the account given.
 expect_ids() {
-  local name=$1 uid=$2 gid=$3 groups=$4 saved=$5 status got
+  local name=$1 uid=$2 gid=$3 groups=$4 status got
   status=$(docker exec "$name" sh -c 'cat /proc/$(pidof knightloader)/status')
   got=$(awk '/^Uid:/ {print $2, $3, $4, $5}' <<<"$status")
-  [ "$got" = "$uid $uid $saved $uid" ] || fail "$name runs with Uid $got, want $uid $uid $saved $uid"
+  [ "$got" = "$uid $uid $uid $uid" ] || fail "$name runs with Uid $got, want $uid"
   got=$(awk '/^Gid:/ {print $2, $3, $4, $5}' <<<"$status")
   [ "$got" = "$gid $gid $gid $gid" ] || fail "$name runs with Gid $got, want $gid"
   got=$(awk '/^Groups:/ {$1 = ""; print}' <<<"$status" | xargs)
@@ -113,7 +112,7 @@ expect_log() {
 # A first start: Docker creates both bind-mount sources as root:root.
 start fresh -v "$work/fresh/data:/data" -v "$work/fresh/dl:/data/downloads"
 healthy "$c"
-expect_ids "$c" 1000 1000 "" 0
+expect_ids "$c" 1000 1000 ""
 expect_owner "$work/fresh/data" 1000:1000
 expect_owner "$work/fresh/dl" 1000:1000
 expect_log "$c" "started as root, gave /data, /data/downloads to 1000:1000, now running as 1000:1000 (knight)"
@@ -121,7 +120,7 @@ echo "ok: a fresh start runs as 1000:1000 and owns its new folders"
 
 start puid -e PUID=1234 -e PGID=2345 -e UMASK=002 -v "$work/puid/data:/data" -v "$work/puid/dl:/data/downloads"
 healthy "$c"
-expect_ids "$c" 1234 2345 "" 0
+expect_ids "$c" 1234 2345 ""
 expect_owner "$work/puid/data" 1234:2345
 expect_owner "$work/puid/dl" 1234:2345
 expect_written "$c" "$work/puid/dl" 1234 2345
@@ -134,7 +133,7 @@ chown 1234:2345 "$work/nochown/data" "$work/nochown/dl"
 start nochown --cap-drop CHOWN -e PUID=1234 -e PGID=2345 -e UMASK=002 \
   -v "$work/nochown/data:/data" -v "$work/nochown/dl:/data/downloads"
 healthy "$c"
-expect_ids "$c" 1234 2345 "" 0
+expect_ids "$c" 1234 2345 ""
 expect_written "$c" "$work/nochown/dl" 1234 2345
 echo "ok: a container without CAP_CHOWN runs as 1234:2345 and its files belong to that account"
 
@@ -144,7 +143,7 @@ mkdir -p "$work/user/data" "$work/user/dl"
 chown 99:100 "$work/user/data" "$work/user/dl"
 start user --user 99:100 -e PUID=1234 -e UMASK=002 -v "$work/user/data:/data" -v "$work/user/dl:/data/downloads"
 healthy "$c"
-expect_ids "$c" 99 100 100 99
+expect_ids "$c" 99 100 100
 expect_written "$c" "$work/user/dl" 99 100
 expect_owner "$work/user/data" 99:100
 logs=$(docker logs "$c" 2>&1)

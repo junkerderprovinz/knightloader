@@ -23,8 +23,8 @@ the Accounts page. None of them is required.
 | `KL_QBITTORRENT` | `1` | fetches qBittorrent at the version held under Settings, Info, Components and runs it in the background on `127.0.0.1`, where every torrent runs; `0` opts out, and torrents then fail |
 | `KL_QBITTORRENT_RELEASES` | `junkerderprovinz/knightloader` | the GitHub repository whose KnightLoader releases carry the Windows and macOS builds of qBittorrent, for a fork that builds its own; Linux and the container fetch [userdocs/qbittorrent-nox-static](https://github.com/userdocs/qbittorrent-nox-static) |
 | `UMASK` | the container's own, usually `022` | octal mask for every file and folder KnightLoader and the programs it starts create, read the way linuxserver.io images read it: `000`, `002`, `022`. Downloads are created 0666 and folders 0777 before the mask. `000` is the Unraid convention and lets the SMB account move and delete downloads. A value that is not octal is logged and ignored |
-| `PUID` | `1000` | the user id KnightLoader works as and every file it writes belongs to. The container starts as root, gives the empty folders Docker has just created to `PUID`:`PGID` and then switches to that account. It goes back to root only to read the identifier of the mainboard. `0` and a value that is not a number stop the start. Not read when the container is started with `--user`. See [Installing](installing.md#as-a-container) |
-| `PGID` | `1000` | the group id KnightLoader works as, as for `PUID` |
+| `PUID` | `1000` | the user id KnightLoader runs as and every file it writes belongs to. The container starts as root, gives the empty folders Docker has just created to `PUID`:`PGID`, reads the identifier of the mainboard and then switches to that account for good. `0` and a value that is not a number stop the start. Not read when the container is started with `--user`. See [Installing](installing.md#as-a-container) |
+| `PGID` | `1000` | the group id KnightLoader runs as, as for `PUID` |
 
 ## The password
 
