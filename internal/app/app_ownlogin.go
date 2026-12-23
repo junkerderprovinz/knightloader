@@ -38,6 +38,7 @@ import (
 	"github.com/junkerderprovinz/knightloader/internal/resolver/upstore"
 	"github.com/junkerderprovinz/knightloader/internal/resolver/webshare"
 	"github.com/junkerderprovinz/knightloader/internal/resolver/yetishare"
+	"github.com/junkerderprovinz/knightloader/internal/sealed"
 )
 
 // ownBackend is the backend of a hoster KnightLoader signs in to itself.
@@ -446,13 +447,7 @@ func (a *App) saveQuotaHoldsLocked() {
 		log.Printf("could not write the daily allowance holds: %v", err)
 		return
 	}
-	path := filepath.Join(a.DataDir, quotaHoldsFile)
-	tmp := path + ".tmp"
-	if err := os.WriteFile(tmp, data, 0o600); err != nil {
-		log.Printf("could not write the daily allowance holds: %v", err)
-		return
-	}
-	if err := os.Rename(tmp, path); err != nil {
+	if err := sealed.Replace(filepath.Join(a.DataDir, quotaHoldsFile), data, 0o600); err != nil {
 		log.Printf("could not write the daily allowance holds: %v", err)
 	}
 }
@@ -462,7 +457,7 @@ func (a *App) readQuotaHolds() []quotaHoldRecord {
 	if a.DataDir == "" {
 		return nil
 	}
-	data, err := os.ReadFile(filepath.Join(a.DataDir, quotaHoldsFile))
+	data, err := sealed.ReadFile(filepath.Join(a.DataDir, quotaHoldsFile))
 	if err != nil {
 		if !os.IsNotExist(err) {
 			log.Printf("could not read the daily allowance holds: %v", err)

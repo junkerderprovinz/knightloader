@@ -71,6 +71,7 @@ import (
 	"github.com/junkerderprovinz/knightloader/internal/resolver/xfs"
 	"github.com/junkerderprovinz/knightloader/internal/resolver/yandexdisk"
 	"github.com/junkerderprovinz/knightloader/internal/resolver/ytdlp"
+	"github.com/junkerderprovinz/knightloader/internal/sealed"
 	"github.com/junkerderprovinz/knightloader/internal/workdir"
 )
 
@@ -892,8 +893,7 @@ func (a *App) knownHostsPath() string {
 	return filepath.Join(filepath.Dir(a.dlDir), "known_hosts")
 }
 
-// Routing host lists are cached in host_cache.json beside accounts.json. They
-// are public information, so the file is plain JSON.
+// Routing host lists are cached in host_cache.json beside accounts.json.
 
 // hostCacheEntry is one service's last good routing host set, as stored.
 type hostCacheEntry struct {
@@ -912,7 +912,7 @@ func (a *App) hostCachePath() string {
 
 func (a *App) loadHostCacheFileLocked() map[string]hostCacheEntry {
 	m := map[string]hostCacheEntry{}
-	if b, err := os.ReadFile(a.hostCachePath()); err == nil {
+	if b, err := sealed.ReadFile(a.hostCachePath()); err == nil {
 		_ = json.Unmarshal(b, &m)
 	}
 	return m
@@ -923,7 +923,7 @@ func (a *App) saveHostCacheFileLocked(m map[string]hostCacheEntry) {
 	if err != nil {
 		return
 	}
-	_ = os.WriteFile(a.hostCachePath(), b, 0o600)
+	_ = sealed.Replace(a.hostCachePath(), b, 0o600)
 }
 
 // loadHostCacheEntry is a HostCache Load hook: the last successfully fetched
@@ -1018,7 +1018,7 @@ func (a *App) acctMetaPath() string {
 
 func (a *App) loadAcctMetaLocked() map[string]acctMeta {
 	m := map[string]acctMeta{}
-	if b, err := os.ReadFile(a.acctMetaPath()); err == nil {
+	if b, err := sealed.ReadFile(a.acctMetaPath()); err == nil {
 		_ = json.Unmarshal(b, &m)
 	}
 	return m
@@ -1029,7 +1029,7 @@ func (a *App) saveAcctMetaLocked(m map[string]acctMeta) {
 	if err != nil {
 		return
 	}
-	_ = os.WriteFile(a.acctMetaPath(), b, 0o600)
+	_ = sealed.Replace(a.acctMetaPath(), b, 0o600)
 }
 
 // metaKey mirrors accounts.Store's key shape (service, or service+NUL+account)

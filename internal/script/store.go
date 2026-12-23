@@ -17,6 +17,7 @@ import (
 	"github.com/dop251/goja"
 
 	"github.com/junkerderprovinz/knightloader/internal/fsretry"
+	"github.com/junkerderprovinz/knightloader/internal/sealed"
 )
 
 // scriptsFile is its own JSON file rather than a field of settings.Settings,
@@ -38,7 +39,7 @@ type store struct {
 // list of scripts is no reason for the whole app not to start.
 func openStore(dataDir string) (*store, error) {
 	st := &store{path: filepath.Join(dataDir, scriptsFile), byID: map[string]Script{}}
-	b, err := os.ReadFile(st.path)
+	b, err := sealed.ReadFile(st.path)
 	if err != nil {
 		if os.IsNotExist(err) {
 			return st, nil
@@ -130,7 +131,7 @@ func (st *store) flushLocked() error {
 	if err != nil {
 		return err
 	}
-	return fsretry.Replace(st.path, b, 0o600)
+	return sealed.Replace(st.path, b, 0o600)
 }
 
 // validate normalises and checks one script before it is persisted, including

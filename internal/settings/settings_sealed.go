@@ -2,9 +2,10 @@ package settings
 
 import (
 	"encoding/json"
+	"errors"
 	"fmt"
+	"io/fs"
 	"maps"
-	"os"
 	"path/filepath"
 	"slices"
 
@@ -12,8 +13,8 @@ import (
 
 	"github.com/junkerderprovinz/knightloader/internal/appkey"
 	"github.com/junkerderprovinz/knightloader/internal/core"
-	"github.com/junkerderprovinz/knightloader/internal/fsretry"
 	"github.com/junkerderprovinz/knightloader/internal/reconnect"
+	"github.com/junkerderprovinz/knightloader/internal/sealed"
 )
 
 // FileName is the file in the data folder settings live in.
@@ -22,12 +23,16 @@ const FileName = "settings.json"
 const sealPurpose = "settings"
 
 // LoadWithKey is Load with an app key. Each secret is then sealed on its own
-// inside settings.json, so the rest of the file stays readable and editable.
-// A file written before the key is sealed on the spot. Without a key a sealed
-// value is refused, since saving over it would lose it.
+// inside settings.json, so the rest of the file stays readable and editable
+// while package sealed writes files in the clear. A file written before the
+// key is sealed on the spot. Without a key a sealed value is refused, since
+// saving over it would lose it.
 func LoadWithKey(dir string, key *appkey.Key) (*Store, error) {
 	s := &Store{path: filepath.Join(dir, FileName), cur: Defaults(), appKey: key}
-	b, err := os.ReadFile(s.path)
+	b, err := sealed.ReadFile(s.path)
+	if err != nil && !errors.Is(err, fs.ErrNotExist) {
+		return nil, err
+	}
 	stale, rescaled := false, false
 	if err == nil {
 		stale = holdsRetiredKey(b)
@@ -60,7 +65,7 @@ func LoadWithKey(dir string, key *appkey.Key) (*Store, error) {
 	if unsealed || stale || migrated || rescaled {
 		b, err := s.encode(s.cur)
 		if err == nil {
-			err = fsretry.Replace(s.path, b, 0o600)
+			err = sealed.Replace(s.path, b, 0o600)
 		}
 		if err != nil {
 			return nil, fmt.Errorf("writing %s: %w", s.path, err)

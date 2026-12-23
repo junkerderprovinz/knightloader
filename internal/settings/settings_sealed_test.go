@@ -15,6 +15,7 @@ import (
 	"github.com/junkerderprovinz/knightloader/internal/feed"
 	"github.com/junkerderprovinz/knightloader/internal/proxycfg"
 	"github.com/junkerderprovinz/knightloader/internal/reconnect"
+	"github.com/junkerderprovinz/knightloader/internal/sealed"
 )
 
 // configured is a settings document with two secrets, an identity, a list and
@@ -179,5 +180,31 @@ func TestSettingsWrittenBeforeTheKeyAreSealedOnLoad(t *testing.T) {
 	}
 	if got := st.Get(); got.Reconnect.Password != saved.Reconnect.Password || got.ArchivePasswords[0] != saved.ArchivePasswords[0] {
 		t.Fatal("sealing changed the values the instance runs on")
+	}
+}
+
+func TestASealedSettingsFileIsNotReplacedWithoutItsKey(t *testing.T) {
+	dir := t.TempDir()
+	key := appKey(t)
+	t.Cleanup(func() { sealed.Use(nil, false) })
+	sealed.Use(key, true)
+	saveEverySecret(t, dir, key)
+	before, err := os.ReadFile(filepath.Join(dir, FileName))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if bytes.Contains(before, []byte("proxy.example.invalid")) {
+		t.Error("the sealed settings name the proxy")
+	}
+	sealed.Use(nil, false)
+	if _, err := Load(dir); !errors.Is(err, sealed.ErrLocked) {
+		t.Errorf("Load = %v, want ErrLocked", err)
+	}
+	if after, _ := os.ReadFile(filepath.Join(dir, FileName)); !bytes.Equal(after, before) {
+		t.Error("the file was changed")
+	}
+	sealed.Use(key, true)
+	if _, err := LoadWithKey(dir, key); err != nil {
+		t.Errorf("with its key: %v", err)
 	}
 }

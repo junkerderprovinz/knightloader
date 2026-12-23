@@ -23,13 +23,13 @@ package api
 import (
 	"io"
 	"net/http"
-	"os"
 	"path/filepath"
 	"strconv"
 	"strings"
 
 	"github.com/junkerderprovinz/knightloader/internal/app"
 	"github.com/junkerderprovinz/knightloader/internal/logring"
+	"github.com/junkerderprovinz/knightloader/internal/sealed"
 )
 
 // logLine is one line as the server read it. Source and TaskID are computed
@@ -125,7 +125,7 @@ func registerDiagnosticsLog(reg *Registry, a *app.App) {
 				http.Error(w, "there is no log file "+raw+" on this instance", http.StatusNotFound)
 				return
 			}
-			f, err := os.Open(path)
+			f, err := sealed.OpenLog(path)
 			if err != nil {
 				http.Error(w, "there is no log file "+raw+" on this instance", http.StatusNotFound)
 				return

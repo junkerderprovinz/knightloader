@@ -1,6 +1,7 @@
 package vpnconn
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
 	"errors"
@@ -19,6 +20,7 @@ import (
 	"time"
 
 	"github.com/junkerderprovinz/knightloader/internal/accounts"
+	"github.com/junkerderprovinz/knightloader/internal/appkey"
 	"github.com/junkerderprovinz/knightloader/internal/vpn"
 	"github.com/junkerderprovinz/knightloader/internal/vpn/nordvpn"
 	"github.com/junkerderprovinz/knightloader/internal/vpn/pia"
@@ -456,19 +458,34 @@ func TestAnUnreadableStateFileHoldsTheTrafficBack(t *testing.T) {
 	first.m.Connect("custom", map[string]string{"config": srv.Config()})
 	first.waitFor(t, "custom", "connected")
 	first.m.Close()
-	if err := os.WriteFile(path, nil, 0o600); err != nil {
+
+	key, err := appkey.Generate()
+	if err != nil {
 		t.Fatal(err)
 	}
-
-	second := newHarness(t, store, path)
-	second.m.Resume()
-	for _, tr := range []Traffic{Torrents, Hosters, Ytdlp, Debrid, Usenet} {
-		if !second.m.Through(tr) {
-			t.Errorf("%s go around the VPN after its state file could not be read", tr)
-		}
+	var locked bytes.Buffer
+	w, err := key.SealTo(&locked)
+	if err != nil {
+		t.Fatal(err)
 	}
-	if a := second.m.Active(); a != "custom" {
-		t.Errorf("the provider in use is %q, want the one with a stored login", a)
+	if err := w.Close(); err != nil {
+		t.Fatal(err)
+	}
+	for name, held := range map[string][]byte{"cut short": nil, "sealed with a key that is locked": locked.Bytes()} {
+		if err := os.WriteFile(path, held, 0o600); err != nil {
+			t.Fatal(err)
+		}
+		second := newHarness(t, store, path)
+		second.m.Resume()
+		for _, tr := range []Traffic{Torrents, Hosters, Ytdlp, Debrid, Usenet} {
+			if !second.m.Through(tr) {
+				t.Errorf("%s: %s go around the VPN", name, tr)
+			}
+		}
+		if a := second.m.Active(); a != "custom" {
+			t.Errorf("%s: the provider in use is %q, want the one with a stored login", name, a)
+		}
+		second.m.Close()
 	}
 }
 

@@ -12,7 +12,9 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/junkerderprovinz/knightloader/internal/appkey"
 	"github.com/junkerderprovinz/knightloader/internal/logring"
+	"github.com/junkerderprovinz/knightloader/internal/sealed"
 )
 
 // logServer is these four routes on a server of their own.
@@ -251,6 +253,20 @@ func TestDownloadingALogFile(t *testing.T) {
 	}
 	if _, err := os.Stat(filepath.Join(dir, logring.Name)); err != nil {
 		t.Errorf("the file the route served is not where the sink says it is: %v", err)
+	}
+
+	key, err := appkey.Generate()
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { sealed.Use(nil, false) })
+	sealed.Use(key, true)
+	log.Print("sealed-" + marker)
+	if raw, err := os.ReadFile(filepath.Join(dir, logring.Name)); err != nil || strings.Contains(string(raw), "sealed-"+marker) {
+		t.Errorf("the line logged while sealing is in the clear on disk (%v)", err)
+	}
+	if _, body = get(t, srv.URL+"/api/diagnostics/logfile/0"); !strings.Contains(string(body), "sealed-"+marker) {
+		t.Errorf("the downloaded file does not contain the sealed line:\n%s", body)
 	}
 
 	// Everything that is not a generation this sink keeps. None of these may

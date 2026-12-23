@@ -12,13 +12,13 @@ import (
 	"io"
 	"net/http"
 	"net/url"
-	"os"
 	"slices"
 	"strings"
 	"sync"
 	"time"
 
 	"github.com/junkerderprovinz/knightloader/internal/resolver/torrent"
+	"github.com/junkerderprovinz/knightloader/internal/sealed"
 )
 
 // RefreshAfter is how old a list gets before it is fetched again. The public
@@ -130,8 +130,7 @@ func (l *List) Refresh(ctx context.Context, address string) error {
 	l.good = saved{URL: address, FetchedAt: l.last.at, Trackers: trackers}
 	b, err := json.Marshal(l.good)
 	if err == nil {
-		// A torn file reads back as no list at all, which only costs a fetch.
-		err = os.WriteFile(l.path, b, 0o600)
+		err = sealed.Replace(l.path, b, 0o600)
 	}
 	if err != nil {
 		return fmt.Errorf("%w (%v)", ErrNotSaved, err)
@@ -199,7 +198,7 @@ func (l *List) loadLocked() {
 		return
 	}
 	l.loaded = true
-	b, err := os.ReadFile(l.path)
+	b, err := sealed.ReadFile(l.path)
 	if err != nil {
 		return
 	}

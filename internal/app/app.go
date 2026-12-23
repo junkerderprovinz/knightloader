@@ -578,6 +578,8 @@ type App struct {
 	// crossSeedState seeds finished torrents on more trackers
 	// (app_crossseed.go).
 	crossSeedState
+	// resealing lets one Reseal run at a time.
+	resealing sync.Mutex
 	// autoBackup is the backup schedule's run in this process
 	// (app_backup.go).
 	autoBackup autoBackupRunner
@@ -619,7 +621,10 @@ func NewWithKey(dataDir string, key *appkey.Key) (*App, error) {
 		return nil, err
 	}
 	removeBackupSnapshots(dataDir)
-	st, err := store.OpenWithKey(filepath.Join(dataDir, "knightloader.db"), key)
+	if err := resealAtStart(dataDir, logDir(dataDir)); err != nil {
+		return nil, err
+	}
+	st, err := store.OpenWithKey(filepath.Join(dataDir, databaseFile), key)
 	if err != nil {
 		return nil, err
 	}

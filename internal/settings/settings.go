@@ -11,7 +11,6 @@ import (
 	"bytes"
 	"encoding/json"
 	"log"
-	"os"
 	"path/filepath"
 	"slices"
 	"strings"
@@ -28,7 +27,6 @@ import (
 	"github.com/junkerderprovinz/knightloader/internal/eventprog"
 	"github.com/junkerderprovinz/knightloader/internal/extract"
 	"github.com/junkerderprovinz/knightloader/internal/feed"
-	"github.com/junkerderprovinz/knightloader/internal/fsretry"
 	"github.com/junkerderprovinz/knightloader/internal/idleaction"
 	"github.com/junkerderprovinz/knightloader/internal/mediahook"
 	"github.com/junkerderprovinz/knightloader/internal/playback"
@@ -38,6 +36,7 @@ import (
 	"github.com/junkerderprovinz/knightloader/internal/resolver/ytdlp"
 	"github.com/junkerderprovinz/knightloader/internal/rules"
 	"github.com/junkerderprovinz/knightloader/internal/schedule"
+	"github.com/junkerderprovinz/knightloader/internal/sealed"
 )
 
 // Settings is the user-visible configuration. Zero values mean "unlimited/off"
@@ -979,14 +978,14 @@ func (s *Store) keepUnreadable(b []byte, cause error) {
 	dir := filepath.Dir(s.path)
 	earlier, _ := filepath.Glob(filepath.Join(dir, unreadablePrefix+"*"))
 	for _, p := range earlier {
-		if prev, err := os.ReadFile(p); err == nil && bytes.Equal(prev, b) {
+		if prev, err := sealed.ReadFile(p); err == nil && bytes.Equal(prev, b) {
 			s.backup = p
 			break
 		}
 	}
 	if s.backup == "" {
 		p := filepath.Join(dir, unreadablePrefix+time.Now().Format("20060102-150405"))
-		if err := os.WriteFile(p, b, 0o600); err != nil {
+		if err := sealed.WriteFile(p, b, 0o600); err != nil {
 			log.Printf("settings: %s could not be read (%v), and keeping a copy of it failed: %v", s.path, cause, err)
 			return
 		}
@@ -1192,7 +1191,7 @@ func (s *Store) setLocked(n Settings) (Settings, error) {
 			return s.cur, err
 		}
 	}
-	if err := fsretry.Replace(s.path, b, 0o600); err != nil {
+	if err := sealed.Replace(s.path, b, 0o600); err != nil {
 		return s.cur, err
 	}
 	s.cur = n

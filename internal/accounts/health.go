@@ -2,14 +2,13 @@ package accounts
 
 import (
 	"encoding/json"
-	"os"
 	"path/filepath"
 	"strings"
 	"sync"
 	"time"
 
 	"github.com/junkerderprovinz/knightloader/internal/core"
-	"github.com/junkerderprovinz/knightloader/internal/fsretry"
+	"github.com/junkerderprovinz/knightloader/internal/sealed"
 )
 
 // HealthState is where one account currently stands. Only HealthOK routes
@@ -93,8 +92,8 @@ func key(service, account string) string {
 	return service + "\x00" + account
 }
 
-// Tracker persists a Record per (service, account) in its own unencrypted
-// JSON file beside accounts.json, since health is never a secret.
+// Tracker persists a Record per (service, account) in its own JSON file
+// beside accounts.json.
 type Tracker struct {
 	path string
 
@@ -107,7 +106,7 @@ type Tracker struct {
 // stop the app from starting.
 func OpenTracker(dir string) *Tracker {
 	t := &Tracker{path: filepath.Join(dir, "account_health.json"), data: map[string]Record{}}
-	if b, err := os.ReadFile(t.path); err == nil {
+	if b, err := sealed.ReadFile(t.path); err == nil {
 		_ = json.Unmarshal(b, &t.data)
 	}
 	return t
@@ -232,5 +231,5 @@ func (t *Tracker) flushLocked() {
 	if err != nil {
 		return
 	}
-	_ = fsretry.Replace(t.path, b, 0o600)
+	_ = sealed.Replace(t.path, b, 0o600)
 }

@@ -50,9 +50,11 @@ func taskTag(id string) string {
 // LogDir returns KL_LOG_DIR when it is set, else a "logs" folder beside the
 // database. A blank value counts as unset, since that is what an empty field in
 // a container template produces.
-func (a *App) LogDir() string {
+func (a *App) LogDir() string { return logDir(a.DataDir) }
+
+func logDir(dataDir string) string {
 	if dir := strings.TrimSpace(os.Getenv(LogDirEnv)); dir != "" {
 		return dir
 	}
-	return filepath.Join(a.DataDir, "logs")
+	return filepath.Join(dataDir, "logs")
 }

@@ -17,6 +17,7 @@ import (
 	"sync"
 
 	"github.com/junkerderprovinz/knightloader/internal/nzb"
+	"github.com/junkerderprovinz/knightloader/internal/sealed"
 	"github.com/junkerderprovinz/knightloader/internal/usenet"
 )
 
@@ -62,7 +63,7 @@ func (s *Service) Submit(_ context.Context, _ string, data []byte) (string, erro
 	if err := os.MkdirAll(s.dir, 0o700); err != nil {
 		return "", err
 	}
-	if err := os.WriteFile(s.path(id), data, 0o600); err != nil {
+	if err := sealed.Replace(s.path(id), data, 0o600); err != nil {
 		return "", err
 	}
 	s.mu.Lock()
@@ -107,7 +108,7 @@ func (s *Service) Delete(_ context.Context, id string) error {
 	s.mu.Lock()
 	delete(s.parsed, id)
 	s.mu.Unlock()
-	if err := os.Remove(s.path(id)); err != nil && !errors.Is(err, os.ErrNotExist) {
+	if err := sealed.Remove(s.path(id)); err != nil && !errors.Is(err, os.ErrNotExist) {
 		return err
 	}
 	return nil
@@ -115,7 +116,7 @@ func (s *Service) Delete(_ context.Context, id string) error {
 
 // NZB returns the job's .nzb as it came in.
 func (s *Service) NZB(id string) ([]byte, error) {
-	data, err := os.ReadFile(s.path(id))
+	data, err := sealed.ReadFile(s.path(id))
 	if errors.Is(err, os.ErrNotExist) {
 		return nil, ErrNotStored
 	}

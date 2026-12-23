@@ -2,7 +2,6 @@ package crossseed
 
 import (
 	"bufio"
-	"bytes"
 	"encoding/json"
 	"errors"
 	"io/fs"
@@ -13,6 +12,7 @@ import (
 	"time"
 
 	"github.com/junkerderprovinz/knightloader/internal/fsretry"
+	"github.com/junkerderprovinz/knightloader/internal/sealed"
 )
 
 // logMax is how large the log grows before it starts a fresh file. The one
@@ -49,9 +49,12 @@ func (l *Log) Add(e Entry) {
 	if err != nil {
 		return
 	}
-	b = append(b, '\n')
 	l.mu.Lock()
 	defer l.mu.Unlock()
+	if b, err = sealed.Record(append(b, '\n')); err != nil {
+		log.Printf("cross-seed: the log could not be written: %v", err)
+		return
+	}
 	if fi, err := os.Stat(l.path); err == nil && fi.Size()+int64(len(b)) > l.max {
 		if err := fsretry.Rename(l.path, l.path+".1"); err != nil {
 			log.Printf("cross-seed: the log could not start a fresh file: %v", err)
@@ -68,6 +71,13 @@ func (l *Log) Add(e Entry) {
 	}
 }
 
+// Reseal brings the log into the form package sealed has in use.
+func (l *Log) Reseal() error {
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	return errors.Join(sealed.RewriteLog(l.path), sealed.RewriteLog(l.path+".1"))
+}
+
 // Last is the newest n entries, newest first. A line that cannot be read is
 // passed over.
 func (l *Log) Last(n int) ([]Entry, error) {
@@ -75,7 +85,7 @@ func (l *Log) Last(n int) ([]Entry, error) {
 	defer l.mu.Unlock()
 	var out []Entry
 	for _, p := range []string{l.path, l.path + ".1"} {
-		b, err := os.ReadFile(p)
+		f, err := sealed.OpenLog(p)
 		if errors.Is(err, fs.ErrNotExist) {
 			continue
 		}
@@ -83,13 +93,17 @@ func (l *Log) Last(n int) ([]Entry, error) {
 			return nil, err
 		}
 		var file []Entry
-		sc := bufio.NewScanner(bytes.NewReader(b))
+		sc := bufio.NewScanner(f)
 		sc.Buffer(nil, int(logMax))
 		for sc.Scan() {
 			var e Entry
 			if json.Unmarshal(sc.Bytes(), &e) == nil {
 				file = append(file, e)
 			}
+		}
+		err = errors.Join(sc.Err(), f.Close())
+		if err != nil {
+			return nil, err
 		}
 		slices.Reverse(file)
 		out = append(out, file...)

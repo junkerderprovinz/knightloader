@@ -13,6 +13,7 @@ import (
 	"sync"
 
 	"github.com/junkerderprovinz/knightloader/internal/resolver/keep2share"
+	"github.com/junkerderprovinz/knightloader/internal/sealed"
 )
 
 // allowanceFile holds the learned allowances, keyed by site.
@@ -42,15 +43,8 @@ func (a *App) saveAllowance(site string, al keep2share.Allowance) {
 		log.Printf("could not write the learned daily allowances: %v", err)
 		return
 	}
-	path := filepath.Join(a.DataDir, allowanceFile)
-	tmp := path + ".tmp"
-	if err := os.WriteFile(tmp, data, 0o600); err != nil {
+	if err := sealed.Replace(filepath.Join(a.DataDir, allowanceFile), data, 0o600); err != nil {
 		log.Printf("could not write the learned daily allowances: %v", err)
-		return
-	}
-	if err := os.Rename(tmp, path); err != nil {
-		log.Printf("could not write the learned daily allowances: %v", err)
-		_ = os.Remove(tmp)
 	}
 }
 
@@ -61,7 +55,7 @@ func (a *App) readAllowancesLocked() map[string]keep2share.Allowance {
 	if a.DataDir == "" {
 		return all
 	}
-	data, err := os.ReadFile(filepath.Join(a.DataDir, allowanceFile))
+	data, err := sealed.ReadFile(filepath.Join(a.DataDir, allowanceFile))
 	if err != nil {
 		if !os.IsNotExist(err) {
 			log.Printf("could not read the learned daily allowances: %v", err)

@@ -20,6 +20,7 @@ import (
 	"time"
 
 	"github.com/junkerderprovinz/knightloader/internal/buildinfo"
+	"github.com/junkerderprovinz/knightloader/internal/sealed"
 	"github.com/junkerderprovinz/knightloader/internal/signinbrowser"
 	"github.com/junkerderprovinz/knightloader/internal/sitelogin"
 )
@@ -164,7 +165,7 @@ func (a *App) signInBrowserSession(site sitelogin.Site, jar string) any {
 // jar, so a session stored any other way since reads as not its own.
 func (a *App) signInBrowserJars() map[string]string {
 	out := map[string]string{}
-	b, err := os.ReadFile(filepath.Join(a.signInBrowserDir(), "sessions.json"))
+	b, err := sealed.ReadFile(filepath.Join(a.signInBrowserDir(), "sessions.json"))
 	if err == nil {
 		_ = json.Unmarshal(b, &out)
 	}
@@ -184,7 +185,7 @@ func (a *App) noteSignInBrowserJar(id, jar string) {
 	b, _ := json.Marshal(jars)
 	err := os.MkdirAll(a.signInBrowserDir(), 0o700)
 	if err == nil {
-		err = os.WriteFile(filepath.Join(a.signInBrowserDir(), "sessions.json"), b, 0o600)
+		err = sealed.Replace(filepath.Join(a.signInBrowserDir(), "sessions.json"), b, 0o600)
 	}
 	if err != nil {
 		log.Printf("sign-in browser: could not note where the %s session came from: %v", id, err)

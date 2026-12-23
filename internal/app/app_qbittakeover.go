@@ -6,15 +6,14 @@ import (
 	"errors"
 	"io/fs"
 	"log"
-	"os"
 	"path/filepath"
 	"slices"
 	"strings"
 	"sync"
 
-	"github.com/junkerderprovinz/knightloader/internal/fsretry"
 	"github.com/junkerderprovinz/knightloader/internal/qbittorrent"
 	"github.com/junkerderprovinz/knightloader/internal/resolver/torrent"
+	"github.com/junkerderprovinz/knightloader/internal/sealed"
 	"github.com/junkerderprovinz/knightloader/internal/torrents"
 )
 
@@ -44,7 +43,7 @@ func (s *leftStore) load() (map[string]leftTorrent, error) {
 
 func (s *leftStore) loadLocked() (map[string]leftTorrent, error) {
 	out := map[string]leftTorrent{}
-	b, err := os.ReadFile(s.path)
+	b, err := sealed.ReadFile(s.path)
 	if errors.Is(err, fs.ErrNotExist) {
 		return out, nil
 	}
@@ -68,17 +67,13 @@ func (s *leftStore) add(more map[string]leftTorrent) error {
 	if err != nil {
 		return err
 	}
-	tmp := s.path + ".tmp"
-	if err := os.WriteFile(tmp, b, 0o600); err != nil {
-		return err
-	}
-	return fsretry.Rename(tmp, s.path)
+	return sealed.Replace(s.path, b, 0o600)
 }
 
 func (s *leftStore) clear() error {
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	if err := os.Remove(s.path); err != nil && !errors.Is(err, fs.ErrNotExist) {
+	if err := sealed.Remove(s.path); err != nil && !errors.Is(err, fs.ErrNotExist) {
 		return err
 	}
 	return nil

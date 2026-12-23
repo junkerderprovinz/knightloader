@@ -17,8 +17,10 @@ import (
 
 	"github.com/GopeedLab/gopeed/pkg/base"
 	"github.com/GopeedLab/gopeed/pkg/download"
+	"github.com/junkerderprovinz/knightloader/internal/appkey"
 	"github.com/junkerderprovinz/knightloader/internal/collide"
 	"github.com/junkerderprovinz/knightloader/internal/core"
+	"github.com/junkerderprovinz/knightloader/internal/sealed"
 )
 
 // pausedBeforeRestart downloads part of a file from a fresh slowOrigin, pauses
@@ -936,5 +938,33 @@ func TestAMendStoppedBeforeARestartCarriesOnAfterIt(t *testing.T) {
 			j.Relink = nil
 			carriedOnFrom(t, o, e, u, j, file)
 		})
+	}
+}
+
+func TestARecordTheKeyDoesNotOpenIsKept(t *testing.T) {
+	key, err := appkey.Generate()
+	if err != nil {
+		t.Fatal(err)
+	}
+	other, err := appkey.Generate()
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { sealed.Use(nil, false) })
+	sealed.Use(key, true)
+	state := t.TempDir()
+	record := filepath.Join(state, "g1.json")
+	if err := sealed.WriteFile(record, []byte(`{}`), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	sealed.Use(other, true)
+	if e, err := Open(t.TempDir(), state, (&updates{}).add); !errors.Is(err, appkey.ErrWrongKey) {
+		if err == nil {
+			e.Close()
+		}
+		t.Errorf("Open = %v, want ErrWrongKey", err)
+	}
+	if _, err := os.Stat(record); err != nil {
+		t.Errorf("the record is gone: %v", err)
 	}
 }

@@ -35,6 +35,7 @@ import (
 	"github.com/junkerderprovinz/knightloader/internal/buildinfo"
 	"github.com/junkerderprovinz/knightloader/internal/diskspace"
 	"github.com/junkerderprovinz/knightloader/internal/federation"
+	"github.com/junkerderprovinz/knightloader/internal/sealed"
 	"github.com/junkerderprovinz/knightloader/internal/settings"
 	"github.com/junkerderprovinz/knightloader/internal/store"
 )
@@ -144,9 +145,9 @@ func removeBackupSnapshots(dataDir string) {
 
 // stateFiles reads the state files this instance has, with the secret ones
 // or without them (backup.SecretFiles). The sign-in's key and the credential
-// key come in the clear; the others are read off the disk as they are, since
-// none is sealed. The sign-in itself is in the database, so the old auth.json
-// stays out, and a restore of this backup removes it.
+// key come in the clear; the others are read off the disk. The sign-in itself
+// is in the database, so the old auth.json stays out, and a restore of this
+// backup removes it.
 func (a *App) stateFiles(secrets bool) (map[string][]byte, error) {
 	files := map[string][]byte{}
 	if !secrets {
@@ -179,7 +180,7 @@ func (a *App) stateFiles(secrets bool) (map[string][]byte, error) {
 // readStateFile adds the state file name in dataDir to files, unless the
 // instance has none.
 func readStateFile(files map[string][]byte, dataDir, name string) error {
-	b, err := os.ReadFile(filepath.Join(dataDir, name))
+	b, err := sealed.ReadFile(filepath.Join(dataDir, name))
 	if errors.Is(err, fs.ErrNotExist) {
 		return nil
 	}

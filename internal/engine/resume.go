@@ -33,9 +33,11 @@ import (
 	"github.com/GopeedLab/gopeed/pkg/base"
 	"github.com/GopeedLab/gopeed/pkg/download"
 	fhttp "github.com/GopeedLab/gopeed/pkg/protocol/http"
+	"github.com/junkerderprovinz/knightloader/internal/appkey"
 	"github.com/junkerderprovinz/knightloader/internal/bytesize"
 	"github.com/junkerderprovinz/knightloader/internal/core"
 	"github.com/junkerderprovinz/knightloader/internal/httpx"
+	"github.com/junkerderprovinz/knightloader/internal/sealed"
 )
 
 // taskLabel is the request label naming the task a library task belongs to,
@@ -102,7 +104,10 @@ func (k *keptTransfers) load(into download.Storage) (map[string]string, error) {
 		gid, isRecord := strings.CutSuffix(ent.Name(), ".json")
 		var rec keptRecord
 		if isRecord {
-			raw, err := os.ReadFile(path)
+			raw, err := sealed.ReadFile(path)
+			if errors.Is(err, sealed.ErrLocked) || errors.Is(err, appkey.ErrWrongKey) {
+				return nil, err
+			}
 			isRecord = err == nil && json.Unmarshal(raw, &rec) == nil && rec.Task != nil && taskOf(rec.Task) != ""
 		}
 		if !isRecord {
@@ -197,21 +202,7 @@ func (k *keptTransfers) writeLocked(gid, id string, t *download.Task) error {
 // storeLocked replaces the record of library task gid with raw, in one rename
 // so a crash leaves the old record or the new one. Caller holds k.mu.
 func (k *keptTransfers) storeLocked(gid string, raw []byte) error {
-	f, err := os.CreateTemp(k.dir, gid+"-*.tmp")
-	if err != nil {
-		return err
-	}
-	_, err = f.Write(raw)
-	if cerr := f.Close(); err == nil {
-		err = cerr
-	}
-	if err == nil {
-		err = os.Rename(f.Name(), filepath.Join(k.dir, gid+".json"))
-	}
-	if err != nil {
-		_ = os.Remove(f.Name())
-	}
-	return err
+	return sealed.Replace(filepath.Join(k.dir, gid+".json"), raw, 0o600)
 }
 
 // moved points the record of library task gid, if it has one, at path, the
@@ -220,7 +211,7 @@ func (k *keptTransfers) storeLocked(gid string, raw []byte) error {
 func (k *keptTransfers) moved(gid, path string) error {
 	k.mu.Lock()
 	defer k.mu.Unlock()
-	raw, err := os.ReadFile(filepath.Join(k.dir, gid+".json"))
+	raw, err := sealed.ReadFile(filepath.Join(k.dir, gid+".json"))
 	if errors.Is(err, fs.ErrNotExist) {
 		return nil
 	}
@@ -300,7 +291,7 @@ func (k *keptTransfers) dropLocked(gid string) {
 	if k.byTask[id] == gid {
 		delete(k.byTask, id)
 	}
-	if err := os.Remove(filepath.Join(k.dir, gid+".json")); err != nil && !os.IsNotExist(err) {
+	if err := sealed.Remove(filepath.Join(k.dir, gid+".json")); err != nil && !os.IsNotExist(err) {
 		log.Printf("could not delete the record of a paused download: %v (task %s)", err, id)
 	}
 }

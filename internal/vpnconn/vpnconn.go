@@ -10,18 +10,18 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"io/fs"
 	"log"
 	"net"
 	"net/http"
 	"net/netip"
-	"os"
-	"path/filepath"
 	"slices"
 	"strings"
 	"sync"
 	"time"
 
 	"github.com/junkerderprovinz/knightloader/internal/accounts"
+	"github.com/junkerderprovinz/knightloader/internal/sealed"
 	"github.com/junkerderprovinz/knightloader/internal/vpn"
 )
 
@@ -212,22 +212,25 @@ func New(opts Options) (*Manager, error) {
 	m := &Manager{opts: opts, providers: catalogue(), routes: DefaultRoutes}
 	opts.Tunnel.Refresh = m.refresh
 	m.tun = vpn.New(opts.Tunnel)
-	if b, err := os.ReadFile(opts.StatePath); err == nil {
-		var k kept
-		if err := json.Unmarshal(b, &k); err != nil {
-			m.holdUnread(err)
-		} else {
-			m.resume = k.Active
-			if k.Routes != nil {
-				m.routes = *k.Routes
-			}
+	var k kept
+	b, err := sealed.ReadFile(opts.StatePath)
+	if err == nil {
+		err = json.Unmarshal(b, &k)
+	}
+	switch {
+	case err == nil:
+		m.resume = k.Active
+		if k.Routes != nil {
+			m.routes = *k.Routes
 		}
+	case !errors.Is(err, fs.ErrNotExist):
+		m.holdUnread(err)
 	}
 	m.tun.Watch(func(vpn.State) { m.opts.OnChange() })
 	return m, nil
 }
 
-// holdUnread stands in for a state file that is there but does not parse,
+// holdUnread stands in for a state file that is there but does not read,
 // which leaves no record of the provider in use or of what went through it.
 // Starting with no VPN would send all of it out over the machine's own
 // connection, so the first provider with a stored login is taken up again and
@@ -620,33 +623,9 @@ func (m *Manager) saveActive(id string) {
 	routes := m.routes
 	m.mu.Unlock()
 	b, _ := json.Marshal(kept{Active: id, Routes: &routes})
-	if err := writeReplacing(m.opts.StatePath, b); err != nil {
+	if err := sealed.Replace(m.opts.StatePath, b, 0o600); err != nil {
 		m.opts.Logf("vpn: keeping the provider in use: %v", err)
 	}
-}
-
-// writeReplacing puts b at path in one step, so a full disk or a power cut
-// leaves the previous file rather than an empty or half-written one.
-func writeReplacing(path string, b []byte) error {
-	f, err := os.CreateTemp(filepath.Dir(path), filepath.Base(path)+".*.tmp")
-	if err != nil {
-		return err
-	}
-	tmp := f.Name()
-	_, err = f.Write(b)
-	if err == nil {
-		err = f.Sync()
-	}
-	if cerr := f.Close(); err == nil {
-		err = cerr
-	}
-	if err == nil {
-		err = os.Rename(tmp, path)
-	}
-	if err != nil {
-		_ = os.Remove(tmp)
-	}
-	return err
 }
 
 func (m *Manager) setFail(f *failure) {

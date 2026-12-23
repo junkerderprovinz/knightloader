@@ -17,6 +17,8 @@ import (
 	"strings"
 	"sync"
 	"time"
+
+	"github.com/junkerderprovinz/knightloader/internal/sealed"
 )
 
 const fileName = "mcp-clients.json"
@@ -66,7 +68,7 @@ type Store struct {
 // an empty list, so a damaged file closes the endpoint instead of the server.
 func Open(dir string) (*Store, error) {
 	s := &Store{path: filepath.Join(dir, fileName), written: map[string]time.Time{}}
-	b, err := os.ReadFile(s.path)
+	b, err := sealed.ReadFile(s.path)
 	if err != nil {
 		if os.IsNotExist(err) {
 			return s, nil
@@ -184,7 +186,7 @@ func (s *Store) flushLocked() error {
 	if err != nil {
 		return err
 	}
-	return os.WriteFile(s.path, b, 0o600)
+	return sealed.Replace(s.path, b, 0o600)
 }
 
 func newID() string {

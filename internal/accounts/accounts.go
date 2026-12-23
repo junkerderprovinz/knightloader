@@ -27,7 +27,7 @@ import (
 	"time"
 
 	"github.com/junkerderprovinz/knightloader/internal/appkey"
-	"github.com/junkerderprovinz/knightloader/internal/fsretry"
+	"github.com/junkerderprovinz/knightloader/internal/sealed"
 )
 
 // Credential is one stored account's secret. The service's catalogue Kind
@@ -109,7 +109,7 @@ func Open(dir string) (*Store, error) {
 // only copy of every credential. A file that cannot be read at all stops Open
 // for the same reason.
 func (s *Store) load() error {
-	b, err := os.ReadFile(s.dbPath)
+	b, err := sealed.ReadFile(s.dbPath)
 	if errors.Is(err, fs.ErrNotExist) {
 		return nil
 	}
@@ -338,5 +338,5 @@ func (s *Store) flush() error {
 	if err != nil {
 		return err
 	}
-	return fsretry.Replace(s.dbPath, b, 0o600)
+	return sealed.Replace(s.dbPath, b, 0o600)
 }

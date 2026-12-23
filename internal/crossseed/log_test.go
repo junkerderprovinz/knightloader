@@ -4,8 +4,12 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 	"time"
+
+	"github.com/junkerderprovinz/knightloader/internal/appkey"
+	"github.com/junkerderprovinz/knightloader/internal/sealed"
 )
 
 func writeFile(t *testing.T, path, s string) {
@@ -62,5 +66,45 @@ func TestAMissingLogHasNoEntries(t *testing.T) {
 	got, err := OpenLog(filepath.Join(t.TempDir(), "cross-seed.jsonl")).Last(10)
 	if err != nil || len(got) != 0 {
 		t.Fatalf("Last = %+v, %v", got, err)
+	}
+}
+
+func TestTheLogReadsTheSameInEitherForm(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "cross-seed.jsonl")
+	key, err := appkey.Generate()
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { sealed.Use(nil, false) })
+	l := OpenLog(path)
+	l.max = 250
+	for i := range 4 {
+		sealed.Use(key, i%2 == 1)
+		l.Add(Entry{Tracker: "OPS", Name: fmt.Sprint("album ", i), Result: ResultInjected})
+	}
+	names := func() (out string) {
+		t.Helper()
+		got, err := l.Last(2)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, e := range got {
+			out += e.Name + ";"
+		}
+		return out
+	}
+	for _, on := range []bool{true, false} {
+		sealed.Use(key, on)
+		if err := l.Reseal(); err != nil {
+			t.Fatal(err)
+		}
+		if got := names(); got != "album 3;album 2;" {
+			t.Errorf("sealed %v: the last entries are %q", on, got)
+		}
+		for _, p := range []string{path, path + ".1"} {
+			if raw, err := os.ReadFile(p); err != nil || strings.Contains(string(raw), "album") == on {
+				t.Errorf("sealed %v: %s holds %q, %v", on, p, raw, err)
+			}
+		}
 	}
 }

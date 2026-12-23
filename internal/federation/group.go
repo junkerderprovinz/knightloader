@@ -12,7 +12,7 @@ import (
 	"github.com/junkerderprovinz/parleyport/kit/group"
 	"github.com/junkerderprovinz/parleyport/kit/member"
 
-	"github.com/junkerderprovinz/knightloader/internal/fsretry"
+	"github.com/junkerderprovinz/knightloader/internal/sealed"
 )
 
 // groupFile keeps when this instance entered its phrase group and when
@@ -92,7 +92,7 @@ func GroupJoined(b []byte) bool {
 // and revoked key it still holds from before kit/group.
 func loadGroupFile(path string) (*groupFile, error) {
 	g := &groupFile{path: path}
-	b, err := os.ReadFile(path)
+	b, err := sealed.ReadFile(path)
 	switch {
 	case errors.Is(err, os.ErrNotExist):
 		return g, nil
@@ -114,7 +114,7 @@ func (g *groupFile) flushLocked() error {
 	if err != nil {
 		return err
 	}
-	return fsretry.Replace(g.path, b, 0o600)
+	return sealed.Replace(g.path, b, 0o600)
 }
 
 // SetJoined records that this instance entered a group at at, or left its
@@ -179,7 +179,7 @@ func (m *Manager) DropRelayKey() error {
 // dropInstances takes the names of the instances that were added by their
 // address in the file at path, keeps them for the note and removes the file.
 func (g *groupFile) dropInstances(path string) error {
-	b, err := os.ReadFile(path)
+	b, err := sealed.ReadFile(path)
 	if errors.Is(err, os.ErrNotExist) {
 		return nil
 	}
