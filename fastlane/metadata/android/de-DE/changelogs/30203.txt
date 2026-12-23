@@ -1,0 +1,1 @@
+An der App selbst ändert sich nichts. Neu ist etwas an deinen Instanzen: Ihr Passwort kannst du jederzeit ändern, auch wenn die Anmeldung aus ist.
