@@ -286,6 +286,16 @@ func Open(path string) (*Store, error) {
 	if err != nil {
 		return nil, err
 	}
+	s, err := OpenDB(db)
+	if err != nil {
+		return nil, err
+	}
+	s.path = path
+	return s, nil
+}
+
+// OpenDB is the store in db, which it takes over.
+func OpenDB(db *sql.DB) (*Store, error) {
 	// One connection: SQLite locks the whole file to write, a second writer
 	// gets SQLITE_BUSY at once, and callers ignore Save's error, so one of two
 	// concurrent updates would be lost. A single connection queues them.
@@ -302,7 +312,7 @@ func Open(path string) (*Store, error) {
 		db.Close()
 		return nil, err
 	}
-	return &Store{db: db, path: path}, nil
+	return &Store{db: db}, nil
 }
 
 // tables are created on every open beside the numbered migrations and leave

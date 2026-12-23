@@ -1,12 +1,11 @@
 package api
 
 // Backup and restore. The archive bundles the SQLite store and settings.json,
-// which is also where the rule sets and the timetable live. It carries the
-// secrets only locked with a password, and leaves them out without one. The
-// automatic backups are the same archive, written into the data directory on
-// a schedule and locked with the backup password. See internal/backup for why
-// a restore validates everything up front but applies nothing until the next
-// process start.
+// which is also where the rule sets and the timetable live. While the app has a
+// password the archive is locked to it, and without one the secrets stay out.
+// The automatic backups are the same archive, written into the data directory
+// on a schedule. See internal/backup for why a restore validates everything up
+// front but applies nothing until the next process start.
 
 import (
 	"bytes"
@@ -28,27 +27,20 @@ import (
 
 func registerBackup(reg *Registry, a *app.App) {
 	reg.Add(http.MethodPost, "/api/system/backup",
-		"download the store and settings as one archive. With a password in the body, or else the backup password when one is set and backupCredentials is on, every stored password goes in, locked with it, and without either they stay out. With a lock and a login password set, the login password has to be entered again in loginPassword, unless the sign-in is from moments ago",
+		"download the store and settings as one archive, locked with the access password, or without the stored passwords while there is none. It takes no password of its own",
 		func(w http.ResponseWriter, r *http.Request) {
-			var body backupPasswordBody
-			if !decodeJSONUpTo(w, r, &body, maxPasswordBody) {
-				return
+			if withoutBackupPassword(w, r) {
+				downloadBackup(w, a)
 			}
-			body.Password = a.ExportPassword(body.Password)
-			if !body.allowed(a, w, r) {
-				return
-			}
-			downloadBackup(w, a, body.Password)
 		})
 
 	reg.Add(http.MethodPut, "/api/system/backup-password",
-		"set the password the automatic backups are locked with, or remove it with an empty one; without it they leave every stored password out. Setting one wants the login password as the download does",
+		"drop the backup password an older version kept, with an empty password. Backups are locked with the access password, so another one is refused",
 		func(w http.ResponseWriter, r *http.Request) {
-			var body backupPasswordBody
-			if !decodeJSONUpTo(w, r, &body, maxPasswordBody) || !body.allowed(a, w, r) {
+			if !withoutBackupPassword(w, r) {
 				return
 			}
-			if err := a.SetBackupPassword(body.Password); err != nil {
+			if err := a.BackupLock.Remove(backup.OlderPassword); err != nil {
 				http.Error(w, err.Error(), http.StatusInternalServerError)
 				return
 			}
@@ -62,7 +54,7 @@ func registerBackup(reg *Registry, a *app.App) {
 		})
 
 	reg.Add(http.MethodGet, "/api/system/backups/{name}",
-		"download one automatic backup, locked with the backup password or without the stored passwords",
+		"download one automatic backup, as the schedule wrote it",
 		func(w http.ResponseWriter, r *http.Request) {
 			downloadAutoBackup(w, r, a)
 		})
@@ -80,39 +72,40 @@ func registerBackup(reg *Registry, a *app.App) {
 		})
 
 	reg.Add(http.MethodPost, "/api/system/restore",
-		"validate an uploaded backup and stage it; a restart applies it. A locked backup needs its password in the form field backupPassword. With a login password set it has to be entered again in the form field password, unless the sign-in is from moments ago",
+		"validate an uploaded backup and stage it; a restart applies it. A locked backup needs the password that was in force when it was made in the form field backupPassword, and one sealed by an older version its key in appKey. With a login password set it has to be entered again in the form field password, unless the sign-in is from moments ago",
 		func(w http.ResponseWriter, r *http.Request) {
 			uploadRestore(w, r, a)
 		})
 }
 
-// maxPasswordBody bounds the body that carries a backup password.
+// maxPasswordBody bounds the body of the routes that took a backup password.
 const maxPasswordBody = 64 << 10
 
-// backupPasswordBody is what the download and the backup password take.
-type backupPasswordBody struct {
-	Password      string `json:"password"`
-	LoginPassword string `json:"loginPassword"`
+// withoutBackupPassword reads the body of a route that took a backup password
+// and refuses one, so nobody relies on a password that locks nothing.
+func withoutBackupPassword(w http.ResponseWriter, r *http.Request) bool {
+	var body struct {
+		Password string `json:"password"`
+	}
+	if !decodeJSONUpTo(w, r, &body, maxPasswordBody) {
+		return false
+	}
+	if body.Password != "" {
+		writeRefusal(w, http.StatusGone, "backup.ownPassword",
+			"a backup takes no password of its own; it is locked with the access password", nil)
+		return false
+	}
+	return true
 }
 
-// allowed reports whether every stored password may leave for this request,
-// and answers it otherwise. A password lets them leave, so it wants a fresh
-// sign-in, as a restore does: a session on a screen nobody watches could
-// otherwise pick one of its own and take every secret, app key or not.
-func (b backupPasswordBody) allowed(a *app.App, w http.ResponseWriter, r *http.Request) bool {
-	return b.Password == "" || freshSignIn(a, w, r, b.LoginPassword)
-}
-
-// downloadBackup sends the archive. The password comes in the body, never in
-// the address, which access logs and the browser's history keep.
-func downloadBackup(w http.ResponseWriter, a *app.App, password string) {
-	parts, err := a.PrepareBackup(password)
+// downloadBackup sends the archive. It wants no fresh sign-in, since the
+// stored passwords in it open only with the access password.
+func downloadBackup(w http.ResponseWriter, a *app.App) {
+	parts, err := a.PrepareBackup()
 	if err != nil {
 		http.Error(w, err.Error(), http.StatusInternalServerError)
 		return
 	}
-	defer parts.Discard()
-
 	// Locking needs the whole archive, so a failure can still be answered
 	// as one.
 	var buf bytes.Buffer

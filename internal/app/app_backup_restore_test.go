@@ -36,6 +36,14 @@ func openApp(t *testing.T, dir string, key *appkey.Key) *App {
 	return a
 }
 
+// lockBackups gives a the password its backups are locked with.
+func lockBackups(t *testing.T, a *App, password string) {
+	t.Helper()
+	if err := a.BackupLock.Set(access.Owner, password); err != nil {
+		t.Fatal(err)
+	}
+}
+
 // sourceBackupPassword is the password sourceBackup locks its archive with.
 const sourceBackupPassword = "source-backup-password"
 
@@ -63,11 +71,11 @@ func sourceBackup(t *testing.T, key *appkey.Key) (archive []byte, token string) 
 	}
 	token = kitToken(t, a, session)
 
-	parts, err := a.PrepareBackup(sourceBackupPassword)
+	lockBackups(t, a, sourceBackupPassword)
+	parts, err := a.PrepareBackup()
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer parts.Discard()
 	var buf bytes.Buffer
 	if err := a.WriteBackup(&buf, parts); err != nil {
 		t.Fatal(err)
