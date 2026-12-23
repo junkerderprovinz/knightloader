@@ -64,8 +64,27 @@ function shareQuestion(kit: SignInReauth) {
 
 const question = shareQuestion(signIn.reauth);
 
+let settingPassword: Promise<unknown> = Promise.resolve();
+
 /** The client SignInReauthWindow and the Security tile share. */
-export const reauthClient = { ...signIn, reauth: question.reauth };
+export const reauthClient = {
+  ...signIn,
+  reauth: question.reauth,
+  setPassword(change: Parameters<typeof signIn.setPassword>[0]) {
+    const call = signIn.setPassword(change);
+    settingPassword = call;
+    return call;
+  },
+};
+
+/**
+ * passwordSettled resolves once no password change is on its way. A new
+ * password counts before its answer brings this browser a session, and until
+ * then every other call is refused.
+ */
+export async function passwordSettled(): Promise<void> {
+  await settingPassword;
+}
 
 const READS = new Set(['GET', 'HEAD']);
 
