@@ -85,13 +85,15 @@ data folder: the torrents qBittorrent knows, the profile of the sign-in browser
 and, in the desktop app, the files of the window's web view. The hosters' icons
 in `icons/` are named after their sites.
 
-KnightLoader opens its files by itself on the machine it runs on, so downloads
-go on after a restart without anyone signing in. The key for that lies in
-`key.json` in the data folder, sealed to your password, to your recovery codes
-and to the machine: to the identifier of its mainboard, or to those of its
-built-in disks where the mainboard has none. The desktop app seals it to the
-operating system's credential store instead. If KnightLoader finds none of
-these, the key stays readable in the file, and the settings say so.
+KnightLoader opens its files by itself on the machine it runs on, so nobody has
+to sign in after a restart before it works again. What happens to the downloads
+the restart cut off is up to **After a restart** under Settings, Downloads.
+
+The key lies in `key.json` in the data folder, sealed to your password, to your
+recovery codes and to the machine: to the identifier of its mainboard, or to
+those of its built-in disks where the mainboard has none. The desktop app seals
+it to the operating system's credential store instead. If KnightLoader finds
+none of these, the key stays readable in the file, and the settings say so.
 
 **Require sign-in** decides whether visitors need the password. With it off,
 everyone who reaches KnightLoader can use it, and its files stay encrypted all

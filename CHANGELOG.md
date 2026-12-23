@@ -42,7 +42,7 @@ One password for everything. The password you sign in with now encrypts what Kni
 
 ### Added
 
-- **Everything KnightLoader keeps is encrypted.** Settings, logins, history, databases and logs are sealed as soon as you set a password under Settings, Security. After a restart the machine opens them by itself and your downloads carry on. On another machine the folder opens with your password. Without a password everything stays readable, and downloaded files are never encrypted. Versions up to 3.2.0 cannot read an encrypted folder, so remove the password before you go back to one of them.
+- **Everything KnightLoader keeps is encrypted.** Settings, logins, history, databases and logs are sealed as soon as you set a password under Settings, Security. After a restart the machine opens them by itself, so nobody has to sign in first. On another machine the folder opens with your password. Without a password everything stays readable, and downloaded files are never encrypted. Versions up to 3.2.0 cannot read an encrypted folder, so remove the password before you go back to one of them.
 - **Five recovery codes.** If you forget the password, each code opens your data once on another machine. The new Encryption card counts the codes left and makes fresh ones to copy or download.
 - **`knightloader unseal`.** This command prints an encrypted file of the data folder, such as your settings, as readable text. On another machine it asks for the password or a recovery code.
 - **A moved server asks for its password in the browser.** It waits on a page in your language, takes the password or a recovery code and starts right there.
