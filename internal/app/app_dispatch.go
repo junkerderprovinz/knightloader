@@ -1804,6 +1804,7 @@ func (a *App) onUpdate(id string, u core.Update) {
 	// except where waiting cannot help.
 	var retryIn time.Duration
 	if u.Status == core.StatusError && fallbackTo == nil {
+		log.Printf("task %s from %s failed: %s", id, siteOf(t.URL), core.HostsInText(t.Error))
 		cfg := a.Settings.Get()
 		// This failure's retry plan for this host (see settings.RetryFor).
 		plan := cfg.RetryFor(string(t.Reason), hostOf(t.URL))

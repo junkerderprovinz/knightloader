@@ -6,6 +6,10 @@ package app
 // the block is over.
 
 import (
+	"bytes"
+	"log"
+	"os"
+	"strings"
 	"testing"
 	"time"
 
@@ -344,5 +348,20 @@ func TestARetryDueDuringShutdownLeavesTheTaskAlone(t *testing.T) {
 	a.mu.Unlock()
 	if status != core.StatusError {
 		t.Errorf("the retry restarted the task during shutdown (status %q)", status)
+	}
+}
+
+func TestAFailedDownloadIsLoggedWithItsHosterAndNoneOfTheDownloadAddress(t *testing.T) {
+	a := retryApp(t, func(*settings.Settings) {})
+	runningOn(a, "t1", plainHost, simpleResolverID)
+	var logged bytes.Buffer
+	log.SetOutput(&logged)
+	t.Cleanup(func() { log.SetOutput(os.Stderr) })
+
+	a.onUpdate("t1", core.Update{Status: core.StatusError, Final: true, Err: `Get "https://fs7.example.net/d/abcdef0123/a.bin": HTTP 403`})
+
+	log.SetOutput(os.Stderr)
+	if want := "task t1 from " + plainHost + ` failed: Get "https://fs7.example.net": HTTP 403`; !strings.Contains(logged.String(), want) {
+		t.Errorf("logged %q, want %q in it", logged.String(), want)
 	}
 }

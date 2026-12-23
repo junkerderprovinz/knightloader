@@ -1,6 +1,7 @@
 package core
 
 import (
+	"cmp"
 	"net/url"
 	"regexp"
 	"strings"
@@ -174,6 +175,15 @@ func RedactText(s string) string {
 	return addressInText.ReplaceAllStringFunc(s, func(addr string) string {
 		bare := strings.TrimRight(addr, `"'()<>[]{},.;:!?`)
 		return RedactURL(bare) + addr[len(bare):]
+	})
+}
+
+// HostsInText is s with every address in it cut to its server, for a log line
+// about a download link that is itself the key to the file.
+func HostsInText(s string) string {
+	return addressInText.ReplaceAllStringFunc(s, func(addr string) string {
+		bare := strings.TrimRight(addr, `"'()<>[]{},.;:!?`)
+		return cmp.Or(HostOf(bare), "a link") + addr[len(bare):]
 	})
 }
 
