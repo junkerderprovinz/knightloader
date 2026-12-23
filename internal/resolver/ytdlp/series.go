@@ -201,7 +201,7 @@ func (b *Backend) channelPage(ctx context.Context, rawurl string) channel {
 	args := []string{"--no-warnings", "-J", "--flat-playlist", "--playlist-items", "0"}
 	args = append(args, b.proxyArgs()...)
 	args = append(args, b.denoArgs()...)
-	cmd := nowindow.CommandContext(ctx, b.binary(), append(args, rawurl)...)
+	cmd := nowindow.CommandContext(ctx, b.binary(), append(args, "--", rawurl)...)
 	cmd.Env = append(os.Environ(), "PYTHONIOENCODING=utf-8")
 	out, err := cmd.Output()
 	var c channel

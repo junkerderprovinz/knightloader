@@ -253,8 +253,8 @@ func TestRunFetchesTheStreamUnderThePageTitle(t *testing.T) {
 		t.Fatalf("yt-dlp was not started: %v", err)
 	}
 	argv := strings.Split(strings.TrimSpace(string(raw)), "\n")
-	if last := argv[len(argv)-1]; last != playmateMaster {
-		t.Errorf("yt-dlp was given %q, want the stream %q", last, playmateMaster)
+	if last := argv[len(argv)-2:]; !slices.Equal(last, []string{"--", playmateMaster}) {
+		t.Errorf("yt-dlp was given %q, want the stream %q where no option can stand", last, playmateMaster)
 	}
 	line := strings.Join(argv, "\n")
 	for _, want := range [][]string{

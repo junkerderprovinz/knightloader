@@ -78,7 +78,7 @@ func TestProbePlaylistAsksForTheListingAndNotForTheVideos(t *testing.T) {
 	if err != nil {
 		t.Fatalf("ProbePlaylist: %v", err)
 	}
-	for _, want := range []string{"--flat-playlist", "--skip-download", "-J", "https://youtube.com/playlist?list=PL1"} {
+	for _, want := range []string{"--flat-playlist", "--skip-download", "-J", "-- https://youtube.com/playlist?list=PL1"} {
 		if !strings.Contains(pl.Title, want) {
 			t.Errorf("yt-dlp was invoked as %q, want %q in it", pl.Title, want)
 		}

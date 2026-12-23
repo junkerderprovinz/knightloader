@@ -447,6 +447,23 @@ func TestASitesOwnPlayerReaderAsksTheSiteWithThePlayerAsReferer(t *testing.T) {
 	}
 }
 
+func TestASitesOwnPlayerReaderGivesAWebAddressOrNothing(t *testing.T) {
+	for _, address := range []string{"--config-locations=/tmp/master.m3u8", "file:///etc/passwd", "//cdn.examplevideo.net/v.mp4", "https:///v.mp4"} {
+		site := *videoSite
+		site.Play = func(context.Context, string, string, xfs.Fetch) (xfs.Stream, error) {
+			return xfs.Stream{URL: address, HLS: true}, nil
+		}
+		srv := httptest.NewServer(&videoPages{pages: map[string]string{"/abcdefghijkl": `<title>Isle of Dogs</title><a href="/d/abcdefghijkl">Download</a>`}})
+		t.Cleanup(srv.Close)
+		c := xfs.NewClient(&site, srv.URL, srv.Client())
+
+		p, err := c.Open(context.Background(), c.NewSession(), "https://examplevideo.net/abcdefghijkl")
+		if !errors.Is(err, xfs.ErrNoPlayer) || p != nil && p.Stream != nil {
+			t.Errorf("%q opened as %+v with %v, want no player", address, p, err)
+		}
+	}
+}
+
 func TestARedirectAwayFromTheCodeIsNoPlayer(t *testing.T) {
 	b, _, h, v, _ := videoBackend(t, nil)
 	v.moved = map[string]string{"/abcdefghijkl": "https://ads.example.org/landing"}

@@ -449,7 +449,7 @@ func (b *Backend) attempt(ctx context.Context, r *runState, taskID, url, signIn 
 			args = append(args, "--limit-rate", fmt.Sprint(per))
 		}
 	}
-	cmd := nowindow.CommandContext(ctx, b.binary(), append(args, target)...)
+	cmd := nowindow.CommandContext(ctx, b.binary(), append(args, "--", target)...)
 	cmd.Env = append(os.Environ(), "PYTHONIOENCODING=utf-8")
 	// yt-dlp records and merges through ffmpeg, which shares its output.
 	// Killing yt-dlp alone would leave ffmpeg writing, and the output open
@@ -1339,7 +1339,7 @@ var skipHTML5Embed = []string{"--use-extractors", "default,-html5"}
 
 // probeRun is one yt-dlp run of a probe with args, and reads its answer.
 func (b *Backend) probeRun(ctx context.Context, args []string, url string) (ProbeResult, core.Reason, error) {
-	cmd := nowindow.CommandContext(ctx, b.binary(), append(args, url)...)
+	cmd := nowindow.CommandContext(ctx, b.binary(), append(args, "--", url)...)
 	cmd.Env = append(os.Environ(), "PYTHONIOENCODING=utf-8")
 	out, err := cmd.Output()
 	if err != nil {

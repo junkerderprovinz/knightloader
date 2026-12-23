@@ -72,7 +72,7 @@ func (b *Backend) List(ctx context.Context, rawurl string, limit int, each func(
 	}
 	args = append(args, b.proxyArgs()...)
 	args = append(args, b.denoArgs()...)
-	cmd := nowindow.CommandContext(ctx, b.binary(), append(args, rawurl)...)
+	cmd := nowindow.CommandContext(ctx, b.binary(), append(args, "--", rawurl)...)
 	cmd.Env = append(os.Environ(), "PYTHONIOENCODING=utf-8")
 	stdout, err := cmd.StdoutPipe()
 	if err != nil {

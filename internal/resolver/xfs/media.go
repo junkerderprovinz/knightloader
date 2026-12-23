@@ -233,6 +233,11 @@ func (c *Client) play(ctx context.Context, s *Session, r reply, code, name strin
 	if err != nil {
 		return &Page{Name: name, URL: r.at}, err
 	}
+	// The address goes to other programs, which would read some texts as an
+	// option or a file of this machine.
+	if u, err := url.Parse(st.URL); err != nil || u.Scheme != "http" && u.Scheme != "https" || u.Host == "" {
+		return &Page{Name: name, URL: r.at}, ErrNoPlayer
+	}
 	st.ID, st.Referer = code, r.at
 	st.Title = cmp.Or(trimExt(name), trimExt(st.Title), code)
 	return &Page{Name: st.FileName(), Direct: st.URL, Stream: &st, URL: r.at}, nil
