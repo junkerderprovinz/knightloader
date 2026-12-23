@@ -7,6 +7,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { refusal } from '../lib/api';
 import { I18nProvider } from '../lib/i18n';
+import { de } from '../lib/locales/de';
 import { reauthClient } from '../lib/signin/kit';
 import { readUIState } from '../lib/uistate';
 import { AuthGate, gateOpens } from './AuthGate';
@@ -78,6 +79,15 @@ describe('AuthGate', () => {
     expect(host.querySelector('[data-testid="app"]')).toBeNull();
     expect(host.querySelector('.glim-signin-card')).not.toBeNull();
     expect(host.querySelector('.glim-signin-forgot')?.textContent).toBe('Forgot password?');
+  });
+
+  it("says goodbye in the reader's language after a sign-out", async () => {
+    localStorage.setItem('kl-lang', 'de');
+    sessionStorage.setItem('kl-signin-note', 'bye');
+    answer = json(offer(false, false));
+    await render();
+    await vi.waitFor(() => expect(host.querySelector('.glim-signin-note')?.textContent).toBe(de['signin.bye']));
+    localStorage.removeItem('kl-lang');
   });
 
   it('asks for the password a moved server waits for, until the server has started', async () => {

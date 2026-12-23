@@ -1,6 +1,5 @@
 // The line the sign-in page shows after a sign-out, carried over the reload.
 import { signIn } from './kit';
-import type { Translate } from './words';
 
 const KEY = 'kl-signin-note';
 
@@ -15,13 +14,13 @@ export async function signOut(): Promise<void> {
   location.reload();
 }
 
-/** takeSignInNote returns the goodbye once, or ''. */
-export function takeSignInNote(t: Translate): string {
+/** takeSignInNote reports, once, whether the page comes after a sign-out. */
+export function takeSignInNote(): boolean {
   try {
     const note = sessionStorage.getItem(KEY);
     sessionStorage.removeItem(KEY);
-    return note === 'bye' ? t('signin.bye') : '';
+    return note === 'bye';
   } catch {
-    return '';
+    return false;
   }
 }

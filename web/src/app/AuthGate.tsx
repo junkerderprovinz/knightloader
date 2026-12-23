@@ -95,7 +95,8 @@ function SignIn({ offer, lapsed, onSignedIn }: { offer: SignInOffer; lapsed: boo
   const { t, lang } = useT();
   const w = useMemo(() => words(t, lang), [t, lang]);
   const [code] = useState(takeSignInCode);
-  const [note] = useState(() => takeSignInNote(t) || (lapsed ? t('signin.again') : ''));
+  const [signedOut] = useState(takeSignInNote);
+  const note = signedOut ? t('signin.bye') : lapsed ? t('signin.again') : undefined;
   // What a reset took away, held until the reader has seen it.
   const [removed, setRemoved] = useState<SignInRemoved | null>(null);
 
@@ -122,7 +123,7 @@ function SignIn({ offer, lapsed, onSignedIn }: { offer: SignInOffer; lapsed: boo
       text={w.card()}
       reset
       minPassword={offer.minPassword}
-      note={note || undefined}
+      note={note}
       error={refused}
       service={service}
       onService={first ? () => location.assign(signIn.serviceAddress(first.id, location.pathname)) : undefined}
