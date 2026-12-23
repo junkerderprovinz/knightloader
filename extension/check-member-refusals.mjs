@@ -48,7 +48,6 @@ const UNREACHABLE = {
   // A member is refused the master password's routes before they answer.
   lockAfterRange: 'a member never reaches the master password',
   masterWrong: 'a member never reaches the master password',
-  masterFailed: 'a member never reaches the master password',
 };
 
 const wire = read('..', 'internal', 'federation', 'wire_test.go');
