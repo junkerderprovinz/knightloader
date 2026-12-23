@@ -2001,7 +2001,7 @@ export const fi: Dict = {
   'settings.system.restoreKeyLabel': 'Varmuuskopion salausavain',
   'settings.system.restoreKeyHint': 'Vain varmuuskopiolle instanssista, jolla on toinen salausavain: sen KL_APP_KEY. Jätä tyhjäksi, kun varmuuskopio on tästä instanssista.',
   'settings.system.restoreNewerSchema': 'Tämän varmuuskopion tietokanta on peräisin KnightLoaderin uudemmasta versiosta. Päivitä ensin tämä instanssi ja palauta sitten uudelleen.',
-  'settings.system.restoreStaged': '{status}',
+  'settings.system.restoreStaged': 'Varmuuskopio on valmis ja tulee voimaan, kun KnightLoader on käynnistynyt uudelleen.',
   'settings.system.backupPassword': 'Salasana',
   'settings.system.backupFailed': 'Varmuuskopion tekeminen epäonnistui: {error}',
   'settings.system.restorePasswordHint': 'Palauttamiseen tarvitset salasanan, joka oli voimassa, kun varmuuskopio tehtiin.',

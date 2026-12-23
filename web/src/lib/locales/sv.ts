@@ -2002,7 +2002,7 @@ export const sv: Dict = {
   'settings.system.restoreKeyLabel': 'Krypteringsnyckel för säkerhetskopian',
   'settings.system.restoreKeyHint': 'Bara för en säkerhetskopia från en instans med en annan krypteringsnyckel: den instansens KL_APP_KEY. Lämna tomt för en säkerhetskopia från den här instansen.',
   'settings.system.restoreNewerSchema': 'Databasen i den här säkerhetskopian kommer från en nyare version av KnightLoader. Uppdatera först den här instansen och återställ sedan igen.',
-  'settings.system.restoreStaged': '{status}',
+  'settings.system.restoreStaged': 'Säkerhetskopian är klar och gäller när KnightLoader har startat om.',
   'settings.system.backupPassword': 'Lösenord',
   'settings.system.backupFailed': 'Kunde inte skapa säkerhetskopian: {error}',
   'settings.system.restorePasswordHint': 'För att återställa en kopia behöver du lösenordet som gällde när den gjordes.',

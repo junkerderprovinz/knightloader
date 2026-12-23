@@ -2003,7 +2003,7 @@ export const bg: Dict = {
   'settings.system.restoreKeyLabel': 'Ключ за шифроване на копието',
   'settings.system.restoreKeyHint': 'Само за копие от инстанция с друг ключ за шифроване: нейният KL_APP_KEY. За копие от тази инстанция остави полето празно.',
   'settings.system.restoreNewerSchema': 'Базата данни в това резервно копие е от по-нова версия на KnightLoader. Първо обнови тази инстанция, после възстанови отново.',
-  'settings.system.restoreStaged': '{status}',
+  'settings.system.restoreStaged': 'Резервното копие е готово и влиза в сила, след като KnightLoader се рестартира.',
   'settings.system.backupPassword': 'Парола',
   'settings.system.backupFailed': 'Резервното копие не можа да се създаде: {error}',
   'settings.system.restorePasswordHint': 'За да възстановиш копие, ти трябва паролата, която е била зададена при създаването му.',

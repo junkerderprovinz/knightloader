@@ -2001,7 +2001,7 @@ export const id: Dict = {
   'settings.system.restoreKeyLabel': 'Kunci enkripsi cadangan',
   'settings.system.restoreKeyHint': 'Hanya untuk cadangan dari instance dengan kunci enkripsi lain: KL_APP_KEY instance itu. Biarkan kosong untuk cadangan dari instance ini.',
   'settings.system.restoreNewerSchema': 'Basis data dalam cadangan ini berasal dari versi KnightLoader yang lebih baru. Perbarui instance ini dulu, lalu pulihkan lagi.',
-  'settings.system.restoreStaged': '{status}',
+  'settings.system.restoreStaged': 'Cadangan sudah siap dan berlaku setelah KnightLoader dimulai ulang.',
   'settings.system.backupPassword': 'Kata sandi',
   'settings.system.backupFailed': 'Tidak dapat membuat cadangan: {error}',
   'settings.system.restorePasswordHint': 'Untuk memulihkannya, Anda perlu kata sandi yang terpasang saat cadangan itu dibuat.',

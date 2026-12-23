@@ -1994,7 +1994,7 @@ export const it: Dict = {
   'settings.system.restoreKeyLabel': 'Chiave di crittografia del backup',
   'settings.system.restoreKeyHint': 'Solo per un backup di un’istanza con un’altra chiave di crittografia: il suo KL_APP_KEY. Lascia vuoto per un backup di questa istanza.',
   'settings.system.restoreNewerSchema': 'Il database di questo backup proviene da una versione più recente di KnightLoader. Aggiorna prima questa istanza, poi ripeti il ripristino.',
-  'settings.system.restoreStaged': '{status}',
+  'settings.system.restoreStaged': 'Il backup è pronto e ha effetto appena KnightLoader si è riavviato.',
   'settings.system.backupPassword': 'Password',
   'settings.system.backupFailed': 'Impossibile creare il backup: {error}',
   'settings.system.restorePasswordHint': 'Per ripristinarne uno ti serve la password impostata quando è stato creato.',

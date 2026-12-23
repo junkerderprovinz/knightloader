@@ -2001,7 +2001,7 @@ export const ca: Dict = {
   'settings.system.restoreKeyLabel': 'Clau de xifratge de la còpia',
   'settings.system.restoreKeyHint': 'Només per a una còpia d’una instància amb una altra clau de xifratge: el seu KL_APP_KEY. Deixa-ho buit per a una còpia d’aquesta instància.',
   'settings.system.restoreNewerSchema': 'La base de dades d’aquesta còpia de seguretat és d’una versió més nova de KnightLoader. Actualitza primer aquesta instància i torna a restaurar-la.',
-  'settings.system.restoreStaged': '{status}',
+  'settings.system.restoreStaged': 'La còpia de seguretat està a punt i s’aplica quan KnightLoader s’hagi reiniciat.',
   'settings.system.backupPassword': 'Contrasenya',
   'settings.system.backupFailed': 'No s’ha pogut fer la còpia de seguretat: {error}',
   'settings.system.restorePasswordHint': 'Per restaurar-ne una, et cal la contrasenya que hi havia quan es va fer.',

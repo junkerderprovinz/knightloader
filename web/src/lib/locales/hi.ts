@@ -2002,7 +2002,7 @@ export const hi: Dict = {
   'settings.system.restoreKeyLabel': 'बैकअप की एन्क्रिप्शन कुंजी',
   'settings.system.restoreKeyHint': 'केवल दूसरी एन्क्रिप्शन कुंजी वाले इंस्टेंस के बैकअप के लिए: उस इंस्टेंस का KL_APP_KEY। इस इंस्टेंस के बैकअप के लिए इसे खाली छोड़ें।',
   'settings.system.restoreNewerSchema': 'इस बैकअप का डेटाबेस KnightLoader के नए वर्शन से है। पहले इस इंस्टेंस को अपडेट करें, फिर दोबारा पुनर्स्थापित करें।',
-  'settings.system.restoreStaged': '{status}',
+  'settings.system.restoreStaged': 'बैकअप तैयार है और KnightLoader के दोबारा शुरू होने पर लागू होगा।',
   'settings.system.backupPassword': 'पासवर्ड',
   'settings.system.backupFailed': 'बैकअप नहीं बन सका: {error}',
   'settings.system.restorePasswordHint': 'बैकअप रीस्टोर करने के लिए वही पासवर्ड चाहिए जो उसे बनाते समय सेट था।',

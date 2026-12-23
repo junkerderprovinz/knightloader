@@ -122,6 +122,7 @@ describe('backup and transfer', () => {
     await press('Really overwrite?');
     const sent = calls.filter((c) => c.path === '/api/system/restore').pop()!;
     expect((sent.init?.body as FormData).get('backupPassword')).toBe('one-password');
+    expect(host.textContent).toContain(en['settings.system.restoreStaged']);
   });
 
   it('says what a backup without passwords leaves to enter again', async () => {

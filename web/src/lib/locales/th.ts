@@ -2000,7 +2000,7 @@ export const th: Dict = {
   'settings.system.restoreKeyLabel': 'คีย์เข้ารหัสของข้อมูลสำรอง',
   'settings.system.restoreKeyHint': 'ใช้เฉพาะกับข้อมูลสำรองจากอินสแตนซ์ที่มีคีย์เข้ารหัสอื่น: KL_APP_KEY ของอินสแตนซ์นั้น ถ้าเป็นข้อมูลสำรองของอินสแตนซ์นี้ให้เว้นว่าง',
   'settings.system.restoreNewerSchema': 'ฐานข้อมูลในข้อมูลสำรองนี้มาจาก KnightLoader เวอร์ชันที่ใหม่กว่า อัปเดตอินสแตนซ์นี้ก่อน แล้วกู้คืนอีกครั้ง',
-  'settings.system.restoreStaged': '{status}',
+  'settings.system.restoreStaged': 'ข้อมูลสำรองพร้อมแล้ว และจะมีผลเมื่อ KnightLoader เริ่มใหม่',
   'settings.system.backupPassword': 'รหัสผ่าน',
   'settings.system.backupFailed': 'สร้างข้อมูลสำรองไม่สำเร็จ: {error}',
   'settings.system.restorePasswordHint': 'หากต้องการกู้คืน คุณต้องใช้รหัสผ่านที่ตั้งไว้ตอนสร้างข้อมูลสำรองนั้น',

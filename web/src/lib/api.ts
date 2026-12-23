@@ -4369,7 +4369,6 @@ export function autoBackupHref(name: string): string {
 export interface RestoreResult {
   manifest: { version: string; deployment: string; createdAt: string };
   restarting: boolean;
-  status: string;
 }
 
 /** What checkRestore finds in a backup before it is restored. */

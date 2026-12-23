@@ -2003,7 +2003,7 @@ export const ar: Dict = {
   'settings.system.restoreKeyLabel': 'مفتاح تشفير النسخة الاحتياطية',
   'settings.system.restoreKeyHint': 'فقط لنسخة احتياطية من مثيل بمفتاح تشفير آخر: قيمة KL_APP_KEY لذلك المثيل. اتركه فارغًا لنسخة احتياطية من هذا المثيل.',
   'settings.system.restoreNewerSchema': 'قاعدة البيانات في هذه النسخة الاحتياطية من إصدار أحدث من KnightLoader. حدّث هذا المثيل أولًا، ثم استعدها مرة أخرى.',
-  'settings.system.restoreStaged': '{status}',
+  'settings.system.restoreStaged': 'النسخة الاحتياطية جاهزة وتسري بعد إعادة تشغيل KnightLoader.',
   'settings.system.backupPassword': 'كلمة المرور',
   'settings.system.backupFailed': 'تعذّر إنشاء النسخة الاحتياطية: {error}',
   'settings.system.restorePasswordHint': 'لاستعادة نسخة تحتاج إلى كلمة المرور التي كانت سارية عند إنشائها.',

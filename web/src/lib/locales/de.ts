@@ -2224,7 +2224,7 @@ export const de: Dict = {
   'settings.system.restoreKeyLabel': 'Verschlüsselungsschlüssel der Sicherung',
   'settings.system.restoreKeyHint': 'Nur für eine Sicherung von einer Instanz mit anderem Verschlüsselungsschlüssel: deren KL_APP_KEY. Bei einer Sicherung von dieser Instanz bleibt das Feld leer.',
   'settings.system.restoreNewerSchema': 'Die Datenbank in dieser Sicherung stammt aus einer neueren KnightLoader-Version. Aktualisiere zuerst diese Instanz und stell die Sicherung danach noch einmal wieder her.',
-  'settings.system.restoreStaged': '{status}',
+  'settings.system.restoreStaged': 'Die Sicherung ist bereit und gilt, sobald KnightLoader neu gestartet ist.',
   'settings.system.backupPassword': 'Passwort',
   'settings.system.backupFailed': 'Die Sicherung ließ sich nicht erstellen: {error}',
   'settings.system.restorePasswordHint': 'Zum Einspielen brauchst du das Passwort, das beim Sichern galt.',

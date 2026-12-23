@@ -1994,7 +1994,7 @@ export const fr: Dict = {
   'settings.system.restoreKeyLabel': 'Clé de chiffrement de la sauvegarde',
   'settings.system.restoreKeyHint': 'Seulement pour une sauvegarde d’une instance ayant une autre clé de chiffrement : son KL_APP_KEY. Laisse vide pour une sauvegarde de cette instance.',
   'settings.system.restoreNewerSchema': 'La base de données de cette sauvegarde provient d’une version plus récente de KnightLoader. Mettez d’abord cette instance à jour, puis relancez la restauration.',
-  'settings.system.restoreStaged': '{status}',
+  'settings.system.restoreStaged': 'La sauvegarde est prête et prend effet dès que KnightLoader a redémarré.',
   'settings.system.backupPassword': 'Mot de passe',
   'settings.system.backupFailed': 'Impossible de créer la sauvegarde : {error}',
   'settings.system.restorePasswordHint': 'Pour en restaurer une, il vous faut le mot de passe qui était défini au moment de sa création.',

@@ -2002,7 +2002,7 @@ export const sk: Dict = {
   'settings.system.restoreKeyLabel': 'Šifrovací kľúč zálohy',
   'settings.system.restoreKeyHint': 'Len pre zálohu z inštancie s iným šifrovacím kľúčom: jej KL_APP_KEY. Pri zálohe z tejto inštancie nechaj pole prázdne.',
   'settings.system.restoreNewerSchema': 'Databáza v tejto zálohe pochádza z novšej verzie KnightLoadera. Najprv túto inštanciu aktualizuj a potom obnovu zopakuj.',
-  'settings.system.restoreStaged': '{status}',
+  'settings.system.restoreStaged': 'Záloha je pripravená a prejaví sa, keď sa KnightLoader reštartuje.',
   'settings.system.backupPassword': 'Heslo',
   'settings.system.backupFailed': 'Zálohu sa nepodarilo vytvoriť: {error}',
   'settings.system.restorePasswordHint': 'Na obnovenie potrebuješ heslo, ktoré platilo, keď záloha vznikla.',

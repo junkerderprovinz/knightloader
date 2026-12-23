@@ -2003,7 +2003,7 @@ export const ro: Dict = {
   'settings.system.restoreKeyLabel': 'Cheia de criptare pentru copia de rezervă',
   'settings.system.restoreKeyHint': 'Doar pentru o copie de rezervă de la o instanță cu altă cheie de criptare: KL_APP_KEY al ei. Lasă gol pentru o copie de rezervă de la această instanță.',
   'settings.system.restoreNewerSchema': 'Baza de date din această copie de rezervă provine dintr-o versiune mai nouă a KnightLoader. Actualizează mai întâi această instanță, apoi restaurează din nou.',
-  'settings.system.restoreStaged': '{status}',
+  'settings.system.restoreStaged': 'Copia de rezervă este pregătită și intră în vigoare după ce KnightLoader repornește.',
   'settings.system.backupPassword': 'Parolă',
   'settings.system.backupFailed': 'Copia de rezervă nu a putut fi făcută: {error}',
   'settings.system.restorePasswordHint': 'Ca să restaurezi o copie, ai nevoie de parola setată când a fost făcută.',

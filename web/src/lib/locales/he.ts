@@ -2003,7 +2003,7 @@ export const he: Dict = {
   'settings.system.restoreKeyLabel': 'מפתח ההצפנה של הגיבוי',
   'settings.system.restoreKeyHint': 'רק לגיבוי ממופע עם מפתח הצפנה אחר: ה־KL_APP_KEY שלו. השאר ריק לגיבוי מהמופע הזה.',
   'settings.system.restoreNewerSchema': 'מסד הנתונים בגיבוי הזה הגיע מגרסה חדשה יותר של KnightLoader. עדכן קודם את המופע הזה, ואז שחזר שוב.',
-  'settings.system.restoreStaged': '{status}',
+  'settings.system.restoreStaged': 'הגיבוי מוכן וייכנס לתוקף אחרי ש-KnightLoader יופעל מחדש.',
   'settings.system.backupPassword': 'סיסמה',
   'settings.system.backupFailed': 'לא ניתן היה ליצור את הגיבוי: {error}',
   'settings.system.restorePasswordHint': 'כדי לשחזר גיבוי צריך את הסיסמה שהייתה מוגדרת כשהוא נוצר.',

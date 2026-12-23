@@ -1995,7 +1995,7 @@ export const pl: Dict = {
   'settings.system.restoreKeyLabel': 'Klucz szyfrowania kopii',
   'settings.system.restoreKeyHint': 'Tylko dla kopii z instancji z innym kluczem szyfrowania: jej KL_APP_KEY. Dla kopii z tej instancji zostaw puste.',
   'settings.system.restoreNewerSchema': 'Baza danych w tej kopii zapasowej pochodzi z nowszej wersji KnightLoadera. Najpierw zaktualizuj tę instancję, a potem przywróć ją ponownie.',
-  'settings.system.restoreStaged': '{status}',
+  'settings.system.restoreStaged': 'Kopia zapasowa jest gotowa i zadziała, gdy KnightLoader uruchomi się ponownie.',
   'settings.system.backupPassword': 'Hasło',
   'settings.system.backupFailed': 'Nie udało się utworzyć kopii zapasowej: {error}',
   'settings.system.restorePasswordHint': 'Aby przywrócić kopię, potrzebujesz hasła, które obowiązywało przy jej tworzeniu.',

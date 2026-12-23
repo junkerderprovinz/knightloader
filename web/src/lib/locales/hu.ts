@@ -2002,7 +2002,7 @@ export const hu: Dict = {
   'settings.system.restoreKeyLabel': 'A mentés titkosítási kulcsa',
   'settings.system.restoreKeyHint': 'Csak másik titkosítási kulcsú példány mentéséhez: annak KL_APP_KEY értéke. Ennek a példánynak a mentésénél hagyd üresen.',
   'settings.system.restoreNewerSchema': 'Ebben a biztonsági mentésben az adatbázis a KnightLoader egy újabb verziójából származik. Előbb frissítse ezt a példányt, majd állítsa vissza újra.',
-  'settings.system.restoreStaged': '{status}',
+  'settings.system.restoreStaged': 'A biztonsági mentés készen áll, és a KnightLoader újraindulása után lép életbe.',
   'settings.system.backupPassword': 'Jelszó',
   'settings.system.backupFailed': 'Nem sikerült elkészíteni a mentést: {error}',
   'settings.system.restorePasswordHint': 'A visszaállításhoz az a jelszó kell, amely a mentés készítésekor volt beállítva.',

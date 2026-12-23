@@ -2002,7 +2002,7 @@ export const el: Dict = {
   'settings.system.restoreKeyLabel': 'Κλειδί κρυπτογράφησης του αντιγράφου',
   'settings.system.restoreKeyHint': 'Μόνο για αντίγραφο από εγκατάσταση με άλλο κλειδί κρυπτογράφησης: το KL_APP_KEY της. Άφησέ το κενό για αντίγραφο από αυτή την εγκατάσταση.',
   'settings.system.restoreNewerSchema': 'Η βάση δεδομένων αυτού του αντιγράφου ασφαλείας προέρχεται από νεότερη έκδοση του KnightLoader. Ενημερώστε πρώτα αυτή την εγκατάσταση και επαναλάβετε την επαναφορά.',
-  'settings.system.restoreStaged': '{status}',
+  'settings.system.restoreStaged': 'Το αντίγραφο ασφαλείας είναι έτοιμο και ισχύει μόλις επανεκκινηθεί το KnightLoader.',
   'settings.system.backupPassword': 'Κωδικός',
   'settings.system.backupFailed': 'Δεν ήταν δυνατή η δημιουργία του αντιγράφου ασφαλείας: {error}',
   'settings.system.restorePasswordHint': 'Για να επαναφέρεις ένα, χρειάζεσαι τον κωδικό που ίσχυε όταν δημιουργήθηκε.',

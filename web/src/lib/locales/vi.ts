@@ -2001,7 +2001,7 @@ export const vi: Dict = {
   'settings.system.restoreKeyLabel': 'Khóa mã hóa của bản sao lưu',
   'settings.system.restoreKeyHint': 'Chỉ dành cho bản sao lưu từ phiên bản có khóa mã hóa khác: KL_APP_KEY của phiên bản đó. Để trống với bản sao lưu từ phiên bản này.',
   'settings.system.restoreNewerSchema': 'Cơ sở dữ liệu trong bản sao lưu này đến từ một phiên bản KnightLoader mới hơn. Hãy cập nhật phiên bản này trước, rồi khôi phục lại.',
-  'settings.system.restoreStaged': '{status}',
+  'settings.system.restoreStaged': 'Bản sao lưu đã sẵn sàng và có hiệu lực sau khi KnightLoader khởi động lại.',
   'settings.system.backupPassword': 'Mật khẩu',
   'settings.system.backupFailed': 'Không thể tạo bản sao lưu: {error}',
   'settings.system.restorePasswordHint': 'Để khôi phục một bản, bạn cần mật khẩu đang dùng lúc bản đó được tạo.',

@@ -2001,7 +2001,7 @@ export const is: Dict = {
   'settings.system.restoreKeyLabel': 'Dulkóðunarlykill afritsins',
   'settings.system.restoreKeyHint': 'Aðeins fyrir afrit frá tilviki með annan dulkóðunarlykil: KL_APP_KEY þess. Hafðu autt fyrir afrit frá þessu tilviki.',
   'settings.system.restoreNewerSchema': 'Gagnagrunnurinn í þessu afriti kemur úr nýrri útgáfu af KnightLoader. Uppfærðu þetta tilvik fyrst og endurheimtu svo aftur.',
-  'settings.system.restoreStaged': '{status}',
+  'settings.system.restoreStaged': 'Öryggisafritið er tilbúið og tekur gildi þegar KnightLoader hefur endurræst sig.',
   'settings.system.backupPassword': 'Lykilorð',
   'settings.system.backupFailed': 'Ekki tókst að búa til öryggisafritið: {error}',
   'settings.system.restorePasswordHint': 'Til að endurheimta afrit þarftu lykilorðið sem var í gildi þegar það var tekið.',

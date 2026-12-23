@@ -2001,7 +2001,7 @@ export const ja: Dict = {
   'settings.system.restoreKeyLabel': 'バックアップの暗号化キー',
   'settings.system.restoreKeyHint': '別の暗号化キーを持つインスタンスのバックアップの場合だけ、そのインスタンスの KL_APP_KEY を入力します。このインスタンスのバックアップなら空欄のままにします。',
   'settings.system.restoreNewerSchema': 'このバックアップのデータベースは、より新しいバージョンの KnightLoader で作られています。まずこのインスタンスを更新してから、もう一度復元してください。',
-  'settings.system.restoreStaged': '{status}',
+  'settings.system.restoreStaged': 'バックアップの準備ができました。KnightLoader の再起動後に反映されます。',
   'settings.system.backupPassword': 'パスワード',
   'settings.system.backupFailed': 'バックアップを作成できませんでした: {error}',
   'settings.system.restorePasswordHint': '復元するには、バックアップを作ったときのパスワードが必要です。',

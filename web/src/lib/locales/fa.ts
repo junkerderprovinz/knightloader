@@ -2001,7 +2001,7 @@ export const fa: Dict = {
   'settings.system.restoreKeyLabel': 'کلید رمزگذاری پشتیبان',
   'settings.system.restoreKeyHint': 'فقط برای پشتیبانی از نمونه‌ای با کلید رمزگذاری دیگر: KL_APP_KEY همان نمونه. برای پشتیبانی از همین نمونه خالی بگذار.',
   'settings.system.restoreNewerSchema': 'پایگاه‌دادهٔ این پشتیبان از نسخهٔ جدیدتری از KnightLoader است. اول این نمونه را به‌روزرسانی کنید و سپس دوباره بازیابی کنید.',
-  'settings.system.restoreStaged': '{status}',
+  'settings.system.restoreStaged': 'نسخهٔ پشتیبان آماده است و پس از راه‌اندازی دوبارهٔ KnightLoader اعمال می‌شود.',
   'settings.system.backupPassword': 'گذرواژه',
   'settings.system.backupFailed': 'پشتیبان ساخته نشد: {error}',
   'settings.system.restorePasswordHint': 'برای بازگردانی هر نسخه، گذرواژه‌ای لازم است که هنگام ساختنش تعیین شده بود.',

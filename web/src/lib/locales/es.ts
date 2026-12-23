@@ -1997,7 +1997,7 @@ export const es: Dict = {
   'settings.system.restoreKeyLabel': 'Clave de cifrado de la copia',
   'settings.system.restoreKeyHint': 'Solo para una copia de una instancia con otra clave de cifrado: su KL_APP_KEY. Déjalo vacío para una copia de esta instancia.',
   'settings.system.restoreNewerSchema': 'La base de datos de esta copia de seguridad viene de una versión más reciente de KnightLoader. Actualice primero esta instancia y vuelva a restaurarla.',
-  'settings.system.restoreStaged': '{status}',
+  'settings.system.restoreStaged': 'La copia de seguridad está lista y se aplica en cuanto KnightLoader se haya reiniciado.',
   'settings.system.backupPassword': 'Contraseña',
   'settings.system.backupFailed': 'No se pudo crear la copia de seguridad: {error}',
   'settings.system.restorePasswordHint': 'Para restaurar una, necesitas la contraseña que había cuando se hizo.',

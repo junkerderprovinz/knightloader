@@ -2001,7 +2001,7 @@ export const tr: Dict = {
   'settings.system.restoreKeyLabel': 'Yedeğin şifreleme anahtarı',
   'settings.system.restoreKeyHint': 'Yalnızca başka bir şifreleme anahtarı olan bir örneğin yedeği için: o örneğin KL_APP_KEY değeri. Bu örneğin yedeği için boş bırak.',
   'settings.system.restoreNewerSchema': 'Bu yedekteki veritabanı KnightLoader’ın daha yeni bir sürümünden geliyor. Önce bu örneği güncelleyin, ardından geri yüklemeyi yeniden deneyin.',
-  'settings.system.restoreStaged': '{status}',
+  'settings.system.restoreStaged': 'Yedek hazır ve KnightLoader yeniden başladığında geçerli olur.',
   'settings.system.backupPassword': 'Parola',
   'settings.system.backupFailed': 'Yedek oluşturulamadı: {error}',
   'settings.system.restorePasswordHint': 'Bir yedeği geri yüklemek için, alındığı sırada geçerli olan parola gerekir.',

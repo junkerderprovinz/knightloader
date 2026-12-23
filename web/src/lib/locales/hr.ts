@@ -2002,7 +2002,7 @@ export const hr: Dict = {
   'settings.system.restoreKeyLabel': 'Ključ za šifriranje kopije',
   'settings.system.restoreKeyHint': 'Samo za kopiju s instance s drugim ključem za šifriranje: njezin KL_APP_KEY. Za kopiju s ove instance ostavi polje prazno.',
   'settings.system.restoreNewerSchema': 'Baza podataka u ovoj sigurnosnoj kopiji potječe iz novije verzije KnightLoadera. Najprije ažuriraj ovu instancu, a zatim ponovno vrati.',
-  'settings.system.restoreStaged': '{status}',
+  'settings.system.restoreStaged': 'Sigurnosna kopija je spremna i primjenjuje se čim se KnightLoader ponovno pokrene.',
   'settings.system.backupPassword': 'Lozinka',
   'settings.system.backupFailed': 'Izrada sigurnosne kopije nije uspjela: {error}',
   'settings.system.restorePasswordHint': 'Za vraćanje kopije trebaš lozinku koja je bila postavljena kad je kopija nastala.',

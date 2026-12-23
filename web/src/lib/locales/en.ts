@@ -2445,7 +2445,7 @@ export const en = {
   'settings.system.restoreKeyLabel': 'Encryption key of the backup',
   'settings.system.restoreKeyHint': 'Only for a backup from an instance with another encryption key: that instance’s KL_APP_KEY. Leave it empty for a backup from this instance.',
   'settings.system.restoreNewerSchema': "This backup's database comes from a newer version of KnightLoader. Update this instance first, then restore again.",
-  'settings.system.restoreStaged': '{status}',
+  'settings.system.restoreStaged': 'The backup is ready and takes effect once KnightLoader has restarted.',
   'settings.system.backupPassword': 'Password',
   'settings.system.backupFailed': 'Could not make the backup: {error}',
   'settings.system.restorePasswordHint': 'To restore one, you need the password that was set when it was made.',

@@ -2002,7 +2002,7 @@ export const lv: Dict = {
   'settings.system.restoreKeyLabel': 'Dublējuma šifrēšanas atslēga',
   'settings.system.restoreKeyHint': 'Tikai dublējumam no instances ar citu šifrēšanas atslēgu: tās KL_APP_KEY. Šīs instances dublējumam atstāj tukšu.',
   'settings.system.restoreNewerSchema': 'Šīs rezerves kopijas datubāze ir no jaunākas KnightLoader versijas. Vispirms atjaunini šo instanci un tad atjauno vēlreiz.',
-  'settings.system.restoreStaged': '{status}',
+  'settings.system.restoreStaged': 'Dublējumkopija ir gatava un stāsies spēkā, kad KnightLoader būs restartējies.',
   'settings.system.backupPassword': 'Parole',
   'settings.system.backupFailed': 'Neizdevās izveidot dublējumu: {error}',
   'settings.system.restorePasswordHint': 'Lai atjaunotu dublējumu, vajadzīga parole, kas bija iestatīta tā izveides brīdī.',

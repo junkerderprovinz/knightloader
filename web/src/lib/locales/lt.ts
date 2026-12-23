@@ -2002,7 +2002,7 @@ export const lt: Dict = {
   'settings.system.restoreKeyLabel': 'Kopijos šifravimo raktas',
   'settings.system.restoreKeyHint': 'Tik kopijai iš egzemplioriaus su kitu šifravimo raktu: jo KL_APP_KEY. Šio egzemplioriaus kopijai palik tuščią.',
   'settings.system.restoreNewerSchema': 'Šios atsarginės kopijos duomenų bazė yra iš naujesnės KnightLoader versijos. Pirmiausia atnaujink šį egzempliorių, tada atkurk dar kartą.',
-  'settings.system.restoreStaged': '{status}',
+  'settings.system.restoreStaged': 'Atsarginė kopija paruošta ir įsigalios, kai KnightLoader pasileis iš naujo.',
   'settings.system.backupPassword': 'Slaptažodis',
   'settings.system.backupFailed': 'Nepavyko sukurti atsarginės kopijos: {error}',
   'settings.system.restorePasswordHint': 'Norint atkurti kopiją, reikia slaptažodžio, kuris galiojo ją darant.',

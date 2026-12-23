@@ -27,7 +27,6 @@ export function BackupButtons({ onShutdown }: { onShutdown: () => void }) {
   // check that fails leaves it unknown; the restore itself names the problem.
   const [report, setReport] = useState<RestoreReport | null>(null);
   const [restoring, setRestoring] = useState(false);
-  const [restoreStatus, setRestoreStatus] = useState('');
   // The failure counter of the confirm button, so a repeated refusal shakes it again.
   const [restoreShake, setRestoreShake] = useState(0);
   // Upload pulses once a restore is staged.
@@ -76,7 +75,6 @@ export function BackupButtons({ onShutdown }: { onShutdown: () => void }) {
     setRestoring(true);
     try {
       const res = await uploadRestore(pendingFile, { appKey: sourceKey, backupPassword: sourcePassword });
-      setRestoreStatus(res.status);
       setRestored((n) => n + 1);
       if (res.restarting) onShutdown();
       setPendingFile(null);
@@ -108,9 +106,7 @@ export function BackupButtons({ onShutdown }: { onShutdown: () => void }) {
         }}
       />
 
-      {restoreStatus && (
-        <span className="text-sm text-statusOk">{t('settings.system.restoreStaged', { status: restoreStatus })}</span>
-      )}
+      {restored > 0 && <span className="text-sm text-statusOk">{t('settings.system.restoreStaged')}</span>}
 
       <div data-new="backup-everything" className="flex flex-wrap items-center justify-end gap-2">
         <Button

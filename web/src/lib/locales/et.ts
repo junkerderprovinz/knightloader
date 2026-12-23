@@ -2001,7 +2001,7 @@ export const et: Dict = {
   'settings.system.restoreKeyLabel': 'Varukoopia krüptimisvõti',
   'settings.system.restoreKeyHint': 'Ainult teise krüptimisvõtmega eksemplari varukoopia jaoks: selle KL_APP_KEY. Selle eksemplari varukoopia puhul jäta väli tühjaks.',
   'settings.system.restoreNewerSchema': 'Selle varukoopia andmebaas pärineb KnightLoaderi uuemast versioonist. Uuenda kõigepealt seda eksemplari ja taasta siis uuesti.',
-  'settings.system.restoreStaged': '{status}',
+  'settings.system.restoreStaged': 'Varukoopia on valmis ja jõustub, kui KnightLoader on taaskäivitunud.',
   'settings.system.backupPassword': 'Parool',
   'settings.system.backupFailed': 'Varukoopiat ei õnnestunud teha: {error}',
   'settings.system.restorePasswordHint': 'Taastamiseks on vaja parooli, mis kehtis koopia tegemise ajal.',

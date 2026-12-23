@@ -1994,7 +1994,7 @@ export const nl: Dict = {
   'settings.system.restoreKeyLabel': 'Versleutelingssleutel van de back-up',
   'settings.system.restoreKeyHint': 'Alleen voor een back-up van een instantie met een andere versleutelingssleutel: de KL_APP_KEY daarvan. Laat het leeg voor een back-up van deze instantie.',
   'settings.system.restoreNewerSchema': 'De database in deze back-up komt uit een nieuwere versie van KnightLoader. Werk eerst deze instantie bij en herstel daarna opnieuw.',
-  'settings.system.restoreStaged': '{status}',
+  'settings.system.restoreStaged': 'De back-up staat klaar en geldt zodra KnightLoader opnieuw is gestart.',
   'settings.system.backupPassword': 'Wachtwoord',
   'settings.system.backupFailed': 'Kon de back-up niet maken: {error}',
   'settings.system.restorePasswordHint': 'Om een back-up terug te zetten heb je het wachtwoord nodig dat gold toen hij werd gemaakt.',

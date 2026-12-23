@@ -2001,7 +2001,7 @@ export const da: Dict = {
   'settings.system.restoreKeyLabel': 'Krypteringsnøgle til sikkerhedskopien',
   'settings.system.restoreKeyHint': 'Kun til en sikkerhedskopi fra en instans med en anden krypteringsnøgle: den instans’ KL_APP_KEY. Lad feltet være tomt for en sikkerhedskopi fra denne instans.',
   'settings.system.restoreNewerSchema': 'Databasen i denne sikkerhedskopi stammer fra en nyere version af KnightLoader. Opdater først denne instans, og gendan derefter igen.',
-  'settings.system.restoreStaged': '{status}',
+  'settings.system.restoreStaged': 'Sikkerhedskopien er klar og træder i kraft, når KnightLoader er genstartet.',
   'settings.system.backupPassword': 'Adgangskode',
   'settings.system.backupFailed': 'Sikkerhedskopien kunne ikke laves: {error}',
   'settings.system.restorePasswordHint': 'For at gendanne en skal du bruge den adgangskode, der gjaldt, da den blev lavet.',

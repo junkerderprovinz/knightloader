@@ -2001,7 +2001,7 @@ export const gl: Dict = {
   'settings.system.restoreKeyLabel': 'Chave de cifrado da copia',
   'settings.system.restoreKeyHint': 'Só para unha copia dunha instancia con outra chave de cifrado: o seu KL_APP_KEY. Déixao baleiro para unha copia desta instancia.',
   'settings.system.restoreNewerSchema': 'A base de datos desta copia de seguridade vén dunha versión máis recente de KnightLoader. Actualiza primeiro esta instancia e volve restaurala.',
-  'settings.system.restoreStaged': '{status}',
+  'settings.system.restoreStaged': 'A copia de seguridade está lista e aplícase en canto KnightLoader se reinicie.',
   'settings.system.backupPassword': 'Contrasinal',
   'settings.system.backupFailed': 'Non se puido facer a copia de seguridade: {error}',
   'settings.system.restorePasswordHint': 'Para restaurar unha, precisas o contrasinal que había cando se fixo.',

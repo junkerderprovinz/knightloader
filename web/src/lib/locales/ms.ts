@@ -2001,7 +2001,7 @@ export const ms: Dict = {
   'settings.system.restoreKeyLabel': 'Kunci penyulitan sandaran',
   'settings.system.restoreKeyHint': 'Hanya untuk sandaran daripada instans dengan kunci penyulitan lain: KL_APP_KEY instans itu. Biarkan kosong untuk sandaran daripada instans ini.',
   'settings.system.restoreNewerSchema': 'Pangkalan data dalam sandaran ini datang daripada versi KnightLoader yang lebih baharu. Kemas kini instans ini dahulu, kemudian pulihkan semula.',
-  'settings.system.restoreStaged': '{status}',
+  'settings.system.restoreStaged': 'Sandaran sudah sedia dan berkuat kuasa selepas KnightLoader dimulakan semula.',
   'settings.system.backupPassword': 'Kata laluan',
   'settings.system.backupFailed': 'Tidak dapat membuat sandaran: {error}',
   'settings.system.restorePasswordHint': 'Untuk memulihkannya, anda memerlukan kata laluan yang digunakan semasa sandaran itu dibuat.',

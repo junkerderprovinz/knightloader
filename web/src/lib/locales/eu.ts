@@ -2002,7 +2002,7 @@ export const eu: Dict = {
   'settings.system.restoreKeyLabel': 'Babeskopiaren zifratze-gakoa',
   'settings.system.restoreKeyHint': 'Beste zifratze-gako bat duen instantzia baten babeskopiarako bakarrik: haren KL_APP_KEY. Utzi hutsik instantzia honen babeskopia bada.',
   'settings.system.restoreNewerSchema': 'Babeskopia honetako datu-basea KnightLoader-en bertsio berriago batekoa da. Eguneratu lehenik instantzia hau, eta leheneratu berriro.',
-  'settings.system.restoreStaged': '{status}',
+  'settings.system.restoreStaged': 'Babeskopia prest dago eta KnightLoader berrabiarazi ondoren aplikatuko da.',
   'settings.system.backupPassword': 'Pasahitza',
   'settings.system.backupFailed': 'Ezin izan da babeskopia egin: {error}',
   'settings.system.restorePasswordHint': 'Bat leheneratzeko, egin zenean ezarrita zegoen pasahitza behar duzu.',

@@ -1995,7 +1995,7 @@ export const ru: Dict = {
   'settings.system.restoreKeyLabel': 'Ключ шифрования копии',
   'settings.system.restoreKeyHint': 'Только для копии с экземпляра с другим ключом шифрования: его KL_APP_KEY. Для копии с этого экземпляра оставь поле пустым.',
   'settings.system.restoreNewerSchema': 'База данных в этой резервной копии создана более новой версией KnightLoader. Сначала обновите этот экземпляр, затем повторите восстановление.',
-  'settings.system.restoreStaged': '{status}',
+  'settings.system.restoreStaged': 'Резервная копия готова и вступит в силу после перезапуска KnightLoader.',
   'settings.system.backupPassword': 'Пароль',
   'settings.system.backupFailed': 'Не удалось создать резервную копию: {error}',
   'settings.system.restorePasswordHint': 'Чтобы восстановить копию, нужен пароль, который действовал при её создании.',

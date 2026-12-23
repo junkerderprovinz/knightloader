@@ -1999,7 +1999,7 @@ export const zh: Dict = {
   'settings.system.restoreKeyLabel': '备份的加密密钥',
   'settings.system.restoreKeyHint': '仅用于来自使用其他加密密钥的实例的备份：那个实例的 KL_APP_KEY。来自本实例的备份请留空。',
   'settings.system.restoreNewerSchema': '此备份中的数据库来自更新版本的 KnightLoader。请先更新此实例，然后重新恢复。',
-  'settings.system.restoreStaged': '{status}',
+  'settings.system.restoreStaged': '备份已就绪，KnightLoader 重新启动后生效。',
   'settings.system.backupPassword': '密码',
   'settings.system.backupFailed': '无法创建备份：{error}',
   'settings.system.restorePasswordHint': '恢复备份时，需要输入创建它时所用的密码。',

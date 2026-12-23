@@ -2001,7 +2001,7 @@ export const ko: Dict = {
   'settings.system.restoreKeyLabel': '백업의 암호화 키',
   'settings.system.restoreKeyHint': '다른 암호화 키를 쓰는 인스턴스의 백업일 때만: 그 인스턴스의 KL_APP_KEY. 이 인스턴스의 백업이면 비워 두세요.',
   'settings.system.restoreNewerSchema': '이 백업의 데이터베이스는 더 새로운 버전의 KnightLoader에서 만들어졌습니다. 먼저 이 인스턴스를 업데이트한 뒤 다시 복원하세요.',
-  'settings.system.restoreStaged': '{status}',
+  'settings.system.restoreStaged': '백업이 준비되었으며 KnightLoader가 다시 시작되면 적용됩니다.',
   'settings.system.backupPassword': '비밀번호',
   'settings.system.backupFailed': '백업을 만들 수 없었습니다: {error}',
   'settings.system.restorePasswordHint': '복원하려면 백업을 만들 때 쓰던 비밀번호가 필요합니다.',
