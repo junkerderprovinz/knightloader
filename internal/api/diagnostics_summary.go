@@ -20,7 +20,8 @@ const (
 	manyOpenFiles  = 1000
 )
 
-// summaryTopCount is how many of the busiest functions the summary lists.
+// summaryTopCount is how many of the busiest functions and programs the summary
+// lists.
 const summaryTopCount = 10
 
 // diagFacts is what the summary is written from, gathered once for the
@@ -61,6 +62,9 @@ func (f diagFacts) summaryText() string {
 	line("Container: %s", f.containerText())
 	line("Uptime: %s", time.Duration(proc.UptimeSeconds*int64(time.Second)))
 	line("CPU now, over %s: KnightLoader %s, its container %s, the whole host %s", f.cpu.Window, percentText(f.cpu.ProcessPercent), percentText(f.cpu.ContainerPercent), percentText(f.cpu.HostBusyPercent))
+	if len(f.cpu.Children) > 0 {
+		line("Programs it started: %s", f.childrenText())
+	}
 	line("Memory now: %s resident, Go heap %s, %s GC cycles", bytesText(proc.RSSBytes), bytesText(int64(proc.Runtime["/memory/classes/heap/objects:bytes"])), strconv.FormatFloat(proc.Runtime["/gc/cycles/total:gc-cycles"], 'f', 0, 64))
 	line("Goroutines: %d, threads %d, open files %d, GOMAXPROCS %d", proc.Goroutines, proc.Threads, proc.OpenFiles, proc.GOMAXPROCS)
 	line("Downloads: %s", f.downloadsText())
@@ -107,6 +111,14 @@ func (f diagFacts) containerText() string {
 		mem = "memory limit " + bytesText(n)
 	}
 	return joinSet(f.system.Container, cpu, mem)
+}
+
+func (f diagFacts) childrenText() string {
+	var parts []string
+	for _, c := range f.cpu.Children[:min(summaryTopCount, len(f.cpu.Children))] {
+		parts = append(parts, joinSpace(c.Name, percentText(&c.Percent)))
+	}
+	return joinSet(parts...)
 }
 
 func (f diagFacts) downloadsText() string {
@@ -170,6 +182,11 @@ func (f diagFacts) wrongs() []string {
 	var out []string
 	if p := f.cpu.ProcessPercent; p != nil && *p >= idleCPUPercent && f.state.Downloads.Running == 0 {
 		out = append(out, fmt.Sprintf("KnightLoader used %s CPU while no download ran.", percentText(p)))
+	}
+	for _, c := range f.cpu.Children {
+		if c.Percent >= idleCPUPercent && f.state.Downloads.Running == 0 {
+			out = append(out, fmt.Sprintf("%s used %s CPU while no download ran.", c.Name, percentText(&c.Percent)))
+		}
 	}
 	if p := f.cpu.HostBusyPercent; p != nil && *p >= 90 {
 		out = append(out, fmt.Sprintf("The host's CPUs were %s busy.", percentText(p)))

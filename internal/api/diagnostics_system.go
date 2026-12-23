@@ -21,7 +21,7 @@ import (
 
 // procDir and cgroupDir are where Linux tells a process about itself and its
 // container.
-const (
+var (
 	procDir   = "/proc"
 	cgroupDir = "/sys/fs/cgroup"
 )

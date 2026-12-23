@@ -7,12 +7,15 @@ import (
 	"context"
 	"encoding/hex"
 	"encoding/json"
+	"fmt"
 	"io"
 	"log"
 	"net/http"
 	"net/http/httptest"
 	"os"
+	"path/filepath"
 	"slices"
+	"strconv"
 	"strings"
 	"testing"
 	"time"
@@ -448,6 +451,49 @@ func TestTheProcessFileReadsTheKernelsCounters(t *testing.T) {
 	p := readProcSelf()
 	if p.threads == 0 || p.rssBytes == 0 {
 		t.Errorf("readProcSelf = %+v, want threads and resident memory", p)
+	}
+}
+
+func TestTheBundleNamesTheChildThatUsesTheCPU(t *testing.T) {
+	dir := t.TempDir()
+	was := procDir
+	procDir = dir
+	t.Cleanup(func() { procDir = was })
+	me := os.Getpid()
+	write := func(pid, parent int, name string, user, system int) {
+		t.Helper()
+		if err := os.MkdirAll(filepath.Join(dir, strconv.Itoa(pid)), 0o700); err != nil {
+			t.Fatal(err)
+		}
+		stat := fmt.Sprintf("%d (%s) S %d 1 1 0 -1 0 0 0 0 0 %d %d 0 0 20 0 1 0 5", pid, name, parent, user, system)
+		if err := os.WriteFile(filepath.Join(dir, strconv.Itoa(pid), "stat"), []byte(stat), 0o600); err != nil {
+			t.Fatal(err)
+		}
+	}
+	write(me, 1, "knightloader", 50, 50)
+	write(me+1, me, "qbittorrent-nox", 1000, 0)
+	write(me+2, me+1, "helper (x)", 10, 0)
+	write(me+3, 1, "someone else", 0, 0)
+	before := readChildren()
+	write(me+1, me, "qbittorrent-nox", 1700, 300)
+	write(me+2, me+1, "helper (x)", 60, 0)
+	write(me+3, 1, "someone else", 900, 0)
+	write(me+4, me, "ffmpeg", 25, 0)
+
+	got := childrenCPU(before, readChildren(), 5)
+	want := []childCPU{
+		{Name: "qbittorrent-nox", PID: me + 1, Percent: 200},
+		{Name: "helper (x)", PID: me + 2, Percent: 10},
+		{Name: "ffmpeg", PID: me + 4, Percent: 5},
+	}
+	if !slices.Equal(got, want) {
+		t.Fatalf("children = %+v, want %+v", got, want)
+	}
+
+	f := diagFacts{cpu: cpuReading{Children: got}}
+	if text := f.summaryText(); !strings.Contains(text, "- Programs it started: qbittorrent-nox 200.0 %, helper (x) 10.0 %, ffmpeg 5.0 %\n") ||
+		!strings.Contains(text, "- qbittorrent-nox used 200.0 % CPU while no download ran.\n") {
+		t.Errorf("the summary does not name the busy child:\n%s", text)
 	}
 }
 

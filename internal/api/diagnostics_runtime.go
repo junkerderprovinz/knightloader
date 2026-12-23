@@ -51,6 +51,16 @@ type cpuReading struct {
 	HostBusyPercent  *float64
 	// CPULimit is how many CPUs the container may use, 0 without a limit.
 	CPULimit float64
+	// Children are the programs this process started, the busiest first.
+	Children []childCPU
+}
+
+// childCPU is one program below this process, such as qBittorrent or ffmpeg,
+// with its CPU over the window, 100 for one core.
+type childCPU struct {
+	Name    string  `json:"name"`
+	PID     int     `json:"pid"`
+	Percent float64 `json:"cpuPercent"`
 }
 
 // measureCPU profiles the process for window and reads the kernel's CPU
@@ -65,9 +75,9 @@ func measureCPU(window time.Duration) cpuReading {
 	if profiling != nil {
 		r.ProfileErr = profiling.Error()
 	}
-	before, beforeSelf, began := readHostCPU(), readProcSelf(), time.Now()
+	before, beforeSelf, beforeChildren, began := readHostCPU(), readProcSelf(), readChildren(), time.Now()
 	time.Sleep(window)
-	after, afterSelf := readHostCPU(), readProcSelf()
+	after, afterSelf, afterChildren := readHostCPU(), readProcSelf(), readChildren()
 	elapsed := time.Since(began)
 	if profiling == nil {
 		pprof.StopCPUProfile()
@@ -76,6 +86,7 @@ func measureCPU(window time.Duration) cpuReading {
 	}
 
 	r.CPULimit = after.cpuLimit
+	r.Children = childrenCPU(beforeChildren, afterChildren, elapsed.Seconds())
 	if afterSelf.cpuTicks > 0 && elapsed > 0 {
 		r.ProcessPercent = percent(float64(afterSelf.cpuTicks-beforeSelf.cpuTicks)/clockTicks, elapsed.Seconds())
 	}
@@ -232,17 +243,9 @@ type procSelf struct {
 
 func readProcSelf() procSelf {
 	var p procSelf
-	if b, err := os.ReadFile(filepath.Join(procDir, "self", "stat")); err == nil {
-		// The command name in parentheses may hold spaces, so the fields
-		// are counted from the closing one.
-		if i := bytes.LastIndexByte(b, ')'); i >= 0 {
-			f := strings.Fields(string(b[i+1:]))
-			if len(f) > 12 {
-				p.userTicks, _ = strconv.ParseInt(f[11], 10, 64)
-				p.systemTicks, _ = strconv.ParseInt(f[12], 10, 64)
-				p.cpuTicks = p.userTicks + p.systemTicks
-			}
-		}
+	if st, ok := readProcStat("self"); ok {
+		p.userTicks, p.systemTicks = st.userTicks, st.systemTicks
+		p.cpuTicks = p.userTicks + p.systemTicks
 	}
 	if b, err := os.ReadFile(filepath.Join(procDir, "self", "status")); err == nil {
 		for _, line := range strings.Split(string(b), "\n") {
@@ -269,6 +272,81 @@ func readProcSelf() procSelf {
 	return p
 }
 
+// procStat is what the diagnostics need of a process's stat file.
+type procStat struct {
+	name                   string
+	parent                 int
+	userTicks, systemTicks int64
+}
+
+func readProcStat(pid string) (procStat, bool) {
+	b, err := os.ReadFile(filepath.Join(procDir, pid, "stat"))
+	if err != nil {
+		return procStat{}, false
+	}
+	// The command name in parentheses may hold spaces and parentheses, so it
+	// ends at the last closing one.
+	open, end := bytes.IndexByte(b, '('), bytes.LastIndexByte(b, ')')
+	if open < 0 || end < open {
+		return procStat{}, false
+	}
+	f := strings.Fields(string(b[end+1:]))
+	if len(f) <= 12 {
+		return procStat{}, false
+	}
+	st := procStat{name: string(b[open+1 : end])}
+	st.parent, _ = strconv.Atoi(f[1])
+	st.userTicks, _ = strconv.ParseInt(f[11], 10, 64)
+	st.systemTicks, _ = strconv.ParseInt(f[12], 10, 64)
+	return st, true
+}
+
+// readChildren reads every process this one started, theirs included, by
+// process ID. Off Linux there are none to read.
+func readChildren() map[int]procStat {
+	entries, _ := os.ReadDir(procDir)
+	all := map[int]procStat{}
+	for _, e := range entries {
+		if pid, err := strconv.Atoi(e.Name()); err == nil {
+			if st, ok := readProcStat(e.Name()); ok {
+				all[pid] = st
+			}
+		}
+	}
+	self := os.Getpid()
+	out := map[int]procStat{}
+	for pid, st := range all {
+		// The bound ends a ring, which a reused process ID can leave here.
+		for up, n := st, 0; n < len(all); n++ {
+			if up.parent == self {
+				out[pid] = st
+				break
+			}
+			next, ok := all[up.parent]
+			if !ok {
+				break
+			}
+			up = next
+		}
+	}
+	return out
+}
+
+// childrenCPU is what each process in after used since before, the busiest
+// first. One that started in between counts from its start.
+func childrenCPU(before, after map[int]procStat, seconds float64) []childCPU {
+	out := make([]childCPU, 0, len(after))
+	for pid, st := range after {
+		was := before[pid]
+		ticks := st.userTicks + st.systemTicks - was.userTicks - was.systemTicks
+		out = append(out, childCPU{Name: st.name, PID: pid, Percent: *percent(float64(ticks)/clockTicks, seconds)})
+	}
+	slices.SortFunc(out, func(a, b childCPU) int {
+		return cmp.Or(cmp.Compare(b.Percent, a.Percent), cmp.Compare(a.PID, b.PID))
+	})
+	return out
+}
+
 // diagProcess is process.json.
 type diagProcess struct {
 	PID              int                `json:"pid"`
@@ -277,6 +355,7 @@ type diagProcess struct {
 	UserCPUSeconds   *float64           `json:"userCpuSeconds,omitempty"`
 	SystemCPUSeconds *float64           `json:"systemCpuSeconds,omitempty"`
 	CPUPercentNow    *float64           `json:"cpuPercentNow,omitempty"`
+	Children         []childCPU         `json:"children,omitempty"`
 	Threads          int64              `json:"threads,omitempty"`
 	OpenFiles        int64              `json:"openFiles,omitempty"`
 	RSSBytes         int64              `json:"rssBytes,omitempty"`
@@ -304,6 +383,7 @@ func processDiagnostics(cpu cpuReading) diagProcess {
 		StartedAt:     processStarted.Format(time.RFC3339),
 		UptimeSeconds: int64(time.Since(processStarted).Seconds()),
 		CPUPercentNow: cpu.ProcessPercent,
+		Children:      cpu.Children,
 		Threads:       self.threads,
 		OpenFiles:     self.openFiles,
 		RSSBytes:      self.rssBytes,
