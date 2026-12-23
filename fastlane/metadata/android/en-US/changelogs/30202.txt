@@ -1,0 +1,1 @@
+The app is the same as before. Your instances got better, though: they download from archive.org again, with your login if a file needs one, and an idle container leaves the CPU alone.

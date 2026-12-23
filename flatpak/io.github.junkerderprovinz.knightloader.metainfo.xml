@@ -77,6 +77,11 @@
   <content_rating type="oars-1.1"/>
 
   <releases>
+    <release version="3.2.2" date="2026-12-23">
+      <description>
+        <p>Downloads from archive.org with your own login again and opens an item into its files. An idle KnightLoader leaves the CPU alone, where it could keep several cores busy before.</p>
+      </description>
+    </release>
     <release version="3.2.1" date="2026-12-23">
       <description>
         <p>One password for everything. The password you sign in with encrypts what KnightLoader keeps and locks your backups, and the desktop app can have one too. Five recovery codes open your data on another machine if you forget it.</p>

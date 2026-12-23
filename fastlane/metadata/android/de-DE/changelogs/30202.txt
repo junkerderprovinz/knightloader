@@ -1,0 +1,1 @@
+An der App selbst ändert sich nichts. Besser geworden sind deine Instanzen: Sie laden wieder von archive.org, bei Bedarf mit deinem Login, und ein Container ohne Arbeit lässt die CPU in Ruhe.

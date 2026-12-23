@@ -36,6 +36,22 @@ release is a fixed download. Once a release is out and is the newest one,
 `stores.yml` sends the extension to the Chrome Web Store, Edge Add-ons and
 Firefox Add-ons and the app to Google Play, each only when it changed.
 
+## [3.2.2] - 2026-12-23
+
+Your fans can calm down, and archive.org is back with a login of its own.
+
+### Added
+
+- **KnightLoader downloads from archive.org by itself.** The link to an item opens into the files that were uploaded to it. Your archive.org login under Hoster accounts works again and fetches the files that only signed-in visitors get to see. Thanks to [@Platanos](https://github.com/Platanos) for the report ([#407](https://github.com/junkerderprovinz/knightloader/issues/407)).
+
+### Improved
+
+- **Fresh building blocks.** ParleyPort 1.6.1.
+
+### Fixed
+
+- **An idle KnightLoader leaves the CPU alone.** With the connection to your other instances switched on, a container with a published port found itself on the network and said hello to itself without end. That could keep several cores busy. Thanks to [@h0wlermonkey](https://github.com/h0wlermonkey) for the bug report that gave it away ([#406](https://github.com/junkerderprovinz/knightloader/issues/406)).
+
 ## [3.2.1] - 2026-12-23
 
 One password for everything. The password you sign in with now encrypts what KnightLoader keeps and locks your backups, so there is nothing else to remember.
