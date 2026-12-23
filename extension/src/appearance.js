@@ -12,7 +12,7 @@
  * claim a release the files are not from. Bump it in the change that lifts the
  * ports.
  */
-const GLIMSTONE_VERSION = '5.3.2';
+const GLIMSTONE_VERSION = '5.3.3';
 
 const GLIMSTONE_REPO = 'https://github.com/junkerderprovinz/glimstone';
 
@@ -344,7 +344,15 @@ function lightenTo(hex, lightness) {
  * only knows at run time, such as a rainbow position.
  */
 function inkCss(colour) {
-  const down = 'var(--ink-l-light)';
+  return rampCss(colour, 'var(--ink-l-light)');
+}
+
+/** glyphCss is the same for a glyph, which stays clean on the light theme. */
+function glyphCss(colour) {
+  return rampCss(colour, 'var(--glyph-l-light)');
+}
+
+function rampCss(colour, down) {
   const up = 'var(--ink-l-dark)';
   const light = `oklab(from ${colour} min(l, ${down}) calc(a * min(1, ${down} / l)) calc(b * min(1, ${down} / l)))`;
   const dark = `oklab(from ${colour} max(l, ${up}) calc(a * min(1, (1 - ${up}) / (1 - l))) calc(b * min(1, (1 - ${up}) / (1 - l))))`;
@@ -750,10 +758,10 @@ function hueVars(i) {
     '--item-hue-soft': `color-mix(in srgb, ${hue} 22%, transparent)`,
     '--item-hue-wash': `color-mix(in srgb, ${hue} 16%, transparent)`,
     '--item-hue-badge': `color-mix(in srgb, ${hue} 50%, transparent)`,
-    // The hue on the accent's ink steps, for a line-drawn glyph and for the
-    // focus ring, so a gold ring never sits around a teal tab.
-    '--item-hue-glyph': inkCss(hue),
-    '--item-hue-ring': 'var(--item-hue-glyph)',
+    '--item-hue-glyph': glyphCss(hue),
+    // The hue on the accent's ink steps, so a gold ring never sits around a
+    // teal tab.
+    '--item-hue-ring': inkCss(hue),
   };
 }
 
@@ -790,7 +798,7 @@ function takePageHue(el) {
   }
   const i = Array.prototype.indexOf.call(document.querySelectorAll(TINTED_BUTTONS), el);
   const n = ((i % RAINBOW.length) + RAINBOW.length) % RAINBOW.length;
-  el.style.setProperty('--btn-tint', inkCss(`var(--rb-${n})`));
+  el.style.setProperty('--btn-tint', glyphCss(`var(--rb-${n})`));
 }
 
 /**

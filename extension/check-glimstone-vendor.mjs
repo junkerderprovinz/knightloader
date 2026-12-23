@@ -23,6 +23,7 @@ const RELEASES = {
   '5.3.0': '410f3e771d9ac49176faf5cfa15ac058ab353d7e25f800841a1a52be1491f22e',
   '5.3.1': 'd53b1a2e9b73cbe8046969d78888f97cabc51c13070660c992f158938daf31cb',
   '5.3.2': 'd59ddec9fdbff3a160cf2cd09f8a072055af267f27c07d71fbcde1454d0898db',
+  '5.3.3': '1bd590e606dc78e303b0382fb8a6b442dbb7661575c1e7187a8ebb3f6cbcbe84',
 };
 
 const version = readFileSync(join(here, 'src', 'appearance.js'), 'utf8').match(/const GLIMSTONE_VERSION = '([^']+)'/)?.[1];

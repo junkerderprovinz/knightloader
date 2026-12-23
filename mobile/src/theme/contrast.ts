@@ -108,6 +108,13 @@ export function contrastOn(hex: string): string {
  */
 export const INK_LIGHTNESS = { light: 0.5, dark: 0.74 } as const;
 
+/**
+ * The lightness a glyph comes down to on the light theme, the web's
+ * --glyph-l-light. A glyph is a shape and not text, so it keeps the accent
+ * clean and only a paler colour darkens to stay visible on white.
+ */
+export const GLYPH_LIGHTNESS = 0.86;
+
 type Oklab = [number, number, number];
 
 const linear = (v: number) => {

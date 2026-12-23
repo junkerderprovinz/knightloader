@@ -54,7 +54,7 @@ export function SavedViews({
   onViews: (next: SavedView[]) => Promise<void>;
 }) {
   const { t } = useT();
-  const { c, accent, accentContrast, accentInk, corners, hueAt } = useAppearance();
+  const { c, accent, accentContrast, accentGlyph, corners, hueAt } = useAppearance();
   const [open, setOpen] = useState<Open | null>(null);
   const [name, setName] = useState('');
   const [refusal, setRefusal] = useState('');
@@ -169,10 +169,10 @@ export function SavedViews({
         );
       })}
       {anything && (
-        <IconBadge icon={<Pin color={accentInk} />} onPress={() => show({ kind: 'save' })} accessibilityLabel={t('views.save')} />
+        <IconBadge icon={<Pin color={accentGlyph} />} onPress={() => show({ kind: 'save' })} accessibilityLabel={t('views.save')} />
       )}
       {views.length > 0 && (
-        <IconBadge icon={<Pencil color={accentInk} />} onPress={() => show({ kind: 'manage' })} accessibilityLabel={t('views.manage')} />
+        <IconBadge icon={<Pencil color={accentGlyph} />} onPress={() => show({ kind: 'manage' })} accessibilityLabel={t('views.manage')} />
       )}
 
       {open?.kind === 'save' && nameWindow(t('views.saveTitle'), 'overwrite', () => void confirmSave())}

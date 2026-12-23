@@ -385,7 +385,7 @@ const view = {
     fetchPriorities: async () => ['highest', 'higher', 'high', 'default', 'low', 'lower', 'lowest'].map((id, i) => ({ id, value: 3 - i })),
   },
   '../i18n/I18nContext': { useT: () => ({ t, lang: 'en' }) },
-  '../theme/AppearanceContext': { useAppearance: () => ({ c: {}, corners: {}, accentInk: '' }) },
+  '../theme/AppearanceContext': { useAppearance: () => ({ c: {}, corners: {}, accentGlyph: '' }) },
   '../theme/layout': { useScreenTop: () => 56 },
   '../theme/MotionContext': { useMotion: () => ({ motion: 'off' }) },
   '../theme/tokens': { TYPE: {} },
