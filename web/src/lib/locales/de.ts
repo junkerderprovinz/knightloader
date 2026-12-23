@@ -4466,6 +4466,7 @@ export const de: Dict = {
   'whatsnew.change.removeFiles': 'Beim Entfernen schaut KnightLoader zuerst, ob die Dateien noch da sind. Wenn ja, entscheidest du, ob sie auch weg sollen. Wenn nein, verschwindet die Zeile sofort, und du kannst es rückgängig machen.',
   'whatsnew.change.noticesDismiss': 'Hinweise schließen sich mit einem Kreuz, und „{name}“ in den Einstellungen holt sie zurück.',
   'whatsnew.change.fortressTools': 'In der Festung erlaubt „{name}“ einer anderen App, die Werkzeuge von KnightLoader für Assistenten aufzurufen.',
+  'whatsnew.change.archiveOrg': 'KnightLoader lädt selbst von archive.org. Ein Link zu einem Eintrag öffnet sich in seine Dateien, und mit einem Login unter „{name}“ kommen auch die dazu, die nur angemeldete Besucher bekommen.',
   'whatsnew.change.encryption': 'Solange unter „{page}“ ein Passwort gesetzt ist, verschlüsselt KnightLoader alles, was es speichert. Dieses Gerät öffnet die Daten nach einem Neustart von selbst, ein anderes fragt nach dem Passwort.',
   'whatsnew.change.recoveryCodes': 'Wenn du das Passwort vergisst, öffnen fünf Wiederherstellungscodes deine Daten auf einem anderen Gerät. Jeder gilt einmal.',
   'whatsnew.change.lockedStart': 'Zieht der Datenordner auf ein anderes Gerät um, fragt KnightLoader in der Weboberfläche einmal nach dem Passwort und startet dann.',

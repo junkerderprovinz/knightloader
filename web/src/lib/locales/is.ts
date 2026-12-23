@@ -4496,6 +4496,7 @@ export const is: Dict = {
   'whatsnew.change.removeFiles': 'Þegar þú fjarlægir niðurhal athugar KnightLoader fyrst hvort skrárnar séu enn til staðar. Ef svo er velur þú hvort þeim er líka eytt. Ef ekki hverfur röðin strax og þú getur afturkallað það.',
   'whatsnew.change.noticesDismiss': 'Ábendingum er lokað með krossi og „{name}“ í stillingunum sækir þær aftur.',
   'whatsnew.change.fortressTools': 'Í víginu leyfir „{name}“ öðru forriti að nota verkfæri KnightLoader fyrir aðstoðarmenn.',
+  'whatsnew.change.archiveOrg': 'KnightLoader sækir sjálft af archive.org. Tengill á færslu opnast í skrárnar hennar, og með aðgangi undir „{name}“ sækir það líka þær sem aðeins innskráðir gestir fá.',
   'whatsnew.change.encryption': 'Meðan lykilorð er stillt undir „{page}“ dulkóðar KnightLoader það sem það geymir. Þessi vél opnar það sjálf eftir endurræsingu og önnur vél biður um lykilorðið.',
   'whatsnew.change.recoveryCodes': 'Ef þú gleymir lykilorðinu opna fimm endurheimtarkóðar gögnin þín á annarri vél. Hver kóði virkar einu sinni.',
   'whatsnew.change.lockedStart': 'Þegar gagnamappan flyst á aðra vél biður KnightLoader einu sinni um lykilorðið í vefviðmótinu og fer svo í gang.',

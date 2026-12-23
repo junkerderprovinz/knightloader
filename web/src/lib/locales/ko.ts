@@ -4488,6 +4488,7 @@ export const ko: Dict = {
   'whatsnew.change.removeFiles': '다운로드를 뺄 때 KnightLoader가 먼저 파일이 아직 있는지 확인합니다. 있으면 파일도 지울지 직접 고릅니다. 없으면 행이 바로 사라지고, 실행 취소할 수 있습니다.',
   'whatsnew.change.noticesDismiss': '도움말은 X로 닫을 수 있고, 설정의 “{name}”에서 다시 불러올 수 있습니다.',
   'whatsnew.change.fortressTools': '요새에서 “{name}”을(를) 허용하면 다른 앱이 KnightLoader의 어시스턴트용 도구를 쓸 수 있습니다.',
+  'whatsnew.change.archiveOrg': 'KnightLoader가 archive.org에서 직접 다운로드합니다. 항목 링크를 넣으면 그 안의 파일이 열리고, “{name}”에 로그인이 있으면 로그인한 방문자만 받을 수 있는 파일도 가져옵니다.',
   'whatsnew.change.encryption': '“{page}”에 비밀번호가 설정되어 있는 동안 KnightLoader는 보관하는 내용을 암호화합니다. 이 기기에서는 다시 시작한 뒤 저절로 열리고, 다른 기기에서는 비밀번호를 묻습니다.',
   'whatsnew.change.recoveryCodes': '비밀번호를 잊어도 복구 코드 다섯 개로 다른 기기에서 데이터를 열 수 있습니다. 코드는 하나당 한 번만 쓸 수 있습니다.',
   'whatsnew.change.lockedStart': '데이터 폴더를 다른 기기로 옮기면 KnightLoader가 웹 인터페이스에서 비밀번호를 한 번 물은 뒤 시작합니다.',

@@ -4497,6 +4497,7 @@ export const ja: Dict = {
   'whatsnew.change.removeFiles': 'ダウンロードを外すとき、KnightLoader はまずファイルが残っているか確かめます。残っていれば、ファイルも削除するかを選べます。残っていなければ、行はすぐに消え、元に戻すこともできます。',
   'whatsnew.change.noticesDismiss': 'ヒントは × で閉じられ、設定の 「{name}」 から再表示できます。',
   'whatsnew.change.fortressTools': '要塞では、「{name}」 を許可すると別のアプリが KnightLoader のアシスタント向けツールを使えます。',
+  'whatsnew.change.archiveOrg': 'KnightLoader は archive.org から自分でダウンロードします。アイテムのリンクはその中のファイルに展開され、「{name}」 にログイン情報があれば、サインインした人だけが入手できるファイルも取得します。',
   'whatsnew.change.encryption': '「{page}」 でパスワードを設定している間、KnightLoader は保存する内容を暗号化します。このデバイスでは再起動後に自動で開き、別のデバイスではパスワードを求めます。',
   'whatsnew.change.recoveryCodes': 'パスワードを忘れても、5 つのリカバリーコードで別のデバイスからデータを開けます。各コードは一度だけ使えます。',
   'whatsnew.change.lockedStart': 'データフォルダーを別のデバイスに移すと、KnightLoader は ウェブインターフェースでパスワードを一度だけ求めてから起動します。',

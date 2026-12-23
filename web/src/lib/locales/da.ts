@@ -4486,6 +4486,7 @@ export const da: Dict = {
   'whatsnew.change.removeFiles': 'Når du fjerner en download, ser KnightLoader først efter, om filerne stadig er der. Er de det, vælger du, om de også skal væk. Er de ikke, forsvinder rækken med det samme, og du kan fortryde.',
   'whatsnew.change.noticesDismiss': 'Tips lukkes med et kryds, og „{name}“ i indstillingerne henter dem tilbage.',
   'whatsnew.change.fortressTools': 'I fæstningen lader „{name}“ en anden app bruge KnightLoaders værktøjer til assistenter.',
+  'whatsnew.change.archiveOrg': 'KnightLoader henter selv fra archive.org. Et link til et element åbner i dets filer, og med et login under „{name}“ henter det også dem, som kun besøgende med login får.',
   'whatsnew.change.encryption': 'Så længe der er en adgangskode under „{page}“, krypterer KnightLoader det, den gemmer. Denne maskine åbner det selv efter en genstart, og en anden maskine beder om adgangskoden.',
   'whatsnew.change.recoveryCodes': 'Hvis du glemmer adgangskoden, åbner fem gendannelseskoder dine data på en anden maskine. Hver kode virker én gang.',
   'whatsnew.change.lockedStart': 'Når datamappen flytter til en anden maskine, beder KnightLoader én gang om adgangskoden i webbrugerfladen og starter så.',

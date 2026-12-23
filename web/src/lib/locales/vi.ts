@@ -4500,6 +4500,7 @@ export const vi: Dict = {
   'whatsnew.change.removeFiles': 'Khi bỏ một lượt tải, KnightLoader xem trước các tệp của nó còn không. Nếu còn, bạn chọn có xóa luôn chúng hay không. Nếu không, dòng biến mất ngay và bạn có thể hoàn tác.',
   'whatsnew.change.noticesDismiss': 'Gợi ý đóng bằng dấu X, và “{name}” trong phần cài đặt sẽ đưa chúng trở lại.',
   'whatsnew.change.fortressTools': 'Trong pháo đài, “{name}” cho phép một ứng dụng khác dùng công cụ dành cho trợ lý của KnightLoader.',
+  'whatsnew.change.archiveOrg': 'KnightLoader tự tải từ archive.org. Liên kết đến một mục sẽ mở ra các tệp của mục đó, và khi có tài khoản trong “{name}”, nó tải cả những tệp chỉ dành cho khách đã đăng nhập.',
   'whatsnew.change.encryption': 'Khi đã đặt mật khẩu trong “{page}”, KnightLoader mã hóa những gì nó lưu giữ. Máy này tự mở dữ liệu sau khi khởi động lại, còn máy khác sẽ hỏi mật khẩu.',
   'whatsnew.change.recoveryCodes': 'Nếu bạn quên mật khẩu, năm mã khôi phục sẽ mở dữ liệu của bạn trên máy khác. Mỗi mã dùng được một lần.',
   'whatsnew.change.lockedStart': 'Khi thư mục dữ liệu được chuyển sang máy khác, KnightLoader hỏi mật khẩu một lần trong giao diện web rồi khởi động.',

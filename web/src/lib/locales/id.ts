@@ -4500,6 +4500,7 @@ export const id: Dict = {
   'whatsnew.change.removeFiles': 'Saat unduhan diangkat, KnightLoader lebih dulu melihat apakah berkasnya masih ada. Kalau ada, kamu yang memilih apakah berkas itu ikut dihapus. Kalau tidak, barisnya langsung hilang dan bisa kamu urungkan.',
   'whatsnew.change.noticesDismiss': 'Petunjuk ditutup dengan tanda silang, dan “{name}” di pengaturan memunculkannya kembali.',
   'whatsnew.change.fortressTools': 'Di benteng, “{name}” mengizinkan aplikasi lain memakai alat KnightLoader untuk asisten.',
+  'whatsnew.change.archiveOrg': 'KnightLoader mengunduh sendiri dari archive.org. Tautan ke sebuah item terbuka menjadi berkas-berkasnya, dan dengan akun di “{name}” KnightLoader juga mengambil berkas yang hanya diberikan kepada pengunjung yang sudah masuk.',
   'whatsnew.change.encryption': 'Selama kata sandi dipasang di “{page}”, KnightLoader mengenkripsi apa yang disimpannya. Mesin ini membukanya sendiri setelah dimulai ulang, dan mesin lain meminta kata sandi.',
   'whatsnew.change.recoveryCodes': 'Jika kamu lupa kata sandi, lima kode pemulihan membuka datamu di mesin lain. Setiap kode berlaku satu kali.',
   'whatsnew.change.lockedStart': 'Saat folder data pindah ke mesin lain, KnightLoader meminta kata sandi sekali di antarmuka web, lalu mulai berjalan.',

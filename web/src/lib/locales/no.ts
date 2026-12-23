@@ -4503,6 +4503,7 @@ export const no: Dict = {
   'whatsnew.change.removeFiles': 'Når du fjerner en nedlasting, ser KnightLoader først etter om filene fortsatt er der. Er de det, velger du om de også skal slettes. Er de ikke, forsvinner raden med en gang, og du kan angre.',
   'whatsnew.change.noticesDismiss': 'Tips lukkes med et kryss, og «{name}» i innstillingene henter dem tilbake.',
   'whatsnew.change.fortressTools': 'I festningen lar «{name}» en annen app bruke KnightLoaders verktøy for assistenter.',
+  'whatsnew.change.archiveOrg': 'KnightLoader laster selv ned fra archive.org. En lenke til et element åpnes i filene det inneholder, og med en konto under «{name}» henter det også dem som bare innloggede besøkende får.',
   'whatsnew.change.encryption': 'Så lenge et passord er satt under «{page}», krypterer KnightLoader det den lagrer. Denne enheten åpner det selv etter en omstart, og en annen enhet ber om passordet.',
   'whatsnew.change.recoveryCodes': 'Hvis du glemmer passordet, åpner fem gjenopprettingskoder dataene dine på en annen enhet. Hver kode virker én gang.',
   'whatsnew.change.lockedStart': 'Når datamappa flyttes til en annen enhet, ber KnightLoader én gang om passordet i nettgrensesnittet og starter deretter.',

@@ -4491,6 +4491,7 @@ export const et: Dict = {
   'whatsnew.change.removeFiles': 'Allalaadimise eemaldamisel vaatab KnightLoader kõigepealt, kas failid on veel alles. Kui on, valid sina, kas ka need kustutada. Kui ei ole, kaob rida kohe ja saad selle tagasi võtta.',
   'whatsnew.change.noticesDismiss': 'Vihjed sulguvad ristiga ja „{name}“ seadetes toob need tagasi.',
   'whatsnew.change.fortressTools': 'Kindluses lubab „{name}“ teisel rakendusel kasutada KnightLoaderi tööriistu assistentidele.',
+  'whatsnew.change.archiveOrg': 'KnightLoader laadib ise alla saidilt archive.org. Link kirjele avaneb selle failidena ja kontoga jaotises „{name}“ laadib see alla ka need, mida saavad ainult sisselogitud külastajad.',
   'whatsnew.change.encryption': 'Kuni valikus „{page}“ on parool määratud, krüptib KnightLoader kõik, mida ta salvestab. See masin avab andmed pärast taaskäivitust ise, teine masin küsib parooli.',
   'whatsnew.change.recoveryCodes': 'Kui unustad parooli, avavad viis taastekoodi sinu andmed teises masinas. Iga kood kehtib ühe korra.',
   'whatsnew.change.lockedStart': 'Kui andmekaust kolib teise masinasse, küsib KnightLoader veebiliideses üks kord parooli ja käivitub siis.',

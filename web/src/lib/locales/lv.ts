@@ -4491,6 +4491,7 @@ export const lv: Dict = {
   'whatsnew.change.removeFiles': 'Noņemot lejupielādi, KnightLoader vispirms pārbauda, vai tās faili vēl ir. Ja ir, tu izvēlies, vai dzēst arī tos. Ja nav, rinda pazūd uzreiz, un to var atsaukt.',
   'whatsnew.change.noticesDismiss': 'Padomi aizveras ar krustiņu, un „{name}“ iestatījumos tos atgriež.',
   'whatsnew.change.fortressTools': 'Cietoksnī „{name}“ ļauj citai lietotnei izmantot KnightLoader rīkus asistentiem.',
+  'whatsnew.change.archiveOrg': 'KnightLoader pats lejupielādē no archive.org. Saite uz ierakstu atveras tā failos, un ar kontu sadaļā „{name}“ tas lejupielādē arī tos, kurus saņem tikai pieteikušies apmeklētāji.',
   'whatsnew.change.encryption': 'Kamēr sadaļā „{page}“ ir iestatīta parole, KnightLoader šifrē to, ko glabā. Šī ierīce pēc restartēšanas datus atver pati, bet cita ierīce prasa paroli.',
   'whatsnew.change.recoveryCodes': 'Ja aizmirsti paroli, pieci atkopšanas kodi atver tavus datus citā ierīcē. Katrs der vienu reizi.',
   'whatsnew.change.lockedStart': 'Kad datu mape tiek pārcelta uz citu ierīci, KnightLoader tīmekļa saskarnē vienreiz prasa paroli un tad sāk darbu.',

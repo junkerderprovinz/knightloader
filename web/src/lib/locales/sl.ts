@@ -4499,6 +4499,7 @@ export const sl: Dict = {
   'whatsnew.change.removeFiles': 'Ko odstraniš prenos, KnightLoader najprej preveri, ali so datoteke še tam. Če so, izbereš, ali naj se izbrišejo tudi te. Če niso, vrstica takoj izgine in to lahko razveljaviš.',
   'whatsnew.change.noticesDismiss': 'Namigi se zaprejo s križcem, »{name}« v nastavitvah pa jih vrne.',
   'whatsnew.change.fortressTools': 'V trdnjavi »{name}« drugi aplikaciji dovoli uporabo KnightLoaderjevih orodij za asistente.',
+  'whatsnew.change.archiveOrg': 'KnightLoader sam prenaša z archive.org. Povezava do vnosa se odpre v njegove datoteke, z računom pod »{name}« pa prenese tudi tiste, ki jih dobijo samo prijavljeni obiskovalci.',
   'whatsnew.change.encryption': 'Dokler je pod »{page}« nastavljeno geslo, KnightLoader šifrira vse, kar hrani. Ta naprava podatke po ponovnem zagonu odpre sama, druga naprava pa vpraša za geslo.',
   'whatsnew.change.recoveryCodes': 'Če pozabiš geslo, pet obnovitvenih kod odpre tvoje podatke na drugi napravi. Vsaka velja enkrat.',
   'whatsnew.change.lockedStart': 'Ko se mapa s podatki preseli na drugo napravo, KnightLoader v spletnem vmesniku enkrat vpraša za geslo in se nato zažene.',

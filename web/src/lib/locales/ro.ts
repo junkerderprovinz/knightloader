@@ -4509,6 +4509,7 @@ export const ro: Dict = {
   'whatsnew.change.removeFiles': 'Când scoți o descărcare, KnightLoader se uită întâi dacă fișierele mai există. Dacă da, alegi tu dacă se șterg și ele. Dacă nu, rândul dispare imediat și poți anula.',
   'whatsnew.change.noticesDismiss': 'Sfaturile se închid cu un X, iar „{name}” din setări le aduce înapoi.',
   'whatsnew.change.fortressTools': 'În fortăreață, „{name}” permite altei aplicații să folosească instrumentele KnightLoader pentru asistenți.',
+  'whatsnew.change.archiveOrg': 'KnightLoader descarcă singur de pe archive.org. Un link către un element se deschide în fișierele lui, iar cu un cont la „{name}” le descarcă și pe cele oferite doar vizitatorilor autentificați.',
   'whatsnew.change.encryption': 'Cât timp e setată o parolă la „{page}”, KnightLoader criptează ce păstrează. Dispozitivul acesta deschide datele singur după o repornire, iar un alt dispozitiv cere parola.',
   'whatsnew.change.recoveryCodes': 'Dacă uiți parola, cinci coduri de recuperare îți deschid datele pe alt dispozitiv. Fiecare merge o singură dată.',
   'whatsnew.change.lockedStart': 'Când dosarul de date trece pe alt dispozitiv, KnightLoader cere o dată parola în interfața web și apoi pornește.',

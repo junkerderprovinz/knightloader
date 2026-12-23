@@ -4484,6 +4484,7 @@ export const zh: Dict = {
   'whatsnew.change.removeFiles': '移除下载时，KnightLoader 会先看它的文件是否还在。如果还在，由你决定是否一并删除。如果不在，这一行会立即消失，并且可以撤销。',
   'whatsnew.change.noticesDismiss': '提示可以用叉号关闭，设置中的 “{name}” 可以让它们重新出现。',
   'whatsnew.change.fortressTools': '在堡垒中，“{name}” 允许另一个应用使用 KnightLoader 面向助手的工具。',
+  'whatsnew.change.archiveOrg': 'KnightLoader 可自行从 archive.org 下载。条目链接会展开为其中的文件，如果在 “{name}” 里存有账号，还会下载只对已登录访客开放的文件。',
   'whatsnew.change.encryption': '只要在 “{page}” 里设置了密码，KnightLoader 就会加密它保存的内容。这台设备重启后会自动打开这些内容，其他设备则会询问密码。',
   'whatsnew.change.recoveryCodes': '如果你忘记密码，五个恢复码可以在其他设备上打开你的数据。每个恢复码只能用一次。',
   'whatsnew.change.lockedStart': '数据文件夹移到其他设备后，KnightLoader 会在网页界面询问一次密码，然后启动。',

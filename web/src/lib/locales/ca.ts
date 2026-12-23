@@ -4487,6 +4487,7 @@ export const ca: Dict = {
   'whatsnew.change.removeFiles': 'En treure una baixada, KnightLoader mira primer si els fitxers encara hi són. Si hi són, tries si també s’esborren. Si no, la fila desapareix de seguida i ho pots desfer.',
   'whatsnew.change.noticesDismiss': 'Els avisos es tanquen amb una creu, i «{name}» a la configuració els torna a mostrar.',
   'whatsnew.change.fortressTools': 'A la fortalesa, «{name}» permet a una altra app fer servir les eines de KnightLoader per a assistents.',
+  'whatsnew.change.archiveOrg': 'KnightLoader baixa per si mateix d’archive.org. Un enllaç a un element s’obre en els seus fitxers, i amb un compte a «{name}» també baixa els que només reben els visitants amb la sessió iniciada.',
   'whatsnew.change.encryption': 'Mentre hi ha una contrasenya definida a «{page}», KnightLoader xifra el que desa. Aquesta màquina ho obre tota sola després d’un reinici, i una altra màquina demana la contrasenya.',
   'whatsnew.change.recoveryCodes': 'Si oblides la contrasenya, cinc codis de recuperació obren les teves dades en una altra màquina. Cadascun funciona una sola vegada.',
   'whatsnew.change.lockedStart': 'Quan la carpeta de dades passa a una altra màquina, KnightLoader demana un cop la contrasenya a la interfície web i després s’inicia.',

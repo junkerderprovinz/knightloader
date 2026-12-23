@@ -4702,6 +4702,7 @@ export const en = {
   'whatsnew.change.removeFiles': 'Removing a download checks first whether its files are still there. If they are, you choose whether they go too. If not, the row goes at once and you can undo it.',
   'whatsnew.change.noticesDismiss': 'Hints close with a cross, and "{name}" in the settings brings them back.',
   'whatsnew.change.fortressTools': 'In the fortress, "{name}" lets another app call KnightLoader\'s tools for assistants.',
+  'whatsnew.change.archiveOrg': 'KnightLoader downloads from archive.org itself. A link to an item opens into its files, and with a login under "{name}" it also fetches the ones only signed-in visitors get.',
   'whatsnew.change.encryption': 'While a password is set under "{page}", KnightLoader encrypts what it keeps. This machine opens it by itself after a restart, and another machine asks for the password.',
   'whatsnew.change.recoveryCodes': 'If you forget the password, five recovery codes open your data on another machine. Each one works once.',
   'whatsnew.change.lockedStart': 'When the data folder moves to another machine, KnightLoader asks once for the password in the web interface and then starts.',

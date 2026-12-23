@@ -4500,6 +4500,7 @@ export const sv: Dict = {
   'whatsnew.change.removeFiles': 'När du tar bort en nedladdning tittar KnightLoader först om filerna finns kvar. Finns de kvar väljer du om de också ska raderas. Annars försvinner raden direkt och du kan ångra.',
   'whatsnew.change.noticesDismiss': 'Tips stängs med ett kryss, och ”{name}” i inställningarna tar tillbaka dem.',
   'whatsnew.change.fortressTools': 'I fästningen låter ”{name}” en annan app använda KnightLoaders verktyg för assistenter.',
+  'whatsnew.change.archiveOrg': 'KnightLoader laddar själv ner från archive.org. En länk till ett objekt öppnas i dess filer, och med ett konto under ”{name}” hämtar det även dem som bara inloggade besökare får.',
   'whatsnew.change.encryption': 'Så länge ett lösenord är satt under ”{page}” krypterar KnightLoader det som sparas. Den här enheten öppnar det själv efter en omstart, och en annan enhet frågar efter lösenordet.',
   'whatsnew.change.recoveryCodes': 'Om du glömmer lösenordet öppnar fem återställningskoder dina data på en annan enhet. Varje kod fungerar en gång.',
   'whatsnew.change.lockedStart': 'När datamappen flyttar till en annan enhet frågar KnightLoader en gång efter lösenordet i webbgränssnittet och startar sedan.',

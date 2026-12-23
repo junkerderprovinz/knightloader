@@ -4483,6 +4483,7 @@ export const nl: Dict = {
   'whatsnew.change.removeFiles': 'Als je een download verwijdert, kijkt KnightLoader eerst of de bestanden er nog zijn. Zo ja, dan kies je of die ook weg moeten. Zo nee, dan verdwijnt de rij meteen en kun je het ongedaan maken.',
   'whatsnew.change.noticesDismiss': 'Tips sluiten met een kruisje, en “{name}” in de instellingen haalt ze terug.',
   'whatsnew.change.fortressTools': 'In de vesting laat “{name}” een andere app de tools van KnightLoader voor assistenten gebruiken.',
+  'whatsnew.change.archiveOrg': 'KnightLoader downloadt zelf van archive.org. Een link naar een item opent in de bestanden ervan, en met een login onder “{name}” haalt het ook de bestanden op die alleen ingelogde bezoekers krijgen.',
   'whatsnew.change.encryption': 'Zolang er onder “{page}” een wachtwoord is ingesteld, versleutelt KnightLoader wat het bewaart. Dit apparaat opent dat na een herstart vanzelf, een ander apparaat vraagt om het wachtwoord.',
   'whatsnew.change.recoveryCodes': 'Als je het wachtwoord vergeet, openen vijf herstelcodes je gegevens op een ander apparaat. Elke code werkt één keer.',
   'whatsnew.change.lockedStart': 'Verhuist de datamap naar een ander apparaat, dan vraagt KnightLoader in de webinterface één keer om het wachtwoord en start daarna.',

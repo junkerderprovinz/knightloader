@@ -4496,6 +4496,7 @@ export const eu: Dict = {
   'whatsnew.change.removeFiles': 'Deskarga bat kentzean, KnightLoader-ek lehenik begiratzen du fitxategiak oraindik hor dauden. Badaude, zuk erabakitzen duzu haiek ere ezabatu ala ez. Ez badaude, errenkada berehala desagertzen da eta desegin dezakezu.',
   'whatsnew.change.noticesDismiss': 'Iradokizunak gurutze batekin ixten dira, eta ezarpenetako «{name}» atalak itzultzen ditu.',
   'whatsnew.change.fortressTools': 'Gotorlekuan, «{name}» aukerak beste aplikazio bati KnightLoaderren laguntzaileentzako tresnak erabiltzen uzten dio.',
+  'whatsnew.change.archiveOrg': 'KnightLoaderrek berak deskargatzen du archive.org-etik. Elementu baten esteka bere fitxategietan irekitzen da, eta «{name}» atalean kontu bat gordeta, saioa hasitako bisitariek bakarrik jasotzen dituztenak ere deskargatzen ditu.',
   'whatsnew.change.encryption': '«{page}» atalean pasahitz bat ezarrita dagoen bitartean, KnightLoader-ek gordetzen duena zifratzen du. Makina honek bere kabuz irekitzen du berrabiarazi ondoren, eta beste makina batek pasahitza eskatzen du.',
   'whatsnew.change.recoveryCodes': 'Pasahitza ahazten baduzu, bost berreskuratze-kodek zure datuak irekitzen dituzte beste makina batean. Bakoitzak behin balio du.',
   'whatsnew.change.lockedStart': 'Datu-karpeta beste makina batera pasatzen denean, KnightLoader-ek behin eskatzen du pasahitza web interfazean, eta gero abiarazten da.',

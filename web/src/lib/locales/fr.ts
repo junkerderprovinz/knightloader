@@ -4489,6 +4489,7 @@ export const fr: Dict = {
   'whatsnew.change.removeFiles': 'Quand tu retires un téléchargement, KnightLoader regarde d’abord si ses fichiers sont encore là. Si oui, tu choisis de les supprimer aussi ou non. Sinon, la ligne part tout de suite et tu peux annuler.',
   'whatsnew.change.noticesDismiss': 'Les astuces se ferment d\'une croix, et « {name} » dans les réglages les fait revenir.',
   'whatsnew.change.fortressTools': 'Dans la forteresse, « {name} » permet à une autre app d\'utiliser les outils de KnightLoader pour assistants.',
+  'whatsnew.change.archiveOrg': 'KnightLoader télécharge lui-même depuis archive.org. Un lien vers un élément s’ouvre sur ses fichiers et, avec un compte sous « {name} », il récupère aussi ceux réservés aux visiteurs connectés.',
   'whatsnew.change.encryption': 'Tant qu’un mot de passe est défini sous « {page} », KnightLoader chiffre ce qu’il conserve. Cette machine l’ouvre toute seule après un redémarrage, et une autre machine demande le mot de passe.',
   'whatsnew.change.recoveryCodes': 'Si tu oublies le mot de passe, cinq codes de récupération ouvrent tes données sur une autre machine. Chacun fonctionne une seule fois.',
   'whatsnew.change.lockedStart': 'Quand le dossier de données passe sur une autre machine, KnightLoader demande une fois le mot de passe dans l’interface web, puis démarre.',

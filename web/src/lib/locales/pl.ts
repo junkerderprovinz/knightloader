@@ -4485,6 +4485,7 @@ export const pl: Dict = {
   'whatsnew.change.removeFiles': 'Przy usuwaniu pobierania KnightLoader najpierw sprawdza, czy pliki jeszcze są. Jeśli są, wybierasz, czy też je skasować. Jeśli nie, wiersz znika od razu i możesz to cofnąć.',
   'whatsnew.change.noticesDismiss': 'Wskazówki zamyka się krzyżykiem, a „{name}” w ustawieniach przywraca je z powrotem.',
   'whatsnew.change.fortressTools': 'W twierdzy „{name}” pozwala innej aplikacji korzystać z narzędzi KnightLoadera dla asystentów.',
+  'whatsnew.change.archiveOrg': 'KnightLoader sam pobiera z archive.org. Link do pozycji otwiera się na jej pliki, a z kontem w sekcji „{name}” pobiera też te, które dostają tylko zalogowani odwiedzający.',
   'whatsnew.change.encryption': 'Dopóki w „{page}” ustawione jest hasło, KnightLoader szyfruje to, co przechowuje. To urządzenie po ponownym uruchomieniu otwiera dane samo, a inne prosi o hasło.',
   'whatsnew.change.recoveryCodes': 'Jeśli zapomnisz hasła, pięć kodów odzyskiwania otworzy twoje dane na innym urządzeniu. Każdy działa jeden raz.',
   'whatsnew.change.lockedStart': 'Gdy folder danych trafi na inne urządzenie, KnightLoader raz prosi o hasło w interfejsie webowym, a potem się uruchamia.',

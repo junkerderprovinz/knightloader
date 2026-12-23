@@ -4501,6 +4501,7 @@ export const hu: Dict = {
   'whatsnew.change.removeFiles': 'Letöltés eltávolításakor a KnightLoader először megnézi, megvannak-e még a fájljai. Ha igen, te döntöd el, hogy azok is törlődjenek-e. Ha nem, a sor azonnal eltűnik, és visszavonhatod.',
   'whatsnew.change.noticesDismiss': 'A tippek egy X-szel bezárhatók, a beállításokban a „{name}” visszahozza őket.',
   'whatsnew.change.fortressTools': 'Az erődben a „{name}” engedi, hogy egy másik alkalmazás használja a KnightLoader asszisztenseknek szánt eszközeit.',
+  'whatsnew.change.archiveOrg': 'A KnightLoader maga tölt le az archive.org oldalról. Egy elem linkje a fájljaira nyílik, és ha a „{name}” alatt van fiók, azokat is letölti, amelyeket csak a bejelentkezett látogatók kapnak meg.',
   'whatsnew.change.encryption': 'Amíg a „{page}” alatt be van állítva jelszó, a KnightLoader titkosítja, amit tárol. Újraindítás után ez a gép magától megnyitja, egy másik gép pedig kéri a jelszót.',
   'whatsnew.change.recoveryCodes': 'Ha elfelejted a jelszót, öt helyreállítási kód nyitja meg az adataidat egy másik gépen. Mindegyik egyszer használható.',
   'whatsnew.change.lockedStart': 'Ha az adatmappa másik gépre kerül, a KnightLoader egyszer kéri a jelszót a webes felületen, aztán elindul.',

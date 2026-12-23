@@ -4500,6 +4500,7 @@ export const ms: Dict = {
   'whatsnew.change.removeFiles': 'Apabila muat turun diangkat, KnightLoader melihat dahulu sama ada failnya masih ada. Jika ada, anda pilih sama ada fail itu dipadam juga. Jika tiada, barisnya hilang serta-merta dan boleh dibuat asal.',
   'whatsnew.change.noticesDismiss': 'Petunjuk ditutup dengan pangkah, dan “{name}” dalam tetapan membawanya kembali.',
   'whatsnew.change.fortressTools': 'Dalam kubu, “{name}” membenarkan aplikasi lain menggunakan alat KnightLoader untuk pembantu.',
+  'whatsnew.change.archiveOrg': 'KnightLoader memuat turun sendiri daripada archive.org. Pautan ke sesuatu item terbuka kepada fail-failnya, dan dengan akaun di “{name}” ia turut mengambil fail yang hanya diberikan kepada pelawat yang telah log masuk.',
   'whatsnew.change.encryption': 'Selagi kata laluan ditetapkan di “{page}”, KnightLoader menyulitkan apa yang disimpannya. Peranti ini membukanya sendiri selepas dimulakan semula, dan peranti lain meminta kata laluan.',
   'whatsnew.change.recoveryCodes': 'Jika Anda terlupa kata laluan, lima kod pemulihan membuka data Anda pada peranti lain. Setiap kod berfungsi sekali sahaja.',
   'whatsnew.change.lockedStart': 'Apabila folder data berpindah ke peranti lain, KnightLoader meminta kata laluan sekali dalam antara muka web dan kemudian bermula.',

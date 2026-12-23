@@ -52,6 +52,10 @@ const SECURITY = ['/settings/access'];
 /** Every release that brought something new, newest first. */
 export const RELEASES: Release[] = [
   {
+    version: '3.2.2',
+    changes: [{ id: 'archive-org', text: 'whatsnew.change.archiveOrg', names: { name: 'accounts.hoster.title' } }],
+  },
+  {
     version: '3.2.1',
     changes: [
       { id: 'encryption', to: SECURITY, text: 'whatsnew.change.encryption', names: { page: 'settings.nav.access' } },

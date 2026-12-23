@@ -4499,6 +4499,7 @@ export const tr: Dict = {
   'whatsnew.change.removeFiles': 'Bir indirmeyi kaldırırken KnightLoader önce dosyaları hâlâ duruyor mu diye bakar. Duruyorsa onların da silinip silinmeyeceğini sen seçersin. Durmuyorsa satır hemen kaybolur ve geri alabilirsin.',
   'whatsnew.change.noticesDismiss': 'İpuçları bir çarpıyla kapanır, ayarlardaki “{name}” onları geri getirir.',
   'whatsnew.change.fortressTools': 'Kalede “{name}”, başka bir uygulamanın KnightLoader\'ın asistanlara yönelik araçlarını kullanmasına izin verir.',
+  'whatsnew.change.archiveOrg': 'KnightLoader archive.org’dan kendisi indiriyor. Bir öğenin bağlantısı içindeki dosyalara açılır ve “{name}” altında bir hesap varsa yalnızca oturum açmış ziyaretçilerin alabildiği dosyaları da indirir.',
   'whatsnew.change.encryption': '“{page}” altında bir parola ayarlı olduğu sürece KnightLoader sakladıklarını şifreler. Bu cihaz yeniden başlatmadan sonra verileri kendiliğinden açar, başka bir cihaz ise parolayı sorar.',
   'whatsnew.change.recoveryCodes': 'Parolayı unutursan beş kurtarma kodu verilerini başka bir cihazda açar. Her kod bir kez geçerlidir.',
   'whatsnew.change.lockedStart': 'Veri klasörü başka bir cihaza taşındığında KnightLoader web arayüzünde parolayı bir kez sorar, sonra başlar.',

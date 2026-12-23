@@ -4517,6 +4517,7 @@ export const he: Dict = {
   'whatsnew.change.removeFiles': 'כשמסירים הורדה, KnightLoader בודק קודם אם הקבצים שלה עדיין שם. אם כן, אתם בוחרים אם למחוק גם אותם. אם לא, השורה נעלמת מיד ואפשר לבטל.',
   'whatsnew.change.noticesDismiss': 'רמזים נסגרים באיקס, ו־„{name}” בהגדרות מחזיר אותם.',
   'whatsnew.change.fortressTools': 'במבצר, „{name}” מאפשר לאפליקציה אחרת להשתמש בכלים של KnightLoader לעוזרים.',
+  'whatsnew.change.archiveOrg': 'KnightLoader מוריד בעצמו מ-archive.org. קישור לפריט נפתח לקבצים שלו, ועם חשבון תחת „{name}” הוא מוריד גם את הקבצים שרק מבקרים מחוברים מקבלים.',
   'whatsnew.change.encryption': 'כל עוד מוגדרת סיסמה תחת „{page}”, KnightLoader מצפין את מה שהוא שומר. המכשיר הזה פותח את הנתונים בעצמו אחרי הפעלה מחדש, ומכשיר אחר מבקש את הסיסמה.',
   'whatsnew.change.recoveryCodes': 'אם שכחת את הסיסמה, חמישה קודי שחזור פותחים את הנתונים שלך במכשיר אחר. כל קוד עובד פעם אחת.',
   'whatsnew.change.lockedStart': 'כשתיקיית הנתונים עוברת למכשיר אחר, KnightLoader מבקש פעם אחת את הסיסמה בממשק האינטרנט ואז מתחיל לפעול.',

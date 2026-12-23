@@ -4501,6 +4501,7 @@ export const fi: Dict = {
   'whatsnew.change.removeFiles': 'Kun poistat latauksen, KnightLoader katsoo ensin, ovatko tiedostot vielä tallella. Jos ovat, sinä päätät, poistetaanko nekin. Jos eivät, rivi katoaa heti ja voit kumota sen.',
   'whatsnew.change.noticesDismiss': 'Vihjeet suljetaan rastista, ja asetusten ”{name}” tuo ne takaisin.',
   'whatsnew.change.fortressTools': 'Linnoituksessa ”{name}” antaa toisen sovelluksen käyttää KnightLoaderin työkaluja avustajille.',
+  'whatsnew.change.archiveOrg': 'KnightLoader lataa itse archive.org-sivustolta. Linkki kohteeseen avautuu sen tiedostoiksi, ja kun kohdassa ”{name}” on tunnus, se lataa myös ne, jotka saa vain kirjautuneena.',
   'whatsnew.change.encryption': 'Kun kohdassa ”{page}” on asetettu salasana, KnightLoader salaa kaiken, mitä se tallentaa. Tämä kone avaa tiedot itse uudelleenkäynnistyksen jälkeen, ja toinen kone kysyy salasanaa.',
   'whatsnew.change.recoveryCodes': 'Jos unohdat salasanan, viisi palautuskoodia avaa tietosi toisella koneella. Jokainen toimii kerran.',
   'whatsnew.change.lockedStart': 'Kun datakansio siirtyy toiselle koneelle, KnightLoader kysyy salasanaa kerran verkkokäyttöliittymässä ja käynnistyy sitten.',

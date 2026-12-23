@@ -4490,6 +4490,7 @@ export const pt: Dict = {
   'whatsnew.change.removeFiles': 'Ao retirar uma transferência, o KnightLoader vê primeiro se os ficheiros ainda lá estão. Se estiverem, escolhes se também são apagados. Se não, a linha desaparece logo e podes anular.',
   'whatsnew.change.noticesDismiss': 'As dicas fecham com uma cruz, e «{name}» nas definições trá-las de volta.',
   'whatsnew.change.fortressTools': 'Na fortaleza, «{name}» permite a outra app usar as ferramentas do KnightLoader para assistentes.',
+  'whatsnew.change.archiveOrg': 'O KnightLoader transfere sozinho do archive.org. Uma ligação para um item abre-se nos seus ficheiros e, com uma conta em «{name}», transfere também os que só os visitantes com sessão iniciada recebem.',
   'whatsnew.change.encryption': 'Enquanto houver uma palavra-passe definida em «{page}», o KnightLoader encripta o que guarda. Este dispositivo abre tudo sozinho depois de reiniciar, e outro dispositivo pede a palavra-passe.',
   'whatsnew.change.recoveryCodes': 'Se te esqueceres da palavra-passe, cinco códigos de recuperação abrem os teus dados noutro dispositivo. Cada um funciona uma única vez.',
   'whatsnew.change.lockedStart': 'Quando a pasta de dados passa para outro dispositivo, o KnightLoader pede uma vez a palavra-passe na interface web e depois arranca.',

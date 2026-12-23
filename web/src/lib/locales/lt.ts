@@ -4502,6 +4502,7 @@ export const lt: Dict = {
   'whatsnew.change.removeFiles': 'Šalinant atsiuntimą „KnightLoader“ pirmiausia patikrina, ar failai dar yra. Jei yra, tu pasirenki, ar ištrinti ir juos. Jei nėra, eilutė dingsta iš karto ir gali tai atšaukti.',
   'whatsnew.change.noticesDismiss': 'Patarimai užveriami kryželiu, o „{name}“ nustatymuose juos sugrąžina.',
   'whatsnew.change.fortressTools': 'Tvirtovėje „{name}“ leidžia kitai programai naudoti KnightLoader įrankius asistentams.',
+  'whatsnew.change.archiveOrg': 'KnightLoader pats atsisiunčia iš archive.org. Nuoroda į įrašą atsiveria jo failais, o su paskyra skiltyje „{name}“ atsisiunčiami ir tie, kuriuos gauna tik prisijungę lankytojai.',
   'whatsnew.change.encryption': 'Kol skiltyje „{page}“ nustatytas slaptažodis, KnightLoader šifruoja tai, ką saugo. Šis įrenginys po paleidimo iš naujo duomenis atveria pats, o kitas įrenginys prašo slaptažodžio.',
   'whatsnew.change.recoveryCodes': 'Jei pamiršti slaptažodį, penki atkūrimo kodai atveria tavo duomenis kitame įrenginyje. Kiekvienas galioja vieną kartą.',
   'whatsnew.change.lockedStart': 'Kai duomenų aplankas perkeliamas į kitą įrenginį, KnightLoader interneto sąsajoje vieną kartą paprašo slaptažodžio ir tada pasileidžia.',

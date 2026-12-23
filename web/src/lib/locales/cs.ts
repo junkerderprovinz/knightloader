@@ -4510,6 +4510,7 @@ export const cs: Dict = {
   'whatsnew.change.removeFiles': 'Při odebrání KnightLoader nejdřív zjistí, jestli soubory ještě existují. Pokud ano, rozhodneš, jestli se smažou taky. Pokud ne, řádek hned zmizí a můžeš to vrátit zpět.',
   'whatsnew.change.noticesDismiss': 'Nápovědy se zavírají křížkem a „{name}“ v nastavení je vrátí zpět.',
   'whatsnew.change.fortressTools': 'V pevnosti „{name}“ dovolí jiné aplikaci používat nástroje KnightLoaderu pro asistenty.',
+  'whatsnew.change.archiveOrg': 'KnightLoader sám stahuje z archive.org. Odkaz na položku se otevře do jejích souborů a s účtem v části „{name}“ stáhne i ty, které dostanou jen přihlášení návštěvníci.',
   'whatsnew.change.encryption': 'Dokud je v „{page}“ nastavené heslo, KnightLoader šifruje vše, co ukládá. Toto zařízení data po restartu otevře samo, jiné zařízení se zeptá na heslo.',
   'whatsnew.change.recoveryCodes': 'Když heslo zapomeneš, pět záchranných kódů otevře tvoje data na jiném zařízení. Každý platí jednou.',
   'whatsnew.change.lockedStart': 'Když se datová složka přesune na jiné zařízení, KnightLoader se ve webovém rozhraní jednou zeptá na heslo a pak se spustí.',

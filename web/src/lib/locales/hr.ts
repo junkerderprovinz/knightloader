@@ -4514,6 +4514,7 @@ export const hr: Dict = {
   'whatsnew.change.removeFiles': 'Pri uklanjanju preuzimanja KnightLoader prvo provjeri jesu li datoteke još tu. Ako jesu, ti biraš hoće li se i one obrisati. Ako nisu, redak odmah nestaje i možeš to poništiti.',
   'whatsnew.change.noticesDismiss': 'Savjeti se zatvaraju križićem, a „{name}” u postavkama vraća ih natrag.',
   'whatsnew.change.fortressTools': 'U utvrdi „{name}” dopušta drugoj aplikaciji da koristi KnightLoaderove alate za asistente.',
+  'whatsnew.change.archiveOrg': 'KnightLoader sam preuzima s archive.org. Poveznica na stavku otvara se u njezine datoteke, a s računom pod „{name}” preuzima i one koje dobivaju samo prijavljeni posjetitelji.',
   'whatsnew.change.encryption': 'Dok je pod „{page}” postavljena lozinka, KnightLoader šifrira sve što sprema. Ovo računalo to nakon ponovnog pokretanja otvara samo, a drugo računalo traži lozinku.',
   'whatsnew.change.recoveryCodes': 'Ako zaboraviš lozinku, pet kodova za oporavak otvara tvoje podatke na drugom računalu. Svaki vrijedi jednom.',
   'whatsnew.change.lockedStart': 'Kad se mapa s podacima preseli na drugo računalo, KnightLoader jednom zatraži lozinku u web sučelju i zatim se pokrene.',
