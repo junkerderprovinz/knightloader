@@ -382,37 +382,36 @@ func signInRoutes(a *app.App, switched func(), next http.Handler) http.Handler {
 const signInSettings = signin.APIPrefix + "settings"
 
 // maySwitchSignIn reports whether r may change signInSettings, and answers it
-// otherwise. The kit lets everybody turn the sign-in on again. Here that takes
-// the password or a sign-in from moments ago, or a passer-by could lock out
-// the programs that rely on the switch. Off it goes only while there is a
-// password, since without one it would mean nothing until a later one is set.
+// otherwise. The sign-in goes off only while there is a password, since without
+// one it would mean nothing until a later one is set. While it is off, anybody
+// may turn it on again and change nothing else.
 func maySwitchSignIn(a *app.App, w http.ResponseWriter, r *http.Request) bool {
-	var body map[string]json.RawMessage
-	if !decodeJSONUpTo(w, r, &body, 4<<10) {
-		return false
+	var body struct {
+		SignIn      *bool `json:"signIn"`
+		AskPassword *bool `json:"askPassword"`
 	}
-	var password string
-	_ = json.Unmarshal(body["password"], &password)
-	delete(body, "password")
-	kept, err := json.Marshal(body)
-	if err != nil {
+	kept, err := io.ReadAll(http.MaxBytesReader(w, r.Body, 4<<10))
+	if err != nil || json.Unmarshal(kept, &body) != nil {
 		http.Error(w, "bad json", http.StatusBadRequest)
 		return false
 	}
-	r.Body, r.ContentLength = io.NopCloser(bytes.NewReader(kept)), int64(len(kept))
-	if string(body["signIn"]) == "false" {
-		has, err := a.Store.SignInHasPassword()
-		if err != nil {
-			http.Error(w, err.Error(), http.StatusInternalServerError)
-			return false
-		}
-		if !has {
-			writeRefusal(w, http.StatusConflict, "setPasswordFirst", "set a password first", nil)
-			return false
-		}
+	r.Body = io.NopCloser(bytes.NewReader(kept))
+	if v, ok := signin.From(r.Context()); ok && v.Via == signin.ViaNoSignIn && body.AskPassword != nil {
+		a.SignIn.SignInAgain(w, r)
+		return false
 	}
-	v, ok := signin.From(r.Context())
-	return !ok || v.Via != signin.ViaNoSignIn || freshSignIn(a, w, r, password)
+	if body.SignIn == nil || *body.SignIn {
+		return true
+	}
+	has, err := a.Store.SignInHasPassword()
+	if err != nil {
+		http.Error(w, err.Error(), http.StatusInternalServerError)
+		return false
+	}
+	if !has {
+		writeRefusal(w, http.StatusConflict, "setPasswordFirst", "set a password first", nil)
+	}
+	return has
 }
 
 // switchSignInOn takes back that the sign-in is off once the password it was

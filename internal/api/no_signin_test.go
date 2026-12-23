@@ -67,23 +67,26 @@ func TestWithTheSignInOffWhatLastsStillAsksForThePassword(t *testing.T) {
 		{http.MethodPost, "/api/fortress/phrase", map[string]string{}},
 		{http.MethodPut, "/api/signin/v1/me/password", map[string]string{"next": "another password"}},
 		{http.MethodPost, "/api/signin/v1/me/tokens", map[string]any{"name": "x", "scopes": []string{"admin"}}},
-		{http.MethodPatch, settingsPath, map[string]any{"signIn": true}},
 		{http.MethodPatch, settingsPath, map[string]any{"askPassword": false}},
-		{http.MethodPatch, settingsPath, map[string]any{"signIn": true, "password": "wrong password"}},
+		{http.MethodPatch, settingsPath, map[string]any{"signIn": true, "askPassword": false}},
 	} {
 		code, _, body := sendJSON(t, c, r.method, srv.URL+r.path, r.body)
 		if code != http.StatusForbidden && code != http.StatusUnauthorized || strings.Contains(string(body), "crossSite") {
 			t.Errorf("%s %s without the password = %d %.200s", r.method, r.path, code, body)
 		}
 	}
-	if !a.SignIn.NoSignIn() {
-		t.Fatal("somebody without the password turned the sign-in on")
-	}
 	if code, _, body := sendJSON(t, c, http.MethodPost, srv.URL+"/api/key/codes", map[string]string{"password": openerPassword}); code != http.StatusOK {
 		t.Errorf("codes with the password = %d %s", code, body)
 	}
-	if code, _, body := sendJSON(t, c, http.MethodPatch, srv.URL+settingsPath, map[string]any{"signIn": true, "password": openerPassword}); code != http.StatusOK {
-		t.Fatalf("turning the sign-in on with the password = %d %s", code, body)
+}
+
+func TestAnybodyTurnsTheSignInOnAgain(t *testing.T) {
+	srv, a, _ := boxedServer(t)
+	relayOff(t, a)
+	signInOff(t, a, openerPassword)
+	c := &http.Client{Transport: samePage{}}
+	if code, _, body := sendJSON(t, c, http.MethodPatch, srv.URL+settingsPath, map[string]any{"signIn": true}); code != http.StatusOK {
+		t.Fatalf("turning the sign-in on = %d %s", code, body)
 	}
 	if code, _, _ := sendJSON(t, c, http.MethodGet, srv.URL+"/api/tasks", nil); code != http.StatusUnauthorized {
 		t.Errorf("the list with the sign-in on = %d", code)
