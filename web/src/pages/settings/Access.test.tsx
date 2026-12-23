@@ -22,29 +22,38 @@ let host: HTMLDivElement;
 /** What the kit says about this browser: an open instance without a password. */
 const ME = { role: 'admin', via: 'open', owner: true, password: false, twoFactor: false, recoveryLeft: 0, fresh: true, askPassword: true };
 
+const KEY = { sealed: false, readable: true, codes: 0, ownPassword: false, password: false };
+
+let me: object;
+let key: object;
+let calls: { path: string; init?: RequestInit }[];
+
 function serve(access: object) {
+  const answers: Record<string, () => object> = {
+    '/api/system/access': () => access,
+    '/api/key': () => key,
+    '/api/key/codes': () => ({ codes: ['one-code', 'two-code'] }),
+    '/api/masterpassword': () => ({ set: true, locked: false, lockAfterMinutes: 15 }),
+    '/api/signin/v1/me': () => me,
+    '/api/signin/v1/options': () => ({ open: true, owner: true, minPassword: 12, signedIn: false, passkeys: false, services: [] }),
+    '/api/signin/v1/settings': () => ({ askPassword: true, signIn: true }),
+    '/api/signin/v1/roles': () => ({ roles: ['admin'], serviceRole: 'admin' }),
+  };
   vi.stubGlobal(
     'fetch',
-    vi.fn((input: RequestInfo | URL) => {
+    vi.fn((input: RequestInfo | URL, init?: RequestInit) => {
       const path = new URL(String(input), location.href).pathname;
-      const body =
-        path === '/api/system/access'
-          ? access
-          : path.endsWith('/api/signin/v1/me')
-            ? ME
-            : path.endsWith('/api/signin/v1/options')
-              ? { open: true, owner: true, minPassword: 12, signedIn: false, passkeys: false, services: [] }
-              : path.endsWith('/api/signin/v1/settings')
-                ? { askPassword: true }
-                : path.endsWith('/api/signin/v1/roles')
-                  ? { roles: ['admin'], serviceRole: 'admin' }
-                  : [];
+      calls.push({ path, init });
+      const body = answers[path]?.() ?? [];
       return Promise.resolve(new Response(JSON.stringify(body), { headers: { 'Content-Type': 'application/json' } }));
     }),
   );
 }
 
 beforeEach(() => {
+  me = ME;
+  key = KEY;
+  calls = [];
   host = document.createElement('div');
   document.body.append(host);
   root = createRoot(host);
@@ -82,22 +91,55 @@ describe('Access', () => {
     expect(host.querySelector('[data-signin-card="password"]')).not.toBeNull();
   });
 
-  it('names the encryption key without a warning', async () => {
+  const cards = () => [...host.querySelectorAll<HTMLElement>('[data-signin-card]')].map((c) => c.dataset.signinCard);
+  const encryption = () => host.querySelector<HTMLElement>('[data-signin-card="encryption"]')!;
+  const press = (label: string) =>
+    act(async () => [...document.querySelectorAll('button')].find((b) => b.textContent === label)!.click());
+
+  it('says that nothing is encrypted without a password and offers no switch for the sign-in', async () => {
     await render({ behindProxy: false });
-    const line = host.querySelector('[data-testid="app-key"]')!;
-    expect(line.textContent).toContain('Encryption key');
-    expect(line.className).not.toMatch(/statusWarn/);
-    expect(line.querySelector('a[href*="#encryption-key"]')).not.toBeNull();
+    expect(encryption().textContent).toContain('Not encrypted');
+    expect(cards()).not.toContain('signIn');
   });
 
-  it('says nothing about old copies once the key has been in use long enough', async () => {
+  it('puts the switch and the encryption under the password, before the other ways in', async () => {
+    me = { ...ME, via: 'password', password: true };
+    key = { ...KEY, sealed: true, readable: false, codes: 5, password: true };
     await render({ behindProxy: false });
-    expect(host.textContent).not.toContain('from before the encryption key');
+    expect(cards().slice(0, 4)).toEqual(['password', 'signIn', 'encryption', 'askPassword']);
+    expect(encryption().textContent).toContain('Everything is encrypted');
   });
 
-  it('says when the copies from before the encryption key go', async () => {
-    await render({ behindProxy: false, appKeyCopiesUntil: '2026-10-18T12:00:00Z' });
-    expect(host.textContent).toContain('A copy of the files from before the encryption key is still in the data folder.');
+  it('leaves only the switch and the encryption while the sign-in is off', async () => {
+    me = { ...ME, via: 'noSignIn', password: true };
+    key = { ...KEY, sealed: true, readable: false, codes: 5, password: true };
+    await render({ behindProxy: false });
+    expect(cards()).toEqual(['signIn', 'encryption']);
+  });
+
+  it('shows new recovery codes once', async () => {
+    me = { ...ME, via: 'password', password: true };
+    key = { ...KEY, sealed: true, readable: false, password: true };
+    await render({ behindProxy: false });
+    await press('Create codes');
+    expect(document.body.textContent).toContain('two-code');
+    await press("I've saved them");
+    expect(document.body.textContent).not.toContain('two-code');
+    expect(encryption().textContent).toContain('Unused: 2');
+  });
+
+  it('gives the desktop app a password of its own in place of the sign-in', async () => {
+    key = { ...KEY, ownPassword: true };
+    await render({ behindProxy: false });
+    expect(cards()).toEqual(['password', 'encryption']);
+    expect(host.textContent).not.toContain('Lock now');
+  });
+
+  it('locks the desktop window by its password', async () => {
+    key = { ...KEY, ownPassword: true, sealed: true, readable: false, password: true };
+    await render({ behindProxy: false });
+    await press('Lock now');
+    expect(calls.some((c) => c.path === '/api/masterpassword/lock' && c.init?.method === 'POST')).toBe(true);
   });
 
   it('leaves the trusted proxies out while no request comes through a proxy', async () => {

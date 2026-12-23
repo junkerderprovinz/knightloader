@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { componentText } from '@glimstone/core/componentTexts';
 import { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -43,11 +44,6 @@ beforeEach(() => {
       const path = String(input);
       calls.push({ path, init });
       if (path === '/api/system/backups' && failing) return Promise.resolve(new Response('down', { status: 500 }));
-      if (path === '/api/system/backup-password') {
-        state = { ...state, locked: JSON.parse(String(init?.body)).password !== '' };
-      }
-      if (path === '/api/signin/v1/options')
-        return Promise.resolve(json({ open: false, owner: true, minPassword: 12, signedIn: true, passkeys: false, services: [] }));
       if (path === '/api/system/backup') {
         return Promise.resolve(
           new Response('archive', { headers: { 'Content-Disposition': 'attachment; filename="knightloader-backup-locked.age"' } }),
@@ -121,7 +117,7 @@ describe('the backup card', () => {
 
   it('asks for the days, the time, the count and the folder in tiles named in its short words', async () => {
     await open({ backupAuto: true, backupIntervalDays: 3, backupAt: '22:30', backupKeep: 5, backupDir: '' });
-    expect(tile(en['settings.backupCard.everyDays'])).toBeDefined();
+    expect(tile(componentText('en').autoBackupCard.everyDaysShort)).toBeDefined();
     expect(field(en['settings.autoBackup.interval'])!.value).toBe('3');
     const at = tile(en['settings.backupCard.at'])!.querySelectorAll('[role="spinbutton"]');
     expect([...at].map((seg) => seg.textContent)).toEqual(['22', '30']);
@@ -174,37 +170,13 @@ describe('the backup card', () => {
     expect(copies()[0].closest('li')!.textContent).toContain(fmtBytes(2048));
   });
 
-  it('sets the backup password and then offers to remove it', async () => {
-    await open({ backupAuto: true });
-    await type(band().querySelector<HTMLInputElement>('input[type="password"]')!, 'a-backup-password');
-    await act(async () => button(en['settings.backupCard.set'])!.click());
-
-    const sent = calls.find((c) => c.path === '/api/system/backup-password')!;
-    expect(sent.init?.method).toBe('PUT');
-    expect(JSON.parse(String(sent.init?.body))).toEqual({ password: 'a-backup-password' });
-    expect(band().textContent).toContain(en['settings.backupCard.sealed']);
-    expect(band().querySelector('input[type="password"]')).toBeNull();
-    expect(band().textContent).toContain(en['settings.backupCard.remove']);
-  });
-
-  it('removes the backup password only on a second press', async () => {
-    state = { ...state, locked: true };
-    await open({ backupAuto: true });
-    const remove = () => band().querySelector<HTMLElement>('[data-glim="ConfirmButton"] button')!;
-    await act(async () => remove().click());
-    expect(calls.some((c) => c.path === '/api/system/backup-password')).toBe(false);
-    await act(async () => remove().click());
-
-    const sent = calls.find((c) => c.path === '/api/system/backup-password')!;
-    expect(JSON.parse(String(sent.init?.body))).toEqual({ password: '' });
-    expect(band().textContent).toContain(en['settings.backupCard.open']);
-  });
-
-  it('holds the sign-ins switch off until a backup password is set', async () => {
+  it('has no password of its own and names the page where the one is set', async () => {
     await open({ backupAuto: true, backupCredentials: true });
+    expect(band().querySelector('input[type="password"]')).toBeNull();
+    expect(band().textContent).toContain(en['settings.backupCard.open']);
+    expect(band().textContent).toContain(`${en['settings.title']} > ${en['settings.nav.access']}`);
     const carry = band().querySelector<HTMLElement>('[role="switch"]')!;
     expect(carry.getAttribute('aria-checked')).toBe('false');
-    expect(band().textContent).toContain(en['settings.backupCard.openHint']);
     await act(async () => carry.click());
     expect(patch).not.toHaveBeenCalled();
   });
@@ -247,20 +219,11 @@ describe('the backup card', () => {
     expect(host.querySelector('.glim-backup-said')!.textContent).toContain('disk full');
   });
 
-  it('downloads right away, locked with the backup password, once one is set', async () => {
-    state = { ...state, locked: true };
+  it('downloads right away, with a password or without one', async () => {
     await open({ backupAuto: true });
     await act(async () => button(en['settings.system.backupButton'])!.click());
-    const sent = calls.find((c) => c.path === '/api/system/backup')!;
-    expect(JSON.parse(String(sent.init?.body))).toEqual({ password: '' });
+    expect(calls.find((c) => c.path === '/api/system/backup')!.init?.method).toBe('POST');
     expect(host.ownerDocument.querySelector('[role="dialog"]')).toBeNull();
-  });
-
-  it('asks for a password of its own to download without a backup password', async () => {
-    await open({ backupAuto: true });
-    await act(async () => button(en['settings.system.backupButton'])!.click());
-    expect(calls.find((c) => c.path === '/api/system/backup')).toBeUndefined();
-    expect(host.ownerDocument.body.textContent).toContain(en['settings.system.backupPasswordHint']);
   });
 
   it('keeps the download and upload buttons when the schedule cannot be read', async () => {

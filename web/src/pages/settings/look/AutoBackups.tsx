@@ -4,9 +4,10 @@ import type { AutoBackupSettings } from '@glimstone/core';
 import { componentText } from '@glimstone/core/componentTexts';
 import { AutoBackupCard } from '@glimstone/react/AutoBackupCard';
 import { Card } from '@glimstone/react/Card';
-import { autoBackupHref, fetchAutoBackups, setBackupPassword, type AutoBackupState, type Settings } from '../../../lib/api';
+import { autoBackupHref, fetchAutoBackups, type AutoBackupState, type Settings } from '../../../lib/api';
 import { useT } from '../../../lib/i18n';
 import { fmtBytes, fmtDate } from '../../../lib/format';
+import { passwordPath } from '../../../lib/passwordPath';
 import { useResource } from '../../../lib/useResource';
 import { FolderPicker } from '../../../components/FolderPicker';
 import { ErrorCard, LoadingCard } from '../../../components/ui';
@@ -17,9 +18,9 @@ import { BackupButtons } from './BackupButtons';
  * AutoBackupsCard schedules the same archive Download backup makes, drawn by
  * GlimStone's automatic backups card, with Download backup and Upload backup
  * at its end. The schedule and whether the stored passwords go along belong
- * to the shared draft; the files, the last run and whether a backup password
- * is set are read from the server, which keeps the password. A restore that
- * restarts the server reports through `onShutdown`.
+ * to the shared draft; the files, the last run and whether the password locks
+ * the copies are read from the server. A restore that restarts the server
+ * reports through `onShutdown`.
  */
 export function AutoBackupsCard({ hue, onShutdown }: { hue: number; onShutdown: () => void }) {
   const { t, lang, locale } = useT();
@@ -55,12 +56,11 @@ export function AutoBackupsCard({ hue, onShutdown }: { hue: number; onShutdown: 
   if (loading) return <LoadingCard label={t('common.loading')} />;
   if (failed || !data) {
     // The buttons do not need the schedule, so they stay when it cannot be read.
-    // Whether a backup password is set is unknown then, so a download asks for one.
     return (
       <Card title={t('settings.autoBackup.title')} hint={hint} hueIndex={hue}>
         <div className="flex flex-col gap-4">
           <ErrorCard nested message={t('settings.autoBackup.loadFailed')} retry={reload} retryLabel={t('common.retry')} />
-          <BackupButtons locked={false} onShutdown={onShutdown} />
+          <BackupButtons onShutdown={onShutdown} />
         </div>
       </Card>
     );
@@ -83,6 +83,8 @@ export function AutoBackupsCard({ hue, onShutdown }: { hue: number; onShutdown: 
     patch(changed);
   }
 
+  const credentials = cfg.backupCredentials ?? true;
+  const withoutPassword = t('settings.backupCard.openHint', { path: passwordPath(t) });
   // The card's words are this app's, and GlimStone's where it has none. A
   // sentence GlimStone fills in itself keeps its placeholders.
   const text = {
@@ -98,7 +100,6 @@ export function AutoBackupsCard({ hue, onShutdown }: { hue: number; onShutdown: 
     nextOn: t('settings.backupCard.later', { day: '{day}', at: '{at}' }),
     kept: t('settings.backupCard.kept', { n: '{count}', of: '{keep}' }),
     everyDays: t('settings.autoBackup.interval'),
-    everyDaysShort: t('settings.backupCard.everyDays'),
     everyDaysHint: t('settings.autoBackup.intervalHint'),
     atShort: t('settings.backupCard.at'),
     atHint: t('settings.backupCard.atHint'),
@@ -108,16 +109,13 @@ export function AutoBackupsCard({ hue, onShutdown }: { hue: number; onShutdown: 
     folder: t('settings.autoBackup.where'),
     folderShort: t('settings.backupCard.folder'),
     folderHint: t('settings.autoBackup.whereHint'),
-    passwordSave: t('settings.backupCard.set'),
-    passwordRemove: t('settings.backupCard.remove'),
-    guarded: t('settings.backupCard.sealed'),
-    carried: t('settings.backupCard.carried'),
-    leftOut: t('settings.backupCard.leftOut'),
-    open: t('settings.backupCard.open'),
-    openHint: t('settings.backupCard.openHint'),
+    sealed: t('settings.backupCard.sealed'),
+    sealedHint: credentials ? t('settings.backupCard.carried') : t('settings.backupCard.leftOut'),
+    unlocked: t('settings.backupCard.open'),
+    unlockedHint: withoutPassword,
     credentials: credentialsLabel,
     credentialsShort: credentialsLabel,
-    credentialsWaiting: t('settings.backupCard.credentialsWaiting'),
+    credentialsUnlocked: withoutPassword,
   };
 
   // The folder field is gone while the switch is off, so its refusal moves up with the others.
@@ -129,9 +127,8 @@ export function AutoBackupsCard({ hue, onShutdown }: { hue: number; onShutdown: 
       <AutoBackupCard
         value={value}
         onChange={change}
-        locked={data.locked}
-        onPassword={(password) => setBackupPassword(password).then(setData)}
-        credentials={cfg.backupCredentials ?? true}
+        sealed={data.locked}
+        credentials={credentials}
         onCredentials={(on) => patch({ backupCredentials: on })}
         latest={newest ? new Date(newest.createdAt) : null}
         stored={data.files.length}
@@ -143,7 +140,6 @@ export function AutoBackupsCard({ hue, onShutdown }: { hue: number; onShutdown: 
         folderError={value.on ? folderError : undefined}
         failures={failures}
         hueIndex={hue}
-        labelKeys={{ save: 'settings.backupCard.set', remove: 'settings.backupCard.remove' }}
       >
         {/* One item, so the slot's row does not squeeze the file list beside the buttons. */}
         <div className="flex w-full flex-col gap-3">
@@ -172,7 +168,7 @@ export function AutoBackupsCard({ hue, onShutdown }: { hue: number; onShutdown: 
               ))}
             </ul>
           )}
-          <BackupButtons locked={data.locked} onShutdown={onShutdown} />
+          <BackupButtons onShutdown={onShutdown} />
         </div>
       </AutoBackupCard>
       {picking &&
