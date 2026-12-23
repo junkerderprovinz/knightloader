@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Dropdown } from '../../../components/Dropdown';
-import { Button, Card } from '../../../components/ui';
+import { Button, Card, SectionTitle } from '../../../components/ui';
 import { useT, type TranslationKey } from '../../../lib/i18n';
 import { IconShield } from '../../../lib/icons';
 import { LOCK_AFTER_CHOICES, fetchMasterStatus, lockNow, setLockAfter, type MasterStatus } from '../../../lib/masterPassword';
@@ -21,6 +21,7 @@ export function WindowLock({ hue, passwordSet }: { hue: number; passwordSet: boo
 
   return (
     <Card hue={hue} className="flex flex-col gap-5">
+      <SectionTitle>{t('master.lockTitle')}</SectionTitle>
       <SettingRow control="long" label={t('master.lockAfter')} hint={t('master.lockAfterHint')}>
         <Dropdown
           label={t('master.lockAfter')}

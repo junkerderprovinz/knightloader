@@ -3,7 +3,7 @@ import { Navigate, useLocation } from 'react-router-dom';
 import { SignInTile } from '@glimstone/react';
 import { takeSignInCode, type SignInTileCard, type SignInVia, type ToastSeverity } from '@glimstone/core';
 import { IDENTITY_PROVIDERS } from '@glimstone/core/identityProviders';
-import { Card, Field } from '../../components/ui';
+import { Card, Field, SectionTitle } from '../../components/ui';
 import { fetchAccess, type AccessState } from '../../lib/api';
 import { withBase } from '../../lib/basePath';
 import { fmtDate } from '../../lib/format';
@@ -135,6 +135,7 @@ function Proxies() {
 
   return (
     <Card hue={5} className="flex flex-col gap-5">
+      <SectionTitle>{t('settings.nav.network')}</SectionTitle>
       <TrustedProxiesField behindProxy={access?.behindProxy ?? false} />
       <ModuleToggle id="downloadclient" hue={5} hint={t('settings.modules.about.downloadclient')} />
     </Card>

@@ -644,14 +644,14 @@ export const SETTINGS_INDEX: Record<string, SettingsCard[]> = {
   access: [
     // The sign-in tile above it is GlimStone's and draws its own cards.
     {
-      title: 'master.lockAfter',
+      title: 'master.lockTitle',
       desktop: true,
       rows: [
         { key: 'master.lockAfter', hint: 'master.lockAfterHint' },
       ],
     },
     {
-      title: 'settings.access.trustedProxies',
+      title: 'settings.nav.network',
       rows: [
         { key: 'settings.access.trustedProxies', hint: 'settings.access.trustedProxiesHint' },
         { key: 'settings.module.downloadclient', hint: 'settings.modules.about.downloadclient' },

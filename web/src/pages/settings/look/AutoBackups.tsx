@@ -146,7 +146,7 @@ export function AutoBackupsCard({ hue, onShutdown }: { hue: number; onShutdown: 
             <ul className="flex flex-col gap-2">
               {data.files.map((f) => (
                 <li key={f.name} className="flex flex-wrap items-center gap-3 text-sm">
-                  <span className="min-w-0 break-all text-stone-textSub" dir="ltr">
+                  <span className="min-w-0 [overflow-wrap:anywhere] text-stone-textSub" dir="ltr">
                     {f.name}
                   </span>
                   <span className="glim-num text-stone-text">{fmtBytes(f.bytes)}</span>
