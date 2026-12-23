@@ -215,7 +215,9 @@ export function Sidebar() {
 
   useEffect(() => {
     // Sign-out is offered only to a browser that signed in.
-    void signIn.options().then((r) => setLocked(r.ok && !r.value.open && r.value.signedIn));
+    const read = () => void signIn.options().then((r) => setLocked(r.ok && !r.value.open && r.value.signedIn));
+    read();
+    return signIn.subscribe(read);
   }, []);
 
   // Live stores that the settings tabs update directly; the fetch below only
