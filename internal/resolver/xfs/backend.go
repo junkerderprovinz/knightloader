@@ -98,6 +98,10 @@ type Backend struct {
 	OnLogin func(LoginState)
 	// Sleep sits out a wait. Tests shorten it.
 	Sleep func(ctx context.Context, d time.Duration) error
+	// Now is the clock. Tests move it along with their waits.
+	Now func() time.Time
+
+	pause *sitePause
 
 	// signMu lets one sign-in run at a time, so downloads that start together
 	// share its captcha.
@@ -117,7 +121,7 @@ type Backend struct {
 }
 
 func NewBackend(c *Client, eng Downloader, onUpdate func(taskID string, u core.Update)) *Backend {
-	b := &Backend{client: c, site: c.site, eng: eng, onUpdate: onUpdate, Sleep: hoster.Sleep}
+	b := &Backend{client: c, site: c.site, eng: eng, onUpdate: onUpdate, Sleep: hoster.Sleep, Now: time.Now, pause: newSitePause()}
 	b.Runs = hoster.NewRuns(eng, onUpdate, b.run, func(ctx context.Context, d time.Duration) error { return b.Sleep(ctx, d) })
 	return b
 }
@@ -482,8 +486,13 @@ func (b *Backend) unlockFree(ctx context.Context, taskID, link string, countdown
 			return nil, errTooManySteps
 		}
 		var answer string
-		if answer, err = b.pass(ctx, taskID, p, countdown); err == nil {
+		if answer, err = b.passFree(ctx, taskID, p, countdown); err == nil {
+			solved := p.Captcha != nil
 			p, err = p.Send(ctx, Input{Password: b.password(taskID), Answer: answer})
+			var w *WaitError
+			if solved && errors.As(err, &w) {
+				b.pause.start(b.Now().Add(w.Wait))
+			}
 		}
 	}
 	return nil, err

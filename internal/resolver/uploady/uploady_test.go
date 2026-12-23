@@ -49,16 +49,27 @@ func TestUploadysOwnPagesPassTheHosterChecks(t *testing.T) {
 		Countdown: 2 * time.Minute, TrafficLeft: 20480 << 20})
 }
 
-func TestAnAddressThatDownloadedTooRecentlyWaitsTheMinutesTheSiteNames(t *testing.T) {
-	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
-		_, _ = w.Write([]byte(`<html><body><div class="dp-note is-err">Delay between downloads must not be less than 15 minutes</div></body></html>`))
-	}))
-	defer srv.Close()
-	c := xfs.NewClient(Site, srv.URL, srv.Client())
+func TestAnAddressThatDownloadedTooRecentlyWaitsAsLongAsTheSiteSays(t *testing.T) {
+	const guest = " before starting another download. Upgrade to Premium to skip waiting times and download instantly."
+	for _, c := range []struct {
+		says string
+		want time.Duration
+	}{
+		{"Delay between downloads must not be less than 15 minutes", 15 * time.Minute},
+		{"Oops! As a Guest user, you must wait 1 hour, 29 minutes and 36 seconds" + guest, time.Hour + 29*time.Minute + 36*time.Second},
+		{"<b>Oops!</b> As a Guest user, you must wait <b>2 hours</b>, <b>5 minutes</b> and <b>1 second</b>" + guest, 2*time.Hour + 5*time.Minute + time.Second},
+		{"Oops! As a Guest user, you must wait 42 seconds" + guest, 42 * time.Second},
+	} {
+		srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+			_, _ = w.Write([]byte(`<html><body><div class="dp-note is-err">` + c.says + `</div></body></html>`))
+		}))
+		cl := xfs.NewClient(Site, srv.URL, srv.Client())
 
-	_, err := c.Open(context.Background(), c.NewSession(), "https://uploady.io/3k8vq2zt5mna")
-	var w *xfs.WaitError
-	if !errors.As(err, &w) || w.Wait != 15*time.Minute {
-		t.Errorf("Open = %v, want a wait of 15 minutes", err)
+		_, err := cl.Open(context.Background(), cl.NewSession(), "https://uploady.io/3k8vq2zt5mna")
+		srv.Close()
+		var w *xfs.WaitError
+		if !errors.As(err, &w) || w.Wait != c.want {
+			t.Errorf("%q: Open = %v, want a wait of %s", c.says, err, c.want)
+		}
 	}
 }

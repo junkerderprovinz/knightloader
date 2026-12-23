@@ -28,7 +28,7 @@ var Site = &xfs.Site{
 		Size: slices.Concat([]*regexp.Regexp{
 			regexp.MustCompile(`id="fsize"[^>]*>\s*([\d.,]+)\s*([KMGT]?B)\s*<`),
 		}, xfs.Classic.Size),
-		WaitText: regexp.MustCompile(`Delay between downloads must not be less than (\d+ minutes)`),
+		WaitText: regexp.MustCompile(`(?i)(?:Delay between downloads must not be less than|you must wait) ((?:(?:and )?\d+ [a-z]+(?: ?, ?| |$))+)`),
 		// Every second form carries the words in a script that rewrites the
 		// alert, so only the alert itself counts.
 		WrongCaptcha: regexp.MustCompile(`(?i)>\s*Wrong captcha`),

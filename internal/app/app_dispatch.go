@@ -1459,6 +1459,14 @@ func (a *App) wentOutDirectlyLocked(t *core.Task) bool {
 // reconnect.done is published in one place.
 func (a *App) Reconnect(ctx context.Context) (reconnect.Result, error) {
 	res, err := a.Reconnector.Do(ctx)
+	if err == nil {
+		// A free wait counts for the address it was named to.
+		a.bmu.RLock()
+		for _, b := range a.xfsBackends {
+			b.ForgetPause()
+		}
+		a.bmu.RUnlock()
+	}
 	a.fireReconnectDone(res, err)
 	return res, err
 }

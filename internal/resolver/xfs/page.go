@@ -106,6 +106,9 @@ func readPage(body string, p Patterns) page {
 		pg.wait = time.Duration(n) * time.Second
 	} else if m := match(p.WaitText, body); m != nil {
 		pg.wait = parseSpan(m[1])
+	} else if m := match(p.WaitText, notice(body)); m != nil {
+		// The error's markup can stand between the figures.
+		pg.wait = parseSpan(m[1])
 	} else if match(p.Limit, body) != nil {
 		pg.wait = LimitWait
 	}
@@ -314,7 +317,7 @@ func ParseSize(figure, unit string) int64 {
 func parseSpan(s string) time.Duration {
 	var d time.Duration
 	f := strings.Fields(strings.ReplaceAll(s, ",", " "))
-	for i := 0; i+1 < len(f); i += 2 {
+	for i := 0; i+1 < len(f); i++ {
 		n, err := strconv.Atoi(f[i])
 		if err != nil {
 			continue

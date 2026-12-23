@@ -104,6 +104,7 @@ type Server struct {
 	accounts     map[string]Account
 	sessions     map[string]string
 	waits        []int
+	lateWaits    []int
 	countdown    int
 	captcha      string
 	loginCaptcha bool
@@ -158,6 +159,14 @@ func (s *Server) Wait(seconds ...int) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	s.waits = append(s.waits, seconds...)
+}
+
+// WaitAfterCaptcha is Wait for the page behind the second form, as on a site
+// that only looks at the address once the captcha is solved.
+func (s *Server) WaitAfterCaptcha(seconds ...int) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.lateWaits = append(s.lateWaits, seconds...)
 }
 
 // Countdown puts a countdown of seconds on the second form.
@@ -497,6 +506,12 @@ func (s *Server) post(w http.ResponseWriter, r *http.Request, f File, data map[s
 	}
 	if f.Password != "" && r.PostForm.Get("password") != f.Password {
 		data["Notice"] = "Wrong password"
+		s.render(w, "notice.html", data)
+		return
+	}
+	if free && len(s.lateWaits) > 0 {
+		data["Notice"] = fmt.Sprintf("You have to wait %d seconds till next download", s.lateWaits[0])
+		s.lateWaits = s.lateWaits[1:]
 		s.render(w, "notice.html", data)
 		return
 	}
