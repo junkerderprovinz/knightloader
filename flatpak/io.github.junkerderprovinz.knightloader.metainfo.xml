@@ -77,6 +77,12 @@
   <content_rating type="oars-1.1"/>
 
   <releases>
+    <release version="3.2.1" date="2026-12-23">
+      <description>
+        <p>One password for everything. The password you sign in with encrypts what KnightLoader keeps and locks your backups, and the desktop app can have one too. Five recovery codes open your data on another machine if you forget it.</p>
+        <p>The backup password and the master password are gone. Backups locked with the old backup password still open with it.</p>
+      </description>
+    </release>
     <release version="3.2.0" date="2026-12-23">
       <description>
         <p>Downloads from 93 more file hosters, signs in to 24 more debrid services, opens your paired instances in a window and puts every paired instance in the fortress. It searches Usenet indexers, opens Filecrypt and Keeplinks folders by itself, asks before a file of the same name is overwritten and can lock the desktop app with a master password.</p>

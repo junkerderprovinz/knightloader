@@ -1,0 +1,3 @@
+If your phone keeps putting the app to sleep, its hint tells you what to change. It names the settings of Xiaomi, OnePlus, OPPO, vivo, Huawei, Samsung and Asus, and says where to look when only the app info opens.
+
+Your instances have a new trick as well: the password you sign in with encrypts everything they keep. The app stays paired as it is.
