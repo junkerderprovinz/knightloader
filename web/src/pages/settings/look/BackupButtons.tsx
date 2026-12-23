@@ -112,7 +112,7 @@ export function BackupButtons({ onShutdown }: { onShutdown: () => void }) {
         <span className="text-sm text-statusOk">{t('settings.system.restoreStaged', { status: restoreStatus })}</span>
       )}
 
-      <div data-new="backup-everything" className="flex flex-wrap items-center justify-end gap-3">
+      <div data-new="backup-everything" className="flex flex-wrap items-center justify-end gap-2">
         <Button
           kind="secondary"
           icon={<IconDownload width={16} height={16} />}

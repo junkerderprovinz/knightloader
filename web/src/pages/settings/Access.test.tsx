@@ -107,6 +107,7 @@ describe('Access', () => {
     key = { ...KEY, sealed: true, readable: false, codes: 5, password: true };
     await render({ behindProxy: false });
     expect(cards().slice(0, 4)).toEqual(['password', 'signIn', 'encryption', 'askPassword']);
+    expect(cards()).not.toContain('accounts');
     expect(encryption().textContent).toContain('Everything is encrypted');
   });
 

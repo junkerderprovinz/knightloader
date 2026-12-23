@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { Navigate, useLocation } from 'react-router-dom';
 import { SignInTile } from '@glimstone/react';
-import { SIGN_IN_TILE_CARDS, takeSignInCode, type SignInTileCard, type SignInVia, type ToastSeverity } from '@glimstone/core';
+import { takeSignInCode, type SignInTileCard, type SignInVia, type ToastSeverity } from '@glimstone/core';
 import { IDENTITY_PROVIDERS } from '@glimstone/core/identityProviders';
 import { Card, Field } from '../../components/ui';
 import { fetchAccess, type AccessState } from '../../lib/api';
@@ -21,8 +21,12 @@ import { ModuleToggle } from './ModuleToggle';
 
 const TONE: Record<ToastSeverity, ToastTone> = { success: 'ok', warn: 'info', fail: 'fail' };
 
-// What stands under the password, the switch and the encryption.
-const WAYS_IN: SignInTileCard[] = ['askPassword', 'twoFactor', 'passkeys', 'sessions', 'tokens', 'services', 'accounts'];
+// What stands under the password, the switch and the encryption. The accounts
+// card stays out, since KnightLoader has one account.
+const WAYS_IN: SignInTileCard[] = ['askPassword', 'twoFactor', 'passkeys', 'sessions', 'tokens', 'services'];
+
+// GlimStone's rows take the page's size, which is a step larger than a settings row.
+const TILE = 'glim-signin-tile [&_.glim-field-row]:text-body';
 
 export function Access() {
   // An old link to the pairing section lands on the page that holds it.
@@ -81,16 +85,16 @@ function Passwords() {
 
   if (appKey?.ownPassword) {
     return (
-      <div className="glim-signin-tile">
+      <div className={TILE}>
         <AppPassword appKey={appKey} hueIndex={0} {...card} />
         {encryption(<Encryption appKey={appKey} hueIndex={1} {...card} />)}
         <WindowLock hue={2} passwordSet={appKey.password} />
-        {via !== 'open' && tile([...SIGN_IN_TILE_CARDS], 3, arrived)}
+        {via !== 'open' && tile(['password', 'signIn', ...WAYS_IN], 3, arrived)}
       </div>
     );
   }
   return (
-    <div className="glim-signin-tile">
+    <div className={TILE}>
       {!signedOff && tile(['password'], 0)}
       {via !== 'open' && <div data-new="sign-in-switch">{tile(['signIn'], 1)}</div>}
       {appKey && encryption(<Encryption appKey={appKey} hueIndex={2} signedOff={signedOff} {...card} />)}
