@@ -87,6 +87,12 @@ func Generate() (*Key, error) {
 	return &Key{raw: raw}, nil
 }
 
+// New is the key made of raw, which is 32 bytes long.
+func New(raw []byte) *Key { return &Key{raw: raw} }
+
+// Bytes is the key as New takes it.
+func (k *Key) Bytes() []byte { return k.raw }
+
 // Hex is the key in the form Parse reads, for storing it in a credential store.
 func (k *Key) Hex() string {
 	return hex.EncodeToString(k.raw)
