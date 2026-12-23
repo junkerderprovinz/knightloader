@@ -1,10 +1,11 @@
-import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
-import { Button, Card, FieldError, PasswordInput } from '../components/ui';
+import { SignInCard } from '@glimstone/react';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import { Card } from '../components/ui';
 import { ApiError, onDesktopLocked } from '../lib/api';
 import { isDesktop, onMasterLock } from '../lib/desktop';
 import { useT } from '../lib/i18n';
-import { IconForward } from '../lib/icons';
 import { fetchMasterStatus, noteActivity, unlock } from '../lib/masterPassword';
+import { words } from '../lib/signin/words';
 import logoUrl from '../assets/logo.svg';
 
 // How often a window in use tells the app so, which keeps the idle lock away.
@@ -56,62 +57,43 @@ export function MasterLockGate({ children }: { children: ReactNode }) {
   return <>{children}</>;
 }
 
-/** UnlockScreen asks for the desktop app's password; the small windows point to the main one. */
+/** UnlockScreen asks for the desktop app's password on the sign-in page's card; the small windows point to the main one. */
 export function UnlockScreen() {
-  const { t } = useT();
-  const [password, setPassword] = useState('');
-  const [error, setError] = useState('');
-  const [busy, setBusy] = useState(false);
-  const main = window.location.pathname !== '/tray';
+  const { t, lang } = useT();
+  const w = useMemo(() => words(t, lang), [t, lang]);
 
-  const submit = async (e: FormEvent) => {
-    e.preventDefault();
-    if (!password || busy) return;
-    setBusy(true);
-    setError('');
+  if (window.location.pathname === '/tray') {
+    return (
+      <div className="flex min-h-screen items-center justify-center p-6">
+        <Card hue={5} className="flex w-full max-w-sm flex-col gap-5">
+          <img src={logoUrl} alt="" className="mx-auto h-16 w-16" />
+          <h1 className="text-center text-lg font-semibold text-stone-text">{t('unlock.title')}</h1>
+          <p className="text-center text-sm text-stone-textSub">{t('unlock.elsewhere')}</p>
+        </Card>
+      </div>
+    );
+  }
+
+  async function open({ password }: { password: string }) {
     try {
       await unlock(password);
-      location.reload();
-    } catch (err) {
-      setBusy(false);
-      setError(err instanceof ApiError && err.code === 'masterWrong' ? t('signin.errors.wrongPassword') : t('signin.failed'));
+    } catch (e) {
+      return { error: e instanceof ApiError && e.code === 'masterWrong' ? t('signin.errors.wrongPassword') : t('signin.failed') };
     }
-  };
+    location.reload();
+    return { ok: true };
+  }
 
   return (
-    <div className="flex min-h-screen items-center justify-center p-6">
-      <Card hue={5} className="flex w-full max-w-sm flex-col gap-5">
-        <img src={logoUrl} alt="" className="mx-auto h-16 w-16" />
-        <h1 className="text-center text-lg font-semibold text-stone-text">{t('unlock.title')}</h1>
-        {main ? (
-          <form className="flex flex-col gap-4" onSubmit={submit}>
-            <label className="flex flex-col gap-1.5 text-sm text-stone-text">
-              {t('signin.password')}
-              <PasswordInput
-                id="kl-master-unlock"
-                value={password}
-                onChange={setPassword}
-                autoComplete="current-password"
-                showLabel={t('common.showPassword')}
-                hideLabel={t('common.hidePassword')}
-                autoFocus
-                invalid={!!error}
-                describedBy={error ? 'kl-master-unlock-error' : undefined}
-              />
-            </label>
-            {error && (
-              <FieldError id="kl-master-unlock-error" role="alert">
-                {error}
-              </FieldError>
-            )}
-            <Button type="submit" icon={<IconForward />} className="w-full" disabled={!password || busy}>
-              {t('unlock.submit')}
-            </Button>
-          </form>
-        ) : (
-          <p className="text-center text-sm text-stone-textSub">{t('unlock.elsewhere')}</p>
-        )}
-      </Card>
-    </div>
+    <SignInCard
+      logo={logoUrl}
+      appName="KnightLoader"
+      text={{ ...w.card(), password: t('signin.password'), signIn: t('unlock.submit'), signingIn: t('unlock.submit') }}
+      labelKeys={{ signIn: 'startLock.open' }}
+      note={t('unlock.title')}
+      idPrefix="kl-master"
+      autoFocus
+      onSignIn={open}
+    />
   );
 }

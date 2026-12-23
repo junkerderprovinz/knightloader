@@ -79,7 +79,7 @@ describe('MasterLockGate', () => {
   it('says so when the password is wrong', async () => {
     master.unlock.mockRejectedValue(new ApiError('wrong', 'masterWrong', undefined, 403));
     await draw();
-    const input = host.querySelector<HTMLInputElement>('#kl-master-unlock')!;
+    const input = host.querySelector<HTMLInputElement>('#kl-master-password')!;
     await act(async () => {
       const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!;
       set.call(input, 'not it at all');
