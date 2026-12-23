@@ -340,6 +340,8 @@ KnightLoader runs as uid and gid 1000 and takes over the folders Docker creates 
 
 Then open `http://<host>:8749`. The desktop apps, the Android app and the browser extension are the buttons above. Reverse proxies, updates and building it yourself are covered in the [installation guide](https://junkerderprovinz.github.io/knightloader/installing/).
 
+The password is optional. Without one, anybody who reaches the port can use everything, so set one under Settings, Security before others can get there. To reach KnightLoader from outside you don't have to open a port: [pairing](https://junkerderprovinz.github.io/knightloader/connecting/) with the phone app, the browser extension or another instance works over the relay.
+
 ### Other Docker hosts
 
 [compose.yaml](compose.yaml) runs KnightLoader on any Linux server with Docker. Put it in a folder of its own, point the folders under `volumes` at your files and start it with `docker compose up -d`. The folders are created next to the file.

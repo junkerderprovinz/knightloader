@@ -22,6 +22,12 @@ docker run -d --name knightloader \
 
 Then open `http://<host>:8749`.
 
+The password is optional. Without one, anybody who reaches the port can use
+everything, so set one under Settings, Security before others can get there. To
+reach KnightLoader from outside you don't have to open a port:
+[pairing](connecting.md) with the phone app, the browser extension or another
+instance works over the relay.
+
 The container starts as root only for a moment and then runs as uid and gid 1000.
 Folders that Docker has just created for it, which belong to root and are empty,
 are given to that account. A folder that already holds something keeps its owner, and if
