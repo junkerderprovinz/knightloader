@@ -10,10 +10,7 @@ import (
 	"path/filepath"
 	"slices"
 
-	"github.com/junkerderprovinz/knightloader/internal/access"
-	"github.com/junkerderprovinz/knightloader/internal/accounts"
 	"github.com/junkerderprovinz/knightloader/internal/appkey"
-	"github.com/junkerderprovinz/knightloader/internal/auth"
 	"github.com/junkerderprovinz/knightloader/internal/backup"
 	"github.com/junkerderprovinz/knightloader/internal/crossseed"
 	"github.com/junkerderprovinz/knightloader/internal/logring"
@@ -59,10 +56,6 @@ var keptCopies = []string{
 	settings.FileName + ".unreadable-*",
 	"accounts.json.damaged-*",
 	"scripts.json.damaged",
-	appkey.CopiesPrefix + "*/" + auth.FileName,
-	appkey.CopiesPrefix + "*/" + access.KeyFile,
-	appkey.CopiesPrefix + "*/" + accounts.KeyringName,
-	appkey.CopiesPrefix + "*/" + settings.FileName,
 }
 
 // resealAtStart brings everything in dataDir but the database, which changes
@@ -92,17 +85,22 @@ func resealAtStart(dataDir, logs string) error {
 // Reseal brings everything the app keeps on disk into the form package sealed
 // has in use, while the app runs. Each file changes in one step, so stopping
 // on the way loses nothing, and what is left over changes at the next start
-// or the next call.
-func (a *App) Reseal(ctx context.Context) error {
+// or the next call. The readable copies kept from before the first sealing go
+// as well, since they would get around the password.
+func (a *App) Reseal() error {
 	a.resealing.Lock()
 	defer a.resealing.Unlock()
-	return errors.Join(
+	err := errors.Join(
 		resealFiles(a.DataDir, namingFiles),
 		resealFiles(a.DataDir, keptCopies),
 		a.xsLog.Reseal(),
 		logring.Reseal(a.LogDir()),
-		a.Store.Reseal(ctx),
+		a.Store.Reseal(context.Background()),
 	)
+	if sealed.On() {
+		err = errors.Join(err, appkey.RemoveCopies(a.DataDir))
+	}
+	return err
 }
 
 func resealFiles(dataDir string, patterns []string) error {

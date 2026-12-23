@@ -15,9 +15,9 @@ import (
 // FileName is the file in the data folder the old sign-in lives in.
 const FileName = "auth.json"
 
-// sealPurpose binds the sealed auth.json to this file, so it cannot be passed
+// SealPurpose binds the sealed auth.json to this file, so it cannot be passed
 // off as another sealed value.
-const sealPurpose = "auth.json"
+const SealPurpose = "auth.json"
 
 // readStored reads auth.json and reports whether it was sealed on disk. A
 // missing file reads as empty.
@@ -30,7 +30,7 @@ func readStored(path string, key *appkey.Key) (s stored, sealed bool, err error)
 		return stored{}, false, err
 	}
 	if appkey.IsSealed(string(b)) {
-		plain, err := key.OpenString(sealPurpose, string(b))
+		plain, err := key.OpenString(SealPurpose, string(b))
 		if errors.Is(err, appkey.ErrWrongKey) {
 			// The seal cannot tell another key from a damaged file.
 			return stored{}, true, fmt.Errorf("%s does not open: %w. If that is the key in use, the file is damaged: "+
@@ -82,7 +82,7 @@ func SealIn(dir string, key *appkey.Key) error {
 	if !json.Valid(b) {
 		return fmt.Errorf("%s is damaged", path)
 	}
-	sealed, err := key.SealString(sealPurpose, string(b))
+	sealed, err := key.SealString(SealPurpose, string(b))
 	if err != nil {
 		return err
 	}

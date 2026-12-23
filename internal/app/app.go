@@ -51,6 +51,7 @@ import (
 	"github.com/junkerderprovinz/knightloader/internal/httpx"
 	"github.com/junkerderprovinz/knightloader/internal/hub"
 	"github.com/junkerderprovinz/knightloader/internal/idleaction"
+	"github.com/junkerderprovinz/knightloader/internal/lockbox"
 	"github.com/junkerderprovinz/knightloader/internal/masterkey"
 	"github.com/junkerderprovinz/knightloader/internal/mcpclient"
 	"github.com/junkerderprovinz/knightloader/internal/mediahook"
@@ -200,11 +201,15 @@ type App struct {
 	// app_appkey.go).
 	AppKey *appkey.Key
 
+	// Box keeps AppKey and ties it to the passwords (app_lockbox.go). It is
+	// nil in an app opened with New or NewWithKey.
+	Box *lockbox.Box
+
 	// BackupLock is what every backup is locked with.
 	BackupLock *backup.Lock
 
-	// MasterLock is the desktop app's master password, which locks the
-	// window and the API; nil on a server.
+	// MasterLock locks the desktop app's window and API with the app's
+	// password; nil on a server.
 	MasterLock *masterkey.Guard
 
 	// RequestExit is how the quit, restart and restore routes ask whatever
@@ -793,11 +798,12 @@ func NewWithKey(dataDir string, key *appkey.Key) (*App, error) {
 	access.RemoveResetCode(dataDir)
 	signIn, err := access.Open(context.Background(), access.Options{
 		Dir: dataDir, Store: st, AppKey: key, Tokens: tokens, MCP: mcpClients,
-		Public:  a.publicURL,
-		Base:    buildinfo.BasePath,
-		Proxies: func() []netip.Prefix { return a.Settings.Get().TrustedProxyPrefixes() },
-		Ended:   a.signInEnded,
-		Logger:  access.Logger(dataDir, access.Console(buildinfo.Deployment == "desktop")),
+		Public:   a.publicURL,
+		Base:     buildinfo.BasePath,
+		Proxies:  func() []netip.Prefix { return a.Settings.Get().TrustedProxyPrefixes() },
+		Ended:    a.signInEnded,
+		Password: a.passwordUsed,
+		Logger:   access.Logger(dataDir, access.Console(buildinfo.Deployment == "desktop")),
 	})
 	if err != nil {
 		st.Close()
@@ -1235,6 +1241,9 @@ func (a *App) Close() error {
 	}
 	if a.SignIn != nil {
 		_ = a.SignIn.Close()
+	}
+	if a.Box != nil {
+		a.Box.Wait()
 	}
 	return a.Store.Close()
 }

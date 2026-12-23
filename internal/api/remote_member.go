@@ -103,11 +103,11 @@ func windowPhone(r *http.Request) string {
 }
 
 // closedToWindow reports whether a request of a window goes through a closed
-// door: the sign-in and the master password, the pages the fortress opens,
-// the group's own calls, the other instances this one reaches, anything that
-// hands out a credential or carries the backups, and the updates and
-// restarts. The group, the fortress and the relay a window looks at but does
-// not change.
+// door: the sign-in and the lock of the desktop window, the pages the
+// fortress opens, the group's own calls, the other instances this one
+// reaches, anything that hands out a credential or carries the backups, and
+// the updates and restarts. The group, the fortress, the relay and the key a
+// window looks at but does not change.
 func (reg *Registry) closedToWindow(method, p string) bool {
 	under := func(prefix string) bool { return p == prefix || strings.HasPrefix(p, prefix+"/") }
 	switch {
@@ -116,7 +116,7 @@ func (reg *Registry) closedToWindow(method, p string) bool {
 		return true
 	case tunnelShut[reg.patternOf(method, &url.URL{Path: p})] || slices.Contains(closedToWindows, method+" "+p):
 		return true
-	case under("/api/connect") || under("/api/fortress") || under("/api/relay") || under("/api/group"):
+	case under("/api/key") || under("/api/connect") || under("/api/fortress") || under("/api/relay") || under("/api/group"):
 		return changesState(method)
 	}
 	return false
@@ -163,15 +163,15 @@ func (o *remoteWindows) answer(w http.ResponseWriter, r *http.Request) {
 	case ask.Phone != "" && !o.phoneHere(ask.Phone):
 		writeRefusal(w, http.StatusForbidden, "phoneNotHere", "this instance has not approved the phone the window is for", nil)
 		return
-	// Without a password everybody here is the owner, and a phone of the
+	// Without a sign-in everybody here is the owner, and a phone of the
 	// group is held to fewer routes than that.
-	case ask.Phone != "" && !closed(o.a):
+	case ask.Phone != "" && !asksSignIn(o.a):
 		writeRefusal(w, http.StatusForbidden, "phoneNeedsPassword",
-			"this instance has no password, so it opens in no window on a phone", nil)
+			"this instance asks for no password, so it opens in no window on a phone", nil)
 		return
 	// The window would hand this interface to everybody who reaches the
 	// instance that opened it. A phone's window is served to that phone alone.
-	case ask.Phone == "" && !ask.Guarded && closed(o.a):
+	case ask.Phone == "" && !ask.Guarded && asksSignIn(o.a):
 		writeRefusal(w, http.StatusForbidden, "instanceNeedsSignin",
 			"this instance has a password, so it opens only on an instance that has one too", nil)
 		return

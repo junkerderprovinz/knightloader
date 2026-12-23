@@ -5,10 +5,13 @@ package api
 // KnightLoader's own ends when the kit ends its ways in.
 
 import (
+	"bytes"
 	"context"
 	"crypto/sha256"
 	"encoding/hex"
+	"encoding/json"
 	"errors"
+	"io"
 	"log"
 	"math"
 	"net/http"
@@ -34,6 +37,16 @@ var errStale = errors.New("this session has ended, sign in again")
 // closed reports whether anybody has to sign in, by a password or a sign-in
 // service.
 func closed(a *app.App) bool { return !a.SignIn.Anyone() }
+
+// asksSignIn reports whether somebody without a session, a token or another
+// credential is turned away. A closed app lets them in all the same while its
+// owner turned the sign-in off.
+func asksSignIn(a *app.App) bool { return closed(a) && !a.SignIn.NoSignIn() }
+
+// walkedIn reports whether v came in without any credential.
+func walkedIn(v signin.Visitor) bool {
+	return v.Via == signin.ViaAnyone || v.Via == signin.ViaNoSignIn
+}
 
 // caller works out who is asking: ok is false for nobody, and tok is set when
 // an API token is what let the request in, since only a token is narrowed by
@@ -157,6 +170,8 @@ func stillAdmitted(a *app.App, r *http.Request) bool {
 		return ok
 	case v.Via == signin.ViaAnyone:
 		return a.SignIn.Anyone()
+	case v.Via == signin.ViaNoSignIn:
+		return a.SignIn.NoSignIn()
 	case v.Via == signin.ViaToken:
 		_, ok := anyToken(a, bearerToken(r))
 		return ok
@@ -275,6 +290,9 @@ func signInEnded(a *app.App) func(context.Context, string, signin.Ending) error 
 				return err
 			}
 		}
+		if what == signin.EndOpened || what == signin.EndFirstPassword {
+			switchSignInOn(ctx, a)
+		}
 		if what == signin.EndReset {
 			if fortressSecret(a) != nil {
 				if err := endFortressPairing(a); err != nil {
@@ -325,7 +343,9 @@ func bearerScheme(next http.Handler) http.Handler {
 // /api/signin/ and /signin/, and everything else through next. The kit
 // knows the base path from KL_BASE_PATH and wants it in front of its paths,
 // which withBasePath has taken off.
-func signInRoutes(a *app.App, next http.Handler) http.Handler {
+//
+// switched runs when the sign-in was turned on or off.
+func signInRoutes(a *app.App, switched func(), next http.Handler) http.Handler {
 	kit := a.SignIn.Handler()
 	base := strings.TrimRight(buildinfo.BasePath, "/")
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -344,6 +364,17 @@ func signInRoutes(a *app.App, next http.Handler) http.Handler {
 			return
 		}
 		r = r.Clone(r.Context())
+		if r.Method == http.MethodPatch && p == signInSettings {
+			if !maySwitchSignIn(a, w, r) {
+				return
+			}
+			was := a.SignIn.NoSignIn()
+			defer func() {
+				if a.SignIn.NoSignIn() != was {
+					switched()
+				}
+			}()
+		}
 		r.URL.Path, r.URL.RawPath = base+p, ""
 		// A page opened through the fortress, or in a phone's window, sits
 		// in a sandbox whose browser calls every request cross-site. The
@@ -355,4 +386,63 @@ func signInRoutes(a *app.App, next http.Handler) http.Handler {
 		}
 		kit.ServeHTTP(w, r)
 	})
+}
+
+// signInSettings is the kit's route for the switch that asks for the sign-in
+// and the one that asks for the password again.
+const signInSettings = signin.APIPrefix + "settings"
+
+// maySwitchSignIn reports whether r may change signInSettings, and answers it
+// otherwise. The kit lets everybody turn the sign-in on again. Here that takes
+// the password or a sign-in from moments ago, or a passer-by could lock out
+// the programs that rely on the switch. Off it goes only while there is a
+// password, since without one it would mean nothing until a later one is set.
+func maySwitchSignIn(a *app.App, w http.ResponseWriter, r *http.Request) bool {
+	var body map[string]json.RawMessage
+	if !decodeJSONUpTo(w, r, &body, 4<<10) {
+		return false
+	}
+	var password string
+	_ = json.Unmarshal(body["password"], &password)
+	delete(body, "password")
+	kept, err := json.Marshal(body)
+	if err != nil {
+		http.Error(w, "bad json", http.StatusBadRequest)
+		return false
+	}
+	r.Body, r.ContentLength = io.NopCloser(bytes.NewReader(kept)), int64(len(kept))
+	if string(body["signIn"]) == "false" {
+		has, err := a.Store.SignInHasPassword()
+		if err != nil {
+			http.Error(w, err.Error(), http.StatusInternalServerError)
+			return false
+		}
+		if !has {
+			writeRefusal(w, http.StatusConflict, "setPasswordFirst", "set a password first", nil)
+			return false
+		}
+	}
+	v, ok := signin.From(r.Context())
+	return !ok || v.Via != signin.ViaNoSignIn || freshSignIn(a, w, r, password)
+}
+
+// switchSignInOn takes back that the sign-in is off once the password it was
+// turned off under is gone, or what closes the app next, such as a sign-in
+// service, would let everybody in.
+func switchSignInOn(ctx context.Context, a *app.App) {
+	path := strings.TrimRight(buildinfo.BasePath, "/") + signInSettings
+	r, err := http.NewRequestWithContext(ctx, http.MethodPatch, path, strings.NewReader(`{"signIn":true}`))
+	if err != nil {
+		log.Printf("signin: %v", err)
+		return
+	}
+	r.RemoteAddr = remoteFarAway
+	r.Header.Set("Content-Type", "application/json")
+	r.Header.Set("Sec-Fetch-Site", "same-origin")
+	rec := &remoteRecorder{header: http.Header{}}
+	a.SignIn.Guard(a.SignIn.Handler()).ServeHTTP(rec, r)
+	// A closed app that asks for the sign-in has nothing to take back.
+	if code := rec.code(); code != http.StatusOK && code != http.StatusUnauthorized {
+		log.Printf("signin: turning the sign-in on again answered %d", code)
+	}
 }

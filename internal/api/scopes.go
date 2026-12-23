@@ -362,6 +362,10 @@ var routeScopes = map[string]apitoken.Scope{
 
 	"GET /api/system/access": apitoken.ScopeAdmin,
 
+	"GET /api/key":          apitoken.ScopeAdmin,
+	"PUT /api/key/password": apitoken.ScopeAdmin,
+	"POST /api/key/codes":   apitoken.ScopeAdmin,
+
 	// Parsing a .torrent is the first half of adding one.
 	"POST /api/torrents":                  apitoken.ScopeAdd,
 	"POST /api/torrents/parse":            apitoken.ScopeAdd,

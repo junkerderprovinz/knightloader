@@ -61,7 +61,7 @@ func metricsDetail(a *app.App, s settings.Settings, base string) line {
 			code: "metricsOff", args: path,
 		}
 	}
-	if closed(a) {
+	if asksSignIn(a) {
 		tokens := allTokens(a)
 		if len(tokens) == 0 {
 			return line{

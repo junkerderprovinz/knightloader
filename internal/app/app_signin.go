@@ -25,6 +25,11 @@ func (a *App) signInEnded(ctx context.Context, account string, what signin.Endin
 	if end == nil {
 		return errNoRoutesYet
 	}
+	if what == signin.EndOpened || what == signin.EndRemoved {
+		if err := a.passwordGone(ctx, account); err != nil {
+			return err
+		}
+	}
 	return (*end)(ctx, account, what)
 }
 

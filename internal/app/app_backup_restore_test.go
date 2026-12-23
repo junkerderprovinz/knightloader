@@ -202,7 +202,7 @@ func TestABackupOfASealedInstallRestoresOntoAnother(t *testing.T) {
 	}
 
 	sealed.Use(keyB, false)
-	if err := a.Reseal(t.Context()); err != nil {
+	if err := a.Reseal(); err != nil {
 		t.Fatal(err)
 	}
 	assertRestored(t, a, token)

@@ -2,7 +2,6 @@ package app
 
 import (
 	"bytes"
-	"context"
 	"errors"
 	"io"
 	"io/fs"
@@ -77,8 +76,6 @@ func TestEveryNamingFileFollowsTheFormAtStart(t *testing.T) {
 	}
 	putFile(t, dir, "tools/yt-dlp", "a tool")
 	putFile(t, dir, "torrent-totals.json", "{}")
-	marker := appkey.CopiesPrefix + "one/state.json"
-	putFile(t, dir, marker, "{}")
 	clear := heldIn(t, dir)
 	key, _ := appkey.Generate()
 
@@ -90,7 +87,7 @@ func TestEveryNamingFileFollowsTheFormAtStart(t *testing.T) {
 	if left := naming(now, "holiday"); len(left) != 0 {
 		t.Errorf("still in the clear: %v", left)
 	}
-	if now["tools/yt-dlp"] != "a tool" || now["torrent-totals.json"] != "{}" || now[marker] != "{}" {
+	if now["tools/yt-dlp"] != "a tool" || now["torrent-totals.json"] != "{}" {
 		t.Error("a file that names nothing was sealed")
 	}
 	for name, held := range clear {
@@ -189,7 +186,7 @@ func TestARunningAppChangesTheFormOfAllItKeeps(t *testing.T) {
 	use := func(on bool, id string) {
 		t.Helper()
 		sealed.Use(key, on)
-		if err := a.Reseal(context.Background()); err != nil {
+		if err := a.Reseal(); err != nil {
 			t.Fatal(err)
 		}
 		if err := a.Store.Save(&core.Task{ID: id, Name: "holiday.mkv", URL: "https://example.org/holiday.mkv"}); err != nil {

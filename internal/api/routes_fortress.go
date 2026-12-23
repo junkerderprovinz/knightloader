@@ -40,11 +40,11 @@ func fortressAccess(a *app.App) func(*http.Request) error {
 		if fromGroup(r) {
 			return nil
 		}
-		if v, ok := signin.From(r.Context()); ok && v.Via != signin.ViaAnyone && v.Via != signin.ViaToken {
+		if v, ok := signin.From(r.Context()); ok && !walkedIn(v) && v.Via != signin.ViaToken {
 			return nil
 		}
-		// Asked of the token itself, since an open app lets everybody in
-		// and a dashboard still needs one.
+		// Asked of the token itself, since an app without a sign-in lets
+		// everybody in and a dashboard still needs one.
 		tok, ok := anyToken(a, bearerToken(r))
 		if !ok {
 			return status.ErrUnauthenticated

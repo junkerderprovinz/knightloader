@@ -11,7 +11,6 @@ import (
 	"context"
 	"crypto/sha256"
 	"encoding/hex"
-	"errors"
 	"log"
 	"net/http"
 	"os"
@@ -32,6 +31,7 @@ import (
 	"github.com/junkerderprovinz/knightloader/internal/desktopdata"
 	"github.com/junkerderprovinz/knightloader/internal/flatpak"
 	"github.com/junkerderprovinz/knightloader/internal/keepawake"
+	"github.com/junkerderprovinz/knightloader/internal/lockbox"
 	"github.com/junkerderprovinz/knightloader/internal/logring"
 	"github.com/junkerderprovinz/knightloader/internal/masterkey"
 )
@@ -92,35 +92,45 @@ func main() {
 		},
 	})
 
-	key, err := loadAppKey(osKeyStore{}, dataDir)
-	if errors.Is(err, errNeedsPassword) && unlocked {
-		if key, err = readHandedKey(os.Stdin, dataDir); err != nil {
-			log.Printf("master password: %v", err)
-			err = errNeedsPassword
-		}
-	}
-	if errors.Is(err, errNeedsPassword) {
-		askForPassword(wails, assets, dataDir)
-		return
-	}
+	box, err := lockbox.Open(dataDir, lockbox.Options{Env: os.Getenv(appkey.EnvVar), Store: storedKey{osCredentials{}}})
 	if err != nil {
 		log.Fatalf("start: %v", err)
 	}
+	if box.Locked() {
+		askForPassword(wails, assets, box)
+		return
+	}
 	// A restore uploaded in the window waits for this start; see internal/backup.
-	if applied, manifest, err := backup.ApplyPending(dataDir, key); err != nil {
+	if applied, manifest, err := backup.ApplyPending(dataDir, box.Key()); err != nil {
 		log.Printf("a staged restore could not be fully applied (%v); starting with the data already on disk", err)
 	} else if applied {
 		log.Printf("restored from a backup made by %s (%s build) on %s",
 			manifest.Version, manifest.Deployment, manifest.CreatedAt.Format(time.RFC3339))
 	}
-	seedSamples(dataDir, key)
-	a, err := app.NewWithKey(dataDir, key)
+	seedSamples(dataDir, box.Key())
+	a, err := app.NewWithBox(dataDir, box)
 	if err != nil {
 		log.Fatalf("start: %v", err)
 	}
 	// Before api.Handler, which puts the lock in front of every route.
-	lock := masterkey.Running(dataDir, key, credentialStore(osKeyStore{}), os.Getenv(appkey.EnvVar) != "")
+	lock := masterkey.NewGuard(dataDir, box.AppPassword())
 	a.MasterLock = lock
+	// The key opens by itself, so the downloads go on, and the window waits for
+	// the password unless it was typed a moment ago.
+	lock.Lock()
+	if unlocked {
+		if h, err := readHandover(os.Stdin, box); err != nil {
+			log.Printf("desktop password: %v", err)
+		} else {
+			lock.Open()
+			// The program before had no backups to lock with it.
+			if box.Fits(lockbox.AppAccount, h.Secret) {
+				if err := box.SetPassword(lockbox.AppAccount, h.Secret); err != nil {
+					log.Printf("desktop password: %v", err)
+				}
+			}
+		}
+	}
 	lockCtx, stopLock := context.WithCancel(context.Background())
 	go lock.Run(lockCtx)
 

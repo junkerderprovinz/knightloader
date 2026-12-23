@@ -22,7 +22,7 @@ type HubBridge struct {
 	// emit sends one event to the named window only, so the main window and
 	// the tray window each get the streams they opened.
 	emit func(window, name string, data ...any)
-	// locked reports the master password's lock, under which no stream
+	// locked reports the lock of the window, under which no stream
 	// opens; nil without one.
 	locked func() bool
 
