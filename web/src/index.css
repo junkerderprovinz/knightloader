@@ -9987,9 +9987,10 @@ a.glim-version-number {
   }
 
   /* The runs by day: a list a day under its name, each run one row with a dot
-     for how it went, and on a busy day one row that holds the quiet runs. On a
-     phone what a run did moves to a line of its own under the name. */
+     for how it went, and on a busy day one row that holds the quiet runs. In
+     a narrow card what a run did moves to a line of its own under the name. */
   .glim-run-days {
+    container-type: inline-size;
     display: flex;
     flex-direction: column;
     gap: var(--space-9);
@@ -10129,7 +10130,7 @@ a.glim-version-number {
     transition: rotate var(--motion-control-dur) var(--motion-ease);
   }
   .glim-run-fold[aria-expanded="true"] .glim-run-fold-toggle > svg { rotate: 180deg; }
-  @media (min-width: 40rem) {
+  @container (min-width: 38rem) {
     .glim-run-row {
       display: grid;
       grid-template-columns: auto minmax(6rem, 13rem) minmax(0, 1fr) 4rem 6rem;
