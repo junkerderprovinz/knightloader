@@ -2031,8 +2031,9 @@ div:has(> .kl-net-wide) {
 
 /* .glim-focus-drawn marks an element whose focus is drawn another way: an
    input inside a search box rings the whole box, and a picker inside it
-   rings itself. A second ring around it would draw the same focus twice. */
-:focus-visible:not(.glim-focus-drawn) {
+   rings itself. A second ring around it would draw the same focus twice.
+   GlimStone's fields show theirs in the fill. */
+:focus-visible:not(.glim-focus-drawn, .glim-input, .glim-num-field, .glim-glyph-field-input, .glim-select-trigger) {
   outline: var(--focus-ring-width) solid var(--focus-ring);
   outline-offset: 2px;
 }
