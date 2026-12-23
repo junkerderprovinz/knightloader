@@ -11,6 +11,7 @@ import (
 	"github.com/junkerderprovinz/knightloader/internal/app"
 	"github.com/junkerderprovinz/knightloader/internal/lockbox"
 	"github.com/junkerderprovinz/knightloader/internal/masterkey"
+	"github.com/junkerderprovinz/knightloader/internal/sealed"
 	"github.com/junkerderprovinz/parleyport/kit/member"
 	"github.com/junkerderprovinz/parleyport/kit/relay"
 )
@@ -136,6 +137,7 @@ func TestAWaitingStartServesOnlyTheUnlock(t *testing.T) {
 	if err := masterkey.Wrap(dir, "long enough", key, masterkey.DefaultLockAfter); err != nil {
 		t.Fatal(err)
 	}
+	t.Cleanup(func() { sealed.Use(nil, false) })
 	box, err := lockbox.Open(dir, lockbox.Options{})
 	if err != nil {
 		t.Fatal(err)

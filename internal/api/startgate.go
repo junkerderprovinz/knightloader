@@ -1,11 +1,8 @@
 package api
 
 import (
-	_ "embed"
 	"errors"
-	"html/template"
 	"log"
-	"mime"
 	"net/http"
 	"strings"
 	"sync"
@@ -19,17 +16,12 @@ import (
 // options and in what is sent to open it.
 const startFor = "key"
 
-//go:embed startgate.html
-var startHTML string
-
-var startPage = template.Must(template.New("start").Parse(startHTML))
-
 // StartGate answers for an app whose key waits for a password or a recovery
 // code, and hands every request to the app from Through on.
 type StartGate struct {
 	unlock func(secret string) error
-	// page answers for everything outside the API.
-	page http.HandlerFunc
+	// page is the interface, which asks for the secret.
+	page http.Handler
 	// desktop is set for the window, whose clients know another code.
 	desktop bool
 	tries   guesses
@@ -43,15 +35,13 @@ type StartGate struct {
 // NewStartGate is the gate of a server. unlock opens the key with a secret,
 // and answers sealedkey.ErrWrong for one that does not fit.
 func NewStartGate(unlock func(secret string) error) *StartGate {
-	g := &StartGate{unlock: unlock, opened: make(chan struct{})}
-	g.page = g.servePage
+	g := &StartGate{unlock: unlock, page: spaHandler(), opened: make(chan struct{})}
 	g.waiting = withBasePath(sameOrigin(http.HandlerFunc(g.wait)))
 	return g
 }
 
-// LockedHandler serves a desktop start that waits for the password: the
-// interface, so it can ask for it, and the way to send it. opened runs once
-// the key is open.
+// LockedHandler serves a desktop start that waits for the password. opened
+// runs once the key is open.
 func LockedHandler(unlock func(secret string) error, opened func(secret string)) http.Handler {
 	g := NewStartGate(func(secret string) error {
 		err := unlock(secret)
@@ -60,7 +50,7 @@ func LockedHandler(unlock func(secret string) error, opened func(secret string))
 		}
 		return err
 	})
-	g.page, g.desktop = spaHandler().ServeHTTP, true
+	g.desktop = true
 	return g
 }
 
@@ -130,7 +120,7 @@ func (g *StartGate) wait(w http.ResponseWriter, r *http.Request) {
 		}
 		writeRefusal(w, http.StatusLocked, "startLocked", "KnightLoader waits for its password before it starts", nil)
 	default:
-		g.page(w, r)
+		g.page.ServeHTTP(w, r)
 	}
 }
 
@@ -170,46 +160,5 @@ func (g *StartGate) takeMaster(w http.ResponseWriter, r *http.Request) {
 	fits, err := g.try(body.Password)
 	if answerMaster(w, fits, err) {
 		w.WriteHeader(http.StatusNoContent)
-	}
-}
-
-// startView is what the page shows.
-type startView struct {
-	// Open is set while the app starts behind a key that is open.
-	Open  bool
-	Error string
-}
-
-// servePage asks for the password without a script, since a page this small
-// gets by with a form. The form comes back to the address the page was opened
-// under, which is then the one of the app.
-func (g *StartGate) servePage(w http.ResponseWriter, r *http.Request) {
-	view, status := startView{Open: g.isOpen()}, http.StatusOK
-	kind, _, _ := mime.ParseMediaType(r.Header.Get("Content-Type"))
-	if r.Method == http.MethodPost && kind == "application/x-www-form-urlencoded" {
-		r.Body = http.MaxBytesReader(w, r.Body, 4<<10)
-		fits, err := g.try(r.PostFormValue("secret"))
-		switch {
-		case fits:
-			view.Open = true
-		case errors.Is(err, errGuessesFull):
-			view.Error, status = "Too many passwords are being tried right now. Please wait a moment.", http.StatusTooManyRequests
-		case err != nil:
-			view.Error, status = err.Error(), http.StatusInternalServerError
-		default:
-			view.Error, status = "That is neither the password nor a recovery code.", http.StatusForbidden
-		}
-	} else if r.Method != http.MethodGet && r.Method != http.MethodHead {
-		http.Error(w, "method not allowed", http.StatusMethodNotAllowed)
-		return
-	}
-	h := w.Header()
-	h.Set("Content-Type", "text/html; charset=utf-8")
-	h.Set("Cache-Control", "no-store")
-	h.Set("Content-Security-Policy", "default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'")
-	h.Set("Referrer-Policy", "same-origin")
-	w.WriteHeader(status)
-	if err := startPage.Execute(w, view); err != nil {
-		log.Printf("start: write the unlock page: %v", err)
 	}
 }

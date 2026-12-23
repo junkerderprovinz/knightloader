@@ -6,7 +6,6 @@ import (
 	"io"
 	"net"
 	"net/http"
-	"net/url"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -44,7 +43,7 @@ func freeAddr(t *testing.T) string {
 	return l.Addr().String()
 }
 
-func TestAMovedFolderIsUnlockedOnThePageAndStartsInTheSameProcess(t *testing.T) {
+func TestAMovedFolderIsUnlockedAndStartsInTheSameProcess(t *testing.T) {
 	dir, addr := movedFolder(t), freeAddr(t)
 	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Minute)
 	defer cancel()
@@ -81,12 +80,12 @@ func TestAMovedFolderIsUnlockedOnThePageAndStartsInTheSameProcess(t *testing.T) 
 	if _, err := os.Stat(filepath.Join(dir, "knightloader.db")); err == nil {
 		t.Error("the database was made before the folder was unlocked")
 	}
-	resp, err := http.PostForm("http://"+addr+"/", url.Values{"secret": {"open sesame"}})
+	resp, err := http.Post("http://"+addr+"/api/start-secret", "application/json", strings.NewReader(`{"for":"key","secret":"open sesame"}`))
 	if err != nil {
 		t.Fatal(err)
 	}
 	resp.Body.Close()
-	if resp.StatusCode != http.StatusOK {
+	if resp.StatusCode/100 != 2 {
 		t.Fatalf("the password = %d", resp.StatusCode)
 	}
 	health("ok")

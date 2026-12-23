@@ -3,6 +3,7 @@ package app
 import (
 	"bytes"
 	"context"
+	"log"
 	"net/http"
 	"os"
 	"path/filepath"
@@ -12,8 +13,11 @@ import (
 	"github.com/junkerderprovinz/knightloader/internal/access"
 	"github.com/junkerderprovinz/knightloader/internal/appkey"
 	"github.com/junkerderprovinz/knightloader/internal/backup"
+	"github.com/junkerderprovinz/knightloader/internal/core"
 	"github.com/junkerderprovinz/knightloader/internal/lockbox"
+	"github.com/junkerderprovinz/knightloader/internal/logring"
 	"github.com/junkerderprovinz/knightloader/internal/sealed"
+	"github.com/junkerderprovinz/knightloader/internal/settings"
 	"github.com/junkerderprovinz/parleyport/kit/signin"
 )
 
@@ -23,6 +27,11 @@ func openBoxed(t *testing.T, dir, machine string) (*App, *lockbox.Box) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	// The form is one for the whole process, so the next test would inherit it.
+	t.Cleanup(func() {
+		box.Wait()
+		sealed.Use(nil, false)
+	})
 	a, err := NewWithBox(dir, box)
 	if err != nil {
 		t.Fatal(err)
@@ -97,6 +106,56 @@ func TestRemovingThePasswordLeavesTheFolderReadable(t *testing.T) {
 	if !databaseReadable(t, dir) {
 		t.Error("the database stays encrypted without a password")
 	}
+}
+
+func TestFilesLogsAndTheDatabaseFollowThePassword(t *testing.T) {
+	dir := t.TempDir()
+	disarm(t)
+	a, box := openBoxed(t, dir, "board")
+	defer a.Close()
+	a.OnSignInEnded(func(context.Context, string, signin.Ending) error { return nil })
+	a.applyLogFile(settings.LogFile{Enabled: true, MaxMB: 1, Keep: 1})
+	s := a.Settings.Get()
+	s.LogFile.Enabled = true
+	s.Reconnect.Username = "holiday"
+	if _, err := a.ApplySettings(s); err != nil {
+		t.Fatal(err)
+	}
+	if err := a.Store.Save(&core.Task{ID: "t1", Name: "holiday.mkv"}); err != nil {
+		t.Fatal(err)
+	}
+	log.Print("downloading holiday.mkv")
+	box.Wait()
+	putFile(t, dir, appkey.CopiesPrefix+"one/"+settings.FileName, "holiday")
+	readable := func() []string {
+		names := naming(heldIn(t, dir), "holiday")
+		if databaseReadable(t, dir) {
+			names = append(names, databaseFile)
+		}
+		return names
+	}
+	kept := []string{settings.FileName, "logs/" + logring.Name, databaseFile}
+	inClear := func(when string) {
+		t.Helper()
+		names := readable()
+		for _, name := range kept {
+			if !slices.Contains(names, name) {
+				t.Errorf("%s, %s is not readable", when, name)
+			}
+		}
+	}
+
+	inClear("before a password")
+	session := setPassword(t, a, "correct-horse")
+	box.Wait()
+	if left := readable(); len(left) != 0 {
+		t.Errorf("with a password these are readable: %v", left)
+	}
+	if w := kitCall(a, http.MethodDelete, "me/password", session, map[string]string{"current": "correct-horse"}); w.Code/100 != 2 {
+		t.Fatalf("removing the password = %d %s", w.Code, w.Body)
+	}
+	box.Wait()
+	inClear("after the last password went")
 }
 
 func TestAChangedPasswordReplacesTheOneBefore(t *testing.T) {

@@ -7,6 +7,7 @@ import (
 	"errors"
 	"io"
 	"strings"
+	"sync"
 	"testing"
 	"time"
 )
@@ -16,6 +17,7 @@ type chanTransport struct {
 	in   chan []byte
 	out  chan []byte
 	done chan struct{}
+	once sync.Once
 }
 
 func newChanTransport() *chanTransport {
@@ -41,11 +43,7 @@ func (c *chanTransport) write(b []byte) error {
 }
 
 func (c *chanTransport) close() error {
-	select {
-	case <-c.done:
-	default:
-		close(c.done)
-	}
+	c.once.Do(func() { close(c.done) })
 	return nil
 }
 

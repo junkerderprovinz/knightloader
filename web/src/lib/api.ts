@@ -3727,6 +3727,11 @@ export async function fetchHealth(): Promise<{ status: string; version: string; 
   return json(await fetch('/api/health'));
 }
 
+/** openStart opens a server whose data folder waits for its password or a recovery code. */
+export async function openStart(secret: string): Promise<void> {
+  await ok(await post('/api/start-secret', { for: 'key', secret }));
+}
+
 export async function fetchExtensionVersion(): Promise<{ version: string }> {
   return json(await fetch('/api/browser-extension/version'));
 }

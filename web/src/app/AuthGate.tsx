@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { SignInCard, SignInReauthWindow, type SignInCardService } from '@glimstone/react';
 import {
   signInCardHandlers,
@@ -17,6 +17,7 @@ import { reauthClient, signIn } from '../lib/signin/kit';
 import { takeSignInNote } from '../lib/signin/note';
 import { addressPath } from '../lib/signin/path';
 import { words } from '../lib/signin/words';
+import { StartUnlock, waitsForKey } from './StartUnlock';
 import logoUrl from '../assets/logo.svg';
 
 /**
@@ -29,7 +30,7 @@ export function gateOpens(offer: SignInOffer | null): boolean {
   return offer === null || offer.open || offer.signedIn;
 }
 
-type Gate = { kind: 'loading' } | { kind: 'app' } | { kind: 'signIn'; offer: SignInOffer; lapsed: boolean };
+type Gate = { kind: 'loading' } | { kind: 'locked' } | { kind: 'app' } | { kind: 'signIn'; offer: SignInOffer; lapsed: boolean };
 
 // AuthGate shows the app, or the sign-in card when the instance asks for a
 // sign-in. While the state is still unknown it renders nothing, so a locked
@@ -38,12 +39,14 @@ export function AuthGate({ children }: { children: ReactNode }) {
   const { t, lang } = useT();
   const [gate, setGate] = useState<Gate>({ kind: 'loading' });
 
-  useEffect(() => {
+  const ask = useCallback(() => {
     void signIn.options().then((r) => {
       const offer = r.ok ? r.value : null;
-      setGate(gateOpens(offer) ? { kind: 'app' } : { kind: 'signIn', offer: offer!, lapsed: false });
+      if (offer && waitsForKey(offer)) setGate({ kind: 'locked' });
+      else setGate(gateOpens(offer) ? { kind: 'app' } : { kind: 'signIn', offer: offer!, lapsed: false });
     });
   }, []);
+  useEffect(ask, [ask]);
 
   // A session can end under an open page: somebody signed out everywhere,
   // changed the password or reset it. The next refused call brings the card
@@ -68,7 +71,13 @@ export function AuthGate({ children }: { children: ReactNode }) {
     setGate({ kind: 'app' });
   };
 
+  const unlocked = () => {
+    reloadUIState();
+    ask();
+  };
+
   if (gate.kind === 'loading') return null;
+  if (gate.kind === 'locked') return <StartUnlock onOpen={unlocked} />;
   if (gate.kind === 'signIn') {
     return <SignIn offer={gate.offer} lapsed={gate.lapsed} onSignedIn={signedIn} />;
   }

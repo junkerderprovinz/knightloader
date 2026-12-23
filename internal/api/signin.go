@@ -21,7 +21,6 @@ import (
 	"sync"
 	"time"
 
-	"github.com/junkerderprovinz/knightloader/internal/access"
 	"github.com/junkerderprovinz/knightloader/internal/apitoken"
 	"github.com/junkerderprovinz/knightloader/internal/app"
 	"github.com/junkerderprovinz/knightloader/internal/buildinfo"
@@ -145,16 +144,6 @@ func tokenIDCounts(a *app.App, id string) bool {
 		_, mcp := a.MCPClients.ByToken(t.ID)
 		return mcp && t.ID == id
 	})
-}
-
-// signInEpoch counts how often the owner's sessions all ended, for what has
-// to end with them.
-func signInEpoch(a *app.App) uint64 {
-	acc, err := a.SignIn.Account(context.Background(), access.Owner)
-	if err != nil {
-		return 0
-	}
-	return uint64(acc.Epoch)
 }
 
 // stillAdmitted reports whether the way in that let r in still would: a

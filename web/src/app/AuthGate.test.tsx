@@ -79,6 +79,40 @@ describe('AuthGate', () => {
     expect(host.querySelector('.glim-signin-forgot')?.textContent).toBe('Forgot password?');
   });
 
+  it('asks for the password a moved server waits for, until the server has started', async () => {
+    let waiting = 3;
+    vi.mocked(fetch).mockImplementation(async (input, init) => {
+      const url = String(input);
+      if (url.endsWith('/api/start-secret')) {
+        const { for: what, secret } = JSON.parse(String(init?.body));
+        expect(what).toBe('key');
+        return secret === 'open sesame' ? Response.json({}) : Response.json({ code: 'startSecret', error: 'no' }, { status: 403 });
+      }
+      return Response.json(waiting-- > 0 ? { ...offer(true, false), waitsFor: 'key' } : offer(true, false));
+    });
+    await render();
+    expect(host.querySelector('[data-testid="app"]')).toBeNull();
+    expect(host.textContent).toContain('Enter the password once, or one of your recovery codes.');
+
+    const submit = async (value: string) => {
+      const field = host.querySelector<HTMLInputElement>('#kl-start-password')!;
+      await act(async () => {
+        Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(field, value);
+        field.dispatchEvent(new Event('input', { bubbles: true }));
+      });
+      await act(async () => {
+        host.querySelector('form')!.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+      });
+    };
+    await submit('wrong');
+    expect(host.querySelector('[role="alert"]')?.textContent).toBe('This is neither the password nor one of the recovery codes.');
+    await submit('open sesame');
+    await vi.waitFor(async () => {
+      await act(async () => {});
+      expect(host.querySelector('[data-testid="app"]')).not.toBeNull();
+    }, 5000);
+  });
+
   it('brings the card back once a session ends under an open page', async () => {
     answer = json(offer(false, true));
     await render();

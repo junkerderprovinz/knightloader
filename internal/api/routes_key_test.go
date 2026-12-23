@@ -10,6 +10,7 @@ import (
 	"github.com/junkerderprovinz/knightloader/internal/buildinfo"
 	"github.com/junkerderprovinz/knightloader/internal/lockbox"
 	"github.com/junkerderprovinz/knightloader/internal/masterkey"
+	"github.com/junkerderprovinz/knightloader/internal/sealed"
 )
 
 // boxedApp is an app whose key follows its passwords, as both binaries open
@@ -25,7 +26,10 @@ func boxedApp(t *testing.T) (*app.App, *lockbox.Box) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	t.Cleanup(func() { a.Close() })
+	t.Cleanup(func() {
+		a.Close()
+		sealed.Use(nil, false)
+	})
 	return a, box
 }
 
