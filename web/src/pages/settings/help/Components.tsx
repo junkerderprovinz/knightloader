@@ -265,11 +265,12 @@ function toolRow(
 
 /** What each program ParleyPort brings along does, behind the (i) beside its name. */
 const KIT_HINTS = {
+  Adiantum: 'componentsCard.about.adiantum',
   Yggdrasil: 'componentsCard.about.yggdrasil',
   age: 'componentsCard.about.age',
 } as const;
 
-/** kitRow is Yggdrasil or age at the version the build carries. A name this card has no words for stays out. */
+/** kitRow is one of them at the version the build carries. A name this card has no words for stays out. */
 function kitRow(t: Translate, c: KitComponent): ComponentsCardRow[] {
   const hint = KIT_HINTS[c.name as keyof typeof KIT_HINTS];
   if (!hint) return [];
@@ -280,6 +281,8 @@ function kitRow(t: Translate, c: KitComponent): ComponentsCardRow[] {
       hint: t(hint),
       version: c.version,
       repoUrl: c.repoUrl,
+      // Adiantum publishes tags and no releases.
+      releasePage: c.name === 'Adiantum' ? `${c.repoUrl}/tags` : undefined,
     },
   ];
 }
