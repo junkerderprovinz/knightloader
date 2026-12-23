@@ -7,6 +7,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { refusal } from '../lib/api';
 import { I18nProvider } from '../lib/i18n';
+import { reauthClient } from '../lib/signin/kit';
 import { readUIState } from '../lib/uistate';
 import { AuthGate, gateOpens } from './AuthGate';
 
@@ -124,6 +125,32 @@ describe('AuthGate', () => {
     await act(async () => {});
     expect(host.querySelector('.glim-signin-card')).not.toBeNull();
     expect(host.textContent).toContain('Your session ran out. Please sign in again.');
+  });
+
+  it('keeps the app while a first password is being set and its session is still on the way', async () => {
+    let set = false;
+    let signedIn = false;
+    let finish = () => {};
+    vi.mocked(fetch).mockImplementation(async (input) => {
+      if (String(input).endsWith('/me/password')) {
+        set = true;
+        await new Promise<void>((resolve) => (finish = resolve));
+        signedIn = true;
+        return Response.json({ short: false });
+      }
+      return Response.json(offer(!set, signedIn));
+    });
+    await render();
+    const change = reauthClient.setPassword({ next: 'correct horse battery' });
+    await act(async () => {
+      await refusal(new Response('unauthorized', { status: 401 }));
+    });
+    finish();
+    await act(async () => {
+      await change;
+    });
+    await act(async () => {});
+    expect(host.querySelector('[data-testid="app"]')).not.toBeNull();
   });
 
   it('reads the stored interface state that was refused before the sign-in', async () => {

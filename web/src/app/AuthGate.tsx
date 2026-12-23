@@ -13,7 +13,7 @@ import { reloadUIState } from '../lib/uistate';
 import { Button } from '../components/ui';
 import { useT } from '../lib/i18n';
 import { IconForward } from '../lib/icons';
-import { reauthClient, signIn } from '../lib/signin/kit';
+import { passwordSettled, reauthClient, signIn } from '../lib/signin/kit';
 import { takeSignInNote } from '../lib/signin/note';
 import { addressPath } from '../lib/signin/path';
 import { words } from '../lib/signin/words';
@@ -54,7 +54,7 @@ export function AuthGate({ children }: { children: ReactNode }) {
   useEffect(
     () =>
       onUnauthorized(() => {
-        void signIn.options().then((r) => {
+        void passwordSettled().then(signIn.options).then((r) => {
           if (r.ok && !gateOpens(r.value)) setGate({ kind: 'signIn', offer: r.value, lapsed: true });
         });
       }),
