@@ -299,7 +299,7 @@ export const SETTINGS_INDEX: Record<string, SettingsCard[]> = {
       title: 'settings.autoBackup.title',
       hint: 'settings.autoBackup.titleHint',
       rows: [
-        { key: 'settings.backupCard.everyDays', hint: 'settings.autoBackup.intervalHint' },
+        { key: 'settings.autoBackup.interval', hint: 'settings.autoBackup.intervalHint' },
         { key: 'settings.backupCard.at', hint: 'settings.backupCard.atHint' },
         { key: 'settings.backupCard.keep', hint: 'settings.autoBackup.keepHint' },
         { key: 'settings.backupCard.folder', hint: 'settings.autoBackup.whereHint' },
@@ -308,8 +308,6 @@ export const SETTINGS_INDEX: Record<string, SettingsCard[]> = {
       // restore's strings stay out: its dialog exists only once a file is chosen.
       also: [
         'settings.backupCard.credentials',
-        'settings.backupCard.set',
-        'settings.backupCard.remove',
         'settings.system.backupButton',
         'settings.system.restoreButton',
       ],
@@ -646,17 +644,15 @@ export const SETTINGS_INDEX: Record<string, SettingsCard[]> = {
   access: [
     // The sign-in tile above it is GlimStone's and draws its own cards.
     {
-      title: 'master.title',
+      title: 'master.lockAfter',
       desktop: true,
       rows: [
-        { key: 'master.title', hint: 'master.hint' },
         { key: 'master.lockAfter', hint: 'master.lockAfterHint' },
       ],
     },
     {
-      title: 'settings.appKeyTitle',
+      title: 'settings.access.trustedProxies',
       rows: [
-        { key: 'settings.appKeyTitle', hint: 'settings.appKeyHint' },
         { key: 'settings.access.trustedProxies', hint: 'settings.access.trustedProxiesHint' },
         { key: 'settings.module.downloadclient', hint: 'settings.modules.about.downloadclient' },
       ],

@@ -14,13 +14,11 @@ vi.mock('../../../lib/toast', () => ({ useToast: () => ({ toast: () => {} }) }))
 
 let root: Root;
 let host: HTMLDivElement;
-let passwordSet: boolean;
 let calls: { path: string; init?: RequestInit }[];
 
 const json = (body: unknown) => new Response(JSON.stringify(body), { headers: { 'Content-Type': 'application/json' } });
 
 beforeEach(() => {
-  passwordSet = false;
   calls = [];
   vi.stubGlobal('URL', Object.assign(URL, { createObjectURL: () => 'blob:backup', revokeObjectURL: () => {} }));
   vi.stubGlobal(
@@ -35,8 +33,6 @@ beforeEach(() => {
           }),
         );
       if (path === '/api/system/restore/check') return Promise.resolve(json({ paired: false, login: 'kept', withoutSecrets: true, reEnter: ['accounts', 'router'] }));
-      if (path === '/api/signin/v1/options')
-        return Promise.resolve(json({ open: !passwordSet, owner: true, minPassword: 12, signedIn: passwordSet, passkeys: false, services: [] }));
       return Promise.resolve(
         json({
           dir: '/data/backups',
@@ -74,7 +70,7 @@ async function open() {
     root.render(
       <I18nProvider>
         <SettingsProvider draft={draft} features={features}>
-          <BackupButtons locked={false} onShutdown={() => {}} />
+          <BackupButtons onShutdown={() => {}} />
         </SettingsProvider>
       </I18nProvider>,
     ),
@@ -106,72 +102,21 @@ async function pick(content: string, name: string) {
 }
 
 describe('backup and transfer', () => {
-  it('downloads every backup without a password and says kindly what a password would add', async () => {
-    await open();
-
-    expect(button(en['settings.system.backupButton'])!.disabled).toBe(false);
-    expect(host.textContent).toContain(en['settings.transfer.noPasswordNote'].split('{path}')[0]);
-  });
-
-  it('leaves the note out once a password is set', async () => {
-    passwordSet = true;
-    await open();
-
-    expect(button(en['settings.system.backupButton'])!.disabled).toBe(false);
-    expect(host.textContent).not.toContain(en['settings.transfer.noPasswordNote'].split('{path}')[0]);
-  });
-
-  it('asks for a password before a download without a backup password and says what it changes', async () => {
+  it('downloads without asking for a password', async () => {
     await open();
     await press(en['settings.system.backupButton']);
 
-    expect(dialog()).not.toBeNull();
-    expect(dialog()!.textContent).toContain(en['settings.system.backupPasswordHint']);
-    expect(passwordFields()).toHaveLength(2);
-    expect(calls.some((c) => c.path === '/api/system/backup')).toBe(false);
-  });
-
-  it('refuses two passwords that differ', async () => {
-    await open();
-    await press(en['settings.system.backupButton']);
-    const [first, again] = passwordFields();
-    await type(first, 'one-password');
-    await type(again, 'another-one');
-    await press(en['settings.system.backupDownload']);
-
-    expect(dialog()!.textContent).toContain(en['settings.system.backupPasswordMismatch']);
-    expect(calls.some((c) => c.path === '/api/system/backup')).toBe(false);
-  });
-
-  it('sends the password in the body, never in the address', async () => {
-    await open();
-    await press(en['settings.system.backupButton']);
-    const [first, again] = passwordFields();
-    await type(first, 'one-password');
-    await type(again, 'one-password');
-    await press(en['settings.system.backupDownload']);
-
-    const sent = calls.find((c) => c.path.startsWith('/api/system/backup'))!;
-    expect(sent.path).toBe('/api/system/backup');
-    expect(sent.init?.method).toBe('POST');
-    expect(JSON.parse(String(sent.init?.body))).toEqual({ password: 'one-password' });
     expect(dialog()).toBeNull();
-  });
-
-  it('downloads without the stored passwords when no password is given', async () => {
-    await open();
-    await press(en['settings.system.backupButton']);
-    await press(en['settings.system.backupDownload']);
-
     const sent = calls.find((c) => c.path === '/api/system/backup')!;
-    expect(JSON.parse(String(sent.init?.body))).toEqual({ password: '' });
+    expect(sent.init?.method).toBe('POST');
+    expect(JSON.parse(String(sent.init?.body))).toEqual({});
   });
 
   it('asks for the password of a locked backup', async () => {
     await open();
     await pick('age-encryption.org/v1\n-> scrypt', 'knightloader-backup-20261001-030000-locked.age');
 
-    expect(dialog()!.textContent).toContain(en['settings.system.restorePasswordLabel']);
+    expect(passwordFields()).toHaveLength(1);
     await type(passwordFields()[0], 'one-password');
     await press(en['settings.system.confirmProceed']);
     await press('Really overwrite?');

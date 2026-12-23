@@ -1,67 +1,121 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Navigate, useLocation } from 'react-router-dom';
 import { SignInTile } from '@glimstone/react';
-import { takeSignInCode, type ToastSeverity } from '@glimstone/core';
+import { SIGN_IN_TILE_CARDS, takeSignInCode, type SignInTileCard, type SignInVia, type ToastSeverity } from '@glimstone/core';
 import { IDENTITY_PROVIDERS } from '@glimstone/core/identityProviders';
-import { Card, Field, LinkBadge } from '../../components/ui';
+import { Card, Field } from '../../components/ui';
 import { fetchAccess, type AccessState } from '../../lib/api';
 import { withBase } from '../../lib/basePath';
 import { fmtDate } from '../../lib/format';
 import { useT } from '../../lib/i18n';
-import { reauthClient } from '../../lib/signin/kit';
+import { reauthClient, signIn } from '../../lib/signin/kit';
 import { addressPath } from '../../lib/signin/path';
 import { TOKEN_LEVELS, words } from '../../lib/signin/words';
 import { useToast, type ToastTone } from '../../lib/toast';
 import { unusedProxyRanges } from '../../lib/trustedProxies';
-import { isDesktop } from '../../lib/desktop';
-import { MasterPassword } from './access/MasterPassword';
+import { AppPassword, Encryption, useAppKey } from './access/Encryption';
+import { WindowLock } from './access/WindowLock';
 import { useDraft } from './context';
 import { ListArea, RowRefusal, SettingRow } from './controls';
 import { ModuleToggle } from './ModuleToggle';
 
-// The manual's section on the encryption key, which says how to make one and move it.
-const APP_KEY_MANUAL = 'https://junkerderprovinz.github.io/knightloader/installing/#encryption-key';
-
 const TONE: Record<ToastSeverity, ToastTone> = { success: 'ok', warn: 'info', fail: 'fail' };
 
-export function Access() {
-  const { t, lang } = useT();
-  const { toast } = useToast();
-  // A test sign-in comes back here with what the sign-in service said.
-  const [arrived] = useState(takeSignInCode);
-  const text = useMemo(() => words(t, lang).tileText(addressPath(t)), [t, lang]);
+// What stands under the password, the switch and the encryption.
+const WAYS_IN: SignInTileCard[] = ['askPassword', 'twoFactor', 'passkeys', 'sessions', 'tokens', 'services', 'accounts'];
 
-  // The pairing section lived on this page, so an old link to it lands
-  // on the page it has moved to.
+export function Access() {
+  // An old link to the pairing section lands on the page that holds it.
   if (useLocation().hash === '#pairing') return <Navigate to="/settings/pairing" replace />;
 
   return (
     <div className="flex flex-col gap-10">
-      <SignInTile
-        api={reauthClient}
-        text={text}
-        lang={lang}
-        providers={IDENTITY_PROVIDERS}
-        scopes={[...TOKEN_LEVELS]}
-        notify={(message, severity) => toast(message, TONE[severity])}
-        returnTo={withBase('/settings/access')}
-        arrived={arrived}
-        time={(iso) => fmtDate(iso)}
-      />
-      {isDesktop() && <MasterPassword />}
-      <KeyAndProxies />
+      <Passwords />
+      <Proxies />
     </div>
   );
 }
 
 /**
- * KeyAndProxies holds what guards the instance besides the sign-in: the
- * encryption key, the reverse proxies whose addresses count, and the door
- * Sonarr and Radarr use with an API token.
+ * Passwords holds what lets somebody in and what the password encrypts. The
+ * desktop app has a password of its own in place of the sign-in, which shows
+ * there only while an older password still closes it. With the sign-in turned
+ * off nobody may change the ways in, so only its switch is left.
  */
-function KeyAndProxies() {
-  const { t } = useT();
+function Passwords() {
+  const { t, lang } = useT();
+  const { toast } = useToast();
+  const [appKey, setAppKey] = useAppKey();
+  const via = useVia();
+  // A test sign-in comes back here with what the sign-in service said.
+  const [arrived] = useState(takeSignInCode);
+  const text = useMemo(() => words(t, lang).tileText(addressPath(t)), [t, lang]);
+  const notify = (message: string, severity: ToastSeverity) => toast(message, TONE[severity]);
+
+  if (appKey === undefined || via === undefined) return null;
+
+  const tile = (cards: SignInTileCard[], hueStart: number, code?: typeof arrived) => (
+    <SignInTile
+      api={reauthClient}
+      text={text}
+      lang={lang}
+      app="KnightLoader"
+      providers={IDENTITY_PROVIDERS}
+      cards={cards}
+      scopes={[...TOKEN_LEVELS]}
+      notify={notify}
+      returnTo={withBase('/settings/access')}
+      arrived={code}
+      time={(iso) => fmtDate(iso)}
+      hueStart={hueStart}
+    />
+  );
+  const card = { onKey: setAppKey, notify };
+  const signedOff = via === 'noSignIn';
+
+  if (appKey?.ownPassword) {
+    return (
+      <div className="glim-signin-tile">
+        <AppPassword appKey={appKey} hueIndex={0} {...card} />
+        <Encryption appKey={appKey} hueIndex={1} {...card} />
+        <WindowLock hue={2} passwordSet={appKey.password} />
+        {via !== 'open' && tile([...SIGN_IN_TILE_CARDS], 3, arrived)}
+      </div>
+    );
+  }
+  return (
+    <div className="glim-signin-tile">
+      {!signedOff && tile(['password'], 0)}
+      {via !== 'open' && tile(['signIn'], 1)}
+      {appKey && <Encryption appKey={appKey} hueIndex={2} signedOff={signedOff} {...card} />}
+      {!signedOff && tile(WAYS_IN, 3, arrived)}
+    </div>
+  );
+}
+
+/** useVia is how this browser came in, read again after every change on the tile. Undefined until read. */
+function useVia(): SignInVia | null | undefined {
+  const [via, setVia] = useState<SignInVia | null>();
+  useEffect(() => {
+    let live = true;
+    const read = () => void signIn.me().then((r) => live && setVia(r.ok ? r.value.via : null));
+    read();
+    const stop = signIn.subscribe(read);
+    return () => {
+      live = false;
+      stop();
+    };
+  }, []);
+  return via;
+}
+
+/**
+ * Proxies holds the reverse proxies whose addresses count, and the door Sonarr
+ * and Radarr use with an API token.
+ */
+function Proxies() {
   const [access, setAccess] = useState<AccessState | null>(null);
+  const { t } = useT();
 
   useEffect(() => {
     fetchAccess()
@@ -71,18 +125,6 @@ function KeyAndProxies() {
 
   return (
     <Card hue={5} className="flex flex-col gap-5">
-      {/* Everything works without an encryption key, so it is a name with its
-          explanation behind the (i) rather than a warning or a state. */}
-      <div data-testid="app-key">
-        <SettingRow label={t('settings.appKeyTitle')} hint={t('settings.appKeyHint')}>
-          <LinkBadge href={APP_KEY_MANUAL} title={t('settings.appKeyManual')} />
-        </SettingRow>
-      </div>
-      {access?.appKeyCopiesUntil && (
-        <span className="text-sm text-stone-textSub">
-          {t('settings.appKeyCopies', { date: fmtDate(access.appKeyCopiesUntil) })}
-        </span>
-      )}
       <TrustedProxiesField behindProxy={access?.behindProxy ?? false} />
       <ModuleToggle id="downloadclient" hue={5} hint={t('settings.modules.about.downloadclient')} />
     </Card>

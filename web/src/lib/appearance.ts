@@ -26,7 +26,7 @@ import {
   type ToneStrength,
 } from '@glimstone/core/appearance';
 import { applyGlyphs, DEFAULT_GLYPHS, GLYPH_STYLES, type GlyphStyle } from '@glimstone/core/glyphStyle';
-import { accentHovers, accentInks, accentRaised, contrastOn, inkCss, raisedCss, validHex as valid } from './contrast';
+import { accentHovers, accentInks, accentRaised, contrastOn, glyphCss, inkCss, raisedCss, validHex as valid } from './contrast';
 
 export { contrastOn };
 export {
@@ -385,7 +385,7 @@ export function takePageHue(el: HTMLElement): void {
   }
   const i = Array.prototype.indexOf.call(document.querySelectorAll(TINTED), el);
   const n = ((i % RAINBOW.length) + RAINBOW.length) % RAINBOW.length;
-  el.style.setProperty('--btn-tint', inkCss(`var(--rb-${n})`));
+  el.style.setProperty('--btn-tint', glyphCss(`var(--rb-${n})`));
 }
 
 /**
@@ -418,10 +418,10 @@ export function hueVars(i: number): Record<string, string> {
     // A small badge has no neighbouring rows to repeat its colour and reads as
     // grey at the row wash's strength.
     '--item-hue-badge': `color-mix(in srgb, ${hue} 50%, transparent)`,
-    // The hue on the accent's ink steps, for a line-drawn glyph and for the
-    // focus ring, so no gold ring appears around a teal tab.
-    '--item-hue-glyph': inkCss(hue),
-    '--item-hue-ring': 'var(--item-hue-glyph)',
+    '--item-hue-glyph': glyphCss(hue),
+    // The hue on the accent's ink steps, so no gold ring appears around a teal
+    // tab.
+    '--item-hue-ring': inkCss(hue),
     // A quiet button's fill under the pointer on a lit row, the hue itself on a
     // root that sets only --rb-N.
     '--item-hue-raised': `var(--rb-raised-${n}, ${hue})`,

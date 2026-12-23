@@ -429,10 +429,10 @@ body {
   --tile-rest:          rgba(255, 255, 255, 0.055);
   --scrollbar-thumb:    rgba(255, 255, 255, 0.2);
 
-  /* Brand marks at rest on the About card, adjusted per theme to reach the 3:1
-     a graphic needs on a neutral button (published brand colours fail it on
-     one theme or the other). The true colour is the lit tile's fill; see
-     .glim-brand-tile. Values from GlimStone's tokens.css. */
+  /* Brand marks at rest on the About card. A mark stands beside its brand's
+     name, so it keeps the brand's own colour as long as it can be told from
+     the button. The true colour is the lit tile's fill; see .glim-brand-tile.
+     Values from GlimStone's tokens.css. */
   --brand-coffee:  #ffdd00;
   --brand-docs:    #ffdd00;
   --brand-bitcoin: #f7931a;
@@ -542,10 +542,10 @@ body {
     --tile-rest:          rgba(0, 0, 0, 0.045);
     --scrollbar-thumb:    rgba(0, 0, 0, 0.25);
 
-    /* The warm marks deepened to clear 3:1 on surface3; the dark ones already do. */
-    --brand-coffee:  #8a6d00;
-    --brand-docs:    #8a6d00;
-    --brand-bitcoin: #a85d00;
+    /* The published yellow is nearly lost on the light ground. */
+    --brand-coffee:  #ffcc00;
+    --brand-docs:    #ffcc00;
+    --brand-bitcoin: #f7931a;
     --brand-paypal:  #003087;
     --brand-github:  #181717;
     --brand-discord: #5865f2;
@@ -627,9 +627,9 @@ body {
   --tile-rest:          rgba(0, 0, 0, 0.045);
   --scrollbar-thumb:    rgba(0, 0, 0, 0.25);
 
-  --brand-coffee:  #8a6d00;
-  --brand-docs:    #8a6d00;
-  --brand-bitcoin: #a85d00;
+  --brand-coffee:  #ffcc00;
+  --brand-docs:    #ffcc00;
+  --brand-bitcoin: #f7931a;
   --brand-paypal:  #003087;
   --brand-github:  #181717;
   --brand-discord: #5865f2;
@@ -844,9 +844,13 @@ body {
   --ink-l-light: 0.5;
   --ink-l-dark: 0.74;
   --accent-ink: light-dark(var(--accent-ink-light, oklab(from var(--accent) min(l, var(--ink-l-light)) calc(a * min(1, var(--ink-l-light) / l)) calc(b * min(1, var(--ink-l-light) / l)))), var(--accent-ink-dark, oklab(from var(--accent) max(l, var(--ink-l-dark)) calc(a * min(1, (1 - var(--ink-l-dark)) / (1 - l))) calc(b * min(1, (1 - var(--ink-l-dark)) / (1 - l))))));
-  /* The same ink for a line-drawn glyph. Rainbow never colours text, so a hued
-     subtree redefines this one and leaves --accent-ink on the single accent. */
-  --accent-glyph: var(--accent-ink);
+  --glyph-l-light: 0.86;
+  /* The accent as a glyph. It is a shape and not text, so on the light ramp it
+     keeps the accent clean where the ink turns gold to olive, and only an
+     accent paler than --glyph-l-light comes down to it. The dark ramps and the
+     contrast step take the ink. Rainbow never colours text, so a hued subtree
+     redefines this one and leaves --accent-ink on the single accent. */
+  --accent-glyph: light-dark(oklab(from var(--accent) min(l, var(--glyph-l-light)) calc(a * min(1, var(--glyph-l-light) / l)) calc(b * min(1, var(--glyph-l-light) / l))), var(--accent-ink));
   /* The ring is the accent ink, opaque. The ink reads at 4.5:1 on a theme's
      card, which leaves at least 3:1 on every ground a ring stands on. */
   --focus-ring: var(--accent-ink);
@@ -934,6 +938,7 @@ body {
     --field-placeholder: light-dark(oklch(from var(--tone) 0.32 calc(min(calc(c * 0.07), 0.011) * var(--tone-strength)) h), oklch(from var(--tone) 0.88 calc(min(calc(c * 0.05), 0.009) * var(--tone-strength)) h));
     --ink-l-light: 0.40;
     --ink-l-dark: 0.84;
+    --glyph-l-light: 0.40;
     --status-neutral-text: light-dark(#525252, #c6c6c6);
     --hairline: inset 0 0 0 1px var(--stone-border);
   }
@@ -6413,6 +6418,10 @@ a.glim-version-number {
     min-width: 0;
     margin-inline-end: auto;
   }
+  /* An error or a note under a field in a group makes the controls taller than
+     one line, so the name keeps to the first of them. */
+  .glim-field-row-group > .glim-field-row:has(> .glim-field-row-controls > :is(.glim-field-error, .glim-field-note)) { align-items: flex-start; }
+  .glim-field-row-group > .glim-field-row:not([data-stacked]) > .glim-field-row-name { min-height: var(--btn-h); }
   .glim-field-row-label small {
     font-size: var(--text-meta);
     color: var(--stone-text-muted);
@@ -7537,6 +7546,11 @@ a.glim-version-number {
     font-family: ui-monospace, "Cascadia Code", Menlo, Consolas, monospace;
     font-variant-numeric: tabular-nums;
   }
+  /* The encryption card's codes are too long for two in a row. */
+  .glim-signin-tile-codes--long {
+    grid-template-columns: minmax(0, 1fr);
+    overflow-wrap: anywhere;
+  }
   /* Everything but the cross keeps to the first column, so the cross never
      pushes the words aside or down. */
   .glim-notice {
@@ -7670,11 +7684,12 @@ a.glim-version-number {
   }
   /* The buttons that lead out of an empty card (.glim-empty-foot) stand in
      its corner. From a tablet's width the empty state takes the card's whole
-     height, so its glyph and title sit in the middle, any buttons under
-     them, and every empty card stays as tall as the next. Narrower, a long
-     title would run into the buttons, so the two stack, and the buttons
-     stand in the middle under the glyph and title. Card and body share one
-     grid cell, which keeps the card at the empty state's height. */
+     height, so its glyph and title sit in the middle and every empty card
+     stays as tall as the next. The title and the buttons share that height
+     only in a card of 40rem or more. A narrower one, also beside a rail on a
+     wide window, would run them into each other, so there the buttons take a
+     line of their own under the title, still at the end. On a phone they stand
+     in the middle of it. */
   .glim-empty-foot {
     display: flex;
     flex-wrap: wrap;
@@ -7682,6 +7697,7 @@ a.glim-version-number {
     gap: var(--space-4);
   }
   .glim-empty:not(.glim-card) + .glim-empty-foot { justify-content: center; }
+  .glim-panel:has(.glim-empty:not(.glim-card) + .glim-empty-foot:last-child) { container: empty-card / inline-size; }
   @media (min-width: 40rem) {
     .glim-empty:not(.glim-card) + .glim-empty-foot { justify-content: flex-end; }
     :is(.glim-panel, .glim-panel > *):has(> .glim-empty:not(.glim-card):first-child + .glim-empty-foot:last-child),
@@ -7692,7 +7708,7 @@ a.glim-version-number {
       display: grid;
       grid-template: minmax(0, 1fr) / minmax(0, 1fr);
     }
-    :is(
+    :where(
         :is(.glim-panel, .glim-panel > *):has(> .glim-empty:not(.glim-card):first-child + .glim-empty-foot:last-child),
         .glim-panel:has(> .glim-panel-heading:first-child + .glim-empty:not(.glim-card):last-child),
         .glim-panel:has(> .glim-panel-heading:first-child + .glim-empty:not(.glim-card) + .glim-empty-foot:last-child),
@@ -7705,6 +7721,12 @@ a.glim-version-number {
     .glim-panel > .glim-panel-heading:first-child { align-self: start; }
     :is(.glim-panel, .glim-panel > *) > .glim-empty:not(.glim-card):is(:last-child, :has(+ .glim-empty-foot:last-child)) { min-height: 7.5rem; }
     :is(.glim-panel, .glim-panel > *) > .glim-empty:not(.glim-card) + .glim-empty-foot:last-child { align-self: end; }
+  }
+  @media (min-width: 40rem) {
+    @container empty-card (width < 40rem) {
+      :is(.glim-panel, .glim-panel > *) > .glim-empty:not(.glim-card):has(+ .glim-empty-foot:last-child) { min-height: 3.625rem; }
+      :is(.glim-panel, .glim-panel > *) > .glim-empty:not(.glim-card) + .glim-empty-foot:last-child { grid-row: 2; }
+    }
   }
   .glim-window-actions {
     display: flex;
@@ -7980,6 +8002,20 @@ a.glim-version-number {
   }
   .glim-secret-confirm-live { display: block; }
   .glim-field-row-controls:has(> .glim-secret-confirm) { flex-wrap: wrap; }
+  /* In a group both labels stand in the name column and both fields in the next. */
+  @container field-rows (width > 26rem) {
+    .glim-field-row-controls:has(> .glim-secret-confirm),
+    .glim-field-row-controls > .glim-secret-confirm { display: contents; }
+    .glim-field-row-controls > .glim-secret-confirm > .glim-secret-confirm-label {
+      grid-column: 1;
+      align-self: start;
+      display: flex;
+      align-items: center;
+      min-height: var(--btn-h);
+    }
+    .glim-field-row-controls:has(> .glim-secret-confirm) > :not(.glim-secret-confirm),
+    .glim-field-row-controls > .glim-secret-confirm > .glim-secret-confirm-box { grid-column: 2 / -1; }
+  }
   .glim-copy {
     display: flex;
     align-items: center;
@@ -8124,6 +8160,19 @@ a.glim-version-number {
     outline: 1px solid var(--stone-border);
     outline-offset: -1px;
   }
+  /* The unit field is one box, so its edge goes around both parts. */
+  @media (prefers-contrast: more) {
+    .glim-unit-field {
+      outline: 1px solid var(--stone-border);
+      outline-offset: -1px;
+    }
+    .glim-unit-field :is(.glim-num-field, .glim-select-trigger):not(:focus-visible) { outline: 0; }
+  }
+  :root[data-contrast="more"] .glim-unit-field {
+    outline: 1px solid var(--stone-border);
+    outline-offset: -1px;
+  }
+  :root[data-contrast="more"] .glim-unit-field :is(.glim-num-field, .glim-select-trigger):not(:focus-visible) { outline: 0; }
   @media (forced-colors: active) {
     :is(.glim-card, .glim-sidebar, .glim-well, .glim-subcard, .glim-panel, .glim-bubble, .glim-menu, .glim-listbox,
       .glim-select-content, .glim-popover, .glim-sheet-panel, .glim-modal-card, .glim-window,
@@ -8136,6 +8185,8 @@ a.glim-version-number {
       border: 1px solid ButtonText;
     }
     .glim-glyph-field .glim-glyph-field-input { border: 0; }
+    .glim-unit-field { border: 1px solid ButtonText; }
+    .glim-unit-field :is(.glim-num-field, .glim-select-trigger) { border: 0; }
     :is(.glim-btn, .glim-sel-seg, .glim-sel-tile, .glim-icon-btn, .glim-menu-item, .glim-select-item):disabled,
     :is(.glim-btn, .glim-sel-seg, .glim-sel-tile)[aria-disabled="true"] {
       border-color: GrayText;
@@ -8315,6 +8366,45 @@ a.glim-version-number {
     .glim-num-wrap:has(> .glim-num-unit) { --num-unit-end: calc(4rem + var(--space-4)); }
     .glim-num-wrap:has(> .glim-num-unit) > .glim-num-field,
     .glim-field-row-group:has(.glim-num-unit) .glim-num-field { width: 11.5rem; }
+  }
+
+  /* The unit field (UnitField) puts a quiet picker in the unit's place. It is
+     as wide as its longest unit in every state, so a change of unit moves
+     nothing, and in a group every number field takes its width. */
+  .glim-unit-field {
+    --unit-field-width: 13rem;
+    --unit-field-arrows: 1.5rem;
+    display: inline-flex;
+    align-items: center;
+    min-width: var(--unit-field-width);
+    padding-inline-end: var(--unit-field-arrows);
+  }
+  .glim-unit-field > .glim-num-field,
+  .glim-field-row-group .glim-unit-field > .glim-num-field {
+    flex: 1;
+    width: 4rem;
+    min-width: 0;
+    padding-inline-end: var(--space-2);
+  }
+  .glim-field-row-group:has(.glim-unit-field) :not(.glim-unit-field) > .glim-num-field { width: 13rem; }
+  .glim-unit-field .glim-select-trigger {
+    background: transparent;
+    box-shadow: none;
+    font-size: var(--text-body);
+    text-align: end;
+  }
+  .glim-unit-field .glim-select-trigger[data-disabled] { opacity: 1; }
+  .glim-unit-field .glim-select-trigger:is(:focus-visible, [data-state="open"]) {
+    background: var(--field-part-strong);
+    color: var(--stone-text);
+  }
+  @media (pointer: coarse) {
+    .glim-unit-field {
+      --unit-field-width: 15.5rem;
+      --unit-field-arrows: 4rem;
+    }
+    .glim-field-row-group:has(.glim-unit-field) :not(.glim-unit-field) > .glim-num-field { width: 15.5rem; }
+    .glim-unit-field .glim-select-trigger { height: var(--btn-h); }
   }
 
   /* The rate field (RateField) is such a field with KB/s or MB/s inside. A
@@ -8975,6 +9065,9 @@ a.glim-version-number {
   .glim-field-row:not(.glim-field-row-group > *) {
     container: field-row / inline-size;
   }
+  .glim-field-row-group {
+    container: field-rows / inline-size;
+  }
 }
 @layer components {
   @container field-rows (max-width: 26rem) {
@@ -8986,8 +9079,21 @@ a.glim-version-number {
       flex: 1 1 13rem;
     }
     /* A switch, a value or a number keeps its own width, so it stays beside
-       its name wherever the two fit (rule 35). */
-    .glim-field-row-controls:has(> :is([data-glim="Toggle"], .glim-pill, [data-glim="NumberField"], [data-glim="TimePicker"]):only-child) { flex: 0 0 auto; }
+       its name wherever the two fit (rule 35). An error under it takes that
+       width too, so the row does not break as the line opens. */
+    .glim-field-row-controls:has(> :is([data-glim="Toggle"], .glim-pill, .glim-num-wrap, [data-glim="TimePicker"])):not(:has(> :not(.glim-field-error) ~ :not(.glim-field-error))) {
+      flex: 0 0 auto;
+      column-gap: 0;
+    }
+    .glim-field-row-controls > .glim-num-wrap ~ .glim-field-error {
+      width: 0;
+      min-width: 100%;
+    }
+    /* Once one field of the group drops under its name they all do, each over
+       the whole line (watchRowStack). */
+    .glim-field-row-group > .glim-field-row[data-stacked] > .glim-field-row-controls { flex: 1 1 100%; }
+    .glim-field-row-group > .glim-field-row[data-stacked] > .glim-field-row-controls > .glim-num-wrap { flex: 1 1 var(--field-row-min); }
+    .glim-field-row-group > .glim-field-row[data-stacked] > .glim-field-row-controls > .glim-num-wrap > .glim-num-field { width: 100%; }
   }
 }
 @layer components {
@@ -10556,23 +10662,35 @@ a.glim-version-number {
     outline: 2px dashed var(--accent);
     outline-offset: -2px;
   }
-  /* Three tiles of one width on a card, one under the other where a phone
-     has no room. A tile is one line, its name at the start and its field at
-     the end, and breaks in two only where a translation runs long. */
+  /* The three tiles stand in one row, each a single line with its name at the
+     start and its field at the end. The fields are as wide as their longest
+     count, so the row holds in every language from --backup-row on. Below
+     that, on a phone, the basis is wider than the row and the three go under
+     each other together. */
   .glim-backup-tiles {
+    --backup-row: 37rem;
     display: flex;
     flex-wrap: wrap;
-    gap: var(--space-6);
+    gap: var(--space-4);
+  }
+  .glim-backup-tiles .glim-num-field { width: 5rem; }
+  .glim-backup-tiles .glim-num-wrap:has(> .glim-num-unit) { --num-unit-end: var(--space-11); }
+  .glim-backup-tiles .glim-num-wrap:has(> .glim-num-unit) > .glim-num-field { width: 7.5rem; }
+  @media (pointer: coarse) {
+    .glim-backup-tiles { --backup-row: 42rem; }
+    .glim-backup-tiles .glim-num-field { width: 7.25rem; }
+    .glim-backup-tiles .glim-num-wrap:has(> .glim-num-unit) { --num-unit-end: calc(4rem + var(--space-2)); }
+    .glim-backup-tiles .glim-num-wrap:has(> .glim-num-unit) > .glim-num-field { width: 10rem; }
   }
   .glim-backup-tiles > .glim-backup-tile {
     display: flex;
-    flex: 1 1 12rem;
-    flex-wrap: wrap;
+    flex: 1 1 calc((var(--backup-row) - 100%) * 999);
     align-items: center;
     justify-content: space-between;
     gap: var(--space-4);
-    min-width: 0;
-    padding: var(--space-6) var(--space-8);
+    min-width: fit-content;
+    max-width: 100%;
+    padding: var(--space-6);
   }
   .glim-backup-tile > :last-child { flex: none; }
   .glim-backup-tile-label,
@@ -10610,7 +10728,7 @@ a.glim-version-number {
   .glim-backup-guard--warn { background-color: color-mix(in oklab, var(--status-warn-solid) 12%, var(--stone-surface2)); }
   .glim-backup-lock {
     flex: none;
-    color: var(--accent);
+    color: var(--accent-glyph);
   }
   .glim-backup-guard--warn .glim-backup-lock { color: var(--status-warn-solid); }
   .glim-backup-guard-text {
@@ -10634,6 +10752,8 @@ a.glim-version-number {
     font-size: var(--text-subline);
     color: var(--stone-text);
   }
+  /* The band's own line already says why the switch refuses. */
+  .glim-backup-carry .glim-toggle-refusal { display: none; }
   /* The field and Set password: as wide as a password needs, on a line of
      their own where the band has no room beside the text, with an error
      under both. */
@@ -10948,6 +11068,7 @@ a.glim-version-number {
   :root,
   [data-theme] {
     --accent-ink: light-dark(var(--accent-ink-light, color-mix(in oklab, var(--accent), black 42%)), var(--accent-ink-dark, color-mix(in oklab, var(--accent), white 25%)));
+    --accent-glyph: light-dark(var(--accent), var(--accent-ink));
     --line-seeding: light-dark(#1067a6, #62b1f8);
   }
 
@@ -10975,6 +11096,7 @@ a.glim-version-number {
       --stone-text-muted: light-dark(#524f49, #c0bdb8);
       --sidebar-text: light-dark(#181612, #f0eeeb);
       --field-placeholder: light-dark(#35332d, #dad7d1);
+      --accent-glyph: var(--accent-ink);
     }
   }
 
