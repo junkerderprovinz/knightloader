@@ -123,13 +123,10 @@ export function NotificationsCard({ hue }: { hue: number }) {
           )}
           {vendor && (
             <View style={styles.extra}>
-              <GlimRow
-                label={t('settings.vendor', { brand: vendor })}
-                info={t('settings.vendorHint', { brand: vendor })}
-              />
+              <GlimRow label={t('settings.vendor')} info={t('settings.vendorHint')} />
               <GlimButton
                 tone="quiet"
-                label={t('settings.vendorOpen', { brand: vendor })}
+                label={t('settings.vendorOpen')}
                 icon={(ink) => <Gear color={ink} />}
                 onPress={() => KnightWatch?.openVendorSettings()}
               />

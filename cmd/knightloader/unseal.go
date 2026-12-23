@@ -12,6 +12,7 @@ import (
 	"golang.org/x/term"
 
 	"github.com/junkerderprovinz/knightloader/internal/lockbox"
+	"github.com/junkerderprovinz/knightloader/internal/privdrop"
 	"github.com/junkerderprovinz/knightloader/internal/sealed"
 	"github.com/junkerderprovinz/knightloader/internal/settings"
 	"github.com/junkerderprovinz/parleyport/kit/sealedkey"
@@ -32,7 +33,7 @@ func unseal(dataDir string, args []string, in *os.File, out, prompt io.Writer) e
 	if filepath.Ext(path) == ".db" {
 		return fmt.Errorf("%s is a database, which has no text to print", path)
 	}
-	key, err := lockbox.ReadKey(dataDir, func() (string, error) {
+	key, err := lockbox.ReadKey(dataDir, privdrop.MachineIDs, func() (string, error) {
 		return readSecret(in, prompt, "Password or recovery code: ")
 	})
 	if errors.Is(err, sealedkey.ErrWrong) {

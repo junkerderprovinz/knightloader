@@ -628,11 +628,11 @@ func TestALockedBoxTakesNoChange(t *testing.T) {
 func TestReadingTheKeyLeavesItsFileAlone(t *testing.T) {
 	dir := t.TempDir()
 	never := func() (string, error) { return "", errors.New("asked") }
-	if key, err := ReadKey(dir, never); key != nil || err != nil {
+	if key, err := ReadKey(dir, sealedkey.MachineIDs, never); key != nil || err != nil {
 		t.Fatalf("a folder without a key answers %v, %v", key, err)
 	}
 	b := open(t, dir, on("board"))
-	if key, err := ReadKey(dir, never); err != nil || key.ID() != b.Key().ID() {
+	if key, err := ReadKey(dir, sealedkey.MachineIDs, never); err != nil || key.ID() != b.Key().ID() {
 		t.Fatalf("a readable key is not read: %v", err)
 	}
 	if err := b.SetPassword("owner", "first"); err != nil {
@@ -644,12 +644,12 @@ func TestReadingTheKeyLeavesItsFileAlone(t *testing.T) {
 	}
 	was := files(t, dir)
 	for _, secret := range []string{"first", codes[0], codes[0]} {
-		key, err := ReadKey(dir, func() (string, error) { return secret, nil })
+		key, err := ReadKey(dir, sealedkey.MachineIDs, func() (string, error) { return secret, nil })
 		if err != nil || key.ID() != b.Key().ID() {
 			t.Fatalf("the key is not read: %v", err)
 		}
 	}
-	if _, err := ReadKey(dir, func() (string, error) { return "second", nil }); !errors.Is(err, sealedkey.ErrWrong) {
+	if _, err := ReadKey(dir, sealedkey.MachineIDs, func() (string, error) { return "second", nil }); !errors.Is(err, sealedkey.ErrWrong) {
 		t.Errorf("a wrong password answers %v", err)
 	}
 	sameFiles(t, dir, was)

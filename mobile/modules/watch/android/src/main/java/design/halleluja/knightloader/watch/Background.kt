@@ -27,8 +27,8 @@ object Background {
     open(context, listOf(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)))
   }
 
-  /** The maker whose own background rules a phone carries, by the name to show,
-   *  or null for one that follows Android's. */
+  /** The maker whose own background rules a phone carries, or null for one that
+   *  follows Android's. */
   fun vendor(): String? = current()?.name
 
   /** Opens the maker's page for background activity or autostart, else this

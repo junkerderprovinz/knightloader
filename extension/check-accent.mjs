@@ -115,6 +115,14 @@ function page(ua, { stored = {}, system = 'rgb(224, 56, 62)', instance } = {}) {
   const sheet = step(read('src', 'glimstone.css'), /^  --ink-l-light: ([\d.]+);/m);
   check(`appearance.js takes the light ink to ${engine}, the web UI to ${web.INK_LIGHTNESS.light}`, engine === web.INK_LIGHTNESS.light);
   check(`glimstone.css takes the light ink to ${sheet}, the web UI to ${web.INK_LIGHTNESS.light}`, sheet === web.INK_LIGHTNESS.light);
+
+  // A glyph stays clean on the light theme, and the ring around it reads as ink.
+  const hue = page(CHROME).ctx.hueVars(2);
+  check('a palette glyph takes the glyph step on the light theme', hue['--item-hue-glyph'].includes('min(l, var(--glyph-l-light))'));
+  check('a palette ring takes the ink step on the light theme', hue['--item-hue-ring'].includes('min(l, var(--ink-l-light))'));
+  const gold = web.oklabOf('#FCC419')[0];
+  const glyphStep = step(read('src', 'glimstone.css'), /^  --glyph-l-light: ([\d.]+);/m);
+  check(`the default gold stays clean as a glyph, ${gold} against ${glyphStep}`, gold <= glyphStep);
 }
 
 {

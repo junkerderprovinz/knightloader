@@ -2,6 +2,7 @@ package store
 
 import (
 	"context"
+	"database/sql"
 	"fmt"
 	"log"
 
@@ -19,15 +20,24 @@ const sealPurpose = "tasks.password"
 // on the spot.
 func OpenWithKey(path string, key *appkey.Key) (*Store, error) {
 	s, err := Open(path)
-	if err != nil || key == nil {
-		return s, err
+	if err != nil {
+		return nil, err
 	}
-	s.appKey = key
-	if err := s.sealPlainPasswords(); err != nil {
+	if err := s.UseKey(key); err != nil {
 		s.Close()
 		return nil, err
 	}
 	return s, nil
+}
+
+// UseKey seals the task passwords with key from here on, and those already
+// there. A nil key leaves them in the clear.
+func (s *Store) UseKey(key *appkey.Key) error {
+	if key == nil {
+		return nil
+	}
+	s.appKey = key
+	return s.sealPlainPasswords()
 }
 
 // sealPlainPasswords seals every password a row holds in the clear, in one
@@ -133,20 +143,14 @@ func (s *Store) openPasswords(t *core.Task) {
 	}
 }
 
-// OpenPasswordsIn puts the sealed task passwords of the database file at path
-// back in the clear, for a backup snapshot that has to restore under another
-// app key or none. One the key does not open is dropped, as openPasswords
-// does.
-func OpenPasswordsIn(path string, key *appkey.Key) error {
+// OpenPasswordsIn puts the sealed task passwords in db, a backup's copy, back
+// in the clear, since it has to restore under another app key or none. One the
+// key does not open is dropped, as openPasswords does.
+func OpenPasswordsIn(db *sql.DB, key *appkey.Key) error {
 	if key == nil {
 		return nil
 	}
-	s, err := Open(path)
-	if err != nil {
-		return err
-	}
-	defer s.Close()
-	s.appKey = key
+	s := &Store{db: db, appKey: key}
 	rows, err := s.db.Query(`SELECT id, password, download_password FROM tasks WHERE password != '' OR download_password != ''`)
 	if err != nil {
 		return fmt.Errorf("store: opening task passwords: %w", err)

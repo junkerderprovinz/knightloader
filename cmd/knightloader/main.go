@@ -58,6 +58,11 @@ func main() {
 		return
 	}
 
+	// First, so nothing below runs as root: the reset, the bridge, the store
+	// and the listener all start as PUID:PGID. A bridge keeps no
+	// data, so it has no folders to hand over.
+	dropRoot(*remote == "")
+
 	// Beside the running server, whose data it only reads.
 	if flag.Arg(0) == "unseal" {
 		if err := unseal(env("KL_DATA", defaultDataDir()), flag.Args()[1:], os.Stdin, os.Stdout, os.Stderr); err != nil {
@@ -65,11 +70,6 @@ func main() {
 		}
 		return
 	}
-
-	// First, so nothing below runs as root: the reset, the bridge, the store
-	// and the listener all start as PUID:PGID. A bridge keeps no
-	// data, so it has no folders to hand over.
-	dropRoot(*remote == "")
 
 	// Before anything creates a file or starts a helper program, which
 	// inherits the mask.
@@ -114,7 +114,7 @@ func main() {
 		log.Fatalf("data dir: %v", err)
 	}
 
-	box, err := lockbox.Open(dataDir, lockbox.Options{Env: os.Getenv(appkey.EnvVar)})
+	box, err := lockbox.Open(dataDir, lockbox.Options{Env: os.Getenv(appkey.EnvVar), Machine: privdrop.MachineIDs})
 	if err != nil {
 		log.Fatalf("start: %v", err)
 	}

@@ -3,7 +3,6 @@ package app
 import (
 	"os"
 	"path/filepath"
-	"runtime"
 	"slices"
 	"testing"
 	"time"
@@ -352,9 +351,8 @@ func TestAChosenFolderThatCannotBeMadeFailsTheRun(t *testing.T) {
 	}
 }
 
-// The snapshot holds the task passwords in the clear, so it is made in a
-// private folder of the data directory and gone once the backup is written,
-// and one a crash left behind goes at the next start.
+// The snapshot names every link, so it is made in the data directory and gone
+// once it is read, and one a crash left behind goes at the next start.
 func TestTheSnapshotNeverOutlivesTheBackup(t *testing.T) {
 	t.Parallel()
 	dir := t.TempDir()
@@ -367,17 +365,12 @@ func TestTheSnapshotNeverOutlivesTheBackup(t *testing.T) {
 		t.Errorf("the snapshot a crash left behind is still there: %v", err)
 	}
 
-	parts, err := a.PrepareBackup("")
-	if err != nil {
+	if _, err := a.PrepareBackup(); err != nil {
 		t.Fatal(err)
 	}
-	if filepath.Dir(filepath.Dir(parts.DBPath)) != dir {
-		t.Errorf("the snapshot %s is not in a folder of the data directory", parts.DBPath)
+	if left, _ := filepath.Glob(filepath.Join(dir, backupSnapshotPrefix+"*")); len(left) != 0 {
+		t.Errorf("snapshots left in the data directory: %v", left)
 	}
-	if info, err := os.Stat(filepath.Dir(parts.DBPath)); err != nil || runtime.GOOS != "windows" && info.Mode().Perm() != 0o700 {
-		t.Errorf("the snapshot's folder is %v, %v", info, err)
-	}
-	parts.Discard()
 
 	st := sweepBackup(t, a)
 	if len(st.Files) != 1 {
@@ -386,8 +379,5 @@ func TestTheSnapshotNeverOutlivesTheBackup(t *testing.T) {
 	entries, _ := os.ReadDir(st.Dir)
 	if len(entries) != 1 {
 		t.Errorf("the backup folder holds %d entries, want only the backup", len(entries))
-	}
-	if left, _ := filepath.Glob(filepath.Join(dir, backupSnapshotPrefix+"*")); len(left) != 0 {
-		t.Errorf("snapshots left in the data directory: %v", left)
 	}
 }

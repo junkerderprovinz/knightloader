@@ -1,5 +1,5 @@
 import { I18nManager, type TextStyle } from 'react-native';
-import { INK_LIGHTNESS, accentInks, darkenTo, lightenTo, stoneOf, validHex } from './contrast';
+import { GLYPH_LIGHTNESS, INK_LIGHTNESS, accentInks, darkenTo, lightenTo, stoneOf, validHex } from './contrast';
 import type { Shape, ToneStrength } from './appearance';
 import { FLAT_SURFACE2, FLOATING_QUIET, HOVER_CHROMA, RAMPS, TONE_FACTORS, WINDOW_SURFACE, type Look, type Step } from './stone';
 
@@ -90,11 +90,11 @@ export interface Palette {
   scrim: string;
 
   /**
-   * Brand marks at rest, on a neutral button (GlimStone's `--brand-*`). A
-   * published brand colour is drawn for white or for its own fill, so on
-   * surface2 each fails 3:1 in one of the two themes: the warm ones are
-   * deepened for light and the dark ones lightened for dark. The true colour is
-   * the pressed fill, in BRAND below.
+   * Brand marks at rest, on a neutral button (GlimStone's `--brand-*`). A mark
+   * stands beside its brand's name, so it keeps the brand's own colour as long
+   * as it can be told from surface2. Coffee's yellow takes a step toward gold
+   * on light and the dark brands are lightened for dark. The true colour is the
+   * pressed fill, in BRAND below.
    */
   brandCoffee: string;
   brandBitcoin: string;
@@ -197,8 +197,8 @@ const FIXED: Record<Scheme, Fixed> = {
 
     scrim: 'rgba(0, 0, 0, 0.42)',
 
-    brandCoffee: '#8a6d00',
-    brandBitcoin: '#a85d00',
+    brandCoffee: '#ffcc00',
+    brandBitcoin: '#f7931a',
     brandPaypal: '#003087',
     brandGithub: '#181717',
     brandDiscord: '#5865f2',
@@ -342,6 +342,15 @@ export function inkFor(hex: string, dark = false): string {
   if (pushed) return pushed;
   if (!validHex(hex)) return hex;
   return dark ? lightenTo(hex, INK_LIGHTNESS.dark) : darkenTo(hex, INK_LIGHTNESS.light);
+}
+
+/**
+ * glyphFor is a colour used for a glyph: clean on the light theme, where the
+ * ink turns gold to olive, and the ink on the dark ones.
+ */
+export function glyphFor(hex: string, dark = false): string {
+  if (dark || !validHex(hex)) return inkFor(hex, dark);
+  return darkenTo(hex, GLYPH_LIGHTNESS);
 }
 
 // The type scale, GlimStone's six sizes with one role each: a fixed reference

@@ -178,7 +178,7 @@ func TestAMemberWithoutAPasswordOpensWithItsOwnDoorsShut(t *testing.T) {
 	for _, door := range []struct{ method, path, body string }{
 		{http.MethodPut, "/api/signin/v1/me/password", `{"next":"set from elsewhere"}`},
 		{http.MethodGet, "/api/signin/v1/me/tokens", ""},
-		{http.MethodPost, "/api/system/backup", `{"password":"a-backup-password"}`},
+		{http.MethodPost, "/api/system/backup", `{}`},
 		{http.MethodPost, "/api/system/restore", ""},
 		{http.MethodPost, "/api/system/restore/check", ""},
 	} {

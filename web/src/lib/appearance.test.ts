@@ -96,11 +96,11 @@ describe('takePageHue', () => {
     expect(tint(b!)).toContain('--rb-1');
   });
 
-  it("puts the tint on the theme's ink step, so it reads as text in both themes", () => {
+  it("keeps the tint clean on the light theme, as the glyph it colours is no text", () => {
     applyRainbow({ on: true });
     const [a] = buttons(1);
     takePageHue(a!);
-    expect(tint(a!)).toMatch(/^light-dark\(oklab\(from var\(--rb-0\) min\(l, var\(--ink-l-light\)\)/);
+    expect(tint(a!)).toMatch(/^light-dark\(oklab\(from var\(--rb-0\) min\(l, var\(--glyph-l-light\)\)/);
   });
 
   it('starts the palette over after its last colour', () => {

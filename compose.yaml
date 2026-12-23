@@ -18,6 +18,8 @@ services:
       - "./downloads:/data/downloads"
       - "./user:/mnt/user"
     environment:
+      PUID: "1000"
+      PGID: "1000"
       UMASK: "022"
     labels:
       homepage.href: ""

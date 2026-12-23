@@ -12,7 +12,9 @@ import (
 	"testing"
 	"time"
 
+	"github.com/junkerderprovinz/knightloader/internal/access"
 	"github.com/junkerderprovinz/knightloader/internal/accounts"
+	"github.com/junkerderprovinz/knightloader/internal/appkey"
 	"github.com/junkerderprovinz/knightloader/internal/backup"
 	"github.com/junkerderprovinz/knightloader/internal/buildinfo"
 	"github.com/junkerderprovinz/knightloader/internal/core"
@@ -90,7 +92,7 @@ func newestBackup(t *testing.T, st AutoBackupState) []byte {
 	return raw
 }
 
-func TestWithoutABackupPasswordTheAutomaticBackupLeavesTheSecretsOut(t *testing.T) {
+func TestWithoutAPasswordTheAutomaticBackupLeavesTheSecretsOut(t *testing.T) {
 	t.Parallel()
 	for name, key := range map[string]bool{"without an app key": false, "with an app key": true} {
 		t.Run(name, func(t *testing.T) {
@@ -120,14 +122,12 @@ func TestWithoutABackupPasswordTheAutomaticBackupLeavesTheSecretsOut(t *testing.
 	}
 }
 
-func TestWithABackupPasswordTheAutomaticBackupIsLocked(t *testing.T) {
+func TestWithAPasswordTheAutomaticBackupIsLocked(t *testing.T) {
 	t.Parallel()
 	a := backupApp(t, t.TempDir(), 1, 7)
 	a.AppKey = newKey(t)
 	withSecrets(t, a)
-	if err := a.SetBackupPassword("open sesame"); err != nil {
-		t.Fatal(err)
-	}
+	lockBackups(t, a, "open sesame")
 
 	st := sweepBackup(t, a)
 	if !st.Locked || !strings.HasSuffix(st.Files[0].Name, "-locked.age") {
@@ -153,7 +153,7 @@ func TestWithABackupPasswordTheAutomaticBackupIsLocked(t *testing.T) {
 		t.Errorf("a restore refuses the backup: %v", err)
 	}
 
-	if err := a.SetBackupPassword(""); err != nil {
+	if err := a.BackupLock.Remove(access.Owner); err != nil {
 		t.Fatal(err)
 	}
 	if a.AutoBackupState().Locked {
@@ -161,16 +161,46 @@ func TestWithABackupPasswordTheAutomaticBackupIsLocked(t *testing.T) {
 	}
 }
 
-// A password sealed under another app key does not stop the backups, which
-// then go without the secrets and say why.
-func TestABackupPasswordThatDoesNotOpenLeavesTheSecretsOut(t *testing.T) {
+// writeOlderLock gives dir the backup password version 3.2.0 kept, sealed with
+// key.
+func writeOlderLock(t *testing.T, dir string, key *appkey.Key, password string) {
+	t.Helper()
+	sealed, err := key.SealString("backup-lock", password)
+	if err != nil {
+		t.Fatal(err)
+	}
+	body := []byte(`{"password":"` + sealed + `"}`)
+	if err := os.WriteFile(filepath.Join(dir, backup.LockFile), body, 0o600); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func TestTheBackupPasswordOfTheVersionBeforeGoesOnLocking(t *testing.T) {
+	t.Parallel()
+	dir := t.TempDir()
+	a := backupApp(t, dir, 1, 7)
+	key := newKey(t)
+	a.AppKey, a.BackupLock = key, backup.OpenLock(dir, key)
+	withSecrets(t, a)
+	writeOlderLock(t, dir, key, "open sesame")
+
+	archive, err := backup.Open(newestBackup(t, sweepBackup(t, a)), "open sesame")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !holds(t, archive, "router-password") {
+		t.Error("the locked backup does not carry the router password")
+	}
+}
+
+// Such an install has no access password, so its backups go without the
+// secrets and say why, rather than stop.
+func TestAnOlderBackupPasswordThatDoesNotOpenLeavesTheSecretsOut(t *testing.T) {
 	t.Parallel()
 	dir := t.TempDir()
 	a := backupApp(t, dir, 1, 7)
 	withSecrets(t, a)
-	if err := backup.OpenLock(dir, newKey(t)).Set("open sesame"); err != nil {
-		t.Fatal(err)
-	}
+	writeOlderLock(t, dir, newKey(t), "open sesame")
 
 	st := sweepBackup(t, a)
 	if st.Last == nil || st.Last.Error != "" || st.Last.SecretsLeftOut == "" {
@@ -184,19 +214,50 @@ func TestABackupPasswordThatDoesNotOpenLeavesTheSecretsOut(t *testing.T) {
 	}
 }
 
-func TestTheFortressExportFollowsTheBackupPassword(t *testing.T) {
+func TestTheFirstPasswordLocksTheBackupsAlreadyThere(t *testing.T) {
+	t.Parallel()
+	dir := t.TempDir()
+	a := backupApp(t, dir, 1, 7)
+	if st := sweepBackup(t, a); !strings.HasSuffix(st.Files[0].Name, "-without-passwords.zip") {
+		t.Fatalf("without a password the backup is %v", fileNames(st.Files))
+	}
+	if err := a.LockBackups(access.Owner, "open sesame"); err != nil {
+		t.Fatal(err)
+	}
+	a.Close()
+	st := a.AutoBackupState()
+	if len(st.Files) != 1 || !strings.HasSuffix(st.Files[0].Name, "-locked.age") {
+		t.Fatalf("with one the backup is %v", fileNames(st.Files))
+	}
+	if _, err := backup.Open(newestBackup(t, st), "open sesame"); err != nil {
+		t.Error(err)
+	}
+}
+
+func TestABackupThatCannotBeLockedIsNotWritten(t *testing.T) {
+	t.Parallel()
+	dir := t.TempDir()
+	a := backupApp(t, dir, 1, 7)
+	if err := os.WriteFile(filepath.Join(dir, backup.LockFile), []byte("{"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	st := sweepBackup(t, a)
+	if len(st.Files) != 0 || st.Last == nil || st.Last.Error == "" {
+		t.Errorf("wrote %v, the run reads %+v", fileNames(st.Files), st.Last)
+	}
+}
+
+func TestTheFortressExportIsLockedWithThePassword(t *testing.T) {
 	t.Parallel()
 	a, _ := newImportApp(t)
 	withSecrets(t, a)
 
 	plain := readExport(t, a)
 	if holds(t, plain, "router-password") {
-		t.Error("the export without a backup password holds the router password")
+		t.Error("the export without a password holds the router password")
 	}
 
-	if err := a.SetBackupPassword("open sesame"); err != nil {
-		t.Fatal(err)
-	}
+	lockBackups(t, a, "open sesame")
 	locked := readExport(t, a)
 	archive, err := backup.Open(locked, "open sesame")
 	if err != nil {
@@ -207,42 +268,27 @@ func TestTheFortressExportFollowsTheBackupPassword(t *testing.T) {
 	}
 }
 
-func TestALockedExportComesBackWithTheBackupPassword(t *testing.T) {
+func TestALockedExportComesBackToItsOwnInstallAlone(t *testing.T) {
 	t.Parallel()
-	source, _ := newImportApp(t)
-	if err := source.SetBackupPassword("open sesame"); err != nil {
-		t.Fatal(err)
-	}
+	source, dir := newImportApp(t)
+	source.AppKey = newKey(t)
+	lockBackups(t, source, "open sesame")
 	locked := readExport(t, source)
-	sealed, err := backup.Seal(newKey(t), readExport(t, source))
-	if err != nil {
+	// The password in force when the backup comes back is another one.
+	lockBackups(t, source, "changed since")
+
+	other, otherDir := newImportApp(t)
+	other.AppKey = newKey(t)
+	lockBackups(t, other, "open sesame")
+	err := other.FortressImport(context.Background(), vault, bytes.NewReader(locked), int64(len(locked)))
+	if refusalCode(err) != "backup_locked" || restoreWaits(t, otherDir) {
+		t.Errorf("another install: FortressImport = %v, staged %v", err, restoreWaits(t, otherDir))
+	}
+	if err := source.FortressImport(context.Background(), vault, bytes.NewReader(locked), int64(len(locked))); err != nil {
 		t.Fatal(err)
 	}
-
-	for _, c := range []struct {
-		name, password string
-		body           []byte
-		want           string
-	}{
-		{"with the same password", "open sesame", locked, ""},
-		{"without a password here", "", locked, "backup_locked"},
-		{"with another password", "another one", locked, "wrong_backup_password"},
-		{"sealed with another app key", "", sealed, "wrong_app_key"},
-	} {
-		t.Run(c.name, func(t *testing.T) {
-			a, dir := newImportApp(t)
-			a.AppKey = newKey(t)
-			if err := a.SetBackupPassword(c.password); err != nil {
-				t.Fatal(err)
-			}
-			err := a.FortressImport(context.Background(), vault, bytes.NewReader(c.body), int64(len(c.body)))
-			if refusalCode(err) != c.want || (c.want == "" && err != nil) {
-				t.Errorf("FortressImport = %v, want %q", err, c.want)
-			}
-			if restoreWaits(t, dir) != (c.want == "") {
-				t.Errorf("staged = %v", restoreWaits(t, dir))
-			}
-		})
+	if !restoreWaits(t, dir) {
+		t.Error("the backup is not staged")
 	}
 }
 
@@ -276,34 +322,36 @@ func withoutCredentials(t *testing.T, a *App) {
 	}
 }
 
-func TestWithoutCredentialsTheAutomaticBackupLeavesTheSecretsOutDespiteThePassword(t *testing.T) {
+func TestWithoutCredentialsTheLockedBackupLeavesTheSecretsOut(t *testing.T) {
 	t.Parallel()
 	a := backupApp(t, t.TempDir(), 1, 7)
 	a.AppKey = newKey(t)
 	withSecrets(t, a)
 	withoutCredentials(t, a)
-	if err := a.SetBackupPassword("open sesame"); err != nil {
-		t.Fatal(err)
-	}
+	lockBackups(t, a, "open sesame")
 
 	st := sweepBackup(t, a)
-	if !strings.HasSuffix(st.Files[0].Name, "-without-passwords.zip") {
+	if !strings.HasSuffix(st.Files[0].Name, "-locked.age") {
 		t.Fatalf("the backup is %v", fileNames(st.Files))
 	}
 	if st.Last == nil || st.Last.SecretsLeftOut != "" {
 		t.Errorf("a backup left without the secrets by choice reads %+v", st.Last)
 	}
-	raw := newestBackup(t, st)
+	archive, err := backup.Open(newestBackup(t, st), "open sesame")
+	if err != nil {
+		t.Fatal(err)
+	}
 	for _, secret := range secretsOfAnInstance {
-		if holds(t, raw, secret) {
+		if holds(t, archive, secret) {
 			t.Errorf("the backup holds %q", secret)
 		}
 	}
-	if carriesAccounts(t, raw) {
+	if carriesAccounts(t, archive) {
 		t.Error("the backup carries the stored accounts")
 	}
-	if !st.Locked {
-		t.Error("switching the credentials off dropped the backup password")
+	report, err := backup.Check(archive, buildinfo.Version, backup.Live{})
+	if err != nil || !report.WithoutSecrets {
+		t.Errorf("Check = %+v, %v; want a backup without the secrets", report, err)
 	}
 }
 
@@ -312,49 +360,12 @@ func TestWithoutCredentialsTheFortressExportLeavesTheSecretsOut(t *testing.T) {
 	a, _ := newImportApp(t)
 	withSecrets(t, a)
 	withoutCredentials(t, a)
-	if err := a.SetBackupPassword("open sesame"); err != nil {
+	lockBackups(t, a, "open sesame")
+	archive, err := backup.Open(readExport(t, a), "open sesame")
+	if err != nil {
 		t.Fatal(err)
 	}
-	if holds(t, readExport(t, a), "router-password") {
+	if holds(t, archive, "router-password") {
 		t.Error("the export holds the router password")
-	}
-}
-
-func TestADownloadWithoutAPasswordIsLockedWithTheBackupPasswordOnlyWithCredentials(t *testing.T) {
-	t.Parallel()
-	a, _ := newImportApp(t)
-	if err := a.SetBackupPassword("stored"); err != nil {
-		t.Fatal(err)
-	}
-	if got := a.ExportPassword(""); got != "stored" {
-		t.Errorf("with credentials an empty password locks with %q", got)
-	}
-	withoutCredentials(t, a)
-	if got := a.ExportPassword(""); got != "" {
-		t.Errorf("without credentials an empty password locks with %q", got)
-	}
-	if got := a.ExportPassword("typed"); got != "typed" {
-		t.Errorf("without credentials a typed password locks with %q", got)
-	}
-}
-
-func TestALockedBackupHandedBackOpensWithoutCredentials(t *testing.T) {
-	t.Parallel()
-	source, _ := newImportApp(t)
-	if err := source.SetBackupPassword("open sesame"); err != nil {
-		t.Fatal(err)
-	}
-	locked := readExport(t, source)
-
-	a, dir := newImportApp(t)
-	withoutCredentials(t, a)
-	if err := a.SetBackupPassword("open sesame"); err != nil {
-		t.Fatal(err)
-	}
-	if err := a.FortressImport(context.Background(), vault, bytes.NewReader(locked), int64(len(locked))); err != nil {
-		t.Fatalf("FortressImport = %v", err)
-	}
-	if !restoreWaits(t, dir) {
-		t.Error("the backup is not staged")
 	}
 }

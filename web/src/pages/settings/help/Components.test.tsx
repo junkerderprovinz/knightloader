@@ -370,7 +370,7 @@ describe('the Components card', () => {
     expect(version('Deno').textContent).toBe('2.9.8');
   });
 
-  it('lists Yggdrasil and age from what the build carries, with what each does behind the (i)', async () => {
+  it('lists Yggdrasil, age and Adiantum from what the build carries, with what each does behind the (i)', async () => {
     answers['/api/components/kit'] = [
       {
         name: 'Yggdrasil',
@@ -382,15 +382,30 @@ describe('the Components card', () => {
         version: 'v1.4.0',
         repoUrl: 'https://github.com/FiloSottile/age',
       },
+      {
+        name: 'Adiantum',
+        version: 'v1.1.1',
+        repoUrl: 'https://github.com/lukechampine/adiantum',
+      },
     ];
     await draw();
-    expect(names()).toEqual(['age', 'Deno', 'FFmpeg', 'qBittorrent', 'Yggdrasil', 'yt-dlp', 'GlimStone']);
+    expect(names()).toEqual(['Adiantum', 'age', 'Deno', 'FFmpeg', 'qBittorrent', 'Yggdrasil', 'yt-dlp', 'GlimStone']);
     expect(version('age').textContent).toBe('1.4.0');
     expect(href('age')).toBe('https://github.com/FiloSottile/age/releases/latest');
     expect(about('age')).toBe(en['componentsCard.about.age']);
     expect(version('Yggdrasil').textContent).toBe('0.5.15');
     expect(href('Yggdrasil')).toBe('https://github.com/yggdrasil-network/yggdrasil-go/releases/latest');
     expect(about('Yggdrasil')).toBe(en['componentsCard.about.yggdrasil']);
+    expect(version('Adiantum').textContent).toBe('1.1.1');
+    expect(about('Adiantum')).toBe(en['componentsCard.about.adiantum']);
+  });
+
+  it('links Adiantum to its tags, since it publishes no releases', async () => {
+    answers['/api/components/kit'] = [
+      { name: 'Adiantum', version: 'v1.1.1', repoUrl: 'https://github.com/lukechampine/adiantum' },
+    ];
+    await draw();
+    expect(href('Adiantum')).toBe('https://github.com/lukechampine/adiantum/tags');
   });
 
   it('leaves Yggdrasil and age out of a build that carries neither', async () => {

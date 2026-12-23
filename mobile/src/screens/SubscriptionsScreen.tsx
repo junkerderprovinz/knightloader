@@ -41,7 +41,7 @@ import { TYPE } from '../theme/tokens';
  */
 export default function SubscriptionsScreen({ conn, onBack }: { conn: ServerConnection; onBack: () => void }) {
   const { t, lang } = useT();
-  const { c, accentInk, corners } = useAppearance();
+  const { c, accentGlyph, corners } = useAppearance();
   const [rows, setRows] = useState<Subscription[] | null>(null);
   const [health, setHealth] = useState<Record<string, FeedHealth>>({});
   const [loadError, setLoadError] = useState('');
@@ -159,7 +159,7 @@ export default function SubscriptionsScreen({ conn, onBack }: { conn: ServerConn
         contentContainerStyle={styles.list}
         keyboardShouldPersistTaps="handled"
         refreshControl={
-          <RefreshControl refreshing={pulling} onRefresh={pull} colors={[accentInk]} progressBackgroundColor={c.surface} />
+          <RefreshControl refreshing={pulling} onRefresh={pull} colors={[accentGlyph]} progressBackgroundColor={c.surface} />
         }
       >
         {loadError ? (

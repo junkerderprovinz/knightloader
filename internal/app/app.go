@@ -205,8 +205,7 @@ type App struct {
 	// nil in an app opened with New or NewWithKey.
 	Box *lockbox.Box
 
-	// BackupLock is the password the automatic backups and the fortress
-	// export lock the secrets with.
+	// BackupLock is what every backup is locked with.
 	BackupLock *backup.Lock
 
 	// MasterLock locks the desktop app's window and API with the app's

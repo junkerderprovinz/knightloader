@@ -267,13 +267,14 @@ body {
   --toggle-knob-shadow: 0 1px 2px light-dark(rgba(0, 0, 0, 0.3), rgba(0, 0, 0, 0.5));
   --stone-border: light-dark(oklch(from var(--tone) 0.905 calc(min(calc(c * 0.035), 0.006) * var(--tone-strength)) h), oklch(from var(--tone) 0.3 calc(min(calc(c * 0.07), 0.011) * var(--tone-strength)) h));
 
-  /* The About card's marks at rest. The published colours fail 3:1 on the
-     neutral button's ground in one theme, so the warm ones are deepened for
-     light and the dark ones lightened for dark; the true colour is the lit
-     button's fill (.glim-tile-<brand>). The App tab's marks ship too, not only
-     the ones these pages draw. */
-  --brand-coffee: light-dark(#8a6d00, #ffdd00);
-  --brand-bitcoin: light-dark(#a85d00, #f7931a);
+  /* The About card's marks at rest. A mark stands beside its brand's name, so
+     it keeps the brand's own colour as long as it can be told from the neutral
+     button's ground. Buy Me a Coffee's yellow takes a step toward gold on
+     light, and PayPal's navy and Discord's blurple are lightened for dark; the
+     true colour is the lit button's fill (.glim-tile-<brand>). The App tab's
+     marks ship too, not only the ones these pages draw. */
+  --brand-coffee: light-dark(#ffcc00, #ffdd00);
+  --brand-bitcoin: #f7931a;
   --brand-paypal: light-dark(#003087, #4fb5f0);
   --brand-discord: light-dark(#5865f2, #949cf7);
   --brand-android: #32de84;
@@ -301,18 +302,22 @@ body {
   --accent-contrast: #161616;
   --accent-soft: rgba(252, 196, 25, 0.14);
 
-  /* The accent used as ink: text or a line-drawn glyph on the page's own
-     ground. It is the accent moved in OKLab onto a lightness step, keeping its
-     hue: down to --ink-l-light on the light ramp, up to --ink-l-dark on the
-     dark ones, so every preset reads at nearly the same contrast. applyAccent
-     sets --accent-ink-light or --accent-ink-dark only where a picked colour
-     would still miss 4.5:1 on a ramp's card. */
+  /* The accent used as ink: text on the page's own ground. It is the accent
+     moved in OKLab onto a lightness step, keeping its hue: down to
+     --ink-l-light on the light ramp, up to --ink-l-dark on the dark ones, so
+     every preset reads at nearly the same contrast. applyAccent sets
+     --accent-ink-light or --accent-ink-dark only where a picked colour would
+     still miss 4.5:1 on a ramp's card. */
   --ink-l-light: 0.5;
   --ink-l-dark: 0.74;
   --accent-ink: light-dark(var(--accent-ink-light, oklab(from var(--accent) min(l, var(--ink-l-light)) calc(a * min(1, var(--ink-l-light) / l)) calc(b * min(1, var(--ink-l-light) / l)))), var(--accent-ink-dark, oklab(from var(--accent) max(l, var(--ink-l-dark)) calc(a * min(1, (1 - var(--ink-l-dark)) / (1 - l))) calc(b * min(1, (1 - var(--ink-l-dark)) / (1 - l))))));
-  /* The same ink for a line-drawn glyph. Rainbow never colours text, so a hued
-     subtree redefines this one and leaves --accent-ink on the single accent. */
-  --accent-glyph: var(--accent-ink);
+  /* The accent as a glyph. It is a shape and not text, so on the light ramp it
+     keeps the accent clean where the ink turns gold to olive, and only an
+     accent paler than --glyph-l-light comes down to it. The dark ramps and the
+     contrast step take the ink. Rainbow never colours text, so a hued subtree
+     redefines this one and leaves --accent-ink on the single accent. */
+  --glyph-l-light: 0.86;
+  --accent-glyph: light-dark(oklab(from var(--accent) min(l, var(--glyph-l-light)) calc(a * min(1, var(--glyph-l-light) / l)) calc(b * min(1, var(--glyph-l-light) / l))), var(--accent-ink));
 
   /* The state colours: four soft hues on one band of lightness per theme. A
      hue's text stands a step further from the ground than its solid, so it
@@ -436,6 +441,7 @@ body {
     --field-placeholder: light-dark(oklch(from var(--tone) 0.32 calc(min(calc(c * 0.07), 0.011) * var(--tone-strength)) h), oklch(from var(--tone) 0.88 calc(min(calc(c * 0.05), 0.009) * var(--tone-strength)) h));
     --ink-l-light: 0.40;
     --ink-l-dark: 0.84;
+    --glyph-l-light: 0.40;
     --status-neutral-text: light-dark(#525252, #c6c6c6);
     --hairline: inset 0 0 0 1px var(--stone-border);
   }
@@ -2650,6 +2656,7 @@ a.glim-version-number {
     --sidebar-text: light-dark(#35332d, #dad7d1);
     --field-placeholder: light-dark(#524f49, #c0bdb8);
     --accent-ink: light-dark(var(--accent-ink-light, color-mix(in oklab, var(--accent), black 42%)), var(--accent-ink-dark, color-mix(in oklab, var(--accent), white 25%)));
+    --accent-glyph: light-dark(var(--accent), var(--accent-ink));
   }
 
   [data-oled] {
@@ -2672,6 +2679,7 @@ a.glim-version-number {
       --sidebar-text: light-dark(#181612, #f0eeeb);
       --field-placeholder: light-dark(#35332d, #dad7d1);
       --accent-ink: light-dark(var(--accent-ink-light, color-mix(in oklab, var(--accent), black 55%)), var(--accent-ink-dark, color-mix(in oklab, var(--accent), white 50%)));
+      --accent-glyph: var(--accent-ink);
     }
   }
 
@@ -2683,6 +2691,7 @@ a.glim-version-number {
     --sidebar-text: light-dark(#181612, #f0eeeb);
     --field-placeholder: light-dark(#35332d, #dad7d1);
     --accent-ink: light-dark(var(--accent-ink-light, color-mix(in oklab, var(--accent), black 55%)), var(--accent-ink-dark, color-mix(in oklab, var(--accent), white 50%)));
+    --accent-glyph: var(--accent-ink);
   }
 
   :root,

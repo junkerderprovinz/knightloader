@@ -3,11 +3,11 @@
 //
 // The snapshot is the SQLite store, settings.json, which also holds the rule
 // sets and the schedule, and the state files that make up the rest of the
-// instance (StateFiles). With a password every secret in it is in the clear,
-// so it restores under another app key or none, and the archive as a whole is
-// locked with the password instead (LockArchive). Without one the secrets
-// stay out (LeftOut), and its restore keeps the instance's own. A restore
-// never replaces the live files, since the running process holds them
+// instance (StateFiles). While the app has a password every secret in it is in
+// the clear, so it restores on an install with another key, and the archive as
+// a whole is locked to the password instead (Lock, LockArchive). Without one
+// the secrets stay out (LeftOut), and its restore keeps the instance's own. A
+// restore never replaces the live files, since the running process holds them
 // open (Windows refuses the replacement, and the single-connection store
 // cannot be told to reopen). Stage validates an upload against a throwaway
 // copy and leaves the result for ApplyPending to put in place at the next
@@ -35,11 +35,12 @@ import (
 	"github.com/junkerderprovinz/knightloader/internal/accounts"
 	"github.com/junkerderprovinz/knightloader/internal/appkey"
 	"github.com/junkerderprovinz/knightloader/internal/auth"
+	"github.com/junkerderprovinz/knightloader/internal/dbimage"
 	"github.com/junkerderprovinz/knightloader/internal/federation"
+	"github.com/junkerderprovinz/knightloader/internal/fsretry"
 	"github.com/junkerderprovinz/knightloader/internal/settings"
 	"github.com/junkerderprovinz/knightloader/internal/store"
 	"golang.org/x/mod/semver"
-	_ "modernc.org/sqlite"
 )
 
 // The zip entry names, which are also the file names in the staging and data
@@ -77,8 +78,8 @@ const (
 	// one is in place, so a failed swap can put them back.
 	previousDirName = "restore-previous"
 	// pendingArchive is the file in pendingDirName: the validated bundle,
-	// sealed with the instance's key when it has one, since it holds every
-	// secret of the backup in the clear.
+	// sealed with the instance's key, since it holds every secret of the
+	// backup in the clear.
 	pendingArchive = "archive"
 	// appliedMarker joins pendingArchive once the restore is in place. A
 	// staged copy that could not be removed then is only cleared at the next
@@ -124,10 +125,9 @@ const ReEnterAccounts = "accounts"
 // settingsJSON and files carry every secret in the clear, unless the manifest
 // says they were left out, because a restore that cannot put them back is not
 // a restore. The caller locks the archive. Its route is responsible for
-// requiring a session. dbPath must be a consistent snapshot
-// from store.Store.BackupTo, not the live file. files maps names out of
-// StateFiles to their content.
-func Build(w io.Writer, manifest Manifest, settingsJSON []byte, dbPath string, files map[string][]byte) (err error) {
+// requiring a session. db is the content of a consistent snapshot of the
+// store in the clear. files maps names out of StateFiles to their content.
+func Build(w io.Writer, manifest Manifest, settingsJSON, db []byte, files map[string][]byte) (err error) {
 	zw := zip.NewWriter(w)
 	defer func() {
 		if cerr := zw.Close(); err == nil {
@@ -151,19 +151,7 @@ func Build(w io.Writer, manifest Manifest, settingsJSON []byte, dbPath string, f
 		}
 	}
 
-	dbf, err := os.Open(dbPath)
-	if err != nil {
-		return fmt.Errorf("backup: open the database snapshot: %w", err)
-	}
-	defer dbf.Close()
-	dw, err := zw.Create(dbEntry)
-	if err != nil {
-		return fmt.Errorf("backup: add %s: %w", dbEntry, err)
-	}
-	if _, err := io.Copy(dw, dbf); err != nil {
-		return fmt.Errorf("backup: write %s: %w", dbEntry, err)
-	}
-	return nil
+	return writeEntry(zw, dbEntry, db)
 }
 
 func writeEntry(zw *zip.Writer, name string, data []byte) error {
@@ -384,55 +372,32 @@ func readEntry(zr *zip.Reader, name string, limit int64, budget *int64) ([]byte,
 	return b, nil
 }
 
-// cleanDatabase writes the upload's database to a file of its own, at most
-// limit bytes, checks that it passes SQLite's integrity check and has a tasks
-// table, and returns it stripped (see stripDatabase).
+// cleanDatabase reads the upload's database, at most limit bytes, checks that
+// it passes SQLite's integrity check and has a tasks table, and returns it
+// stripped (see stripDatabase). All of it happens in memory.
 func cleanDatabase(zr *zip.Reader, limit int64) (b []byte, signIn bool, err error) {
-	f, err := zr.Open(dbEntry)
-	if err != nil {
-		return nil, false, fmt.Errorf("the backup is missing %s; it is not one this build can restore from", dbEntry)
-	}
-	defer f.Close()
-	dir, err := os.MkdirTemp("", "kl-restore-validate-")
-	if err != nil {
-		return nil, false, fmt.Errorf("backup: could not stage a copy to validate: %w", err)
-	}
-	defer os.RemoveAll(dir)
-	path := filepath.Join(dir, dbEntry)
-	out, err := os.OpenFile(path, os.O_CREATE|os.O_EXCL|os.O_WRONLY, 0o600)
-	if err != nil {
-		return nil, false, fmt.Errorf("backup: could not stage a copy to validate: %w", err)
-	}
-	n, err := io.Copy(out, io.LimitReader(f, limit+1))
-	if cerr := out.Close(); err == nil {
-		err = cerr
-	}
-	if err != nil {
-		return nil, false, fmt.Errorf("could not read %s from the backup: %w", dbEntry, err)
-	}
-	if n > limit {
-		return nil, false, fmt.Errorf("the backup's %s is larger than this build takes", dbEntry)
-	}
-	if err := checkDatabase(path); err != nil {
+	if b, err = readEntry(zr, dbEntry, limit, &limit); err != nil {
 		return nil, false, err
 	}
-	if err := stripDatabase(path); err != nil {
+	db, err := dbimage.New(b)
+	if err != nil {
+		return nil, false, fmt.Errorf("the backup's database could not be opened: %w", err)
+	}
+	defer db.Close()
+	if err := checkDatabase(db); err != nil {
+		return nil, false, err
+	}
+	if err := stripDatabase(db); err != nil {
 		return nil, false, fmt.Errorf("the backup's database could not be cleaned: %w", err)
 	}
-	if signIn, err = store.SignInPasswordIn(path); err != nil {
+	if signIn, err = store.SignInPasswordIn(db.DB); err != nil {
 		return nil, false, fmt.Errorf("the backup's sign-in could not be read: %w", err)
 	}
-	b, err = os.ReadFile(path)
+	b, err = db.Bytes()
 	return b, signIn, err
 }
 
-func checkDatabase(path string) error {
-	db, err := sql.Open("sqlite", path)
-	if err != nil {
-		return fmt.Errorf("the backup's database could not be opened: %w", err)
-	}
-	defer db.Close()
-
+func checkDatabase(db *dbimage.Image) error {
 	var result string
 	if err := db.QueryRow(`PRAGMA integrity_check`).Scan(&result); err != nil {
 		return fmt.Errorf("the backup's database could not be read: %w", err)
@@ -461,25 +426,16 @@ func checkDatabase(path string) error {
 	return nil
 }
 
-// stripDatabase removes every trigger and view from the SQLite file at path,
-// and anything else in its schema that is not a table or an index, before it
+// stripDatabase removes every trigger and view from db, and anything else in its schema that is not a table or an index, before it
 // empties its passkeys table. They are code the file brings along, and a
 // trigger on passkeys would write a removed key straight back. KnightLoader's
 // own schema has none of them.
-func stripDatabase(path string) error {
-	if err := dropCode(path); err != nil {
+func stripDatabase(db *dbimage.Image) error {
+	if err := dropCode(db); err != nil {
 		return err
 	}
-	// A fresh connection, which reads the schema without what dropCode deleted.
-	db, err := sql.Open("sqlite", path)
-	if err != nil {
-		return err
-	}
-	defer db.Close()
-	// What the tables still carry, a default or a check, may call no function
-	// with side effects.
-	db.SetMaxOpenConns(1)
-	if _, err := db.Exec(`PRAGMA trusted_schema = OFF`); err != nil {
+	// The new connection reads the schema without what dropCode deleted.
+	if err := db.Reconnect(); err != nil {
 		return err
 	}
 	var n int
@@ -511,14 +467,7 @@ func stripDatabase(path string) error {
 // judged by the statement it holds as well, and both have to agree. The rows
 // are deleted by rowid, so nothing read from the file becomes part of a
 // statement.
-func dropCode(path string) error {
-	db, err := sql.Open("sqlite", path)
-	if err != nil {
-		return err
-	}
-	defer db.Close()
-	// writable_schema is a setting of one connection.
-	db.SetMaxOpenConns(1)
+func dropCode(db *dbimage.Image) error {
 	rows, err := db.Query(`SELECT rowid, type, sql FROM sqlite_master`)
 	if err != nil {
 		return err
@@ -644,13 +593,13 @@ func stageArchive(dataDir string, u upload, key *appkey.Key) error {
 	if err := os.MkdirAll(staging, 0o700); err != nil {
 		return fmt.Errorf("backup: could not prepare to stage the restore: %w", err)
 	}
-	if err := os.WriteFile(filepath.Join(staging, pendingArchive), archive, 0o600); err != nil {
+	if err := fsretry.Replace(filepath.Join(staging, pendingArchive), archive, 0o600); err != nil {
 		return fmt.Errorf("backup: could not stage the restore: %w", err)
 	}
 	if err := os.RemoveAll(final); err != nil {
 		return fmt.Errorf("backup: could not replace a previously staged restore: %w", err)
 	}
-	if err := os.Rename(staging, final); err != nil {
+	if err := fsretry.Rename(staging, final); err != nil {
 		return fmt.Errorf("backup: could not commit the staged restore: %w", err)
 	}
 	return nil
@@ -670,6 +619,7 @@ func stageArchive(dataDir string, u upload, key *appkey.Key) error {
 func ApplyPending(dataDir string, key *appkey.Key) (applied bool, manifest Manifest, err error) {
 	pending := filepath.Join(dataDir, pendingDirName)
 	if _, statErr := os.Stat(pending); errors.Is(statErr, os.ErrNotExist) {
+		clearRemains(dataDir)
 		return false, Manifest{}, nil
 	} else if statErr != nil {
 		return false, Manifest{}, fmt.Errorf("restore: could not check for a staged restore: %w", statErr)
@@ -718,6 +668,16 @@ func ApplyPending(dataDir string, key *appkey.Key) (applied bool, manifest Manif
 	return true, manifest, nil
 }
 
+// clearRemains removes what a crash left of a restore that was never committed
+// or is in place already.
+func clearRemains(dataDir string) {
+	for _, name := range []string{stagingDirName, readyDirName} {
+		if err := os.RemoveAll(filepath.Join(dataDir, name)); err != nil {
+			log.Printf("restore: could not remove the remains of an interrupted one: %v", err)
+		}
+	}
+}
+
 // removeStaged removes the staged copy once it is in place. Tests stand in a
 // file system that refuses, as a scanner holding the archive open does.
 var removeStaged = os.RemoveAll
@@ -753,9 +713,10 @@ func readStaged(zr *zip.Reader, name string) ([]byte, error) {
 // each through its own package's open, and returns the names to put in place
 // and the live ones to remove.
 //
-// The database is stripped again and brought to this build's schema, and
-// given the live database's passkeys in place of its own: the passkeys of the
-// running server stay. Its login stays too unless the backup brings a
+// The database is made ready in memory and written in the form of the live one.
+// It is stripped again and brought to this build's schema, and given the live
+// database's passkeys in place of its own: the passkeys of the running server
+// stay. Its login stays too unless the backup brings a
 // password this instance can check (see loginOutcome). A bundle made without
 // its secrets keeps every secret the instance has (keepOwnSettings).
 func prepare(staged *zip.Reader, ready, dataDir string, key *appkey.Key, manifest Manifest) (install, remove []string, err error) {
@@ -766,7 +727,8 @@ func prepare(staged *zip.Reader, ready, dataDir string, key *appkey.Key, manifes
 	if err := os.MkdirAll(ready, 0o700); err != nil {
 		return nil, nil, err
 	}
-	for _, name := range append([]string{dbEntry, settingsEntry}, manifest.Files...) {
+	install = []string{dbEntry}
+	for _, name := range append([]string{settingsEntry}, manifest.Files...) {
 		b, err := readStaged(staged, name)
 		switch {
 		case err == nil:
@@ -774,14 +736,29 @@ func prepare(staged *zip.Reader, ready, dataDir string, key *appkey.Key, manifes
 				return nil, nil, err
 			}
 			install = append(install, name)
-		case errors.Is(err, fs.ErrNotExist) && name != dbEntry && name != settingsEntry:
+		case errors.Is(err, fs.ErrNotExist) && name != settingsEntry:
 			remove = append(remove, name)
 		default:
 			return nil, nil, fmt.Errorf("%s: %w", name, err)
 		}
 	}
 
-	if err := prepareDatabase(filepath.Join(ready, dbEntry), filepath.Join(dataDir, dbEntry), key, withoutSecrets); err != nil {
+	live, err := openLive(dataDir, key)
+	if err != nil {
+		return nil, nil, fmt.Errorf("the live %s: %w", dbEntry, err)
+	}
+	defer live.Close()
+	b, err := readStaged(staged, dbEntry)
+	if err != nil {
+		return nil, nil, fmt.Errorf("%s: %w", dbEntry, err)
+	}
+	image, err := dbimage.New(b)
+	if err != nil {
+		return nil, nil, fmt.Errorf("%s: %w", dbEntry, err)
+	}
+	defer image.Close()
+	s, err := prepareDatabase(image, live, key, withoutSecrets)
+	if err != nil {
 		return nil, nil, fmt.Errorf("%s: %w", dbEntry, err)
 	}
 	if withoutSecrets {
@@ -793,9 +770,12 @@ func prepare(staged *zip.Reader, ready, dataDir string, key *appkey.Key, manifes
 		return nil, nil, err
 	}
 
-	login, err := takeSignIn(ready, dataDir, key, manifest.KeyID, withoutSecrets)
+	login, err := takeSignIn(s, live, ready, dataDir, key, manifest.KeyID, withoutSecrets)
 	if err != nil {
 		return nil, nil, err
+	}
+	if err := image.WriteTo(filepath.Join(ready, dbEntry), live.form(key)); err != nil {
+		return nil, nil, fmt.Errorf("%s: %w", dbEntry, err)
 	}
 	// A sign-in the restore does not take keeps the live one, with the key
 	// it is sealed under and the old auth.json it may still import.
@@ -819,7 +799,64 @@ func prepare(staged *zip.Reader, ready, dataDir string, key *appkey.Key, manifes
 			return nil, nil, err
 		}
 	}
-	return install, remove, nil
+	return install, remove, syncFiles(ready, install)
+}
+
+// syncFiles puts the files called names in dir on the disk, before the ones they
+// replace go.
+func syncFiles(dir string, names []string) error {
+	for _, name := range names {
+		f, err := os.OpenFile(filepath.Join(dir, name), os.O_RDWR, 0)
+		if err != nil {
+			return err
+		}
+		err = f.Sync()
+		if cerr := f.Close(); err == nil {
+			err = cerr
+		}
+		if err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// liveDatabase is the store a restore is about to replace. Its DB is nil when
+// there is none.
+type liveDatabase struct {
+	*sql.DB
+	encrypted bool
+}
+
+func openLive(dataDir string, key *appkey.Key) (liveDatabase, error) {
+	path := filepath.Join(dataDir, dbEntry)
+	encrypted, err := dbimage.Encrypted(path)
+	if errors.Is(err, fs.ErrNotExist) {
+		return liveDatabase{}, nil
+	}
+	if err != nil {
+		return liveDatabase{}, err
+	}
+	db, err := dbimage.OpenFile(path, key)
+	if err != nil {
+		return liveDatabase{}, err
+	}
+	return liveDatabase{DB: db.DB, encrypted: encrypted}, nil
+}
+
+// form is the key the live file is encrypted with, nil when it is in the
+// clear.
+func (l liveDatabase) form(key *appkey.Key) *appkey.Key {
+	if l.encrypted {
+		return key
+	}
+	return nil
+}
+
+func (l liveDatabase) Close() {
+	if l.DB != nil {
+		l.DB.Close()
+	}
 }
 
 // Where a restore takes the sign-in from.
@@ -830,19 +867,14 @@ const (
 )
 
 // takeSignIn decides where the restored instance's sign-in comes from and
-// readies the database in ready for it. A backup's sign-in replaces the live
+// readies the restored store s for it. A backup's sign-in replaces the live
 // one only when it has a password, the kit's or an old auth.json's this
 // instance can check, since no password would leave the instance open to
 // whoever reaches it, and never from a bundle made without its secrets. A
 // sign-in from the backup comes without its passkeys.
-func takeSignIn(ready, dataDir string, key *appkey.Key, keyID string, withoutSecrets bool) (int, error) {
-	s, err := store.Open(filepath.Join(ready, dbEntry))
-	if err != nil {
-		return 0, err
-	}
-	defer s.Close()
+func takeSignIn(s *store.Store, live liveDatabase, ready, dataDir string, key *appkey.Key, keyID string, withoutSecrets bool) (int, error) {
 	if withoutSecrets {
-		return signInLive, s.ReplaceSignInFrom(filepath.Join(dataDir, dbEntry))
+		return signInLive, s.ReplaceSignInFrom(live.DB)
 	}
 	kit, err := s.SignInHasPassword()
 	if err != nil {
@@ -859,11 +891,11 @@ func takeSignIn(ready, dataDir string, key *appkey.Key, keyID string, withoutSec
 	if err != nil && !errors.Is(err, fs.ErrNotExist) {
 		return 0, err
 	}
-	live, err := livePassword(dataDir, key)
+	hasPassword, err := livePassword(live, dataDir, key)
 	if err != nil {
 		return 0, err
 	}
-	login, err := loginOutcome(state, keyID, key, live)
+	login, err := loginOutcome(state, keyID, key, hasPassword)
 	if err != nil {
 		return 0, err
 	}
@@ -876,38 +908,41 @@ func takeSignIn(ready, dataDir string, key *appkey.Key, keyID string, withoutSec
 	if state != nil && login == LoginKept {
 		log.Print("restore: the backup brings no login password this instance can check, so it keeps its own")
 	}
-	return signInLive, s.ReplaceSignInFrom(filepath.Join(dataDir, dbEntry))
+	return signInLive, s.ReplaceSignInFrom(live.DB)
 }
 
 // livePassword reports whether the instance a restore replaces has a
 // password, in the kit's sign-in or in an auth.json it has not imported yet.
-func livePassword(dataDir string, key *appkey.Key) (bool, error) {
-	if ok, err := store.SignInPasswordIn(filepath.Join(dataDir, dbEntry)); err != nil || ok {
-		return ok, err
+func livePassword(live liveDatabase, dataDir string, key *appkey.Key) (bool, error) {
+	if live.DB != nil {
+		if ok, err := store.SignInPasswordIn(live.DB); err != nil || ok {
+			return ok, err
+		}
 	}
 	return auth.HasPassword(dataDir, key)
 }
 
-// prepareDatabase readies the restored database at ready. One from a bundle
-// made without its secrets gets the live database's task passwords as well,
-// where it has the same task.
-func prepareDatabase(ready, live string, key *appkey.Key, withoutSecrets bool) error {
-	if err := stripDatabase(ready); err != nil {
-		return err
+// prepareDatabase readies the restored database in image and returns the store
+// in it, which closes with image. One from a bundle made without its secrets
+// gets the live database's task passwords as well, where it has the same task.
+func prepareDatabase(image *dbimage.Image, live liveDatabase, key *appkey.Key, withoutSecrets bool) (*store.Store, error) {
+	if err := stripDatabase(image); err != nil {
+		return nil, err
 	}
-	s, err := store.OpenWithKey(ready, key)
+	s, err := store.OpenDB(image.DB)
 	if err != nil {
-		return err
+		return nil, err
 	}
-	err = s.ReplacePasskeysFrom(live)
-	if err == nil && withoutSecrets {
-		err = s.KeepPasswordsFrom(live)
+	if err := s.UseKey(key); err != nil {
+		return nil, err
 	}
-	if err != nil {
-		s.Close()
-		return err
+	if err := s.ReplacePasskeysFrom(live.DB); err != nil {
+		return nil, err
 	}
-	return s.Close()
+	if withoutSecrets {
+		err = s.KeepPasswordsFrom(live.DB)
+	}
+	return s, err
 }
 
 // keepOwnSettings writes the live instance's secrets into the restored
@@ -933,8 +968,8 @@ func keepOwnSettings(ready, dataDir string, key *appkey.Key) error {
 	return os.WriteFile(path, merged, 0o600)
 }
 
-// renameFile is os.Rename, replaced by a test that makes one fail.
-var renameFile = os.Rename
+// renameFile is fsretry.Rename, replaced by a test that makes one fail.
+var renameFile = fsretry.Rename
 
 // swapJournal lists, in previousDirName, the restored files that had no live
 // copy before, so they can be taken out again when a swap is undone. It is

@@ -1888,7 +1888,6 @@ function renderAbout() {
   const discord = document.getElementById('aboutDiscord');
   if (!text) return;
   document.getElementById('versionHeading').textContent = t('options.aboutVersion');
-  glimSetInfo('versionHeading', t('options.versionCard.hint', { app: 'KnightLoader' }));
   // The extension carries KnightLoader's own number, so its release is the
   // main one.
   const own = chrome.runtime.getManifest().version;
@@ -1901,7 +1900,6 @@ function renderAbout() {
   whatsNew.onclick = () => window.open(`${REPO_URL}/releases/tag/v${own}`, '_blank', 'noopener');
 
   document.getElementById('componentsHeading').textContent = t('options.componentsCard.title');
-  glimSetInfo('componentsHeading', t('options.componentsCard.hint', { app: 'KnightLoader' }));
   // The extension brings no program of its own, so GlimStone is its one row.
   const row = document.createElement('li');
   row.className = 'glim-version-row';

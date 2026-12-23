@@ -1,6 +1,7 @@
 package app
 
 import (
+	"bytes"
 	"context"
 	"net/http"
 	"os"
@@ -10,6 +11,7 @@ import (
 
 	"github.com/junkerderprovinz/knightloader/internal/access"
 	"github.com/junkerderprovinz/knightloader/internal/appkey"
+	"github.com/junkerderprovinz/knightloader/internal/backup"
 	"github.com/junkerderprovinz/knightloader/internal/lockbox"
 	"github.com/junkerderprovinz/knightloader/internal/sealed"
 	"github.com/junkerderprovinz/parleyport/kit/signin"
@@ -92,6 +94,52 @@ func TestAChangedPasswordReplacesTheOneBefore(t *testing.T) {
 	}
 }
 
+func TestTheAccessPasswordLocksTheBackups(t *testing.T) {
+	a, box := openBoxed(t, t.TempDir(), "board")
+	defer a.Close()
+	a.OnSignInEnded(func(context.Context, string, signin.Ending) error { return nil })
+	made := func() []byte {
+		t.Helper()
+		parts, err := a.PrepareBackup()
+		if err != nil {
+			t.Fatal(err)
+		}
+		var out bytes.Buffer
+		if err := a.WriteBackup(&out, parts); err != nil {
+			t.Fatal(err)
+		}
+		return out.Bytes()
+	}
+	opens := func(archive []byte, password string) bool {
+		_, err := backup.Open(archive, password)
+		return err == nil
+	}
+
+	session := setPassword(t, a, "correct-horse")
+	first := made()
+	if !backup.IsLocked(first) || !opens(first, "correct-horse") || opens(first, "battery-staple") {
+		t.Error("the password of the sign-in is not the one of the backup")
+	}
+	if w := kitCall(a, http.MethodPut, "me/password", session, map[string]string{"current": "correct-horse", "next": "battery-staple"}); w.Code != http.StatusOK {
+		t.Fatalf("changing the password = %d %s", w.Code, w.Body)
+	}
+	if next := made(); !opens(next, "battery-staple") || opens(next, "correct-horse") {
+		t.Error("the backup does not follow a changed password")
+	}
+	if err := box.ChangeAppPassword("", "of the window"); err != nil {
+		t.Fatal(err)
+	}
+	if !opens(made(), "of the window") {
+		t.Error("the password of the desktop window does not open the backup")
+	}
+	if err := box.ChangeAppPassword("of the window", ""); err != nil {
+		t.Fatal(err)
+	}
+	if last := made(); opens(last, "of the window") || !opens(last, "battery-staple") {
+		t.Error("a password that is gone still opens the backup, or took the other one along")
+	}
+}
+
 func TestAPasswordARestoreTookAwayNoLongerOpensTheKey(t *testing.T) {
 	dir := t.TempDir()
 	a, box := openBoxed(t, dir, "board")
@@ -101,8 +149,8 @@ func TestAPasswordARestoreTookAwayNoLongerOpensTheKey(t *testing.T) {
 	}
 	b, box := openBoxed(t, dir, "board")
 	defer b.Close()
-	if box.State().Recoverable {
-		t.Error("a password the sign-in does not know still opens the folder")
+	if box.State().Recoverable || b.BackupLock.On() {
+		t.Error("a password the sign-in does not know still opens the folder, or locks the backups")
 	}
 }
 

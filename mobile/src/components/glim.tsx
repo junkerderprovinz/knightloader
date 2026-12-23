@@ -15,7 +15,7 @@ import {
 import { CardPalette, useAppearance, WindowPalette } from '../theme/AppearanceContext';
 import { settle, useMotion, usePress } from '../theme/MotionContext';
 import { accentLight, controlShadow, raisedShadow } from '../theme/light';
-import { BRAND, BTN_H_KEY, TYPE, inkFor, type Brand } from '../theme/tokens';
+import { BRAND, BTN_H_KEY, TYPE, glyphFor, type Brand } from '../theme/tokens';
 import { contrastOn, valid } from '../theme/appearance';
 import { lightnessOf } from '../theme/contrast';
 import { useT } from '../i18n/I18nContext';
@@ -1021,8 +1021,8 @@ const NEAR_BLACK = 0.3;
  * start and the name beside it on a neutral ground, one line each, as the
  * README's give buttons have it.
  *
- * At rest the mark takes the brand's adjusted colour from the palette, since
- * the published one fails 3:1 on this ground in one of the two themes. The
+ * At rest the mark takes the brand's colour from the palette, adjusted where the
+ * published one is nearly lost on this ground in one of the two themes. The
  * true colour is spent as the fill while the button is pressed, the one ground
  * it was drawn for, with words and mark flipping to that fill's measured ink.
  * The web lights it under the pointer, which a phone does not have, and runs
@@ -1081,9 +1081,7 @@ export function ReadmeButton({
       muted: c.textMuted,
       ground: c.bg,
     }));
-    // The accent used as ink on this ground, as accentInk is for the plain
-    // accent: darkened on the light theme, as given on the dark one.
-    rest = inkFor(fill, dark);
+    rest = glyphFor(fill, dark);
   } else {
     ({ fill, ink } = BRAND[brand]);
     rest = {

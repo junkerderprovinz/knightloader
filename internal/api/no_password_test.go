@@ -58,7 +58,7 @@ func TestWithoutAPasswordEverythingIsOpen(t *testing.T) {
 		method, path string
 		body         any
 	}{
-		{http.MethodPost, "/api/system/backup", map[string]string{"password": "a-backup-password"}},
+		{http.MethodPost, "/api/system/backup", map[string]string{}},
 		{http.MethodGet, "/api/system/backups/" + auto, nil},
 	} {
 		if code, _, body := sendJSON(t, c, r.method, srv.URL+r.path, r.body); code != http.StatusOK {
@@ -99,7 +99,7 @@ func TestWithoutAPasswordEverythingIsOpen(t *testing.T) {
 		method, path string
 		body         any
 	}{
-		{http.MethodPost, "/api/system/backup", map[string]string{"password": "a-backup-password"}},
+		{http.MethodPost, "/api/system/backup", map[string]string{}},
 		{http.MethodPost, "/api/connect/reveal", map[string]string{"password": password}},
 	} {
 		if code, _, body := sendJSON(t, signed, r.method, srv.URL+r.path, r.body); code >= 300 {
@@ -122,7 +122,7 @@ func TestTheDesktopNeedsNoPasswordForItsOwnWindow(t *testing.T) {
 		method, path string
 		body         any
 	}{
-		{http.MethodPost, "/api/system/backup", map[string]string{"password": "a-backup-password"}},
+		{http.MethodPost, "/api/system/backup", map[string]string{}},
 		{http.MethodPost, "/api/tasks/delete", map[string]any{"ids": []string{task.ID}, "files": true}},
 	} {
 		if code, _, body := sendJSON(t, http.DefaultClient, r.method, srv.URL+r.path, r.body); code >= 300 {

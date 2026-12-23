@@ -21,15 +21,17 @@ func NewWithBox(dataDir string, box *lockbox.Box) (*App, error) {
 		return nil, err
 	}
 	a.Box = box
-	// A restored backup may have brought a sign-in without a password. One with
-	// a password takes the place of the ones before when somebody signs in, so
-	// the folder stays encrypted until then.
-	if has, err := a.Store.SignInHasPassword(); err != nil {
+	has, err := a.Store.SignInHasPassword()
+	if err != nil {
 		return nil, errors.Join(err, a.Close())
-	} else if !has {
-		a.dropPasswordsBut(lockbox.AppAccount)
 	}
 	box.Serve(a)
+	if !has {
+		// A restored backup brought a sign-in without a password. One with a
+		// password takes the place of the ones before when somebody signs in,
+		// so the folder stays encrypted until then.
+		a.dropPasswordsBut(lockbox.AppAccount)
+	}
 	return a, nil
 }
 
@@ -88,13 +90,5 @@ func (a *App) Reseal() error {
 	return appkey.RemoveCopies(a.DataDir)
 }
 
-// LockBackups locks the next backups with the password of account.
-func (a *App) LockBackups(_, password string) error { return a.BackupLock.Set(password) }
-
-// UnlockBackups ends that once no account has a password.
-func (a *App) UnlockBackups(string) error {
-	if a.Box.State().Recoverable {
-		return nil
-	}
-	return a.BackupLock.Set("")
-}
+// UnlockBackups ends what LockBackups did for account.
+func (a *App) UnlockBackups(account string) error { return a.BackupLock.Remove(account) }

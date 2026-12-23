@@ -202,7 +202,7 @@ func openCopy(dir string, raw []byte, machine func() []string) (box *sealedkey.B
 // look at one of its files from beside the running app. ask is called for a
 // password or a recovery code where the machine does not open the key. An
 // install without a key answers nil.
-func ReadKey(dir string, ask func() (string, error)) (*appkey.Key, error) {
+func ReadKey(dir string, machine func() []string, ask func() (string, error)) (*appkey.Key, error) {
 	raw, err := os.ReadFile(filepath.Join(dir, FileName))
 	if errors.Is(err, fs.ErrNotExist) {
 		return nil, nil
@@ -210,7 +210,7 @@ func ReadKey(dir string, ask func() (string, error)) (*appkey.Key, error) {
 	if err != nil {
 		return nil, err
 	}
-	box, remove, err := openCopy("", raw, func() []string { return append(sealedkey.MachineIDs(), throwaway()...) })
+	box, remove, err := openCopy("", raw, func() []string { return append(machine(), throwaway()...) })
 	if err != nil {
 		return nil, err
 	}

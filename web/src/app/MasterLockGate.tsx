@@ -13,9 +13,9 @@ const ACTIVITY_EVERY_MS = 30_000;
 type Gate = 'loading' | 'open' | 'locked';
 
 /**
- * MasterLockGate shows the unlock screen while the desktop app's master
- * password has it locked. Anywhere else, and on a desktop without a master
- * password, it shows the app at once.
+ * MasterLockGate shows the unlock screen while the desktop app's window
+ * is locked. Anywhere else, and on a desktop without a password, it shows the
+ * app at once.
  */
 export function MasterLockGate({ children }: { children: ReactNode }) {
   const [gate, setGate] = useState<Gate>(isDesktop() ? 'loading' : 'open');
@@ -56,7 +56,7 @@ export function MasterLockGate({ children }: { children: ReactNode }) {
   return <>{children}</>;
 }
 
-/** UnlockScreen asks for the master password; the small windows point to the main one. */
+/** UnlockScreen asks for the desktop app's password; the small windows point to the main one. */
 export function UnlockScreen() {
   const { t } = useT();
   const [password, setPassword] = useState('');
@@ -74,7 +74,7 @@ export function UnlockScreen() {
       location.reload();
     } catch (err) {
       setBusy(false);
-      setError(err instanceof ApiError && err.code === 'masterWrong' ? t('master.wrong') : t('master.failed'));
+      setError(err instanceof ApiError && err.code === 'masterWrong' ? t('signin.errors.wrongPassword') : t('signin.failed'));
     }
   };
 
@@ -86,7 +86,7 @@ export function UnlockScreen() {
         {main ? (
           <form className="flex flex-col gap-4" onSubmit={submit}>
             <label className="flex flex-col gap-1.5 text-sm text-stone-text">
-              {t('unlock.prompt')}
+              {t('signin.password')}
               <PasswordInput
                 id="kl-master-unlock"
                 value={password}

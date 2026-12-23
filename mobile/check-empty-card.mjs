@@ -42,7 +42,7 @@ const { EmptyState } = compile(join(here, 'src', 'components', 'glim.tsx'), {
   },
   '../theme/MotionContext': { settle: () => {}, useMotion: () => ({ motion: 'on' }), usePress: () => ({}) },
   '../theme/light': { accentLight: () => '', controlShadow: () => '', raisedShadow: () => '' },
-  '../theme/tokens': { BRAND: {}, BTN_H_KEY: 40, TYPE: anything, inkFor: () => '#000' },
+  '../theme/tokens': { BRAND: {}, BTN_H_KEY: 40, TYPE: anything, glyphFor: () => '#000' },
   '../theme/appearance': { contrastOn: () => '#000', valid: () => true },
   '../theme/contrast': { lightnessOf: () => 0.5 },
   '../i18n/I18nContext': { useT: () => ({ t: (k) => k }) },
