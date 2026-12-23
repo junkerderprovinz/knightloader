@@ -2,6 +2,10 @@
 // just created for it to the account it is going to run as, and become that
 // account before anything else happens.
 //
+// Root stays behind as the saved user id alone. The kernel gives every file the
+// process writes to PUID:PGID, and a program it starts loses root for good,
+// while MachineIDs can still read the mainboard's UUID, which root alone may.
+//
 // Docker creates a missing bind-mount source as root:root 0755, so an image
 // that starts as an unprivileged user cannot write its own fresh data
 // directory. The account comes from PUID and PGID, 1000:1000 (the image's
@@ -13,8 +17,7 @@
 // folder with something in it is somebody's existing data or share, and
 // chowning it would rewrite its ownership; the boot line from fileowner.Advise
 // explains that case instead. A process started as anyone but root (--user
-// 99:100 on Unraid, runAsUser, rootless Docker) is left as it is, and PUID and
-// PGID are not read.
+// 99:100, runAsUser) is left as it is, and PUID and PGID are not read.
 package privdrop
 
 import (
@@ -35,7 +38,7 @@ const (
 
 // Result is what Drop did.
 type Result struct {
-	// Applied is true when the process started as root and now runs as UID
+	// Applied is true when the process started as root and now works as UID
 	// and GID.
 	Applied  bool
 	UID, GID int
@@ -102,8 +105,8 @@ func makePlan(euid int, getenv func(string) string, dirs []string, look func(str
 	return p, nil
 }
 
-// id reads PUID or PGID. Zero is refused: it would keep the server running as
-// root, which is what the switch exists to end. A value that does not parse
+// id reads PUID or PGID. Zero is refused: downloads would belong to root, and
+// yt-dlp, ffmpeg and the browser would run as root. A value that does not parse
 // stops the start too, since falling back to 1000 would hand the folders to an
 // account nobody asked for.
 func id(getenv func(string) string, name string, def int) (int, error) {
@@ -116,7 +119,7 @@ func id(getenv func(string) string, name string, def int) (int, error) {
 		return 0, fmt.Errorf("%s=%q is not a numeric id", name, v)
 	}
 	if n == 0 {
-		return 0, fmt.Errorf("%s=0 would keep KnightLoader running as root; leave it unset for %d or name another account", name, def)
+		return 0, fmt.Errorf("%s=0 would give the downloads to root; leave it unset for %d or name another account", name, def)
 	}
 	return n, nil
 }

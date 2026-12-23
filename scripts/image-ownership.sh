@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Starts the image the way a first `docker run` does and checks which account
-# the server ends up running as and which folders it gave to that account
+# the server and the programs it starts run as, whose the files they write are
+# and which folders the server gave to that account
 # (docs/decisions.md, "Ownership"). It runs as root, because the folders it
 # sets up and inspects belong to root:
 #
@@ -52,12 +53,13 @@ stopped() {
 }
 
 # expect_ids compares the real, effective, saved and file-system ids of the
-# server process, and its supplementary groups, with the account given.
+# server process, and its supplementary groups, with the account given. The
+# saved user id is 0 where the server started as root and may go back to it.
 expect_ids() {
-  local name=$1 uid=$2 gid=$3 groups=$4 status got
+  local name=$1 uid=$2 gid=$3 groups=$4 saved=$5 status got
   status=$(docker exec "$name" sh -c 'cat /proc/$(pidof knightloader)/status')
   got=$(awk '/^Uid:/ {print $2, $3, $4, $5}' <<<"$status")
-  [ "$got" = "$uid $uid $uid $uid" ] || fail "$name runs with Uid $got, want $uid"
+  [ "$got" = "$uid $uid $saved $uid" ] || fail "$name runs with Uid $got, want $uid $uid $saved $uid"
   got=$(awk '/^Gid:/ {print $2, $3, $4, $5}' <<<"$status")
   [ "$got" = "$gid $gid $gid $gid" ] || fail "$name runs with Gid $got, want $gid"
   got=$(awk '/^Groups:/ {$1 = ""; print}' <<<"$status" | xargs)
@@ -68,6 +70,33 @@ expect_owner() {
   local got
   got=$(stat -c %u:%g "$1")
   [ "$got" = "$2" ] || fail "$1 belongs to $got, want $2"
+}
+
+# send passes JSON to a container's API and prints the answer.
+send() {
+  local ip
+  ip=$(docker inspect -f '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}' "$1")
+  curl -fsS -X "$2" -H 'Content-Type: application/json' -d "$4" "http://$ip:8749$3" ||
+    fail "$1 refused $2 $3"
+}
+
+# expect_written lets the server make a folder in the downloads and start a
+# program that writes there, and checks whose they are and whose the program is.
+expect_written() {
+  local name=$1 dl=$2 uid=$3 gid=$4 mode got
+  send "$name" POST /api/folders '{"parent":"/data/downloads","name":"made"}' >/dev/null
+  expect_owner "$dl/made" "$uid:$gid"
+  mode=$(stat -c %a "$dl/made")
+  [ "$mode" = 775 ] || fail "$name made a folder with mode $mode under UMASK=002, want 775"
+
+  send "$name" PATCH /api/settings '{"idleAction":{"action":"command","delaySeconds":60,"command":{"program":"/bin/sh","args":["-c","grep -E \"^[UG]id:\" /proc/self/status > /data/downloads/child"],"timeoutSeconds":30}}}' >/dev/null
+  send "$name" POST /api/idle-action/run '{}' >/dev/null
+  expect_owner "$dl/child" "$uid:$gid"
+  mode=$(stat -c %a "$dl/child")
+  [ "$mode" = 664 ] || fail "a program of $name wrote a file with mode $mode under UMASK=002, want 664"
+  got=$(awk '{print $2, $3, $4, $5}' "$dl/child" | xargs)
+  [ "$got" = "$uid $uid $uid $uid $gid $gid $gid $gid" ] ||
+    fail "a program of $name runs with the ids $got, want $uid and $gid alone"
 }
 
 # expect_log reads the whole log before matching: grep -q would stop at the
@@ -84,26 +113,39 @@ expect_log() {
 # A first start: Docker creates both bind-mount sources as root:root.
 start fresh -v "$work/fresh/data:/data" -v "$work/fresh/dl:/data/downloads"
 healthy "$c"
-expect_ids "$c" 1000 1000 ""
+expect_ids "$c" 1000 1000 "" 0
 expect_owner "$work/fresh/data" 1000:1000
 expect_owner "$work/fresh/dl" 1000:1000
 expect_log "$c" "started as root, gave /data, /data/downloads to 1000:1000, now running as 1000:1000 (knight)"
 echo "ok: a fresh start runs as 1000:1000 and owns its new folders"
 
-start puid -e PUID=1234 -e PGID=2345 -v "$work/puid/data:/data" -v "$work/puid/dl:/data/downloads"
+start puid -e PUID=1234 -e PGID=2345 -e UMASK=002 -v "$work/puid/data:/data" -v "$work/puid/dl:/data/downloads"
 healthy "$c"
-expect_ids "$c" 1234 2345 ""
+expect_ids "$c" 1234 2345 "" 0
 expect_owner "$work/puid/data" 1234:2345
 expect_owner "$work/puid/dl" 1234:2345
-echo "ok: PUID=1234 PGID=2345 runs as 1234:2345 and owns its new folders"
+expect_written "$c" "$work/puid/dl" 1234 2345
+echo "ok: PUID=1234 PGID=2345 runs as 1234:2345, owns its new folders and starts programs as the same account"
 
-# Unraid's template: --user, with folders that already belong to that account.
+# Without the right to change an owner the switch still works, here on folders
+# that belong to the account already.
+mkdir -p "$work/nochown/data" "$work/nochown/dl"
+chown 1234:2345 "$work/nochown/data" "$work/nochown/dl"
+start nochown --cap-drop CHOWN -e PUID=1234 -e PGID=2345 -e UMASK=002 \
+  -v "$work/nochown/data:/data" -v "$work/nochown/dl:/data/downloads"
+healthy "$c"
+expect_ids "$c" 1234 2345 "" 0
+expect_written "$c" "$work/nochown/dl" 1234 2345
+echo "ok: a container without CAP_CHOWN runs as 1234:2345 and its files belong to that account"
+
+# --user, with folders that already belong to that account.
 # PUID is set to show it is not read.
 mkdir -p "$work/user/data" "$work/user/dl"
 chown 99:100 "$work/user/data" "$work/user/dl"
-start user --user 99:100 -e PUID=1234 -v "$work/user/data:/data" -v "$work/user/dl:/data/downloads"
+start user --user 99:100 -e PUID=1234 -e UMASK=002 -v "$work/user/data:/data" -v "$work/user/dl:/data/downloads"
 healthy "$c"
-expect_ids "$c" 99 100 100
+expect_ids "$c" 99 100 100 99
+expect_written "$c" "$work/user/dl" 99 100
 expect_owner "$work/user/data" 99:100
 logs=$(docker logs "$c" 2>&1)
 if grep -qF "started as root" <<<"$logs"; then
