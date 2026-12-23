@@ -119,7 +119,7 @@ describe('the captcha priority card', () => {
 
   it('says in its (i) what captchas do', async () => {
     const bubble = async () => {
-      const info = host.querySelector<HTMLElement>('.glim-info')!;
+      const info = host.querySelector<HTMLElement>('.glim-info-icon')!;
       await act(async () => info.dispatchEvent(new MouseEvent('mouseover', { bubbles: true })));
       return document.body.textContent;
     };

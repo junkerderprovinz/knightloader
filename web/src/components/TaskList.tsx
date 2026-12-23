@@ -1022,7 +1022,7 @@ function HosterPresetDialog({ host, base, onClose }: { host: string; base: strin
 
 // Anything that is itself a control keeps its own click. Everything else on a
 // package header folds it, which is what people try first.
-const CONTROL = 'button, a, input, select, textarea, [role="switch"], .glim-info';
+const CONTROL = 'button, a, input, select, textarea, [role="switch"], .glim-info-icon';
 
 // PackageRow is the folder header: a plain block inside the list card, not a
 // nested card. Its totals are over every link in the package, folded or not: a

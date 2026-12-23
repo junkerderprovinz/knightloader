@@ -111,7 +111,7 @@ it("keeps a module without a switch open and says why in the switch's (i)", () =
   renderCard(row({ id: 'captcha', switch: 'none', enabled: false, reasonCode: 'keepawake', reason: 'missing' }));
   expect(body()).not.toBeNull();
   expect(text()).not.toContain(en['settings.modules.reason.keepawake']);
-  const info = document.querySelector<HTMLElement>('.glim-info')!;
+  const info = document.querySelector<HTMLElement>('.glim-info-icon')!;
   act(() => info.dispatchEvent(new MouseEvent('mouseover', { bubbles: true })));
   expect(document.body.textContent).toContain(en['settings.modules.reason.keepawake']);
 });

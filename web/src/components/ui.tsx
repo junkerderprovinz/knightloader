@@ -733,9 +733,7 @@ export function RowLabel({ label, hint, dim = false }: { label: string; hint?: H
       <span className={fade}>{head}</span>
       <span className="whitespace-nowrap">
         <span className={fade}>{tail}</span>
-        <span className="ms-1.5">
-          <HintBubble hint={hint} />
-        </span>
+        <HintBubble hint={hint} />
       </span>
     </>
   );
@@ -905,17 +903,20 @@ export function InfoBubble({
         onMouseLeave={() => setShown(false)}
         onFocus={() => !pointerWasLast && setShown(true)}
         onBlur={() => setShown(false)}
-        className={`glim-info ms-1.5 inline-flex h-[15px] w-[15px] shrink-0 cursor-help items-center
-          justify-center rounded-[var(--radius-pill)] align-middle transition-opacity ${
-            onColor
-              ? 'text-current opacity-80 hover:opacity-100 focus-visible:opacity-100'
-              : 'text-stone-textMuted hover:text-stone-textSub focus-visible:text-stone-textSub'
-          } ${className}`}
+        className={`glim-info-icon ms-1.5 align-middle ${onColor ? 'glim-info-icon--on-accent' : ''} ${className}`}
       >
-        <svg viewBox="0 0 16 16" width={15} height={15} aria-hidden focusable="false">
-          <circle cx="8" cy="8" r="7.1" fill="none" stroke="currentColor" strokeWidth="1.2" />
-          <circle cx="8" cy="4.7" r="1.05" fill="currentColor" />
-          <rect x="7.05" y="6.8" width="1.9" height="5" rx=".95" fill="currentColor" />
+        {/* GlimStone's mark: its box is the outline, so it follows the shape and the glyph style. */}
+        <svg viewBox="0 0 16 16" width={15} height={15} fill="none" aria-hidden focusable="false">
+          <path
+            className="glim-glyph-filled"
+            fill="currentColor"
+            fillRule="evenodd"
+            d="M0 0h16v16H0ZM8 3.5a1 1 0 1 0 0 2a1 1 0 1 0 0-2ZM7.2 7.6a.8.8 0 0 1 1.6 0v3.4a.8.8 0 0 1-1.6 0Z"
+          />
+          <g className="glim-glyph-line">
+            <circle cx="8" cy="4.6" r="0.9" fill="currentColor" />
+            <path d="M8 7v4.4" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" />
+          </g>
         </svg>
       </span>
       {shown &&
@@ -2075,7 +2076,7 @@ export function FieldError({
 }
 
 /** The look of a badge in the notch on a card's or a sub-card's top edge. */
-export const NOTCH_BADGE = `inline-flex items-center gap-1 rounded-[var(--radius-pill)] bg-accent px-3 py-[3.5px]
+export const NOTCH_BADGE = `inline-flex items-center gap-1 [&_.glim-info-icon]:ms-0 rounded-[var(--radius-pill)] bg-accent px-3 py-[3.5px]
   text-[12px] font-medium uppercase leading-[15px] tracking-[1.2px] text-accentContrast shadow-[var(--elevation)]`;
 
 // SectionTitle labels a group of content as a notch badge: a small filled pill
