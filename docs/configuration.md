@@ -9,8 +9,7 @@ the Accounts page. None of them is required.
 |---|---|---|
 | `KL_ADDR` | `:8749` | listen address |
 | `KL_BASE_PATH` | | path the interface and the API are served under behind a reverse proxy, e.g. `/kl` for `https://example.com/kl/`. Unset means the root, or the prefix a proxy sends in `X-Forwarded-Prefix`; see [Behind a reverse proxy](installing.md#behind-a-reverse-proxy) |
-| `KL_DATA` | user config dir | data directory (database, settings, accounts, session key) |
-| `KL_APP_KEY` | | 64 hexadecimal characters, made once with `openssl rand -hex 32`. The password is then hashed with Argon2id peppered with it, and the secrets in the data directory, the backup password included, are sealed with it, so a copy of the data directory alone opens nothing. Without it everything is stored as before. Keep it: KnightLoader does not start on a sealed data directory without the same key. See [Encryption key](installing.md#encryption-key) |
+| `KL_DATA` | user config dir | data directory (database, settings, accounts and `key.json`, the key they are encrypted with). See [What the password encrypts](installing.md#what-the-password-encrypts) |
 | `KL_YTDLP` | the desktop app's fetched copy, else `yt-dlp` (PATH) | path to the yt-dlp binary; media links route through it when present. A copy fetched by the installer, by **Update components** on the Components card or by the automatic update is started ahead of this one, and that card says so |
 | `KL_DENO` | the desktop app's fetched copy, else `deno` (PATH) | path to the Deno binary yt-dlp runs YouTube's player code in; without one yt-dlp still works and YouTube offers fewer formats. The container image brings Deno and sets this. The desktop app fetches its own and keeps it current, and that copy is handed to yt-dlp ahead of this one |
 | `KL_UNRAR` | the copy beside the program, else `unrar` (PATH) | RARLAB's UnRAR, which unpacks RAR sets; without one the built-in reader does. The container image and the desktop app for Windows, Linux on x86-64 and macOS on Apple silicon bring it |
@@ -24,8 +23,17 @@ the Accounts page. None of them is required.
 | `KL_QBITTORRENT` | `1` | fetches qBittorrent at the version held under Settings, Info, Components and runs it in the background on `127.0.0.1`, where every torrent runs; `0` opts out, and torrents then fail |
 | `KL_QBITTORRENT_RELEASES` | `junkerderprovinz/knightloader` | the GitHub repository whose KnightLoader releases carry the Windows and macOS builds of qBittorrent, for a fork that builds its own; Linux and the container fetch [userdocs/qbittorrent-nox-static](https://github.com/userdocs/qbittorrent-nox-static) |
 | `UMASK` | the container's own, usually `022` | octal mask for every file and folder KnightLoader and the programs it starts create, read the way linuxserver.io images read it: `000`, `002`, `022`. Downloads are created 0666 and folders 0777 before the mask. `000` is the Unraid convention and lets the SMB account move and delete downloads. A value that is not octal is logged and ignored |
-| `PUID` | `1000` | the user id KnightLoader runs as. The container starts as root, gives the empty folders Docker has just created to `PUID`:`PGID` and then switches to that account. `0` and a value that is not a number stop the start. Not read when the container is started with `--user`, as on Unraid; see [Installing](installing.md#as-a-container) |
-| `PGID` | `1000` | the group id KnightLoader runs as, as for `PUID` |
+| `PUID` | `1000` | the user id KnightLoader works as and every file it writes belongs to. The container starts as root, gives the empty folders Docker has just created to `PUID`:`PGID` and then switches to that account. It goes back to root only to read the identifier of the mainboard. `0` and a value that is not a number stop the start. Not read when the container is started with `--user`. See [Installing](installing.md#as-a-container) |
+| `PGID` | `1000` | the group id KnightLoader works as, as for `PUID` |
+
+## The password
+
+There is no variable for a password or a key. One password, set under Settings,
+Security, is asked for at the sign-in, encrypts the data directory and locks the
+backups. `KL_APP_KEY` from older versions is taken over at the first start and
+can then be removed. See
+[What the password encrypts](installing.md#what-the-password-encrypts), which
+also covers moving to another machine, recovery codes and `knightloader unseal`.
 
 ## Services without a variable
 
@@ -125,3 +133,7 @@ password and take the instance over. That is root on the host, anybody who can
 use the Docker socket, even only to read from it, and access that is otherwise
 read-only: a log viewer such as Dozzle, or a log shipper and everybody who
 reads what it collects. Keep that access to people who may own this instance.
+
+A code works only where KnightLoader has opened its data directory. After a move
+to another machine it takes the password or a
+[recovery code](installing.md#recovery-codes).
