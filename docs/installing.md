@@ -141,8 +141,9 @@ docker exec knightloader knightloader unseal /data/settings.json
 ```
 
 On a machine that does not open the folder by itself, it asks for the password
-or a recovery code, so add `-it` after `docker exec` there. A recovery code is
-used up by that. The databases have no text to print.
+or a recovery code, so add `-it` after `docker exec` there. It changes nothing in
+the data folder, so a recovery code used here stays good. The databases have no
+text to print.
 
 ### Behind a reverse proxy
 
