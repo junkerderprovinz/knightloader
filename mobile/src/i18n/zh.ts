@@ -758,7 +758,7 @@ export const zh: Dict = {
   'settings.batteryHint': '为了省电，Android 可能会在后台暂停 KnightLoader，通知就会延迟或完全收不到。为 KnightLoader 关闭电池优化，通知才能按时到达。',
   'settings.batteryOpen': '打开电池设置',
   'settings.vendor': '手机的后台规则',
-  'settings.vendorHint': 'Xiaomi、OnePlus、OPPO、vivo、Huawei、Samsung 和 Asus 手机会按自己的规则停止后台应用。请允许 KnightLoader 在后台运行并自行启动，否则一段时间后就收不到通知了。',
+  'settings.vendorHint': 'Xiaomi、OnePlus、OPPO、vivo、Huawei、Samsung 和 Asus 手机会按自己的规则停止后台应用。请允许 KnightLoader 在后台运行并自行启动，否则一段时间后就收不到通知了。如果打开的是应用信息，该规则就在其中的电池用量里。',
   'settings.vendorOpen': '打开手机设置',
   'battery.askTitle': '按时收到通知？',
   'battery.askBody': '为了省电，Android 可能会在后台暂停 KnightLoader，通知就会延迟。在下一个页面找到 KnightLoader，并关闭它的电池优化。',

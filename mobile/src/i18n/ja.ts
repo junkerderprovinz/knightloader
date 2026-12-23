@@ -764,7 +764,7 @@ export const ja: Dict = {
   'settings.batteryHint': 'バッテリーを節約するため、Android がバックグラウンドの KnightLoader を一時停止することがあり、その場合通知は遅れて届くか届きません。通知を時間どおりに受け取るには、KnightLoader のバッテリーの最適化をオフにしてください。',
   'settings.batteryOpen': 'バッテリー設定を開く',
   'settings.vendor': 'スマートフォンのバックグラウンドルール',
-  'settings.vendorHint': 'Xiaomi、OnePlus、OPPO、vivo、Huawei、Samsung、Asus のスマートフォンは独自のルールでバックグラウンドのアプリを停止します。KnightLoader にバックグラウンドでの動作と自動起動を許可してください。許可しないと、しばらくすると通知が届かなくなります。',
+  'settings.vendorHint': 'Xiaomi、OnePlus、OPPO、vivo、Huawei、Samsung、Asus のスマートフォンは独自のルールでバックグラウンドのアプリを停止します。KnightLoader にバックグラウンドでの動作と自動起動を許可してください。許可しないと、しばらくすると通知が届かなくなります。代わりにアプリ情報が開いた場合、設定はその中のバッテリー使用量にあります。',
   'settings.vendorOpen': 'スマートフォンの設定を開く',
   'battery.askTitle': '通知を時間どおりに受け取りますか?',
   'battery.askBody': 'バッテリーを節約するため、Android がバックグラウンドの KnightLoader を一時停止することがあり、その場合通知は遅れて届きます。次の画面で KnightLoader を探し、バッテリーの最適化をオフにしてください。',

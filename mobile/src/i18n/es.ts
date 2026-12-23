@@ -776,7 +776,7 @@ export const es: Dict = {
   'settings.batteryHint': 'Para ahorrar batería, Android puede pausar KnightLoader en segundo plano, y las notificaciones llegan tarde o no llegan. Desactiva la optimización de batería para KnightLoader para que lleguen a tiempo.',
   'settings.batteryOpen': 'Abrir ajustes de batería',
   'settings.vendor': 'Reglas de segundo plano del teléfono',
-  'settings.vendorHint': 'Los teléfonos Xiaomi, OnePlus, OPPO, vivo, Huawei, Samsung y Asus detienen las apps en segundo plano con reglas propias. Permite que KnightLoader funcione en segundo plano y se inicie solo, o las notificaciones dejarán de llegar al cabo de un rato.',
+  'settings.vendorHint': 'Los teléfonos Xiaomi, OnePlus, OPPO, vivo, Huawei, Samsung y Asus detienen las apps en segundo plano con reglas propias. Permite que KnightLoader funcione en segundo plano y se inicie solo, o las notificaciones dejarán de llegar al cabo de un rato. Si en su lugar se abre la información de la aplicación, la regla está allí, en el uso de la batería.',
   'settings.vendorOpen': 'Abrir ajustes del teléfono',
   'battery.askTitle': '¿Recibir las notificaciones a tiempo?',
   'battery.askBody': 'Para ahorrar batería, Android puede pausar KnightLoader en segundo plano, y las notificaciones llegan tarde. En la siguiente pantalla, busca KnightLoader y desactiva su optimización de batería.',

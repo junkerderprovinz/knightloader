@@ -774,7 +774,7 @@ export const et: Dict = {
   'settings.batteryHint': 'Aku säästmiseks võib Android KnightLoaderi taustal peatada ja teavitused jõuavad siis hilja või üldse mitte. Lülita KnightLoaderi aku optimeerimine välja, et need jõuaksid õigel ajal.',
   'settings.batteryOpen': 'Ava aku seaded',
   'settings.vendor': 'Telefoni taustareeglid',
-  'settings.vendorHint': 'Tootjate Xiaomi, OnePlus, OPPO, vivo, Huawei, Samsung ja Asus telefonid peatavad taustal olevaid rakendusi oma reeglite järgi. Luba KnightLoaderil taustal töötada ja ise käivituda, muidu lõpevad teavitused mõne aja pärast.',
+  'settings.vendorHint': 'Tootjate Xiaomi, OnePlus, OPPO, vivo, Huawei, Samsung ja Asus telefonid peatavad taustal olevaid rakendusi oma reeglite järgi. Luba KnightLoaderil taustal töötada ja ise käivituda, muidu lõpevad teavitused mõne aja pärast. Kui avaneb hoopis rakenduse teave, leiad reegli sealt aku kasutuse alt.',
   'settings.vendorOpen': 'Ava telefoni seaded',
   'battery.askTitle': 'Kas teavitused õigel ajal?',
   'battery.askBody': 'Aku säästmiseks võib Android KnightLoaderi taustal peatada ja teavitused jõuavad siis hilja. Otsi järgmiselt ekraanilt KnightLoader ja lülita selle aku optimeerimine välja.',

@@ -771,7 +771,7 @@ export const ar: Dict = {
   'settings.batteryHint': 'لتوفير البطارية قد يوقف Android تطبيق KnightLoader مؤقتًا في الخلفية، فتصل الإشعارات متأخرة أو لا تصل أبدًا. أوقف تحسين البطارية لـKnightLoader كي تصل في وقتها.',
   'settings.batteryOpen': 'فتح إعدادات البطارية',
   'settings.vendor': 'قواعد الخلفية في الهاتف',
-  'settings.vendorHint': 'توقف هواتف Xiaomi وOnePlus وOPPO وvivo وHuawei وSamsung وAsus التطبيقات في الخلفية وفق قواعد خاصة بها. اسمح لـKnightLoader بالعمل في الخلفية وبالتشغيل تلقائيًا، وإلا ستتوقف الإشعارات بعد مدة.',
+  'settings.vendorHint': 'توقف هواتف Xiaomi وOnePlus وOPPO وvivo وHuawei وSamsung وAsus التطبيقات في الخلفية وفق قواعد خاصة بها. اسمح لـKnightLoader بالعمل في الخلفية وبالتشغيل تلقائيًا، وإلا ستتوقف الإشعارات بعد مدة. إذا فُتحت معلومات التطبيق بدلًا من ذلك، فستجد القاعدة هناك ضمن استخدام البطارية.',
   'settings.vendorOpen': 'فتح إعدادات الهاتف',
   'battery.askTitle': 'هل تريد وصول الإشعارات في وقتها؟',
   'battery.askBody': 'لتوفير البطارية قد يوقف Android تطبيق KnightLoader مؤقتًا في الخلفية، فتصل الإشعارات متأخرة. في الشاشة التالية ابحث عن KnightLoader وأوقف تحسين البطارية له.',

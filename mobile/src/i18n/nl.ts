@@ -776,7 +776,7 @@ export const nl: Dict = {
   'settings.batteryHint': 'Om batterij te sparen kan Android KnightLoader op de achtergrond pauzeren, en meldingen komen dan te laat of helemaal niet. Zet de batterijoptimalisatie voor KnightLoader uit zodat ze op tijd komen.',
   'settings.batteryOpen': 'Batterij-instellingen openen',
   'settings.vendor': 'Achtergrondregels van de telefoon',
-  'settings.vendorHint': 'Telefoons van Xiaomi, OnePlus, OPPO, vivo, Huawei, Samsung en Asus stoppen apps op de achtergrond met eigen regels. Sta KnightLoader toe op de achtergrond te draaien en vanzelf te starten, anders stoppen de meldingen na een tijdje.',
+  'settings.vendorHint': 'Telefoons van Xiaomi, OnePlus, OPPO, vivo, Huawei, Samsung en Asus stoppen apps op de achtergrond met eigen regels. Sta KnightLoader toe op de achtergrond te draaien en vanzelf te starten, anders stoppen de meldingen na een tijdje. Opent in plaats daarvan de app-info, dan staat de regel daar onder batterijgebruik.',
   'settings.vendorOpen': 'Telefooninstellingen openen',
   'battery.askTitle': 'Meldingen op tijd houden?',
   'battery.askBody': 'Om batterij te sparen kan Android KnightLoader op de achtergrond pauzeren, en meldingen komen dan te laat. Zoek op het volgende scherm KnightLoader en zet de batterijoptimalisatie ervoor uit.',

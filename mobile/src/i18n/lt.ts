@@ -774,7 +774,7 @@ export const lt: Dict = {
   'settings.batteryHint': 'Taupydama akumuliatorių, Android gali sustabdyti KnightLoader fone, ir pranešimai tada ateina pavėluotai arba visai neateina. Išjunkite KnightLoader akumuliatoriaus optimizavimą, kad jie ateitų laiku.',
   'settings.batteryOpen': 'Atidaryti akumuliatoriaus nustatymus',
   'settings.vendor': 'Telefono taisyklės programoms fone',
-  'settings.vendorHint': 'Xiaomi, OnePlus, OPPO, vivo, Huawei, Samsung ir Asus telefonai sustabdo programas fone pagal savo taisykles. Leiskite KnightLoader veikti fone ir pasileisti pačiai, kitaip pranešimai po kurio laiko liausis.',
+  'settings.vendorHint': 'Xiaomi, OnePlus, OPPO, vivo, Huawei, Samsung ir Asus telefonai sustabdo programas fone pagal savo taisykles. Leiskite KnightLoader veikti fone ir pasileisti pačiai, kitaip pranešimai po kurio laiko liausis. Jei vietoj to atsidaro programos informacija, taisyklė yra ten, prie akumuliatoriaus naudojimo.',
   'settings.vendorOpen': 'Atidaryti telefono nustatymus',
   'battery.askTitle': 'Gauti pranešimus laiku?',
   'battery.askBody': 'Taupydama akumuliatorių, Android gali sustabdyti KnightLoader fone, ir pranešimai tada ateina pavėluotai. Kitame ekrane suraskite KnightLoader ir išjunkite jos akumuliatoriaus optimizavimą.',

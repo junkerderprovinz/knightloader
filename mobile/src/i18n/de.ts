@@ -782,7 +782,7 @@ export const de: Dict = {
   'settings.batteryHint': 'Um Akku zu sparen, kann Android KnightLoader im Hintergrund anhalten, und Benachrichtigungen kommen dann zu spät oder gar nicht. Schalte die Akku-Optimierung für KnightLoader aus, damit sie pünktlich kommen.',
   'settings.batteryOpen': 'Akku-Einstellungen öffnen',
   'settings.vendor': 'Hintergrundregeln des Handys',
-  'settings.vendorHint': 'Handys von Xiaomi, OnePlus, OPPO, vivo, Huawei, Samsung und Asus beenden Apps im Hintergrund nach eigenen Regeln. Erlaube KnightLoader, im Hintergrund zu laufen und von selbst zu starten, sonst hören die Benachrichtigungen nach einer Weile auf.',
+  'settings.vendorHint': 'Handys von Xiaomi, OnePlus, OPPO, vivo, Huawei, Samsung und Asus beenden Apps im Hintergrund nach eigenen Regeln. Erlaube KnightLoader, im Hintergrund zu laufen und von selbst zu starten, sonst hören die Benachrichtigungen nach einer Weile auf. Öffnet sich stattdessen die App-Info, steht die Regel dort unter Akkuverbrauch.',
   'settings.vendorOpen': 'Handy-Einstellungen öffnen',
   'battery.askTitle': 'Benachrichtigungen pünktlich halten?',
   'battery.askBody': 'Um Akku zu sparen, kann Android KnightLoader im Hintergrund anhalten, und Benachrichtigungen kommen dann zu spät. Such auf der nächsten Seite KnightLoader und schalte die Akku-Optimierung dafür aus.',

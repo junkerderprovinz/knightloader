@@ -774,7 +774,7 @@ export const fa: Dict = {
   'settings.batteryHint': 'Android برای صرفه‌جویی در باتری ممکن است KnightLoader را در پس‌زمینه متوقف کند و اعلان‌ها دیر برسند یا اصلاً نرسند. بهینه‌سازی باتری را برای KnightLoader خاموش کنید تا اعلان‌ها به‌موقع برسند.',
   'settings.batteryOpen': 'باز کردن تنظیمات باتری',
   'settings.vendor': 'قواعد پس‌زمینهٔ گوشی',
-  'settings.vendorHint': 'گوشی‌های Xiaomi، OnePlus، OPPO، vivo، Huawei، Samsung و Asus برنامه‌های پس‌زمینه را با قواعد خودشان متوقف می‌کنند. اجازه دهید KnightLoader در پس‌زمینه کار کند و خودش شروع شود، وگرنه اعلان‌ها بعد از مدتی قطع می‌شوند.',
+  'settings.vendorHint': 'گوشی‌های Xiaomi، OnePlus، OPPO، vivo، Huawei، Samsung و Asus برنامه‌های پس‌زمینه را با قواعد خودشان متوقف می‌کنند. اجازه دهید KnightLoader در پس‌زمینه کار کند و خودش شروع شود، وگرنه اعلان‌ها بعد از مدتی قطع می‌شوند. اگر به‌جای آن اطلاعات برنامه باز شد، این قانون همان‌جا در بخش مصرف باتری است.',
   'settings.vendorOpen': 'باز کردن تنظیمات گوشی',
   'battery.askTitle': 'اعلان‌ها به‌موقع برسند؟',
   'battery.askBody': 'Android برای صرفه‌جویی در باتری ممکن است KnightLoader را در پس‌زمینه متوقف کند و اعلان‌ها دیر برسند. در صفحه‌ی بعد KnightLoader را پیدا کنید و بهینه‌سازی باتری آن را خاموش کنید.',

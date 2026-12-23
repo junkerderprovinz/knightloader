@@ -774,7 +774,7 @@ export const hi: Dict = {
   'settings.batteryHint': 'बैटरी बचाने के लिए Android बैकग्राउंड में KnightLoader को रोक सकता है, और तब सूचनाएँ देर से आती हैं या आती ही नहीं। समय पर सूचनाओं के लिए KnightLoader का बैटरी ऑप्टिमाइज़ेशन बंद करें।',
   'settings.batteryOpen': 'बैटरी सेटिंग्स खोलें',
   'settings.vendor': 'फ़ोन के बैकग्राउंड नियम',
-  'settings.vendorHint': 'Xiaomi, OnePlus, OPPO, vivo, Huawei, Samsung और Asus फ़ोन अपने नियमों से बैकग्राउंड ऐप्स को रोक देते हैं। KnightLoader को बैकग्राउंड में चलने और अपने आप शुरू होने की अनुमति दें, नहीं तो कुछ समय बाद सूचनाएँ बंद हो जाएँगी।',
+  'settings.vendorHint': 'Xiaomi, OnePlus, OPPO, vivo, Huawei, Samsung और Asus फ़ोन अपने नियमों से बैकग्राउंड ऐप्स को रोक देते हैं। KnightLoader को बैकग्राउंड में चलने और अपने आप शुरू होने की अनुमति दें, नहीं तो कुछ समय बाद सूचनाएँ बंद हो जाएँगी। अगर इसकी जगह ऐप की जानकारी खुले, तो यह नियम वहाँ बैटरी के इस्तेमाल में मिलेगा।',
   'settings.vendorOpen': 'फ़ोन सेटिंग्स खोलें',
   'battery.askTitle': 'सूचनाएँ समय पर पाएँ?',
   'battery.askBody': 'बैटरी बचाने के लिए Android बैकग्राउंड में KnightLoader को रोक सकता है, और तब सूचनाएँ देर से आती हैं। अगली स्क्रीन पर KnightLoader ढूँढें और उसका बैटरी ऑप्टिमाइज़ेशन बंद करें।',

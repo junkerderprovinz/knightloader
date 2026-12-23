@@ -776,7 +776,7 @@ export const ca: Dict = {
   'settings.batteryHint': 'Per estalviar bateria, Android pot aturar KnightLoader en segon pla, i les notificacions arriben tard o no arriben. Desactiva l’optimització de la bateria per a KnightLoader perquè arribin a temps.',
   'settings.batteryOpen': 'Obre la configuració de bateria',
   'settings.vendor': 'Regles de segon pla del telèfon',
-  'settings.vendorHint': 'Els telèfons Xiaomi, OnePlus, OPPO, vivo, Huawei, Samsung i Asus aturen les apps en segon pla amb regles pròpies. Permet que KnightLoader funcioni en segon pla i s’iniciï sol, o les notificacions deixaran d’arribar al cap d’una estona.',
+  'settings.vendorHint': 'Els telèfons Xiaomi, OnePlus, OPPO, vivo, Huawei, Samsung i Asus aturen les apps en segon pla amb regles pròpies. Permet que KnightLoader funcioni en segon pla i s’iniciï sol, o les notificacions deixaran d’arribar al cap d’una estona. Si en lloc d’això s’obre la informació de l’aplicació, la regla és allà, a l’ús de la bateria.',
   'settings.vendorOpen': 'Obre la configuració del telèfon',
   'battery.askTitle': 'Vols rebre les notificacions a temps?',
   'battery.askBody': 'Per estalviar bateria, Android pot aturar KnightLoader en segon pla, i les notificacions arriben tard. A la pantalla següent, cerca KnightLoader i desactiva’n l’optimització de la bateria.',

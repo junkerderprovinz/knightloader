@@ -775,7 +775,7 @@ export const pl: Dict = {
   'settings.batteryHint': 'Aby oszczędzać baterię, Android może wstrzymać KnightLoadera w tle, a powiadomienia przychodzą wtedy z opóźnieniem albo wcale. Wyłącz optymalizację baterii dla KnightLoadera, żeby przychodziły na czas.',
   'settings.batteryOpen': 'Otwórz ustawienia baterii',
   'settings.vendor': 'Zasady telefonu dla aplikacji w tle',
-  'settings.vendorHint': 'Telefony Xiaomi, OnePlus, OPPO, vivo, Huawei, Samsung i Asus zatrzymują aplikacje w tle według własnych zasad. Pozwól KnightLoaderowi działać w tle i uruchamiać się samodzielnie, inaczej powiadomienia po pewnym czasie przestaną przychodzić.',
+  'settings.vendorHint': 'Telefony Xiaomi, OnePlus, OPPO, vivo, Huawei, Samsung i Asus zatrzymują aplikacje w tle według własnych zasad. Pozwól KnightLoaderowi działać w tle i uruchamiać się samodzielnie, inaczej powiadomienia po pewnym czasie przestaną przychodzić. Jeśli zamiast tego otworzą się informacje o aplikacji, reguła jest tam w sekcji zużycia baterii.',
   'settings.vendorOpen': 'Otwórz ustawienia telefonu',
   'battery.askTitle': 'Otrzymywać powiadomienia na czas?',
   'battery.askBody': 'Aby oszczędzać baterię, Android może wstrzymać KnightLoadera w tle, a powiadomienia przychodzą wtedy z opóźnieniem. Na następnym ekranie znajdź KnightLoadera i wyłącz dla niego optymalizację baterii.',

@@ -774,7 +774,7 @@ export const tr: Dict = {
   'settings.batteryHint': 'Pil tasarrufu için Android, KnightLoader’ı arka planda duraklatabilir; bildirimler o zaman geç gelir ya da hiç gelmez. Zamanında gelmeleri için KnightLoader’ın pil optimizasyonunu kapatın.',
   'settings.batteryOpen': 'Pil ayarlarını aç',
   'settings.vendor': 'Telefonun arka plan kuralları',
-  'settings.vendorHint': 'Xiaomi, OnePlus, OPPO, vivo, Huawei, Samsung ve Asus telefonları arka plandaki uygulamaları kendi kurallarıyla durdurur. KnightLoader’ın arka planda çalışmasına ve kendiliğinden başlamasına izin verin, yoksa bildirimler bir süre sonra kesilir.',
+  'settings.vendorHint': 'Xiaomi, OnePlus, OPPO, vivo, Huawei, Samsung ve Asus telefonları arka plandaki uygulamaları kendi kurallarıyla durdurur. KnightLoader’ın arka planda çalışmasına ve kendiliğinden başlamasına izin verin, yoksa bildirimler bir süre sonra kesilir. Bunun yerine uygulama bilgileri açılırsa kural orada, pil kullanımının altındadır.',
   'settings.vendorOpen': 'Telefon ayarlarını aç',
   'battery.askTitle': 'Bildirimler zamanında gelsin mi?',
   'battery.askBody': 'Pil tasarrufu için Android, KnightLoader’ı arka planda duraklatabilir; bildirimler o zaman geç gelir. Sonraki ekranda KnightLoader’ı bulun ve pil optimizasyonunu kapatın.',

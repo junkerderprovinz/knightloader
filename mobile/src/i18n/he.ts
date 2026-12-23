@@ -770,7 +770,7 @@ export const he: Dict = {
   'settings.batteryHint': 'כדי לחסוך בסוללה, Android עשוי להשהות את KnightLoader ברקע, וההתראות מגיעות אז באיחור או בכלל לא. כבה את אופטימיזציית הסוללה עבור KnightLoader כדי שיגיעו בזמן.',
   'settings.batteryOpen': 'פתיחת הגדרות הסוללה',
   'settings.vendor': 'כללי הרקע של הטלפון',
-  'settings.vendorHint': 'טלפונים של Xiaomi, OnePlus, OPPO, vivo, Huawei, Samsung ו-Asus עוצרים אפליקציות ברקע לפי כללים משלהם. אפשר ל-KnightLoader לפעול ברקע ולהתחיל מעצמו, אחרת ההתראות ייפסקו אחרי זמן מה.',
+  'settings.vendorHint': 'טלפונים של Xiaomi, OnePlus, OPPO, vivo, Huawei, Samsung ו-Asus עוצרים אפליקציות ברקע לפי כללים משלהם. אפשר ל-KnightLoader לפעול ברקע ולהתחיל מעצמו, אחרת ההתראות ייפסקו אחרי זמן מה. אם נפתחים במקום זאת פרטי האפליקציה, הכלל נמצא שם תחת שימוש בסוללה.',
   'settings.vendorOpen': 'פתיחת הגדרות הטלפון',
   'battery.askTitle': 'לקבל התראות בזמן?',
   'battery.askBody': 'כדי לחסוך בסוללה, Android עשוי להשהות את KnightLoader ברקע, וההתראות מגיעות אז באיחור. במסך הבא מצא את KnightLoader וכבה עבורו את אופטימיזציית הסוללה.',

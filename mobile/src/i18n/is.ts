@@ -775,7 +775,7 @@ export const is: Dict = {
   'settings.batteryHint': 'Til að spara rafhlöðu getur Android gert hlé á KnightLoader í bakgrunni og tilkynningar berast þá seint eða alls ekki. Slökktu á rafhlöðusparnaði fyrir KnightLoader svo þær berist á réttum tíma.',
   'settings.batteryOpen': 'Opna rafhlöðustillingar',
   'settings.vendor': 'Bakgrunnsreglur símans',
-  'settings.vendorHint': 'Símar frá Xiaomi, OnePlus, OPPO, vivo, Huawei, Samsung og Asus stöðva forrit í bakgrunni eftir eigin reglum. Leyfðu KnightLoader að keyra í bakgrunni og ræsa sig sjálft, annars hætta tilkynningarnar eftir smá stund.',
+  'settings.vendorHint': 'Símar frá Xiaomi, OnePlus, OPPO, vivo, Huawei, Samsung og Asus stöðva forrit í bakgrunni eftir eigin reglum. Leyfðu KnightLoader að keyra í bakgrunni og ræsa sig sjálft, annars hætta tilkynningarnar eftir smá stund. Ef forritsupplýsingarnar opnast í staðinn er reglan þar undir rafhlöðunotkun.',
   'settings.vendorOpen': 'Opna stillingar símans',
   'battery.askTitle': 'Fá tilkynningar á réttum tíma?',
   'battery.askBody': 'Til að spara rafhlöðu getur Android gert hlé á KnightLoader í bakgrunni og tilkynningar berast þá seint. Finndu KnightLoader á næsta skjá og slökktu á rafhlöðusparnaði fyrir það.',

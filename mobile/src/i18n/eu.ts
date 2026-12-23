@@ -777,7 +777,7 @@ export const eu: Dict = {
   'settings.batteryHint': 'Bateria aurrezteko, Android-ek KnightLoader pausatu dezake atzeko planoan, eta jakinarazpenak berandu iristen dira edo ez dira iristen. Desaktibatu KnightLoader-en bateriaren optimizazioa garaiz irits daitezen.',
   'settings.batteryOpen': 'Ireki bateriaren ezarpenak',
   'settings.vendor': 'Telefonoaren atzeko planoko arauak',
-  'settings.vendorHint': 'Xiaomi, OnePlus, OPPO, vivo, Huawei, Samsung eta Asus telefonoek atzeko planoko aplikazioak gelditzen dituzte beren arauen arabera. Utzi KnightLoader atzeko planoan exekutatzen eta bere kabuz abiarazten, bestela jakinarazpenak denbora baten buruan geldituko dira.',
+  'settings.vendorHint': 'Xiaomi, OnePlus, OPPO, vivo, Huawei, Samsung eta Asus telefonoek atzeko planoko aplikazioak gelditzen dituzte beren arauen arabera. Utzi KnightLoader atzeko planoan exekutatzen eta bere kabuz abiarazten, bestela jakinarazpenak denbora baten buruan geldituko dira. Horren ordez aplikazioaren informazioa irekitzen bada, araua han dago, bateriaren erabileran.',
   'settings.vendorOpen': 'Ireki telefonoaren ezarpenak',
   'battery.askTitle': 'Jakinarazpenak garaiz jaso?',
   'battery.askBody': 'Bateria aurrezteko, Android-ek KnightLoader pausatu dezake atzeko planoan, eta jakinarazpenak berandu iristen dira. Hurrengo pantailan, bilatu KnightLoader eta desaktibatu bere bateriaren optimizazioa.',

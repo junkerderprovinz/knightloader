@@ -775,7 +775,7 @@ export const sv: Dict = {
   'settings.batteryHint': 'För att spara batteri kan Android pausa KnightLoader i bakgrunden, och aviseringar kommer då sent eller inte alls. Stäng av batterioptimeringen för KnightLoader så att de kommer i tid.',
   'settings.batteryOpen': 'Öppna batteriinställningar',
   'settings.vendor': 'Telefonens bakgrundsregler',
-  'settings.vendorHint': 'Telefoner från Xiaomi, OnePlus, OPPO, vivo, Huawei, Samsung och Asus stoppar appar i bakgrunden enligt egna regler. Låt KnightLoader köras i bakgrunden och starta av sig själv, annars slutar aviseringarna komma efter ett tag.',
+  'settings.vendorHint': 'Telefoner från Xiaomi, OnePlus, OPPO, vivo, Huawei, Samsung och Asus stoppar appar i bakgrunden enligt egna regler. Låt KnightLoader köras i bakgrunden och starta av sig själv, annars slutar aviseringarna komma efter ett tag. Öppnas appinformationen i stället finns regeln där under batterianvändning.',
   'settings.vendorOpen': 'Öppna telefonens inställningar',
   'battery.askTitle': 'Få aviseringar i tid?',
   'battery.askBody': 'För att spara batteri kan Android pausa KnightLoader i bakgrunden, och aviseringar kommer då sent. Leta upp KnightLoader på nästa skärm och stäng av batterioptimeringen för den.',

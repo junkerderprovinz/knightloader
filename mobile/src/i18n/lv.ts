@@ -774,7 +774,7 @@ export const lv: Dict = {
   'settings.batteryHint': 'Lai taupītu akumulatoru, Android var apturēt KnightLoader fonā, un paziņojumi tad pienāk vēlu vai nepienāk nemaz. Izslēdz KnightLoader akumulatora optimizāciju, lai tie pienāktu laikā.',
   'settings.batteryOpen': 'Atvērt akumulatora iestatījumus',
   'settings.vendor': 'Tālruņa fona noteikumi',
-  'settings.vendorHint': 'Xiaomi, OnePlus, OPPO, vivo, Huawei, Samsung un Asus tālruņi aptur lietotnes fonā pēc saviem noteikumiem. Atļauj KnightLoader darboties fonā un palaisties pašam, citādi paziņojumi pēc laika beigs pienākt.',
+  'settings.vendorHint': 'Xiaomi, OnePlus, OPPO, vivo, Huawei, Samsung un Asus tālruņi aptur lietotnes fonā pēc saviem noteikumiem. Atļauj KnightLoader darboties fonā un palaisties pašam, citādi paziņojumi pēc laika beigs pienākt. Ja tā vietā atveras lietotnes informācija, noteikums ir tur pie akumulatora lietojuma.',
   'settings.vendorOpen': 'Atvērt tālruņa iestatījumus',
   'battery.askTitle': 'Saņemt paziņojumus laikā?',
   'battery.askBody': 'Lai taupītu akumulatoru, Android var apturēt KnightLoader fonā, un paziņojumi tad pienāk vēlu. Nākamajā ekrānā atrodi KnightLoader un izslēdz tam akumulatora optimizāciju.',

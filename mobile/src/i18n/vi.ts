@@ -774,7 +774,7 @@ export const vi: Dict = {
   'settings.batteryHint': 'Để tiết kiệm pin, Android có thể tạm dừng KnightLoader ở chế độ nền, và thông báo khi đó đến muộn hoặc không đến. Hãy tắt tối ưu hóa pin cho KnightLoader để thông báo đến đúng lúc.',
   'settings.batteryOpen': 'Mở cài đặt pin',
   'settings.vendor': 'Quy tắc chạy nền của điện thoại',
-  'settings.vendorHint': 'Điện thoại Xiaomi, OnePlus, OPPO, vivo, Huawei, Samsung và Asus dừng ứng dụng chạy nền theo quy tắc riêng. Hãy cho phép KnightLoader chạy nền và tự khởi động, nếu không thông báo sẽ ngừng sau một lúc.',
+  'settings.vendorHint': 'Điện thoại Xiaomi, OnePlus, OPPO, vivo, Huawei, Samsung và Asus dừng ứng dụng chạy nền theo quy tắc riêng. Hãy cho phép KnightLoader chạy nền và tự khởi động, nếu không thông báo sẽ ngừng sau một lúc. Nếu thay vào đó thông tin ứng dụng mở ra, quy tắc nằm ở đó trong phần mức sử dụng pin.',
   'settings.vendorOpen': 'Mở cài đặt điện thoại',
   'battery.askTitle': 'Nhận thông báo đúng lúc?',
   'battery.askBody': 'Để tiết kiệm pin, Android có thể tạm dừng KnightLoader ở chế độ nền, và thông báo khi đó đến muộn. Ở màn hình tiếp theo, hãy tìm KnightLoader và tắt tối ưu hóa pin cho nó.',

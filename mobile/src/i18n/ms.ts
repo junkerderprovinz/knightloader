@@ -777,7 +777,7 @@ export const ms: Dict = {
   'settings.batteryHint': 'Untuk menjimatkan bateri, Android mungkin menjeda KnightLoader di latar belakang, dan pemberitahuan kemudian tiba lewat atau tidak tiba langsung. Matikan pengoptimuman bateri untuk KnightLoader supaya ia tiba tepat pada masanya.',
   'settings.batteryOpen': 'Buka tetapan bateri',
   'settings.vendor': 'Peraturan latar belakang telefon',
-  'settings.vendorHint': 'Telefon Xiaomi, OnePlus, OPPO, vivo, Huawei, Samsung dan Asus menghentikan aplikasi di latar belakang dengan peraturannya sendiri. Benarkan KnightLoader berjalan di latar belakang dan bermula sendiri, jika tidak pemberitahuan akan berhenti selepas seketika.',
+  'settings.vendorHint': 'Telefon Xiaomi, OnePlus, OPPO, vivo, Huawei, Samsung dan Asus menghentikan aplikasi di latar belakang dengan peraturannya sendiri. Benarkan KnightLoader berjalan di latar belakang dan bermula sendiri, jika tidak pemberitahuan akan berhenti selepas seketika. Jika maklumat apl yang terbuka, peraturan itu ada di sana di bawah penggunaan bateri.',
   'settings.vendorOpen': 'Buka tetapan telefon',
   'battery.askTitle': 'Terima pemberitahuan tepat pada masanya?',
   'battery.askBody': 'Untuk menjimatkan bateri, Android mungkin menjeda KnightLoader di latar belakang, dan pemberitahuan kemudian tiba lewat. Pada skrin seterusnya, cari KnightLoader dan matikan pengoptimuman baterinya.',

@@ -774,7 +774,7 @@ export const hu: Dict = {
   'settings.batteryHint': 'Az akkumulátor kímélése érdekében az Android a háttérben szüneteltetheti a KnightLoadert, és az értesítések ilyenkor késve vagy egyáltalán nem érkeznek meg. Kapcsold ki a KnightLoader akkumulátor-optimalizálását, hogy időben megérkezzenek.',
   'settings.batteryOpen': 'Akkumulátor-beállítások megnyitása',
   'settings.vendor': 'A telefon háttérszabályai',
-  'settings.vendorHint': 'A Xiaomi, OnePlus, OPPO, vivo, Huawei, Samsung és Asus telefonok saját szabályaik szerint állítják le a háttérben futó appokat. Engedd, hogy a KnightLoader a háttérben fusson és magától elinduljon, különben az értesítések egy idő után elmaradnak.',
+  'settings.vendorHint': 'A Xiaomi, OnePlus, OPPO, vivo, Huawei, Samsung és Asus telefonok saját szabályaik szerint állítják le a háttérben futó appokat. Engedd, hogy a KnightLoader a háttérben fusson és magától elinduljon, különben az értesítések egy idő után elmaradnak. Ha helyette az alkalmazásinformáció nyílik meg, a szabály ott van, az akkumulátorhasználatnál.',
   'settings.vendorOpen': 'Telefonbeállítások megnyitása',
   'battery.askTitle': 'Időben érkezzenek az értesítések?',
   'battery.askBody': 'Az akkumulátor kímélése érdekében az Android a háttérben szüneteltetheti a KnightLoadert, és az értesítések ilyenkor késve érkeznek. A következő képernyőn keresd meg a KnightLoadert, és kapcsold ki az akkumulátor-optimalizálását.',

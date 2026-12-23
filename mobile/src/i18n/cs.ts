@@ -773,7 +773,7 @@ export const cs: Dict = {
   'settings.batteryHint': 'Kvůli úspoře baterie může Android KnightLoader na pozadí pozastavit a oznámení pak přijdou pozdě nebo vůbec. Vypněte pro KnightLoader optimalizaci baterie, aby chodila včas.',
   'settings.batteryOpen': 'Otevřít nastavení baterie',
   'settings.vendor': 'Pravidla telefonu pro pozadí',
-  'settings.vendorHint': 'Telefony Xiaomi, OnePlus, OPPO, vivo, Huawei, Samsung a Asus zastavují aplikace na pozadí podle vlastních pravidel. Povolte KnightLoaderu běžet na pozadí a spouštět se sám, jinak oznámení po čase přestanou chodit.',
+  'settings.vendorHint': 'Telefony Xiaomi, OnePlus, OPPO, vivo, Huawei, Samsung a Asus zastavují aplikace na pozadí podle vlastních pravidel. Povolte KnightLoaderu běžet na pozadí a spouštět se sám, jinak oznámení po čase přestanou chodit. Pokud se místo toho otevřou informace o aplikaci, najdeš pravidlo tam pod využitím baterie.',
   'settings.vendorOpen': 'Otevřít nastavení telefonu',
   'battery.askTitle': 'Dostávat oznámení včas?',
   'battery.askBody': 'Kvůli úspoře baterie může Android KnightLoader na pozadí pozastavit a oznámení pak přijdou pozdě. Na další obrazovce najděte KnightLoader a vypněte mu optimalizaci baterie.',

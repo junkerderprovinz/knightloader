@@ -780,7 +780,7 @@ export const en = {
   'settings.batteryHint': 'To save battery, Android may pause KnightLoader in the background, and notifications then arrive late or not at all. Turn battery optimisation off for KnightLoader to keep them on time.',
   'settings.batteryOpen': 'Open battery settings',
   'settings.vendor': 'Phone background rules',
-  'settings.vendorHint': 'Phones from Xiaomi, OnePlus, OPPO, vivo, Huawei, Samsung and Asus stop apps in the background by rules of their own. Allow KnightLoader to run in the background and to start by itself, or the notifications stop after a while.',
+  'settings.vendorHint': 'Phones from Xiaomi, OnePlus, OPPO, vivo, Huawei, Samsung and Asus stop apps in the background by rules of their own. Allow KnightLoader to run in the background and to start by itself, or the notifications stop after a while. If the app info opens instead, the rule is there under battery usage.',
   'settings.vendorOpen': 'Open phone settings',
   'battery.askTitle': 'Keep notifications on time?',
   'battery.askBody': 'To save battery, Android may pause KnightLoader in the background, and notifications then arrive late. On the next screen, find KnightLoader and turn battery optimisation off for it.',

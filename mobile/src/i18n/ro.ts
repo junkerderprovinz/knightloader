@@ -775,7 +775,7 @@ export const ro: Dict = {
   'settings.batteryHint': 'Ca să economisească bateria, Android poate pune KnightLoader pe pauză în fundal, iar notificările ajung atunci târziu sau deloc. Dezactivează optimizarea bateriei pentru KnightLoader ca să ajungă la timp.',
   'settings.batteryOpen': 'Deschide setările bateriei',
   'settings.vendor': 'Regulile telefonului pentru fundal',
-  'settings.vendorHint': 'Telefoanele Xiaomi, OnePlus, OPPO, vivo, Huawei, Samsung și Asus opresc aplicațiile din fundal după reguli proprii. Permite-i lui KnightLoader să ruleze în fundal și să pornească singur, altfel notificările se opresc după o vreme.',
+  'settings.vendorHint': 'Telefoanele Xiaomi, OnePlus, OPPO, vivo, Huawei, Samsung și Asus opresc aplicațiile din fundal după reguli proprii. Permite-i lui KnightLoader să ruleze în fundal și să pornească singur, altfel notificările se opresc după o vreme. Dacă se deschid în schimb informațiile aplicației, regula este acolo, la utilizarea bateriei.',
   'settings.vendorOpen': 'Deschide setările telefonului',
   'battery.askTitle': 'Notificări la timp?',
   'battery.askBody': 'Ca să economisească bateria, Android poate pune KnightLoader pe pauză în fundal, iar notificările ajung atunci târziu. Pe ecranul următor, caută KnightLoader și dezactivează-i optimizarea bateriei.',

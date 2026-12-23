@@ -774,7 +774,7 @@ export const hr: Dict = {
   'settings.batteryHint': 'Radi uštede baterije Android može pauzirati KnightLoader u pozadini, pa obavijesti stižu kasno ili uopće ne stižu. Isključi optimizaciju baterije za KnightLoader da stižu na vrijeme.',
   'settings.batteryOpen': 'Otvori postavke baterije',
   'settings.vendor': 'Pravila telefona za pozadinu',
-  'settings.vendorHint': 'Telefoni Xiaomi, OnePlus, OPPO, vivo, Huawei, Samsung i Asus zaustavljaju aplikacije u pozadini po vlastitim pravilima. Dopusti KnightLoaderu da radi u pozadini i sam se pokreće, inače obavijesti nakon nekog vremena prestaju.',
+  'settings.vendorHint': 'Telefoni Xiaomi, OnePlus, OPPO, vivo, Huawei, Samsung i Asus zaustavljaju aplikacije u pozadini po vlastitim pravilima. Dopusti KnightLoaderu da radi u pozadini i sam se pokreće, inače obavijesti nakon nekog vremena prestaju. Ako se umjesto toga otvore informacije o aplikaciji, pravilo je ondje pod potrošnjom baterije.',
   'settings.vendorOpen': 'Otvori postavke telefona',
   'battery.askTitle': 'Primati obavijesti na vrijeme?',
   'battery.askBody': 'Radi uštede baterije Android može pauzirati KnightLoader u pozadini, pa obavijesti stižu kasno. Na sljedećem zaslonu pronađi KnightLoader i isključi mu optimizaciju baterije.',

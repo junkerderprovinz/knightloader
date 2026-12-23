@@ -776,7 +776,7 @@ export const it: Dict = {
   'settings.batteryHint': 'Per risparmiare batteria, Android può mettere in pausa KnightLoader in background, e le notifiche arrivano in ritardo o non arrivano. Disattiva l’ottimizzazione della batteria per KnightLoader perché arrivino in tempo.',
   'settings.batteryOpen': 'Apri le impostazioni della batteria',
   'settings.vendor': 'Regole del telefono per il background',
-  'settings.vendorHint': 'I telefoni Xiaomi, OnePlus, OPPO, vivo, Huawei, Samsung e Asus fermano le app in background con regole proprie. Consenti a KnightLoader di funzionare in background e di avviarsi da solo, altrimenti le notifiche smettono di arrivare dopo un po’.',
+  'settings.vendorHint': 'I telefoni Xiaomi, OnePlus, OPPO, vivo, Huawei, Samsung e Asus fermano le app in background con regole proprie. Consenti a KnightLoader di funzionare in background e di avviarsi da solo, altrimenti le notifiche smettono di arrivare dopo un po’. Se invece si aprono le informazioni sull’app, la regola è lì, nell’utilizzo della batteria.',
   'settings.vendorOpen': 'Apri le impostazioni del telefono',
   'battery.askTitle': 'Ricevere le notifiche in tempo?',
   'battery.askBody': 'Per risparmiare batteria, Android può mettere in pausa KnightLoader in background, e le notifiche arrivano in ritardo. Nella schermata successiva cerca KnightLoader e disattiva la sua ottimizzazione della batteria.',

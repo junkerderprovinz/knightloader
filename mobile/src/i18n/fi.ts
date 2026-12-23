@@ -774,7 +774,7 @@ export const fi: Dict = {
   'settings.batteryHint': 'Säästääkseen akkua Android voi keskeyttää KnightLoaderin taustalla, ja ilmoitukset tulevat silloin myöhässä tai eivät ollenkaan. Poista akun optimointi KnightLoaderilta, niin ne tulevat ajallaan.',
   'settings.batteryOpen': 'Avaa akkuasetukset',
   'settings.vendor': 'Puhelimen taustasäännöt',
-  'settings.vendorHint': 'Xiaomi-, OnePlus-, OPPO-, vivo-, Huawei-, Samsung- ja Asus-puhelimet pysäyttävät taustalla olevia sovelluksia omien sääntöjensä mukaan. Salli KnightLoaderin toimia taustalla ja käynnistyä itsestään, muuten ilmoitukset loppuvat jonkin ajan päästä.',
+  'settings.vendorHint': 'Xiaomi-, OnePlus-, OPPO-, vivo-, Huawei-, Samsung- ja Asus-puhelimet pysäyttävät taustalla olevia sovelluksia omien sääntöjensä mukaan. Salli KnightLoaderin toimia taustalla ja käynnistyä itsestään, muuten ilmoitukset loppuvat jonkin ajan päästä. Jos sen sijaan avautuvat sovelluksen tiedot, sääntö on siellä akun käytön kohdalla.',
   'settings.vendorOpen': 'Avaa puhelimen asetukset',
   'battery.askTitle': 'Ilmoitukset ajallaan?',
   'battery.askBody': 'Säästääkseen akkua Android voi keskeyttää KnightLoaderin taustalla, ja ilmoitukset tulevat silloin myöhässä. Etsi seuraavalta näytöltä KnightLoader ja poista siltä akun optimointi.',

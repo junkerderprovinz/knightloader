@@ -774,7 +774,7 @@ export const sl: Dict = {
   'settings.batteryHint': 'Za varčevanje z baterijo lahko Android KnightLoader v ozadju zaustavi, obvestila pa nato prispejo pozno ali sploh ne. Izklopi optimizacijo baterije za KnightLoader, da bodo prihajala pravočasno.',
   'settings.batteryOpen': 'Odpri nastavitve baterije',
   'settings.vendor': 'Pravila telefona za ozadje',
-  'settings.vendorHint': 'Telefoni Xiaomi, OnePlus, OPPO, vivo, Huawei, Samsung in Asus ustavljajo aplikacije v ozadju po lastnih pravilih. Dovoli KnightLoaderju, da teče v ozadju in se zažene sam, sicer obvestila čez čas prenehajo.',
+  'settings.vendorHint': 'Telefoni Xiaomi, OnePlus, OPPO, vivo, Huawei, Samsung in Asus ustavljajo aplikacije v ozadju po lastnih pravilih. Dovoli KnightLoaderju, da teče v ozadju in se zažene sam, sicer obvestila čez čas prenehajo. Če se namesto tega odprejo podatki o aplikaciji, je pravilo tam pri porabi baterije.',
   'settings.vendorOpen': 'Odpri nastavitve telefona',
   'battery.askTitle': 'Želiš pravočasna obvestila?',
   'battery.askBody': 'Za varčevanje z baterijo lahko Android KnightLoader v ozadju zaustavi, obvestila pa nato prispejo pozno. Na naslednjem zaslonu poišči KnightLoader in mu izklopi optimizacijo baterije.',
