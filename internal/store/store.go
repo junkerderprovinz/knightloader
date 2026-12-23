@@ -8,6 +8,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"os"
 	"slices"
 	"strings"
 	"sync/atomic"
@@ -296,6 +297,7 @@ func Open(path string) (*Store, error) {
 		return nil, err
 	}
 	s.path = path
+	s.keepPrivate()
 	return s, nil
 }
 
@@ -326,7 +328,24 @@ func storeIn(db *sealeddb.DB) (*Store, error) {
 // Calls that come in meanwhile wait. It fails while a backup or a compaction
 // holds the connection for longer than ten seconds, and the database then
 // keeps its form until the next Reseal or Open.
-func (s *Store) Reseal(ctx context.Context) error { return s.db.Reseal(ctx, !sealed.On()) }
+func (s *Store) Reseal(ctx context.Context) error {
+	if err := s.db.Reseal(ctx, !sealed.On()); err != nil {
+		return err
+	}
+	s.keepPrivate()
+	return nil
+}
+
+// keepPrivate leaves the database files to the server's own account, since
+// the driver creates them for everybody the umask lets in. Some network shares
+// refuse to change permissions, and the database works there all the same.
+func (s *Store) keepPrivate() {
+	// The first read creates the files beside the database.
+	_, _ = s.SchemaVersion()
+	for _, suffix := range []string{"", "-wal", "-shm"} {
+		_ = os.Chmod(s.path+suffix, 0o600)
+	}
+}
 
 // tables are created on every open beside the numbered migrations and leave
 // PRAGMA user_version alone, so a build from before them still opens the

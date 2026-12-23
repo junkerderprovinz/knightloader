@@ -9,6 +9,7 @@ import (
 	"os"
 	"path/filepath"
 	"reflect"
+	"runtime"
 	"strings"
 	"testing"
 	"time"
@@ -325,4 +326,35 @@ func TestARestoredDatabaseTakesOverFromASealedOne(t *testing.T) {
 	if tasks, err := r.All(); err != nil || tasks[3].Password != "open sesame" {
 		t.Errorf("the task passwords did not come along: %v", err)
 	}
+}
+
+func TestOnlyTheServersAccountReadsTheDatabaseFiles(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("Windows has no permission bits")
+	}
+	path := filepath.Join(t.TempDir(), "knightloader.db")
+	sealWith(t, formKey(1), false)
+	s, err := Open(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer s.Close()
+	check := func(when string) {
+		t.Helper()
+		for _, suffix := range []string{"", "-wal", "-shm"} {
+			fi, err := os.Stat(path + suffix)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if mode := fi.Mode().Perm(); mode != 0o600 {
+				t.Errorf("%s: %s has mode %o, want 600", when, fi.Name(), mode)
+			}
+		}
+	}
+	check("after opening")
+	sealed.Use(formKey(1), true)
+	if err := s.Reseal(context.Background()); err != nil {
+		t.Fatal(err)
+	}
+	check("after encrypting")
 }
