@@ -5255,6 +5255,8 @@ div:has(> .kl-net-wide) {
   gap: 1rem;
   margin: 0;
 }
+/* As wide as the fields, also while busy, when a bubble wraps the button. */
+.glim-signin-form > .glim-tip-wrap > .glim-btn { width: 100%; }
 .glim-signin-form p { margin: 0; }
 .glim-signin-field {
   display: flex;
