@@ -23,7 +23,7 @@ const TONE: Record<ToastSeverity, ToastTone> = { success: 'ok', warn: 'info', fa
 
 // What stands under the password, the switch and the encryption. The accounts
 // card stays out, since KnightLoader has one account.
-const WAYS_IN: SignInTileCard[] = ['askPassword', 'twoFactor', 'passkeys', 'sessions', 'tokens', 'services'];
+const WAYS_IN: SignInTileCard[] = ['askPassword', 'twoFactor', 'passkeys', 'sessions', 'tokens'];
 
 // GlimStone's rows take the page's size, which is a step larger than a settings row.
 const TILE = 'glim-signin-tile [&_.glim-field-row]:text-body';
@@ -50,13 +50,17 @@ function Passwords() {
   const { t, lang } = useT();
   const { toast } = useToast();
   const [appKey, setAppKey] = useAppKey();
-  const via = useVia();
+  const access = useSignInAccess();
   // A test sign-in comes back here with what the sign-in service said.
   const [arrived] = useState(takeSignInCode);
   const text = useMemo(() => words(t, lang).tileText(addressPath(t)), [t, lang]);
   const notify = (message: string, severity: ToastSeverity) => toast(message, TONE[severity]);
 
-  if (appKey === undefined || via === undefined) return null;
+  if (appKey === undefined || access === undefined) return null;
+  const { via, hasServices } = access;
+  // The card shows only for a service that is set up, so that it can be turned
+  // off. KnightLoader does not offer to add the first one.
+  const waysIn: SignInTileCard[] = hasServices ? [...WAYS_IN, 'services'] : WAYS_IN;
 
   const tile = (cards: SignInTileCard[], hueStart: number, code?: typeof arrived) => (
     <SignInTile
@@ -89,7 +93,7 @@ function Passwords() {
         <AppPassword appKey={appKey} hueIndex={0} {...card} />
         {encryption(<Encryption appKey={appKey} hueIndex={1} {...card} />)}
         <WindowLock hue={2} passwordSet={appKey.password} />
-        {via !== 'open' && tile(['password', 'signIn', ...WAYS_IN], 3, arrived)}
+        {via !== 'open' && tile(['password', 'signIn', ...waysIn], 3, arrived)}
       </div>
     );
   }
@@ -98,25 +102,31 @@ function Passwords() {
       {!signedOff && tile(['password'], 0)}
       {via !== 'open' && <div data-new="sign-in-switch">{tile(['signIn'], 1)}</div>}
       {appKey && encryption(<Encryption appKey={appKey} hueIndex={2} signedOff={signedOff} {...card} />)}
-      {!signedOff && tile(WAYS_IN, 3, arrived)}
+      {!signedOff && tile(waysIn, 3, arrived)}
     </div>
   );
 }
 
-/** useVia is how this browser came in, read again after every change on the tile. Undefined until read. */
-function useVia(): SignInVia | null | undefined {
-  const [via, setVia] = useState<SignInVia | null>();
+/**
+ * useSignInAccess is how this browser came in and whether a sign-in service is
+ * set up, read again after every change on the tile. Undefined until read.
+ */
+function useSignInAccess(): { via: SignInVia | null; hasServices: boolean } | undefined {
+  const [access, setAccess] = useState<{ via: SignInVia | null; hasServices: boolean }>();
   useEffect(() => {
     let live = true;
-    const read = () => void signIn.me().then((r) => live && setVia(r.ok ? r.value.via : null));
-    read();
-    const stop = signIn.subscribe(read);
+    const read = async () => {
+      const [me, services] = await Promise.all([signIn.me(), signIn.services()]);
+      if (live) setAccess({ via: me.ok ? me.value.via : null, hasServices: services.ok && services.value.length > 0 });
+    };
+    void read();
+    const stop = signIn.subscribe(() => void read());
     return () => {
       live = false;
       stop();
     };
   }, []);
-  return via;
+  return access;
 }
 
 /**

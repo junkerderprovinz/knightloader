@@ -26,6 +26,7 @@ const KEY = { sealed: false, readable: true, codes: 0, ownPassword: false, passw
 
 let me: object;
 let key: object;
+let services: object[];
 let calls: { path: string; init?: RequestInit }[];
 
 function serve(access: object) {
@@ -37,6 +38,7 @@ function serve(access: object) {
     '/api/signin/v1/me': () => me,
     '/api/signin/v1/options': () => ({ open: true, owner: true, minPassword: 12, signedIn: false, passkeys: false, services: [] }),
     '/api/signin/v1/settings': () => ({ askPassword: true, signIn: true }),
+    '/api/signin/v1/methods/oidc': () => ({ services }),
     '/api/signin/v1/roles': () => ({ roles: ['admin'], serviceRole: 'admin' }),
   };
   vi.stubGlobal(
@@ -53,6 +55,7 @@ function serve(access: object) {
 beforeEach(() => {
   me = ME;
   key = KEY;
+  services = [];
   calls = [];
   host = document.createElement('div');
   document.body.append(host);
@@ -109,6 +112,20 @@ describe('Access', () => {
     expect(cards().slice(0, 4)).toEqual(['password', 'signIn', 'encryption', 'askPassword']);
     expect(cards()).not.toContain('accounts');
     expect(encryption().textContent).toContain('Everything is encrypted');
+  });
+
+  it('leaves the sign-in services out while none is set up', async () => {
+    me = { ...ME, via: 'password', password: true };
+    await render({ behindProxy: false });
+    expect(cards()).toContain('tokens');
+    expect(cards()).not.toContain('services');
+  });
+
+  it('shows a sign-in service that is set up, so it can be turned off or removed', async () => {
+    me = { ...ME, via: 'password', password: true };
+    services = [{ id: 's1', provider: 'pocketid', name: 'Pocket ID', issuer: 'https://id.example', on: true, tested: true, role: 'admin' }];
+    await render({ behindProxy: false });
+    expect(host.querySelector('[data-signin-card="services"]')?.textContent).toContain('Pocket ID');
   });
 
   it('leaves only the switch and the encryption while the sign-in is off', async () => {
