@@ -378,6 +378,12 @@ until somebody puts it in. Anything off the list answers 403 with the code
 `ownLoginNeeded`, which the web interface and the app turn into "sign in on
 that instance's own web interface"; a path no route serves answers 404.
 
+Opening an approved instance in a window goes further than that list. The
+window shows its whole interface, the settings included, and changes them as you
+would at its own address. Its sign-in, the fortress, pairing, backups, restarts
+and updates stay closed there. Approve an instance only if you trust it that
+far.
+
 Some things stay with the instance's owner even on the allowed routes. A
 member picks a download folder only inside the download folder or a
 category's folder, removes rows but erases the files behind them only from an
