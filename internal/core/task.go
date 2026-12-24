@@ -259,6 +259,9 @@ type Update struct {
 	// Retry, when set on an error, asks for another attempt after the delay
 	// instead of settling the task.
 	Retry time.Duration
+	// KeepAddress says that a new address was already asked for on account of
+	// this limit, so another reconnect would only cut the line again.
+	KeepAddress bool
 	// Final says on an error that another try would only repeat it and cost
 	// something each time, such as an answered captcha that led nowhere.
 	Final bool

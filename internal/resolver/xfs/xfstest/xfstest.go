@@ -105,6 +105,7 @@ type Server struct {
 	sessions     map[string]string
 	waits        []int
 	lateWaits    []int
+	refusal      string
 	countdown    int
 	captcha      string
 	loginCaptcha bool
@@ -167,6 +168,14 @@ func (s *Server) WaitAfterCaptcha(seconds ...int) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	s.lateWaits = append(s.lateWaits, seconds...)
+}
+
+// Refuse makes every free page say why and hold no form, as on a site that
+// turns an address away. "" lets it in again.
+func (s *Server) Refuse(why string) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.refusal = why
 }
 
 // Countdown puts a countdown of seconds on the second form.
@@ -451,6 +460,9 @@ func (s *Server) file(w http.ResponseWriter, r *http.Request) {
 		s.post(w, r, f, data, s.premiumCode)
 	case f.PremiumOnly:
 		s.render(w, "premium.html", data)
+	case s.refusal != "":
+		data["Notice"] = s.refusal
+		s.render(w, "notice.html", data)
 	case r.Method == http.MethodGet && len(s.waits) > 0:
 		n := s.waits[0]
 		s.waits = s.waits[1:]

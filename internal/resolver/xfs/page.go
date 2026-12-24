@@ -82,10 +82,12 @@ type page struct {
 	premiumOnly bool
 	traffic     bool
 	wait        time.Duration
-	countdown   time.Duration
-	signedIn    bool
-	link        string
-	forms       []Form
+	// day is set when wait stands for a used-up daily limit.
+	day       bool
+	countdown time.Duration
+	signedIn  bool
+	link      string
+	forms     []Form
 }
 
 func readPage(body string, p Patterns) page {
@@ -110,7 +112,7 @@ func readPage(body string, p Patterns) page {
 		// The error's markup can stand between the figures.
 		pg.wait = parseSpan(m[1])
 	} else if match(p.DailyLimit, notice(body)) != nil {
-		pg.wait = DayWait
+		pg.wait, pg.day = DayWait, true
 	} else if match(p.Limit, body) != nil {
 		pg.wait = LimitWait
 	}

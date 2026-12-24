@@ -60,6 +60,8 @@ var (
 // WaitError is the site asking for a pause before the free download.
 type WaitError struct {
 	Wait time.Duration
+	// Day is set for a used-up daily limit, whose end no page names.
+	Day bool
 }
 
 func (e *WaitError) Error() string {
@@ -463,7 +465,7 @@ func (p page) hold(signedIn bool) error {
 	case p.traffic && signedIn:
 		return ErrTraffic
 	case p.wait > 0:
-		return &WaitError{Wait: p.wait}
+		return &WaitError{Wait: p.wait, Day: p.day}
 	}
 	return nil
 }

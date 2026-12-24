@@ -7,6 +7,8 @@ import (
 	"io/fs"
 	"net/http"
 	"net/http/httptest"
+	"slices"
+	"sync"
 	"testing"
 	"testing/fstest"
 	"time"
@@ -99,6 +101,133 @@ func TestAUsedUpDailyLimitPutsEveryFileOffForADayWithoutAnotherCaptcha(t *testin
 	}
 	if len(captchas) != 1 {
 		t.Errorf("%d captchas asked, want the first file's alone", len(captchas))
+	}
+}
+
+const usedUp = "You've reached your daily bandwidth limit of 5 GB."
+
+// limited is a backend on a server of two files, with a clock the test moves.
+type limited struct {
+	*xfs.Backend
+	srv      *xfstest.Server
+	links    map[string]string
+	updates  chan core.Update
+	mu       sync.Mutex
+	passed   time.Duration
+	captchas []string
+}
+
+func newLimited(t *testing.T, onCaptcha func(*xfstest.Server)) *limited {
+	l := &limited{srv: xfstest.New(t, Site.Host, nil), updates: make(chan core.Update, 64)}
+	l.srv.Captcha(xfstest.Turnstile)
+	l.links = map[string]string{
+		"t1": l.srv.Add("3k8vq2zt5mna", xfstest.File{Name: "a.bin", Body: make([]byte, 1024)}),
+		"t2": l.srv.Add("7p4wn9xc2hfd", xfstest.File{Name: "b.bin", Body: make([]byte, 1024)}),
+	}
+	l.Backend = xfs.NewBackend(xfs.NewClient(Site, l.srv.URL, l.srv.Client()), nil, func(_ string, u core.Update) { l.updates <- u })
+	l.Sleep = func(ctx context.Context, _ time.Duration) error { return ctx.Err() }
+	start := time.Now()
+	l.Now = func() time.Time {
+		l.mu.Lock()
+		defer l.mu.Unlock()
+		return start.Add(l.passed)
+	}
+	l.Solve = func(_ context.Context, id string, _ xfs.Captcha) (string, error) {
+		l.mu.Lock()
+		l.captchas = append(l.captchas, id)
+		l.mu.Unlock()
+		if onCaptcha == nil {
+			return "", errors.New("nobody answers")
+		}
+		onCaptcha(l.srv)
+		return xfstest.Token, nil
+	}
+	return l
+}
+
+// both starts the two files together and returns how each go ended.
+func (l *limited) both(t *testing.T) []core.Update {
+	for id, link := range l.links {
+		l.Download(id, link, nil, 1)
+	}
+	return []core.Update{awaitFailure(t, l.updates), awaitFailure(t, l.updates)}
+}
+
+func (l *limited) pass(d time.Duration) {
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	l.passed += d
+}
+
+func looksAgain(u core.Update) bool {
+	return u.Reason == core.ReasonLimit && !u.Final && u.Retry > 0 && u.Retry <= 30*time.Minute
+}
+
+func TestADailyLimitTheFilePageShowsIsLookedAtAgainWithOneFileWithinHalfAnHour(t *testing.T) {
+	l := newLimited(t, nil)
+	l.srv.Refuse(usedUp)
+
+	l.Download("t1", l.links["t1"], nil, 1)
+	if u := awaitFailure(t, l.updates); !looksAgain(u) || u.KeepAddress {
+		t.Errorf("the first file ended with %+v, want another look within half an hour and a new address welcome", u)
+	}
+	for round := range 3 {
+		l.pass(31 * time.Minute)
+		seen := len(l.srv.Requests())
+		for _, u := range l.both(t) {
+			if !looksAgain(u) || !u.KeepAddress {
+				t.Errorf("round %d ended with %+v, want another look within half an hour on the same address", round, u)
+			}
+		}
+		if n := len(l.srv.Requests()) - seen; n != 1 {
+			t.Errorf("round %d took %d requests, want one", round, n)
+		}
+	}
+	if len(l.captchas) != 0 {
+		t.Errorf("captchas asked for %v, want none", l.captchas)
+	}
+}
+
+func TestEveryFileGoesOnOnceTheFilePageNoLongerShowsTheDailyLimit(t *testing.T) {
+	l := newLimited(t, nil)
+	l.srv.Refuse(usedUp)
+	l.both(t)
+
+	l.srv.Refuse("")
+	l.pass(31 * time.Minute)
+	l.both(t)
+
+	slices.Sort(l.captchas)
+	if !slices.Equal(l.captchas, []string{"t1", "t2"}) {
+		t.Errorf("captchas asked for %v, want both files on their way", l.captchas)
+	}
+}
+
+func TestADailyLimitReachedAnewWelcomesANewAddressAgain(t *testing.T) {
+	l := newLimited(t, nil)
+	try := func(refusal string) core.Update {
+		l.srv.Refuse(refusal)
+		l.pass(31 * time.Minute)
+		l.Download("t1", l.links["t1"], nil, 1)
+		return awaitFailure(t, l.updates)
+	}
+	try(usedUp)
+	try("")
+
+	if u := try(usedUp); !looksAgain(u) || u.KeepAddress {
+		t.Errorf("ended with %+v, want another look and a new address welcome", u)
+	}
+}
+
+func TestADailyLimitMetAfterACaptchaIsLookedAtAgainIfTheFilePageShowsItToo(t *testing.T) {
+	l := newLimited(t, func(srv *xfstest.Server) { srv.Refuse(usedUp) })
+
+	l.Download("t1", l.links["t1"], nil, 1)
+	if u := awaitFailure(t, l.updates); !looksAgain(u) {
+		t.Errorf("ended with %+v, want another look within half an hour", u)
+	}
+	if len(l.captchas) != 1 {
+		t.Errorf("%d captchas asked, want one", len(l.captchas))
 	}
 }
 

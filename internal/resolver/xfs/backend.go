@@ -378,12 +378,17 @@ func (b *Backend) run(ctx context.Context, taskID, link string, _ int) {
 	for {
 		direct, terms, err := b.unlock(ctx, taskID, link, premium, func(d time.Duration) error { return b.wait(ctx, taskID, d) })
 		var w *WaitError
+		var limit *limitError
 		switch {
 		case ctx.Err() != nil:
 			// Pause and Remove set the task's state themselves.
 			return
 		case err == nil:
 			b.handOn(ctx, taskID, link, direct, terms)
+			return
+		case errors.As(err, &limit):
+			b.onUpdate(taskID, core.Update{Status: core.StatusError, Err: b.site.Name + ": " + err.Error(), Reason: core.ReasonLimit,
+				Retry: max(limit.wait, time.Second), KeepAddress: limit.known})
 			return
 		case errors.As(err, &w) && w.Wait > maxHeld:
 			b.onUpdate(taskID, core.Update{Status: core.StatusError, Err: b.site.Name + ": " + err.Error(), Reason: core.ReasonLimit, Retry: w.Wait})
@@ -484,7 +489,7 @@ var errTooManySteps = errors.New("the site kept answering with another form and 
 
 // unlockFree returns the page that hands out the download link.
 func (b *Backend) unlockFree(ctx context.Context, taskID, link string, countdown func(time.Duration) error) (*Page, error) {
-	p, err := b.open(ctx, taskID, b.client.NewSession(), link)
+	p, err := b.openFree(ctx, taskID, link)
 	for step := 0; err == nil; step++ {
 		if p.Direct != "" {
 			return p, nil
@@ -498,6 +503,12 @@ func (b *Backend) unlockFree(ctx context.Context, taskID, link string, countdown
 			p, err = p.Send(ctx, Input{Password: b.password(taskID), Answer: answer})
 			var w *WaitError
 			if solved && errors.As(err, &w) {
+				if w.Day {
+					var limit *limitError
+					if _, again := b.openFree(ctx, taskID, link); errors.As(again, &limit) {
+						return nil, limit
+					}
+				}
 				b.pause.start(b.Now().Add(w.Wait))
 			}
 		}

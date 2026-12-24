@@ -1886,7 +1886,7 @@ func (a *App) onUpdate(id string, u core.Update) {
 	// allowance known to be an account's is left out. Never while the queue is
 	// halted, and never for a download the hoster saw coming from a proxy or
 	// the VPN, whose address a reconnect does not change.
-	limitHit := (u.Retry > 0 || t.Reason == core.ReasonLimit) && t.ErrorCode != core.CodeQuotaUsed
+	limitHit := (u.Retry > 0 || t.Reason == core.ReasonLimit) && t.ErrorCode != core.CodeQuotaUsed && !u.KeepAddress
 	// A proxy the hoster refused is passed over for that host while another
 	// connection may carry it (see proxycfg.Picker.Pick).
 	if u.Status == core.StatusError && t.ErrorCode == core.CodeAccessDenied {

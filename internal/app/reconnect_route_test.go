@@ -108,6 +108,21 @@ func TestAFileWaitingForTheAccountsTrafficDoesNotReconnectTheRouter(t *testing.T
 	}
 }
 
+func TestALimitAlreadyMetOnThisAddressDoesNotReconnectTheRouterAgain(t *testing.T) {
+	a, runs := reconnectCountingApp(t)
+	runningOn(a, "t1", plainHost, simpleResolverID)
+
+	a.onUpdate("t1", core.Update{
+		Status: core.StatusError, Err: "the daily limit is used up",
+		Reason: core.ReasonLimit, Retry: 25 * time.Minute, KeepAddress: true,
+	})
+
+	time.Sleep(200 * time.Millisecond)
+	if runs.Load() > 0 {
+		t.Error("router reconnected for a limit it was already reconnected for")
+	}
+}
+
 // newAddress answers every address check with an address of its own.
 type newAddress struct{ last atomic.Int32 }
 
