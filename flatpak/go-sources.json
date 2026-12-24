@@ -715,17 +715,17 @@
     },
     {
         "type": "file",
-        "url": "https://proxy.golang.org/github.com/junkerderprovinz/parleyport/@v/v1.6.2.mod",
+        "url": "https://proxy.golang.org/github.com/junkerderprovinz/parleyport/@v/v1.6.3.mod",
         "sha256": "563f0226b46fcf7cab988c9f715d7424325d52c0810859679ac8685c37eb1775",
         "dest": "gomod/github.com/junkerderprovinz/parleyport/@v",
-        "dest-filename": "v1.6.2.mod"
+        "dest-filename": "v1.6.3.mod"
     },
     {
         "type": "file",
-        "url": "https://proxy.golang.org/github.com/junkerderprovinz/parleyport/@v/v1.6.2.zip",
-        "sha256": "869b63a767179b1d950fa878481627a04dba6492a9991a223f1b565c8e7fa8cc",
+        "url": "https://proxy.golang.org/github.com/junkerderprovinz/parleyport/@v/v1.6.3.zip",
+        "sha256": "fb7c70e1d70e477630ce02b2479072a98ba13e6e6bc9b647bbe06744b7b86975",
         "dest": "gomod/github.com/junkerderprovinz/parleyport/@v",
-        "dest-filename": "v1.6.2.zip"
+        "dest-filename": "v1.6.3.zip"
     },
     {
         "type": "file",
