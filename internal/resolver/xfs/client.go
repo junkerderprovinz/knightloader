@@ -63,7 +63,7 @@ type WaitError struct {
 }
 
 func (e *WaitError) Error() string {
-	return fmt.Sprintf("this address has to wait %s before its next free download", e.Wait)
+	return fmt.Sprintf("this address has to wait %s before its next free download", hoster.Span(e.Wait))
 }
 
 // Client reads a site's pages and sends their forms.

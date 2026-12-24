@@ -7,6 +7,7 @@ import (
 	"os"
 	"slices"
 	"strings"
+	"sync/atomic"
 	"testing"
 	"time"
 
@@ -241,6 +242,32 @@ func TestADdownloadWaitKeepsTheTaskRunningAndIsNoStall(t *testing.T) {
 	if task.Status != core.StatusRunning || task.Error != "" {
 		t.Errorf("status %q, error %q; want it running without a failure", task.Status, task.Error)
 	}
+}
+
+func TestAFreeDownloadToldToWaitADayFreesItsPlaceAndAsksAgainWhenRestartedByHand(t *testing.T) {
+	srv := xfstest.New(t, katfile.Site.Host, nil)
+	srv.Captcha(xfstest.Turnstile)
+	srv.WaitAfterCaptcha(86400, 86400)
+	a := newCrawlApp(t, false)
+	b := useXFS(a, katfile.Site, srv.URL, srv.Client())
+	var asked atomic.Int32
+	b.Solve = func(context.Context, string, xfs.Captcha) (string, error) {
+		asked.Add(1)
+		return xfstest.Token, nil
+	}
+	id := a.AddLinks([]string{srv.Add("k3m9x2p7q1ab", xfstest.File{Name: "a.bin", Body: make([]byte, 1024)})}, "")[0].ID
+	t.Cleanup(func() { a.RemoveTasks([]string{id}, true) })
+	putOff := func() bool {
+		a.mu.Lock()
+		defer a.mu.Unlock()
+		task := a.tasks[id]
+		return task.Status == core.StatusError && !a.active[id] && time.Until(task.NextTry) > 23*time.Hour
+	}
+
+	a.ConfirmTasks([]string{id}, confirm.Config{}, confirm.TriggerManual)
+	waitFor(t, "the download put off for a day", putOff)
+	a.RestartTasks([]string{id})
+	waitFor(t, "a second captcha after the restart", func() bool { return asked.Load() == 2 && putOff() })
 }
 
 func TestAKatFileLoginIsSignedInByKnightLoaderAndRanksItsLinksAboveDebrid(t *testing.T) {

@@ -1851,6 +1851,11 @@ func (a *App) onUpdate(id string, u core.Update) {
 				retryIn = volumeRecheck
 			}
 			t.NextTry = time.Now().Add(retryIn)
+		case t.Reason == core.ReasonLimit && u.Retry > 0:
+			// The host named the wait, so sitting it out is no failed try.
+			t.MaxTries = 0
+			retryIn = u.Retry
+			t.NextTry = time.Now().Add(retryIn)
 		case t.Retries < plan.Tries:
 			t.Retries++
 			// Recorded here, the only place the merged plan is known.

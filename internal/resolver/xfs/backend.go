@@ -366,6 +366,10 @@ func (b *Backend) learnAccount(change func(*Account)) {
 	b.learn(nil, &acct)
 }
 
+// maxHeld is the longest wait a download sits out in its place. After a longer
+// one the queue starts it again, and other downloads run meanwhile.
+const maxHeld = 3 * time.Hour
+
 // run is one go at a download, with the connections the site allows rather
 // than those the task asks for.
 func (b *Backend) run(ctx context.Context, taskID, link string, _ int) {
@@ -380,6 +384,9 @@ func (b *Backend) run(ctx context.Context, taskID, link string, _ int) {
 			return
 		case err == nil:
 			b.handOn(ctx, taskID, link, direct, terms)
+			return
+		case errors.As(err, &w) && w.Wait > maxHeld:
+			b.onUpdate(taskID, core.Update{Status: core.StatusError, Err: b.site.Name + ": " + err.Error(), Reason: core.ReasonLimit, Retry: w.Wait})
 			return
 		case errors.As(err, &w):
 			if b.wait(ctx, taskID, w.Wait) != nil {

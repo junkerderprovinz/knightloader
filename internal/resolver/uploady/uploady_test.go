@@ -8,8 +8,10 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"testing"
+	"testing/fstest"
 	"time"
 
+	"github.com/junkerderprovinz/knightloader/internal/core"
 	"github.com/junkerderprovinz/knightloader/internal/resolver/xfs"
 	"github.com/junkerderprovinz/knightloader/internal/resolver/xfs/xfstest"
 )
@@ -70,6 +72,46 @@ func TestAnAddressThatDownloadedTooRecentlyWaitsAsLongAsTheSiteSays(t *testing.T
 		var w *xfs.WaitError
 		if !errors.As(err, &w) || w.Wait != c.want {
 			t.Errorf("%q: Open = %v, want a wait of %s", c.says, err, c.want)
+		}
+	}
+}
+
+func TestAUsedUpDailyLimitPutsEveryFileOffForADayWithoutAnotherCaptcha(t *testing.T) {
+	const limit = `<html><body><div class="dp-note is-err"><b>Oops!</b> You&#39;ve reached your daily bandwidth limit of <b>5 GB</b>. ` +
+		`Upgrade to Premium for more bandwidth and faster downloads.</div></body></html>`
+	srv := xfstest.New(t, Site.Host, fstest.MapFS{"link.html": {Data: []byte(limit)}})
+	srv.Captcha(xfstest.Turnstile)
+	updates := make(chan core.Update, 64)
+	b := xfs.NewBackend(xfs.NewClient(Site, srv.URL, srv.Client()), nil, func(_ string, u core.Update) { updates <- u })
+	b.Sleep = func(ctx context.Context, _ time.Duration) error { return ctx.Err() }
+	captchas := make(chan string, 8)
+	b.Solve = func(_ context.Context, id string, _ xfs.Captcha) (string, error) {
+		captchas <- id
+		return xfstest.Token, nil
+	}
+
+	for id, file := range map[string]string{"t1": "3k8vq2zt5mna", "t2": "7p4wn9xc2hfd"} {
+		b.Download(id, srv.Add(file, xfstest.File{Name: file + ".bin", Body: make([]byte, 1024)}), nil, 1)
+		u := awaitFailure(t, updates)
+		if u.Reason != core.ReasonLimit || u.Final || u.Retry <= 23*time.Hour || u.Retry > 24*time.Hour {
+			t.Errorf("%s ended with %+v, want another try in a day", id, u)
+		}
+	}
+	if len(captchas) != 1 {
+		t.Errorf("%d captchas asked, want the first file's alone", len(captchas))
+	}
+}
+
+func awaitFailure(t *testing.T, updates <-chan core.Update) core.Update {
+	t.Helper()
+	for {
+		select {
+		case u := <-updates:
+			if u.Status == core.StatusError {
+				return u
+			}
+		case <-time.After(10 * time.Second):
+			t.Fatal("the download never ended")
 		}
 	}
 }

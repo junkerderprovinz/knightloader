@@ -19,6 +19,7 @@ import (
 	"github.com/junkerderprovinz/knightloader/internal/confirm"
 	"github.com/junkerderprovinz/knightloader/internal/core"
 	"github.com/junkerderprovinz/knightloader/internal/dedupe"
+	"github.com/junkerderprovinz/knightloader/internal/resolver/xfs"
 	"github.com/junkerderprovinz/knightloader/internal/rules"
 	"github.com/junkerderprovinz/knightloader/internal/schedule"
 )
@@ -330,6 +331,8 @@ func (a *App) RestartTasksIn(ids []string, reasons []core.Reason) (left []string
 		// taken does the same for a path another row records, which a file
 		// deleted by hand freed for the next download of the name.
 		taken bool
+		// early marks a task restarted before its wait was over.
+		early bool
 	}
 	var targets []reset
 	var transferring []string
@@ -345,7 +348,7 @@ func (a *App) RestartTasksIn(ids []string, reasons []core.Reason) (left []string
 		}
 		if restartable && (all || want[id]) {
 			carry := t.Status == core.StatusError && a.carriesOnLocked(t)
-			targets = append(targets, reset{id, a.backendFor(t.Resolver), carry, a.movedFiles[id], a.usedByOtherLocked(id, t.File)})
+			targets = append(targets, reset{id, a.backendFor(t.Resolver), carry, a.movedFiles[id], a.usedByOtherLocked(id, t.File), time.Now().Before(t.NextTry)})
 			delete(a.movedFiles, id)
 			if t.Status == core.StatusExtracting {
 				unpacks = append(unpacks, a.cancelUnpackLocked(id)...)
@@ -395,6 +398,10 @@ func (a *App) RestartTasksIn(ids []string, reasons []core.Reason) (left []string
 
 	// Clear any leftover backend state before re-queuing.
 	for _, r := range targets {
+		// Whoever restarts by hand wants the site asked again.
+		if b, ok := r.be.(*xfs.Backend); ok && r.early {
+			b.ForgetPause()
+		}
 		if !r.carry {
 			r.be.Remove(r.id, !r.moved && !r.taken)
 		}

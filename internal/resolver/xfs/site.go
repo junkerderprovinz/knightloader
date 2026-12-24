@@ -125,6 +125,9 @@ type Patterns struct {
 	// Limit matches a page that says the address has used up its free
 	// downloads without saying for how long, which is sat out for LimitWait.
 	Limit *regexp.Regexp
+	// DailyLimit matches the error of a page that says the address has used
+	// up its free traffic for the day, which is sat out for DayWait.
+	DailyLimit *regexp.Regexp
 	// Traffic matches a premium login whose traffic is used up.
 	Traffic *regexp.Regexp
 	// Countdown finds the seconds a form wants before it goes in.
@@ -201,6 +204,7 @@ func (p Patterns) with(base Patterns) Patterns {
 		WaitSeconds:   pick(p.WaitSeconds, base.WaitSeconds),
 		WaitText:      pick(p.WaitText, base.WaitText),
 		Limit:         pick(p.Limit, base.Limit),
+		DailyLimit:    pick(p.DailyLimit, base.DailyLimit),
 		Traffic:       pick(p.Traffic, base.Traffic),
 		Countdown:     list(p.Countdown, base.Countdown),
 		Link:          list(p.Link, base.Link),

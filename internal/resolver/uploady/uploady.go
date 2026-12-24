@@ -28,7 +28,8 @@ var Site = &xfs.Site{
 		Size: slices.Concat([]*regexp.Regexp{
 			regexp.MustCompile(`id="fsize"[^>]*>\s*([\d.,]+)\s*([KMGT]?B)\s*<`),
 		}, xfs.Classic.Size),
-		WaitText: regexp.MustCompile(`(?i)(?:Delay between downloads must not be less than|you must wait) ((?:(?:and )?\d+ [a-z]+(?: ?, ?| |$))+)`),
+		WaitText:   regexp.MustCompile(`(?i)(?:Delay between downloads must not be less than|you must wait) ((?:(?:and )?\d+ [a-z]+(?: ?, ?| |$))+)`),
+		DailyLimit: regexp.MustCompile(`(?i)reached your daily bandwidth limit`),
 		// The page with the link keeps an emptied second form.
 		Handout: []*regexp.Regexp{
 			regexp.MustCompile(`<a\b[^<>]*\bhref="(https?://[^"]+)"[^<>]*\bid="downloadbtn"`),

@@ -109,6 +109,8 @@ func readPage(body string, p Patterns) page {
 	} else if m := match(p.WaitText, notice(body)); m != nil {
 		// The error's markup can stand between the figures.
 		pg.wait = parseSpan(m[1])
+	} else if match(p.DailyLimit, notice(body)) != nil {
+		pg.wait = DayWait
 	} else if match(p.Limit, body) != nil {
 		pg.wait = LimitWait
 	}
@@ -301,6 +303,11 @@ func match(p *regexp.Regexp, body string) []string {
 // LimitWait is how long a free download waits once the page says the
 // address has used up its free downloads without saying for how long.
 const LimitWait = time.Hour
+
+// DayWait is how long a free download waits once the page says the address
+// has used up its free traffic for the day. No page says when the day ends,
+// and asking earlier can cost a captcha for nothing.
+const DayWait = 24 * time.Hour
 
 // ParseSize reads a size as the script writes it. Its units are binary,
 // whatever their names say, and a figure without one is in bytes.
