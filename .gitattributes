@@ -1,3 +1,9 @@
 * text=auto eol=lf
 internal/mediatools/testdata/** -text
 mobile/testdata/*.age -text
+
+# Linguist counts bytes, and the translation tables would outweigh the Go code.
+web/src/lib/locales/??.ts linguist-detectable=false
+mobile/src/i18n/??.ts linguist-detectable=false
+extension/src/i18n.js linguist-detectable=false
+extension/src/i18n-video.js linguist-detectable=false
