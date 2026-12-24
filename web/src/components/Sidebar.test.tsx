@@ -28,11 +28,13 @@ const staged = Array.from({ length: 12 }, (_, i) => ({
 }));
 
 let passwordSet = false;
+let signInOn = true;
 let root: Root;
 let host: HTMLDivElement;
 
 beforeEach(() => {
   passwordSet = false;
+  signInOn = true;
   // A desktop width, where the rail stands at the side.
   vi.stubGlobal('matchMedia', () => ({ matches: false, addEventListener() {}, removeEventListener() {} }));
   vi.stubGlobal(
@@ -50,6 +52,7 @@ beforeEach(() => {
       if (url === '/api/settings') return reply({ sidebarLabels: 'glyph' });
       if (url.startsWith('/api/uistate')) return reply({});
       if (url.endsWith('/api/signin/v1/options')) return reply({ open: !passwordSet, signedIn: passwordSet });
+      if (url.endsWith('/api/signin/v1/settings')) return reply({ askPassword: true, signIn: signInOn });
       return reply([]);
     }),
   );
@@ -92,4 +95,14 @@ it('offers to sign out as soon as the first password is set', async () => {
   passwordSet = true;
   await act(async () => void (await signIn.setPassword({ next: 'a long enough one' })));
   await vi.waitFor(() => expect(signOut()).not.toBeNull());
+});
+
+it('offers to sign out only while the sign-in is on', async () => {
+  passwordSet = true;
+  await render();
+  const signOut = () => host.querySelector('button[aria-label="Sign out"]');
+  await vi.waitFor(() => expect(signOut()).not.toBeNull());
+  signInOn = false;
+  await act(async () => void (await signIn.changeSettings({ signIn: false })));
+  await vi.waitFor(() => expect(signOut()).toBeNull());
 });

@@ -214,10 +214,15 @@ export function Sidebar() {
   const [locked, setLocked] = useState(false);
 
   useEffect(() => {
-    // Sign-out is offered only to a browser that signed in.
-    const read = () => void signIn.options().then((r) => setLocked(r.ok && !r.value.open && r.value.signedIn));
-    read();
-    return signIn.subscribe(read);
+    // Sign-out is offered only to a browser that signed in, and with the
+    // sign-in turned off everyone counts as signed in.
+    const read = async () => {
+      const [options, settings] = await Promise.all([signIn.options(), signIn.settings()]);
+      const signedIn = options.ok && !options.value.open && options.value.signedIn;
+      setLocked(signedIn && !(settings.ok && settings.value.signIn === false));
+    };
+    void read();
+    return signIn.subscribe(() => void read());
   }, []);
 
   // Live stores that the settings tabs update directly; the fetch below only
