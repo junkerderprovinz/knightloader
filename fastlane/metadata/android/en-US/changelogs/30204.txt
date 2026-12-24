@@ -1,0 +1,1 @@
+The app is the same as before. The news is on your instances: when you reach Uploady's daily limit, your files wait a day and no more captchas come up.

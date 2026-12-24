@@ -36,6 +36,21 @@ release is a fixed download. Once a release is out and is the newest one,
 `stores.yml` sends the extension to the Chrome Web Store, Edge Add-ons and
 Firefox Add-ons and the app to Google Play, each only when it changed.
 
+## [3.2.4] - 2026-12-24
+
+When you reach Uploady's daily limit, your files wait a day and no more captchas come up.
+
+### Improved
+
+- **Long waits make room.** When a site like Uploady tells a free download to wait more than three hours, it gives its place to the next one and starts by itself once the wait is over.
+- **Fresh building blocks.** ParleyPort 1.6.3.
+
+### Fixed
+
+- **One captcha is enough to hear about Uploady's daily limit.** Uploady names its free limit of 5 GB a day only after a captcha, and KnightLoader asked for another one for every file. All Uploady files now wait 24 hours. If your allowance is back sooner, restart a file by hand. Thanks to [@MueChris82](https://github.com/MueChris82) for the report and the log line ([#404](https://github.com/junkerderprovinz/knightloader/issues/404)).
+- **Sign out shows only while the sign-in is on.** With the sign-in switched off, there is nothing to sign out of.
+- **An app that left the fortress stays out.** The others sometimes went on listing it as a member.
+
 ## [3.2.3] - 2026-12-23
 
 You can change your password with the sign-in switched off, and Uploady downloads start after the captcha.

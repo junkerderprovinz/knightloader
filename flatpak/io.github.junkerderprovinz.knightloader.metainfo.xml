@@ -77,6 +77,11 @@
   <content_rating type="oars-1.1"/>
 
   <releases>
+    <release version="3.2.4" date="2026-12-24">
+      <description>
+        <p>When you reach Uploady's daily limit, your files wait a day and no more captchas come up.</p>
+      </description>
+    </release>
     <release version="3.2.3" date="2026-12-23">
       <description>
         <p>Your password can be changed at any time, even with the sign-in switched off. Uploady downloads start after the captcha.</p>
