@@ -4,25 +4,27 @@ import { useT } from '../../../lib/i18n';
 import { fmtBytes, fmtDate } from '../../../lib/format';
 import { useResource } from '../../../lib/useResource';
 import {
+  Card,
   EmptyState,
   ErrorCard,
   FieldGroup,
   InfoBubble,
   LoadingCard,
   NumberInput,
+  SectionTitle,
   ToggleRow,
 } from '../../../components/ui';
 import { useDraft } from '../context';
-import { SettingRow, SubCard } from '../controls';
+import { SettingRow } from '../controls';
 
 /**
- * LogFileSection switches the on-disk copy of the log and lists what is
+ * LogFileCard switches the on-disk copy of the log and lists what is
  * there. It ships off so an update does not keep an array disk awake. The
  * folder sits beside the database and only KL_LOG_DIR moves it, so there is no
  * path box. The settings belong to the shared draft; the file's state is read
  * from the server.
  */
-export function LogFileSection({ hue, capacity }: { hue: number; capacity: number }) {
+export function LogFileCard({ hue, capacity }: { hue: number; capacity: number }) {
   const { t } = useT();
   const { cfg, patch, dirty } = useDraft();
   const { data, failed, loading, reload } = useResource<LogFileState>(fetchLogFileState);
@@ -37,15 +39,16 @@ export function LogFileSection({ hue, capacity }: { hue: number; capacity: numbe
     wasDirty.current = dirty;
   }, [dirty, reload]);
 
-  if (loading) return <LoadingCard nested label={t('common.loading')} />;
+  if (loading) return <LoadingCard label={t('common.loading')} />;
   if (failed || !data) {
     return (
-      <ErrorCard nested message={t('settings.diagnostics.loadFailed')} retry={reload} retryLabel={t('common.retry')} />
+      <ErrorCard message={t('settings.diagnostics.loadFailed')} retry={reload} retryLabel={t('common.retry')} />
     );
   }
 
   return (
-    <SubCard label={t('settings.diagnostics.fileTitle')} className="gap-5">
+    <Card hue={hue} className="flex flex-col gap-5">
+      <SectionTitle>{t('settings.diagnostics.fileTitle')}</SectionTitle>
       <ToggleRow
         hue={hue}
         label={t('settings.diagnostics.fileOn')}
@@ -103,7 +106,7 @@ export function LogFileSection({ hue, capacity }: { hue: number; capacity: numbe
       ) : (
         (data.enabled || data.generations.length > 0) && <Generations generations={data.generations} />
       )}
-    </SubCard>
+    </Card>
   );
 }
 

@@ -36,7 +36,7 @@ import {
 } from '../../lib/icons';
 import { useT } from '../../lib/i18n';
 import { useDraft, useFieldError } from './context';
-import { SettingRow, SubCard } from './controls';
+import { SettingRow, ListEntry } from './controls';
 import { ModuleCard } from './ModuleToggle';
 
 /**
@@ -518,7 +518,7 @@ function RequestFields({ rc, write }: FieldProps) {
         {rows.length === 0 ? (
           <EmptyState art="router" nested title={t('settings.reconnect.requestsEmpty')} />
         ) : (
-          <ul className="flex flex-col gap-3">
+          <ul className="flex flex-col gap-4">
             {rows.map((q, i) => (
               <RequestRow
                 key={i}
@@ -572,85 +572,82 @@ function RequestRow({
   const urlRefused = useRefusal(`requests.${index}.url`);
   const step = t('settings.reconnect.requestStep', { n: index + 1 });
   return (
-    <li>
-      <SubCard
-        label={step}
-        className="gap-3"
-        right={
-          // `labelled`, so the actions follow the Beschriftung setting.
-          <>
-            <IconBadge
-              labelled
-              icon={<IconMoveUp width={16} height={16} />}
-              hue={index}
-              title={t('settings.reconnect.requestUp')}
-              aria-label={t('settings.reconnect.requestUp')}
-              disabled={index === 0}
-              onClick={() => onMove(-1)}
-            />
-            <IconBadge
-              labelled
-              icon={<IconMoveDown width={16} height={16} />}
-              hue={index}
-              title={t('settings.reconnect.requestDown')}
-              aria-label={t('settings.reconnect.requestDown')}
-              disabled={last}
-              onClick={() => onMove(1)}
-            />
-            <IconBadge
-              labelled
-              icon={<IconTrash width={16} height={16} />}
-              hue={index}
-              title={t('settings.reconnect.requestRemove')}
-              aria-label={t('settings.reconnect.requestRemove')}
-              onClick={onRemove}
-            />
-          </>
-        }
-      >
-        <div className="flex flex-col gap-4">
-          <SettingRow control="long" label={t('settings.reconnect.requestMethod')}>
-            <Dropdown
-              label={t('settings.reconnect.requestMethod')}
-              value={(row.method || 'GET').toUpperCase()}
-              onChange={(v) => onChange({ method: v })}
-              options={VERBS.map((v) => ({ value: v, label: v }))}
-            />
-          </SettingRow>
-          <SettingRow
-            control="long"
-            label={t('settings.reconnect.requestUrl')}
-            hint={t('settings.reconnect.requestUrlHint')}
-          >
-            <TextInput
-              {...urlRefused.mark}
-              dir="ltr"
-              spellCheck={false}
-              value={row.url}
-              placeholder="http://%%router%%/login.cgi"
-              onChange={(e) => onChange({ url: e.target.value })}
-            />
-            {urlRefused.line}
-          </SettingRow>
-        </div>
+    <ListEntry
+      label={step}
+      right={
+        // `labelled`, so the actions follow the Beschriftung setting.
+        <>
+          <IconBadge
+            labelled
+            icon={<IconMoveUp width={16} height={16} />}
+            hue={index}
+            title={t('settings.reconnect.requestUp')}
+            aria-label={t('settings.reconnect.requestUp')}
+            disabled={index === 0}
+            onClick={() => onMove(-1)}
+          />
+          <IconBadge
+            labelled
+            icon={<IconMoveDown width={16} height={16} />}
+            hue={index}
+            title={t('settings.reconnect.requestDown')}
+            aria-label={t('settings.reconnect.requestDown')}
+            disabled={last}
+            onClick={() => onMove(1)}
+          />
+          <IconBadge
+            labelled
+            icon={<IconTrash width={16} height={16} />}
+            hue={index}
+            title={t('settings.reconnect.requestRemove')}
+            aria-label={t('settings.reconnect.requestRemove')}
+            onClick={onRemove}
+          />
+        </>
+      }
+    >
+      <div className="flex flex-col gap-4">
+        <SettingRow control="long" label={t('settings.reconnect.requestMethod')}>
+          <Dropdown
+            label={t('settings.reconnect.requestMethod')}
+            value={(row.method || 'GET').toUpperCase()}
+            onChange={(v) => onChange({ method: v })}
+            options={VERBS.map((v) => ({ value: v, label: v }))}
+          />
+        </SettingRow>
+        <SettingRow
+          control="long"
+          label={t('settings.reconnect.requestUrl')}
+          hint={t('settings.reconnect.requestUrlHint')}
+        >
+          <TextInput
+            {...urlRefused.mark}
+            dir="ltr"
+            spellCheck={false}
+            value={row.url}
+            placeholder="http://%%router%%/login.cgi"
+            onChange={(e) => onChange({ url: e.target.value })}
+          />
+          {urlRefused.line}
+        </SettingRow>
+      </div>
 
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <Field label={t('settings.reconnect.requestHeaders')} hint={t('settings.reconnect.requestHeadersHint')}>
-            <HeadersArea headers={row.headers} onHeaders={(h) => onChange({ headers: h })} />
-          </Field>
-          <Field label={t('settings.reconnect.requestBody')} hint={t('settings.reconnect.requestBodyHint')}>
-            <TextArea
-              dir="ltr"
-              rows={3}
-              spellCheck={false}
-              value={row.body ?? ''}
-              placeholder="user=%%username%%&pass=%%password%%"
-              onChange={(e) => onChange({ body: e.target.value })}
-            />
-          </Field>
-        </div>
-      </SubCard>
-    </li>
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <Field label={t('settings.reconnect.requestHeaders')} hint={t('settings.reconnect.requestHeadersHint')}>
+          <HeadersArea headers={row.headers} onHeaders={(h) => onChange({ headers: h })} />
+        </Field>
+        <Field label={t('settings.reconnect.requestBody')} hint={t('settings.reconnect.requestBodyHint')}>
+          <TextArea
+            dir="ltr"
+            rows={3}
+            spellCheck={false}
+            value={row.body ?? ''}
+            placeholder="user=%%username%%&pass=%%password%%"
+            onChange={(e) => onChange({ body: e.target.value })}
+          />
+        </Field>
+      </div>
+    </ListEntry>
   );
 }
 

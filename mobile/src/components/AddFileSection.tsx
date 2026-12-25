@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { ActivityIndicator, ScrollView, StyleSheet, View } from 'react-native';
 import { getDocumentAsync } from 'expo-document-picker';
 import { File } from 'expo-file-system';
@@ -32,19 +32,22 @@ interface Pending {
  * The Add links screen's way in for a file: a .torrent, a link container or an
  * .nzb picked on the phone goes where the web UI's file drop sends it, and a
  * torrent of several files shows them for a choice first. `pkg` names the
- * package the links land in.
+ * package the links land in, and `children` are the screen's own buttons, which
+ * share the section's row.
  */
 export function AddFileSection({
   conn,
   base,
   pkg = '',
   onAdded,
+  children,
 }: {
   conn: ServerConnection;
   base: string;
   pkg?: string;
   /** Called once something reached the instance. */
   onAdded?: () => void;
+  children?: ReactNode;
 }) {
   const { t } = useT();
   const { c, card, corners } = useAppearance();
@@ -124,18 +127,6 @@ export function AddFileSection({
 
   return (
     <View style={styles.box}>
-      <View style={styles.chooseRow}>
-        <GlimButton
-          tone="quiet"
-          label={t('addFile.choose')}
-          icon={(ink) => <Folder color={ink} />}
-          disabled={!!pending}
-          busy={busy && !pending}
-          hint={t('addFile.hint', { max: fmtBytes(MAX_FILE_BYTES) })}
-          onPress={() => void choose()}
-        />
-      </View>
-
       {busy && !pending && <Text style={[styles.line, { color: c.textMuted }]}>{t('addFile.uploading')}</Text>}
 
       {pending && (
@@ -215,6 +206,19 @@ export function AddFileSection({
           </Text>
         );
       })}
+
+      <ButtonRow>
+        <GlimButton
+          tone="quiet"
+          label={t('addFile.choose')}
+          icon={(ink) => <Folder color={ink} />}
+          disabled={!!pending}
+          busy={busy && !pending}
+          hint={t('addFile.hint', { max: fmtBytes(MAX_FILE_BYTES) })}
+          onPress={() => void choose()}
+        />
+        {children}
+      </ButtonRow>
     </View>
   );
 }
@@ -222,8 +226,7 @@ export function AddFileSection({
 // Colours and radii are applied inline from the resolved tokens, because a
 // stylesheet is built once and cannot follow a theme change.
 const styles = StyleSheet.create({
-  box: { marginTop: 12, gap: 8 },
-  chooseRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  box: { marginTop: 16, gap: 8 },
   line: { fontSize: TYPE.subline },
   review: { padding: 14, gap: 10 },
   head: { flexDirection: 'row', alignItems: 'flex-start', gap: 10 },

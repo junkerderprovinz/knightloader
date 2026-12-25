@@ -1,16 +1,15 @@
 import { fetchFileOwner, type FileOwnerIdentity } from '../../../lib/api';
 import { useT } from '../../../lib/i18n';
 import { useResource } from '../../../lib/useResource';
-import { InfoBubble } from '../../../components/ui';
-import { SubCard } from '../controls';
+import { Card, InfoBubble, SectionTitle } from '../../../components/ui';
 
 /**
- * OwnerSection shows the uid, gid and umask this instance writes files as.
+ * OwnerCard shows the uid, gid and umask this instance writes files as.
  * PUID and PGID are read only when the container starts as root, so each that
  * is set is echoed beside the identity in force, marked as applied or as not
- * read. UMASK is applied at start, and the section says whether the value took.
+ * read. UMASK is applied at start, and the card says whether the value took.
  */
-export function OwnerSection() {
+export function OwnerCard({ hue }: { hue: number }) {
   const { t } = useT();
   const { data, failed } = useResource<FileOwnerIdentity>(fetchFileOwner);
 
@@ -40,7 +39,8 @@ export function OwnerSection() {
   }
 
   return (
-    <SubCard data-new="puid-pgid" label={t('settings.owner.identityTitle')} hint={t('settings.owner.identityHint')}>
+    <Card hue={hue} data-new="puid-pgid" className="flex flex-col gap-4">
+      <SectionTitle hint={t('settings.owner.identityHint')}>{t('settings.owner.identityTitle')}</SectionTitle>
       {!data.known ? (
         // Windows has no unix owners, and "0:0" would read as root.
         <span className="text-sm text-stone-textSub">{t('settings.owner.noOwners')}</span>
@@ -72,7 +72,7 @@ export function OwnerSection() {
           ))}
         </div>
       )}
-    </SubCard>
+    </Card>
   );
 }
 

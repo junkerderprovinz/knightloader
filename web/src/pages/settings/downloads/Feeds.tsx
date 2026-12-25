@@ -57,7 +57,7 @@ import {
 } from '../../../lib/api';
 import { happened } from '../../../lib/countdown';
 import { useDraft } from '../context';
-import { RowRefusal, SettingRow, Sheet, SubCard } from '../controls';
+import { RowRefusal, SettingRow, Sheet, SubHead } from '../controls';
 import { ModuleCard } from '../ModuleToggle';
 import { BackfillRow, FIRST_BACKFILL, LengthFields, MediathekFields, PatternField } from './FeedEntries';
 import { MediaRows, SponsorBlockOverride } from './FeedMedia';
@@ -729,12 +729,14 @@ function FeedRow({
           </div>
 
           {kind === 'mediathek' && (
-            <SubCard label={t('settings.feeds.sectionMediathek')} hint={t('settings.feeds.sectionMediathekHint')}>
+            <div className="flex flex-col gap-4">
+              <SubHead label={t('settings.feeds.sectionMediathek')} hint={t('settings.feeds.sectionMediathekHint')} />
               <MediathekFields row={row} onChange={onChange} />
-            </SubCard>
+            </div>
           )}
 
-          <SubCard label={t('settings.feeds.sectionEntries')}>
+          <div className="flex flex-col gap-4">
+            <SubHead label={t('settings.feeds.sectionEntries')} />
             {kind === 'channel' && !held && <BackfillRow row={row} onChange={onChange} />}
             <PatternField
               label={t('settings.feeds.filter')}
@@ -755,9 +757,10 @@ function FeedRow({
               label={t('settings.feeds.allowDownloaded')}
               hint={t('settings.feeds.allowDownloadedHint')}
             />
-          </SubCard>
+          </div>
 
-          <SubCard label={t('settings.feeds.sectionDownloads')}>
+          <div className="flex flex-col gap-4">
+            <SubHead label={t('settings.feeds.sectionDownloads')} />
             {/* Off by default, since anyone who can publish to the feed then
                 decides what this machine downloads. */}
             <ToggleRow
@@ -827,14 +830,15 @@ function FeedRow({
                 />
               </SettingRow>
             )}
-          </SubCard>
+          </div>
 
           {/* A Mediathek search stages direct links, which yt-dlp never sees. */}
           {kind !== 'mediathek' && (
-            <SubCard label={t('settings.feeds.sectionYtdlp')} hint={t('settings.feeds.sectionYtdlpHint')}>
+            <div className="flex flex-col gap-4">
+              <SubHead label={t('settings.feeds.sectionYtdlp')} hint={t('settings.feeds.sectionYtdlpHint')} />
               <MediaRows row={row} onChange={onChange} />
               <SponsorBlockOverride row={row} onChange={onChange} />
-            </SubCard>
+            </div>
           )}
 
           {stored && <FeedHealth status={status} />}

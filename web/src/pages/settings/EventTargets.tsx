@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { RunLegend } from '@glimstone/react/RunLegend';
+import { ConnectionList } from '../../components/AccountConnection';
 import { BrandPicker } from '../../components/BrandPicker';
 import { catalogBrands } from '../../components/CatalogTiles';
 import { Button, EmptyState, Modal } from '../../components/ui';
@@ -130,7 +131,7 @@ export function EventTargetsCard({ hue }: { hue: number }) {
         <EmptyState art="events" nested title={t('settings.eventTargets.empty')} />
       ) : (
         <>
-          <div className="glim-notify-tiles">
+          <ConnectionList label={t('settings.module.eventtargets')}>
             {rows.map((row, i) => (
               <TargetRow
                 key={row.id}
@@ -145,7 +146,7 @@ export function EventTargetsCard({ hue }: { hue: number }) {
                 onRemove={() => write(rows.filter((r) => r.id !== row.id))}
               />
             ))}
-          </div>
+          </ConnectionList>
           <RunLegend text={runsText} />
         </>
       )}

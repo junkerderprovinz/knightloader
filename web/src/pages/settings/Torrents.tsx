@@ -19,7 +19,7 @@ import { happened } from '../../lib/countdown';
 import { SIZE_UNITS, fmtDate } from '../../lib/format';
 import { useT } from '../../lib/i18n';
 import { useDraft } from './context';
-import { ListArea, RowRefusal, SettingRow, SubCard } from './controls';
+import { ListArea, RowRefusal, SettingRow } from './controls';
 import { ModuleCard } from './ModuleToggle';
 import { CROSS_SEED_DEFAULTS, CrossSeedCard, type CrossSeedSettings } from './torrents/CrossSeed';
 import { InterfaceField } from './torrents/Interface';
@@ -398,10 +398,8 @@ function QBittorrentFields({
 }) {
   const { t } = useT();
   const stored = q.password === REDACTED && q.url.trim() === savedUrl.trim();
-  // The program's name, which the selector above offers under the same word.
-  const name = t('settings.torrents.seedIn.qbittorrent');
   return (
-    <SubCard label={name}>
+    <>
       <div className="flex flex-col gap-1.5">
         <SettingRow control="long" label={t('settings.torrents.qbitUrl')} hint={t('settings.torrents.qbitUrlHint')}>
           <TextInput
@@ -470,7 +468,7 @@ function QBittorrentFields({
         </SettingRow>
       </div>
       <QBittorrentTest q={q} />
-    </SubCard>
+    </>
   );
 }
 
@@ -510,7 +508,7 @@ function QBittorrentTest({ q }: { q: QBittorrentSettings }) {
       {result?.error && (
         <p className="text-xs text-stone-textSub">{t('settings.torrents.qbitTestFailed', { error: result.error })}</p>
       )}
-      <div className="flex flex-wrap items-center gap-3">
+      <div className="flex flex-wrap items-center justify-end gap-3">
         <TestButton
           icon={<IconCheck />}
           label={t('settings.torrents.qbitTest')}

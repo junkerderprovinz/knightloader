@@ -413,8 +413,14 @@ describe('the priority order card', () => {
     expect(list.parentElement!.querySelector(':scope > svg')!.getAttribute('aria-hidden')).toBe('true');
     expect(order()).toEqual(['torbox', 'ytdlp', 'direct']);
     expect(host.textContent).toContain('Automatic');
-    // What the picture is and how it is used stands under the title.
-    expect(host.textContent).toContain('Drag a name to move it.');
+  });
+
+  it('keeps how to move a name in the (i) of its title', async () => {
+    await showCard();
+    const card = host.querySelector('[data-new="priority-flow"]')!;
+    expect(card.textContent).not.toContain('Drag a name to move it.');
+    await act(async () => card.querySelector('.glim-info-icon')!.dispatchEvent(new MouseEvent('mouseover', { bubbles: true })));
+    expect(document.body.textContent).toContain('Drag a name to move it.');
   });
 
   it('saves the order a row is dragged into', async () => {

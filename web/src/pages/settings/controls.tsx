@@ -5,7 +5,7 @@ import {
   type TextareaHTMLAttributes,
 } from 'react';
 import { PathInput } from '../../components/FolderPicker';
-import { Button, FieldError, HintBubble, Modal, NOTCH_BADGE, RowLabel, TextArea } from '../../components/ui';
+import { Button, FieldError, HintBubble, Modal, RowLabel, TextArea } from '../../components/ui';
 import { hueVars } from '../../lib/appearance';
 import { IconClose } from '../../lib/icons';
 import { useT } from '../../lib/i18n';
@@ -69,8 +69,7 @@ export function SettingRow({
 
 /**
  * SubHead is the small heading of a group of rows in a window, with its
- * explanation behind an (i) and room for an action at its end. In a card a
- * group is a SubCard.
+ * explanation behind an (i) and room for an action at its end.
  */
 export function SubHead({ label, hint, right }: { label: string; hint?: Hint; right?: ReactNode }) {
   return (
@@ -86,40 +85,24 @@ export function SubHead({ label, hint, right }: { label: string; hint?: Hint; ri
 }
 
 /**
- * SubCard groups rows inside a card: flat, one step up the surface ramp, at
- * the card radius (`.glim-subcard` in index.css). Its name is a badge in the
- * notch on its top edge, as a card's is, and what belongs to the whole group
- * stands at the end of the first row.
+ * ListEntry is one item of a list whose every item is a set of fields, such as
+ * an indexer: its name and its buttons on the first row, the fields under it,
+ * and a hairline to the item before.
  */
-export function SubCard({
-  label,
-  hint,
-  right,
-  className = 'gap-4',
-  'data-new': mark,
-  children,
-}: {
-  label: string;
-  hint?: Hint;
-  /** What belongs to the whole group, such as the button that adds a row. */
-  right?: ReactNode;
-  className?: string;
-  'data-new'?: string;
-  children: ReactNode;
-}) {
+export function ListEntry({ label, right, children }: { label: string; right?: ReactNode; children: ReactNode }) {
   return (
-    <section data-new={mark} className={`glim-subcard glim-subcard--titled flex flex-col px-4 pb-4 pt-5 ${className}`}>
-      {/* A long name, such as a file name, wraps inside the badge rather than
-          running past the sub-card's end. */}
-      <h3 className="absolute top-0 z-10 flex max-w-[calc(100%-2rem)] -translate-y-1/2">
-        <span data-glim-label={label} className={`${NOTCH_BADGE} [overflow-wrap:anywhere]`}>
+    <li className="flex flex-col gap-4 border-t border-stone-border/60 pt-4 first:border-t-0 first:pt-0">
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+        <span
+          data-glim-label={label}
+          className="min-w-0 flex-1 text-sm font-medium text-stone-text [overflow-wrap:anywhere]"
+        >
           {label}
-          <HintBubble hint={hint} onColor />
         </span>
-      </h3>
-      {right && <div className="flex flex-wrap items-center justify-end gap-3">{right}</div>}
+        {right && <span className="flex flex-wrap items-center justify-end gap-2">{right}</span>}
+      </div>
       {children}
-    </section>
+    </li>
   );
 }
 

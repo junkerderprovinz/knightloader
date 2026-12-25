@@ -44,7 +44,7 @@ import {
 } from '../../lib/api';
 import { useT, type TranslationKey } from '../../lib/i18n';
 import { useDraft } from './context';
-import { SettingRow, SubCard } from './controls';
+import { SettingRow } from './controls';
 
 // Named like the download list's own variant labels.
 const VARIANT_KEYS: Record<YtdlpVariantKind, TranslationKey> = {
@@ -443,120 +443,115 @@ export function Resolvers() {
       <Card hue={6} data-new="files-merged" className="flex flex-col gap-4">
         <SectionTitle>{t('settings.resolvers.filesCard')}</SectionTitle>
 
-        <SubCard label={t('settings.resolvers.filesTitle')}>
-          <ToggleRow
-            checked={ytdlp.playlist}
-            onChange={(v) => patchYtdlp({ playlist: v })}
-            label={t('settings.resolvers.playlist')}
-          />
+        <ToggleRow
+          checked={ytdlp.playlist}
+          onChange={(v) => patchYtdlp({ playlist: v })}
+          label={t('settings.resolvers.playlist')}
+          hue={0}
+        />
 
-          {/* Music mode's naming, on the audio card, applies only while this
-              field is empty. */}
-          <SettingRow
-            control="long"
-            label={t('settings.resolvers.outputTitle')}
-            hint={t('settings.resolvers.outputHint')}
-          >
-            <TextInput
-              dir="ltr"
-              value={ytdlp.outputTemplate}
-              placeholder={DEFAULT_TEMPLATE}
-              spellCheck={false}
-              onChange={(e) => patchYtdlp({ outputTemplate: e.target.value })}
+        {/* Music mode's naming, on the audio card, applies only while this
+            field is empty. */}
+        <SettingRow
+          control="long"
+          label={t('settings.resolvers.outputTitle')}
+          hint={t('settings.resolvers.outputHint')}
+        >
+          <TextInput
+            dir="ltr"
+            value={ytdlp.outputTemplate}
+            placeholder={DEFAULT_TEMPLATE}
+            spellCheck={false}
+            onChange={(e) => patchYtdlp({ outputTemplate: e.target.value })}
+          />
+        </SettingRow>
+
+        <ToggleRow
+          checked={measure.enabled}
+          onChange={(v) => patchMeasure({ enabled: v })}
+          label={t('settings.resolvers.measure')}
+          hint={t('settings.resolvers.measureHint')}
+          hue={1}
+        />
+
+        {/* Absent while the switch is off. Sanitize folds anything outside
+            1..100, 0 included, onto 90, so onValue clamps typed input too. */}
+        {measure.enabled && (
+          <>
+            <SettingRow
+              control="short"
+              label={t('settings.resolvers.measureShortPercent')}
+              hint={t('settings.resolvers.measureShortPercentHint')}
+            >
+              <NumberInput
+                value={measure.shortPercent || 90}
+                unit="%"
+                min={1}
+                max={100}
+                step={1}
+                onValue={(v) => patchMeasure({ shortPercent: Math.max(1, Math.min(100, v)) })}
+              />
+            </SettingRow>
+
+            <ToggleRow
+              checked={measure.failOnShort}
+              onChange={(v) => patchMeasure({ failOnShort: v })}
+              label={t('settings.resolvers.measureFailOnShort')}
+              hint={t('settings.resolvers.measureFailOnShortHint')}
+              hue={2}
             />
-          </SettingRow>
-        </SubCard>
+          </>
+        )}
 
-        <SubCard label={t('settings.resolvers.measureTitle')}>
-          <ToggleRow
-            checked={measure.enabled}
-            onChange={(v) => patchMeasure({ enabled: v })}
-            label={t('settings.resolvers.measure')}
-            hint={t('settings.resolvers.measureHint')}
-            hue={0}
-          />
-
-          {/* Absent while the switch is off. Sanitize folds anything outside
-              1..100, 0 included, onto 90, so onValue clamps typed input too. */}
-          {measure.enabled && (
-            <>
-              <SettingRow
-                control="short"
-                label={t('settings.resolvers.measureShortPercent')}
-                hint={t('settings.resolvers.measureShortPercentHint')}
-              >
-                <NumberInput
-                  value={measure.shortPercent || 90}
-                  unit="%"
-                  min={1}
-                  max={100}
-                  step={1}
-                  onValue={(v) => patchMeasure({ shortPercent: Math.max(1, Math.min(100, v)) })}
-                />
-              </SettingRow>
-
-              <ToggleRow
-                checked={measure.failOnShort}
-                onChange={(v) => patchMeasure({ failOnShort: v })}
-                label={t('settings.resolvers.measureFailOnShort')}
-                hint={t('settings.resolvers.measureFailOnShortHint')}
-                hue={1}
+        {/* This switch also gates the detection, so with it off progress is
+            parsed as before, and the rows under it are absent. Both limits
+            are floored at 0 in onValue, since a negative one would stop the
+            recording at once; 0 means no limit. */}
+        <ToggleRow
+          checked={live.enabled}
+          onChange={(v) => patchLive({ enabled: v })}
+          label={t('settings.resolvers.live')}
+          hint={t('settings.resolvers.liveHint')}
+          hue={3}
+        />
+        {live.enabled && (
+          <>
+            <ToggleRow
+              checked={live.fromStart}
+              onChange={(v) => patchLive({ fromStart: v })}
+              label={t('settings.resolvers.liveFromStart')}
+              hint={t('settings.resolvers.liveFromStartHint')}
+              hue={4}
+            />
+            <SettingRow
+              control="short"
+              label={t('settings.resolvers.liveMaxMinutes')}
+              hint={t('settings.resolvers.liveMaxMinutesHint')}
+            >
+              <NumberInput
+                value={live.maxMinutes}
+                unit={t('fieldUnit.minutes', { n: live.maxMinutes })}
+                min={0}
+                max={10080}
+                step={1}
+                onValue={(v) => patchLive({ maxMinutes: Math.max(0, Math.min(10080, v)) })}
               />
-            </>
-          )}
-        </SubCard>
-
-        <SubCard label={t('settings.resolvers.liveTitle')}>
-          {/* This switch also gates the detection, so with it off progress is
-              parsed as before, and the rows under it are absent. Both limits
-              are floored at 0 in onValue, since a negative one would stop the
-              recording at once; 0 means no limit. */}
-          <ToggleRow
-            checked={live.enabled}
-            onChange={(v) => patchLive({ enabled: v })}
-            label={t('settings.resolvers.live')}
-            hint={t('settings.resolvers.liveHint')}
-            hue={0}
-          />
-          {live.enabled && (
-            <>
-              <ToggleRow
-                checked={live.fromStart}
-                onChange={(v) => patchLive({ fromStart: v })}
-                label={t('settings.resolvers.liveFromStart')}
-                hint={t('settings.resolvers.liveFromStartHint')}
-                hue={1}
+            </SettingRow>
+            <SettingRow
+              control="short"
+              label={t('settings.resolvers.liveMaxMB')}
+              hint={t('settings.resolvers.liveMaxMBHint')}
+            >
+              <NumberInput
+                value={live.maxMB}
+                unit="MB"
+                min={0}
+                step={1}
+                onValue={(v) => patchLive({ maxMB: Math.max(0, v) })}
               />
-              <SettingRow
-                control="short"
-                label={t('settings.resolvers.liveMaxMinutes')}
-                hint={t('settings.resolvers.liveMaxMinutesHint')}
-              >
-                <NumberInput
-                  value={live.maxMinutes}
-                  unit={t('fieldUnit.minutes', { n: live.maxMinutes })}
-                  min={0}
-                  max={10080}
-                  step={1}
-                  onValue={(v) => patchLive({ maxMinutes: Math.max(0, Math.min(10080, v)) })}
-                />
-              </SettingRow>
-              <SettingRow
-                control="short"
-                label={t('settings.resolvers.liveMaxMB')}
-                hint={t('settings.resolvers.liveMaxMBHint')}
-              >
-                <NumberInput
-                  value={live.maxMB}
-                  unit="MB"
-                  min={0}
-                  step={1}
-                  onValue={(v) => patchLive({ maxMB: Math.max(0, v) })}
-                />
-              </SettingRow>
-            </>
-          )}
-        </SubCard>
+            </SettingRow>
+          </>
+        )}
       </Card>
 
       <Card hue={7} data-new="variant-blocks" className="flex flex-col gap-5">

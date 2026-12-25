@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ConnectionList, switchAction } from '../../../components/AccountConnection';
 import { ConnectionRow } from '../../../components/ConnectionRow';
 import {
@@ -53,7 +53,7 @@ const ROUTES: { key: keyof VpnRoutes; label: TranslationKey; hint?: TranslationK
  * card below holds the switches for which downloads go
  * through the one in use.
  */
-export function VpnCard({ hue, routesHue }: { hue: number; routesHue: number }) {
+export function VpnCard({ hue, routesHue, configsHue }: { hue: number; routesHue: number; configsHue: number }) {
   const { t } = useT();
   const { toast } = useToast();
   const [vpn, setVpn] = useState<VpnState | null>(null);
@@ -102,19 +102,15 @@ export function VpnCard({ hue, routesHue }: { hue: number; routesHue: number }) 
         ) : (
           <ConnectionList label={t('settings.vpn.title')}>
             {setUp.map((p, i) => (
-              <Fragment key={p.id}>
-                <VpnRow
-                  provider={p}
-                  active={p.id === vpn?.active}
-                  hue={i}
-                  onUse={(on) => void act(() => (on ? connectVpn(p.id, {}) : disconnectVpn()))}
-                  onEdit={() => setPicking({ editing: p.id })}
-                  onRemove={() => void act(() => forgetVpn(p.id))}
-                />
-                {p.configs?.length ? (
-                  <VpnConfigs provider={p} inUse={p.id === vpn?.active} hue={hue} act={act} onState={setVpn} />
-                ) : null}
-              </Fragment>
+              <VpnRow
+                key={p.id}
+                provider={p}
+                active={p.id === vpn?.active}
+                hue={i}
+                onUse={(on) => void act(() => (on ? connectVpn(p.id, {}) : disconnectVpn()))}
+                onEdit={() => setPicking({ editing: p.id })}
+                onRemove={() => void act(() => forgetVpn(p.id))}
+              />
             ))}
           </ConnectionList>
         )}
@@ -136,6 +132,19 @@ export function VpnCard({ hue, routesHue }: { hue: number; routesHue: number }) 
         )}
 
       </Card>
+
+      {setUp
+        .filter((p) => p.configs?.length)
+        .map((p, i) => (
+          <VpnConfigs
+            key={p.id}
+            provider={p}
+            inUse={p.id === vpn?.active}
+            hue={configsHue + i}
+            act={act}
+            onState={setVpn}
+          />
+        ))}
 
       {vpn && setUp.length > 0 && (
         <Card hue={routesHue} data-new="vpn-routes" className="flex flex-col gap-3">

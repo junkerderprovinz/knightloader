@@ -37,7 +37,6 @@ import {
 import { useShake } from '../../../lib/useShake';
 import { useToast } from '../../../lib/toast';
 import { PhraseGlyph } from './pairingArt';
-import { SubCard } from '../controls';
 import { phraseCode } from './fortressModel';
 import { usePhraseEntry } from './PhraseInput';
 import { WordSlots } from './WordSlots';
@@ -470,9 +469,9 @@ export function PhraseCard({
           />
         </div>
         {group.relayMode === 'off' && (
-          <SubCard className="gap-2.5" label={t('pairing.otherNetTitle')}>
-            <p className="text-subline text-stone-textSub">{t('pairing.otherNetBody')}</p>
-          </SubCard>
+          <Notice>
+            {t('pairing.otherNetTitle')} {t('pairing.otherNetBody')}
+          </Notice>
         )}
         {relayDown}
         {foot}

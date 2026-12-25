@@ -111,7 +111,11 @@ const { AddFileSection } = compile(join(here, 'src', 'components', 'AddFileSecti
 
 let added = 0;
 const conn = { id: 'c1' };
-const section = mount(() => AddFileSection({ conn, base: '/api', pkg: 'Films', onAdded: () => added++ }));
+const others = [
+  { type: 'GlimButton', props: { label: 'Cancel' } },
+  { type: 'GlimButton', props: { label: 'Add' } },
+];
+const section = mount(() => AddFileSection({ conn, base: '/api', pkg: 'Films', onAdded: () => added++, children: others }));
 const button = (label) => section.shown().elements.find((e) => e.type === 'GlimButton' && e.props.label === label)?.props;
 const toggles = () => section.shown().elements.filter((e) => e.type === 'GlimToggle').map((e) => e.props);
 const said = () => section.shown().words.join(' ');
@@ -133,6 +137,12 @@ expect('an .nzb never does', intake.looksLikeTorrent('a.nzb', encode(torrentByte
 
 await section.settle();
 expect('the section offers a file', !!button(t('addFile.choose')), true);
+const row = section.shown().elements.find((e) => e.type === 'ButtonRow');
+expect('in one row with the buttons of its screen', [row?.props.children].flat(2).map((e) => e?.props.label), [
+  t('addFile.choose'),
+  'Cancel',
+  'Add',
+]);
 
 // A container goes once, to the container route, with the package.
 answer = (path) => (path === '/containers/phone' ? { kind: 'dlc', links: 3, created: [{ package: 'Films' }, { package: 'Films' }] } : {});

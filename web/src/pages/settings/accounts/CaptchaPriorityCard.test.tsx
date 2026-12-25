@@ -4,13 +4,13 @@ import { createRoot, type Root } from 'react-dom/client';
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { type Account, ApiError, type CatalogueService, type Settings } from '../../../lib/api';
+import { type Account, type CatalogueService, type Settings } from '../../../lib/api';
 import { I18nProvider } from '../../../lib/i18n';
 import { en } from '../../../lib/locales/en';
 import { ToastProvider } from '../../../lib/toast';
 import { SettingsProvider, type SettingsDraft } from '../context';
 import type { Feature } from '../features';
-import { CaptchaPriorityCard, connectedSolvers, solverAccount, testRefusal } from './CaptchaPriorityCard';
+import { CaptchaPriorityCard, connectedSolvers, solverAccount } from './CaptchaPriorityCard';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -77,9 +77,6 @@ async function drawCard(order: string[], accounts: Account[] = BOTH, row: Featur
 }
 
 const grip = (name: string) => host.querySelector<HTMLButtonElement>(`button[aria-label="Move ${name}"]`);
-/** The card headed `title`. */
-const card = (title: string) =>
-  [...host.querySelectorAll('.glim-card')].find((c) => c.querySelector('h2')?.textContent?.startsWith(title))!;
 const rows = () => [...host.querySelectorAll('[data-ladder-id]')].map((r) => r.getAttribute('data-ladder-id'));
 
 describe('the captcha priority card', () => {
@@ -88,6 +85,11 @@ describe('the captcha priority card', () => {
     expect(host.textContent).toContain('Captcha priority order');
     expect(rows()).toEqual(['capsolver', '2captcha']);
     expect(grip('9kw.eu')).toBeNull();
+  });
+
+  it('leaves the order without an account to its picture', async () => {
+    await drawCard([], []);
+    expect(host.querySelector('button, [role="tab"]')).toBeNull();
   });
 
   it('names each station right beside it, ahead of the grip', async () => {
@@ -115,7 +117,7 @@ describe('the captcha priority card', () => {
     await drawCard([], BOTH, { ...CAPTCHA, switch: 'setting', reasonCode: undefined });
     expect(host.querySelector('[role="switch"][aria-label="Captcha"]')).toBeNull();
     expect(host.querySelector('a[href]')).toBeNull();
-    expect(host.textContent).toContain('When captcha accounts start');
+    expect(host.textContent).toContain('Only when nobody is watching');
   });
 
   it('says in its (i) what captchas do', async () => {
@@ -131,8 +133,7 @@ describe('the captcha priority card', () => {
   it('has nothing to order and nothing to start while no account is connected', async () => {
     await drawCard(['capsolver'], [account('capsolver', true, false)]);
     expect(rows()).toEqual([]);
-    expect(host.textContent).not.toContain('When captcha accounts start');
-    expect(host.textContent).not.toContain('Send one to the captcha accounts too');
+    expect(host.textContent).not.toContain('Only when nobody is watching');
   });
 
   it('moves an account with the arrow keys on its grip and keeps the place of one whose key is gone', async () => {
@@ -141,62 +142,6 @@ describe('the captcha priority card', () => {
       grip('2Captcha')!.dispatchEvent(new KeyboardEvent('keydown', { bubbles: true, key: 'ArrowUp' }));
     });
     expect(patch).toHaveBeenCalledWith({ captchaSolverOrder: ['2captcha', 'capsolver', '9kw'] });
-  });
-});
-
-describe('the test captcha', () => {
-  it('has a card of its own under the order, with both ways to send it', async () => {
-    await drawCard([]);
-    const test = card('Test captcha');
-    const order = card('Captcha priority order');
-    expect(order.contains(test)).toBe(false);
-    expect(order.compareDocumentPosition(test) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    const foot = [...test.querySelectorAll('.glim-empty-foot button')].map((b) => b.textContent);
-    expect(foot).toEqual(['Send a test captcha', 'Send one to the captcha accounts too']);
-  });
-
-  it('leaves the order without an account to its picture', async () => {
-    await drawCard([], []);
-    expect(card('Captcha priority order').querySelector('button, [role="tab"]')).toBeNull();
-    expect(card('Test captcha').textContent).toContain('Send a test captcha');
-  });
-
-  /** sendAs picks kind, unless it is null, sends one test captcha and returns what went out. */
-  async function sendAs(kind: string | null): Promise<unknown[]> {
-    const sent: unknown[] = [];
-    vi.stubGlobal(
-      'fetch',
-      vi.fn(async (url: string, init?: RequestInit) => {
-        if (url === '/api/captcha/test') sent.push(JSON.parse(String(init?.body)));
-        return new Response('{"id":"test-1"}', { status: 200, headers: { 'Content-Type': 'application/json' } });
-      }),
-    );
-    await drawCard([]);
-    if (kind) {
-      const tab = [...host.querySelectorAll<HTMLElement>('[role="tab"]')].find((t) => t.textContent === kind)!;
-      await act(async () => tab.click());
-    }
-    const send = [...host.querySelectorAll<HTMLButtonElement>('button')].find((b) => b.textContent === 'Send a test captcha')!;
-    await act(async () => send.click());
-    return sent;
-  }
-
-  it('offers a picture and the three widget vendors', async () => {
-    await drawCard([]);
-    expect([...host.querySelectorAll('[role="tab"]')].map((t) => t.textContent)).toEqual([
-      'Picture',
-      'Turnstile',
-      'hCaptcha',
-      'reCAPTCHA',
-    ]);
-  });
-
-  it('goes up as a picture until another kind is picked', async () => {
-    expect(await sendAs(null)).toEqual([{ solvers: false, kind: 'image' }]);
-  });
-
-  it('goes up as the widget picked', async () => {
-    expect(await sendAs('hCaptcha')).toEqual([{ solvers: false, kind: 'hcaptcha' }]);
   });
 });
 
@@ -216,12 +161,5 @@ describe('the connected captcha accounts', () => {
     const named = { ...account('capsolver', true, true), account: 'Testkonto' };
     expect(solverAccount('capsolver', [named, unnamed])).toBe(unnamed);
     expect(solverAccount('capsolver', [{ ...named, enabled: false }])).toBeUndefined();
-  });
-});
-
-describe('a refused test captcha', () => {
-  it('names what stands in the way', () => {
-    expect(testRefusal(new ApiError('', 'noCaptchaAccount'))).toBe('settings.captcha.testNoAccount');
-    expect(testRefusal(new TypeError('Failed to fetch'))).toBe('captcha.networkError');
   });
 });

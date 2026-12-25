@@ -2,7 +2,6 @@ import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSPro
 import { SYSTEM_ACCENT, dismissedNoticeCount, restoreNotices, subscribeNotices } from '@glimstone/core';
 import { componentText } from '@glimstone/core/componentTexts';
 import { AccentChoice } from '@glimstone/react/AccentChoice';
-import { ColorChoice } from '@glimstone/react/ColorChoice';
 import { LanguagePicker } from '@glimstone/react/LanguagePicker';
 import { SpeedUnitChoice } from '@glimstone/react/SpeedUnitChoice';
 import { RegionPicker } from '@glimstone/react/RegionPicker';
@@ -131,7 +130,8 @@ import {
 import { applyDisco, discoTap } from '../../lib/disco';
 import { applySpeedLines, lineColours, linesFromSettings } from '../../lib/speedLines';
 import { useDraft } from './context';
-import { SettingRow, SubCard } from './controls';
+import { LineChoice } from './LineChoice';
+import { SettingRow } from './controls';
 import { TileOrderRow } from './TileOrderRow';
 import { same } from './paths';
 import { NotificationsCard } from './look/Notifications';
@@ -293,33 +293,28 @@ function ResetBadge({ label, dim, onClick }: { label: string; dim?: boolean; onC
   );
 }
 
-/** LineRow picks the colour of one line of the speed graphs, away from the default that follows the accent. */
+/** LineRow is one line of the speed graphs, laid out as the accent row is. */
 function LineRow({
   label,
   hint,
-  value,
+  value = '',
   fallback,
   onChange,
 }: {
   label: string;
   hint: string;
-  /** The colour stored, '' for the default. */
   value: string | undefined;
   fallback: string;
-  /** Stores a colour, or '' for the default. */
   onChange: (hex: string) => void;
 }) {
-  const { lang } = useT();
   return (
-    <SettingRow label={label} hint={hint}>
-      <ColorChoice
-        label={label}
-        value={value || undefined}
-        defaultValue={fallback}
-        text={componentText(lang).colorChoice}
-        onChange={(next) => onChange(next ?? '')}
-      />
-    </SettingRow>
+    <div className="flex flex-wrap items-center justify-between gap-3">
+      <span data-glim-label={label} className="flex shrink-0 items-center gap-1.5 text-sm text-stone-text">
+        {label}
+        <InfoBubble tip={hint} />
+      </span>
+      <LineChoice label={label} value={value} fallback={fallback} onChange={onChange} />
+    </div>
   );
 }
 
@@ -959,9 +954,7 @@ export function Look({ section = 'general' }: { section?: LookSection } = {}) {
           )}
         </div>
 
-        {/* The speed graphs' two lines, under a heading of their own: they
-            colour one picture, not the app. */}
-        <SubCard data-new="line-section" label={t('settings.lines.title')} className="gap-3">
+        <div data-new="line-section" className="flex flex-col gap-4">
           <LineRow
             label={t('settings.lines.download')}
             hint={t('settings.lines.downloadHint')}
@@ -976,7 +969,7 @@ export function Look({ section = 'general' }: { section?: LookSection } = {}) {
             fallback={lineDefaults.seeding}
             onChange={(hex) => patch({ seedingLine: hex })}
           />
-        </SubCard>
+        </div>
       </Card>
       )}
 

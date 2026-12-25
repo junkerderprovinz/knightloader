@@ -22,7 +22,7 @@ import {
   type HeaderProfile,
   type HeaderProfileLine,
 } from '../../../lib/api';
-import { SettingRow, SubCard, SubHead } from '../controls';
+import { ListEntry, SettingRow, SubHead } from '../controls';
 
 // Header profiles hold a person's own request headers for one site, such as a
 // session cookie, a Referer or Basic auth. The values are sealed and never come
@@ -244,44 +244,46 @@ export function HeaderProfilesCard({ hue }: { hue: number }) {
 
           <div className="flex flex-col gap-3">
             <SubHead label={t('settings.headerProfiles.headers')} />
-            {draft.lines.map((line, i) => (
-              // Headed by the header it holds, so a long profile reads as a list of headers.
-              <SubCard
-                key={i}
-                label={line.name.trim() || String(i + 1)}
-                right={
-                  <IconBadge
-                    icon={<IconTrash width={16} height={16} />}
-                    hue={i}
-                    title={t('settings.headerProfiles.removeHeader')}
-                    aria-label={t('settings.headerProfiles.removeHeader')}
-                    onClick={() => setDraft({ ...draft, lines: draft.lines.filter((_, j) => j !== i) })}
-                  />
-                }
-              >
-                <SettingRow control="long" label={t('settings.headerProfiles.headerName')}>
-                  <TextInput
-                    dir="ltr"
-                    spellCheck={false}
-                    value={line.name}
-                    onChange={(e) => patchLine(i, { name: e.target.value })}
-                  />
-                </SettingRow>
-                <SettingRow
-                  control="long"
-                  label={line.stored ? t('settings.headerProfiles.valueStored') : t('settings.headerProfiles.headerValue')}
-                  hint={line.stored ? t('settings.headerProfiles.valueStoredHint') : undefined}
+            <ul className="flex flex-col gap-4">
+              {draft.lines.map((line, i) => (
+                // Headed by the header it holds, so a long profile reads as a list of headers.
+                <ListEntry
+                  key={i}
+                  label={line.name.trim() || String(i + 1)}
+                  right={
+                    <IconBadge
+                      icon={<IconTrash width={16} height={16} />}
+                      hue={i}
+                      title={t('settings.headerProfiles.removeHeader')}
+                      aria-label={t('settings.headerProfiles.removeHeader')}
+                      onClick={() => setDraft({ ...draft, lines: draft.lines.filter((_, j) => j !== i) })}
+                    />
+                  }
                 >
-                  <TextInput
-                    dir="ltr"
-                    spellCheck={false}
-                    value={line.value}
-                    // Typing turns a kept line into a real value.
-                    onChange={(e) => patchLine(i, { value: e.target.value, stored: false })}
-                  />
-                </SettingRow>
-              </SubCard>
-            ))}
+                  <SettingRow control="long" label={t('settings.headerProfiles.headerName')}>
+                    <TextInput
+                      dir="ltr"
+                      spellCheck={false}
+                      value={line.name}
+                      onChange={(e) => patchLine(i, { name: e.target.value })}
+                    />
+                  </SettingRow>
+                  <SettingRow
+                    control="long"
+                    label={line.stored ? t('settings.headerProfiles.valueStored') : t('settings.headerProfiles.headerValue')}
+                    hint={line.stored ? t('settings.headerProfiles.valueStoredHint') : undefined}
+                  >
+                    <TextInput
+                      dir="ltr"
+                      spellCheck={false}
+                      value={line.value}
+                      // Typing turns a kept line into a real value.
+                      onChange={(e) => patchLine(i, { value: e.target.value, stored: false })}
+                    />
+                  </SettingRow>
+                </ListEntry>
+              ))}
+            </ul>
             <CardFoot>
               <Button
                 kind="secondary"

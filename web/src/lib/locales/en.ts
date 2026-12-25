@@ -1765,8 +1765,7 @@ export const en = {
   'accounts.whereToFind': 'Where do I get this?',
   'accounts.hostsRefreshed': 'Host list refreshed {when}',
   'accounts.routing.priorityTitle': 'Download priority order',
-  'accounts.routing.orderHint': 'Which backend is asked first when more than one can fetch the same link. Drag a row to move it.\n\nThe order only decides between backends that can take the link at all. A filehoster link never goes to Direct download or the plain HTTP fallback, wherever they stand, since either would only save the hoster’s page.',
-  'accounts.routing.orderHintTorrents': 'Magnet links and .torrent files go either to the torrent engine or to a debrid service that takes torrents, whichever is higher in the list.',
+  'accounts.routing.orderHint': 'When several can load the same link, the one at the top goes first. Once its volume is used up, the next one takes over. If none has volume left, the link waits. KnightLoader checks regularly and goes back to an account as soon as it has volume again.\n\nMagnet links and .torrent files go to the highest one that takes torrents.',
   'accounts.routing.moveUp': 'Move up',
   'accounts.routing.moveDown': 'Move down',
   'accounts.routing.priorityAuto': 'Automatic',
@@ -1895,7 +1894,6 @@ export const en = {
   'settings.captcha.orderTitle': 'Captcha priority order',
   'settings.captcha.orderHint': 'Every connected captcha account that is switched on is tried in this order, top to bottom. If there is none, or every one of them fails or declines, you are asked directly. You switch an account off under "{accounts}".',
   'settings.captcha.orderEmpty': 'No captcha account is connected, so every captcha comes straight to you.',
-  'settings.captcha.whenTitle': 'When captcha accounts start',
   'settings.captcha.onlyUnwatched': 'Only when nobody is watching',
   'settings.captcha.onlyUnwatchedHint':
     "Off: the captcha accounts start as soon as a captcha arrives, at the same time as the captcha window. On: while someone is watching, the captcha window comes first and the captcha accounts wait. Someone is watching while a browser tab with KnightLoader is in the foreground or the desktop app's window is on screen, and while the phone app has this instance open in the foreground or another app keeps reading its captcha list. A tab in the background and a window that is minimised or in the notification area do not count, and a closed page stops counting after a few seconds. The phone app counts only for the captchas it can answer. For a Cloudflare Turnstile only the phone app counts, since neither a browser tab nor the desktop app can show one. Once nobody is watching, or the time below runs out without an answer, the first captcha account in the order takes over.",
@@ -1911,9 +1909,9 @@ export const en = {
     'Sends a captcha that KnightLoader draws itself. It shows up in the captcha window, in the phone app and at your event targets like one from a hoster, and once it is answered you see whether the answer was right. No download waits on it, and it does not go to your captcha accounts.',
   'settings.captcha.testSolvers': 'Send one to the captcha accounts too',
   'settings.captcha.testSolversHint':
-    'Sends the same test captcha to your captcha accounts as well, in the order above, so you can see whether they answer it and get it right. They charge for it like for any other captcha. With Only when nobody is watching on, they wait for you first: switch to another tab, or let the wait run out.',
+    'Sends the same test captcha to your captcha accounts as well, so you can see whether they answer it and get it right. They charge for it like for any other captcha. With Only when nobody is watching on, they wait for you first: switch to another tab, or let the wait run out.',
   'settings.captcha.testNoAccount':
-    'None of your captcha accounts can take it. Switch one on above, then check on the Accounts page that it has a key and is switched on.',
+    'None of your captcha accounts can take it. Switch one on, then check on the Accounts page that it has a key and is switched on.',
 
   // AddLinksForm.tsx's per-batch options: the destination, its recent-use
   // history, and the archive and link passwords.
@@ -2627,6 +2625,7 @@ export const en = {
   'settings.torrents.crossSeedTestOkAccount': 'The key belongs to {account}.',
   'settings.torrents.crossSeedTestFailed': 'The test failed: {error}',
   'settings.torrents.crossSeedIndexers': 'Torznab indexers',
+  'settings.torrents.crossSeedIndexersEmpty': 'No indexer yet',
   'settings.torrents.crossSeedIndexersHint': 'Prowlarr or Jackett feeds for your other trackers. Every finished torrent is searched for by name, and a result only counts when its files match exactly.',
   'settings.torrents.crossSeedIndexerAdd': 'Add indexer',
   'settings.torrents.crossSeedIndexer': 'Indexer {n}',
@@ -2817,7 +2816,6 @@ export const en = {
   'settings.downloads.offlineOnStartHint': 'What happens to links a check found offline when you start links in the link collector. "Ask each time" asks first, and if you tick "Do not ask again" there, your answer lands here. "Move them too" starts them with the others, for when the check was wrong. "Leave them in the link collector" starts only the others, and you can start these later. "Throw them away" takes them out of the list and is the only answer that deletes anything. Starts nobody watches never ask: the countdown, the watch folder, Click\'n\'Load, the schedule and the API leave them in the link collector while this says "Ask each time".',
   'settings.advanced.reclaimTrust': 'When a file already on the disk counts as the download',
   'settings.advanced.reclaimTrustHint': 'Used by the pass that looks for finished files before anything is fetched, which you start by hand: it never runs at boot, because on ten thousand tasks it is a disk run in front of a queue that does not exist yet. Checksum settles a task only on a checksum that verified, which is honest and does nothing for the many files that arrive with no published hash. Own record, the default, also accepts this instance\'s own history saying it finished a file of exactly this name and this length. Name and length accepts a full-length file with nothing behind it, and on this build that is a trap: the download library creates the file at its full final size before the first byte arrives, so a transfer that died at two per cent looks finished. A shorter file is always read as a beginning, a checksum that disagrees always wins, and nothing in this pass deletes, moves or overwrites anything.',
-  'settings.advanced.retryTries': 'Attempts per failure',
   'settings.advanced.retryTriesHint': 'How many attempts a download gets when it failed for this particular reason. 0 means no opinion and takes the general retry count from the Downloads page instead, which is what every row here says until you type into it. A rule for one host beats this, and this beats the general count, and the three are resolved field by field, so writing an attempt count here does not also silence a delay set somewhere else. A saved value above 20 is cut to 20 and a negative one becomes 0. The case this is for is a hoster that blocks for an hour: six attempts inside ten minutes are six refusals, and the one that would have worked is never made.',
   'settings.downloads.workDir': 'Working folder',
   'settings.downloads.workDirEmpty': 'Empty: straight into the download folder',
@@ -4465,11 +4463,10 @@ export const en = {
   'test.confirmed': 'Confirmed',
   'test.unconfirmed': 'Not confirmed',
   'whatsnew.change.volumeControls': '"{name}" keeps its choices in one row under the chart, each only as wide as its labels.',
-  'accounts.routing.priorityIntro': 'The picture is the order: a link goes to the backend at the top first, then on down. Drag a name to move it.',
+  'accounts.routing.moveHint': 'Drag a name to move it.',
   'accounts.routing.priorityEntry': 'New link',
   'accounts.routing.priorityNone': 'No account is connected, so there is no order to set yet.',
   'accounts.routing.checkFailed': 'The last check of this account failed: {reason}',
-  'settings.captcha.orderIntro': 'The picture is the order: a captcha goes to the account at the top first, then on down. Drag a name to move it.',
   'settings.captcha.orderEntry': 'New captcha',
   'whatsnew.change.captchaPriority': '"{name}" orders your connected captcha accounts the way "{download}" orders the backends. When they start is set there too.',
   'whatsnew.change.priorityNames': 'In "{download}" and "{captcha}", every numbered point has its name right beside it, on a second line where the card is narrow, and the grip to drag it sits at the end of the row.',
@@ -4667,7 +4664,7 @@ export const en = {
   'whatsnew.change.codesWithoutSignIn': 'You can make new recovery codes with the sign-in switched off too. The password is enough.',
   'whatsnew.change.overviewLine': '"{overview}" sums up your instances in one line. Their cards are under "{instances}".',
   'whatsnew.change.freeInOrder': '"{name}" is the last line of "{download}".',
-  'whatsnew.change.testCaptchaCard': '"{name}" has a card of its own, right under "{captcha}".',
+  'whatsnew.change.testCaptchaCard': '"{name}" is under "{page}".',
   'whatsnew.change.cardNames': 'Names on the cards on "{name}" are always shown in full. The kind has a line of its own, and the badges move under a name that needs the room.',
   'whatsnew.change.inactiveMember': 'A paired desktop app that was closed stays on "{name}" and shows {inactive} with when it was last seen, until you remove it. A phone that is away shows the same.',
   'whatsnew.change.checkingState': 'A card on "{name}" shows {checking} until its instance first answers, rather than {notConnected} for a moment. The card of this instance is connected right away.',

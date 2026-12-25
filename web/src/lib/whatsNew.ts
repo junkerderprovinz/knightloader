@@ -72,9 +72,9 @@ export const RELEASES: Release[] = [
       },
       {
         id: 'test-captcha',
-        to: ACCOUNTS,
+        to: ['/settings/health'],
         text: 'whatsnew.change.testCaptchaCard',
-        names: { name: 'settings.captcha.testTitle', captcha: 'settings.captcha.orderTitle' },
+        names: { name: 'settings.captcha.testTitle', page: 'settings.nav.health' },
       },
       { id: 'phone-head', text: 'whatsnew.change.phoneHead' },
       {

@@ -1191,9 +1191,6 @@ body {
   background-color: var(--stone-surface2);
   border-radius: var(--radius-card);
 }
-* + .glim-subcard--titled {
-  margin-top: 0.5rem;
-}
 /* An instance card on a group is filled with surface2, so what rests on
    surface2 steps up one surface and hovers one more. */
 :where(:root:not([data-layout="flat"]) .glim-panel) .glim-instance .glim-btn--subtle:not(:disabled, [aria-disabled="true"]) {
@@ -7655,15 +7652,6 @@ a.glim-version-number {
     grid-template-columns: minmax(0, 1fr);
     overflow-wrap: anywhere;
   }
-  /* A tile narrower than this breaks most addresses in two. */
-  .glim-notify-tiles {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
-    gap: var(--space-4);
-  }
-  /* Tiles in one line end at one height, so their buttons stand at their feet. */
-  .glim-notify-tiles .glim-connection-foot { flex: 1; align-items: end; }
-  .glim-notify-tiles .glim-connection-about { align-self: start; }
   .glim-notify-checks {
     display: flex;
     flex-direction: column;

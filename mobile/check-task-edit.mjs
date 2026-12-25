@@ -259,7 +259,6 @@ expect('a comment alone counts as set', api.addOptionsSet({ ...api.NO_ADD_OPTION
 
 const add = compile(join(here, 'src', 'screens', 'AddDownloadScreen.tsx'), {
   ...view,
-  '../components/ButtonRow': { ButtonRow: 'ButtonRow' },
   '../components/glim': { CardButton: 'CardButton', GlimButton: 'GlimButton', GlimRow: 'GlimRow', GlimToggle: 'GlimToggle', WellSelector: 'WellSelector' },
   '../components/IconBadge': { Cross: 'Cross', Paste: 'Paste', Plus: 'Plus' },
   '../components/TaskEdit': edit,

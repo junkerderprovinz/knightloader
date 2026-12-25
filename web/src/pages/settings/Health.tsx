@@ -7,14 +7,16 @@ import { useHealthReport } from '../../lib/useHealthReport';
 import { useResource } from '../../lib/useResource';
 import { saveDiagnostics } from './diagnostics/bundle';
 import { LogCard } from './diagnostics/LogCard';
-import { OwnerSection, Stat } from './diagnostics/Ownership';
+import { OwnerCard, Stat } from './diagnostics/Ownership';
 import { StateCard } from './health/StateCard';
+import { TestCaptchaCard } from './health/TestCaptchaCard';
 
 /**
  * Health is whether this instance works and what to hand over when it does
- * not: the state of its parts with the self-test and the start report, the
- * log, and what it runs on with the bundle for a bug report. Nothing here is
- * part of the settings draft except the log file's switches.
+ * not: the state of its parts with the self-test and the start report, a test
+ * captcha, the log and its copy on disk, and what it runs as and on with the
+ * bundle for a bug report. Nothing here is part of the settings draft except
+ * the log file's switches.
  */
 export function Health() {
   const { report, failed } = useHealthReport();
@@ -23,8 +25,10 @@ export function Health() {
   return (
     <div data-new="health-diagnostics" className="flex flex-col gap-10">
       <StateCard hue={0} report={report} failed={failed} startup={bundle.data?.startup} />
-      <LogCard hue={1} />
-      <SystemCard hue={2} bundle={bundle} />
+      <TestCaptchaCard hue={1} />
+      <LogCard hue={2} />
+      <OwnerCard hue={4} />
+      <SystemCard hue={5} bundle={bundle} />
     </div>
   );
 }
@@ -81,10 +85,6 @@ function SystemCard({ hue, bundle }: { hue: number; bundle: ReturnType<typeof us
           <Stat label={t('settings.diagnostics.platform')} value={`${data.os}/${data.arch}`} />
         </div>
       )}
-
-      {/* Fetches its own reading, since people keep it open while they change
-          the run command. */}
-      <OwnerSection />
 
       {error && <span className="text-sm text-statusFail">{error}</span>}
 

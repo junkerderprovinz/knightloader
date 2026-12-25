@@ -159,15 +159,14 @@ function Trouble({ reason }: { reason: string }) {
 }
 
 /**
- * PriorityCard is the frame both priority cards share: the title, a line on
- * what the picture is and how to use it, the ladder, and under it whatever
- * belongs to that order. `right` ends the title's line.
+ * PriorityCard is the frame both priority cards share: the title, whose (i)
+ * also says how to move a name, the ladder, and under it whatever belongs to
+ * that order. `right` ends the title's line.
  */
 export function PriorityCard({
   hue,
   title,
   hint,
-  intro,
   right,
   'data-new': mark,
   children,
@@ -175,17 +174,16 @@ export function PriorityCard({
   hue: number;
   title: string;
   hint: string;
-  intro: string;
   right?: ReactNode;
   'data-new'?: string;
   children: ReactNode;
 }) {
+  const { t } = useT();
   return (
     <Card hue={hue} data-new={mark} className="flex flex-col gap-3">
-      <SectionTitle hint={hint} right={right}>
+      <SectionTitle hint={`${hint}\n\n${t('accounts.routing.moveHint')}`} right={right}>
         {title}
       </SectionTitle>
-      <p className="text-sm text-stone-textSub">{intro}</p>
       {children}
     </Card>
   );

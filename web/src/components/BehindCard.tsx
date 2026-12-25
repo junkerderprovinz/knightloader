@@ -1,19 +1,20 @@
-// BehindList names the devices that did not follow the pairing into the
+// BehindCard names the devices that did not follow the pairing into the
 // fortress before the group on the old phrase closed, each with what it is and
 // the button that takes it out. The owner knows them by name, so no address
 // shows.
-import { SubCard } from '../pages/settings/controls';
 import type { BehindDevice } from '../lib/api';
 import { useT } from '../lib/i18n';
 import { InstanceRow } from './InstanceRow';
 import { RemovalButton } from './InstanceRemoval';
+import { Card, SectionTitle } from './ui';
 
-export function BehindList({ devices, onRemoved }: { devices: BehindDevice[]; onRemoved: () => void }) {
+export function BehindCard({ devices, hue, onRemoved }: { devices: BehindDevice[]; hue?: number; onRemoved: () => void }) {
   const { t } = useT();
   if (devices.length === 0) return null;
   return (
     <div data-testid="behind">
-      <SubCard label={t('pairing.behindTitle')} hint={t('pairing.behindTip')} className="gap-3">
+      <Card hue={hue} className="flex flex-col gap-3">
+        <SectionTitle hint={t('pairing.behindTip')}>{t('pairing.behindTitle')}</SectionTitle>
         {devices.map((d) => {
           const name = d.name || d.id;
           return (
@@ -27,7 +28,7 @@ export function BehindList({ devices, onRemoved }: { devices: BehindDevice[]; on
             />
           );
         })}
-      </SubCard>
+      </Card>
     </div>
   );
 }

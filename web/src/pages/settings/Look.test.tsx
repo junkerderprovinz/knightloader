@@ -106,7 +106,7 @@ it('offers the presets as fixed colours and Sunflower as the way back', () => {
   expect(host.querySelector('[aria-label="Accent colour"] [aria-checked="true"]')).toBeNull();
   act(() => accentCircle('Sunflower')!.click());
   expect(patch).toHaveBeenCalledWith({ accent: '#FCC419' });
-  expect(host.querySelectorAll('button[aria-label="Default"]')).toHaveLength(0);
+  expect(line('Accent colour').querySelector('[aria-label="Default"]')).toBeNull();
 });
 
 const tone = (name: string) => host.querySelector<HTMLButtonElement>(`[aria-label="Ground tone"] button[aria-label="${name}"]`)!;
@@ -223,22 +223,30 @@ it('saves the lighting, the icons and the layout with the instance', () => {
   expect(patch).toHaveBeenCalledWith({ layout: 'flat' });
 });
 
-const lineSwatch = (name: string) => host.querySelector<HTMLButtonElement>(`button.glim-color-choice-swatch[aria-label^="${name}, "]`);
-const lineRow = (name: string) => lineSwatch(name)!.closest<HTMLElement>('[data-glim="ColorChoice"]')!;
+const line = (name: string) => host.querySelector<HTMLElement>(`[role="radiogroup"][aria-label="${name}"]`)!;
+const disc = (name: string, colour: string) => line(name).querySelector<HTMLButtonElement>(`[role="radio"][aria-label="${colour}"]`)!;
 
-it('draws each speed line as one swatch on its default, with no way back while it is the default', () => {
+it('offers each speed line the colours of the accent row after its default', () => {
   renderLook({ accent: '#1D99F3', downloadLine: '', seedingLine: '' });
-  expect(lineSwatch('Download graph')!.getAttribute('aria-label')).toBe('Download graph, #1d99f3');
-  expect(lineSwatch('Upload graph')).not.toBeNull();
-  expect(lineRow('Download graph').textContent).not.toContain('Reset colour');
+  const colours = (name: string) => [...line(name).querySelectorAll('[role="radio"]')].map((d) => d.getAttribute('aria-label'));
+  expect(colours('Download graph')).toEqual(['Default', ...colours('Accent colour')]);
+  expect(colours('Upload graph')).toEqual(colours('Download graph'));
+  expect(disc('Download graph', 'Default').getAttribute('aria-checked')).toBe('true');
 });
 
-it('offers Reset colour beside a line drawn in a colour of its own, which stores the default again', () => {
+it('stores the colour picked for a speed line, and nothing for its default', () => {
   const patch = renderLook({ accent: '#1D99F3', downloadLine: '#E0383E' });
-  expect(lineSwatch('Download graph')!.getAttribute('aria-label')).toBe('Download graph, #e0383e');
-  const reset = [...lineRow('Download graph').querySelectorAll('button')].find((b) => b.textContent?.includes('Reset colour'))!;
-  act(() => reset.click());
+  expect(disc('Download graph', 'Default').getAttribute('aria-checked')).toBe('false');
+  act(() => disc('Download graph', 'Green').click());
+  expect(patch).toHaveBeenCalledWith({ downloadLine: expect.stringMatching(/^#[0-9a-f]{6}$/i) });
+  act(() => disc('Download graph', 'Default').click());
   expect(patch).toHaveBeenCalledWith({ downloadLine: '' });
+});
+
+it('lays the speed lines out as rows of the colours card', () => {
+  renderLook();
+  expect(line('Accent colour').closest('.glim-card')).toBe(line('Upload graph').closest('.glim-card'));
+  expect(line('Upload graph').closest('.glim-subcard')).toBeNull();
 });
 
 it('offers the language as GlimStone\'s picker, each language beside its flag', () => {

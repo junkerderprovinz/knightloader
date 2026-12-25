@@ -14,7 +14,7 @@ export function Integrations() {
   return (
     <div data-new="integrations-page" className="flex flex-col gap-10">
       <PageHeader title={t('settings.nav.integrations')} />
-      <VpnCard hue={0} routesHue={1} />
+      <VpnCard hue={0} routesHue={1} configsHue={4} />
       <McpCard />
       <DriveCard hue={3} />
     </div>

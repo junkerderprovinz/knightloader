@@ -45,7 +45,7 @@ import { rejectionReason } from '../../lib/rejectionReason';
 import { useT, type TranslationKey } from '../../lib/i18n';
 import { CategoriesCard } from './Categories';
 import { useDraft } from './context';
-import { NeutralSwitch, RowRefusal, SettingRow, Sheet, SubCard } from './controls';
+import { NeutralSwitch, RowRefusal, SettingRow, Sheet, ListEntry } from './controls';
 import { usePendingJump } from './jump';
 import { ModuleToggle } from './ModuleToggle';
 
@@ -673,41 +673,43 @@ function TestBox({
     <Card hue={2} className="flex flex-col gap-4">
       <SectionTitle hint={t('settings.rules.testHint')}>{t('settings.rules.testTitle')}</SectionTitle>
 
-      {samples.map((s, i) => (
-        // Headed by the file name it tries, so several samples tell apart.
-        <SubCard
-          key={i}
-          label={s.filename.trim() || String(i + 1)}
-          right={
-            // The row's own badge, with its tooltip and the Beschriftung setting.
-            <IconBadge
-              labelled
-              hue={2}
-              icon={<IconTrash width={16} height={16} />}
-              title={t('settings.rules.testRemove')}
-              aria-label={t('settings.rules.testRemove')}
-              disabled={samples.length === 1}
-              onClick={() => setSamples(samples.filter((_, j) => j !== i))}
-            />
-          }
-        >
-          <SettingRow control="long" label={t('settings.rules.testUrl')}>
-            <TextInput dir="ltr" value={s.url} onChange={(e) => update(i, { url: e.target.value })} />
-          </SettingRow>
-          <SettingRow control="long" label={t('settings.rules.testFilename')}>
-            <TextInput dir="ltr" value={s.filename} onChange={(e) => update(i, { filename: e.target.value })} />
-          </SettingRow>
-          <SettingRow control="long" label={t('settings.rules.testSource')} hint={t('settings.rules.testSourceHint')}>
-            <TextInput dir="ltr" value={s.source} onChange={(e) => update(i, { source: e.target.value })} />
-          </SettingRow>
-          <SettingRow control="long" label={t('settings.rules.testSize')} hint={t('settings.rules.sizeHint')}>
-            <TextInput dir="ltr" value={s.size} onChange={(e) => update(i, { size: e.target.value })} />
-          </SettingRow>
-          <SettingRow control="long" label={t('settings.rules.testPackage')} hint={t('settings.rules.testPackageHint')}>
-            <TextInput value={s.pkg} onChange={(e) => update(i, { pkg: e.target.value })} />
-          </SettingRow>
-        </SubCard>
-      ))}
+      <ul className="flex flex-col gap-4">
+        {samples.map((s, i) => (
+          // Headed by the file name it tries, so several samples tell apart.
+          <ListEntry
+            key={i}
+            label={s.filename.trim() || String(i + 1)}
+            right={
+              // The row's own badge, with its tooltip and the Beschriftung setting.
+              <IconBadge
+                labelled
+                hue={2}
+                icon={<IconTrash width={16} height={16} />}
+                title={t('settings.rules.testRemove')}
+                aria-label={t('settings.rules.testRemove')}
+                disabled={samples.length === 1}
+                onClick={() => setSamples(samples.filter((_, j) => j !== i))}
+              />
+            }
+          >
+            <SettingRow control="long" label={t('settings.rules.testUrl')}>
+              <TextInput dir="ltr" value={s.url} onChange={(e) => update(i, { url: e.target.value })} />
+            </SettingRow>
+            <SettingRow control="long" label={t('settings.rules.testFilename')}>
+              <TextInput dir="ltr" value={s.filename} onChange={(e) => update(i, { filename: e.target.value })} />
+            </SettingRow>
+            <SettingRow control="long" label={t('settings.rules.testSource')} hint={t('settings.rules.testSourceHint')}>
+              <TextInput dir="ltr" value={s.source} onChange={(e) => update(i, { source: e.target.value })} />
+            </SettingRow>
+            <SettingRow control="long" label={t('settings.rules.testSize')} hint={t('settings.rules.sizeHint')}>
+              <TextInput dir="ltr" value={s.size} onChange={(e) => update(i, { size: e.target.value })} />
+            </SettingRow>
+            <SettingRow control="long" label={t('settings.rules.testPackage')} hint={t('settings.rules.testPackageHint')}>
+              <TextInput value={s.pkg} onChange={(e) => update(i, { pkg: e.target.value })} />
+            </SettingRow>
+          </ListEntry>
+        ))}
+      </ul>
 
       <Outcomes flavour={flavour} report={report} downloadDir={downloadDir} />
       <CardFoot>

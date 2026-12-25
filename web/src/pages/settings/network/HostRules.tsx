@@ -22,7 +22,7 @@ import {
 } from '../../../lib/api';
 import { resolverLabel } from '../../../lib/resolverLabels';
 import { useDraft } from '../context';
-import { SettingRow, Sheet, SubCard } from '../controls';
+import { SettingRow, Sheet, SubHead } from '../controls';
 
 // Per-host exceptions to the global counts: how many downloads one hoster may
 // have open, how many connections each gets, how a failure is retried, and
@@ -392,7 +392,8 @@ function HostRuleRow({
           </SettingRow>
 
           {switchable.length > 0 && (
-            <SubCard label={t('settings.hostRules.backends')} hint={t('settings.hostRules.backendsHint')} className="gap-3">
+            <div className="flex flex-col gap-3">
+              <SubHead label={t('settings.hostRules.backends')} hint={t('settings.hostRules.backendsHint')} />
               {switchable.map((s, i) => (
                 <ToggleRow
                   key={s.value}
@@ -402,7 +403,7 @@ function HostRuleRow({
                   onChange={(used) => setUsed(s.value, used)}
                 />
               ))}
-            </SubCard>
+            </div>
           )}
 
           <div className="flex flex-col gap-4">

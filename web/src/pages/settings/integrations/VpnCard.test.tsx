@@ -57,7 +57,7 @@ async function show(next: VpnState) {
     root.render(
       <I18nProvider>
         <ToastProvider>
-          <VpnCard hue={0} routesHue={1} />
+          <VpnCard hue={0} routesHue={1} configsHue={4} />
         </ToastProvider>
       </I18nProvider>,
     ),

@@ -1089,10 +1089,7 @@ function RoutingSection({
         hue={3}
         data-new="priority-flow"
         title={title}
-        hint={`${t('accounts.routing.orderHint')}
-
-${t('accounts.routing.orderHintTorrents')}`}
-        intro={t('accounts.routing.priorityIntro')}
+        hint={t('accounts.routing.orderHint')}
       >
         {failed && ids === null ? (
           <ErrorCard

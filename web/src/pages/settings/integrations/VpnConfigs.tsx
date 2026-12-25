@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Button, CardFoot, ConfirmButton, IconBadge, LabelBadge, Modal, TextInput } from '../../../components/ui';
+import { Button, Card, CardFoot, ConfirmButton, IconBadge, LabelBadge, Modal, SectionTitle, TextInput } from '../../../components/ui';
 import {
   ApiError,
   addVpnConfig,
@@ -14,7 +14,6 @@ import { useT, type TranslationKey } from '../../../lib/i18n';
 import { IconAdd, IconClose, IconConfirm, IconPencil, IconTrash } from '../../../lib/icons';
 import { usePhoneLayout } from '../../../lib/phoneLayout';
 import { useToast } from '../../../lib/toast';
-import { SubCard } from '../controls';
 import { refusalText } from '../tx';
 import { ConfigField, ConfigNameField } from './VpnPicker';
 
@@ -28,7 +27,7 @@ const pickClass = (on: boolean) =>
   `rounded-[var(--radius-control)] ring-inset transition-colors ${on ? 'bg-accentSoft ring-[1.5px] ring-accent' : 'ring-1 ring-transparent hover:bg-hover'}`;
 
 /**
- * VpnConfigs is the list of WireGuard files a provider keeps, one per server:
+ * VpnConfigs is the card of WireGuard files a provider keeps, one per server:
  * the one picked connects, and when it does not come up or drops, the engine
  * moves on to the next. Each can be renamed and removed here, and the last one
  * removed takes the provider with it.
@@ -55,65 +54,64 @@ export function VpnConfigs({
   const title = t('settings.vpn.configs.title', { name: p.name });
 
   return (
-    <div data-new="vpn-configs" className="mt-3 max-sm:mt-6">
-      <SubCard label={title} hint={t('settings.vpn.configs.hint', { name: p.name })}>
-        <div role="radiogroup" aria-label={title} className="flex flex-col gap-1 max-sm:pt-3">
-          {(p.configs ?? []).map((c) =>
-            renaming === c.id ? (
-              <RenameRow
-                key={c.id}
-                config={c}
-                hue={hue}
-                onDone={() => setRenaming(null)}
-                onRename={(name) => act(() => renameVpnConfig(p.id, c.id, name))}
-              />
-            ) : (
-              <div key={c.id} className="flex items-center gap-x-3">
-                <button
-                  type="button"
-                  role="radio"
-                  aria-checked={c.id === p.configInUse}
-                  onClick={() => {
-                    if (c.id !== p.configInUse) void act(() => pickVpnConfig(p.id, c.id));
-                  }}
-                  className={`${pickClass(c.id === p.configInUse)} flex min-w-0 flex-1 items-center gap-2 px-3 py-2 text-start text-sm text-stone-text`}
-                >
-                  <span className="truncate">{c.name}</span>
-                </button>
-                {c.id === p.configInUse && (
-                  <LabelBadge
-                    label={t('settings.vpn.configs.inUse')}
-                    tone={inUse && p.state === 'connected' ? 'ok' : undefined}
-                  />
-                )}
-                <span className="ms-auto inline-flex items-center gap-2">
-                  <Button
-                    kind="secondary"
-                    icon={<IconPencil width={16} height={16} />}
-                    onClick={() => setRenaming(c.id)}
-                    {...(compact ? { title: t('settings.vpn.configs.rename') } : { children: t('settings.vpn.configs.rename') })}
-                  />
-                  <ConfirmButton
-                    verb="remove"
-                    label={t('accounts.remove')}
-                    icon={<IconTrash width={16} height={16} />}
-                    hue={hue}
-                    compact={compact}
-                    onConfirm={() => void act(() => removeVpnConfig(p.id, c.id))}
-                  />
-                </span>
-              </div>
-            ),
-          )}
-        </div>
-        <CardFoot>
-          <Button kind="secondary" icon={<IconAdd width={16} height={16} />} onClick={() => setAdding(true)}>
-            {t('settings.vpn.configs.add')}
-          </Button>
-        </CardFoot>
-      </SubCard>
+    <Card hue={hue} data-new="vpn-configs" className="flex flex-col gap-4">
+      <SectionTitle hint={t('settings.vpn.configs.hint', { name: p.name })}>{title}</SectionTitle>
+      <div role="radiogroup" aria-label={title} className="flex flex-col gap-1">
+        {(p.configs ?? []).map((c) =>
+          renaming === c.id ? (
+            <RenameRow
+              key={c.id}
+              config={c}
+              hue={hue}
+              onDone={() => setRenaming(null)}
+              onRename={(name) => act(() => renameVpnConfig(p.id, c.id, name))}
+            />
+          ) : (
+            <div key={c.id} className="flex items-center gap-x-3">
+              <button
+                type="button"
+                role="radio"
+                aria-checked={c.id === p.configInUse}
+                onClick={() => {
+                  if (c.id !== p.configInUse) void act(() => pickVpnConfig(p.id, c.id));
+                }}
+                className={`${pickClass(c.id === p.configInUse)} flex min-w-0 flex-1 items-center gap-2 px-3 py-2 text-start text-sm text-stone-text`}
+              >
+                <span className="truncate">{c.name}</span>
+              </button>
+              {c.id === p.configInUse && (
+                <LabelBadge
+                  label={t('settings.vpn.configs.inUse')}
+                  tone={inUse && p.state === 'connected' ? 'ok' : undefined}
+                />
+              )}
+              <span className="ms-auto inline-flex items-center gap-2">
+                <Button
+                  kind="secondary"
+                  icon={<IconPencil width={16} height={16} />}
+                  onClick={() => setRenaming(c.id)}
+                  {...(compact ? { title: t('settings.vpn.configs.rename') } : { children: t('settings.vpn.configs.rename') })}
+                />
+                <ConfirmButton
+                  verb="remove"
+                  label={t('accounts.remove')}
+                  icon={<IconTrash width={16} height={16} />}
+                  hue={hue}
+                  compact={compact}
+                  onConfirm={() => void act(() => removeVpnConfig(p.id, c.id))}
+                />
+              </span>
+            </div>
+          ),
+        )}
+      </div>
+      <CardFoot>
+        <Button kind="secondary" icon={<IconAdd width={16} height={16} />} onClick={() => setAdding(true)}>
+          {t('settings.vpn.configs.add')}
+        </Button>
+      </CardFoot>
       {adding && <AddConfigWindow provider={p} hue={hue} onClose={() => setAdding(false)} onState={onState} />}
-    </div>
+    </Card>
   );
 }
 

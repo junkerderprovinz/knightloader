@@ -47,6 +47,7 @@ const FILE_PAGES = [
   // One component, two rail entries, split by `{appearance && (` / `{general && (`.
   { file: 'src/pages/settings/Look.tsx', pages: ['look', 'appearance'] },
   { file: 'src/pages/settings/TileOrderRow.tsx', pages: ['appearance'] },
+  { file: 'src/pages/settings/LineChoice.tsx', pages: ['appearance'] },
   { file: 'src/pages/settings/look/', pages: ['look'] },
   { file: 'src/pages/settings/appearance/', pages: ['appearance'] },
   // The Info tile: the Version, Components, Help and About cards, whose
@@ -69,6 +70,7 @@ const FILE_PAGES = [
   { file: 'src/pages/settings/access/', pages: ['access'] },
   { file: 'src/pages/settings/Pairing.tsx', pages: ['pairing'] },
   { file: 'src/pages/settings/pairing/', pages: ['pairing'] },
+  { file: 'src/components/BehindCard.tsx', pages: ['pairing'] },
   // The Instances page, which the Instances tab draws below its own card.
   { file: 'src/pages/Instances.tsx', pages: ['instances'] },
   { file: 'src/pages/settings/Advanced.tsx', pages: ['advanced'] },

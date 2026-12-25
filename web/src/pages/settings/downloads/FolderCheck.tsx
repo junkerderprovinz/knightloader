@@ -5,7 +5,7 @@ import { fmtDate } from '../../../lib/format';
 import { Button, type ButtonVerdict } from '../../../components/ui';
 import { IconCheck, IconClose } from '../../../lib/icons';
 import { useDraft } from '../context';
-import { SubCard } from '../controls';
+import { SettingRow } from '../controls';
 
 // The folder check writes a probe file into each configured folder and
 // compares its owner and mode with the folder's, which catches a share owned by
@@ -93,7 +93,7 @@ export function FolderCheck() {
           : { label: t('settings.diagnostics.verdict.ok'), icon: <IconCheck />, verdict: 'ok' };
 
   return (
-    <SubCard label={t('settings.owner.checkTitle')} hint={t('settings.owner.checkHint')}>
+    <div className="flex flex-col gap-4">
       {/* Why the check could not run, above the button until the next one. */}
       {error && <span className="text-sm text-stone-textSub">{error}</span>}
 
@@ -106,7 +106,7 @@ export function FolderCheck() {
         </div>
       )}
 
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      <SettingRow label={t('settings.owner.checkTitle')} hint={t('settings.owner.checkHint')}>
         <span className="text-meta text-stone-textMuted">
           {report ? t('settings.owner.checkedAt', { time: fmtDate(report.checkedAt) }) : t('settings.owner.never')}
         </span>
@@ -116,8 +116,8 @@ export function FolderCheck() {
         <span role="status" className="sr-only">
           {face.verdict ? face.label : ''}
         </span>
-      </div>
-    </SubCard>
+      </SettingRow>
+    </div>
   );
 }
 
