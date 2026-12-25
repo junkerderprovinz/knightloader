@@ -600,6 +600,22 @@ jobs:
             echo "${image}: latest, ${version%.*} and ${version%%.*} are ${version}"
           done
 
+  itch-io:
+    needs: publish
+    if: github.event_name == 'push' && github.ref_type == 'tag'
+    uses: junkerderprovinz/junkerderprovinz/.github/workflows/itch-io.yml@7771a004f1ccc88a619b284acfc942f1bdedcb8d # main
+    with:
+      game: knightloader
+      files: |
+        windows-amd64 knightloader-windows-amd64-installer.exe
+        windows-arm64 knightloader-windows-arm64-installer.exe
+        mac-universal knightloader-macos-universal.zip
+        linux-amd64 knightloader-linux-amd64.AppImage
+        linux-arm64 knightloader-linux-arm64.AppImage
+        android knightloader-android.apk
+    secrets:
+      BUTLER_API_KEY: ${{ secrets.BUTLER_API_KEY }}
+
   # Only the newest release goes to the stores: each of them refuses a version
   # lower than the one it has, so re-cutting an older one sends nothing.
   stores:
