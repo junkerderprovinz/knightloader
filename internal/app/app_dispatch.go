@@ -1007,6 +1007,11 @@ func (a *App) dispatchLocked() {
 				rest = append(rest, id)
 				continue
 			}
+			if a.loginRestsLocked(t) {
+				waiting[id] = core.WaitingQuota
+				rest = append(rest, id)
+				continue
+			}
 			if t.ResolverPin != "" {
 				// A pinned task fails visibly instead of waiting; see
 				// pinFailureLocked.
@@ -1843,12 +1848,16 @@ func (a *App) onUpdate(id string, u core.Update) {
 		case t.ErrorCode == core.CodeQuotaUsed:
 			// A spent volume comes back by itself, so waiting for it never
 			// runs out of tries. Without a reset time it is looked at again
-			// when a volume bench would be.
+			// when a volume bench would be, or soon where the link has
+			// another way down.
 			t.Retries++
 			t.MaxTries = 0
 			retryIn = u.Retry
 			if retryIn <= 0 {
 				retryIn = volumeRecheck
+				if a.otherWayLocked(t) {
+					retryIn = retryDelay(1, plan.Delay, plan.Max)
+				}
 			}
 			t.NextTry = time.Now().Add(retryIn)
 		case t.Reason == core.ReasonLimit && u.Retry > 0:

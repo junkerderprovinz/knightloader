@@ -176,9 +176,10 @@ func (a *App) settleCaptcha(c captcha.Challenge, reason string) {
 }
 
 // endCaptcha ends one challenge: it removes it from the store (idempotent),
-// clears the task's Reason if it is still core.ReasonCaptcha, and broadcasts
-// end with c's id, task and host filled in. It is called both right after an
-// answer or abort and when the poll finds the challenge gone.
+// clears the task's Reason if it is still core.ReasonCaptcha, gives the queue a
+// pass when the task was held there for the challenge, and broadcasts end with
+// c's id, task and host filled in. It is called both right after an answer or
+// abort and when the poll finds the challenge gone.
 func (a *App) endCaptcha(c captcha.Challenge, end CaptchaResolution) {
 	st := a.captchaStateFor()
 	st.store.Remove(c.ID)
@@ -195,6 +196,9 @@ func (a *App) endCaptcha(c captcha.Challenge, end CaptchaResolution) {
 			t.Reason = core.ReasonUnknown
 			cp := a.copyLocked(t)
 			pub = &cp
+		}
+		if t := a.tasks[c.TaskID]; t != nil && t.Status == core.StatusQueued && t.Waiting == core.WaitingCaptcha {
+			a.dispatchLocked()
 		}
 	}
 	a.mu.Unlock()

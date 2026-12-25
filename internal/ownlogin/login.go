@@ -168,6 +168,7 @@ type Login struct {
 	current Session
 	status  Status
 	benched time.Time
+	unbench *time.Timer
 	// coded is a login the hoster takes only with a code, which cannot be
 	// signed in again without the user.
 	coded bool
@@ -189,6 +190,9 @@ func (l *Login) SetLogin(user, password string) bool {
 	l.user, l.pass = user, password
 	l.current, l.status, l.benched = Session{}, Status{}, time.Time{}
 	l.coded, l.asked = false, nil
+	if l.unbench != nil {
+		l.unbench.Stop()
+	}
 	l.mu.Unlock()
 	return true
 }
@@ -201,7 +205,15 @@ func (l *Login) Ready() bool {
 	l.mu.Lock()
 	defer l.mu.Unlock()
 	return l.user != "" && !l.status.Refused && (!l.status.Checked || l.status.Premium) &&
-		time.Now().After(l.benched)
+		!time.Now().Before(l.benched)
+}
+
+// Benched reports whether the login sits out a bench, so a link that needs it
+// waits.
+func (l *Login) Benched() bool {
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	return l.user != "" && time.Now().Before(l.benched)
 }
 
 // Status is what the hoster made of the stored login.
@@ -215,6 +227,25 @@ func (l *Login) Status() Status {
 func (l *Login) Check(ctx context.Context) Status {
 	_, _ = l.Session(ctx, false)
 	return l.Status()
+}
+
+// Look asks the hoster about the stored login with the session at hand. It
+// never signs in, since that can ask for a captcha nobody is waiting for.
+func (l *Login) Look(ctx context.Context) {
+	l.smu.Lock()
+	defer l.smu.Unlock()
+	l.mu.Lock()
+	user, pass, cur := l.user, l.pass, l.current
+	l.mu.Unlock()
+	if cur.Token == "" || l.s.Account == nil {
+		return
+	}
+	acct, err := l.s.Account(ctx, cur.Token)
+	if err != nil {
+		return
+	}
+	cur.Account = acct
+	l.record(user, pass, cur, nil, false)
 }
 
 // SignIn signs the stored login in afresh with the one-time code of its
@@ -358,10 +389,17 @@ func (l *Login) NoteReset(reset time.Time) {
 }
 
 // Bench takes the login out of routing for d, so the next links go another
-// way until it is tried again.
+// way until it is tried again. Checked hears both ends, as links that wait for
+// the login start again only when told.
 func (l *Login) Bench(d time.Duration) {
 	l.mu.Lock()
 	l.benched = time.Now().Add(d)
+	if l.unbench != nil {
+		l.unbench.Stop()
+	}
+	if l.Checked != nil {
+		l.unbench = time.AfterFunc(d, l.Checked)
+	}
 	l.mu.Unlock()
 	if l.Checked != nil {
 		l.Checked()

@@ -420,6 +420,8 @@ type terms struct {
 	// stream is what a video site's player plays or an image host's page
 	// shows, when the link is that.
 	stream *Stream
+	// premium is set for a link the login fetched.
+	premium bool
 }
 
 // unlock fetches the download link and what it may be used for, on the
@@ -428,7 +430,7 @@ type terms struct {
 func (b *Backend) unlock(ctx context.Context, taskID, link string, premium bool, countdown func(time.Duration) error) (string, terms, error) {
 	if premium {
 		direct, err := b.unlockPremium(ctx, taskID, link)
-		return direct, terms{conns: b.site.PremiumConns}, err
+		return direct, terms{conns: b.site.PremiumConns, premium: true}, err
 	}
 	p, err := b.unlockFree(ctx, taskID, link, countdown)
 	t := terms{conns: b.site.FreeConns, once: b.site.FreeOnce}
@@ -588,7 +590,9 @@ func (b *Backend) handOn(ctx context.Context, taskID, link, direct string, t ter
 		return
 	}
 	relink := func(ctx context.Context) (string, error) {
-		direct, _, err := b.unlock(ctx, taskID, link, b.Premium(), func(d time.Duration) error { return b.Sleep(ctx, d) })
+		// A premium download whose traffic has run out fails with that, so
+		// the app decides whether it may go on as a free one.
+		direct, _, err := b.unlock(ctx, taskID, link, t.premium || b.Premium(), func(d time.Duration) error { return b.Sleep(ctx, d) })
 		return direct, err
 	}
 	if t.once {

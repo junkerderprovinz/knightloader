@@ -134,10 +134,11 @@ func (a *App) quotaResetsAt(service, account string) time.Time {
 // quotaFailureLocked rewords the failure t is settling with, sentence and the
 // code it was given, as a spent volume where that is what it is. It also
 // reports when the volume comes back, zero when nobody says. A debrid refusal
-// is one when its sentence says so; a captcha from an own free client is one when spentQuotaLocked finds the volume behind it. Caller holds
-// a.mu.
+// is one when its sentence says so, and so is that of a login at the hoster. A
+// captcha or a file for premium only that stops a free download is one when
+// spentQuotaLocked finds the volume behind it. Caller holds a.mu.
 func (a *App) quotaFailureLocked(t *core.Task, sentence string, code core.ErrorCode, params map[string]string) (core.ErrorCode, map[string]string, time.Time) {
-	if t.Reason == core.ReasonCaptcha && ownFreeID(t.Resolver) {
+	if (t.Reason == core.ReasonCaptcha || code == core.CodePremiumNeeded) && a.freeLocked(t, t.Resolver) {
 		p, ok := a.spentQuotaLocked(t)
 		if !ok {
 			return code, params, time.Time{}
@@ -148,12 +149,28 @@ func (a *App) quotaFailureLocked(t *core.Task, sentence string, code core.ErrorC
 		t.Note = ""
 		return core.CodeQuotaUsed, p, resetOf(p)
 	}
-	service, account, debrid := a.accountForResolverLocked(t.Resolver)
-	if !debrid || t.Reason != core.ReasonLimit || !containsAny(strings.ToLower(sentence), quotaPhrases) {
+	if t.Reason != core.ReasonLimit || !containsAny(strings.ToLower(sentence), quotaPhrases) {
 		return code, params, time.Time{}
+	}
+	service, account, debrid := a.accountForResolverLocked(t.Resolver)
+	if !debrid && t.Mode != core.ModePremium {
+		return code, params, time.Time{}
+	}
+	if !debrid {
+		return core.CodeQuotaUsed, map[string]string{"host": siteOf(t.URL)}, time.Time{}
 	}
 	p := a.quotaParams(siteOf(t.URL), service, account)
 	return core.CodeQuotaUsed, p, resetOf(p)
+}
+
+// otherWayLocked reports whether t, whose account has no volume left, can go
+// on without it: on another backend, or for free. Caller holds a.mu.
+func (a *App) otherWayLocked(t *core.Task) bool {
+	if t.Mode != core.ModePremium {
+		return false
+	}
+	res := a.resolverForTaskLocked(t)
+	return res != nil && (res.Info().ID != t.Resolver || a.freeLocked(t, t.Resolver))
 }
 
 func resetOf(p map[string]string) time.Time {

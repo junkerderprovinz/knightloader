@@ -228,7 +228,8 @@ func (a *App) StartXFSLogins() {
 }
 
 // watchXFSLogins looks at every login again each loginCheckInterval until the
-// app closes.
+// app closes. Of the hosters with a client of their own, only a login read as
+// without premium needs it, as a download on any other reads it anyway.
 func (a *App) watchXFSLogins() {
 	t := time.NewTicker(loginCheckInterval)
 	defer t.Stop()
@@ -240,6 +241,11 @@ func (a *App) watchXFSLogins() {
 			for _, site := range xfsSites {
 				if site.OwnLogin {
 					a.checkXFSLogin(site, false)
+				}
+			}
+			for _, h := range a.ownHosters(engineHandoff{a.Engine, a}) {
+				if st := h.be.Status(); st.Checked && !st.Refused && !st.Premium {
+					h.be.Look(a.ctx)
 				}
 			}
 		}
@@ -387,8 +393,16 @@ func (a *App) solveFor(host string) hoster.Solve {
 
 // askCaptcha puts a captcha one of KnightLoader's own hoster clients met at
 // host in front of the paid solvers and the captcha prompts, and waits for the
-// answer. taskID is the download waiting on it, "" for none.
+// answer. taskID is the download waiting on it, "" for none. A free download
+// premium only has caught up with goes back to the queue instead.
 func (a *App) askCaptcha(ctx context.Context, host, taskID string, ch hoster.Captcha) (string, error) {
+	a.mu.Lock()
+	refused := a.captchaRefusedLocked(taskID)
+	a.mu.Unlock()
+	if refused {
+		a.StopBack(taskID)
+		return "", context.Canceled
+	}
 	r := captcha.Request{Host: host, TaskID: taskID, SiteKey: ch.SiteKey, PageURL: ch.PageURL, Action: ch.Action, Image: ch.Image}
 	switch ch.Kind {
 	case hoster.Image:

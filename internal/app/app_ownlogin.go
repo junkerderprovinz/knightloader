@@ -50,6 +50,8 @@ type ownBackend interface {
 	SignIn(ctx context.Context, code string) ownlogin.Status
 	RestoreSession(token string)
 	Status() ownlogin.Status
+	Benched() bool
+	Look(ctx context.Context)
 }
 
 // ownHoster is one hoster KnightLoader signs in to itself, on the user's own
@@ -573,6 +575,13 @@ func (a *App) quotaBlocksLocked(resolverID, url string) bool {
 		return false
 	}
 	return resolverID == h.resolver || resolverID == h.resolver+"-free"
+}
+
+// loginRestsLocked reports whether t's own hoster login is open to it but
+// benched until its traffic is looked at again. Caller holds a.mu.
+func (a *App) loginRestsLocked(t *core.Task) bool {
+	h := a.ownHosterAt(hostOf(t.URL))
+	return h != nil && h.be.Benched() && (t.ResolverPin == "" || pinMatches(t.ResolverPin, h.id))
 }
 
 // accountWaitLocked is why a link whose backends are all unusable waits:

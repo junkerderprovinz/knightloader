@@ -273,3 +273,15 @@ func TestCloseWaitsForAQBittorrentANewerStartReplaced(t *testing.T) {
 		t.Error("Close returned while the qBittorrent a newer start replaced was still being stopped")
 	}
 }
+
+func TestABenchThatEndsAfterCloseChangesNoLink(t *testing.T) {
+	a, _ := closeApp(t)
+	putTask(t, a, core.Task{ID: "held", URL: "https://close.example/held.bin", Status: core.StatusCollected,
+		Waiting: core.WaitingPremium, Enabled: true})
+
+	a.Close()
+	a.refreshPremiumHolds()
+	if got := taskState(a, "held").Waiting; got != core.WaitingPremium {
+		t.Errorf("the link waits for %q after Close, want it left as it was", got)
+	}
+}

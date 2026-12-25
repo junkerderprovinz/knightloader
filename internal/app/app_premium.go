@@ -93,11 +93,16 @@ func (a *App) markPremiumLocked(t *core.Task) bool {
 	return true
 }
 
-// refreshPremiumHolds brings the mark on collected links up to date, and gives
-// the queue a pass when it holds a link for premium only. It runs after
-// whatever can open or close a way down: a settings save, an account added or
-// removed, a pass over the hoster logins that changed one.
+// refreshPremiumHolds brings held links and waiting captchas in line with what
+// may start. It runs after whatever can open or close a way down: a settings
+// save, an account added or removed, a hoster login that changed or whose
+// bench ended.
 func (a *App) refreshPremiumHolds() {
+	// A bench can end while the app closes.
+	if !a.track() {
+		return
+	}
+	defer a.wg.Done()
 	// With the switch off everywhere no link needs the walk through its chain,
 	// only the marks an earlier setting left need taking off.
 	anywhere := premiumOnlyAnywhere(a.Settings.Get())
@@ -108,15 +113,32 @@ func (a *App) refreshPremiumHolds() {
 		if (anywhere || t.Waiting == core.WaitingPremium) && a.markPremiumLocked(t) {
 			changed = append(changed, a.copyLocked(t))
 		}
-		if t.Status == core.StatusQueued && t.Waiting == core.WaitingPremium {
+		if t.Status == core.StatusQueued && (t.Waiting == core.WaitingPremium || t.Waiting == core.WaitingQuota) {
 			held = true
 		}
 	}
 	if held {
 		a.dispatchLocked()
 	}
+	var refused []string
+	for _, c := range a.captchaStateFor().asks.List() {
+		if a.captchaRefusedLocked(c.TaskID) {
+			refused = append(refused, c.TaskID)
+		}
+	}
 	a.mu.Unlock()
 	a.publishTasks(changed)
+	for _, id := range refused {
+		a.StopBack(id)
+	}
+}
+
+// captchaRefusedLocked reports whether the task id names is a free download
+// that premium only keeps from starting, so its captcha is not asked. Caller
+// holds a.mu.
+func (a *App) captchaRefusedLocked(id string) bool {
+	t := a.tasks[id]
+	return t != nil && a.active[id] && a.freeRefusedLocked(t, t.Resolver)
 }
 
 // premiumOnlyAnywhere reports whether premium only can hold a link at all: the

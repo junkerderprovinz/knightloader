@@ -75,6 +75,39 @@ func TestAHosterOutOfReachKeepsTheLoginReady(t *testing.T) {
 	}
 }
 
+func TestTheEndOfABenchIsTold(t *testing.T) {
+	l := newTestLogin(&signer{})
+	ready := make(chan bool, 4)
+	l.Checked = func() { ready <- l.Ready() }
+
+	l.Bench(20 * time.Millisecond)
+
+	for _, want := range []bool{false, true} {
+		select {
+		case got := <-ready:
+			if got != want {
+				t.Fatalf("told that ready is %v, want %v", got, want)
+			}
+		case <-time.After(5 * time.Second):
+			t.Fatalf("never told that ready is %v", want)
+		}
+	}
+}
+
+func TestABenchOfALoginChangedSinceIsNotTold(t *testing.T) {
+	l := newTestLogin(&signer{})
+	var told atomic.Int32
+	l.Checked = func() { told.Add(1) }
+
+	l.Bench(20 * time.Millisecond)
+	l.SetLogin("jane@example.com", "hunter3")
+	time.Sleep(100 * time.Millisecond)
+
+	if n := told.Load(); n != 1 {
+		t.Errorf("told %d times, want once for the start of the bench", n)
+	}
+}
+
 func TestALoginThatWorksOnACheckIsPremium(t *testing.T) {
 	s := &signer{err: errUnreadable}
 	l := newTestLogin(s)

@@ -203,3 +203,34 @@ func TestANotedResetShowsNoneLeftUntilTheNextReading(t *testing.T) {
 		t.Errorf("the next reading shows %d bytes until %s, want its own %d bytes until %s", st.TrafficLeft, st.QuotaReset, left, reset)
 	}
 }
+
+func TestALookReadsAPlanBoughtMeanwhileWithTheSessionAtHand(t *testing.T) {
+	logins, premium := 0, false
+	l := NewLogin(Signer{
+		Login: func(context.Context, string, string, string) (string, Account, error) {
+			logins++
+			return "token", Account{}, nil
+		},
+		Account: func(context.Context, string) (Account, error) { return Account{Premium: premium}, nil },
+		Expired: func(error) bool { return false },
+	})
+	l.SetLogin("user", "pass")
+	l.Look(context.Background())
+	if logins != 0 {
+		t.Fatal("a look signed in")
+	}
+	l.Check(context.Background())
+	told := 0
+	l.Checked = func() { told++ }
+
+	l.Look(context.Background())
+	premium = true
+	l.Look(context.Background())
+
+	if !l.Ready() || told != 1 {
+		t.Errorf("ready %v, told %d times; want a login with premium, told once", l.Ready(), told)
+	}
+	if logins != 1 {
+		t.Errorf("signed in %d times, want only the check to", logins)
+	}
+}

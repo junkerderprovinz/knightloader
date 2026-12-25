@@ -31,20 +31,21 @@ import (
 var site = &xfs.Site{ID: "example", Name: "Example", Host: "example.net", OwnLogin: true, FreeConns: 1, PremiumConns: 4}
 
 type handoff struct {
-	url   string
-	conns int
+	url    string
+	conns  int
+	relink func(context.Context) (string, error)
 }
 
 type fakeEngine struct {
 	got chan handoff
 }
 
-func (f *fakeEngine) Handover(_, url string, conns int, _ func(context.Context) (string, error)) {
-	f.got <- handoff{url, conns}
+func (f *fakeEngine) Handover(_, url string, conns int, relink func(context.Context) (string, error)) {
+	f.got <- handoff{url, conns, relink}
 }
 
-func (f *fakeEngine) HandoverOnce(_, url string, _ func(context.Context) (string, error)) {
-	f.got <- handoff{url, 1}
+func (f *fakeEngine) HandoverOnce(_, url string, relink func(context.Context) (string, error)) {
+	f.got <- handoff{url, 1, relink}
 }
 func (f *fakeEngine) Pause(string)        {}
 func (f *fakeEngine) Resume(string)       {}
@@ -339,6 +340,31 @@ func TestAPremiumLoginWithNoTrafficLeftIsNotRoutedAsPremium(t *testing.T) {
 		if st, _ := b.LoginStatus(); !st.Premium || !st.TrafficKnown {
 			t.Errorf("%d MB left: status %+v, want a premium plan with its traffic known", mb, st.Account)
 		}
+	}
+}
+
+func TestAPremiumDownloadAsksNoCaptchaOnceItsTrafficIsUsedUp(t *testing.T) {
+	srv := xfstest.New(t, site.Host, nil)
+	link := srv.Add("k3m9x2p7q1ab", xfstest.File{Name: "a.bin", Body: make([]byte, 1024)})
+	srv.Captcha(xfstest.Turnstile)
+	account := xfstest.Account{Password: "badger", Premium: true, Until: time.Now().AddDate(0, 2, 0), TrafficMB: 51200}
+	srv.AddAccount("fox", account)
+	b, eng, h := newBackend(srv)
+	h.user, h.pass = "fox", "badger"
+	b.CheckLogin(context.Background(), true)
+	b.Download("t1", link, nil, 1)
+	handed := awaitHandoff(t, eng)
+
+	account.TrafficMB = 0
+	srv.AddAccount("fox", account)
+	b.CheckLogin(context.Background(), true)
+	if b.Premium() {
+		t.Fatal("a login without traffic still reads as premium")
+	}
+	_, err := handed.relink(context.Background())
+
+	if len(h.captchas) != 0 {
+		t.Errorf("a new link asked for the captchas %+v (%v), want none", h.captchas, err)
 	}
 }
 
