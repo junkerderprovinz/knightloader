@@ -620,6 +620,8 @@ const styles = StyleSheet.create({
   readmeMark: { position: 'absolute', start: 24, top: 10.8, width: 32, height: 25 },
   readmeMarkQuiet: { opacity: 0.45 },
   readmeText: { marginStart: 63, marginEnd: 10 },
+  // An (i) after the name takes its room from the end, so the name shrinks less.
+  readmeTextHinted: { marginEnd: 4 },
   readmeNameLine: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   readmeName: { fontSize: TYPE.body, lineHeight: 17, fontWeight: '600', flexShrink: 1 },
   readmeSub: { fontSize: TYPE.meta, lineHeight: 14, opacity: 0.9 },
@@ -728,6 +730,8 @@ const styles = StyleSheet.create({
   emptyTitle: { fontSize: TYPE.body, lineHeight: 20, textAlign: 'center' },
 });
 
+export type BadgeTone = 'ok' | 'warn' | 'fail' | 'info' | 'quiet';
+
 /**
  * A status word on a wash of that status's own colour, in its ink. The word
  * carries the meaning and the colour the urgency. A quiet one rests on the
@@ -739,12 +743,13 @@ const styles = StyleSheet.create({
  * instance somebody has not switched on is not one. It comes from the `*Bg`
  * token, which can differ between the two themes the way the palette does.
  */
-export function WordBadge({ label, tone = 'quiet' }: { label: string; tone?: 'ok' | 'warn' | 'fail' | 'quiet' }) {
+export function WordBadge({ label, tone = 'quiet' }: { label: string; tone?: BadgeTone }) {
   const { c, corners } = useAppearance();
   const [ink, ground] = {
     ok: [c.statusOkText, c.statusOkBg],
     warn: [c.statusWarnText, c.statusWarnBgStrong],
     fail: [c.statusFailText, c.statusFailBg],
+    info: [c.statusInfoText, c.statusInfoBg],
     quiet: [c.textSub, c.surface3],
   }[tone];
   return (
@@ -1159,7 +1164,7 @@ export function ReadmeButton({
         ) : (
           <>
             <View style={[styles.readmeMark, quiet && styles.readmeMarkQuiet]}>{drawn}</View>
-            <View style={styles.readmeText}>
+            <View style={[styles.readmeText, hint ? styles.readmeTextHinted : null]}>
               {/* A name longer than the button shrinks rather than being cut
                   off. */}
               <View style={styles.readmeNameLine}>

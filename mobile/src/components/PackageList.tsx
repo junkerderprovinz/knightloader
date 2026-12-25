@@ -11,7 +11,7 @@ import {
   unpackProgress,
   type UnpackProgress,
 } from '../api/taskState';
-import TaskRow, { STATE_KEYS, StatusWord } from './TaskRow';
+import TaskRow, { TaskBadge } from './TaskRow';
 import DragList, { type DragRow } from './DragList';
 import IconBadge, { Folder, More, Power, Trash } from './IconBadge';
 import { EmptyState, NotchLabel } from './glim';
@@ -157,7 +157,7 @@ export default function PackageList({
   onSaveFile?: (task: Task, files: TorrentFileView[], index: number) => void;
 }) {
   const { t } = useT();
-  const { c, card, corners, accent, layout } = useAppearance();
+  const { c, card, corners, layout } = useAppearance();
   const packages = groupByPackage(tasks);
 
   /** Which packages are open. Closed is the default, so the state records the
@@ -422,13 +422,9 @@ export default function PackageList({
                   {pkg.name || t('packages.loose')}
                 </Text>
                 {state.word && (
-                  <StatusWord
-                    word={state.word}
-                    label={t(STATE_KEYS[state.word])}
-                    hue={accent}
-                    parked={allOff}
-                    style={styles.headerState}
-                  />
+                  <View style={styles.headerState}>
+                    <TaskBadge word={state.word} parked={allOff} />
+                  </View>
                 )}
               </View>
               {/* The speed goes on the header as well as on the rows inside,

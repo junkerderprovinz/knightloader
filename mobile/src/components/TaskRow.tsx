@@ -1,12 +1,13 @@
 import type { ReactNode } from 'react';
-import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { fmtBytes, fmtSpeed } from '../api/stats';
 import type { Task } from '../api/types';
 import { useAppearance } from '../theme/AppearanceContext';
-import { NUM, TYPE, type Palette } from '../theme/tokens';
+import { NUM, TYPE } from '../theme/tokens';
 import { useT, type TranslationKey } from '../i18n/I18nContext';
 import { explainFailure } from '../api/taskError';
 import { checkPercent, isParked, rowWord, unpackPercent, type StateWord, type UnpackProgress } from '../api/taskState';
+import { WordBadge, type BadgeTone } from './glim';
 import { InfoTip } from './InfoTip';
 import { SaveDown } from './SaveCard';
 import IconBadge, { More, Power } from './IconBadge';
@@ -32,7 +33,7 @@ function serviceName(resolver: string): string {
 }
 
 /** The key each state word reads as, for a row and a package header alike. */
-export const STATE_KEYS: Record<StateWord, TranslationKey> = {
+const STATE_KEYS: Record<StateWord, TranslationKey> = {
   collected: 'status.collected',
   queued: 'status.queued',
   running: 'status.running',
@@ -70,40 +71,30 @@ function rgb(hex: string): { r: number; g: number; b: number } | null {
   return { r: (n >> 16) & 255, g: (n >> 8) & 255, b: n & 255 };
 }
 
-/**
- * The colour of a status's mark. The words beside it stay neutral, so the
- * colour on a list belongs to the small marks and a row that is fine reads
- * quietly. Running takes the row's own colour, the one its bar fills with. A
- * parked row (isParked) gives up its colour whatever the word is.
- */
-export function statusMark(word: StateWord | null, c: Palette, hue: string, parked = false): string {
-  if (parked) return c.statusNeutralSolid;
+// The web's tones for the same states (statusTone in StatusPill.tsx there).
+function statusTone(word: StateWord): BadgeTone {
   switch (word) {
+    case 'finished':
+      return 'ok';
+    case 'failed':
+    case 'notUnpacked':
+      return 'fail';
     case 'running':
     case 'leeching':
     case 'seeding':
-      return hue;
-    case 'finished':
-      return c.statusOkSolid;
-    case 'failed':
-    case 'notUnpacked':
-      return c.statusFailSolid;
-    case 'paused':
-      return c.statusWarnSolid;
+    case 'verifying':
+    case 'repairing':
+    case 'extracting':
+      return 'info';
     default:
-      return c.statusNeutralSolid;
+      return 'quiet';
   }
 }
 
-/** A status as GlimStone draws it in a list: a 6px dot in the state's colour and its word in the secondary text. */
-export function StatusWord({ word, label, hue, parked, style }: { word: StateWord | null; label: string; hue: string; parked?: boolean; style?: StyleProp<ViewStyle> }) {
-  const { c } = useAppearance();
-  return (
-    <View style={[styles.statusMark, style]}>
-      <View style={[styles.statusDot, { backgroundColor: statusMark(word, c, hue, parked) }]} />
-      <Text style={[styles.status, { color: parked ? c.textMuted : c.textSub }]}>{label}</Text>
-    </View>
-  );
+/** The badge that says how far a link or a package got. A parked one gives up its colour. */
+export function TaskBadge({ word, parked }: { word: StateWord; parked?: boolean }) {
+  const { t } = useT();
+  return <WordBadge label={t(STATE_KEYS[word])} tone={parked ? 'quiet' : statusTone(word)} />;
 }
 
 export default function TaskRow({
@@ -200,7 +191,7 @@ export default function TaskRow({
           <Text style={[styles.name, { color: parked ? c.textMuted : c.text }]} numberOfLines={1}>
             {task.name || task.url}
           </Text>
-          <StatusWord word={word} label={word ? t(STATE_KEYS[word]) : task.status} hue={rowAccent} parked={parked} />
+          {word ? <TaskBadge word={word} parked={parked} /> : <WordBadge label={task.status} />}
         </View>
 
         {task.status === 'running' && (
@@ -335,9 +326,6 @@ const styles = StyleSheet.create({
   // Persian, and a physical edge keeps its gap on the same side of the screen
   // while everything around it mirrors.
   name: { fontSize: TYPE.body, fontWeight: '500', flex: 1, marginEnd: 8 },
-  status: { fontSize: TYPE.meta, fontWeight: '500' },
-  statusMark: { flexDirection: 'row', alignItems: 'center', gap: 6, flexShrink: 0 },
-  statusDot: { width: 6, height: 6, borderRadius: 3 },
   progressTrack: {
     height: 4,
     marginTop: 8,
