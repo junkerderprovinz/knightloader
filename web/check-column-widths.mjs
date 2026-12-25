@@ -34,11 +34,12 @@
 //   speed           83  "1,023 byte/s"; 81 for "1,024 MB/s"
 //   time left       82  "123h 45min"; 75 for "19h 58min", the widest value
 //                       under a hundred hours
-//   status         142  the widest transfer state in the 42 locales (fr)
+//   status         142  the widest transfer state in the 42 locales (fr); the
+//                       warning mark beside it takes the rest of the 168
 //   host           116  "rapidgator.net" behind its logo; longer hosts
 //                       truncate into their bubble
 //   progress        16  the padding; the bar takes the rest with the
-//                       percentage inside it, 204px at the default of 220
+//                       percentage inside it, 196px at the default of 212
 //
 // A head is a word per language where a width is one number, so the widths
 // here are not sized for the heads: set at 12px in capitals with their 16px of

@@ -67,30 +67,28 @@ export function EventProgramsCard({ hue }: { hue: number }) {
         </Button>
       }
     >
-      <div>
-        {rows.length === 0 ? (
-          <EmptyState art="script" nested title={t('settings.eventPrograms.empty')} />
-        ) : (
-          <ul className="flex flex-col">
-            {rows.map((row, i) => (
-              <ProgramRow
-                key={row.id}
-                row={row}
-                index={i}
-                last={i === rows.length - 1}
-                triggers={triggers}
-                placeholders={placeholders}
-                status={health[row.id]}
-                deployment={deployment}
-                open={openRow === row.id}
-                onToggle={() => setOpenRow(openRow === row.id ? '' : row.id)}
-                onChange={(next) => write(rows.map((r) => (r.id === row.id ? next : r)))}
-                onRemove={() => write(rows.filter((r) => r.id !== row.id))}
-              />
-            ))}
-          </ul>
-        )}
-      </div>
+      {rows.length === 0 ? (
+        <EmptyState art="script" nested title={t('settings.eventPrograms.empty')} />
+      ) : (
+        <ul className="flex flex-col">
+          {rows.map((row, i) => (
+            <ProgramRow
+              key={row.id}
+              row={row}
+              index={i}
+              last={i === rows.length - 1}
+              triggers={triggers}
+              placeholders={placeholders}
+              status={health[row.id]}
+              deployment={deployment}
+              open={openRow === row.id}
+              onToggle={() => setOpenRow(openRow === row.id ? '' : row.id)}
+              onChange={(next) => write(rows.map((r) => (r.id === row.id ? next : r)))}
+              onRemove={() => write(rows.filter((r) => r.id !== row.id))}
+            />
+          ))}
+        </ul>
+      )}
     </ModuleCard>
   );
 }

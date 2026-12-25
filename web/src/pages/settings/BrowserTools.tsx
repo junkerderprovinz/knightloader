@@ -225,6 +225,11 @@ export function BrowserTools() {
               <li>{t('settings.browsertools.bookmarkletStep3')}</li>
             </ol>
           }
+          hintLabel={[
+            t('settings.browsertools.bookmarkletStep1'),
+            t('settings.browsertools.bookmarkletStep2'),
+            t('settings.browsertools.bookmarkletStep3'),
+          ].join(' ')}
         >
           {t('settings.browsertools.bookmarkletTitle')}
         </SectionTitle>
@@ -447,6 +452,7 @@ function DesktopCard() {
             <span className="mt-1.5 block">{t('settings.browsertools.desktopArchHint')}</span>
           </>
         }
+        hintLabel={`${t('settings.browsertools.desktopHint')} ${t('settings.browsertools.desktopArchHint')}`}
       >
         {t('settings.browsertools.desktopTitle')}
       </SectionTitle>
@@ -655,22 +661,21 @@ function dockerRun(): string {
 }
 
 /**
- * ReleaseVersion links a version to its release page, on the card's top edge
+ * ReleaseVersion links a version to its release page, in the card's top corner
  * opposite the title, so a card with a version keeps its buttons where every
  * other card has them. A stamp that is not a plain three-part version shows
  * without a link.
  */
 function ReleaseVersion({ version }: { version: string }) {
-  const notch = `glim-num absolute end-5 top-0 z-10 -translate-y-1/2 rounded-[var(--radius-pill)] bg-stone-surface2
-    px-2.5 py-[3px] text-meta leading-[15px] text-stone-textMuted shadow-[var(--elevation)]`;
-  if (!/^\d+\.\d+\.\d+$/.test(version)) return <span className={notch}>{version}</span>;
+  const corner = 'glim-num absolute end-5 top-1 text-meta leading-[15px] text-stone-textMuted';
+  if (!/^\d+\.\d+\.\d+$/.test(version)) return <span className={corner}>{version}</span>;
   return (
     <a
       href={`${REPO_URL}/releases/tag/v${version}`}
       target="_blank"
       rel="noreferrer noopener"
       onClick={followExternal}
-      className={`${notch} no-underline hover:text-stone-text`}
+      className={`${corner} no-underline hover:text-stone-text`}
     >
       {version}
     </a>

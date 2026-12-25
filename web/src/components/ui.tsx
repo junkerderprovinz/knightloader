@@ -242,7 +242,7 @@ export function Button({
   return (
     <>
       {slotted ? (
-        <HintSlot tip={hint} label={title} ink={ink} end={keyHeight ? 'end-4.5' : 'end-3.5'} hueCss={hueCss}>
+        <HintSlot tip={hint} ink={ink} end={keyHeight ? 'end-4.5' : 'end-3.5'} hueCss={hueCss}>
           {button}
         </HintSlot>
       ) : boxed ? (
@@ -278,14 +278,12 @@ const HINT_SLOT = <span aria-hidden className="w-[15px] shrink-0" />;
  */
 function HintSlot({
   tip,
-  label,
   ink,
   end,
   hueCss,
   children,
 }: {
   tip: string;
-  label?: string;
   ink: string;
   /** The button's end padding, which the (i) sits inside. */
   end: string;
@@ -296,7 +294,7 @@ function HintSlot({
     <span className={`relative inline-flex ${hueCss ? 'glim-hue' : ''}`} style={hueCss}>
       {children}
       <span className={`pointer-events-none absolute inset-y-0 flex items-center ${end} ${ink}`}>
-        <InfoBubble tip={tip} label={label} onColor className="pointer-events-auto" />
+        <InfoBubble tip={tip} onColor className="pointer-events-auto" />
       </span>
     </span>
   );
@@ -617,7 +615,6 @@ export function IconBadge({
     shown = (
       <HintSlot
         tip={hint}
-        label={title}
         ink={engaged ? 'text-accentContrast' : 'text-stone-textSub'}
         end="end-2.5"
         hueCss={engaged && hued ? (hueVars(hue) as CSSProperties) : undefined}
@@ -836,9 +833,8 @@ export function InfoBubble({
 }: {
   tip: ReactNode;
   /**
-   * The accessible name for the trigger. Optional because most callers pass a
-   * plain sentence as `tip`, which doubles as its own label; one whose `tip` is
-   * structured content has to supply this.
+   * The accessible name for a `tip` of structured content, in the tip's own
+   * words. A plain sentence is its own name.
    */
   label?: string;
   className?: string;
@@ -900,7 +896,7 @@ export function InfoBubble({
         ref={ref}
         role="note"
         tabIndex={0}
-        aria-label={label ?? (typeof tip === 'string' ? tip : undefined)}
+        aria-label={typeof tip === 'string' ? tip : label}
         onMouseEnter={() => setShown(true)}
         onMouseLeave={() => setShown(false)}
         onFocus={() => !pointerWasLast && setShown(true)}
@@ -1447,6 +1443,7 @@ function UnitBox({
 }) {
   return (
     <span
+      data-glim="UnitField"
       className={`${FIELD_BOX} flex w-full items-center overflow-hidden has-[input:focus]:bg-stone-surface3`}
     >
       {/* The figure and its unit read left to right in every language, like
@@ -2069,10 +2066,9 @@ export const NOTCH_BADGE = `inline-flex items-center gap-1 [&_.glim-info-icon]:m
 // Access.tsx's remote-access card is the worked example.
 //
 // `hint` renders inside the filled badge rather than beside it. A hint that is
-// not a plain sentence, such as a list of steps, takes the title's words as its
-// accessible name, so give it a string title. `hue` opts the badge into a
-// rainbow position; omit it for a card that is the only one of its kind on the
-// page. `right` is for a far-right header action. `beside` holds badges next
+// not a plain sentence, such as a list of steps, needs its words in `hintLabel`
+// for a screen reader. `hue` opts the badge into a rainbow position; omit it for
+// a card that is the only one of its kind on the page. `right` is for a far-right header action. `beside` holds badges next
 // to the title, filled the same way, such as a count kept apart from the
 // title's words; with them the h2 takes the notch's placement and lays them
 // out in a row, so they centre on the card edge as one group (GlimStone's rule
@@ -2080,6 +2076,7 @@ export const NOTCH_BADGE = `inline-flex items-center gap-1 [&_.glim-info-icon]:m
 export function SectionTitle({
   children,
   hint,
+  hintLabel,
   hue,
   right,
   beside,
@@ -2087,6 +2084,7 @@ export function SectionTitle({
 }: {
   children: ReactNode;
   hint?: ReactNode;
+  hintLabel?: string;
   hue?: number;
   right?: ReactNode;
   /** Further badges in the title's look, beside it on the same notch. */
@@ -2121,9 +2119,7 @@ export function SectionTitle({
     <h2 className="flex items-center">
       <span className={`${hued}${grouped ? '' : `${notch} `}${look}`} style={hueStyle}>
         <span id={id}>{children}</span>
-        {hint && (
-          <InfoBubble tip={hint} label={typeof hint !== 'string' && typeof children === 'string' ? children : undefined} onColor />
-        )}
+        {hint && <InfoBubble tip={hint} label={hintLabel} onColor />}
       </span>
     </h2>
   );

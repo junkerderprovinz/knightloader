@@ -424,7 +424,7 @@ export function SettingsPage() {
         ref={column}
         data-settings-content
         data-new="settings-width"
-        className="glim-content-fade flex min-h-0 min-w-0 flex-1 flex-col overflow-y-auto ps-2 pt-[var(--page-gutter)] sm:px-6 md:ps-[calc(var(--space-12)-var(--page-gutter))] md:pe-8"
+        className="glim-content-fade flex min-h-0 min-w-0 flex-1 flex-col overflow-y-auto max-sm:-mx-[var(--page-gutter)] max-sm:px-[var(--page-gutter)] pt-[var(--page-gutter)] sm:px-6 md:ps-[calc(var(--space-12)-var(--page-gutter))] md:pe-8"
       >
         <SettingsColumn pages={features.pages}>
           <div className="flex min-h-full flex-col gap-6">

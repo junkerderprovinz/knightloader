@@ -294,7 +294,7 @@ function RuleCards() {
     <>
       <Card hue={0} className="flex flex-col gap-4">
         <SectionTitle>{t('settings.rules.setupTitle')}</SectionTitle>
-        <div className="flex">
+        <div className="flex items-center">
           <Segments
             label={t('settings.rules.flavourLabel')}
             value={flavour}
@@ -671,12 +671,7 @@ function TestBox({
 
   return (
     <Card hue={2} className="flex flex-col gap-4">
-      <SectionTitle>
-        <span className="flex items-center">
-          {t('settings.rules.testTitle')}
-          <InfoBubble tip={t('settings.rules.testHint')} />
-        </span>
-      </SectionTitle>
+      <SectionTitle hint={t('settings.rules.testHint')}>{t('settings.rules.testTitle')}</SectionTitle>
 
       {samples.map((s, i) => (
         // Headed by the file name it tries, so several samples tell apart.
@@ -705,7 +700,7 @@ function TestBox({
           <SettingRow control="long" label={t('settings.rules.testSource')} hint={t('settings.rules.testSourceHint')}>
             <TextInput dir="ltr" value={s.source} onChange={(e) => update(i, { source: e.target.value })} />
           </SettingRow>
-          <SettingRow control="short" label={t('settings.rules.testSize')} hint={t('settings.rules.sizeHint')}>
+          <SettingRow control="long" label={t('settings.rules.testSize')} hint={t('settings.rules.sizeHint')}>
             <TextInput dir="ltr" value={s.size} onChange={(e) => update(i, { size: e.target.value })} />
           </SettingRow>
           <SettingRow control="long" label={t('settings.rules.testPackage')} hint={t('settings.rules.testPackageHint')}>

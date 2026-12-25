@@ -2,7 +2,7 @@ import { fetchFileOwner, type FileOwnerIdentity } from '../../../lib/api';
 import { useT } from '../../../lib/i18n';
 import { useResource } from '../../../lib/useResource';
 import { InfoBubble } from '../../../components/ui';
-import { SubHead } from '../controls';
+import { SubCard } from '../controls';
 
 /**
  * OwnerSection shows the uid, gid and umask this instance writes files as.
@@ -40,9 +40,7 @@ export function OwnerSection() {
   }
 
   return (
-    <section data-new="puid-pgid" className="flex flex-col gap-4">
-      <SubHead label={t('settings.owner.identityTitle')} hint={t('settings.owner.identityHint')} />
-
+    <SubCard data-new="puid-pgid" label={t('settings.owner.identityTitle')} hint={t('settings.owner.identityHint')}>
       {!data.known ? (
         // Windows has no unix owners, and "0:0" would read as root.
         <span className="text-sm text-stone-textSub">{t('settings.owner.noOwners')}</span>
@@ -74,7 +72,7 @@ export function OwnerSection() {
           ))}
         </div>
       )}
-    </section>
+    </SubCard>
   );
 }
 

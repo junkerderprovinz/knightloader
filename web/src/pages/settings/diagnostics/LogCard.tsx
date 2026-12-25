@@ -75,7 +75,7 @@ export function LogCard({ hue }: { hue: number }) {
               { value: OTHER, label: t('settings.diagnostics.logSourceOther') },
             ]}
           />
-          <InfoBubble tip={t('settings.diagnostics.logSourceHint')} label={t('settings.diagnostics.logSource')} />
+          <InfoBubble tip={t('settings.diagnostics.logSourceHint')} />
         </span>
       </div>
 

@@ -98,7 +98,11 @@ export function LogFileSection({ hue, capacity }: { hue: number; capacity: numbe
 
       <State state={data} />
 
-      {data.problem ? <Problem state={data} capacity={capacity} /> : <Generations generations={data.generations} />}
+      {data.problem ? (
+        <Problem state={data} capacity={capacity} />
+      ) : (
+        (data.enabled || data.generations.length > 0) && <Generations generations={data.generations} />
+      )}
     </SubCard>
   );
 }

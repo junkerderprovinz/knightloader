@@ -131,7 +131,7 @@ import {
 import { applyDisco, discoTap } from '../../lib/disco';
 import { applySpeedLines, lineColours, linesFromSettings } from '../../lib/speedLines';
 import { useDraft } from './context';
-import { SettingRow, SubHead } from './controls';
+import { SettingRow, SubCard } from './controls';
 import { TileOrderRow } from './TileOrderRow';
 import { same } from './paths';
 import { NotificationsCard } from './look/Notifications';
@@ -509,10 +509,10 @@ export function Look({ section = 'general' }: { section?: LookSection } = {}) {
       {appearance && (
       <Card hue={0} data-new="display-card" className="flex flex-col gap-4">
         <SectionTitle>{t('settings.look.displayTitle')}</SectionTitle>
-        <SettingRow label={t('lang.label')}>
+        <SettingRow control="long" compound label={t('lang.label')}>
           <LanguageField />
         </SettingRow>
-        <div data-new="speed-unit">
+        <div data-new="speed-unit" className="text-sm">
           <SpeedUnitChoice
             value={asSpeedUnit(cfg.speedUnit)}
             onChange={(speedUnit) => patch({ speedUnit })}
@@ -520,7 +520,7 @@ export function Look({ section = 'general' }: { section?: LookSection } = {}) {
           />
         </div>
         <div data-new="region">
-          <SettingRow label={t('settings.region')} hint={t('settings.regionHint')}>
+          <SettingRow control="long" compound label={t('settings.region')} hint={t('settings.regionHint')}>
             <RegionField />
           </SettingRow>
         </div>
@@ -961,8 +961,7 @@ export function Look({ section = 'general' }: { section?: LookSection } = {}) {
 
         {/* The speed graphs' two lines, under a heading of their own: they
             colour one picture, not the app. */}
-        <section data-new="line-section" className="flex flex-col gap-3 pt-2">
-          <SubHead label={t('settings.lines.title')} />
+        <SubCard data-new="line-section" label={t('settings.lines.title')} className="gap-3">
           <LineRow
             label={t('settings.lines.download')}
             hint={t('settings.lines.downloadHint')}
@@ -977,7 +976,7 @@ export function Look({ section = 'general' }: { section?: LookSection } = {}) {
             fallback={lineDefaults.seeding}
             onChange={(hex) => patch({ seedingLine: hex })}
           />
-        </section>
+        </SubCard>
       </Card>
       )}
 
@@ -1036,7 +1035,7 @@ function LanguageField() {
     void import('@glimstone/core/flags.css');
   }, []);
   const options = useMemo(() => languages.map(({ code, label, flag }) => ({ value: code, label, flag })), [languages]);
-  return <LanguagePicker value={lang} onChange={setLang} languages={options} label={t('lang.label')} hideLabel width="hug" />;
+  return <LanguagePicker value={lang} onChange={setLang} languages={options} label={t('lang.label')} hideLabel />;
 }
 
 /** RegionField picks the country dates, times and numbers follow. */
@@ -1053,7 +1052,6 @@ function RegionField() {
       text={componentText(lang).region}
       label={t('settings.region')}
       hideLabel
-      width="hug"
     />
   );
 }

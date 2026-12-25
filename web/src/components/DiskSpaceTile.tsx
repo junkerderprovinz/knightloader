@@ -27,7 +27,7 @@ function Chip({ label, hint, tone }: { label: string; hint?: string; tone: 'neut
       className={`inline-flex min-w-0 shrink items-center rounded-[var(--radius-pill)] px-2 py-0.5 text-meta ${ground}`}
     >
       <span className="truncate">{label}</span>
-      {hint && <InfoBubble tip={hint} label={label} />}
+      {hint && <InfoBubble tip={hint} onColor />}
     </span>
   );
 }
@@ -82,7 +82,7 @@ export function DiskVolumeRow({ v, cfg, hint }: { v: DiskVolume; cfg: Settings |
           {pathTip.node}
           <span className="flex shrink-0 items-center text-meta text-stone-textMuted">
             {roleLabel(t, v.role)}
-            {hint && <InfoBubble tip={hint} label={t('disk.title')} />}
+            {hint && <InfoBubble tip={hint} />}
           </span>
           <span className="flex-1" />
 

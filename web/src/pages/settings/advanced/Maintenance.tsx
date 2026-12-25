@@ -323,7 +323,6 @@ function Verdict({
           {t('settings.dbmaint.failed', { error: last.error })}
           {looksLikeNoRoom(last.error) && (
             <InfoBubble
-              label={t('settings.dbmaint.compact')}
               tip={t('settings.dbmaint.diskFullHelp', { tmp: tempDir, free: fmtBytes(tempFreeBytes) })}
             />
           )}
@@ -338,7 +337,7 @@ function Verdict({
       <div className="flex flex-col gap-2">
         <span className="flex items-center gap-1.5 text-sm text-statusFail">
           {t('settings.dbmaint.checkFailed', { n: last.problems.length })}
-          <InfoBubble label={t('settings.dbmaint.check')} tip={t('settings.dbmaint.checkFailedHelp', { path: storePath })} />
+          <InfoBubble tip={t('settings.dbmaint.checkFailedHelp', { path: storePath })} />
         </span>
         <pre
           dir="ltr"

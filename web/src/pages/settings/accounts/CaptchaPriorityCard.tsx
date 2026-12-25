@@ -15,7 +15,7 @@ import { PriorityCard, PriorityLadder } from '../../../components/PriorityLadder
 import { Tabs } from '../../../components/Tabs';
 import { TestButton } from '../../../components/TestButton';
 import { useDraft } from '../context';
-import { SettingRow, SubHead } from '../controls';
+import { SettingRow, SubCard } from '../controls';
 
 // The captcha priority card orders the connected captcha accounts the way the
 // download priority card beside it orders the backends, and holds when they
@@ -119,8 +119,7 @@ export function CaptchaPriorityCard({
 
       {/* Nothing reads these while no captcha account is connected. */}
       {solvers.length > 0 && (
-        <div className="flex flex-col gap-4 pt-4">
-          <SubHead label={t('settings.captcha.whenTitle')} />
+        <SubCard label={t('settings.captcha.whenTitle')}>
           <ToggleRow
             hue={0}
             checked={cfg.captchaSolverOnlyUnwatched}
@@ -142,7 +141,7 @@ export function CaptchaPriorityCard({
               />
             </SettingRow>
           )}
-        </div>
+        </SubCard>
       )}
       <TestCaptcha solvers={solvers.length > 0} />
     </PriorityCard>
@@ -190,8 +189,7 @@ function TestCaptcha({ solvers }: { solvers: boolean }) {
   };
 
   return (
-    <div className="flex flex-col gap-3 pt-4">
-      <SubHead label={t('settings.captcha.testTitle')} />
+    <SubCard label={t('settings.captcha.testTitle')} className="gap-3">
       <SettingRow label={t('settings.captcha.testKind')} hint={t('settings.captcha.testKindHint')}>
         <Tabs
           variant="well"
@@ -226,6 +224,6 @@ function TestCaptcha({ solvers }: { solvers: boolean }) {
           />
         )}
       </CardFoot>
-    </div>
+    </SubCard>
   );
 }

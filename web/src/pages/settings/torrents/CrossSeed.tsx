@@ -4,6 +4,7 @@ import {
   Card,
   CardFoot,
   EmptyState,
+  FieldGroup,
   IconBadge,
   SectionTitle,
   TextInput,
@@ -16,7 +17,7 @@ import { fmtDate } from '../../../lib/format';
 import { useT } from '../../../lib/i18n';
 import type { TranslationKey } from '../../../lib/locales/en';
 import { IconAdd, IconCheck, IconRetry, IconTrash } from '../../../lib/icons';
-import { RowRefusal, SettingPathInput, SettingRow, SubCard, SubHead } from '../controls';
+import { RowRefusal, SettingPathInput, SettingRow, SubCard } from '../controls';
 
 /** Mirrors settings.GazelleSite. */
 interface GazelleSite {
@@ -129,37 +130,38 @@ export function CrossSeedCard({
             <SiteFields site="ops" other="RED" c={c} onChange={onChange} />
           </div>
 
-          <div className="flex flex-col gap-4">
-            <SubHead
-              label={t('settings.torrents.crossSeedIndexers')}
-              hint={t('settings.torrents.crossSeedIndexersHint')}
-            />
-            {indexers.length > 0 && (
-              <ul className="flex flex-col gap-4">
-                {indexers.map((x, i) => (
-                  <IndexerRow
-                    key={i}
-                    index={i}
-                    row={x}
-                    c={c}
-                    onChange={(fields) =>
-                      onChange({ indexers: indexers.map((y, j) => (j === i ? { ...y, ...fields } : y)) })
-                    }
-                    onRemove={() => onChange({ indexers: indexers.filter((_, j) => j !== i) })}
-                  />
-                ))}
-              </ul>
-            )}
-            <CardFoot>
-              <Button
-                kind="secondary"
-                icon={<IconAdd width={16} height={16} />}
-                onClick={() => onChange({ indexers: [...indexers, { name: '', url: '', apiKey: '' }] })}
-              >
-                {t('settings.torrents.crossSeedIndexerAdd')}
-              </Button>
-            </CardFoot>
-          </div>
+          <FieldGroup
+            label={t('settings.torrents.crossSeedIndexers')}
+            hint={t('settings.torrents.crossSeedIndexersHint')}
+          >
+            <div className="flex flex-col gap-4 pt-2">
+              {indexers.length > 0 && (
+                <ul className="flex flex-col gap-4">
+                  {indexers.map((x, i) => (
+                    <IndexerRow
+                      key={i}
+                      index={i}
+                      row={x}
+                      c={c}
+                      onChange={(fields) =>
+                        onChange({ indexers: indexers.map((y, j) => (j === i ? { ...y, ...fields } : y)) })
+                      }
+                      onRemove={() => onChange({ indexers: indexers.filter((_, j) => j !== i) })}
+                    />
+                  ))}
+                </ul>
+              )}
+              <CardFoot>
+                <Button
+                  kind="secondary"
+                  icon={<IconAdd width={16} height={16} />}
+                  onClick={() => onChange({ indexers: [...indexers, { name: '', url: '', apiKey: '' }] })}
+                >
+                  {t('settings.torrents.crossSeedIndexerAdd')}
+                </Button>
+              </CardFoot>
+            </div>
+          </FieldGroup>
 
           <div className="flex flex-col gap-4">
             <SettingRow

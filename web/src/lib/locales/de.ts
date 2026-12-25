@@ -4432,7 +4432,7 @@ export const de: Dict = {
   'whatsnew.change.volumeBack': 'Ist das Limit eines Hosters aufgebraucht, laufen deine Downloads von selbst weiter, sobald er wieder etwas hergibt.',
   'whatsnew.change.noFreeCaptchas': 'Ist „{name}“ aus, kommen keine Captchas für Free-Downloads.',
   'whatsnew.change.codesWithoutSignIn': 'Neue Wiederherstellungscodes gibt es auch bei abgeschalteter Anmeldung. Das Passwort genügt.',
-  'whatsnew.change.overviewLine': '„{overview}“ fasst deine Instanzen in einer Zeile zusammen. Ihre Karten stehen unter „{instances}“.',
+  'whatsnew.change.overviewLine': '„{overview}“ fasst deine Instanzen in einer Zeile zusammen. Die Karten dazu stehen unter „{instances}“.',
   'whatsnew.change.cardNames': 'Namen auf den Karten unter „{name}“ stehen immer ganz da. Die Art hat eine eigene Zeile, und die Badges rücken unter einen Namen, der den Platz braucht.',
   'whatsnew.change.inactiveMember': 'Eine gekoppelte Desktop-App, die geschlossen wurde, bleibt unter „{name}“ stehen und zeigt {inactive} und wann sie zuletzt gesehen wurde, bis du sie entfernst. Ein Handy, das gerade nicht da ist, zeigt dasselbe.',
   'whatsnew.change.checkingState': 'Eine Karte unter „{name}“ zeigt {checking}, bis ihre Instanz zum ersten Mal antwortet, statt kurz {notConnected}. Die Karte dieser Instanz ist sofort verbunden.',

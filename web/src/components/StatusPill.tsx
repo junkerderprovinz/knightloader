@@ -64,11 +64,11 @@ const statusTone: Record<RowState, { tone: Tone; key: TranslationKey }> = {
   error: { tone: 'fail', key: 'status.error' },
 };
 
-const toneText: Record<Tone, string> = {
-  ok: 'text-statusOk',
-  fail: 'text-statusFail',
-  info: 'text-statusInfo',
-  neutral: 'text-statusNeutral',
+const toneLook: Record<Tone, string> = {
+  ok: 'bg-statusOkBg text-statusOk',
+  fail: 'bg-statusFailBg text-statusFail',
+  info: 'bg-statusInfoBg text-statusInfo',
+  neutral: 'bg-statusNeutralBg text-statusNeutral',
 };
 
 // Eleven states share four tones, so the glyph is what tells them apart, and
@@ -96,7 +96,7 @@ const statusGlyph: Record<RowState, Glyph> = {
 function Pill({ tone, glyph: Glyph, label, fits }: { tone: Tone; glyph: Glyph; label: string; fits?: boolean }) {
   return (
     <span
-      className={`inline-flex min-w-0 items-center gap-1.5 text-meta font-medium ${fits ? '' : 'shrink-0'} ${toneText[tone]}`}
+      className={`glim-pill min-w-0 font-medium ${fits ? 'shrink' : ''} ${toneLook[tone]}`}
     >
       <Glyph width={13} height={13} className="shrink-0" />
       <span className="truncate">{label}</span>
@@ -104,10 +104,10 @@ function Pill({ tone, glyph: Glyph, label, fits }: { tone: Tone; glyph: Glyph; l
   );
 }
 
-export function StatusPill({ status }: { status: RowState }) {
+export function StatusPill({ status, fits }: { status: RowState; fits?: boolean }) {
   const { t } = useT();
   const s = statusTone[status] ?? statusTone.queued;
-  return <Pill tone={s.tone} glyph={statusGlyph[status] ?? IconQueued} label={t(s.key)} />;
+  return <Pill tone={s.tone} glyph={statusGlyph[status] ?? IconQueued} label={t(s.key)} fits={fits} />;
 }
 
 /** OfflinePill is a failed row's status when the source says the file is gone,

@@ -5,7 +5,7 @@ import { fmtDate } from '../../../lib/format';
 import { Button, type ButtonVerdict } from '../../../components/ui';
 import { IconCheck, IconClose } from '../../../lib/icons';
 import { useDraft } from '../context';
-import { SubHead } from '../controls';
+import { SubCard } from '../controls';
 
 // The folder check writes a probe file into each configured folder and
 // compares its owner and mode with the folder's, which catches a share owned by
@@ -93,9 +93,7 @@ export function FolderCheck() {
           : { label: t('settings.diagnostics.verdict.ok'), icon: <IconCheck />, verdict: 'ok' };
 
   return (
-    <>
-      <SubHead label={t('settings.owner.checkTitle')} hint={t('settings.owner.checkHint')} />
-
+    <SubCard label={t('settings.owner.checkTitle')} hint={t('settings.owner.checkHint')}>
       {/* Why the check could not run, above the button until the next one. */}
       {error && <span className="text-sm text-stone-textSub">{error}</span>}
 
@@ -119,7 +117,7 @@ export function FolderCheck() {
           {face.verdict ? face.label : ''}
         </span>
       </div>
-    </>
+    </SubCard>
   );
 }
 

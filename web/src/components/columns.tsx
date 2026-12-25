@@ -1432,7 +1432,7 @@ function PackageStatusCell({ items, ctx }: { items: Task[]; ctx: CellContext }) 
       tally={unpack.total > 1 ? { done: unpack.done, total: unpack.total } : undefined}
     />
   ) : (
-    <StatusPill status={status} />
+    <StatusPill status={status} fits />
   );
   const saysFailure = unpack ? unpackFailed(unpack) : status === 'error';
   if (failed === 0 || saysFailure) return word;
@@ -1829,7 +1829,7 @@ export const COLUMNS: ColumnDef[] = [
     id: 'progress',
     labelKey: 'columns.progress',
     // The percentage stands inside the bar, which takes the cell.
-    width: 220,
+    width: 212,
     minWidth: 110,
     align: 'start',
     hideable: true,
@@ -1910,7 +1910,7 @@ export const COLUMNS: ColumnDef[] = [
     labelKey: 'columns.status',
     // One name in both lists: a link's status in the collector is what its
     // check found, and in Downloads how far it got.
-    width: 144,
+    width: 168,
     minWidth: 90,
     align: 'center',
     hideable: true,

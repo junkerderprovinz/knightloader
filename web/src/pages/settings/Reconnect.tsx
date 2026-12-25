@@ -7,6 +7,7 @@ import {
   EmptyState,
   Field,
   FieldError,
+  FieldGroup,
   IconBadge,
   InfoBubble,
   Modal,
@@ -35,7 +36,7 @@ import {
 } from '../../lib/icons';
 import { useT } from '../../lib/i18n';
 import { useDraft, useFieldError } from './context';
-import { SettingRow, SubCard, SubHead } from './controls';
+import { SettingRow, SubCard } from './controls';
 import { ModuleCard } from './ModuleToggle';
 
 /**
@@ -501,54 +502,51 @@ function RequestFields({ rc, write }: FieldProps) {
   };
 
   return (
-    <div className="flex flex-col gap-4">
-      <SubHead
-        label={t('settings.reconnect.requests')}
-        hint={t('settings.reconnect.requestsHint')}
-      />
+    <FieldGroup label={t('settings.reconnect.requests')} hint={t('settings.reconnect.requestsHint')}>
+      <div className="flex flex-col gap-4 pt-2">
+        {importing && (
+          <ImportPanel
+            replaces={rows.length > 0}
+            onClose={() => setImporting(false)}
+            onUse={(requests) => {
+              write({ requests });
+              setImporting(false);
+            }}
+          />
+        )}
 
-      {importing && (
-        <ImportPanel
-          replaces={rows.length > 0}
-          onClose={() => setImporting(false)}
-          onUse={(requests) => {
-            write({ requests });
-            setImporting(false);
-          }}
-        />
-      )}
-
-      {rows.length === 0 ? (
-        <EmptyState art="router" nested title={t('settings.reconnect.requestsEmpty')} />
-      ) : (
-        <ul className="flex flex-col gap-3">
-          {rows.map((q, i) => (
-            <RequestRow
-              key={i}
-              index={i}
-              last={i === rows.length - 1}
-              row={q}
-              onChange={(fields) => update(i, fields)}
-              onMove={(by) => move(i, by)}
-              onRemove={() => write({ requests: rows.filter((_, n) => n !== i) })}
-            />
-          ))}
-        </ul>
-      )}
-      <CardFoot>
-        <Button kind="secondary" icon={<IconImport />} onClick={() => setImporting(true)}>
-          {t('settings.reconnect.import')}
-        </Button>
-        <Button
-          kind="secondary"
-          icon={<IconAdd width={16} height={16} />}
-          onClick={() => write({ requests: [...rows, { method: 'GET', url: '' }] })}
-        >
-          {t('settings.reconnect.requestAdd')}
-        </Button>
-      </CardFoot>
-      {refused.line}
-    </div>
+        {rows.length === 0 ? (
+          <EmptyState art="router" nested title={t('settings.reconnect.requestsEmpty')} />
+        ) : (
+          <ul className="flex flex-col gap-3">
+            {rows.map((q, i) => (
+              <RequestRow
+                key={i}
+                index={i}
+                last={i === rows.length - 1}
+                row={q}
+                onChange={(fields) => update(i, fields)}
+                onMove={(by) => move(i, by)}
+                onRemove={() => write({ requests: rows.filter((_, n) => n !== i) })}
+              />
+            ))}
+          </ul>
+        )}
+        <CardFoot>
+          <Button kind="secondary" icon={<IconImport />} onClick={() => setImporting(true)}>
+            {t('settings.reconnect.import')}
+          </Button>
+          <Button
+            kind="secondary"
+            icon={<IconAdd width={16} height={16} />}
+            onClick={() => write({ requests: [...rows, { method: 'GET', url: '' }] })}
+          >
+            {t('settings.reconnect.requestAdd')}
+          </Button>
+        </CardFoot>
+        {refused.line}
+      </div>
+    </FieldGroup>
   );
 }
 

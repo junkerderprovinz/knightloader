@@ -196,15 +196,12 @@ function VpnRow({
         <div data-new="vpn-ports" className="glim-connection-status flex flex-wrap items-center gap-x-2">
           <span className="inline-flex items-center">
             {t('settings.vpn.col.port')}
-            <InfoBubble tip={t('settings.vpn.col.portHint')} label={t('settings.vpn.col.port')} />
+            <InfoBubble tip={t('settings.vpn.col.portHint')} />
           </span>
           {p.portManual ? (
             <span className="inline-flex items-center">
               {t('settings.vpn.portToForward', { port: p.forwardedPort })}
-              <InfoBubble
-                tip={t('settings.vpn.portToForwardHint', { name: p.name })}
-                label={t('settings.vpn.portToForward', { port: p.forwardedPort })}
-              />
+              <InfoBubble tip={t('settings.vpn.portToForwardHint', { name: p.name })} />
             </span>
           ) : (
             <ReachedAt provider={p} hue={hue} />

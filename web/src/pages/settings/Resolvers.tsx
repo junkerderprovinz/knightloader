@@ -566,10 +566,10 @@ export function Resolvers() {
 
         {/* A block per site rather than a table: five columns do not fit a
             phone, and the pickers would have to cut their labels short. */}
-        <div className="glim-well p-0">
-          {presetRows.length === 0 ? (
-            <EmptyState art="link" nested title={t('settings.resolvers.presetsEmpty')} />
-          ) : (
+        {presetRows.length === 0 ? (
+          <EmptyState art="link" nested title={t('settings.resolvers.presetsEmpty')} />
+        ) : (
+          <div className="glim-well p-0">
             <ul className="flex flex-col divide-y divide-stone-border/40" aria-label={t('settings.resolvers.variantDefaults')}>
               {presetRows.map(([host, preset], i) => {
                 const pickers = presetPickers({
@@ -636,8 +636,8 @@ export function Resolvers() {
                 );
               })}
             </ul>
-          )}
-        </div>
+          </div>
+        )}
 
         <CardFoot>
           <Button kind="secondary" icon={<IconAdd width={16} height={16} />} onClick={() => setAddingPreset(true)}>

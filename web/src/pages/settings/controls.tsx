@@ -68,9 +68,9 @@ export function SettingRow({
 }
 
 /**
- * SubHead is the small heading of a group of rows that stands in a card
- * without a sub-card of its own, with its explanation behind an (i) and room
- * for an action at its end.
+ * SubHead is the small heading of a group of rows in a window, with its
+ * explanation behind an (i) and room for an action at its end. In a card a
+ * group is a SubCard.
  */
 export function SubHead({ label, hint, right }: { label: string; hint?: Hint; right?: ReactNode }) {
   return (
@@ -96,6 +96,7 @@ export function SubCard({
   hint,
   right,
   className = 'gap-4',
+  'data-new': mark,
   children,
 }: {
   label: string;
@@ -103,10 +104,11 @@ export function SubCard({
   /** What belongs to the whole group, such as the button that adds a row. */
   right?: ReactNode;
   className?: string;
+  'data-new'?: string;
   children: ReactNode;
 }) {
   return (
-    <section className={`glim-subcard glim-subcard--titled flex flex-col px-4 pb-4 pt-5 ${className}`}>
+    <section data-new={mark} className={`glim-subcard glim-subcard--titled flex flex-col px-4 pb-4 pt-5 ${className}`}>
       {/* A long name, such as a file name, wraps inside the badge rather than
           running past the sub-card's end. */}
       <h3 className="absolute top-0 z-10 flex max-w-[calc(100%-2rem)] -translate-y-1/2">

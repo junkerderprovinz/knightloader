@@ -117,6 +117,7 @@ export function EventTargetsCard({ hue }: { hue: number }) {
     <ModuleCard
       id="eventtargets"
       hue={hue}
+      data-new="channel-tiles"
       className="flex flex-col gap-4"
       titleHint={t('settings.eventTargets.titleHint')}
       foot={
@@ -125,10 +126,10 @@ export function EventTargetsCard({ hue }: { hue: number }) {
         </Button>
       }
     >
-      <div data-new="channel-tiles">
-        {rows.length === 0 ? (
-          <EmptyState art="events" nested title={t('settings.eventTargets.empty')} />
-        ) : (
+      {rows.length === 0 ? (
+        <EmptyState art="events" nested title={t('settings.eventTargets.empty')} />
+      ) : (
+        <>
           <div className="glim-notify-tiles">
             {rows.map((row, i) => (
               <TargetRow
@@ -145,13 +146,9 @@ export function EventTargetsCard({ hue }: { hue: number }) {
               />
             ))}
           </div>
-        )}
-        {rows.length > 0 && (
-          <div className="pt-4">
-            <RunLegend text={runsText} />
-          </div>
-        )}
-      </div>
+          <RunLegend text={runsText} />
+        </>
+      )}
       {picking && (
         <Modal
           title={t('settings.eventTargets.add')}

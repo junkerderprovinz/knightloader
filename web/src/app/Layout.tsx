@@ -177,7 +177,7 @@ function ShellBar({ visible, side }: { visible: boolean; side: Ref<HTMLDivElemen
       <div
         role="region"
         aria-label={t('shell.bar')}
-        className="glim-card relative flex min-w-0 flex-[1_1_36rem] flex-wrap items-center gap-6 p-5"
+        className="glim-card relative flex min-w-0 flex-[999_1_36rem] flex-wrap items-center gap-6 p-5"
       >
         {/* Out of the flow, so the badge takes no place in the row. */}
         <div className="absolute start-5 top-0">
@@ -208,7 +208,8 @@ function ShellBar({ visible, side }: { visible: boolean; side: Ref<HTMLDivElemen
         {/* The curve takes the rest of the row, up to the card's end edge. */}
         <ShellSpeed instance={instance} />
       </div>
-      <div ref={side} className="flex max-w-full flex-none flex-col empty:hidden" />
+      {/* As wide as it needs beside the speed card, and the whole row once it wraps under it. */}
+      <div ref={side} className="flex max-w-full flex-[1_0_auto] flex-col empty:hidden" />
     </div>
   );
 }
@@ -262,7 +263,7 @@ export function Layout() {
       <div className="glim-shell flex h-[calc(100dvh-var(--window-bar))] flex-col gap-[var(--page-gutter)] overflow-hidden bg-stone-ground p-[var(--page-gutter)] md:flex-row">
         <Sidebar />
         <main
-          className={`-mt-[var(--page-gutter)] flex min-w-0 flex-1 flex-col ${ownsFrame ? 'overflow-hidden' : 'overflow-y-auto pt-[var(--page-gutter)]'}`}
+          className={`-mt-[var(--page-gutter)] flex min-w-0 flex-1 flex-col max-md:-mx-[var(--page-gutter)] max-md:px-[var(--page-gutter)] ${ownsFrame ? 'overflow-hidden' : 'overflow-y-auto pt-[var(--page-gutter)]'}`}
         >
           {!ownsFrame && <PhoneHead />}
           <ShellBar visible={section === 'downloads'} side={setSideSlot} />
