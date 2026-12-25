@@ -168,6 +168,8 @@ for (const kind of kinds) {
   const drawn = shown.elements.filter((e) => e.type === 'Kit').map((e) => e.props.name);
   check(`${kind}: draws ${drawn}, not its pieces`, JSON.stringify(drawn) === JSON.stringify(DRAWINGS[kind]().pieces.map((p) => p.name)));
   check(`${kind}: ${moving.length} marks move at wild, want ${plus ? 2 : 1}`, moving.length === (plus ? 2 : 1));
+  const box = shown.elements[0].props.style;
+  check(`${kind}: stands ${box.width} by ${box.height}, not 160 tall in the proportion it is drawn in`, box.height === 160 && Math.abs(box.width / box.height - 200 / 150) < 1e-9);
   check(`${kind}: has a mote`, shown.elements.some((e) => e.type === 'LitCircle'));
   check(`${kind}: ${plus ? 'has no plus' : 'has a plus the web does not draw'}`, shown.elements.some((e) => e.type === 'LitPath') === plus);
   for (const [level, reduced] of [['off', false], ['wild', true], ['storm', true]]) {

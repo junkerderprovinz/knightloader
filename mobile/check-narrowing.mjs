@@ -37,6 +37,7 @@ const {
 } = await load('api', 'narrowing.ts');
 const { heldOf, heldReason, originWord, restoreWord, skippedReason } = await load('api', 'notAdded.ts');
 const { amountIn, bytesOf, countOf, fitsAmount, fitsCount, stepCount, unitFor } = await load('components', 'limitForm.ts');
+const { fieldsBelow } = await load('components', 'fieldFit.ts');
 const { rateText, sizeText } = await load('api', 'sizeText.ts');
 
 const problems = [];
@@ -224,12 +225,12 @@ expect('the collector filters are the web list', COLLECTOR_FILTERS, listOf('COLL
 
 // The quick settings' fields, by the web's rules and the settings' bounds.
 {
-  expect('nothing is shown in kB/s', unitFor(0).label, 'kB/s');
+  expect('nothing is shown in KB/s', unitFor(0).label, 'KB/s');
   expect('a limit is shown in the largest unit it fills', unitFor(2_500_000).label, 'MB/s');
   expect('two decimals at most', amountIn(1_234_567, unitFor(1_234_567)), '1.18');
   expect('a decimal comma is read', bytesOf('1,5', unitFor(2e6)), 1.5 * 1024 ** 2);
   expect('a bare amount counts in the unit on show', bytesOf('750', unitFor(1)), 750 * 1024);
-  expect('a megabyte is 1024 kB', unitFor(1000 * 1024).label, 'kB/s');
+  expect('a megabyte is 1024 KB', unitFor(1000 * 1024).label, 'KB/s');
   expect('a word is no amount', bytesOf('fast', unitFor(1)), null);
   expect('a negative is no amount', bytesOf('-1', unitFor(1)), null);
   expect('the count stops at the top', stepCount(64, 1), 64);
@@ -249,6 +250,12 @@ expect('the collector filters are the web list', COLLECTOR_FILTERS, listOf('COLL
   expect('a count field refuses a separator', fitsCount('2.'), false);
   expect('a count field may stand empty', fitsCount(''), true);
 
+  // Both fields take the same width. They stand beside their names while every
+  // name has room there, and under them all together once one has not.
+  expect('short names keep the fields beside them', fieldsBelow(340, [90, 120], 160), false);
+  expect('one long name moves them all', fieldsBelow(340, [90, 190], 160), true);
+  expect('nothing moves before it is measured', fieldsBelow(0, [90, 190], 160), false);
+
   // The bounds are the settings document's, which the server clamps to.
   const go = readFileSync(join(here, '..', 'internal', 'settings', 'settings_queue.go'), 'utf8');
   const ceiling = Number(go.match(/if n\.MaxConcurrent > (\d+)/)?.[1]);
@@ -259,7 +266,7 @@ expect('the collector filters are the web list', COLLECTOR_FILTERS, listOf('COLL
 // English page, in steps of 1024.
 {
   expect('bytes keep their word', sizeText(512), '512 byte');
-  expect('a size takes the largest unit that keeps it at one or more', sizeText(2_458), '2.4 kB');
+  expect('a size takes the largest unit that keeps it at one or more', sizeText(2_458), '2.4 KB');
   expect('one decimal below a hundred', sizeText(16_043_213), '15.3 MB');
   expect('a whole amount drops its decimal', sizeText(3 * 1024 ** 3), '3 GB');
   expect('three digits need none after the point', sizeText(245.6 * 1024 ** 2), '246 MB');
@@ -278,6 +285,7 @@ expect('the collector filters are the web list', COLLECTOR_FILTERS, listOf('COLL
     '../i18n/I18nContext': { useT: () => ({ t: (k) => k }) },
     '../theme/AppearanceContext': { useAppearance: () => ({ c: {} }) },
     '../theme/tokens': { NUM: {}, TYPE: {} },
+    './ButtonRow': { ButtonRow: 'ButtonRow' },
     './glim': { GlimButton: 'GlimButton', NotchCard: 'NotchCard' },
     './IconBadge': { __esModule: true, default: 'IconBadge', Cross: 'Cross', Empty: 'Empty', Restore: 'Restore' },
     './Text': { Text: 'Text' },

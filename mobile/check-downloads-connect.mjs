@@ -57,6 +57,7 @@ const { default: DownloadsScreen } = compile(join(here, 'src', 'screens', 'Downl
   '../components/PackageList': { __esModule: true, default: 'PackageList' },
   '../components/TaskActions': { useTaskActions: () => ({ retryFailed: null, remove() {}, open() {}, layer: null }) },
   '../components/TaskEdit': { TaskEdit: 'TaskEdit' },
+  '../components/ButtonRow': { ButtonRow: 'ButtonRow' },
   '../components/glim': { GlimButton: 'GlimButton', NotchCard: 'NotchCard', WellSelector: 'WellSelector' },
   '../components/shell': { AppHead: 'AppHead', Fab: 'Fab', HeadIcon: 'HeadIcon', useToast: () => () => {} },
   '../components/CaptchaWatch': { useCaptchas: () => ({ list: [] }) },

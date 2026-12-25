@@ -51,6 +51,7 @@ const { default: QRScanner } = compile(join(here, 'src', 'components', 'QRScanne
   '../theme/MotionContext': { useMotion: () => ({ motion: 'on' }) },
   '../theme/tokens': { TYPE: {} },
   '../i18n/I18nContext': { useT: () => ({ t: (key) => key }) },
+  './ButtonRow': { ButtonRow: 'ButtonRow' },
   './glim': { GlimButton: 'GlimButton' },
   './IconBadge': { Cross: 'Cross' },
   './Text': { Text: 'Text' },

@@ -1,5 +1,5 @@
 // The picture of an empty card, as the web interface draws it in its empty
-// state's picture slot (.glim-empty-art), 6rem wide.
+// state's picture slot (.glim-empty-art), 10rem tall.
 //
 // The mote and the plus stand in svgs of their own over the picture, each in
 // an Animated.View: an animated transform reaches a View on the native driver,
@@ -15,10 +15,11 @@ import { Kit, LitCircle, LitPath } from './art';
 import { DRAWINGS, type EmptyKind } from './emptyArt';
 import { artPalette } from './palette';
 
-/** The picture's box in its own units, and how wide it stands on screen. */
+/** The picture's box in its own units, and how tall it stands on screen. */
 const BOX = { width: 200, height: 150 };
-const EMPTY_ART_WIDTH = 96;
-const UNIT = EMPTY_ART_WIDTH / BOX.width;
+const HEIGHT = 160;
+const UNIT = HEIGHT / BOX.height;
+const WIDTH = BOX.width * UNIT;
 
 const MOTE_R = 6;
 const PLUS_R = 13;
@@ -82,11 +83,11 @@ export function EmptyPicture({ kind }: { kind: EmptyKind }) {
 
   return (
     <View
-      style={{ width: EMPTY_ART_WIDTH, height: BOX.height * UNIT }}
+      style={{ width: WIDTH, height: HEIGHT }}
       accessible={false}
       importantForAccessibility="no-hide-descendants"
     >
-      <Svg width={EMPTY_ART_WIDTH} height={BOX.height * UNIT} viewBox={`0 0 ${BOX.width} ${BOX.height}`}>
+      <Svg width={WIDTH} height={HEIGHT} viewBox={`0 0 ${BOX.width} ${BOX.height}`}>
         {pieces.map((p, i) => (
           <Kit key={p.name} {...p} paint={paint} id={`k${i}`} />
         ))}

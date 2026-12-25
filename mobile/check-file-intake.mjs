@@ -102,6 +102,7 @@ const { AddFileSection } = compile(join(here, 'src', 'components', 'AddFileSecti
   '../theme/AppearanceContext': { useAppearance: () => ({ c: {}, card: {}, corners: {} }) },
   '../theme/tokens': { NUM: {}, TYPE: {} },
   '../i18n/I18nContext': { useT: () => ({ t }) },
+  './ButtonRow': { ButtonRow: 'ButtonRow' },
   './glim': { GlimButton: 'GlimButton', GlimToggle: 'GlimToggle' },
   './IconBadge': { Check: 'Check', Cross: 'Cross', Folder: 'Folder', Plus: 'Plus' },
   './InfoTip': { InfoTip: 'InfoTip' },

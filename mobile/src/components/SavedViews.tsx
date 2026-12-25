@@ -18,6 +18,7 @@ import { useT } from '../i18n/I18nContext';
 import { useAppearance } from '../theme/AppearanceContext';
 import { TYPE } from '../theme/tokens';
 import { contrastOn, valid } from '../theme/appearance';
+import { ButtonRow } from './ButtonRow';
 import { GlimButton } from './glim';
 import IconBadge, { Cross, Pencil, Pin, Save, Trash } from './IconBadge';
 import { InfoTip } from './InfoTip';
@@ -132,17 +133,16 @@ export function SavedViews({
           onSubmitEditing={() => !blocked && onConfirm()}
         />
         {refusal !== '' && <Text style={[styles.refusal, { color: c.statusFailSolid }]}>{refusal}</Text>}
-        <View style={styles.actions}>
-          <GlimButton tone="quiet" grow label={t('settings.cancel')} icon={(ink) => <Cross color={ink} />} onPress={() => show(null)} />
+        <ButtonRow style={styles.actions}>
+          <GlimButton tone="quiet" label={t('settings.cancel')} icon={(ink) => <Cross color={ink} />} onPress={() => show(null)} />
           <GlimButton
-            grow
             label={collides && duplicates === 'overwrite' ? t('views.overwriteConfirm') : t('views.saveConfirm')}
             icon={(ink) => <Save color={ink} />}
             disabled={blocked}
             busy={busy}
             onPress={onConfirm}
           />
-        </View>
+        </ButtonRow>
       </>,
     );
   };
@@ -197,15 +197,15 @@ export function SavedViews({
                     label={t('views.delete')}
                     ask={t('ask.remove')}
                     icon={(ink) => <Trash color={ink} />}
-                    onPress={() => void deleteView(v)}
+                    onPress={() => deleteView(v)}
                   />
                 </View>
               ))}
             </ScrollView>
             {refusal !== '' && <Text style={[styles.refusal, { color: c.statusFailSolid }]}>{refusal}</Text>}
-            <View style={styles.actions}>
-              <GlimButton tone="quiet" grow label={t('common.close')} icon={(ink) => <Cross color={ink} />} onPress={() => show(null)} />
-            </View>
+            <ButtonRow style={styles.actions}>
+              <GlimButton tone="quiet" label={t('common.close')} icon={(ink) => <Cross color={ink} />} onPress={() => show(null)} />
+            </ButtonRow>
           </>,
         )}
 
@@ -226,7 +226,7 @@ const styles = StyleSheet.create({
   label: { fontSize: TYPE.subline },
   field: { height: 40, paddingHorizontal: 12, fontSize: TYPE.body, marginTop: 8 },
   refusal: { marginTop: 10, fontSize: TYPE.subline },
-  actions: { flexDirection: 'row', gap: 8, marginTop: 20 },
+  actions: { marginTop: 20 },
   list: { maxHeight: 320, marginTop: 4 },
   manageRow: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 4 },
   manageName: { flex: 1, minWidth: 0, fontSize: TYPE.body },

@@ -5,13 +5,13 @@
 // It imports nothing at run time, so check-narrowing.mjs can load it in node.
 
 export interface RateUnit {
-  label: 'kB/s' | 'MB/s' | 'GB/s';
+  label: 'KB/s' | 'MB/s' | 'GB/s';
   factor: number;
 }
 
 /** Steps of 1024, as the speed graph prints rates. Untranslated symbols. */
 export const RATE_UNITS: RateUnit[] = [
-  { label: 'kB/s', factor: 1024 },
+  { label: 'KB/s', factor: 1024 },
   { label: 'MB/s', factor: 1024 ** 2 },
   { label: 'GB/s', factor: 1024 ** 3 },
 ];
@@ -19,7 +19,7 @@ export const RATE_UNITS: RateUnit[] = [
 /** The settings page's own bounds for how many downloads run at once. */
 export const MAX_CONCURRENT = { min: 1, max: 64 };
 
-/** unitFor is the largest unit the value fills at least once, kB/s for nothing. */
+/** unitFor is the largest unit the value fills at least once, KB/s for nothing. */
 export function unitFor(bytes: number): RateUnit {
   let found = RATE_UNITS[0];
   for (const u of RATE_UNITS) if (u.factor <= bytes) found = u;

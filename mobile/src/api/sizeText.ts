@@ -4,7 +4,7 @@
 //
 // It imports nothing at run time, so check-narrowing.mjs can load it in node.
 
-const UNITS = ['byte', 'kB', 'MB', 'GB', 'TB'];
+const UNITS = ['byte', 'KB', 'MB', 'GB', 'TB'];
 
 /** sizeText is a byte count in the largest unit that keeps it at one or more. */
 export function sizeText(n: number): string {

@@ -73,6 +73,7 @@ const view = {
 };
 const edit = compile(join(here, 'src', 'components', 'TaskEdit.tsx'), {
   ...view,
+  './ButtonRow': { ButtonRow: 'ButtonRow' },
   './glim': { GlimButton: 'GlimButton', WellSelector: 'WellSelector' },
   './IconBadge': { Check: 'Check', Cross: 'Cross' },
   './InfoTip': { InfoTip: 'InfoTip' },
@@ -258,6 +259,7 @@ expect('a comment alone counts as set', api.addOptionsSet({ ...api.NO_ADD_OPTION
 
 const add = compile(join(here, 'src', 'screens', 'AddDownloadScreen.tsx'), {
   ...view,
+  '../components/ButtonRow': { ButtonRow: 'ButtonRow' },
   '../components/glim': { CardButton: 'CardButton', GlimButton: 'GlimButton', GlimRow: 'GlimRow', GlimToggle: 'GlimToggle', WellSelector: 'WellSelector' },
   '../components/IconBadge': { Cross: 'Cross', Paste: 'Paste', Plus: 'Plus' },
   '../components/TaskEdit': edit,

@@ -390,6 +390,7 @@ const view = {
   '../theme/MotionContext': { useMotion: () => ({ motion: 'off' }) },
   '../theme/tokens': { TYPE: {} },
   'react-native-safe-area-context': { useSafeAreaInsets: () => ({ top: 24, bottom: 48, left: 0, right: 0 }) },
+  '../components/ButtonRow': { ButtonRow: 'ButtonRow' },
   '../components/glim': {
     CardButton: 'CardButton',
     EmptyState: 'EmptyState',
@@ -777,11 +778,11 @@ async function editor(open, more = {}) {
   const page = e.w.shown().elements.find((el) => el.type === 'MovingScroll');
   const bottom = [page.props.contentContainerStyle].flat().reduce((n, st) => st?.paddingBottom ?? n, 0);
   expect('the end of the form scrolls clear of the navigation bar', bottom >= 48 + 32, true);
-  // The innermost view around the button, which the walk reaches last.
+  // The innermost row around the button, which the walk reaches last.
   const rowOf = (key) =>
     e.w
       .shown()
-      .elements.filter((el) => el.type === 'View' && inside(el).some((x) => x.type === 'GlimButton' && x.props.label === t(key)))
+      .elements.filter((el) => el.type === 'ButtonRow' && inside(el).some((x) => x.type === 'GlimButton' && x.props.label === t(key)))
       .at(-1);
   const saveRow = rowOf('subs.save');
   expect('remove stands apart from cancel and save, so both keep their words whole', [
@@ -813,7 +814,7 @@ async function editor(open, more = {}) {
   const cardMod = compile(join(here, 'src', 'components', 'SubscriptionsCard.tsx'), {
     ...view,
     ...local,
-    './glim': { ...view['../components/glim'], UnavailableNotice: 'UnavailableNotice' },
+    './glim': view['../components/glim'],
     './rows': { Chev: 'Chev' },
   });
   const opened = [];
@@ -828,7 +829,7 @@ async function editor(open, more = {}) {
   buttons[1].props.onPress();
   expect('and open the one pressed', opened, ['office']);
   const none = mount(() => cardMod.SubscriptionsCard({ hue: 11, connections: [], onOpen: () => {} }));
-  expect('without a connection they say what is missing', none.shown().elements.find((e) => e.type === 'UnavailableNotice')?.props.reason, t('subs.settingsNone'));
+  expect('without a connection they say what is missing', none.shown().elements.find((e) => e.type === 'EmptyState')?.props.title, t('subs.settingsNone'));
 }
 
 // The words, in both languages the screen is written in.

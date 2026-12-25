@@ -1,7 +1,8 @@
 // A badge that has something to explain opens its bubble itself, as the default
 // instance's star does. An (i) beside it takes width the name on the card needs.
 // The card around it is a control only where it opens something: a screen
-// reader reads a control as one piece and never reaches the badge inside.
+// reader reads a control as one piece and never reaches the badge inside. What
+// went wrong with an instance stands on its card, in the fail ink.
 //
 // Run by hand and by CI, from mobile/: `node check-badge-hint.mjs`
 import { readdirSync, readFileSync } from 'node:fs';
@@ -23,10 +24,11 @@ for (const file of readdirSync(src, { recursive: true })) {
 const anything = new Proxy({}, { get: () => 14 });
 const { Conn } = compile(join(src, 'components', 'rows.tsx'), {
   'react-native': { I18nManager: {}, Image: 'Image', Pressable: 'Pressable', StyleSheet: { create: (s) => s }, View: 'View' },
-  '../theme/AppearanceContext': { useAppearance: () => ({ c: {}, card: {}, accent: '#fff', corners: {} }) },
+  '../theme/AppearanceContext': { useAppearance: () => ({ c: { statusFailText: 'red' }, card: {}, accent: '#fff', corners: {} }) },
   '../theme/tokens': { NUM: {}, TYPE: anything },
   '../theme/appearance': { contrastOn: () => '#000' },
   '../theme/light': { raisedShadow: () => '' },
+  './ButtonRow': { ButtonRow: 'ButtonRow' },
   './glyphs': { Glyph: 'Glyph' },
   './InfoTip': { InfoTip: 'InfoTip' },
   './Text': { Text: 'Text' },
@@ -36,10 +38,15 @@ const isControl = (props) => mount(() => Conn({ name: 'Firefox', ...props })).sh
 if (isControl({})) problems.push('a card with nothing to open is a control');
 if (!isControl({ onPress: () => {} })) problems.push('a card that opens something is no control');
 
+// A card that failed says why in the fail ink, in up to three lines.
+const failed = mount(() => Conn({ name: 'Attic', problem: 'It did not answer.' })).shown().elements.find((e) => e.props.children === 'It did not answer.');
+if (failed?.props.numberOfLines !== 3) problems.push('what went wrong does not get three lines on the card');
+if (!failed || !failed.props.style.some((s) => s.color === 'red')) problems.push('what went wrong is not in the fail ink');
+
 if (!badges) problems.push('no badge found, so nothing was checked');
 
 if (problems.length) {
   console.error(problems.join('\n'));
   process.exit(1);
 }
-console.log(`ok: none of the ${badges} badges has an (i) beside it, and a card is a control only where it opens something`);
+console.log(`ok: none of the ${badges} badges has an (i) beside it, a card is a control only where it opens something, and it says what went wrong`);

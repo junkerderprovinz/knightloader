@@ -107,6 +107,7 @@ const { VideoChoice, VideoPicker } = compile(join(here, 'src', 'components', 'Vi
   '../i18n/I18nContext': { useT: () => ({ t: (key, vars) => (vars ? `${key} ${JSON.stringify(vars)}` : key) }) },
   '../theme/AppearanceContext': { useAppearance: () => ({ c: {} }) },
   '../theme/tokens': { TYPE: {} },
+  './ButtonRow': { ButtonRow: 'ButtonRow' },
   './glim': { NotchCard: 'NotchCard', WellSelector: 'WellSelector' },
   './Text': { Text: 'Text' },
 });

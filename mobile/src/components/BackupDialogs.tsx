@@ -1,10 +1,11 @@
 import { useEffect, useState, type ReactNode } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet } from 'react-native';
 import * as Clipboard from 'expo-clipboard';
 import { checkPhrase } from '../api/phraseWords';
 import { useT } from '../i18n/I18nContext';
 import { useAppearance } from '../theme/AppearanceContext';
 import { TYPE } from '../theme/tokens';
+import { ButtonRow } from './ButtonRow';
 import { GlimButton } from './glim';
 import { Cross, Paste } from './IconBadge';
 import { Sheet } from './Sheet';
@@ -23,6 +24,7 @@ function useField() {
 export function PasswordDialog({
   visible,
   title,
+  info,
   message,
   twice,
   error,
@@ -33,7 +35,8 @@ export function PasswordDialog({
 }: {
   visible: boolean;
   title: string;
-  message: string;
+  info?: string;
+  message?: string;
   twice?: boolean;
   error?: string;
   confirmLabel: string;
@@ -64,15 +67,16 @@ export function PasswordDialog({
     <Sheet
       visible={visible}
       title={title}
+      info={info}
       onClose={onCancel}
       foot={
-        <View style={styles.actions}>
-          <GlimButton tone="quiet" grow label={t('settings.cancel')} icon={(ink) => <Cross color={ink} />} onPress={onCancel} />
-          <GlimButton grow label={confirmLabel} icon={confirmIcon} disabled={!twice && password === ''} onPress={confirm} />
-        </View>
+        <>
+          <GlimButton tone="quiet" label={t('settings.cancel')} icon={(ink) => <Cross color={ink} />} onPress={onCancel} />
+          <GlimButton label={confirmLabel} icon={confirmIcon} disabled={!twice && password === ''} onPress={confirm} />
+        </>
       }
     >
-      <Text style={[styles.message, { color: c.textSub }]}>{message}</Text>
+      {message ? <Text style={[styles.message, { color: c.textSub }]}>{message}</Text> : null}
       <TextInput
         style={[field, styles.gap]}
         value={password}
@@ -144,16 +148,15 @@ export function PhraseDialog({
       title={t('backup.phraseTitle')}
       onClose={onSkip}
       foot={
-        <View style={styles.actions}>
-          <GlimButton tone="quiet" grow label={t('backup.phraseSkip')} icon={(ink) => <Cross color={ink} />} onPress={onSkip} />
+        <>
+          <GlimButton tone="quiet" label={t('backup.phraseSkip')} icon={(ink) => <Cross color={ink} />} onPress={onSkip} />
           <GlimButton
-            grow
             label={t('relay.joinButton')}
             icon={confirmIcon}
             disabled={!check.complete}
             onPress={() => onConfirm(words)}
           />
-        </View>
+        </>
       }
     >
       <Text style={[styles.message, { color: c.textSub }]}>{t('backup.phraseAsk', { names: group })}</Text>
@@ -170,16 +173,17 @@ export function PhraseDialog({
         autoComplete="off"
       />
       {error ? <Text style={[styles.error, { color: c.statusFailSolid }]}>{error}</Text> : null}
-      <GlimButton
-        tone="quiet"
-        style={styles.gap}
-        label={t('relay.pasteButton')}
-        icon={(ink) => <Paste color={ink} />}
-        onPress={async () => {
-          const text = await Clipboard.getStringAsync();
-          if (text.trim()) setWords(text.trim());
-        }}
-      />
+      <ButtonRow style={styles.gap}>
+        <GlimButton
+          tone="quiet"
+          label={t('relay.pasteButton')}
+          icon={(ink) => <Paste color={ink} />}
+          onPress={async () => {
+            const text = await Clipboard.getStringAsync();
+            if (text.trim()) setWords(text.trim());
+          }}
+        />
+      </ButtonRow>
     </Sheet>
   );
 }
@@ -190,5 +194,4 @@ const styles = StyleSheet.create({
   words: { minHeight: 88, textAlignVertical: 'top' },
   gap: { marginTop: 12 },
   error: { marginTop: 12, fontSize: TYPE.subline },
-  actions: { flex: 1, flexDirection: 'row', gap: 8 },
 });

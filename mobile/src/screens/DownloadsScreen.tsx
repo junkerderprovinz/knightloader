@@ -9,7 +9,7 @@ import PackageList from '../components/PackageList';
 import { useTaskActions } from '../components/TaskActions';
 import { TaskEdit } from '../components/TaskEdit';
 import type { EditTarget } from '../api/taskEdit';
-import { GlimButton, NotchCard } from '../components/glim';
+import { GlimButton, NotchCard, WordBadge } from '../components/glim';
 import { AppHead, Fab, HeadIcon, useToast } from '../components/shell';
 import type { ListTab } from '../routes';
 import { useCaptchas } from '../components/CaptchaWatch';
@@ -72,7 +72,7 @@ export default function DownloadsScreen({
   onBackToOwn?: () => void;
   /** Undefined for a federation peer: a peer is not a saved connection, so
    *  there is nothing here to remove. */
-  onRemoveConnection?: () => void;
+  onRemoveConnection?: () => Promise<void>;
   onOpenCaptchas: () => void;
   /** Whether this is the instance the app opens on and takes its look from. */
   isDefault?: boolean;
@@ -397,10 +397,19 @@ export default function DownloadsScreen({
               <NotchCard title={t('downloads.runningTitle')} hue={3} style={styles.runningCard}>
                 <View style={styles.running}>
                   <View style={styles.queueBar}>
-                    <Text style={[styles.queueLabel, { color: c.textMuted }]}>
-                      {queue ? (queue.halted ? t('downloads.queueHalted') : t('downloads.queueRunning')) : '-'}
-                      {queue && queue.running > 0 ? ` · ${t('downloads.queueActive', { n: queue.running })}` : ''}
-                    </Text>
+                    <View style={styles.queueState}>
+                      {queue && (
+                        <WordBadge
+                          tone={queue.halted ? 'quiet' : 'ok'}
+                          label={t(queue.halted ? 'downloads.queueHalted' : 'downloads.queueRunning')}
+                        />
+                      )}
+                      {queue && queue.running > 0 && (
+                        <Text style={[styles.queueLabel, { color: c.textMuted }]}>
+                          {t('downloads.queueActive', { n: queue.running })}
+                        </Text>
+                      )}
+                    </View>
                     {/* The fill marks the state in force, so pressing the filled one does
                         nothing. */}
                     {queueBusy ? (
@@ -714,6 +723,7 @@ const styles = StyleSheet.create({
   // A count, so meta. It is rewritten as downloads start and end, so it takes
   // tabular numerals; without them the line shifts sideways as digits change
   // width.
+  queueState: { flexDirection: 'row', alignItems: 'center', gap: 8, flexShrink: 1 },
   queueLabel: { fontSize: TYPE.meta, fontVariant: ['tabular-nums'] },
   queueError: { marginBottom: 8, fontSize: TYPE.subline },
   empty: { textAlign: 'center', marginTop: 48 },

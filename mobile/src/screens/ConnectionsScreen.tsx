@@ -11,7 +11,7 @@ import { awayFor, type AwayInstance, type BehindDevice, type Route } from '../ap
 import { subscribeAllRelays, wakeRelayClients } from '../api/relayClient';
 import { memberOptions } from '../storage/relayIdentity';
 import { isolate } from '../i18n/bidi';
-import { InfoTip, Tip } from '../components/InfoTip';
+import { Tip } from '../components/InfoTip';
 import { listConnections, loadDefaultConnection, setActiveConnectionId } from '../storage/connections';
 import type { ServerConnection } from '../api/types';
 import { useAppearance } from '../theme/AppearanceContext';
@@ -23,10 +23,10 @@ import { Conn } from '../components/rows';
 import { AppHead, FAB_ROOM, Fab } from '../components/shell';
 import { useSettingsBackup } from '../components/BackupCard';
 import SpeedGraph from '../components/SpeedGraph';
-import { DefaultBadge, EmptyState, GlimButton, QuietBadge, StatusBadge, ThisDeviceBadge } from '../components/glim';
+import { DefaultBadge, EmptyState, GlimButton, NotchCard, StatusBadge, ThisDeviceBadge, WordBadge } from '../components/glim';
 import { aggregate, fetchInstanceStats, fmtBytes, fmtSpeed, type InstanceStats } from '../api/stats';
 import { Text } from '../components/Text';
-import { Arrive, MovingList } from '../components/Moving';
+import { Arrive, MovingScroll } from '../components/Moving';
 import { openRemoteWindow, windowsOpen } from '../remote/openWindow';
 
 /**
@@ -407,331 +407,274 @@ export default function ConnectionsScreen({
     }
   };
 
+  const instanceCard = (item: ServerConnection, index: number) => {
+    const st = stats[item.id];
+    const gone = st === null ? awayFor(item, away) : undefined;
+    const left = st === null && behind.some((d) => d.id === item.instanceId);
+    // The same poll as the figures beside it, so an instance that comes
+    // back reads Connected with its next answer and the badge never
+    // contradicts the line under it.
+    const s: ConnStatus =
+      st === undefined
+        ? 'checking'
+        : gone || left
+          ? 'inactive'
+          : st === null
+            ? locked[item.id]
+              ? 'locked'
+              : 'offline'
+            : 'online';
+    // Each card owns a position in the palette. The wash is TaskRow's, 16% at
+    // rest and 22% while the instance downloads, since the card has no progress
+    // bar to carry the colour. Under the reactive reading only a running one is
+    // lit.
+    const laeuft = st != null && !st.halted && st.running > 0;
+    const hue = hueAt(index);
+    const via = reach[item.instanceId];
+    const facts = aboutLine(t, about[item.id]);
+    const reason = st === null && !gone && !left ? why[item.id] : '';
+    const quiet = [styles.rowUrl, { color: c.textMuted }];
+    return (
+      <View key={item.id} style={wide && styles.cellWide}>
+        <Conn
+          fill={hue ?? undefined}
+          name={item.name}
+          /* A badge with the word on it rather than a coloured dot: a dot
+             asks the reader to know the colour code and says nothing to
+             somebody who cannot tell the green from the red. */
+          end={
+            <View style={styles.rowBadges}>
+              {item.id === defaultId && <DefaultBadge />}
+              {via && <WordBadge label={t(ROUTES[via.route])} />}
+              <StatusBadge status={s} />
+            </View>
+          }
+          lines={
+            <>
+              {facts !== '' && (
+                <Text style={quiet} numberOfLines={1}>
+                  {facts}
+                </Text>
+              )}
+              {/* What the instance is doing rather than where the connection
+                  goes. The relay address is the same for every card in the
+                  list, so it distinguishes nothing while taking the one line
+                  that could. Same four figures and the same order as the
+                  extension's card. */}
+              {!reason && (
+                <FiguresLine style={quiet} speed={st?.speed ?? 0}>
+                  {/* Ahead of the figures and in the warn colour: a captcha
+                      holds a download until somebody answers it. */}
+                  {st && st.captchas > 0 ? (
+                    <>
+                      <Text style={{ color: c.statusWarnText }}>
+                        {st.captchas === 1 ? t('instance.captchasOne') : t('instance.captchas', { n: st.captchas })}
+                      </Text>
+                      {' · '}
+                    </>
+                  ) : null}
+                  {left
+                    ? t('devices.behind')
+                    : gone
+                      ? t('devices.lastSeen', { time: seenAt(lang, gone.lastSeen) })
+                      : statusLine(t, st)}
+                </FiguresLine>
+              )}
+              {/* A locked desktop app waits for its owner, so its line stays quiet. */}
+              {reason && s === 'locked' ? (
+                <Text style={quiet} numberOfLines={3}>
+                  {reason}
+                </Text>
+              ) : null}
+            </>
+          }
+          problem={openFailed[item.id] || (s === 'offline' ? reason : undefined)}
+          acts={
+            windowsOpen && via && s === 'online' ? (
+              <GlimButton
+                tone="quiet"
+                label={t('instance.open')}
+                busy={opening === item.id}
+                onPress={() => void openWindow(item, via)}
+              />
+            ) : undefined
+          }
+          onPress={() => activate(item)}
+          style={
+            hue && (!rainbow.reactive || laeuft)
+              ? { backgroundColor: blend(card.surface2, hue, laeuft ? 0.22 : 0.16) }
+              : null
+          }
+        />
+      </View>
+    );
+  };
 
   return (
     <View style={[styles.container, { backgroundColor: c.bg }]}>
       <AppHead title="KnightLoader" onSettings={onOpenSettings} />
 
-      <MovingList
+      <MovingScroll
         keyboardShouldPersistTaps="handled"
-        data={connections}
-        /* The rows read `stats` and `why`, two pieces of state the
-           list knows nothing about, while `connections` is set once and never
-           again. Without this, VirtualizedList never redraws a cell, so every
-           status badge and every figure freezes at what it said on the first
-           paint while the five-second poll updates state nobody redraws. A cell
-           that reads state outside `data` has to say so, and the colour it
-           takes from hueAt and the rainbow is such state: without them a
-           palette change, or disco's walk, leaves the rows in their old
-           colours. */
-        extraData={[stats, why, locked, away, behind, hueAt, rainbow.reactive, defaultId, about, reach, opening, openFailed]}
-        // The group's phones and extensions under the instances, in the same
-        // cards. They are not pressable: there is nothing to open on a phone,
-        // and taking one out of the group is done on an instance.
-        ListFooterComponent={
-          apps.length > 0 || behind.length > 0 ? (
-            <>
-              {apps.length > 0 && (
-                <View style={styles.devices}>
-                  <Text style={[styles.devicesTitle, { color: c.textMuted }]}>{t('devices.title')}</Text>
-                  <View style={wide ? styles.deviceGrid : styles.deviceColumn}>
-                    {apps.map((a, i) => {
-                      const status = deviceStatus(a);
-                      const self = selfIds.includes(a.id);
-                      return (
-                        <Arrive key={a.id} style={wide ? styles.deviceCellWide : undefined}>
-                          <DeviceCard
-                            name={a.name || a.id}
-                            hue={hueAt(connections.length + i)}
-                            line={deviceLine(t, lang, a, self)}
-                            badges={
-                              <>
-                                {self && <ThisDeviceBadge />}
-                                {status === 'paired' ? (
-                                  <Tip text={t('devices.pairedHint')} label={`${t('devices.paired')}. ${t('devices.pairedHint')}`}>
-                                    <StatusBadge status={status} />
-                                  </Tip>
-                                ) : (
-                                  <StatusBadge status={status} />
-                                )}
-                              </>
-                            }
-                          />
-                        </Arrive>
-                      );
-                    })}
-                  </View>
+        contentContainerStyle={[styles.list, { maxWidth: contentMax(wide) }]}
+      >
+        {connections.length > 0 && (
+          <>
+            <Arrive style={[styles.summary, { backgroundColor: card.surface, ...corners.card }]}>
+              <View style={styles.summaryTop}>
+                <View style={styles.summaryText}>
+                  <Text style={[styles.summaryTitle, { color: c.text }]}>{t('overview.title')}</Text>
+                  {/* The graph below carries the speed, so the figures may
+                      take a second line and never lose a word. */}
+                  <Text style={[styles.summaryLine, { color: c.textMuted }]} numberOfLines={2}>
+                    {[
+                      t('overview.connected', { n: gesamt.online, total: gesamt.total }),
+                      gesamt.files === 1 ? t('instance.filesOne') : t('instance.files', { n: gesamt.files }),
+                      gesamt.remaining > 0 ? `${fmtBytes(gesamt.remaining)} ${t('instance.left')}` : null,
+                    ]
+                      .filter(Boolean)
+                      .join(' · ')}
+                  </Text>
                 </View>
-              )}
-              {/* Instances, phones and extensions alike, once each. Taking one
-                  out of the group is done in the web interface, so the cards
-                  offer nothing to press. */}
-              {behind.length > 0 && (
-                <View style={styles.devices}>
-                  <View style={styles.devicesHead}>
-                    <Text style={[styles.devicesTitle, styles.devicesHeadTitle, { color: c.textMuted }]}>
-                      {t('devices.behind')}
-                    </Text>
-                    <InfoTip text={t('devices.behindHint')} />
-                  </View>
-                  <View style={wide ? styles.deviceGrid : styles.deviceColumn}>
-                    {behind.map((d, i) => (
-                      <Arrive key={d.id} style={wide ? styles.deviceCellWide : undefined}>
-                        <DeviceCard
-                          name={d.name || d.id}
-                          hue={hueAt(connections.length + apps.length + i)}
-                          line={behindKind(t, d)}
-                          badges={<StatusBadge status="inactive" />}
-                        />
-                      </Arrive>
-                    ))}
-                  </View>
-                </View>
-              )}
-            </>
-          ) : undefined
-        }
-        // The summary, the failure line and the graph travel as the list's own
-        // header rather than as siblings above it. As a sibling the card carries
-        // its own copy of the list's width cap plus a horizontal margin, and
-        // `width: '100%'` with a margin does not shrink the way padding inside a
-        // container does, so it comes out wider than the cards it summarises.
-        //
-        // On a tablet the header spans both columns: it is the group's own line
-        // rather than a third card competing for a slot.
-        ListHeaderComponent={
-          connections.length > 0 ? (
-            <View style={styles.header}>
-              {/* A column rather than a row: the figures and the badge share
-                  the top line and the graph sits under them inside the same
-                  card, so the group's numbers and the group's curve are one
-                  object rather than two saying the same thing. */}
-              <Arrive style={[styles.summary, { backgroundColor: card.surface, ...corners.card }]}>
-                <View style={styles.summaryTop}>
-                  <View style={styles.summaryText}>
-                    <Text style={[styles.summaryTitle, { color: c.text }]}>{t('overview.title')}</Text>
-                    {/* The graph below carries the speed, so the figures may
-                        take a second line and never lose a word. */}
-                    <Text style={[styles.summaryLine, { color: c.textMuted }]} numberOfLines={2}>
-                      {[
-                        t('overview.connected', { n: gesamt.online, total: gesamt.total }),
-                        gesamt.files === 1 ? t('instance.filesOne') : t('instance.files', { n: gesamt.files }),
-                        gesamt.remaining > 0 ? `${fmtBytes(gesamt.remaining)} ${t('instance.left')}` : null,
-                      ]
-                        .filter(Boolean)
-                        .join(' · ')}
-                    </Text>
-                  </View>
-                  {/* Only offered when at least one instance answered: a start
-                      button over a group that is entirely unreachable promises
-                      something it cannot do.
-
-                      Both options, with only the one in force filled, the pair
-                      the instance screen draws and the one the browser
-                      extension has drawn since it shipped. A single badge whose
-                      glyph flips with the state asks the person to infer the
-                      alternative from a glyph that is not on screen, and
-                      halting the queues of every instance at once is no
-                      preference. Filled says what the group is doing rather
-                      than what the press would do, since a two-option pair is a
-                      selector with icon-only segments, so pressing the filled
-                      one does nothing. */}
-                  {gesamt.online > 0 && (
-                    <View style={styles.summaryActions}>
-                      <IconBadge
-                        symbol="▶"
-                        accent={!gesamt.halted}
-                        onPress={() => {
-                          if (!busy && gesamt.halted) void toggleAll();
-                        }}
-                        accessibilityLabel={t('downloads.start')}
-                      />
-                      <IconBadge
-                        symbol="■"
-                        accent={gesamt.halted}
-                        onPress={() => {
-                          if (!busy && !gesamt.halted) void toggleAll();
-                        }}
-                        accessibilityLabel={t('downloads.stop')}
-                      />
-                    </View>
-                  )}
-                </View>
-
-                {/* Shown whenever the group has anything queued rather than
-                    only while bytes move: a line flat at zero beside a queue
-                    that says "running" is the answer, not an empty row. */}
-                {(gesamt.speed > 0 || gesamt.files > 0) && (
-                  <View style={styles.summaryGraph}>
-                    <SpeedGraph speed={gesamt.speed} />
+                {/* Only offered when at least one instance answered. Both options
+                    stand there with the one in force filled, since halting
+                    the queues of every instance at once is nothing to infer
+                    from a glyph that flips. */}
+                {gesamt.online > 0 && (
+                  <View style={styles.summaryActions}>
+                    <IconBadge
+                      symbol="▶"
+                      accent={!gesamt.halted}
+                      onPress={() => {
+                        if (!busy && gesamt.halted) void toggleAll();
+                      }}
+                      accessibilityLabel={t('downloads.start')}
+                    />
+                    <IconBadge
+                      symbol="■"
+                      accent={gesamt.halted}
+                      onPress={() => {
+                        if (!busy && !gesamt.halted) void toggleAll();
+                      }}
+                      accessibilityLabel={t('downloads.stop')}
+                    />
                   </View>
                 )}
-              </Arrive>
+              </View>
 
-              {/* Why the last start/stop did not take. One line, in the fail
-                  colour, and only when there is something to say. Outside the
-                  card: it is about the last click, not about the group. */}
-              {queueError !== '' && (
-                <Text style={[styles.queueError, { color: c.statusFailSolid }]} numberOfLines={2}>
-                  {queueError}
-                </Text>
+              {/* Shown whenever the group has anything queued rather than
+                  only while bytes move: a line flat at zero beside a queue
+                  that says "running" is the answer, not an empty row. */}
+              {(gesamt.speed > 0 || gesamt.files > 0) && (
+                <View style={styles.summaryGraph}>
+                  <SpeedGraph speed={gesamt.speed} />
+                </View>
               )}
-            </View>
-          ) : undefined
-        }
-        // Two columns on a tablet, one on a phone. key is tied to the count
-        // because FlatList cannot change numColumns on an existing list - it
-        // throws rather than re-laying out - so the list is remounted on a
-        // rotation instead, which is cheap for a handful of cards and is the
-        // documented way to do this.
-        key={wide ? 'zwei' : 'eins'}
-        numColumns={wide ? 2 : 1}
-        columnWrapperStyle={wide ? styles.columns : undefined}
-        keyExtractor={(conn) => conn.id}
-        contentContainerStyle={[styles.list, { maxWidth: contentMax(wide) }]}
-        renderItem={({ item, index }) => {
-          const st = stats[item.id];
-          const gone = st === null ? awayFor(item, away) : undefined;
-          const left = st === null && behind.some((d) => d.id === item.instanceId);
-          // The same poll as the figures beside it, so an instance that comes
-          // back reads Connected with its next answer and the badge never
-          // contradicts the line under it.
-          const s: ConnStatus =
-            st === undefined
-              ? 'checking'
-              : gone || left
-                ? 'inactive'
-                : st === null
-                  ? locked[item.id]
-                    ? 'locked'
-                    : 'offline'
-                  : 'online';
-          /* This list is a set of equal members, so each card owns a position
-             in the palette - the thing that turns "rainbow mode" from one
-             wired list into a property of the app. It is also the longest list
-             here and the first screen anybody sees, and it was the one set in
-             the app that had never been wired: the settings screen next door
-             hands positions to five cards and four buttons, so the difference
-             showed up inside one product.
+            </Arrive>
 
-             The position sits on the CARD, not on something inside it, which
-             is what makes it reach the whole row.
+            {/* Why the last start/stop did not take. One line, in the fail
+                colour, and only when there is something to say. Outside the
+                card: it is about the last click, not about the group. */}
+            {queueError !== '' && (
+              <Text style={[styles.queueError, { color: c.statusFailSolid }]} numberOfLines={2}>
+                {queueError}
+              </Text>
+            )}
+          </>
+        )}
 
-             The wash is TaskRow's, number for number: 16% at rest, 22% for a
-             card whose instance is actually downloading. Without a wash the
-             colour would reach the row through nothing at all here - there is
-             no progress bar on this card - and 16 rather than the 7 this
-             family started with is the figure GlimStone names as the one
-             people can actually see. Under the reactive reading the rest
-             colour goes away and only what is running is lit; there is no
-             hover on a phone, so "running" is this list's active state. */
-          const laeuft = st != null && !st.halted && st.running > 0;
-          const hue = hueAt(index);
-          const via = reach[item.instanceId];
-          const facts = aboutLine(t, about[item.id]);
-          return (
-            <Arrive style={styles.cell}>
-              <Conn
-                fill={hue ?? undefined}
-                name={item.name}
-                /* A badge with the word on it rather than a coloured dot: a dot
-                   asks the reader to know the colour code and says nothing to
-                   somebody who cannot tell the green from the red. */
-                end={
-                  <View style={styles.rowBadges}>
-                    {item.id === defaultId && <DefaultBadge />}
-                    {via && <QuietBadge label={t(ROUTES[via.route])} />}
-                    <StatusBadge status={s} />
-                  </View>
-                }
-                lines={
+        {loaded && (
+          <NotchCard title={t('instances.title')} hue={0} info={connections.length === 0 ? t('welcome.before') : undefined}>
+            {connections.length > 0 ? (
+              <View style={wide ? styles.grid : styles.column}>
+                {connections.map(instanceCard)}
+              </View>
+            ) : (
+              <EmptyState
+                art="server"
+                nested
+                title={t('connections.empty')}
+                foot={
                   <>
-                    {facts !== '' && (
-                      <Text style={[styles.rowUrl, { color: c.textMuted }]} numberOfLines={1}>
-                        {facts}
-                      </Text>
-                    )}
-                    {/* What the instance is doing rather than where the connection
-                        goes. The relay address is the same for every card in the
-                        list, so it distinguishes nothing while taking the one line
-                        that could. Same four figures and the same order as the
-                        extension's card. */}
-                    <FiguresLine style={[styles.rowUrl, { color: c.textMuted }]} speed={st?.speed ?? 0}>
-                      {/* Ahead of the figures and in the warn colour: a captcha
-                          holds a download until somebody answers it. */}
-                      {st && st.captchas > 0 ? (
-                        <>
-                          <Text style={{ color: c.statusWarnText }}>
-                            {st.captchas === 1 ? t('instance.captchasOne') : t('instance.captchas', { n: st.captchas })}
-                          </Text>
-                          {' · '}
-                        </>
-                      ) : null}
-                      {left
-                        ? t('devices.behind')
-                        : gone
-                          ? t('devices.lastSeen', { time: seenAt(lang, gone.lastSeen) })
-                          : st === null && why[item.id]
-                            ? why[item.id]
-                            : statusLine(t, st)}
-                    </FiguresLine>
-                    {openFailed[item.id] && (
-                      <Text style={[styles.rowUrl, { color: c.statusFailSolid }]} numberOfLines={3}>
-                        {openFailed[item.id]}
-                      </Text>
-                    )}
-                  </>
-                }
-                acts={
-                  windowsOpen && via && s === 'online' ? (
                     <GlimButton
                       tone="quiet"
-                      label={t('instance.open')}
-                      busy={opening === item.id}
-                      onPress={() => void openWindow(item, via)}
+                      label={t('welcome.restore')}
+                      icon={(ink) => <Restore color={ink} />}
+                      busy={backup.busy}
+                      onPress={backup.restore}
                     />
-                  ) : undefined
-                }
-                onPress={() => activate(item)}
-                style={
-                  hue && (!rainbow.reactive || laeuft)
-                    ? { backgroundColor: blend(card.surface2, hue, laeuft ? 0.22 : 0.16) }
-                    : null
+                    <GlimButton
+                      hue={0}
+                      label={t('connections.emptyButton')}
+                      icon={(ink) => <Plus color={ink} />}
+                      onPress={onAddPress}
+                    />
+                  </>
                 }
               />
-            </Arrive>
-          );
-        }}
-        /* What a fresh install shows, with the one way on from it. */
-        ListEmptyComponent={
-          loaded ? (
-            <EmptyState
-              art="server"
-              title={t('connections.empty')}
-              hint={backup.said || t('welcome.before')}
-              style={styles.empty}
-              foot={
-                <>
-                <GlimButton
-                  tone="quiet"
-                  label={t('welcome.restore')}
-                  icon={(ink) => <Restore color={ink} />}
-                  busy={backup.busy}
-                  onPress={backup.restore}
-                />
-                <GlimButton
-                  hue={0}
-                  label={t('connections.emptyButton')}
-                  icon={(ink) => <Plus color={ink} />}
-                  onPress={onAddPress}
-                />
-                {backup.dialogs}
-                </>
-              }
-            />
-          ) : undefined
-        }
-      />
+            )}
+            {backup.said && connections.length === 0 ? (
+              <Text style={[styles.said, { color: c.textSub }]}>{backup.said}</Text>
+            ) : null}
+          </NotchCard>
+        )}
+        {backup.dialogs}
+
+        {/* The group's phones and extensions, in the same cards. They are not
+            pressable: there is nothing to open on a phone, and taking one out
+            of the group is done on an instance. */}
+        {apps.length > 0 && (
+          <NotchCard title={t('devices.title')} hue={1}>
+            <View style={wide ? styles.grid : styles.column}>
+              {apps.map((a, i) => {
+                const status = deviceStatus(a);
+                const self = selfIds.includes(a.id);
+                return (
+                  <View key={a.id} style={wide && styles.cellWide}>
+                    <DeviceCard
+                      name={a.name || a.id}
+                      hue={hueAt(connections.length + i)}
+                      line={deviceLine(t, lang, a, self)}
+                      badges={
+                        <>
+                          {self && <ThisDeviceBadge />}
+                          {status === 'paired' ? (
+                            <Tip text={t('devices.pairedHint')} label={`${t('devices.paired')}. ${t('devices.pairedHint')}`}>
+                              <StatusBadge status={status} />
+                            </Tip>
+                          ) : (
+                            <StatusBadge status={status} />
+                          )}
+                        </>
+                      }
+                    />
+                  </View>
+                );
+              })}
+            </View>
+          </NotchCard>
+        )}
+
+        {/* Instances, phones and extensions alike, once each. Taking one out of
+            the group is done in the web interface, so the cards offer nothing to
+            press. */}
+        {behind.length > 0 && (
+          <NotchCard title={t('devices.behind')} hue={2} info={t('devices.behindHint')}>
+            <View style={wide ? styles.grid : styles.column}>
+              {behind.map((d, i) => (
+                <View key={d.id} style={wide && styles.cellWide}>
+                  <DeviceCard
+                    name={d.name || d.id}
+                    hue={hueAt(connections.length + apps.length + i)}
+                    line={behindKind(t, d)}
+                    badges={<StatusBadge status="inactive" />}
+                  />
+                </View>
+              ))}
+            </View>
+          </NotchCard>
+        )}
+      </MovingScroll>
       {connections.length > 0 && <Fab actions={[{ label: t('connections.addButton'), glyph: 'add', onPress: onAddPress }]} />}
     </View>
   );
@@ -747,17 +690,7 @@ const capped = { width: '100%' as const, maxWidth: 640, alignSelf: 'center' as c
 
 const styles = StyleSheet.create({
   container: { flex: 1 },
-  // The list's header block. No width, cap or horizontal margin: it lives
-  // inside the list's own content container, which carries all three, and a
-  // second copy of any of them is a chance to disagree.
-  header: { marginBottom: 8 },
-  summary: {
-    // The same box as a row below it: same padding, same radius, same width,
-    // the last one by construction rather than by matching numbers. A column,
-    // so the graph can live under the figures inside the same card.
-    padding: 14,
-    gap: 10,
-  },
+  summary: { padding: 14, gap: 10 },
   summaryTop: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   summaryActions: { flexDirection: 'row', gap: 8 },
   summaryText: { flex: 1, minWidth: 0, gap: 2 },
@@ -770,27 +703,17 @@ const styles = StyleSheet.create({
   summaryLine: { fontSize: TYPE.subline, fontVariant: ['tabular-nums'] },
   queueError: { marginTop: 8, fontSize: TYPE.subline },
   summaryGraph: {},
-  list: { ...capped, paddingHorizontal: 16, paddingBottom: FAB_ROOM, gap: 8 },
-  // The cell is what two cards on a tablet's line share. The card fills it, so
-  // the two stand the same height; in a one-column list neither flex does
-  // anything.
-  cell: { flex: 1 },
-  columns: { gap: 8 },
-  devices: { marginTop: 16 },
-  devicesTitle: { fontSize: TYPE.section, fontWeight: '600', marginBottom: 8 },
-  devicesHead: { flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 8 },
-  devicesHeadTitle: { marginBottom: 0 },
-  deviceColumn: { gap: 8 },
-  // Two to a line on a tablet, as the instances above them, with a last odd
-  // card taking the line the way the list's own last cell does.
-  deviceGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  deviceCellWide: { flexGrow: 1, flexBasis: '40%' },
-  rowBadges: { marginStart: 'auto', flexDirection: 'row', alignItems: 'center', gap: 6 },
+  list: { ...capped, paddingHorizontal: 16, paddingBottom: FAB_ROOM },
+  column: { gap: 8 },
+  // Two to a line on a tablet, with a last odd card taking the whole line.
+  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  cellWide: { flexGrow: 1, flexBasis: '40%' },
+  rowBadges: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 6 },
   // File counts, bytes left and a speed, refreshed every five seconds down a
   // stacked list: both halves of the tabular-numerals rule.
   rowUrl: { fontSize: TYPE.subline, marginTop: 2, fontVariant: ['tabular-nums'] },
   figures: { flexDirection: 'row' },
   figuresRest: { flexShrink: 1 },
   figuresSpeed: { flexShrink: 0 },
-  empty: { marginTop: 48 },
+  said: { marginTop: 10, fontSize: TYPE.body, lineHeight: 20 },
 });

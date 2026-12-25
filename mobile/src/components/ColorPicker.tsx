@@ -3,6 +3,7 @@ import { Modal, PanResponder, Pressable, StyleSheet, View, type ViewInstance } f
 import { useAppearance } from '../theme/AppearanceContext';
 import { useMotion } from '../theme/MotionContext';
 import { useT } from '../i18n/I18nContext';
+import { ButtonRow } from './ButtonRow';
 import { GlimButton } from './glim';
 import { Confirm } from './IconBadge';
 import { TYPE } from '../theme/tokens';
@@ -287,7 +288,9 @@ export default function ColorPicker({
                 paint it in a colour unrelated to the one being mixed. It is
                 still the same component at the same height and gap, only out of
                 the rotation. */}
-            <GlimButton label={t('settings.pickerDone')} icon={(ink) => <Confirm color={ink} />} onPress={onClose} />
+            <ButtonRow>
+              <GlimButton label={t('settings.pickerDone')} icon={(ink) => <Confirm color={ink} />} onPress={onClose} />
+            </ButtonRow>
           </View>
         </Pressable>
       </Pressable>

@@ -1,16 +1,17 @@
-// An empty card's buttons stand in a foot row under its empty state
-// (GlimStone, "Empty states"). On a phone the two stack, so a long title never
-// runs into a button, and the buttons stand in the middle under the title they
-// belong to. From a tablet's width the state fills a block 120 tall with its
-// glyph and title in the middle and the foot in the bottom corner, so every
-// empty card stands as tall as the next. A picture takes the glyph's place.
+// An empty card holds its picture, its title and its buttons (GlimStone, "Empty
+// states"). The buttons stand under the state at the card's end, on a phone and
+// on a tablet.
 //
-// The check renders EmptyState from src/components/glim.tsx on stand-ins for
-// React Native and the theme, at a phone's width and a tablet's.
+// A row of buttons stays on one line while it can (GlimStone, "Button rows"),
+// and a button that asks before it removes something keeps its question, with
+// a spinner, until the work it started is done.
+//
+// The check renders EmptyState and GlimButton from src/components/glim.tsx and
+// ButtonRow.tsx on stand-ins for React Native and the theme.
 //
 // Run by hand and by CI, from mobile/: `node check-empty-card.mjs`
 import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { compile, mount } from './stand-in-react.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -21,16 +22,24 @@ const expect = (what, got, want) => {
   if (g !== w) problems.push(`${what}: got ${g}, want ${w}`);
 };
 
+const component = (name) => join(here, 'src', 'components', name);
+const fit = await import(pathToFileURL(component('buttonFit.ts')).href);
+const flatten = (s) => Object.assign({}, ...[s].flat(Infinity).filter(Boolean));
+const rowParts = compile(component('ButtonRow.tsx'), {
+  'react-native': { StyleSheet: { create: (s) => s }, View: 'View' },
+  './buttonFit': fit,
+});
+
 let width = 360;
 const anything = new Proxy({}, { get: () => 14 });
-const { EmptyState } = compile(join(here, 'src', 'components', 'glim.tsx'), {
+const { EmptyState, GlimButton } = compile(component('glim.tsx'), {
   'react-native': {
     ActivityIndicator: 'ActivityIndicator',
     Animated: { Value: class {}, View: 'Animated.View' },
     I18nManager: { isRTL: false },
     Modal: 'Modal',
     Pressable: 'Pressable',
-    StyleSheet: { create: (s) => s, flatten: (s) => Object.assign({}, ...[s].flat(Infinity).filter(Boolean)) },
+    StyleSheet: { create: (s) => s, flatten },
     TouchableOpacity: 'TouchableOpacity',
     View: 'View',
     useWindowDimensions: () => ({ width, height: 800, scale: 1, fontScale: 1 }),
@@ -38,7 +47,13 @@ const { EmptyState } = compile(join(here, 'src', 'components', 'glim.tsx'), {
   '../theme/AppearanceContext': {
     CardPalette: 'CardPalette',
     WindowPalette: 'WindowPalette',
-    useAppearance: () => ({ c: { textMuted: '#888' }, card: { surface: '#222' }, corners: { card: {} } }),
+    useAppearance: () => ({
+      c: { textMuted: '#888', statusFailSolid: 'red', disabledWash: 'grey', quiet: 'quiet' },
+      card: { surface: '#222' },
+      corners: { card: {}, pill: {} },
+      rainbow: {},
+      hueAt: () => undefined,
+    }),
   },
   '../theme/MotionContext': { settle: () => {}, useMotion: () => ({ motion: 'on' }), usePress: () => ({}) },
   '../theme/light': { accentLight: () => '', controlShadow: () => '', raisedShadow: () => '' },
@@ -52,48 +67,80 @@ const { EmptyState } = compile(join(here, 'src', 'components', 'glim.tsx'), {
   './Moving': { Arrive: 'Arrive', NoArrival: 'NoArrival' },
   './Text': { Text: 'Text' },
   '../pictures/EmptyPicture': { EmptyPicture: 'EmptyPicture' },
+  './ButtonRow': rowParts,
+  './buttonFit': fit,
   './wellForm': { SEGMENT_PAD: 6, WELL_GAP: 2, WELL_PAD: 3, segmentFlex: () => ({}), wellForm: () => 'even' },
 });
 
-const flat = (s) => Object.assign({}, ...[s].flat(Infinity).filter(Boolean));
-const holds = (node, pred) =>
-  [node?.props?.children].flat(Infinity).some((c) => c && typeof c === 'object' && (pred(c) || holds(c, pred)));
 const isTitle = (e) => e.type === 'Text';
 const add = { type: 'GlimButton', props: { label: 'Add' } };
-const card = () => mount(() => EmptyState({ glyph: () => 'glyph', title: 'Nothing saved yet.', foot: add })).shown();
+for (width of [360, 800]) {
+  const els = mount(() => EmptyState({ art: 'server', title: 'Nothing saved yet.', foot: add })).shown().elements;
+  const at = (type) => els.findIndex((e) => e.type === type);
+  const foot = els.find((e) => e.type === rowParts.ButtonRow);
+  expect(`at ${width} the buttons stand in a row`, foot?.props.children, add);
+  expect('the picture comes first, then the title, then the buttons', at('EmptyPicture') < els.findIndex(isTitle) && els.findIndex(isTitle) < at('GlimButton'), true);
+}
+const row = mount(() => rowParts.ButtonRow({ children: add })).shown().elements.find((e) => e.type === 'View');
+expect('a row lines its buttons up at the end', flatten(row.props.style).justifyContent, 'flex-end');
 
-const parts = (shown) => {
-  const els = shown.elements;
-  const title = els.findIndex((e) => e.type === 'Text');
-  const button = els.findIndex((e) => e.type === 'GlimButton');
-  // The foot is the View that holds the button.
-  const foot = els.findLast((e, i) => e.type === 'View' && i < button && holds(e, (c) => c === add));
-  const state = els.findLast((e, i) => e.type === 'View' && i < title && holds(e, isTitle));
-  return { title, button, foot: flat(foot?.props.style), state: flat(state?.props.style) };
+const glyphed = mount(() => EmptyState({ glyph: () => 'glyph', art: 'server', title: 'Nothing saved yet.' })).shown();
+expect('a picture takes the glyph\'s place', glyphed.words.includes('glyph'), false);
+
+// button rows
+const two = [
+  { word: 100, glyph: 18 },
+  { word: 100, glyph: 18 },
+];
+const need = (at) => two.reduce((sum, b) => sum + fit.buttonWidth(b, at), fit.ROW_GAP);
+expect('a row with room keeps its normal size', fit.buttonRowFit(two, need('roomy')), 'roomy');
+expect('then the buttons move closer together', fit.buttonRowFit(two, need('roomy') - 1), 'tight');
+expect('then they drop their glyphs', fit.buttonRowFit(two, need('tight') - 1), 'words');
+expect('and only then they wrap, at their normal size', fit.buttonRowFit(two, need('words') - 1), 'roomy');
+expect('a question with room stands beside the others', fit.questionCovers([two[0]], two[1], need('roomy'), 'roomy'), false);
+expect('a longer one covers the row', fit.questionCovers([two[0]], { word: 200, glyph: 18 }, need('roomy'), 'roomy'), true);
+
+const button = (props) => () => GlimButton({ label: 'Remove', icon: () => 'glyph', onPress: () => {}, ...props });
+const inRow = rowParts.ButtonRowContext;
+inRow.value = { fit: 'words', over: null, report: () => {} };
+expect('a button in a row without room for glyphs shows its word', mount(button()).shown().words.includes('glyph'), false);
+inRow.value = null;
+expect('and a button on its own keeps its glyph', mount(button()).shown().words.includes('glyph'), true);
+expect('a button explains itself with an (i) on it', mount(button({ hint: 'Why.' })).shown().elements.some((e) => e.type === 'InfoTip'), true);
+
+// a question before removing
+let finish;
+let removed = 0;
+const asks = mount(
+  button({
+    ask: 'Really remove?',
+    onPress: () => {
+      removed++;
+      return new Promise((done) => (finish = done));
+    },
+  }),
+);
+const tap = async () => {
+  asks.shown().elements[0].props.onPress();
+  await asks.settle();
 };
-
-const phone = parts(card());
-expect('on a phone the button comes after the title', phone.button > phone.title, true);
-expect('in a row of its own under the state', phone.foot.position, undefined);
-expect('in the middle of that row', [phone.foot.flexDirection, phone.foot.justifyContent], ['row', 'center']);
-expect('and the state keeps its compact height', phone.state.minHeight, 58);
-
-width = 800;
-const tablet = parts(card());
-expect('on a tablet the state fills a block 120 tall', tablet.state.minHeight, 120);
-expect('with the foot in its bottom corner', [tablet.foot.position, tablet.foot.bottom, tablet.foot.justifyContent], ['absolute', 0, 'flex-end']);
-
-const plain = mount(() => EmptyState({ title: 'Nothing here.', nested: true })).shown();
-const nestedState = flat(plain.elements.findLast((e) => e.type === 'View' && holds(e, isTitle))?.props.style);
-expect('a nested state that fills its card is as tall on a tablet', nestedState.minHeight, 120);
-
-const pictured = mount(() => EmptyState({ glyph: () => 'glyph', art: 'server', title: 'Nothing saved yet.', foot: add })).shown();
-const picture = pictured.elements.filter((e) => e.type === 'EmptyPicture');
-expect('a picture stands in the glyph\'s place', [picture.map((e) => e.props.kind), pictured.words.includes('glyph')], [['server'], false]);
-expect('above the title', pictured.elements.indexOf(picture[0]) < pictured.elements.findIndex(isTitle), true);
+const face = () => {
+  const { elements } = asks.shown();
+  const spins = elements.some((e) => e.type === 'ActivityIndicator');
+  return [elements[0].props.accessibilityLabel, removed, spins, elements[0].props.disabled];
+};
+await tap();
+expect('the first press asks', face(), ['Really remove?', 0, false, false]);
+await tap();
+expect('the second acts and keeps the question while the work runs', face(), ['Really remove?', 1, true, true]);
+expect('in the question\'s red', flatten(asks.shown().elements[0].props.style).backgroundColor, 'red');
+finish();
+await asks.settle();
+expect('and the button settles back once it is done', face(), ['Remove', 1, false, false]);
+asks.unmount();
 
 if (problems.length) {
-  console.error('An empty card:\n' + problems.map((p) => '  ' + p).join('\n'));
+  console.error('An empty card and its buttons:\n' + problems.map((p) => '  ' + p).join('\n'));
   process.exit(1);
 }
-console.log('Empty card: the foot stacks in the middle under the state on a phone, stands in its corner on a tablet, and a picture takes the glyph\'s place.');
+console.log('ok: an empty card holds a picture, a title and its buttons at the end, a row stays on one line while it can, and a question stays until its work is done');

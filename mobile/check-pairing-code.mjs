@@ -102,6 +102,8 @@ const connectScreen = ({ relayClientFor, clipboard = () => '', connections }) =>
     '../theme/MotionContext': { useShake: () => ({ style: {}, shake() {} }) },
     '../theme/tokens': { NUM: {}, TYPE: {} },
     '../i18n/I18nContext': { useT: () => ({ t: (key) => key }) },
+    '../components/ButtonRow': { ButtonRow: 'ButtonRow' },
+    '../components/InfoTip': { InfoTip: 'InfoTip' },
     '../components/glim': { EmptyState: 'EmptyState', GlimButton: 'GlimButton' },
     '../components/IconBadge': {
       Connect: 'Connect',
@@ -158,7 +160,7 @@ const connectScreen = ({ relayClientFor, clipboard = () => '', connections }) =>
   await press('relay.joinButton');
   expect('Connect after a code without a relay searches the project relay', last(), DEFAULT);
   const words = () => field('relay.phrasePlaceholder').value;
-  const says = (key) => screen.shown().elements.some((e) => [e.props.children, e.props.hint].flat().includes(key));
+  const says = (key) => screen.shown().elements.some((e) => [e.props.children, e.props.text].flat().includes(key));
 
   expect('the words are all there is to enter', screen.shown().elements.filter((e) => e.type === 'TextInput').length, 1);
   expect('words that name no relay say how to reach a group on its own', says('relay.ownRelayHint'), true);

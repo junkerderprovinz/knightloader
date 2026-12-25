@@ -8,7 +8,6 @@ import {
   StyleSheet,
   TouchableOpacity,
   View,
-  useWindowDimensions,
   type StyleProp,
   type ViewStyle,
 } from 'react-native';
@@ -21,6 +20,8 @@ import { lightnessOf } from '../theme/contrast';
 import { useT } from '../i18n/I18nContext';
 import { EmptyPicture } from '../pictures/EmptyPicture';
 import type { EmptyKind } from '../pictures/emptyArt';
+import { ButtonRow, usePlaceInRow } from './ButtonRow';
+import { BUTTON_FIT, BUTTON_HINT } from './buttonFit';
 import { InfoTip, Tip } from './InfoTip';
 import { Glyph } from './glyphs';
 import { Check, boxForInk } from './IconBadge';
@@ -122,25 +123,20 @@ const EMPTY_GLYPH = boxForInk(15);
 
 /**
  * What a list or a card shows when it holds nothing, GlimStone's EmptyState:
- * the list's glyph over one line, with an optional hint and action. The glyph
- * stands bare and takes the muted ink with the line, since a tile behind it
- * would make the card look as if it held something and a fade would take it
- * under the contrast a mark needs. A screen of empty cards stays quiet.
+ * the picture of what is missing over a title, and `foot` with the buttons
+ * that lead on from it at the card's end. What there is to explain hangs off an
+ * (i) beside the title of the card or section it stands in.
  *
  * On its own it is a card, for a list with nothing in it: one sentence on the
  * page ground reads as a screen that failed to load. `nested` stands it inside
- * a card that is already there and that it fills, compact and of one height.
- * `foot` holds the buttons that lead out of the card (glim-empty-foot), and
- * with it the state on its own becomes such a card, nested state and foot.
- * `art` puts the picture of what is missing in the glyph's place, in its own
- * colours, as the web's .glim-empty-art does.
+ * a card that is already there. `glyph` takes the picture's place for a list
+ * that has none, in the muted ink, since a tile behind it would make the card
+ * look as if it held something.
  */
 export function EmptyState({
   glyph,
   art,
   title,
-  hint,
-  action,
   foot,
   nested,
   style,
@@ -148,45 +144,25 @@ export function EmptyState({
   glyph?: (p: { color: string; size?: number }) => ReactNode;
   art?: EmptyKind;
   title: string;
-  hint?: string;
-  action?: ReactNode;
   foot?: ReactNode;
   nested?: boolean;
   /** Where it stands in its list, such as the gap under the list's header. */
   style?: StyleProp<ViewStyle>;
 }) {
   const { c, card, corners } = useAppearance();
-  const wide = useWindowDimensions().width >= WIDE;
-  const parts = (
+  const body = (
     <>
-      {art ? <EmptyPicture kind={art} /> : glyph?.({ color: c.textMuted, size: EMPTY_GLYPH })}
-      <Text style={[styles.emptyTitle, { color: c.textMuted }]}>{title}</Text>
-      {hint ? <Text style={[styles.emptyHint, { color: c.textMuted }]}>{hint}</Text> : null}
-      {action}
+      <View style={styles.emptyState}>
+        {art ? <EmptyPicture kind={art} /> : glyph?.({ color: c.textMuted, size: EMPTY_GLYPH })}
+        <Text style={[styles.emptyTitle, { color: c.textMuted }]}>{title}</Text>
+      </View>
+      {foot ? <ButtonRow>{foot}</ButtonRow> : null}
     </>
   );
-  const surface = { backgroundColor: card.surface, ...corners.card };
-  if (!nested && !foot) return <Arrive style={[styles.empty, surface, style]}>{parts}</Arrive>;
-  const state = <View style={[styles.emptyNested, wide && styles.emptyNestedWide]}>{parts}</View>;
-  // From a tablet's width the foot stands in the state's bottom corner, the
-  // glyph and title in the middle above it. Narrower, a long title would run
-  // into the buttons, so the two stack, and the buttons stand in the middle
-  // under the title they lead on from.
-  const body = foot ? (
-    <View style={wide ? null : styles.emptyStacked}>
-      {state}
-      <View style={[styles.emptyFoot, wide && styles.emptyFootWide]}>{foot}</View>
-    </View>
-  ) : (
-    state
-  );
   // Nested, it arrives with the card it stands in.
-  if (nested) return <View style={style}>{body}</View>;
-  return <Arrive style={[styles.emptyCard, surface, style]}>{body}</Arrive>;
+  if (nested) return <View style={[styles.empty, style]}>{body}</View>;
+  return <Arrive style={[styles.empty, styles.emptyCard, { backgroundColor: card.surface, ...corners.card }, style]}>{body}</Arrive>;
 }
-
-/** GlimStone's 40rem, a tablet's width. */
-const WIDE = 640;
 
 const SEGMENT_GLYPH = boxForInk(TYPE.meta);
 const SEGMENT_GAP = 5;
@@ -322,9 +298,10 @@ export function WellSelector<T extends string>({
   );
 }
 
-/** The list a well that ran out of room opens: every name whole, the chosen
- *  one ticked. A press outside it or the back gesture closes it unchanged. */
-function WellList<T extends string>({
+/** The list a well that ran out of room opens, and a field's unit: every name
+ *  whole, the chosen one ticked. A press outside it or the back gesture closes
+ *  it unchanged. */
+export function WellList<T extends string>({
   options,
   value,
   open,
@@ -618,25 +595,24 @@ function contrastFor(hex: string, fallback: string): string {
 }
 
 const styles = StyleSheet.create({
-  /* One height and one gap for every labelled button in the app. A row with no
-   * gap sets the glyph against the first letter and the two read as one smudge;
-   * 8 is the step this family uses between a control and its neighbour. */
+  // One height for every labelled button in the app. Its padding and the gap
+  // after its glyph come from BUTTON_FIT.
   button: {
     // The taller of the family's two heights rather than a third number of this
     // app's own. A labelled button here is reached with a thumb, so it takes
     // the step up, and it takes it from the pair.
     minHeight: BTN_H_KEY,
+    maxWidth: '100%',
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 8,
-    paddingHorizontal: 16,
     paddingVertical: 12,
   },
-  // Two lines, hyphenated, before an ellipsis: a German label in half a row
-  // would otherwise lose the word that says what the button does.
+  // Two lines, hyphenated, before an ellipsis: a German label wider than its
+  // row would otherwise lose the word that says what the button does.
   buttonLabel: { fontSize: TYPE.body, fontWeight: '500', flexShrink: 1, textAlign: 'center' },
   askingLabel: { fontWeight: '600' },
+  hidden: { display: 'none' },
   // The README's proportions: the mark's 32 by 25 box 24 in from the start,
   // the name from 63 to 10 short of the end. A name and a second line wrapped
   // to two lines take 45 of the 46.6.
@@ -746,60 +722,31 @@ const styles = StyleSheet.create({
     borderLeftColor: 'transparent',
     borderRightColor: 'transparent',
   },
-  // GlimStone's numbers: 24 round an empty state that is a card of its own and
-  // 12 between its parts, and inside a card 6 between them in a block 58 tall,
-  // 120 from a tablet's width, so every empty card on a page stands as tall as
-  // the next.
-  empty: { alignItems: 'center', gap: 12, padding: 24 },
-  emptyNested: { alignItems: 'center', justifyContent: 'center', gap: 6, minHeight: 58, paddingVertical: 6 },
-  emptyNestedWide: { minHeight: 120 },
-  // A card that holds an empty state and its foot pads as a panel does, and
-  // stacks the two with a panel's gap.
+  empty: { gap: 16 },
   emptyCard: { padding: 20 },
-  emptyStacked: { gap: 16 },
-  emptyFoot: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 8 },
-  emptyFootWide: { position: 'absolute', start: 0, end: 0, bottom: 0, justifyContent: 'flex-end' },
+  emptyState: { alignItems: 'center', justifyContent: 'center', gap: 6, minHeight: 58, paddingVertical: 6 },
   emptyTitle: { fontSize: TYPE.body, lineHeight: 20, textAlign: 'center' },
-  emptyHint: { fontSize: TYPE.subline, lineHeight: 20, textAlign: 'center' },
 });
 
 /**
- * A status badge: the word on a wash of that status's own colour, in its ink.
- * A neutral state rests on the stone's next step above the card, since the
- * card's own step would leave the bare word. The word carries the meaning and
- * the colour carries the urgency, the pairing every other status in this family
- * uses.
+ * A status word on a wash of that status's own colour, in its ink. The word
+ * carries the meaning and the colour the urgency. A quiet one rests on the
+ * stone's next step above the card: it names a fact, such as the way to an
+ * instance, or a state that asks for nothing.
  *
- * The ground is the status colour at low opacity and the ink is the solid: a
- * fully filled badge in the fail colour reads as an alarm, and "offline" on an
- * instance somebody has not switched on is not one. The extension's
- * `.glim-status` follows the same rule, so the two surfaces draw one object.
- *
- * The ground comes from the `*Bg` token rather than the solid with an alpha
- * appended to its hex string. A concatenation cannot differ between the two
- * themes the way the palette does, nothing can search for it, and it assumes
- * every status colour it is handed is a six-digit hex.
+ * The ground is the status colour at low opacity rather than the solid: a fully
+ * filled badge in the fail colour reads as an alarm, and "offline" on an
+ * instance somebody has not switched on is not one. It comes from the `*Bg`
+ * token, which can differ between the two themes the way the palette does.
  */
-export function StatusBadge({
-  status,
-}: {
-  status: 'checking' | 'online' | 'offline' | 'inactive' | 'paired' | 'pending' | 'locked';
-}) {
+export function WordBadge({ label, tone = 'quiet' }: { label: string; tone?: 'ok' | 'warn' | 'fail' | 'quiet' }) {
   const { c, corners } = useAppearance();
-  const { t } = useT();
-  // Paired is calm rather than green: the extension is in the group, but it
-  // holds no connection a download could go through.
-  const [ink, ground, label] = {
-    online: [c.statusOkText, c.statusOkBg, t('instance.connected')],
-    checking: [c.statusWarnText, c.statusWarnBgStrong, t('instance.checking')],
-    pending: [c.statusWarnText, c.statusWarnBgStrong, t('devices.pending')],
-    // A locked desktop app answers and waits for its owner, as a pending device does.
-    locked: [c.statusWarnText, c.statusWarnBgStrong, t('instance.locked')],
-    paired: [c.textSub, c.surface3, t('devices.paired')],
-    offline: [c.statusFailText, c.statusFailBg, t('instance.notReachable')],
-    // Grey like paired: an instance or phone that is closed or away is no fault.
-    inactive: [c.textSub, c.surface3, t('instance.notReachable')],
-  }[status];
+  const [ink, ground] = {
+    ok: [c.statusOkText, c.statusOkBg],
+    warn: [c.statusWarnText, c.statusWarnBgStrong],
+    fail: [c.statusFailText, c.statusFailBg],
+    quiet: [c.textSub, c.surface3],
+  }[tone];
   return (
     <View style={[styles.statusBadge, { backgroundColor: ground, ...corners.pill }]}>
       <Text style={[styles.statusText, { color: ink }]}>{label}</Text>
@@ -807,15 +754,33 @@ export function StatusBadge({
   );
 }
 
-/** A badge that names a fact rather than a state, such as the way to an
- *  instance, grey like the badge of one that is away. */
-export function QuietBadge({ label }: { label: string }) {
-  const { c, corners } = useAppearance();
-  return (
-    <View style={[styles.statusBadge, { backgroundColor: c.surface3, ...corners.pill }]}>
-      <Text style={[styles.statusText, { color: c.textSub }]}>{label}</Text>
-    </View>
-  );
+/** How a member of the group is doing. */
+export function StatusBadge({
+  status,
+}: {
+  status: 'checking' | 'online' | 'offline' | 'inactive' | 'paired' | 'pending' | 'locked';
+}) {
+  const { t } = useT();
+  switch (status) {
+    case 'online':
+      return <WordBadge tone="ok" label={t('instance.connected')} />;
+    case 'checking':
+      return <WordBadge tone="warn" label={t('instance.checking')} />;
+    case 'pending':
+      return <WordBadge tone="warn" label={t('devices.pending')} />;
+    // A locked desktop app answers and waits for its owner, as a pending device does.
+    case 'locked':
+      return <WordBadge tone="warn" label={t('instance.locked')} />;
+    // Calm rather than green: the extension is in the group, but it holds no
+    // connection a download could go through.
+    case 'paired':
+      return <WordBadge label={t('devices.paired')} />;
+    case 'offline':
+      return <WordBadge tone="fail" label={t('instance.notReachable')} />;
+    // An instance or phone that is closed or away is no fault.
+    case 'inactive':
+      return <WordBadge label={t('instance.notReachable')} />;
+  }
 }
 
 /** The small star on the card of the instance the app opens on and takes its
@@ -849,24 +814,29 @@ const ASK_MS = 4000;
 
 /**
  * The two presses of a button that asks before it acts: the first one asks,
- * the second within ASK_MS acts.
+ * the second within ASK_MS acts. While a promise `act` returns is out, the
+ * question stays and `running` says so.
  */
-export function useAsk(): { asking: boolean; press: (act: () => void) => void } {
-  const [asking, setAsking] = useState(false);
+export function useAsk(): { asking: boolean; running: boolean; press: (act: () => unknown) => void } {
+  const [phase, setPhase] = useState<'rest' | 'asking' | 'running'>('rest');
   useEffect(() => {
-    if (!asking) return;
-    const id = setTimeout(() => setAsking(false), ASK_MS);
+    if (phase !== 'asking') return;
+    const id = setTimeout(() => setPhase('rest'), ASK_MS);
     return () => clearTimeout(id);
-  }, [asking]);
+  }, [phase]);
   return {
-    asking,
+    asking: phase !== 'rest',
+    running: phase === 'running',
     press: (act) => {
-      if (!asking) {
-        setAsking(true);
+      if (phase === 'rest') setPhase('asking');
+      if (phase !== 'asking') return;
+      const work = act();
+      if (!(work instanceof Promise)) {
+        setPhase('rest');
         return;
       }
-      setAsking(false);
-      act();
+      setPhase('running');
+      void work.finally(() => setPhase('rest'));
     },
   };
 }
@@ -902,7 +872,11 @@ export function askInk(dark: boolean): string {
  * There is no "danger" tone. A destructive button takes the colour its
  * siblings take, and with `ask` the first press turns it red and puts the
  * question on it, such as "Remove for real?", and only the second press acts.
- * Red then marks the one moment the question is asked, never the button at rest.
+ * Red then marks the one moment the question is asked, never the button at
+ * rest. The question stays, with a spinner, until a promise `onPress` returns
+ * is settled.
+ *
+ * In a ButtonRow it gives up room, then its glyph, as the row asks.
  *
  * The contrast is computed from the fill through the same contrastFor this
  * file's other controls use, never from the flat accent: a palette position can
@@ -917,24 +891,24 @@ export function GlimButton({
   tone = 'solid',
   disabled,
   busy,
-  grow,
   ask,
+  hint,
   style,
 }: {
   label: string;
   /** Given the resolved ink colour, so a glyph never has to guess it. */
   icon?: (ink: string) => ReactNode;
-  onPress: () => void;
+  onPress: () => unknown;
   /** The question the first press asks; the second press acts. */
   ask?: string;
+  /** What there is to explain about it, on an (i) after the word. */
+  hint?: string;
   hue?: number;
   tone?: 'solid' | 'quiet';
   disabled?: boolean;
   /** Replaces the icon with a spinner and blocks the press. */
   busy?: boolean;
-  /** Share a row equally with its siblings. */
-  grow?: boolean;
-  style?: ViewStyle;
+  style?: StyleProp<ViewStyle>;
 }) {
   const { c, dark, accent, accentContrast, corners, hueAt, rainbow, light } = useAppearance();
   const { fill, ink: filledInk } = restingFill(hue, {
@@ -948,41 +922,82 @@ export function GlimButton({
   // Disabled is one look for both tones: a faint wash with the words at 38% of
   // the text colour, never see-through, so an accent button does not turn
   // mustard on the dark ground.
-  const off = disabled || busy;
   const question = useAsk();
+  const off = (disabled || busy) && !question.running;
   const asking = ask !== undefined && question.asking && !off;
   const ground = off ? c.disabledWash : asking ? c.statusFailSolid : tone === 'solid' ? fill : c.quiet;
   const ink = off ? c.disabledText : asking ? askInk(dark) : tone === 'solid' ? filledInk : c.text;
   const shadow = off || asking ? undefined : tone === 'solid' ? accentLight(light, fill) : controlShadow(light, dark);
   const press = usePress();
+  const spins = busy || question.running;
+  const word = asking ? ask : label;
+  const [widths, setWidths] = useState<Record<string, number>>({});
+  const place = usePlaceInRow(
+    widths[word] === undefined ? null : { word: widths[word], glyph: icon ? BUTTON_GLYPH : 0, hint: !!hint && !asking },
+    asking,
+  );
+  const fit = place?.fit ?? 'roomy';
   return (
     <TouchableOpacity
       style={[
         styles.button,
+        { paddingHorizontal: BUTTON_FIT[fit].pad, gap: BUTTON_FIT[fit].gap },
         { backgroundColor: ground, boxShadow: shadow, ...corners.pill },
-        grow ? { flex: 1 } : null,
         style,
+        place?.cover !== undefined && { flexGrow: 1, minHeight: place.cover },
+        place?.hidden && styles.hidden,
         { transform: [{ scale: press.scale }] },
       ]}
       onPress={ask === undefined ? onPress : () => question.press(onPress)}
       onPressIn={press.onPressIn}
       onPressOut={press.onPressOut}
-      disabled={disabled || busy}
+      disabled={!!(disabled || spins)}
       accessibilityRole="button"
-      accessibilityState={{ disabled: !!(disabled || busy) }}
-      accessibilityLabel={asking ? ask : label}
+      accessibilityState={{ disabled: !!(disabled || spins), busy: spins }}
+      accessibilityLabel={word}
     >
-      {busy ? <ActivityIndicator color={ink} /> : icon?.(ink)}
+      {/* Both words at full width, out of sight, so the row knows what each
+          of them needs before it squeezes one. */}
+      {place && (
+        <View
+          style={styles.measure}
+          pointerEvents="none"
+          importantForAccessibility="no-hide-descendants"
+          accessibilityElementsHidden
+        >
+          {[label, ask].map((w) =>
+            w === undefined ? null : (
+              <Text
+                key={w}
+                style={[styles.buttonLabel, w === ask && styles.askingLabel]}
+                onLayout={(e) => {
+                  const width = Math.ceil(e.nativeEvent.layout.width);
+                  // A hidden button measures nothing, and what it reported before still stands.
+                  if (width === 0) return;
+                  setWidths((was) => (was[w] === width ? was : { ...was, [w]: width }));
+                }}
+              >
+                {w}
+              </Text>
+            ),
+          )}
+        </View>
+      )}
+      {spins ? <ActivityIndicator color={ink} /> : fit !== 'words' && icon?.(ink)}
       <Text
         style={[styles.buttonLabel, asking && styles.askingLabel, { color: ink }]}
         numberOfLines={2}
         android_hyphenationFrequency="normal"
       >
-        {asking ? ask : label}
+        {word}
       </Text>
+      {hint && !asking ? <InfoTip text={hint} color={ink} size={BUTTON_HINT} /> : null}
     </TouchableOpacity>
   );
 }
+
+/** The room a button's glyph takes before its word, the larger of the two sizes the glyphs are drawn at. */
+const BUTTON_GLYPH = 18;
 
 /** A card that is pressed as a whole, such as a row that opens something. It
  *  gives way under the finger as a button does. */

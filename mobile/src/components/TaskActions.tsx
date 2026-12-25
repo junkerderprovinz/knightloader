@@ -276,10 +276,9 @@ export function useTaskActions({
     }
   };
 
-  const answered = (withFiles: boolean) => {
-    const a = asking;
+  const answered = async (withFiles: boolean) => {
+    if (asking) await removeNow(asking.ids, withFiles);
     setAsking(null);
-    if (a) void removeNow(a.ids, withFiles);
   };
 
   const removeNow = async (ids: string[], withFiles: boolean) => {
@@ -380,7 +379,7 @@ export function useTaskActions({
         other={{
           label: t('actions.removeFromList'),
           icon: (ink) => <Trash color={ink} />,
-          onPress: () => answered(false),
+          onPress: () => void answered(false),
         }}
         confirmLabel={t('actions.removeWithFiles')}
         confirmIcon={(ink) => <TrashFiles color={ink} />}

@@ -9,8 +9,9 @@ import { useAppearance } from '../theme/AppearanceContext';
 import { useScreenTop } from '../theme/layout';
 import { TYPE } from '../theme/tokens';
 import { useT } from '../i18n/I18nContext';
-import { DefaultBadge, GlimButton } from '../components/glim';
-import { Connect, Cross, Plus, Retry } from '../components/IconBadge';
+import { ButtonRow } from '../components/ButtonRow';
+import { DefaultBadge, EmptyState, GlimButton } from '../components/glim';
+import { Cross, Plus, Retry } from '../components/IconBadge';
 import { InfoTip } from '../components/InfoTip';
 import { Arrive } from '../components/Moving';
 import { Conn } from '../components/rows';
@@ -128,25 +129,27 @@ export default function ShareScreen({
           <Arrive style={[styles.card, { backgroundColor: card.surface, ...corners.card }]}>
             <Text style={[styles.message, { color: c.textMuted }]}>{t('share.fileUnreadable')}</Text>
           </Arrive>
-          <View style={styles.actions}>
-            <GlimButton tone="quiet" grow label={t('share.close')} icon={(ink) => <Cross color={ink} />} onPress={onClose} />
-          </View>
+          <ButtonRow style={styles.actions}>
+            <GlimButton tone="quiet" label={t('share.close')} icon={(ink) => <Cross color={ink} />} onPress={onClose} />
+          </ButtonRow>
         </>
       )}
 
       {phase.kind === 'loading' && <ActivityIndicator color={c.textMuted} />}
 
       {phase.kind === 'unpaired' && (
-        <Arrive style={[styles.card, { backgroundColor: card.surface, ...corners.card }]}>
-          <Connect color={c.textMuted} />
-          <Text style={[styles.message, { color: c.textMuted }]}>{t('share.noConnection')}</Text>
-          <GlimButton
-            hue={0}
-            label={t('connections.emptyButton')}
-            icon={(ink) => <Plus color={ink} />}
-            onPress={onConnect}
-          />
-        </Arrive>
+        <EmptyState
+          art="server"
+          title={t('share.noConnection')}
+          foot={
+            <GlimButton
+              hue={0}
+              label={t('connections.emptyButton')}
+              icon={(ink) => <Plus color={ink} />}
+              onPress={onConnect}
+            />
+          }
+        />
       )}
 
       {phase.kind === 'pick' && (
@@ -165,9 +168,9 @@ export default function ShareScreen({
               </Arrive>
             ))}
           </ScrollView>
-          <View style={styles.actions}>
-            <GlimButton tone="quiet" grow label={t('share.cancel')} icon={(ink) => <Cross color={ink} />} onPress={onClose} />
-          </View>
+          <ButtonRow style={styles.actions}>
+            <GlimButton tone="quiet" label={t('share.cancel')} icon={(ink) => <Cross color={ink} />} onPress={onClose} />
+          </ButtonRow>
         </>
       )}
 
@@ -181,16 +184,15 @@ export default function ShareScreen({
       {phase.kind === 'choose' && (
         <>
           <VideoPicker menus={phase.menus} onChoice={setChoice} />
-          <View style={styles.actions}>
-            <GlimButton tone="quiet" grow label={t('share.cancel')} icon={(ink) => <Cross color={ink} />} onPress={onClose} />
+          <ButtonRow style={styles.actions}>
+            <GlimButton tone="quiet" label={t('share.cancel')} icon={(ink) => <Cross color={ink} />} onPress={onClose} />
             <GlimButton
               hue={1}
-              grow
               label={t('addDownload.button')}
               icon={(ink) => <Plus color={ink} />}
               onPress={() => void add(phase.conn, choice.current)}
             />
-          </View>
+          </ButtonRow>
         </>
       )}
 
@@ -206,10 +208,10 @@ export default function ShareScreen({
           <Arrive style={[styles.card, { backgroundColor: card.surface, ...corners.card }]}>
             <Text style={[styles.message, { color: phase.count > 0 ? c.statusOkText : c.textMuted }]}>{result(phase)}</Text>
           </Arrive>
-          <View style={styles.actions}>
-            <GlimButton tone="quiet" grow label={t('share.close')} icon={(ink) => <Cross color={ink} />} onPress={onClose} />
-            <GlimButton hue={1} grow label={t('share.openCollector')} onPress={() => onOpen(phase.conn)} />
-          </View>
+          <ButtonRow style={styles.actions}>
+            <GlimButton tone="quiet" label={t('share.close')} icon={(ink) => <Cross color={ink} />} onPress={onClose} />
+            <GlimButton hue={1} label={t('share.openCollector')} onPress={() => onOpen(phase.conn)} />
+          </ButtonRow>
         </>
       )}
 
@@ -220,16 +222,15 @@ export default function ShareScreen({
               {t('share.failed', { error: phase.message })}
             </Text>
           </Arrive>
-          <View style={styles.actions}>
-            <GlimButton tone="quiet" grow label={t('share.close')} icon={(ink) => <Cross color={ink} />} onPress={onClose} />
+          <ButtonRow style={styles.actions}>
+            <GlimButton tone="quiet" label={t('share.close')} icon={(ink) => <Cross color={ink} />} onPress={onClose} />
             <GlimButton
               hue={1}
-              grow
               label={t('share.retry')}
               icon={(ink) => <Retry color={ink} />}
               onPress={() => void send(phase.conn)}
             />
-          </View>
+          </ButtonRow>
         </>
       )}
     </View>
@@ -249,5 +250,5 @@ const styles = StyleSheet.create({
   message: { fontSize: TYPE.body, textAlign: 'center' },
   // Nothing but a name to show, so the card is no taller than its mark needs.
   pickRow: { minHeight: 72 },
-  actions: { flexDirection: 'row', gap: 12, marginTop: 'auto' },
+  actions: { marginTop: 'auto' },
 });

@@ -4,6 +4,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { FloatingPalette, useAppearance } from '../theme/AppearanceContext';
 import { settle, useMotion } from '../theme/MotionContext';
 import { floatShadow } from '../theme/light';
+import { ButtonRow } from './ButtonRow';
 import { InfoTip } from './InfoTip';
 import { NoArrival } from './Moving';
 import { Text } from './Text';
@@ -125,7 +126,11 @@ export function Sheet({
             <ScrollView style={styles.sbody} contentContainerStyle={styles.sbodyIn} keyboardShouldPersistTaps="handled">
               {children}
             </ScrollView>
-            {foot ? <View style={styles.sfoot}>{foot}</View> : null}
+            {foot ? (
+              <View style={styles.sfoot}>
+                <ButtonRow>{foot}</ButtonRow>
+              </View>
+            ) : null}
           </FloatingPalette>
         </Animated.View>
       </NoArrival>
@@ -141,5 +146,5 @@ const styles = StyleSheet.create({
   title: { flexShrink: 1, fontSize: 18, lineHeight: 23, fontWeight: '600', letterSpacing: -0.18 },
   sbody: { flexGrow: 0 },
   sbodyIn: { paddingTop: 2, paddingBottom: 12, paddingHorizontal: 16 },
-  sfoot: { flexDirection: 'row', justifyContent: 'flex-end', flexWrap: 'wrap', gap: 8, paddingTop: 10, paddingBottom: 16, paddingHorizontal: 16 },
+  sfoot: { paddingTop: 10, paddingBottom: 16, paddingHorizontal: 16 },
 });

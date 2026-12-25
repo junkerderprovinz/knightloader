@@ -4,6 +4,7 @@ import { heldReason, originWord, restoreWord, skippedReason, when, type Held, ty
 import { useT } from '../i18n/I18nContext';
 import { useAppearance } from '../theme/AppearanceContext';
 import { NUM, TYPE } from '../theme/tokens';
+import { ButtonRow } from './ButtonRow';
 import { GlimButton, NotchCard } from './glim';
 import IconBadge, { Cross, Empty, Restore } from './IconBadge';
 import { Text } from './Text';
@@ -80,10 +81,9 @@ export function HeldLinks({
         ))}
       </Rows>
       {restore && clear && (
-        <View style={styles.actions}>
+        <ButtonRow style={styles.actions}>
           <GlimButton
             tone="quiet"
-            grow
             label={t('collector.filtered.clear')}
             icon={(ink) => <Empty color={ink} />}
             disabled={busy}
@@ -91,13 +91,12 @@ export function HeldLinks({
           />
           <GlimButton
             tone="quiet"
-            grow
             label={t('collector.filtered.restoreAll')}
             icon={(ink) => <Restore color={ink} />}
             disabled={busy}
             onPress={() => void restore(all)}
           />
-        </View>
+        </ButtonRow>
       )}
     </NotchCard>
   );
@@ -138,23 +137,21 @@ export function SkippedLinks({
           <Row key={`${s.at}|${s.url}|${i}`} reason={skippedReason(t, s)} name={s.url} source={when(s.at)} />
         ))}
       </Rows>
-      <View style={styles.actions}>
+      <ButtonRow style={styles.actions}>
         <GlimButton
           tone="quiet"
-          grow
           label={t('common.dismiss')}
           icon={(ink) => <Cross color={ink} />}
           onPress={() => setDismissedAt(skipped.length)}
         />
         <GlimButton
           tone="quiet"
-          grow
           label={t('skipped.clear')}
           icon={(ink) => <Empty color={ink} />}
           busy={busy}
           onPress={() => void clear()}
         />
-      </View>
+      </ButtonRow>
     </NotchCard>
   );
 }
@@ -190,7 +187,7 @@ function Row({
         </Text>
         <Text style={[styles.reason, { color: c.textSub }]}>{reason}</Text>
         {source !== '' && <Text style={[styles.source, NUM, { color: c.textMuted }]}>{source}</Text>}
-        {below ? <View style={styles.below}>{below}</View> : null}
+        {below ? <ButtonRow style={styles.below}>{below}</ButtonRow> : null}
       </View>
       {action}
     </View>
@@ -206,6 +203,6 @@ const styles = StyleSheet.create({
   name: { fontSize: TYPE.body },
   reason: { fontSize: TYPE.subline },
   source: { fontSize: TYPE.meta },
-  below: { flexDirection: 'row', marginTop: 6 },
-  actions: { flexDirection: 'row', gap: 8, marginTop: 12 },
+  below: { marginTop: 6 },
+  actions: { marginTop: 12 },
 });

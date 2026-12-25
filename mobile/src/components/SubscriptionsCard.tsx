@@ -3,7 +3,7 @@ import type { ServerConnection } from '../api/types';
 import { useT } from '../i18n/I18nContext';
 import { useAppearance } from '../theme/AppearanceContext';
 import { TYPE } from '../theme/tokens';
-import { CardButton, NotchCard, UnavailableNotice } from './glim';
+import { CardButton, EmptyState, NotchCard } from './glim';
 import { Chev } from './rows';
 import { Text } from './Text';
 
@@ -26,7 +26,7 @@ export function SubscriptionsCard({
   return (
     <NotchCard title={t('subs.title')} hue={hue} info={t('subs.settingsHint')}>
       {connections.length === 0 ? (
-        <UnavailableNotice title={t('subs.title')} reason={t('subs.settingsNone')} />
+        <EmptyState nested art="feed" title={t('subs.settingsNone')} />
       ) : (
         <View style={styles.list}>
           {connections.map((conn) => (

@@ -21,6 +21,7 @@ import {
   type Offer,
   type Subscription,
 } from '../api/subscriptions';
+import { ButtonRow } from '../components/ButtonRow';
 import { CardButton, EmptyState, GlimButton, NotchCard } from '../components/glim';
 import { Paste, Plus, Save, Search } from '../components/IconBadge';
 import { SubHead } from '../components/shell';
@@ -180,17 +181,16 @@ export default function SubscriptionsScreen({ conn, onBack }: { conn: ServerConn
                   keyboard="url"
                 />
               </EditField>
-              <View style={styles.actions}>
+              <ButtonRow style={styles.actions}>
                 <GlimButton tone="quiet" label={t('subs.paste')} icon={(ink) => <Paste color={ink} />} onPress={paste} />
                 <GlimButton
-                  grow
                   label={t('subs.lookUp')}
                   icon={(ink) => <Search color={ink} />}
                   busy={looking}
                   disabled={link.trim() === ''}
                   onPress={lookUp}
                 />
-              </View>
+              </ButtonRow>
               {found ? (
                 <View style={styles.found}>
                   {found.several ? (
@@ -198,16 +198,18 @@ export default function SubscriptionsScreen({ conn, onBack }: { conn: ServerConn
                   ) : found.name ? (
                     <Text style={[styles.foundName, { color: c.text }]}>{t('subs.found', { name: found.name })}</Text>
                   ) : null}
-                  {found.offers.map((o, i) => (
-                    <GlimButton
-                      key={`${o.key}:${o.row.url}`}
-                      hue={i}
-                      tone={i === 0 ? 'solid' : 'quiet'}
-                      label={t(o.key, o.vars)}
-                      icon={(ink) => <Plus color={ink} />}
-                      onPress={() => setOpen({ was: null, row: o.row })}
-                    />
-                  ))}
+                  <ButtonRow>
+                    {found.offers.map((o, i) => (
+                      <GlimButton
+                        key={`${o.key}:${o.row.url}`}
+                        hue={i}
+                        tone={i === 0 ? 'solid' : 'quiet'}
+                        label={t(o.key, o.vars)}
+                        icon={(ink) => <Plus color={ink} />}
+                        onPress={() => setOpen({ was: null, row: o.row })}
+                      />
+                    ))}
+                  </ButtonRow>
                 </View>
               ) : null}
               {lookError ? (
@@ -218,20 +220,22 @@ export default function SubscriptionsScreen({ conn, onBack }: { conn: ServerConn
                       <Text style={[styles.lookReason, { color: c.textMuted }]}>{lookError.reason}</Text>
                     ) : null}
                   </View>
-                  <GlimButton
-                    tone="quiet"
-                    label={t('subs.byHand')}
-                    icon={(ink) => <Plus color={ink} />}
-                    onPress={() => setOpen({ was: null, row: { url: link.trim(), intervalMinutes: 0 } })}
-                  />
+                  <ButtonRow>
+                    <GlimButton
+                      tone="quiet"
+                      label={t('subs.byHand')}
+                      icon={(ink) => <Plus color={ink} />}
+                      onPress={() => setOpen({ was: null, row: { url: link.trim(), intervalMinutes: 0 } })}
+                    />
+                  </ButtonRow>
                 </View>
               ) : null}
             </NotchCard>
 
             {rows ? (
-              <NotchCard title={t('subs.list')} hue={1}>
+              <NotchCard title={t('subs.list')} hue={1} info={rows.length === 0 ? t('subs.emptyHint') : undefined}>
                 {rows.length === 0 ? (
-                  <EmptyState art="feed" nested title={t('subs.empty')} hint={t('subs.emptyHint')} />
+                  <EmptyState art="feed" nested title={t('subs.empty')} />
                 ) : (
                   <View style={styles.rows}>
                     {rows.map((r) => {
@@ -266,9 +270,8 @@ export default function SubscriptionsScreen({ conn, onBack }: { conn: ServerConn
 
             {rows ? (
               <NotchCard title={t('subs.opml')} hue={2} info={t('subs.opmlHint')}>
-                <View style={styles.transfer}>
+                <ButtonRow>
                   <GlimButton
-                    grow
                     tone="quiet"
                     label={t('subs.importOpml')}
                     icon={(ink) => <Plus color={ink} />}
@@ -277,7 +280,6 @@ export default function SubscriptionsScreen({ conn, onBack }: { conn: ServerConn
                     onPress={importFile}
                   />
                   <GlimButton
-                    grow
                     tone="quiet"
                     label={t('subs.exportOpml')}
                     icon={(ink) => <Save color={ink} />}
@@ -285,7 +287,7 @@ export default function SubscriptionsScreen({ conn, onBack }: { conn: ServerConn
                     disabled={moving !== null || rows.length === 0}
                     onPress={exportFile}
                   />
-                </View>
+                </ButtonRow>
                 {moved ? (
                   <Text style={[styles.moved, { color: moved.trouble ? c.statusWarnText : c.textSub }]}>{moved.text}</Text>
                 ) : null}
@@ -314,13 +316,12 @@ const styles = StyleSheet.create({
   container: { flex: 1 },
   list: { ...capped, paddingHorizontal: 16, paddingBottom: 32 },
   error: { fontSize: TYPE.subline, marginTop: 8 },
-  actions: { flexDirection: 'row', gap: 8, marginTop: 12 },
+  actions: { marginTop: 12 },
   found: { marginTop: 14, gap: 8 },
   foundName: { fontSize: TYPE.body, fontWeight: '600' },
   lookError: { fontSize: TYPE.subline },
   lookReason: { fontSize: TYPE.meta, marginTop: 4 },
   rows: { gap: 8 },
-  transfer: { flexDirection: 'row', gap: 8 },
   moved: { fontSize: TYPE.subline, marginTop: 12 },
   row: { paddingHorizontal: 14, paddingVertical: 10, gap: 2 },
   rowHead: { flexDirection: 'row', alignItems: 'baseline', gap: 8 },

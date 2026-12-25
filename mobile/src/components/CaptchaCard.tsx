@@ -25,6 +25,7 @@ import { useAppearance } from '../theme/AppearanceContext';
 import { TYPE } from '../theme/tokens';
 import { useCaptchas } from './CaptchaWatch';
 import { CaptchaWidget } from './CaptchaWidget';
+import { ButtonRow } from './ButtonRow';
 import { GlimButton, NotchCard } from './glim';
 import { Confirm, Cross, Play } from './IconBadge';
 import { InfoTip } from './InfoTip';
@@ -233,10 +234,9 @@ export function CaptchaCard({
       {error !== '' && <Text style={[styles.error, { color: c.statusFailText }]}>{error}</Text>}
 
       {/* The way out first and the one that goes ahead at the end. */}
-      <View style={styles.actions}>
+      <ButtonRow style={styles.actions}>
         <GlimButton
           tone="quiet"
-          grow
           label={t('captcha.cancel')}
           icon={(ink) => <Cross color={ink} />}
           disabled={busy}
@@ -245,7 +245,6 @@ export function CaptchaCard({
         {(typed || kind === 'click') && (
           <GlimButton
             hue={hue}
-            grow
             label={t('captcha.continue')}
             icon={(ink) => <Confirm color={ink} />}
             busy={busy}
@@ -256,14 +255,13 @@ export function CaptchaCard({
         {runs && (
           <GlimButton
             hue={hue}
-            grow
             label={t('captcha.solve')}
             icon={(ink) => <Play color={ink} />}
             busy={busy}
             onPress={() => setSolving(true)}
           />
         )}
-      </View>
+      </ButtonRow>
 
       {solving && (
         <CaptchaWidget
@@ -382,5 +380,5 @@ const styles = StyleSheet.create({
   clickCount: { fontSize: TYPE.meta },
   body: { fontSize: TYPE.body, lineHeight: 20, marginTop: 4 },
   error: { fontSize: TYPE.subline, marginTop: 8 },
-  actions: { flexDirection: 'row', gap: 8, marginTop: 12 },
+  actions: { marginTop: 12 },
 });

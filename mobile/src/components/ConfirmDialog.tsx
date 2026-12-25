@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet } from 'react-native';
 import { useAppearance } from '../theme/AppearanceContext';
 import { TYPE } from '../theme/tokens';
 import { GlimButton } from './glim';
@@ -13,9 +13,6 @@ import { Text } from './Text';
  * first. It is for a question the app asks by itself, such as after an import
  * or a removed group; a button whose press removes something asks on its
  * second press instead.
- *
- * A question with a second answer stacks its buttons, since three labels do
- * not fit beside each other on a phone.
  */
 export function ConfirmDialog({
   visible,
@@ -41,7 +38,8 @@ export function ConfirmDialog({
   /** The question the confirm button asks once more, for an answer that cannot be undone. */
   confirmAsk?: string;
   onCancel: () => void;
-  onConfirm: () => void;
+  /** A promise keeps the asked button busy until it is settled. */
+  onConfirm: () => unknown;
 }) {
   const { c } = useAppearance();
   return (
@@ -50,11 +48,11 @@ export function ConfirmDialog({
       title={title}
       onClose={onCancel}
       foot={
-        <View style={[styles.actions, other && styles.stacked]}>
-          <GlimButton tone="quiet" grow={!other} label={cancelLabel} icon={(ink) => <Cross color={ink} />} onPress={onCancel} />
+        <>
+          <GlimButton tone="quiet" label={cancelLabel} icon={(ink) => <Cross color={ink} />} onPress={onCancel} />
           {other && <GlimButton tone="quiet" label={other.label} icon={other.icon} onPress={other.onPress} />}
-          <GlimButton grow={!other} label={confirmLabel} ask={confirmAsk} icon={confirmIcon} onPress={onConfirm} />
-        </View>
+          <GlimButton label={confirmLabel} ask={confirmAsk} icon={confirmIcon} onPress={onConfirm} />
+        </>
       }
     >
       <Text style={[styles.message, { color: c.textSub }]}>{message}</Text>
@@ -64,6 +62,4 @@ export function ConfirmDialog({
 
 const styles = StyleSheet.create({
   message: { fontSize: TYPE.body, lineHeight: 20 },
-  actions: { flex: 1, flexDirection: 'row', gap: 8 },
-  stacked: { flexDirection: 'column' },
 });

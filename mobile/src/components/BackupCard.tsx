@@ -29,10 +29,12 @@ import { asMotion } from '../theme/motion';
 import { NUM, TYPE } from '../theme/tokens';
 import { PasswordDialog, PhraseDialog } from './BackupDialogs';
 import { ConfirmDialog } from './ConfirmDialog';
+import { ButtonRow } from './ButtonRow';
 import { GlimButton, GlimRow, GlimToggle, NotchCard } from './glim';
 import { Glyph } from './glyphs';
 import { Connect, Restore } from './IconBadge';
 import { InfoTip } from './InfoTip';
+import { FieldRows } from './FieldRows';
 import { NumberField } from './NumberField';
 import { Row, RowList, Tile } from './rows';
 import { Text } from './Text';
@@ -264,7 +266,6 @@ export function BackupCard({ hue, onRestored }: { hue: number; onRestored: (lang
     .filter(Boolean)
     .join(' · ');
 
-  const tile = [styles.tile, corners.control, { backgroundColor: card.surface2 }];
   return (
     <NotchCard title={t('backup.autoTitle')} hue={hue} info={t('backup.autoHint')}>
       <View style={[styles.band, corners.control, { backgroundColor: card.surface2 }]}>
@@ -300,41 +301,51 @@ export function BackupCard({ hue, onRestored }: { hue: number; onRestored: (lang
         <Text style={[styles.said, { color: c.statusFailText }]}>{t('backup.failed', { error: prefs.failed })}</Text>
       ) : null}
       {prefs.on ? (
-        <View style={styles.tiles}>
-          <View style={tile}>
-            <Text style={[styles.tileLabel, { color: c.text }]}>{t('backup.every')}</Text>
-            <NumberField
-              value={days}
-              onChange={(x) => typed(x, setDays, 'days')}
-              fits={(x) => countOf(x) !== 'refused'}
-              onBlur={() => setDays(String(prefs.days))}
-              label={t('backup.every')}
-              unit={prefs.days === 1 ? t('backup.day') : t('backup.days')}
-            />
-          </View>
-          <View style={tile}>
-            <Text style={[styles.tileLabel, { color: c.text }]}>{t('backup.at')}</Text>
-            <Pressable
-              onPress={() => setTimeOpen(true)}
-              accessibilityRole="button"
-              accessibilityLabel={`${t('backup.at')} ${prefs.at}`}
-              style={[styles.time, corners.control, { backgroundColor: c.field, boxShadow: c.fieldSink }]}
-            >
-              <Glyph name="schedules" color={c.textSub} size={16} />
-              <Text style={[styles.timeText, NUM, { color: c.text }]}>{prefs.at}</Text>
-            </Pressable>
-          </View>
-          <View style={tile}>
-            <Text style={[styles.tileLabel, { color: c.text }]}>{t('backup.keep')}</Text>
-            <NumberField
-              value={keep}
-              onChange={(x) => typed(x, setKeep, 'keep')}
-              fits={(x) => countOf(x) !== 'refused'}
-              onBlur={() => setKeep(String(prefs.keep))}
-              label={t('backup.keep')}
-            />
-          </View>
-        </View>
+        <FieldRows
+          style={styles.fields}
+          rowStyle={[styles.field, corners.control, { backgroundColor: card.surface2 }]}
+          fields={[
+            {
+              label: t('backup.every'),
+              field: (
+                <NumberField
+                  value={days}
+                  onChange={(x) => typed(x, setDays, 'days')}
+                  fits={(x) => countOf(x) !== 'refused'}
+                  onBlur={() => setDays(String(prefs.days))}
+                  label={t('backup.every')}
+                  unit={prefs.days === 1 ? t('backup.day') : t('backup.days')}
+                />
+              ),
+            },
+            {
+              label: t('backup.at'),
+              field: (
+                <Pressable
+                  onPress={() => setTimeOpen(true)}
+                  accessibilityRole="button"
+                  accessibilityLabel={`${t('backup.at')} ${prefs.at}`}
+                  style={[styles.time, corners.control, { backgroundColor: c.field, boxShadow: c.fieldSink }]}
+                >
+                  <Glyph name="schedules" color={c.textSub} size={16} />
+                  <Text style={[styles.timeText, NUM, { color: c.text }]}>{prefs.at}</Text>
+                </Pressable>
+              ),
+            },
+            {
+              label: t('backup.keep'),
+              field: (
+                <NumberField
+                  value={keep}
+                  onChange={(x) => typed(x, setKeep, 'keep')}
+                  fits={(x) => countOf(x) !== 'refused'}
+                  onBlur={() => setKeep(String(prefs.keep))}
+                  label={t('backup.keep')}
+                />
+              ),
+            },
+          ]}
+        />
       ) : null}
       <RowList>
         <Row
@@ -377,7 +388,7 @@ export function BackupCard({ hue, onRestored }: { hue: number; onRestored: (lang
               label={t('backup.removePassword')}
               ask={t('ask.remove')}
               icon={(ink) => <Glyph name="keyRevoke" color={ink} size={18} />}
-              onPress={() => void setBackupPassword('').then(() => setSealed(false))}
+              onPress={() => setBackupPassword('').then(() => setSealed(false))}
               style={styles.guardButton}
             />
           ) : (
@@ -391,22 +402,20 @@ export function BackupCard({ hue, onRestored }: { hue: number; onRestored: (lang
           )}
         </View>
       </View>
-      <View style={styles.actions}>
+      <ButtonRow style={styles.actions}>
         <GlimButton
-          grow
           label={t('backup.import')}
           icon={(ink) => <Glyph name="import" color={ink} size={18} />}
           busy={backup.busy}
           onPress={backup.restore}
         />
         <GlimButton
-          grow
           label={t('backup.export')}
           icon={(ink) => <Glyph name="export" color={ink} size={18} />}
           busy={backup.busy}
           onPress={backup.exportSettings}
         />
-      </View>
+      </ButtonRow>
       {backup.said ? <Text style={[styles.said, { color: c.textSub }]}>{backup.said}</Text> : null}
       {backup.dialogs}
       <TimeSheet
@@ -421,7 +430,7 @@ export function BackupCard({ hue, onRestored }: { hue: number; onRestored: (lang
       <PasswordDialog
         visible={passwordOpen}
         title={t('backup.setPassword')}
-        message={t('backup.passwordInfo')}
+        info={t('backup.passwordInfo')}
         twice
         confirmLabel={t('settings.save')}
         confirmIcon={(ink) => <Glyph name="key" color={ink} size={18} />}
@@ -443,16 +452,15 @@ const styles = StyleSheet.create({
   bar: { flexBasis: '100%', alignItems: 'flex-end', gap: 4 },
   slots: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'flex-end', gap: 5 },
   slot: { width: 10, height: 22, borderRadius: 3 },
-  tiles: { gap: 6, marginTop: 8 },
-  tile: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 4, paddingVertical: 6, paddingHorizontal: 12 },
-  tileLabel: { fontSize: TYPE.subline },
+  fields: { gap: 6, marginTop: 8 },
+  field: { paddingVertical: 6, paddingHorizontal: 12 },
   guardGround: { marginTop: 8, overflow: 'hidden' },
   guard: { padding: 12, gap: 4 },
   guardHead: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   guardTitle: { fontSize: TYPE.body, fontWeight: '600' },
   guardButton: { alignSelf: 'flex-end' },
-  actions: { flexDirection: 'row', gap: 8, marginTop: 12 },
+  actions: { marginTop: 12 },
   said: { fontSize: TYPE.body, lineHeight: 20, marginTop: 10 },
-  time: { flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 40, paddingHorizontal: 12, direction: 'ltr' },
+  time: { flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-end', gap: 8, minHeight: 40, paddingHorizontal: 12, direction: 'ltr' },
   timeText: { fontSize: TYPE.body, fontWeight: '500' },
 });

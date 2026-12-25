@@ -10,6 +10,7 @@ import { useScreenTop } from '../theme/layout';
 import { useMotion } from '../theme/MotionContext';
 import { TYPE, glyphFor } from '../theme/tokens';
 import { useCaptchas } from './CaptchaWatch';
+import { ButtonRow } from './ButtonRow';
 import { GlimButton } from './glim';
 import IconBadge, { Cross, Retry } from './IconBadge';
 import { InfoTip } from './InfoTip';
@@ -203,10 +204,9 @@ export function CaptchaWidget({
             <Text style={[styles.note, { color: c.statusFailText }]}>{t('captcha.tooLate')}</Text>
           )}
 
-          <View style={styles.actions}>
+          <ButtonRow style={styles.actions}>
             <GlimButton
               tone="quiet"
-              grow
               label={t('captcha.refresh')}
               icon={(ink) => <Retry color={ink} />}
               onPress={() => {
@@ -216,7 +216,7 @@ export function CaptchaWidget({
                 setRound((r) => r + 1);
               }}
             />
-          </View>
+          </ButtonRow>
         </View>
       </NoArrival>
     </Modal>
@@ -238,5 +238,5 @@ const styles = StyleSheet.create({
   gone: { flexDirection: 'row', alignItems: 'center', gap: 8, padding: 16 },
   goneText: { fontSize: TYPE.body, flexShrink: 1 },
   note: { fontSize: TYPE.subline },
-  actions: { flexDirection: 'row', gap: 8, paddingBottom: 16 },
+  actions: { paddingBottom: 16 },
 });

@@ -23,6 +23,7 @@ import { TYPE } from '../theme/tokens';
 import { useT } from '../i18n/I18nContext';
 import { AddFileSection } from '../components/AddFileSection';
 import { IndexerSearchSection } from '../components/IndexerSearchSection';
+import { ButtonRow } from '../components/ButtonRow';
 import { CardButton, GlimButton, GlimRow, GlimToggle, WellSelector } from '../components/glim';
 import { Cross, Paste, Plus } from '../components/IconBadge';
 import { EditBox, EditField, PickChips, categoryOptions } from '../components/TaskEdit';
@@ -133,17 +134,16 @@ export default function AddDownloadScreen({
       {/* The way back first and the one that goes ahead at the end, both the
           shared button with its glyph. Cancel is quiet: a page has one accent
           button, and it is the one that adds. */}
-      <View style={styles.actions}>
-        <GlimButton tone="quiet" grow label={t('addDownload.cancel')} icon={(ink) => <Cross color={ink} />} onPress={onDone} />
+      <ButtonRow style={styles.actions}>
+        <GlimButton tone="quiet" label={t('addDownload.cancel')} icon={(ink) => <Cross color={ink} />} onPress={onDone} />
         <GlimButton
           hue={1}
-          grow
           label={t('addDownload.button')}
           icon={(ink) => <Plus color={ink} />}
           busy={busy}
           onPress={submit}
         />
-      </View>
+      </ButtonRow>
     </ScrollView>
   );
 }
@@ -285,7 +285,7 @@ const styles = StyleSheet.create({
     fontSize: TYPE.body,
   },
   error: { marginTop: 12, fontSize: TYPE.body },
-  actions: { flexDirection: 'row', gap: 12, marginTop: 16 },
+  actions: { marginTop: 16 },
   options: { marginTop: 12 },
   optionsToggle: { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 48, paddingHorizontal: 14 },
   optionsTitle: { flex: 1, fontSize: TYPE.body, fontWeight: '600' },

@@ -6,7 +6,8 @@ import type { ServerConnection } from '../api/types';
 import { useT } from '../i18n/I18nContext';
 import { useAppearance } from '../theme/AppearanceContext';
 import { TYPE } from '../theme/tokens';
-import { GlimButton, GlimRow, WellSelector } from './glim';
+import { FieldRows } from './FieldRows';
+import { GlimButton } from './glim';
 import IconBadge, { Cross, Save } from './IconBadge';
 import { RATE_UNITS, amountIn, bytesOf, countOf, fitsAmount, fitsCount, stepCount, unitFor, type RateUnit } from './limitForm';
 import { NumberField } from './NumberField';
@@ -67,7 +68,7 @@ export function QueueLimits({
   const count = countOf(countText);
 
   // Switching the unit keeps the amount the field shows, the way a unit typed
-  // after the digits does on the web, so "2" in kB/s becomes 2 MB/s.
+  // after the digits does on the web, so "2" in KB/s becomes 2 MB/s.
   const pickUnit = (label: RateUnit['label']) => setUnit(RATE_UNITS.find((u) => u.label === label) ?? RATE_UNITS[1]);
 
   const step = (by: 1 | -1) => setCountText(String(stepCount(count ?? stored?.maxConcurrent ?? 1, by)));
@@ -108,40 +109,39 @@ export function QueueLimits({
       {stored === null && error === '' ? (
         <ActivityIndicator style={styles.loading} color={c.textMuted} />
       ) : stored !== null ? (
-        <View style={styles.rows}>
-          <GlimRow
-            label={t('settings.globalSpeedLimit')}
-            info={t('settings.speedHint')}
-            control={
-              <NumberField
-                value={speedText}
-                onChange={setSpeedText}
-                fits={fitsAmount}
-                label={t('settings.globalSpeedLimit')}
-                unit={unit.label}
-                decimal
-                width={64}
-              />
-            }
-          />
-          <WellSelector
-            options={RATE_UNITS.map((u) => ({ value: u.label, label: u.label }))}
-            value={unit.label}
-            onPick={pickUnit}
-            hue={0}
-          />
-          <GlimRow
-            label={t('settings.maxConcurrent')}
-            info={t('settings.maxConcurrentHint')}
-            control={
-              <View style={styles.stepper}>
-                <IconBadge symbol="−" onPress={() => step(-1)} accessibilityLabel={`${t('settings.maxConcurrent')} −1`} />
-                <NumberField value={countText} onChange={setCountText} fits={fitsCount} label={t('settings.maxConcurrent')} />
-                <IconBadge symbol="+" onPress={() => step(1)} accessibilityLabel={`${t('settings.maxConcurrent')} +1`} />
-              </View>
-            }
-          />
-        </View>
+        <FieldRows
+          fields={[
+            {
+              label: t('settings.globalSpeedLimit'),
+              info: t('settings.speedHint'),
+              field: (
+                <NumberField
+                  value={speedText}
+                  onChange={setSpeedText}
+                  fits={fitsAmount}
+                  label={t('settings.globalSpeedLimit')}
+                  unit={unit.label}
+                  units={RATE_UNITS.map((u) => u.label)}
+                  onUnit={pickUnit}
+                  decimal
+                />
+              ),
+            },
+            {
+              label: t('settings.maxConcurrent'),
+              info: t('settings.maxConcurrentHint'),
+              field: (
+                <View style={styles.stepper}>
+                  <IconBadge symbol="−" onPress={() => step(-1)} accessibilityLabel={`${t('settings.maxConcurrent')} −1`} />
+                  <View style={styles.count}>
+                    <NumberField value={countText} onChange={setCountText} fits={fitsCount} label={t('settings.maxConcurrent')} />
+                  </View>
+                  <IconBadge symbol="+" onPress={() => step(1)} accessibilityLabel={`${t('settings.maxConcurrent')} +1`} />
+                </View>
+              ),
+            },
+          ]}
+        />
       ) : null}
 
       {error !== '' && (
@@ -155,7 +155,7 @@ export function QueueLimits({
 
 const styles = StyleSheet.create({
   loading: { marginVertical: 24 },
-  rows: { gap: 12 },
   stepper: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  count: { flex: 1 },
   error: { marginTop: 12, fontSize: TYPE.subline },
 });

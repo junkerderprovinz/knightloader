@@ -128,6 +128,7 @@ const facets = (over = {}) => ({ host: new Set(), fileType: new Set(), package: 
     },
     '../theme/tokens': { TYPE: {} },
     '../theme/appearance': { contrastOn: () => '#ffffff', valid: () => true },
+    './ButtonRow': { ButtonRow: 'ButtonRow' },
     './glim': { GlimButton: 'GlimButton' },
     './IconBadge': { __esModule: true, default: 'IconBadge', Cross: 'Cross', Pencil: 'Pencil', Pin: 'Pin', Save: 'Save', Trash: 'Trash' },
     './InfoTip': { InfoTip: 'InfoTip' },

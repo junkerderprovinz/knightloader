@@ -35,6 +35,7 @@ export const React = {
     });
     return [s.value, s.set];
   },
+  useId: () => cell((m) => `id${m.cells.length}`),
   useRef: (initial) => cell(() => ({ current: initial })),
   // A provider is drawn as an element like any other, so a check reads the
   // value it hands down from its props, and a reader gets the default.

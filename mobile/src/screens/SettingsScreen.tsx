@@ -30,6 +30,7 @@ import {
 import { TYPE } from '../theme/tokens';
 import { GLIMSTONE_REPO, GLIMSTONE_VERSION } from '../theme/version';
 import { installSource } from '../installStore';
+import { ButtonRow } from '../components/ButtonRow';
 import {
   CardButton,
   GlimButton,
@@ -914,16 +915,18 @@ export default function SettingsScreen({
               {/* Quiet like every other control here: the question on the second
                   press is what warns, and a button that is red before it asks says
                   it twice. */}
-              <GlimButton
-                tone="quiet"
-                label={t('settings.removeAllConnections')}
-                ask={t('ask.remove')}
-                icon={(ink) => <Trash color={ink} />}
-                onPress={async () => {
-                  await removeAllConnections();
-                  onRemovedAllConnections();
-                }}
-              />
+              <ButtonRow>
+                <GlimButton
+                  tone="quiet"
+                  label={t('settings.removeAllConnections')}
+                  ask={t('ask.remove')}
+                  icon={(ink) => <Trash color={ink} />}
+                  onPress={async () => {
+                    await removeAllConnections();
+                    onRemovedAllConnections();
+                  }}
+                />
+              </ButtonRow>
             </NotchCard>
           </>
         )}
@@ -1118,7 +1121,7 @@ export default function SettingsScreen({
               </View>
             </NotchCard>
 
-            <NotchCard title={t('settings.help')} hue={2} info={t('settings.problemsHint')}>
+            <NotchCard title={t('settings.help')} hue={2}>
               <Text style={[styles.aboutText, { color: c.textSub }]}>{t('settings.aboutReport')}</Text>
               <View style={styles.readmeRow}>
                 <ReadmeButton
@@ -1145,6 +1148,7 @@ export default function SettingsScreen({
                   <ReadmeButton
                     brand="github"
                     label={t('settings.bugReport')}
+                    hint={t('settings.problemsHint')}
                     mark={({ mark }) => <TightGlyph name="diagnostics" color={mark} />}
                     busy={reporting}
                     onPress={() => {

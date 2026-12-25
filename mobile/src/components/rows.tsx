@@ -4,6 +4,7 @@ import { useAppearance } from '../theme/AppearanceContext';
 import { contrastOn } from '../theme/appearance';
 import { raisedShadow } from '../theme/light';
 import { NUM, TYPE } from '../theme/tokens';
+import { ButtonRow } from './ButtonRow';
 import { Glyph, type GlyphName } from './glyphs';
 import { InfoTip } from './InfoTip';
 import { Text } from './Text';
@@ -136,14 +137,15 @@ export function NavTile({
 /**
  * The card of a member of the group, instance, phone and extension alike: a
  * strip with the app's mark in one ink, as a connected service wears its own,
- * then the name with its state, a few lines of facts and the card's buttons at
- * the foot.
+ * then the name with its state, a few lines of facts, what went wrong and the
+ * card's buttons at the foot. It lies on the section card that gathers them.
  */
 export function Conn({
   fill,
   name,
   end,
   lines,
+  problem,
   acts,
   onPress,
   style,
@@ -153,6 +155,7 @@ export function Conn({
   name: string;
   end?: ReactNode;
   lines?: ReactNode;
+  problem?: string;
   acts?: ReactNode;
   onPress?: () => void;
   style?: StyleProp<ViewStyle>;
@@ -163,7 +166,7 @@ export function Conn({
       <View style={[styles.strip, { backgroundColor: fill ?? accent }]}>
         <Image source={APP_MARK} style={styles.appMark} tintColor={contrastOn(fill ?? accent)} resizeMode="contain" />
       </View>
-      <View style={[styles.cbody, !lines && !acts && styles.nameOnly]}>
+      <View style={[styles.cbody, !lines && !problem && !acts && styles.nameOnly]}>
         <View style={styles.chead}>
           <Text style={[styles.cname, { color: c.text }]} numberOfLines={1}>
             {name}
@@ -171,18 +174,23 @@ export function Conn({
           {end}
         </View>
         {lines}
-        {acts ? <View style={styles.cacts}>{acts}</View> : null}
+        {problem ? (
+          <Text style={[styles.problem, { color: c.statusFailText }]} numberOfLines={3}>
+            {problem}
+          </Text>
+        ) : null}
+        {acts ? <ButtonRow style={styles.cacts}>{acts}</ButtonRow> : null}
       </View>
     </>
   );
   // A screen reader takes a pressable card as one piece, so a card with nothing
   // to open is a plain view and its badges stay reachable.
-  if (!onPress) return <View style={[styles.conn, corners.pill, { backgroundColor: card.surface2 }, style]}>{body}</View>;
+  if (!onPress) return <View style={[styles.conn, corners.control, { backgroundColor: card.surface2 }, style]}>{body}</View>;
   return (
     <Pressable
       onPress={onPress}
       accessibilityRole="button"
-      style={({ pressed }) => [styles.conn, corners.pill, { backgroundColor: pressed ? card.surface3 : card.surface2 }, style]}
+      style={({ pressed }) => [styles.conn, corners.control, { backgroundColor: pressed ? card.surface3 : card.surface2 }, style]}
     >
       {body}
     </Pressable>
@@ -202,12 +210,14 @@ const styles = StyleSheet.create({
   pillText: { fontSize: TYPE.meta, fontWeight: '600' },
   navtile: { flexDirection: 'row', alignItems: 'center', gap: 14, minHeight: 48, paddingStart: 16, paddingEnd: 12 },
   navLabel: { flex: 1, minWidth: 0, fontSize: TYPE.body, fontWeight: '500' },
-  conn: { flexDirection: 'row', minHeight: 132, overflow: 'hidden' },
+  conn: { flexGrow: 1, flexDirection: 'row', minHeight: 132, overflow: 'hidden' },
   strip: { width: 72, alignItems: 'center', justifyContent: 'center', flexShrink: 0 },
   appMark: { width: 37, height: 48 },
   cbody: { flex: 1, minWidth: 0, paddingVertical: 12, paddingStart: 14, paddingEnd: 12, gap: 5 },
   nameOnly: { justifyContent: 'center' },
-  chead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
+  // The badges go under a name they leave no room for.
+  chead: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', columnGap: 8, rowGap: 4 },
   cname: { flexShrink: 1, fontSize: TYPE.body, fontWeight: '500' },
-  cacts: { flexDirection: 'row', justifyContent: 'flex-end', flexWrap: 'wrap', gap: 6, marginTop: 'auto', paddingTop: 4 },
+  problem: { fontSize: TYPE.subline, lineHeight: 18 },
+  cacts: { marginTop: 'auto', paddingTop: 4 },
 });

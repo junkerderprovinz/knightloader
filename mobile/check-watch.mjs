@@ -518,6 +518,7 @@ const lastNext = () => s.calls.filter((c) => c.next).at(-1);
     '../theme/tokens': { TYPE: {} },
     '../watch/prefs': notifyPrefs,
     '../watch/watch': watch,
+    './ButtonRow': { ButtonRow: 'ButtonRow' },
     './glim': { GlimButton: 'GlimButton', GlimRow: 'GlimRow', GlimToggle: 'GlimToggle', NotchCard: 'NotchCard' },
     './IconBadge': { Check: 'Check', Gear: 'Gear' },
     './Text': { Text: 'Text' },

@@ -46,6 +46,7 @@ import { useT, type TranslationKey } from '../i18n/I18nContext';
 import { useAppearance } from '../theme/AppearanceContext';
 import { useMotion } from '../theme/MotionContext';
 import { TYPE, type Palette } from '../theme/tokens';
+import { ButtonRow } from './ButtonRow';
 import { GlimButton, GlimRow, GlimToggle, NotchCard, WellSelector } from './glim';
 import IconBadge, { Check, Cross, Search, Trash } from './IconBadge';
 import { MovingScroll, NoArrival } from './Moving';
@@ -295,28 +296,22 @@ export function SubscriptionEdit({
                 <EditBox value={row.excludeFilter ?? ''} onChange={(excludeFilter) => set({ excludeFilter })} label={t('subs.exclude')} />
                 {fault('excludeFilter')}
               </EditField>
-              <View style={styles.pair}>
-                <View style={styles.half}>
-                  <EditField label={t('subs.minMinutes')} info={t('subs.lengthHint')}>
-                    <EditBox
-                      value={shown(row.minMinutes)}
-                      onChange={(v) => set({ minMinutes: digits(v) })}
-                      label={t('subs.minMinutes')}
-                      keyboard="number-pad"
-                    />
-                  </EditField>
-                </View>
-                <View style={styles.half}>
-                  <EditField label={t('subs.maxMinutes')}>
-                    <EditBox
-                      value={shown(row.maxMinutes)}
-                      onChange={(v) => set({ maxMinutes: digits(v) })}
-                      label={t('subs.maxMinutes')}
-                      keyboard="number-pad"
-                    />
-                  </EditField>
-                </View>
-              </View>
+              <EditField label={t('subs.minMinutes')} info={t('subs.lengthHint')}>
+                <EditBox
+                  value={shown(row.minMinutes)}
+                  onChange={(v) => set({ minMinutes: digits(v) })}
+                  label={t('subs.minMinutes')}
+                  keyboard="number-pad"
+                />
+              </EditField>
+              <EditField label={t('subs.maxMinutes')}>
+                <EditBox
+                  value={shown(row.maxMinutes)}
+                  onChange={(v) => set({ maxMinutes: digits(v) })}
+                  label={t('subs.maxMinutes')}
+                  keyboard="number-pad"
+                />
+              </EditField>
               {fault('length')}
               {kind === 'channel' ? backfillFields(t, row.backfill ?? null, (backfill) => set({ backfill })) : null}
               {fault('backfill')}
@@ -399,9 +394,9 @@ export function SubscriptionEdit({
             ) : null}
 
             <NotchCard title={t('subs.testCard')} hue={6} info={t('subs.testHint')}>
-              <View style={styles.actions}>
+              <ButtonRow style={styles.actions}>
                 <GlimButton tone="quiet" label={t('subs.test')} icon={(ink) => <Search color={ink} />} busy={testing} onPress={runTest} />
-              </View>
+              </ButtonRow>
               {testError ? <Text style={[styles.fault, { color: c.statusFailSolid }]}>{testError}</Text> : null}
               {result ? (
                 <View style={[styles.result, { backgroundColor: c.surface2, ...corners.control }]}>{testLines(t, c, result, row)}</View>
@@ -410,20 +405,20 @@ export function SubscriptionEdit({
 
             {error ? <Text style={[styles.error, { color: c.statusFailSolid }]}>{error}</Text> : null}
             {stored ? (
-              <View style={styles.actions}>
+              <ButtonRow style={styles.actions}>
                 <GlimButton
                   tone="quiet"
                   label={t('subs.remove')}
                   ask={t('ask.remove')}
                   icon={(ink) => <Trash color={ink} />}
-                  onPress={() => void remove()}
+                  onPress={remove}
                 />
-              </View>
+              </ButtonRow>
             ) : null}
-            <View style={styles.actions}>
-              <GlimButton tone="quiet" grow label={t('subs.cancel')} icon={(ink) => <Cross color={ink} />} onPress={onClose} />
-              <GlimButton grow label={t('subs.save')} icon={(ink) => <Check color={ink} />} busy={busy} onPress={save} />
-            </View>
+            <ButtonRow style={styles.actions}>
+              <GlimButton tone="quiet" label={t('subs.cancel')} icon={(ink) => <Cross color={ink} />} onPress={onClose} />
+              <GlimButton label={t('subs.save')} icon={(ink) => <Check color={ink} />} busy={busy} onPress={save} />
+            </ButtonRow>
           </MovingScroll>
 
         </View>
@@ -650,11 +645,9 @@ const styles = StyleSheet.create({
   body: { ...capped, paddingHorizontal: 16 },
   address: { fontSize: TYPE.body },
   note: { fontSize: TYPE.subline, marginTop: 4 },
-  pair: { flexDirection: 'row', gap: 12 },
-  half: { flex: 1 },
   fault: { fontSize: TYPE.subline, marginTop: 6 },
   error: { fontSize: TYPE.subline, marginTop: 16 },
-  actions: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 16 },
+  actions: { marginTop: 16 },
   result: { marginTop: 12, padding: 12, gap: 8 },
   line: { fontSize: TYPE.subline },
   entry: { gap: 2 },

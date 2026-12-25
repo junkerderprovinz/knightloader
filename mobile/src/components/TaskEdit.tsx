@@ -218,17 +218,16 @@ export function TaskEdit({
       onClose={onClose}
       held={changed}
       foot={
-        <View style={styles.actions}>
+        <>
           <GlimButton
             tone="quiet"
-            grow
             label={t('edit.cancel')}
             ask={changed ? t('ask.discard') : undefined}
             icon={(ink) => <Cross color={ink} />}
             onPress={onClose}
           />
-          <GlimButton grow label={t('edit.save')} icon={(ink) => <Check color={ink} />} busy={busy} onPress={save} />
-        </View>
+          <GlimButton label={t('edit.save')} icon={(ink) => <Check color={ink} />} busy={busy} onPress={save} />
+        </>
       }
     >
       <Text style={[styles.subject, { color: c.text }]} numberOfLines={2}>
@@ -315,5 +314,4 @@ const styles = StyleSheet.create({
   chip: { paddingVertical: 6, paddingHorizontal: 10, maxWidth: '100%' },
   chipText: { fontSize: TYPE.meta },
   error: { marginTop: 12, fontSize: TYPE.subline },
-  actions: { flex: 1, flexDirection: 'row', gap: 8 },
 });

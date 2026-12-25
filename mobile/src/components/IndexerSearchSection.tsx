@@ -16,6 +16,7 @@ import type { ServerConnection } from '../api/types';
 import { useAppearance } from '../theme/AppearanceContext';
 import { NUM, TYPE } from '../theme/tokens';
 import { useT } from '../i18n/I18nContext';
+import { ButtonRow } from './ButtonRow';
 import { GlimButton, WellSelector } from './glim';
 import { Plus, Search } from './IconBadge';
 import { Text, TextInput } from './Text';
@@ -118,14 +119,16 @@ export function IndexerSearchSection({
             value={category}
             onPick={setCategory}
           />
-          <GlimButton
-            hue={2}
-            label={t('indexerSearch.search')}
-            icon={(ink) => <Search color={ink} />}
-            busy={busy}
-            disabled={!text.trim()}
-            onPress={() => void search()}
-          />
+          <ButtonRow>
+            <GlimButton
+              hue={2}
+              label={t('indexerSearch.search')}
+              icon={(ink) => <Search color={ink} />}
+              busy={busy}
+              disabled={!text.trim()}
+              onPress={() => void search()}
+            />
+          </ButtonRow>
 
           {error && <Text style={[styles.line, { color: c.statusFailSolid }]}>{error}</Text>}
           {found?.failures.map((f) => (

@@ -15,8 +15,10 @@ import { useAppearance } from '../theme/AppearanceContext';
 import { useShake } from '../theme/MotionContext';
 import { NUM, TYPE } from '../theme/tokens';
 import { useT } from '../i18n/I18nContext';
+import { ButtonRow } from '../components/ButtonRow';
 import { EmptyState, GlimButton } from '../components/glim';
 import { Connect, Paste, Plus, Scan } from '../components/IconBadge';
+import { InfoTip } from '../components/InfoTip';
 import { SubHead } from '../components/shell';
 import { MovingScroll } from '../components/Moving';
 import * as Clipboard from 'expo-clipboard';
@@ -321,53 +323,52 @@ export default function RelayConnectScreen({
             Between the field and Connect, in the order the hands move.
 
             Clipboard.getStringAsync rather than the TextInput's long-press menu,
-            which exists and has to be known about to be found.
+            which exists and has to be known about to be found. */}
+        <ButtonRow style={styles.buttons}>
+          <GlimButton
+            hue={0}
+            label={t('relay.pasteButton')}
+            icon={(ink) => <Paste color={ink} />}
+            disabled={searching}
+            onPress={async () => {
+              setError(null);
+              const text = await Clipboard.getStringAsync();
+              if (text.trim()) takeCode(text);
+            }}
+          />
 
-            One stack, and the stack owns the spacing: a component must not carry
-            an outside margin, so the gap belongs to whatever stacks them. */}
-        <View style={styles.buttonStack}>
-        <GlimButton
-          hue={0}
-          label={t('relay.pasteButton')}
-          icon={(ink) => <Paste color={ink} />}
-          disabled={searching}
-          onPress={async () => {
-            setError(null);
-            const text = await Clipboard.getStringAsync();
-            if (text.trim()) takeCode(text);
-          }}
-        />
+          <Animated.View style={zitterStil}>
+            <GlimButton
+              hue={1}
+              label={t('relay.joinButton')}
+              icon={(ink) => <Connect color={ink} />}
+              busy={searching}
+              disabled={!check.complete}
+              // Wrapped rather than passed directly: onPress hands its handler the
+              // touch event, which join() would read as the scanned phrase.
+              onPress={() => void join()}
+            />
+          </Animated.View>
 
-        <Animated.View style={zitterStil}>
-        <GlimButton
-          hue={1}
-          label={t('relay.joinButton')}
-          icon={(ink) => <Connect color={ink} />}
-          busy={searching}
-          disabled={!check.complete}
-          // Wrapped rather than passed directly: onPress hands its handler the
-          // touch event, which join() would read as the scanned phrase.
-          onPress={() => void join()}
-        />
-        </Animated.View>
-
-        {/* Scanning is what the QR the web UI shows is for: twelve words is the
-            input a phone keyboard is worst at. */}
-        <GlimButton
-          hue={2}
-          label={t('relay.scanButton')}
-          icon={(ink) => <Scan color={ink} />}
-          onPress={() => {
-            setError(null);
-            setScanning(true);
-          }}
-        />
-        </View>
-
+          {/* Scanning is what the QR the web UI shows is for: twelve words is the
+              input a phone keyboard is worst at. */}
+          <GlimButton
+            hue={2}
+            label={t('relay.scanButton')}
+            icon={(ink) => <Scan color={ink} />}
+            onPress={() => {
+              setError(null);
+              setScanning(true);
+            }}
+          />
+        </ButtonRow>
 
         {live && (
           <>
-            <Text style={[styles.sectionTitle, { color: c.textMuted }]}>{t('relay.instancesTitle')}</Text>
+            <View style={styles.sectionHead}>
+              <Text style={[styles.sectionTitle, { color: c.textMuted }]}>{t('relay.instancesTitle')}</Text>
+              {live.url === DEFAULT_RELAY_URL && sibs.length === 0 ? <InfoTip text={t('relay.ownRelayHint')} /> : null}
+            </View>
             {sibs.map((item) => (
               <View key={item.instanceId} style={[styles.row, { backgroundColor: card.surface, ...corners.card }]}>
                 <View style={styles.rowText}>
@@ -382,17 +383,18 @@ export default function RelayConnectScreen({
               <EmptyState
                 art="computer"
                 title={t('relay.noInstances')}
-                hint={live.url === DEFAULT_RELAY_URL ? t('relay.ownRelayHint') : undefined}
                 style={styles.empty}
               />
             )}
             {saveable.length > 0 && (
-              <GlimButton
-                hue={3}
-                label={saveable.length === 1 ? t('relay.saveOneButton') : t('relay.saveAllButton', { count: saveable.length })}
-                icon={(ink) => <Plus color={ink} />}
-                onPress={saveAll}
-              />
+              <ButtonRow>
+                <GlimButton
+                  hue={3}
+                  label={saveable.length === 1 ? t('relay.saveOneButton') : t('relay.saveAllButton', { count: saveable.length })}
+                  icon={(ink) => <Plus color={ink} />}
+                  onPress={saveAll}
+                />
+              </ButtonRow>
             )}
           </>
         )}
@@ -449,9 +451,10 @@ const styles = StyleSheet.create({
   //
   // No outlined button either, since this language separates surfaces by shade
   // and never by a line.
-  buttonStack: { gap: 12, marginTop: 16 },
+  buttons: { marginTop: 16 },
   error: { marginTop: 12, fontSize: TYPE.body },
-  sectionTitle: { fontSize: TYPE.section, fontWeight: '600', marginTop: 20, marginBottom: 8 },
+  sectionHead: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 20, marginBottom: 8 },
+  sectionTitle: { flexShrink: 1, fontSize: TYPE.section, fontWeight: '600' },
   row: {
     flexDirection: 'row',
     alignItems: 'center',

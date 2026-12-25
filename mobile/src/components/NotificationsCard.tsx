@@ -7,6 +7,7 @@ import { useAppearance } from '../theme/AppearanceContext';
 import { TYPE } from '../theme/tokens';
 import { anyKind, loadNotifyPrefs, saveNotifyPrefs, type NotifyPrefs } from '../watch/prefs';
 import { askNotifications, notificationsAllowed, startWatch, stopWatch } from '../watch/watch';
+import { ButtonRow } from './ButtonRow';
 import { GlimButton, GlimRow, GlimToggle, NotchCard } from './glim';
 import { Confirm, Gear } from './IconBadge';
 import { Text } from './Text';
@@ -86,12 +87,14 @@ export function NotificationsCard({ hue }: { hue: number }) {
       {!allowed && (
         <View style={styles.blocked}>
           <Text style={[styles.blockedText, { color: c.textSub }]}>{t('settings.notificationsBlocked')}</Text>
-          <GlimButton
-            hue={0}
-            label={t('settings.notificationsAllow')}
-            icon={(ink) => <Confirm color={ink} />}
-            onPress={() => void allow()}
-          />
+          <ButtonRow>
+            <GlimButton
+              hue={0}
+              label={t('settings.notificationsAllow')}
+              icon={(ink) => <Confirm color={ink} />}
+              onPress={() => void allow()}
+            />
+          </ButtonRow>
         </View>
       )}
       {KINDS.map(({ kind, label }, i) => (
@@ -112,24 +115,28 @@ export function NotificationsCard({ hue }: { hue: number }) {
           />
           {!exempt && (
             <View style={styles.extra}>
-              <GlimRow label={t('settings.battery')} sub={t('settings.batteryOn')} info={t('settings.batteryHint')} />
-              <GlimButton
-                tone="quiet"
-                label={t('settings.batteryOpen')}
-                icon={(ink) => <Gear color={ink} />}
-                onPress={() => KnightWatch?.openBatterySettings()}
-              />
+              <GlimRow label={t('settings.battery')} info={t('settings.batteryHint')} />
+              <ButtonRow>
+                <GlimButton
+                  tone="quiet"
+                  label={t('settings.batteryOpen')}
+                  icon={(ink) => <Gear color={ink} />}
+                  onPress={() => KnightWatch?.openBatterySettings()}
+                />
+              </ButtonRow>
             </View>
           )}
           {vendor && (
             <View style={styles.extra}>
               <GlimRow label={t('settings.vendor')} info={t('settings.vendorHint')} />
-              <GlimButton
-                tone="quiet"
-                label={t('settings.vendorOpen')}
-                icon={(ink) => <Gear color={ink} />}
-                onPress={() => KnightWatch?.openVendorSettings()}
-              />
+              <ButtonRow>
+                <GlimButton
+                  tone="quiet"
+                  label={t('settings.vendorOpen')}
+                  icon={(ink) => <Gear color={ink} />}
+                  onPress={() => KnightWatch?.openVendorSettings()}
+                />
+              </ButtonRow>
             </View>
           )}
         </>

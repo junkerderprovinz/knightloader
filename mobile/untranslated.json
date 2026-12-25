@@ -269,6 +269,7 @@
       "instance.routeYggdrasil"
     ],
     "fr": [
+      "instances.title",
       "edit.destination",
       "edit.options",
       "captcha.screenTitle",
@@ -542,6 +543,7 @@
       "instance.routeYggdrasil"
     ],
     "lv": [
+      "instances.title",
       "addDownload.placeholder",
       "task.mode.premium",
       "settings.aboutPaypal",

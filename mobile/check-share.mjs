@@ -143,6 +143,7 @@ const modules = {
   '../theme/layout': { useScreenTop: () => 56 },
   '../theme/tokens': { TYPE: {} },
   '../i18n/I18nContext': { useT: () => ({ t }) },
+  '../components/ButtonRow': { ButtonRow: 'ButtonRow' },
   '../components/glim': {
     CardButton: 'CardButton',
     DefaultBadge: 'DefaultBadge',

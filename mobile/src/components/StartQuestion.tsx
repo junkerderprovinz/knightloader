@@ -35,10 +35,9 @@ export function StartQuestion({ counts, onAnswer }: { counts: StartCounts; onAns
       title={t('downloads.startAsk.title')}
       onClose={cancel}
       foot={
-        <View style={styles.actions}>
-          <GlimButton tone="quiet" grow label={t('downloads.startAsk.cancel')} icon={(ink) => <Cross color={ink} />} onPress={cancel} />
+        <>
+          <GlimButton tone="quiet" label={t('downloads.startAsk.cancel')} icon={(ink) => <Cross color={ink} />} onPress={cancel} />
           <GlimButton
-            grow
             label={t('downloads.start')}
             icon={(ink) => <Play color={ink} />}
             onPress={() =>
@@ -49,7 +48,7 @@ export function StartQuestion({ counts, onAnswer }: { counts: StartCounts; onAns
               })
             }
           />
-        </View>
+        </>
       }
     >
       {counts.offline > 0 && (
@@ -102,5 +101,4 @@ const styles = StyleSheet.create({
   box: { flexDirection: 'row', alignItems: 'center', gap: 10, flexShrink: 1 },
   square: { width: 20, height: 20, borderWidth: 2, alignItems: 'center', justifyContent: 'center' },
   rememberLabel: { fontSize: TYPE.body, flexShrink: 1 },
-  actions: { flex: 1, flexDirection: 'row', gap: 8 },
 });

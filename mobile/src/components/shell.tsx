@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import {
   AccessibilityInfo,
+  ActivityIndicator,
   Animated,
   BackHandler,
   Image,
@@ -192,7 +193,7 @@ export function NavBar<K extends string>({
 export interface FabAction {
   label: string;
   glyph: GlyphName;
-  onPress: () => void;
+  onPress: () => unknown;
   /** The question the first press asks, for an action that cannot be taken back. */
   ask?: string;
 }
@@ -209,18 +210,21 @@ function FabEntry({ action, primary, onDone }: { action: FabAction; primary: boo
     onDone();
     action.onPress();
   };
+  // A question keeps the menu open until the work behind it is done.
+  const actAsked = () => Promise.resolve(action.onPress()).finally(onDone);
   return (
     <Animated.View style={{ transform: [{ scale: press.scale }] }}>
       <TouchableOpacity
         activeOpacity={0.85}
         accessibilityRole="button"
         accessibilityLabel={asking ? action.ask : action.label}
-        onPress={action.ask === undefined ? act : () => question.press(act)}
+        onPress={action.ask === undefined ? act : () => question.press(actAsked)}
+        disabled={question.running}
         onPressIn={press.onPressIn}
         onPressOut={press.onPressOut}
         style={[styles.fabact, corners.control, { backgroundColor: ground, boxShadow: floatShadow(dark) }]}
       >
-        <Glyph name={action.glyph} size={16} color={ink} />
+        {question.running ? <ActivityIndicator size={16} color={ink} /> : <Glyph name={action.glyph} size={16} color={ink} />}
         <Text style={[styles.fabactText, (primary || asking) && styles.strong, { color: ink }]}>
           {asking ? action.ask : action.label}
         </Text>

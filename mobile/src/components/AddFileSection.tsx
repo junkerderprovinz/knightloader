@@ -16,9 +16,9 @@ import type { ServerConnection } from '../api/types';
 import { useAppearance } from '../theme/AppearanceContext';
 import { NUM, TYPE } from '../theme/tokens';
 import { useT } from '../i18n/I18nContext';
+import { ButtonRow } from './ButtonRow';
 import { GlimButton, GlimToggle } from './glim';
 import { Check, Cross, Folder, Plus } from './IconBadge';
-import { InfoTip } from './InfoTip';
 import { Text } from './Text';
 
 /** A torrent of several files waiting for its selection; selected runs like tree.files. */
@@ -131,9 +131,9 @@ export function AddFileSection({
           icon={(ink) => <Folder color={ink} />}
           disabled={!!pending}
           busy={busy && !pending}
+          hint={t('addFile.hint', { max: fmtBytes(MAX_FILE_BYTES) })}
           onPress={() => void choose()}
         />
-        <InfoTip text={t('addFile.hint', { max: fmtBytes(MAX_FILE_BYTES) })} />
       </View>
 
       {busy && !pending && <Text style={[styles.line, { color: c.textMuted }]}>{t('addFile.uploading')}</Text>}
@@ -155,7 +155,7 @@ export function AddFileSection({
               </Text>
             )}
           </View>
-          <View style={styles.actions}>
+          <ButtonRow>
             <GlimButton
               tone="quiet"
               label={t('addFile.selectAll')}
@@ -168,7 +168,7 @@ export function AddFileSection({
               icon={(ink) => <Cross color={ink} />}
               onPress={() => setPending({ ...pending, selected: pending.tree.files.map(() => false) })}
             />
-          </View>
+          </ButtonRow>
           <ScrollView style={styles.files} nestedScrollEnabled>
             {pending.tree.files.map((f, i) => (
               <View key={f.path} style={styles.file}>
@@ -187,7 +187,7 @@ export function AddFileSection({
               </View>
             ))}
           </ScrollView>
-          <View style={styles.confirm}>
+          <ButtonRow>
             <GlimButton
               tone="quiet"
               label={t('addDownload.cancel')}
@@ -203,7 +203,7 @@ export function AddFileSection({
               disabled={count === 0}
               onPress={() => void confirm()}
             />
-          </View>
+          </ButtonRow>
         </View>
       )}
 
@@ -230,9 +230,6 @@ const styles = StyleSheet.create({
   headText: { flex: 1, minWidth: 0, gap: 2 },
   name: { fontSize: TYPE.body, fontWeight: '600' },
   badge: { fontSize: TYPE.meta, paddingHorizontal: 8, paddingVertical: 2, overflow: 'hidden' },
-  actions: { flexDirection: 'row', gap: 10 },
-  // One above the other: the adding label is too long to share a row.
-  confirm: { gap: 10 },
   files: { maxHeight: 240 },
   file: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 6 },
   fileText: { flex: 1, minWidth: 0, gap: 2 },
