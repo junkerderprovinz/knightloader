@@ -2,19 +2,18 @@
 // in this browser like the language.
 
 import { regionLocale } from '@glimstone/core';
-
-const STORAGE_KEY = 'kl-region';
+import { REGION_KEY } from './windowLook';
 
 let cached = { key: '', locale: '' };
 
 /** storedRegion is the picked country code, or empty to follow the browser. */
 export function storedRegion(): string {
-  return localStorage.getItem(STORAGE_KEY) ?? '';
+  return localStorage.getItem(REGION_KEY) ?? '';
 }
 
 export function saveRegion(region: string): void {
-  if (region) localStorage.setItem(STORAGE_KEY, region);
-  else localStorage.removeItem(STORAGE_KEY);
+  if (region) localStorage.setItem(REGION_KEY, region);
+  else localStorage.removeItem(REGION_KEY);
 }
 
 /**

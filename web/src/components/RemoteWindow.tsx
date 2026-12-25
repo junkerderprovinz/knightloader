@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react';
 import { BusyRing } from '@glimstone/react';
 import { ApiError, openInstanceWindow } from '../lib/api';
 import { useT } from '../lib/i18n';
+import { darkShowing, storedOled } from '../lib/theme';
+import { lookFragment } from '../lib/windowLook';
 import { Modal } from './ui';
 
 /** What a window's page may do. Without allow-same-origin it reaches nothing
@@ -15,7 +17,9 @@ const REMOTE_SANDBOX = 'allow-scripts allow-forms allow-downloads allow-popups';
  * rather than in a frame.
  */
 export function RemoteWindow({ memberId, name, onClose }: { memberId: string; name: string; onClose: () => void }) {
-  const { t } = useT();
+  const { t, lang, region } = useT();
+  // Read once, since a new address would load the page again.
+  const [look] = useState(() => lookFragment({ dark: darkShowing(), oled: storedOled(), lang, region }));
   const [state, setState] = useState<{ src?: string; failure?: unknown }>({});
   const [loaded, setLoaded] = useState(false);
 
@@ -42,7 +46,7 @@ export function RemoteWindow({ memberId, name, onClose }: { memberId: string; na
           {state.src && (
             <iframe
               title={name}
-              src={state.src}
+              src={state.src + look}
               sandbox={REMOTE_SANDBOX}
               referrerPolicy="no-referrer"
               onLoad={() => setLoaded(true)}

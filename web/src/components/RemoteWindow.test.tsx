@@ -27,6 +27,7 @@ beforeEach(() => {
   asked = [];
   tasks = () => answer([]);
   opening = () => answer({ path: `remote/${MEMBER}/${KEY}/` });
+  vi.stubGlobal('matchMedia', () => ({ matches: true, addEventListener: () => {}, removeEventListener: () => {} }));
   vi.stubGlobal(
     'fetch',
     vi.fn(async (url: string) => {
@@ -43,6 +44,8 @@ afterEach(() => {
   act(() => root.unmount());
   host.remove();
   vi.unstubAllGlobals();
+  localStorage.clear();
+  document.documentElement.removeAttribute('data-theme');
 });
 
 const show = (node: ReactNode) => act(async () => root.render(<I18nProvider>{node}</I18nProvider>));
@@ -82,7 +85,7 @@ it('keeps the remote window to members that answer', async () => {
 it('shows the member in a sandboxed frame without a referrer', async () => {
   await show(<RemoteWindow memberId={MEMBER} name="Cellar" onClose={() => {}} />);
   const frame = document.querySelector('iframe')!;
-  expect(frame.getAttribute('src')).toBe(`/remote/${MEMBER}/${KEY}/`);
+  expect(frame.getAttribute('src')?.split('#')[0]).toBe(`/remote/${MEMBER}/${KEY}/`);
   expect((frame.getAttribute('sandbox') ?? '').split(' ').sort()).toEqual([
     'allow-downloads',
     'allow-forms',
@@ -90,6 +93,21 @@ it('shows the member in a sandboxed frame without a referrer', async () => {
     'allow-scripts',
   ]);
   expect(frame.getAttribute('referrerpolicy')).toBe('no-referrer');
+});
+
+it('opens the member in the look, language and region shown here', async () => {
+  const hash = () => document.querySelector('iframe')!.getAttribute('src')!.replace(/^[^#]*/, '');
+  await show(<RemoteWindow memberId={MEMBER} name="Cellar" onClose={() => {}} />);
+  expect(hash()).toBe('#theme=light&lang=en');
+
+  await act(async () => root.unmount());
+  root = createRoot(host);
+  document.documentElement.setAttribute('data-theme', 'dark');
+  localStorage.setItem('kl-oled', '1');
+  localStorage.setItem('kl-lang', 'de');
+  localStorage.setItem('kl-region', 'AT');
+  await show(<RemoteWindow memberId={MEMBER} name="Cellar" onClose={() => {}} />);
+  expect(hash()).toBe('#theme=dark&lang=de&oled=1&region=AT');
 });
 
 it("turns a ring until the member's interface has loaded in the frame", async () => {

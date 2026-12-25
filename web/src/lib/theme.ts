@@ -8,10 +8,9 @@
 // belongs to the screen, not to the instance, so it is kept in this browser and
 // never in the settings every client shares.
 
-export type Theme = 'system' | 'dark' | 'light';
+import { OLED_KEY, THEME_KEY } from './windowLook';
 
-const STORAGE_KEY = 'kl-theme';
-const OLED_KEY = 'kl-oled';
+export type Theme = 'system' | 'dark' | 'light';
 
 // index.css draws dark unless the device asks for light, so "no preference"
 // counts as dark here too.
@@ -31,7 +30,7 @@ const listeners = new Set<(theme: Theme) => void>();
  * device, the default GlimStone gives the theme axis.
  */
 export function getTheme(): Theme {
-  const stored = localStorage.getItem(STORAGE_KEY);
+  const stored = localStorage.getItem(THEME_KEY);
   if (stored === 'system' || stored === 'dark' || stored === 'light') return stored;
   return localStorage.getItem(VISITED_KEY) === null ? 'system' : 'dark';
 }
@@ -42,7 +41,7 @@ function apply(theme: Theme): void {
 }
 
 export function setTheme(theme: Theme): void {
-  localStorage.setItem(STORAGE_KEY, theme);
+  localStorage.setItem(THEME_KEY, theme);
   apply(theme);
   for (const fn of listeners) fn(theme);
 }
@@ -77,7 +76,7 @@ export function onThemeChange(fn: (theme: Theme) => void): () => void {
  */
 export function applyStoredTheme(): void {
   const theme = getTheme();
-  if (localStorage.getItem(STORAGE_KEY) === null) localStorage.setItem(STORAGE_KEY, theme);
+  if (localStorage.getItem(THEME_KEY) === null) localStorage.setItem(THEME_KEY, theme);
   apply(theme);
   setOledAttribute(storedOled());
 }

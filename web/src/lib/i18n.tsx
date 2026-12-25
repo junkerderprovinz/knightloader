@@ -4,6 +4,7 @@ import { en, type Dict, type TranslationKey } from './locales/en';
 import { AVAILABLE, load, loaded } from './locales';
 import { interpolate } from './interpolate';
 import { saveRegion, storedRegion } from './region';
+import { LANG_KEY } from './windowLook';
 
 export type { TranslationKey, Dict };
 
@@ -67,16 +68,14 @@ export const LANGUAGES: LanguageDef[] = CATALOGUE.filter((l) => AVAILABLE.includ
 
 export type Lang = string;
 
-const STORAGE_KEY = 'kl-lang';
-
 function detect(): Lang {
-  const stored = localStorage.getItem(STORAGE_KEY);
+  const stored = localStorage.getItem(LANG_KEY);
   if (stored && AVAILABLE.includes(stored)) return stored;
   // The desktop app opens with the language its installer was set to
   // (desktop/language.go). Kept as a choice, it outlasts the first start.
   const installed = new URLSearchParams(location.search).get('lang');
   if (installed && AVAILABLE.includes(installed)) {
-    localStorage.setItem(STORAGE_KEY, installed);
+    localStorage.setItem(LANG_KEY, installed);
     return installed;
   }
   const nav = navigator.language?.toLowerCase() ?? 'en';
@@ -137,7 +136,7 @@ export function I18nProvider({ children }: { children: ReactNode }) {
   }, [lang]);
 
   const setLang = useCallback((l: Lang) => {
-    localStorage.setItem(STORAGE_KEY, l);
+    localStorage.setItem(LANG_KEY, l);
     setLangState(l);
   }, []);
 

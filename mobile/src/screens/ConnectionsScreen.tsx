@@ -206,7 +206,7 @@ export default function ConnectionsScreen({
   onRestored: () => void;
 }) {
   const { t, lang } = useT();
-  const { c, card, accent, corners, hueAt, rainbow, dark } = useAppearance();
+  const { c, card, accent, corners, hueAt, rainbow, dark, oled } = useAppearance();
   const wide = useWide();
   const [connections, setConnections] = useState<ServerConnection[]>([]);
   const [loaded, setLoaded] = useState(false);
@@ -391,15 +391,15 @@ export default function ConnectionsScreen({
     setOpening(conn.id);
     setOpenFailed(({ [conn.id]: _, ...rest }) => rest);
     try {
-      await openRemoteWindow(via.opener, conn.instanceId, {
+      const frame = {
         title: t('instance.remoteTitle', { name: conn.name }),
         close: t('common.close'),
         background: c.bg,
         surface: card.surface,
         text: c.text,
         accent,
-        light: !dark,
-      });
+      };
+      await openRemoteWindow(via.opener, conn.instanceId, frame, { dark, oled, lang });
     } catch (e) {
       setOpenFailed((was) => ({ ...was, [conn.id]: openFailure(t, e) }));
     } finally {

@@ -1,8 +1,11 @@
 // Opened through the fortress, the interface runs in a sandboxed frame with an
 // origin of its own, where touching localStorage, sessionStorage or
 // document.cookie throws. Stores in memory stand in for them there, so the
-// choices of the visit last as long as the tab. Where storage works, nothing
-// changes. main.tsx imports this first, before any module reads a store.
+// choices of the visit last as long as the tab. They start from the look the
+// page's address names. Where storage works, nothing changes. main.tsx imports
+// this first, before any module reads a store.
+
+import { handedLook } from './windowLook';
 
 class MemoryStorage implements Storage {
   private items = new Map<string, string>();
@@ -45,7 +48,11 @@ function usable(read: () => unknown): boolean {
 export function standInForStorage(win: Window = window, doc: Document = document): void {
   for (const name of ['localStorage', 'sessionStorage'] as const) {
     if (usable(() => win[name].length)) continue;
-    Object.defineProperty(win, name, { value: new MemoryStorage(), configurable: true });
+    const memory = new MemoryStorage();
+    if (name === 'localStorage') {
+      for (const [key, value] of handedLook(win.location.hash)) memory.setItem(key, value);
+    }
+    Object.defineProperty(win, name, { value: memory, configurable: true });
   }
   if (!usable(() => doc.cookie)) {
     const cookies = new Map<string, string>();

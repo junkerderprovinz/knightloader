@@ -82,6 +82,19 @@ expect(
   'HTTP/1.1 410 Gone\r\nContent-Type: application/json\r\nContent-Length: 40\r\nConnection: close\r\n\r\n{"code":"windowClosed","error":"closed"}',
 );
 
+// The page reads the look its address names with the web interface's own code.
+const { lookFragment } = await import(pathToFileURL(join(here, 'src', 'remote', 'windowLook.ts')).href);
+const { handedLook } = await import(pathToFileURL(join(here, '..', 'web', 'src', 'lib', 'windowLook.ts')).href);
+expect('a dark window', Object.fromEntries(handedLook(lookFragment({ dark: true, oled: true, lang: 'de' }))), {
+  'kl-theme': 'dark',
+  'kl-oled': '1',
+  'kl-lang': 'de',
+});
+expect('a light window', Object.fromEntries(handedLook(lookFragment({ dark: false, oled: false, lang: 'en' }))), {
+  'kl-theme': 'light',
+  'kl-lang': 'en',
+});
+
 // The window and the card say what the web interface says, in every language.
 const SAME_AS_WEB = {
   'instance.open': 'instances.open',

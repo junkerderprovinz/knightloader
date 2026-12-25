@@ -90,6 +90,17 @@ describe('keepPageInHistory', () => {
     expect(history.state.masked).toBeUndefined();
   });
 
+  it('keeps the look the window was opened with in every address', async () => {
+    native.replaceState.call(history, null, '', `${windowBase}/#theme=dark&lang=de`);
+    keepPageInHistory();
+    await render();
+    expect(location.hash).toBe('#theme=dark&lang=de');
+    await act(async () => go('/downloads#top'));
+    expect(location.hash).toBe('#top');
+    await act(async () => go('/settings/general'));
+    expect(location.pathname + location.hash).toBe(`${windowBase}/settings/general#theme=dark&lang=de`);
+  });
+
   it('leaves the history alone outside a remote window', () => {
     setBase('/kl');
     const push = vi.fn();
