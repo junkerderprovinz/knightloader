@@ -3323,7 +3323,6 @@ export const ja: Dict = {
   'settings.health.scrapeUrl': 'メトリクスのアドレス',
   'settings.health.scrapeCopy': 'アドレスをコピー',
   'settings.health.scrapeCopied': 'アドレスをコピーしました',
-  'settings.diagnostics.fileTitle': 'ログファイル',
   'settings.diagnostics.logCardTitle': 'ログ',
   'settings.diagnostics.systemReportTitle': 'システムとバグ報告',
   'settings.diagnostics.fileOn': 'ログをファイルに書く',

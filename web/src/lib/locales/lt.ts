@@ -3324,7 +3324,6 @@ export const lt: Dict = {
   'settings.health.scrapeUrl': 'Rodmenų adresas',
   'settings.health.scrapeCopy': 'Kopijuoti adresą',
   'settings.health.scrapeCopied': 'Adresas nukopijuotas',
-  'settings.diagnostics.fileTitle': 'Žurnalo failas',
   'settings.diagnostics.logCardTitle': 'Žurnalas',
   'settings.diagnostics.systemReportTitle': 'Sistema ir klaidos ataskaita',
   'settings.diagnostics.fileOn': 'Rašyti žurnalą į failą',

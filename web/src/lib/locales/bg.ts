@@ -3324,7 +3324,6 @@ export const bg: Dict = {
   'settings.health.scrapeUrl': 'Адрес за показателите',
   'settings.health.scrapeCopy': 'Копирай адреса',
   'settings.health.scrapeCopied': 'Адресът е копиран',
-  'settings.diagnostics.fileTitle': 'Файл на дневника',
   'settings.diagnostics.logCardTitle': 'Дневник',
   'settings.diagnostics.systemReportTitle': 'Система и доклад за грешка',
   'settings.diagnostics.fileOn': 'Записвай дневника във файл',

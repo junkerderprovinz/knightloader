@@ -822,9 +822,6 @@ export const SETTINGS_INDEX: Record<string, SettingsCard[]> = {
         { key: 'settings.reconnect.interpreter', hint: 'settings.reconnect.interpreterHint' },
         { key: 'settings.reconnect.interpreterArgs', hint: 'settings.reconnect.interpreterArgsHint' },
         { key: 'settings.reconnect.script', hint: 'settings.reconnect.scriptHint' },
-        { key: 'settings.reconnect.router', hint: 'settings.reconnect.routerHint' },
-        { key: 'settings.reconnect.username', hint: 'settings.reconnect.usernameHint' },
-        { key: 'settings.reconnect.password', hint: 'settings.reconnect.passwordHint' },
         // The requests' own heading inside the card.
         { key: 'settings.reconnect.requests', hint: 'settings.reconnect.requestsHint' },
         { key: 'settings.reconnect.requestMethod' },
@@ -834,6 +831,15 @@ export const SETTINGS_INDEX: Record<string, SettingsCard[]> = {
         { key: 'settings.reconnect.importLabel', hint: 'settings.reconnect.importHint' },
       ],
       body: ['settings.modules.about.reconnect', 'settings.reconnect.upnpState'],
+    },
+    {
+      title: 'picture.reconnect.router',
+      rows: [
+        { key: 'settings.reconnect.router', hint: 'settings.reconnect.routerHint' },
+        { key: 'settings.reconnect.username', hint: 'settings.reconnect.usernameHint' },
+        { key: 'settings.reconnect.password', hint: 'settings.reconnect.passwordHint' },
+      ],
+      also: ['settings.reconnect.routerFind'],
     },
     {
       title: 'settings.reconnect.checkTitle',
@@ -1339,22 +1345,15 @@ export const SETTINGS_INDEX: Record<string, SettingsCard[]> = {
         { key: 'settings.diagnostics.logSearch', hint: 'settings.diagnostics.logSearchHint' },
         { key: 'settings.diagnostics.logSource', hint: 'settings.diagnostics.logSourceHint' },
         { key: 'settings.diagnostics.logFollow', hint: 'settings.diagnostics.logFollowHint' },
-      ],
-      body: [
-        'settings.diagnostics.logEmpty',
-        'settings.diagnostics.logNoMatches',
-        'settings.diagnostics.logGap',
-      ],
-    },
-    {
-      title: 'settings.diagnostics.fileTitle',
-      rows: [
         { key: 'settings.diagnostics.fileOn', hint: 'settings.diagnostics.fileOnHint' },
         { key: 'settings.diagnostics.fileSize', hint: 'settings.diagnostics.fileSizeHint' },
         { key: 'settings.diagnostics.fileKeep', hint: 'settings.diagnostics.fileKeepHint' },
         { key: 'settings.diagnostics.fileWhere', hint: 'settings.diagnostics.fileWhereHint' },
       ],
       body: [
+        'settings.diagnostics.logEmpty',
+        'settings.diagnostics.logNoMatches',
+        'settings.diagnostics.logGap',
         'settings.diagnostics.fileStateOff',
         'settings.diagnostics.fileProblem',
         'settings.diagnostics.fileProblemHint',

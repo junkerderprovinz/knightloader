@@ -3314,7 +3314,6 @@ export const ko: Dict = {
   'settings.health.scrapeUrl': '측정값 주소',
   'settings.health.scrapeCopy': '주소 복사',
   'settings.health.scrapeCopied': '주소를 복사했습니다',
-  'settings.diagnostics.fileTitle': '로그 파일',
   'settings.diagnostics.logCardTitle': '로그',
   'settings.diagnostics.systemReportTitle': '시스템 및 버그 보고서',
   'settings.diagnostics.fileOn': '로그를 파일에 기록하기',

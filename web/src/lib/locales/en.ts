@@ -4036,7 +4036,6 @@ export const en = {
   'settings.health.scrapeUrl': 'Metrics address',
   'settings.health.scrapeCopy': 'Copy address',
   'settings.health.scrapeCopied': 'Address copied',
-  'settings.diagnostics.fileTitle': 'Log file',
   'settings.diagnostics.logCardTitle': 'Log',
   'settings.diagnostics.systemReportTitle': 'System & bug report',
   'settings.diagnostics.fileOn': 'Write the log to a file',

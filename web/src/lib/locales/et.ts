@@ -3314,7 +3314,6 @@ export const et: Dict = {
   'settings.health.scrapeUrl': 'Mõõdikute aadress',
   'settings.health.scrapeCopy': 'Kopeeri aadress',
   'settings.health.scrapeCopied': 'Aadress kopeeritud',
-  'settings.diagnostics.fileTitle': 'Logifail',
   'settings.diagnostics.logCardTitle': 'Logi',
   'settings.diagnostics.systemReportTitle': 'Süsteem ja veaaruanne',
   'settings.diagnostics.fileOn': 'Kirjuta logi faili',

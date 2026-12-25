@@ -3337,7 +3337,6 @@ export const hr: Dict = {
   'settings.health.scrapeUrl': 'Adresa s mjernim vrijednostima',
   'settings.health.scrapeCopy': 'Kopiraj adresu',
   'settings.health.scrapeCopied': 'Adresa je kopirana',
-  'settings.diagnostics.fileTitle': 'Datoteka dnevnika',
   'settings.diagnostics.logCardTitle': 'Dnevnik',
   'settings.diagnostics.systemReportTitle': 'Sustav i izvješće o grešci',
   'settings.diagnostics.fileOn': 'Zapisuj dnevnik u datoteku',

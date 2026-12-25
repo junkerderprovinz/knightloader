@@ -3322,7 +3322,6 @@ export const ms: Dict = {
   'settings.health.scrapeUrl': 'Alamat metrik',
   'settings.health.scrapeCopy': 'Salin alamat',
   'settings.health.scrapeCopied': 'Alamat disalin',
-  'settings.diagnostics.fileTitle': 'Fail log',
   'settings.diagnostics.logCardTitle': 'Log',
   'settings.diagnostics.systemReportTitle': 'Sistem dan laporan pepijat',
   'settings.diagnostics.fileOn': 'Tulis log ke dalam satu fail',

@@ -3322,7 +3322,6 @@ export const tr: Dict = {
   'settings.health.scrapeUrl': 'Ölçüm adresi',
   'settings.health.scrapeCopy': 'Adresi kopyala',
   'settings.health.scrapeCopied': 'Adres kopyalandı',
-  'settings.diagnostics.fileTitle': 'Günlük dosyası',
   'settings.diagnostics.logCardTitle': 'Günlük',
   'settings.diagnostics.systemReportTitle': 'Sistem ve hata raporu',
   'settings.diagnostics.fileOn': 'Günlüğü bir dosyaya yaz',

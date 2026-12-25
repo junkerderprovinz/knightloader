@@ -3309,7 +3309,6 @@ export const da: Dict = {
   'settings.health.scrapeUrl': 'Måledata-adresse',
   'settings.health.scrapeCopy': 'Kopiér adressen',
   'settings.health.scrapeCopied': 'Adressen kopieret',
-  'settings.diagnostics.fileTitle': 'Logfil',
   'settings.diagnostics.logCardTitle': 'Log',
   'settings.diagnostics.systemReportTitle': 'System og fejlrapport',
   'settings.diagnostics.fileOn': 'Skriv loggen til en fil',

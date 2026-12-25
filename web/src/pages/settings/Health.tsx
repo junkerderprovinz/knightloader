@@ -27,8 +27,8 @@ export function Health() {
       <StateCard hue={0} report={report} failed={failed} startup={bundle.data?.startup} />
       <TestCaptchaCard hue={1} />
       <LogCard hue={2} />
-      <OwnerCard hue={4} />
-      <SystemCard hue={5} bundle={bundle} />
+      <OwnerCard hue={3} />
+      <SystemCard hue={4} bundle={bundle} />
     </div>
   );
 }

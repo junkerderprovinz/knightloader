@@ -3307,7 +3307,6 @@ export const it: Dict = {
   'settings.health.scrapeUrl': 'Indirizzo delle metriche',
   'settings.health.scrapeCopy': 'Copia indirizzo',
   'settings.health.scrapeCopied': 'Indirizzo copiato',
-  'settings.diagnostics.fileTitle': 'File di log',
   'settings.diagnostics.logCardTitle': 'Log',
   'settings.diagnostics.systemReportTitle': 'Sistema e segnalazione di bug',
   'settings.diagnostics.fileOn': 'Scrivi il log in un file',

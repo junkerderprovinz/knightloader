@@ -3341,7 +3341,6 @@ export const he: Dict = {
   'settings.health.scrapeUrl': 'כתובת המדדים',
   'settings.health.scrapeCopy': 'העתקת הכתובת',
   'settings.health.scrapeCopied': 'הכתובת הועתקה',
-  'settings.diagnostics.fileTitle': 'קובץ היומן',
   'settings.diagnostics.logCardTitle': 'יומן',
   'settings.diagnostics.systemReportTitle': 'מערכת ודוח תקלה',
   'settings.diagnostics.fileOn': 'לכתוב את היומן לקובץ',

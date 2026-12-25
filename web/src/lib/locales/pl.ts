@@ -3308,7 +3308,6 @@ export const pl: Dict = {
   'settings.health.scrapeUrl': 'Adres metryk',
   'settings.health.scrapeCopy': 'Kopiuj adres',
   'settings.health.scrapeCopied': 'Adres skopiowany',
-  'settings.diagnostics.fileTitle': 'Plik dziennika',
   'settings.diagnostics.logCardTitle': 'Dziennik',
   'settings.diagnostics.systemReportTitle': 'System i zgłoszenie błędu',
   'settings.diagnostics.fileOn': 'Zapisuj dziennik do pliku',

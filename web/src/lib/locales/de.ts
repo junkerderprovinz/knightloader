@@ -3681,7 +3681,6 @@ export const de: Dict = {
   'settings.health.scrapeUrl': 'Messwerte-Adresse',
   'settings.health.scrapeCopy': 'Adresse kopieren',
   'settings.health.scrapeCopied': 'Adresse kopiert',
-  'settings.diagnostics.fileTitle': 'Logdatei',
   'settings.diagnostics.logCardTitle': 'Log',
   'settings.diagnostics.systemReportTitle': 'System & Fehlerbericht',
   'settings.diagnostics.fileOn': 'Log in eine Datei schreiben',

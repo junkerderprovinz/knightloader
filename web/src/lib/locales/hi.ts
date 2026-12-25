@@ -3324,7 +3324,6 @@ export const hi: Dict = {
   'settings.health.scrapeUrl': 'मेट्रिक्स पता',
   'settings.health.scrapeCopy': 'पता कॉपी करें',
   'settings.health.scrapeCopied': 'पता कॉपी हो गया',
-  'settings.diagnostics.fileTitle': 'लॉग फ़ाइल',
   'settings.diagnostics.logCardTitle': 'लॉग',
   'settings.diagnostics.systemReportTitle': 'सिस्टम और बग रिपोर्ट',
   'settings.diagnostics.fileOn': 'लॉग को एक फ़ाइल में लिखें',

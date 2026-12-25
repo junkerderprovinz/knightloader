@@ -3310,7 +3310,6 @@ export const zh: Dict = {
   'settings.health.scrapeUrl': '指标地址',
   'settings.health.scrapeCopy': '复制地址',
   'settings.health.scrapeCopied': '地址已复制',
-  'settings.diagnostics.fileTitle': '日志文件',
   'settings.diagnostics.logCardTitle': '日志',
   'settings.diagnostics.systemReportTitle': '系统与错误报告',
   'settings.diagnostics.fileOn': '把日志写到文件里',

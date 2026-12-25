@@ -3323,7 +3323,6 @@ export const id: Dict = {
   'settings.health.scrapeUrl': 'Alamat metrik',
   'settings.health.scrapeCopy': 'Salin alamat',
   'settings.health.scrapeCopied': 'Alamat disalin',
-  'settings.diagnostics.fileTitle': 'Berkas log',
   'settings.diagnostics.logCardTitle': 'Log',
   'settings.diagnostics.systemReportTitle': 'Sistem dan laporan bug',
   'settings.diagnostics.fileOn': 'Tulis log ke sebuah berkas',

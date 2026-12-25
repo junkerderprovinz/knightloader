@@ -3323,7 +3323,6 @@ export const el: Dict = {
   'settings.health.scrapeUrl': 'Διεύθυνση μετρήσεων',
   'settings.health.scrapeCopy': 'Αντιγραφή διεύθυνσης',
   'settings.health.scrapeCopied': 'Η διεύθυνση αντιγράφηκε',
-  'settings.diagnostics.fileTitle': 'Αρχείο καταγραφής',
   'settings.diagnostics.logCardTitle': 'Αρχείο καταγραφής',
   'settings.diagnostics.systemReportTitle': 'Σύστημα και αναφορά σφάλματος',
   'settings.diagnostics.fileOn': 'Εγγραφή της καταγραφής σε αρχείο',

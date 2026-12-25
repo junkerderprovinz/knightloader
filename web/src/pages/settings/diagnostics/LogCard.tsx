@@ -14,14 +14,14 @@ import {
 } from '../../../components/ui';
 import { Dropdown } from '../../../components/Dropdown';
 import { SearchToggle } from '../../../components/SearchToggle';
-import { LogFileCard } from './LogFile';
+import { LogFile } from './LogFile';
 import { useLogTail } from './useLogTail';
 
 /**
  * LogCard shows the log with a search box, a source picker and a switch that
- * follows the newest line, and the copy on disk on a card under it. It filters
- * by source because the log calls carry no severity, and it filters locally so
- * no line is lost by changing the filter.
+ * follows the newest line, and under it the copy on disk. It filters by source
+ * because the log calls carry no severity, and it filters locally so no line is
+ * lost by changing the filter.
  */
 export function LogCard({ hue }: { hue: number }) {
   const { t } = useT();
@@ -48,94 +48,92 @@ export function LogCard({ hue }: { hue: number }) {
   }
 
   return (
-    <>
-      <Card hue={hue} className="flex flex-col gap-4">
-        <SectionTitle hint={t('settings.diagnostics.logHint', { n: capacity })}>
-          {t('settings.diagnostics.logCardTitle')}
-        </SectionTitle>
+    <Card hue={hue} className="flex flex-col gap-4">
+      <SectionTitle hint={t('settings.diagnostics.logHint', { n: capacity })}>
+        {t('settings.diagnostics.logCardTitle')}
+      </SectionTitle>
 
-        <div className="flex flex-wrap items-center gap-3">
-          <SearchToggle
-            value={query}
-            onChange={setQuery}
-            label={t('settings.diagnostics.logSearch')}
-            hint={t('settings.diagnostics.logSearchHint')}
-            className="min-w-[12rem] flex-1"
-          />
-
-          <span className="flex items-center gap-1.5">
-            <Dropdown
-              width="widest"
-              label={t('settings.diagnostics.logSource')}
-              value={source}
-              onChange={setSource}
-              options={[
-                { value: '', label: t('settings.diagnostics.logSourceAll') },
-                // Untranslated, so it matches what the lines say.
-                ...sources.map((s) => ({ value: s, label: s })),
-                { value: OTHER, label: t('settings.diagnostics.logSourceOther') },
-              ]}
-            />
-            <InfoBubble tip={t('settings.diagnostics.logSourceHint')} />
-          </span>
-        </div>
-
-        <ToggleRow
-          hue={hue}
-          label={t('settings.diagnostics.logFollow')}
-          hint={t('settings.diagnostics.logFollowHint')}
-          checked={follow}
-          onChange={setFollow}
+      <div className="flex flex-wrap items-center gap-3">
+        <SearchToggle
+          value={query}
+          onChange={setQuery}
+          label={t('settings.diagnostics.logSearch')}
+          hint={t('settings.diagnostics.logSearchHint')}
+          className="min-w-[12rem] flex-1"
         />
 
-        {task && (
-          <div className="flex flex-wrap items-center gap-3">
-            <span className="text-sm text-stone-textSub">{t('settings.diagnostics.logTaskOnly')}</span>
-            <span className="glim-num text-sm text-stone-text" dir="ltr">
-              {task}
-            </span>
-            <button
-              type="button"
-              onClick={() => setTask('')}
-              className="rounded-[var(--radius-pill)] px-2 py-1 text-meta text-stone-textMuted
-                transition-colors hover:bg-hover hover:text-stone-text"
-            >
-              {t('settings.diagnostics.logTaskClear')}
-            </button>
-          </div>
-        )}
-
-        {dropped > 0 && (
-          <span className="text-sm text-statusWarn">
-            {t('settings.diagnostics.logGap', { n: dropped, cap: capacity })}
-          </span>
-        )}
-
-        <span className="text-meta text-stone-textMuted">
-          {t('settings.diagnostics.logMatches', { shown: shown.length, total: lines.length })}
+        <span className="flex items-center gap-1.5">
+          <Dropdown
+            width="widest"
+            label={t('settings.diagnostics.logSource')}
+            value={source}
+            onChange={setSource}
+            options={[
+              { value: '', label: t('settings.diagnostics.logSourceAll') },
+              // Untranslated, so it matches what the lines say.
+              ...sources.map((s) => ({ value: s, label: s })),
+              { value: OTHER, label: t('settings.diagnostics.logSourceOther') },
+            ]}
+          />
+          <InfoBubble tip={t('settings.diagnostics.logSourceHint')} />
         </span>
+      </div>
 
-        {lines.length === 0 ? (
-          <EmptyState art="log" nested title={t('settings.diagnostics.logEmpty')} />
-        ) : shown.length === 0 ? (
-          <EmptyState art="search" nested title={t('settings.diagnostics.logNoMatches')} />
-        ) : (
-          // One block-level <span> per line, because a line may carry a button
-          // and a <pre> may hold phrasing content but no <div>.
-          <pre
-            ref={box}
-            dir="ltr"
-            className="max-h-96 overflow-auto whitespace-pre-wrap break-all rounded-[var(--radius-control)]
-              bg-stone-surface2 p-4 font-mono text-meta leading-relaxed text-stone-textSub"
+      <ToggleRow
+        hue={hue}
+        label={t('settings.diagnostics.logFollow')}
+        hint={t('settings.diagnostics.logFollowHint')}
+        checked={follow}
+        onChange={setFollow}
+      />
+
+      {task && (
+        <div className="flex flex-wrap items-center gap-3">
+          <span className="text-sm text-stone-textSub">{t('settings.diagnostics.logTaskOnly')}</span>
+          <span className="glim-num text-sm text-stone-text" dir="ltr">
+            {task}
+          </span>
+          <button
+            type="button"
+            onClick={() => setTask('')}
+            className="rounded-[var(--radius-pill)] px-2 py-1 text-meta text-stone-textMuted
+              transition-colors hover:bg-hover hover:text-stone-text"
           >
-            {shown.map((line) => (
-              <Row key={line.seq} line={line} onTask={setTask} chipLabel={t('settings.diagnostics.logTaskChip')} />
-            ))}
-          </pre>
-        )}
-      </Card>
-      <LogFileCard hue={hue + 1} capacity={capacity} />
-    </>
+            {t('settings.diagnostics.logTaskClear')}
+          </button>
+        </div>
+      )}
+
+      {dropped > 0 && (
+        <span className="text-sm text-statusWarn">
+          {t('settings.diagnostics.logGap', { n: dropped, cap: capacity })}
+        </span>
+      )}
+
+      <span className="text-meta text-stone-textMuted">
+        {t('settings.diagnostics.logMatches', { shown: shown.length, total: lines.length })}
+      </span>
+
+      {lines.length === 0 ? (
+        <EmptyState art="log" nested title={t('settings.diagnostics.logEmpty')} />
+      ) : shown.length === 0 ? (
+        <EmptyState art="search" nested title={t('settings.diagnostics.logNoMatches')} />
+      ) : (
+        // One block-level <span> per line, because a line may carry a button
+        // and a <pre> may hold phrasing content but no <div>.
+        <pre
+          ref={box}
+          dir="ltr"
+          className="max-h-96 overflow-auto whitespace-pre-wrap break-all rounded-[var(--radius-control)]
+            bg-stone-surface2 p-4 font-mono text-meta leading-relaxed text-stone-textSub"
+        >
+          {shown.map((line) => (
+            <Row key={line.seq} line={line} onTask={setTask} chipLabel={t('settings.diagnostics.logTaskChip')} />
+          ))}
+        </pre>
+      )}
+      <LogFile hue={hue} capacity={capacity} />
+    </Card>
   );
 }
 

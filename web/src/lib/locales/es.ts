@@ -3317,7 +3317,6 @@ export const es: Dict = {
   'settings.health.scrapeUrl': 'Dirección de métricas',
   'settings.health.scrapeCopy': 'Copiar la dirección',
   'settings.health.scrapeCopied': 'Dirección copiada',
-  'settings.diagnostics.fileTitle': 'Archivo de registro',
   'settings.diagnostics.logCardTitle': 'Registro',
   'settings.diagnostics.systemReportTitle': 'Sistema e informe de error',
   'settings.diagnostics.fileOn': 'Escribir el registro en un archivo',

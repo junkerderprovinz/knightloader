@@ -36,7 +36,7 @@ interface ModuleFold {
   open: boolean;
 }
 
-function useModuleFold(id: string): ModuleFold {
+export function useModuleFold(id: string): ModuleFold {
   const { features } = useFeatures();
   const [settingUp, setSettingUp] = useState(false);
   const m = features.modules.find((f) => f.id === id);

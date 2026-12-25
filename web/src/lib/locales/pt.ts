@@ -3312,7 +3312,6 @@ export const pt: Dict = {
   'settings.health.scrapeUrl': 'Endereço de métricas',
   'settings.health.scrapeCopy': 'Copiar endereço',
   'settings.health.scrapeCopied': 'Endereço copiado',
-  'settings.diagnostics.fileTitle': 'Ficheiro de registo',
   'settings.diagnostics.logCardTitle': 'Registo',
   'settings.diagnostics.systemReportTitle': 'Sistema e relatório de erro',
   'settings.diagnostics.fileOn': 'Escrever o registo num ficheiro',

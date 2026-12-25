@@ -3314,7 +3314,6 @@ export const lv: Dict = {
   'settings.health.scrapeUrl': 'Mērījumu adrese',
   'settings.health.scrapeCopy': 'Kopēt adresi',
   'settings.health.scrapeCopied': 'Adrese nokopēta',
-  'settings.diagnostics.fileTitle': 'Žurnāla fails',
   'settings.diagnostics.logCardTitle': 'Žurnāls',
   'settings.diagnostics.systemReportTitle': 'Sistēma un kļūdas ziņojums',
   'settings.diagnostics.fileOn': 'Rakstīt žurnālu failā',

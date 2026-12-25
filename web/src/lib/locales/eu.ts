@@ -3318,7 +3318,6 @@ export const eu: Dict = {
   'settings.health.scrapeUrl': 'Neurketen helbidea',
   'settings.health.scrapeCopy': 'Kopiatu helbidea',
   'settings.health.scrapeCopied': 'Helbidea kopiatuta',
-  'settings.diagnostics.fileTitle': 'Erregistro-fitxategia',
   'settings.diagnostics.logCardTitle': 'Erregistroa',
   'settings.diagnostics.systemReportTitle': 'Sistema eta errore-txostena',
   'settings.diagnostics.fileOn': 'Idatzi erregistroa fitxategi batean',

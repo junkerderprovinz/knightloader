@@ -3322,7 +3322,6 @@ export const sl: Dict = {
   'settings.health.scrapeUrl': 'Naslov z meritvami',
   'settings.health.scrapeCopy': 'Kopiraj naslov',
   'settings.health.scrapeCopied': 'Naslov kopiran',
-  'settings.diagnostics.fileTitle': 'Datoteka dnevnika',
   'settings.diagnostics.logCardTitle': 'Dnevnik',
   'settings.diagnostics.systemReportTitle': 'Sistem in poročilo o napaki',
   'settings.diagnostics.fileOn': 'Piši dnevnik v datoteko',

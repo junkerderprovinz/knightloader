@@ -38,7 +38,7 @@ import { useT } from '../../lib/i18n';
 import { usePhoneLayout } from '../../lib/phoneLayout';
 import { useDraft, useFieldError } from './context';
 import { SettingRow, ListEntry } from './controls';
-import { ModuleCard } from './ModuleToggle';
+import { ModuleCard, useModuleFold } from './ModuleToggle';
 
 /**
  * ReconnectCards set how this box asks the router for a new public address.
@@ -196,12 +196,13 @@ function readReconnect(cfg: unknown): ReconnectConfig {
   return { ...DEFAULTS, ...((cfg as { reconnect?: ReconnectConfig }).reconnect ?? {}) };
 }
 
-/** The setup card takes `hue`, the check and run cards the two after it. */
+/** The setup card takes `hue`, the router, check and run cards the three after it. */
 export function ReconnectCards({ hue }: { hue: number }) {
   const { t } = useT();
   const { cfg, patch } = useDraft();
   const rc = readReconnect(cfg);
   const methodRefused = useRefusal('method');
+  const { open } = useModuleFold('reconnect');
 
   // The draft as it stands, for a write that lands after an await, such as
   // the router lookup: built from the draft it started with, it would put back
@@ -278,17 +279,18 @@ export function ReconnectCards({ hue }: { hue: number }) {
         {rc.method === 'http' && <RequestFields rc={rc} write={write} />}
         {rc.method === 'upnp' && <UPnPFields rc={rc} write={write} />}
         {rc.method === 'script' && <ScriptFields rc={rc} write={write} />}
-        {usesRouterFields(rc.method) && <RouterFields rc={rc} write={write} />}
       </ModuleCard>
 
+      {open && usesRouterFields(rc.method) && <RouterCard hue={hue + 1} rc={rc} write={write} />}
+
       {!off && (
-        <Card hue={hue + 1} className="flex flex-col gap-5">
+        <Card hue={hue + 2} className="flex flex-col gap-5">
           <SectionTitle>{t('settings.reconnect.checkTitle')}</SectionTitle>
           <CheckFields rc={rc} write={write} />
         </Card>
       )}
 
-      <Card hue={hue + 2} className="flex flex-col gap-4">
+      <Card hue={hue + 3} className="flex flex-col gap-4">
         <SectionTitle>{t('settings.reconnect.runTitle')}</SectionTitle>
         <RunPanel state={state} disabled={off} onMoved={setMoved} />
       </Card>
@@ -395,10 +397,10 @@ function ScriptFields({ rc, write }: FieldProps) {
 }
 
 /**
- * RouterFields holds the router login, the %%router%%, %%username%% and
+ * RouterCard holds the router login, the %%router%%, %%username%% and
  * %%password%% variables of the three methods that talk to the router.
  */
-function RouterFields({ rc, write }: FieldProps) {
+function RouterCard({ hue, rc, write }: FieldProps & { hue: number }) {
   const { t } = useT();
   const [finding, setFinding] = useState(false);
   const [found, setFound] = useState('');
@@ -432,35 +434,20 @@ function RouterFields({ rc, write }: FieldProps) {
   }
 
   return (
-    <>
-      <div className="flex items-end gap-3">
-        <div className="min-w-0 flex-1">
-          {/* The button sits outside the Field, whose label would pass it clicks. */}
-          <SettingRow control="long" label={t('settings.reconnect.router')} hint={t('settings.reconnect.routerHint')}>
-            <TextInput
-              {...routerRefused.mark}
-              dir="ltr"
-              spellCheck={false}
-              value={rc.router ?? ''}
-              placeholder="192.168.1.1"
-              onChange={(e) => write({ router: e.target.value })}
-            />
-            {routerRefused.line}
-          </SettingRow>
-        </div>
-        <Button
-          kind="secondary"
-          disabled={finding}
-          onClick={find}
-          icon={<IconSearch width={16} height={16} />}
-        >
-          {finding ? t('settings.reconnect.routerFinding') : t('settings.reconnect.routerFind')}
-        </Button>
-      </div>
-      {found && <StateLine tone="muted">{found}</StateLine>}
-      {failed && <StateLine tone="warn">{failed}</StateLine>}
-
+    <Card hue={hue} className="flex flex-col gap-5">
+      <SectionTitle>{t('picture.reconnect.router')}</SectionTitle>
       <div className="flex flex-col gap-4">
+        <SettingRow control="long" label={t('settings.reconnect.router')} hint={t('settings.reconnect.routerHint')}>
+          <TextInput
+            {...routerRefused.mark}
+            dir="ltr"
+            spellCheck={false}
+            value={rc.router ?? ''}
+            placeholder="192.168.1.1"
+            onChange={(e) => write({ router: e.target.value })}
+          />
+          {routerRefused.line}
+        </SettingRow>
         <SettingRow control="long" label={t('settings.reconnect.username')} hint={t('settings.reconnect.usernameHint')}>
           <TextInput
             dir="ltr"
@@ -481,7 +468,14 @@ function RouterFields({ rc, write }: FieldProps) {
           />
         </SettingRow>
       </div>
-    </>
+      {found && <StateLine tone="muted">{found}</StateLine>}
+      {failed && <StateLine tone="warn">{failed}</StateLine>}
+      <CardFoot>
+        <Button kind="secondary" disabled={finding} onClick={find} icon={<IconSearch width={16} height={16} />}>
+          {finding ? t('settings.reconnect.routerFinding') : t('settings.reconnect.routerFind')}
+        </Button>
+      </CardFoot>
+    </Card>
   );
 }
 
@@ -834,7 +828,7 @@ function CheckFields({ rc, write }: FieldProps) {
       <div className="flex flex-col gap-4">
         <div className="flex flex-col gap-1.5">
           <SettingRow
-            control="short"
+            control="long"
             label={t('settings.reconnect.interval')}
             hint={t('settings.reconnect.intervalHint')}
           >
@@ -850,7 +844,7 @@ function CheckFields({ rc, write }: FieldProps) {
         </div>
         <div className="flex flex-col gap-1.5">
           <SettingRow
-            control="short"
+            control="long"
             label={t('settings.reconnect.timeout')}
             hint={t('settings.reconnect.timeoutHint')}
           >

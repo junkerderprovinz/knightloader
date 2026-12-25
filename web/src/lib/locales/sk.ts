@@ -3333,7 +3333,6 @@ export const sk: Dict = {
   'settings.health.scrapeUrl': 'Adresa s metrikami',
   'settings.health.scrapeCopy': 'Kopírovať adresu',
   'settings.health.scrapeCopied': 'Adresa skopírovaná',
-  'settings.diagnostics.fileTitle': 'Súbor denníka',
   'settings.diagnostics.logCardTitle': 'Denník',
   'settings.diagnostics.systemReportTitle': 'Systém a hlásenie chyby',
   'settings.diagnostics.fileOn': 'Zapisovať denník do súboru',

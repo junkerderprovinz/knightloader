@@ -3306,7 +3306,6 @@ export const nl: Dict = {
   'settings.health.scrapeUrl': 'Meetwaarde-adres',
   'settings.health.scrapeCopy': 'Adres kopiëren',
   'settings.health.scrapeCopied': 'Adres gekopieerd',
-  'settings.diagnostics.fileTitle': 'Logbestand',
   'settings.diagnostics.logCardTitle': 'Log',
   'settings.diagnostics.systemReportTitle': 'Systeem en bugrapport',
   'settings.diagnostics.fileOn': 'Het log naar een bestand schrijven',

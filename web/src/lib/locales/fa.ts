@@ -3312,7 +3312,6 @@ export const fa: Dict = {
   'settings.health.scrapeUrl': 'نشانی مقادیر',
   'settings.health.scrapeCopy': 'کپی نشانی',
   'settings.health.scrapeCopied': 'نشانی کپی شد',
-  'settings.diagnostics.fileTitle': 'فایل گزارش',
   'settings.diagnostics.logCardTitle': 'گزارش رویدادها',
   'settings.diagnostics.systemReportTitle': 'سامانه و گزارش خطا',
   'settings.diagnostics.fileOn': 'گزارش در یک فایل نوشته شود',

@@ -3319,7 +3319,6 @@ export const is: Dict = {
   'settings.health.scrapeUrl': 'Slóð fyrir mæligildi',
   'settings.health.scrapeCopy': 'Afrita slóð',
   'settings.health.scrapeCopied': 'Slóð afrituð',
-  'settings.diagnostics.fileTitle': 'Annálaskrá',
   'settings.diagnostics.logCardTitle': 'Annáll',
   'settings.diagnostics.systemReportTitle': 'Kerfi og villuskýrsla',
   'settings.diagnostics.fileOn': 'Skrifa annálinn í skrá',

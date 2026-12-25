@@ -3303,7 +3303,6 @@ export const ru: Dict = {
   'settings.health.scrapeUrl': 'Адрес метрик',
   'settings.health.scrapeCopy': 'Копировать адрес',
   'settings.health.scrapeCopied': 'Адрес скопирован',
-  'settings.diagnostics.fileTitle': 'Файл журнала',
   'settings.diagnostics.logCardTitle': 'Журнал',
   'settings.diagnostics.systemReportTitle': 'Система и отчёт об ошибке',
   'settings.diagnostics.fileOn': 'Писать журнал в файл',

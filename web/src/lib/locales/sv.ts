@@ -3323,7 +3323,6 @@ export const sv: Dict = {
   'settings.health.scrapeUrl': 'Mätvärdesadress',
   'settings.health.scrapeCopy': 'Kopiera adress',
   'settings.health.scrapeCopied': 'Adress kopierad',
-  'settings.diagnostics.fileTitle': 'Loggfil',
   'settings.diagnostics.logCardTitle': 'Logg',
   'settings.diagnostics.systemReportTitle': 'System och felrapport',
   'settings.diagnostics.fileOn': 'Skriv loggen till en fil',

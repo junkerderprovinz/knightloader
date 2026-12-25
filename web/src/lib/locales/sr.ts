@@ -3337,7 +3337,6 @@ export const sr: Dict = {
   'settings.health.scrapeUrl': 'Адреса мерних вредности',
   'settings.health.scrapeCopy': 'Копирај адресу',
   'settings.health.scrapeCopied': 'Адреса копирана',
-  'settings.diagnostics.fileTitle': 'Датотека дневника',
   'settings.diagnostics.logCardTitle': 'Дневник',
   'settings.diagnostics.systemReportTitle': 'Систем и извештај о грешци',
   'settings.diagnostics.fileOn': 'Уписуј дневник у датотеку',

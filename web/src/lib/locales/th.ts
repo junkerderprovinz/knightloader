@@ -3322,7 +3322,6 @@ export const th: Dict = {
   'settings.health.scrapeUrl': 'ที่อยู่ค่าวัด',
   'settings.health.scrapeCopy': 'คัดลอกที่อยู่',
   'settings.health.scrapeCopied': 'คัดลอกที่อยู่แล้ว',
-  'settings.diagnostics.fileTitle': 'ไฟล์ล็อก',
   'settings.diagnostics.logCardTitle': 'ล็อก',
   'settings.diagnostics.systemReportTitle': 'ระบบและรายงานข้อบกพร่อง',
   'settings.diagnostics.fileOn': 'เขียนล็อกลงไฟล์',

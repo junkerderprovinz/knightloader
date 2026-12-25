@@ -3309,7 +3309,6 @@ export const ca: Dict = {
   'settings.health.scrapeUrl': 'Adreça de mètriques',
   'settings.health.scrapeCopy': 'Copia l’adreça',
   'settings.health.scrapeCopied': 'Adreça copiada',
-  'settings.diagnostics.fileTitle': 'Fitxer de registre',
   'settings.diagnostics.logCardTitle': 'Registre',
   'settings.diagnostics.systemReportTitle': 'Sistema i informe d’error',
   'settings.diagnostics.fileOn': 'Escriu el registre en un fitxer',

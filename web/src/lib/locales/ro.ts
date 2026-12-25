@@ -3331,7 +3331,6 @@ export const ro: Dict = {
   'settings.health.scrapeUrl': 'Adresă de măsurători',
   'settings.health.scrapeCopy': 'Copiază adresa',
   'settings.health.scrapeCopied': 'Adresă copiată',
-  'settings.diagnostics.fileTitle': 'Fișier de jurnal',
   'settings.diagnostics.logCardTitle': 'Jurnal',
   'settings.diagnostics.systemReportTitle': 'Sistem și raport de eroare',
   'settings.diagnostics.fileOn': 'Scrie jurnalul într-un fișier',

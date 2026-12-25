@@ -3324,7 +3324,6 @@ export const fi: Dict = {
   'settings.health.scrapeUrl': 'Mittausarvojen osoite',
   'settings.health.scrapeCopy': 'Kopioi osoite',
   'settings.health.scrapeCopied': 'Osoite kopioitu',
-  'settings.diagnostics.fileTitle': 'Lokitiedosto',
   'settings.diagnostics.logCardTitle': 'Loki',
   'settings.diagnostics.systemReportTitle': 'Järjestelmä ja virheraportti',
   'settings.diagnostics.fileOn': 'Kirjoita loki tiedostoon',

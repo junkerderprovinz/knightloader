@@ -3311,7 +3311,6 @@ export const fr: Dict = {
   'settings.health.scrapeUrl': 'Adresse des métriques',
   'settings.health.scrapeCopy': 'Copier l’adresse',
   'settings.health.scrapeCopied': 'Adresse copiée',
-  'settings.diagnostics.fileTitle': 'Fichier journal',
   'settings.diagnostics.logCardTitle': 'Journal',
   'settings.diagnostics.systemReportTitle': 'Système et rapport de bug',
   'settings.diagnostics.fileOn': 'Écrire le journal dans un fichier',

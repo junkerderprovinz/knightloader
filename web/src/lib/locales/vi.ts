@@ -3323,7 +3323,6 @@ export const vi: Dict = {
   'settings.health.scrapeUrl': 'Địa chỉ số liệu',
   'settings.health.scrapeCopy': 'Sao chép địa chỉ',
   'settings.health.scrapeCopied': 'Đã sao chép địa chỉ',
-  'settings.diagnostics.fileTitle': 'Tệp nhật ký',
   'settings.diagnostics.logCardTitle': 'Nhật ký',
   'settings.diagnostics.systemReportTitle': 'Hệ thống và báo cáo lỗi',
   'settings.diagnostics.fileOn': 'Ghi nhật ký vào một tệp',

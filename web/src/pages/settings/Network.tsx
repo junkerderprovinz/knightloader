@@ -20,8 +20,8 @@ export function Network() {
       <ProxyCheckCard hue={1} />
       <ReconnectCards hue={2} />
       {/* Its values live in the credential store, so the card saves itself. */}
-      <HeaderProfilesCard hue={5} />
-      <HostRulesCard hue={6} />
+      <HeaderProfilesCard hue={6} />
+      <HostRulesCard hue={7} />
     </div>
   );
 }

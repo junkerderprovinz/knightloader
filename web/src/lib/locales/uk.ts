@@ -3324,7 +3324,6 @@ export const uk: Dict = {
   'settings.health.scrapeUrl': 'Адреса метрик',
   'settings.health.scrapeCopy': 'Копіювати адресу',
   'settings.health.scrapeCopied': 'Адресу скопійовано',
-  'settings.diagnostics.fileTitle': 'Файл журналу',
   'settings.diagnostics.logCardTitle': 'Журнал',
   'settings.diagnostics.systemReportTitle': 'Система і звіт про помилку',
   'settings.diagnostics.fileOn': 'Писати журнал у файл',

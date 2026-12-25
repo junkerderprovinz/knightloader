@@ -3322,7 +3322,6 @@ export const ar: Dict = {
   'settings.health.scrapeUrl': 'عنوان المقاييس',
   'settings.health.scrapeCopy': 'نسخ العنوان',
   'settings.health.scrapeCopied': 'نُسخ العنوان',
-  'settings.diagnostics.fileTitle': 'ملف السجل',
   'settings.diagnostics.logCardTitle': 'السجل',
   'settings.diagnostics.systemReportTitle': 'النظام وتقرير الخطأ',
   'settings.diagnostics.fileOn': 'كتابة السجل في ملف',

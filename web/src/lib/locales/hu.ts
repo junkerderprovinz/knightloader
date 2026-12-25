@@ -3323,7 +3323,6 @@ export const hu: Dict = {
   'settings.health.scrapeUrl': 'Mérőszámok címe',
   'settings.health.scrapeCopy': 'Cím másolása',
   'settings.health.scrapeCopied': 'Cím másolva',
-  'settings.diagnostics.fileTitle': 'Naplófájl',
   'settings.diagnostics.logCardTitle': 'Napló',
   'settings.diagnostics.systemReportTitle': 'Rendszer és hibajelentés',
   'settings.diagnostics.fileOn': 'Napló írása fájlba',
