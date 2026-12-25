@@ -186,14 +186,14 @@
         "url": "https://proxy.golang.org/github.com/cloudflare/circl/@v/v1.6.3.mod",
         "sha256": "2eeb15c166c5960d63e47e44432e12b93f1ab5ec997d6d61a0deb73d989ab5e5",
         "dest": "gomod/github.com/cloudflare/circl/@v",
-        "dest-filename": "v1.6.4.mod"
+        "dest-filename": "v1.6.3.mod"
     },
     {
         "type": "file",
         "url": "https://proxy.golang.org/github.com/cloudflare/circl/@v/v1.6.3.zip",
         "sha256": "9aed6385d52ccd66e0a3b8cc093b5f0e7744640485405dd08c8ef89ef6bbeb06",
         "dest": "gomod/github.com/cloudflare/circl/@v",
-        "dest-filename": "v1.6.4.zip"
+        "dest-filename": "v1.6.3.zip"
     },
     {
         "type": "file",

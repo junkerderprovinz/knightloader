@@ -55,9 +55,13 @@ for (const [file, sources] of [['node-sources.json', node], ['go-sources.json', 
 const escape = (path) => path.replace(/[A-Z]/g, (c) => `!${c.toLowerCase()}`)
 const proxy = 'https://proxy.golang.org/'
 const fetched = new Map()
-for (const { url } of JSON.parse(read('flatpak/go-sources.json'))) {
+for (const { url, dest, 'dest-filename': name } of JSON.parse(read('flatpak/go-sources.json'))) {
   const m = url.startsWith(proxy) && url.slice(proxy.length).match(/^(.+)\/@v\/(.+)\.(mod|zip)$/)
   if (!m) continue
+  // go looks for the file under the path the proxy serves it at.
+  if (`${dest}/${name}` !== `gomod/${url.slice(proxy.length)}`) {
+    problems.push(`flatpak/go-sources.json: ${url} is saved as ${dest}/${name}`)
+  }
   const [, path, version, kind] = m
   if (!fetched.has(path)) fetched.set(path, { mod: new Set(), zip: new Set() })
   fetched.get(path)[kind].add(version)
