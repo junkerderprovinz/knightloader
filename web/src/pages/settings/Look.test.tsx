@@ -67,6 +67,11 @@ const accent = () => document.documentElement.style.getPropertyValue('--accent')
 const accentCircle = (name: string) =>
   host.querySelector<HTMLButtonElement>(`[aria-label="Accent colour"] button[aria-label="${name}"]`);
 
+it('has no card for the window and the tray icon in a browser tab', () => {
+  renderLook();
+  expect(host.textContent).not.toContain('Window and tray icon');
+});
+
 it('offers the wand only where the device has a colour', () => {
   renderLook();
   expect(button('System colour')).toBeNull();

@@ -2,16 +2,15 @@ import { useEffect, useState } from 'react';
 import { connectWS, fetchSettings, patchSettings } from '../lib/api';
 import { useT } from '../lib/i18n';
 import { useToast } from '../lib/toast';
-import { Card, SectionTitle, ToggleRow } from './ui';
+import { ToggleRow } from './ui';
 
 /**
- * FreeDownloadsCard holds the Allow free downloads switch, which shows the
- * stored premiumOnly setting the other way round. The Accounts page draws it,
- * so the sidebar entry and the settings tab both show it, and it reads and
- * saves the setting itself because the sidebar entry has no settings draft. A
- * change saved anywhere else arrives with the settings broadcast.
+ * FreeDownloadsSwitch shows the stored premiumOnly setting the other way
+ * round. It reads and saves the setting itself, because the sidebar's Accounts
+ * page has no settings draft. A change saved anywhere else arrives with the
+ * settings broadcast.
  */
-export function FreeDownloadsCard({ hue }: { hue: number }) {
+export function FreeDownloadsSwitch() {
   const { t } = useT();
   const { toast } = useToast();
   const [premiumOnly, setPremiumOnly] = useState<boolean | null>(null);
@@ -45,18 +44,13 @@ export function FreeDownloadsCard({ hue }: { hue: number }) {
     }
   }
 
+  if (premiumOnly === null) return null;
   return (
-    <Card hue={hue} className="flex flex-col gap-3">
-      <SectionTitle>{t('settings.accounts.freeTitle')}</SectionTitle>
-      {/* No switch rather than a guess at its state while the setting loads. */}
-      {premiumOnly !== null && (
-        <ToggleRow
-          label={t('settings.accounts.allowFree')}
-          hint={t('settings.accounts.allowFreeHint')}
-          checked={!premiumOnly}
-          onChange={(allow) => void onChange(!allow)}
-        />
-      )}
-    </Card>
+    <ToggleRow
+      label={t('settings.accounts.allowFree')}
+      hint={t('settings.accounts.allowFreeHint')}
+      checked={!premiumOnly}
+      onChange={(allow) => void onChange(!allow)}
+    />
   );
 }

@@ -77,6 +77,9 @@ async function drawCard(order: string[], accounts: Account[] = BOTH, row: Featur
 }
 
 const grip = (name: string) => host.querySelector<HTMLButtonElement>(`button[aria-label="Move ${name}"]`);
+/** The card headed `title`. */
+const card = (title: string) =>
+  [...host.querySelectorAll('.glim-card')].find((c) => c.querySelector('h2')?.textContent?.startsWith(title))!;
 const rows = () => [...host.querySelectorAll('[data-ladder-id]')].map((r) => r.getAttribute('data-ladder-id'));
 
 describe('the captcha priority card', () => {
@@ -108,12 +111,10 @@ describe('the captcha priority card', () => {
     expect(rows()).toEqual(['capsolver', '2captcha']);
   });
 
-  it('carries when the accounts start and the test, and no switch even from a server that offers one', async () => {
+  it('carries when the accounts start, and no switch even from a server that offers one', async () => {
     await drawCard([], BOTH, { ...CAPTCHA, switch: 'setting', reasonCode: undefined });
     expect(host.querySelector('[role="switch"][aria-label="Captcha"]')).toBeNull();
     expect(host.querySelector('a[href]')).toBeNull();
-    const row = [...host.querySelectorAll('button:not([role="switch"]):not([role="tab"])')].filter((b) => b.closest('.glim-empty-foot'));
-    expect(row.map((b) => b.textContent)).toEqual(['Send a test captcha', 'Send one to the captcha accounts too']);
     expect(host.textContent).toContain('When captcha accounts start');
   });
 
@@ -144,6 +145,22 @@ describe('the captcha priority card', () => {
 });
 
 describe('the test captcha', () => {
+  it('has a card of its own under the order, with both ways to send it', async () => {
+    await drawCard([]);
+    const test = card('Test captcha');
+    const order = card('Captcha priority order');
+    expect(order.contains(test)).toBe(false);
+    expect(order.compareDocumentPosition(test) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    const foot = [...test.querySelectorAll('.glim-empty-foot button')].map((b) => b.textContent);
+    expect(foot).toEqual(['Send a test captcha', 'Send one to the captcha accounts too']);
+  });
+
+  it('leaves the order without an account to its picture', async () => {
+    await drawCard([], []);
+    expect(card('Captcha priority order').querySelector('button, [role="tab"]')).toBeNull();
+    expect(card('Test captcha').textContent).toContain('Send a test captcha');
+  });
+
   /** sendAs picks kind, unless it is null, sends one test captcha and returns what went out. */
   async function sendAs(kind: string | null): Promise<unknown[]> {
     const sent: unknown[] = [];

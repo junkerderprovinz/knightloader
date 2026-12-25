@@ -135,7 +135,7 @@ import { SettingRow, SubCard } from './controls';
 import { TileOrderRow } from './TileOrderRow';
 import { same } from './paths';
 import { NotificationsCard } from './look/Notifications';
-import { BrowserWindowCard, WindowCard } from './appearance/WindowCard';
+import { WindowCard } from './appearance/WindowCard';
 import { AutoBackupsCard } from './look/AutoBackups';
 import { JDImportCard } from './look/JDImport';
 
@@ -981,7 +981,7 @@ export function Look({ section = 'general' }: { section?: LookSection } = {}) {
       )}
 
       {/* A browser tab has no window or tray icon of its own to set. */}
-      {appearance && (isDesktop() ? <WindowCard hue={4} /> : <BrowserWindowCard hue={4} />)}
+      {appearance && isDesktop() && <WindowCard hue={4} />}
 
       {general && <NotificationsCard hue={0} />}
 

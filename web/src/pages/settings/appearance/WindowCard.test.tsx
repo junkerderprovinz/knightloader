@@ -10,7 +10,7 @@ import { I18nProvider } from '../../../lib/i18n';
 import { ToastProvider } from '../../../lib/toast';
 import { SettingsProvider, type SettingsDraft } from '../context';
 import type { Feature } from '../features';
-import { BrowserWindowCard, WindowCard } from './WindowCard';
+import { WindowCard } from './WindowCard';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -56,30 +56,32 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-const keepAwake = (verdict: 'shipped' | 'desktop'): Feature => ({
+const KEEP_AWAKE: Feature = {
   id: 'keepawake',
-  verdict,
+  verdict: 'shipped',
   page: 'appearance',
-  enabled: verdict === 'shipped',
-  switch: verdict === 'shipped' ? 'setting' : 'none',
+  enabled: true,
+  switch: 'setting',
   parked: false,
-});
+};
 
-async function draw(card = <WindowCard hue={0} />, modules: Feature[] = [keepAwake('shipped')]) {
+async function draw() {
+  const toggled = vi.fn(async () => {});
   const draft = { cfg: {} as Settings, patch: () => {} } as unknown as SettingsDraft;
   await act(async () =>
     root.render(
       <I18nProvider>
         <ToastProvider>
           <MemoryRouter>
-            <SettingsProvider draft={draft} features={{ features: { modules, pages: [] }, toggle: async () => {} }}>
-              {card}
+            <SettingsProvider draft={draft} features={{ features: { modules: [KEEP_AWAKE], pages: [] }, toggle: toggled }}>
+              <WindowCard hue={0} />
             </SettingsProvider>
           </MemoryRouter>
         </ToastProvider>
       </I18nProvider>,
     ),
   );
+  return toggled;
 }
 
 const toggle = (label: string) => host.querySelector<HTMLButtonElement>(`[role="switch"][aria-label="${label}"]`)!;
@@ -96,15 +98,11 @@ describe('the window card on the Appearance page', () => {
 
   it('holds the switch that keeps the computer awake, the module of the desktop build', async () => {
     app(PREFS);
-    await draw();
-    expect(toggle('Keep the computer awake while downloading').getAttribute('aria-checked')).toBe('true');
-  });
-
-  it('says in a browser tab where the window is set, and shows the keep awake switch a container cannot use', async () => {
-    await draw(<BrowserWindowCard hue={0} />, [keepAwake('desktop')]);
-    expect(host.textContent).toContain('In the desktop app, its window');
-    expect(toggle('Keep the computer awake while downloading').closest('.pointer-events-none')).not.toBeNull();
-    expect(toggle('Start hidden')).toBeNull();
+    const toggled = await draw();
+    const awake = toggle('Keep the computer awake while downloading');
+    expect(awake.getAttribute('aria-checked')).toBe('true');
+    await act(async () => awake.click());
+    expect(toggled).toHaveBeenCalledWith('keepawake', false);
   });
 
   it('hands a change to the desktop app', async () => {

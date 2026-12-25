@@ -64,6 +64,18 @@ export const RELEASES: Release[] = [
       { id: 'codes-without-sign-in', to: SECURITY, text: 'whatsnew.change.codesWithoutSignIn' },
       { id: 'volume-back', text: 'whatsnew.change.volumeBack' },
       { id: 'no-free-captchas', text: 'whatsnew.change.noFreeCaptchas', names: { name: 'settings.accounts.allowFree' } },
+      {
+        id: 'free-in-order',
+        to: ACCOUNTS,
+        text: 'whatsnew.change.freeInOrder',
+        names: { name: 'settings.accounts.allowFree', download: 'accounts.routing.priorityTitle' },
+      },
+      {
+        id: 'test-captcha',
+        to: ACCOUNTS,
+        text: 'whatsnew.change.testCaptchaCard',
+        names: { name: 'settings.captcha.testTitle', captcha: 'settings.captcha.orderTitle' },
+      },
       { id: 'phone-head', text: 'whatsnew.change.phoneHead' },
       {
         id: 'overview-line',
@@ -836,16 +848,6 @@ export const RELEASES: Release[] = [
         text: 'whatsnew.change.priorityAccounts',
         names: { download: 'accounts.routing.priorityTitle', captcha: 'settings.captcha.orderTitle' },
       },
-      {
-        id: 'free-first',
-        to: ACCOUNTS,
-        text: 'whatsnew.change.freeFirst',
-        names: {
-          name: 'settings.accounts.freeTitle',
-          download: 'accounts.routing.priorityTitle',
-          captcha: 'settings.captcha.orderTitle',
-        },
-      },
       { id: 'settings-search', to: ['/settings'], text: 'whatsnew.change.settingsSearch' },
       // Drawn in every window and list that is searched, and listed with the
       // first page that has one in view.
@@ -889,15 +891,13 @@ export const RELEASES: Release[] = [
         text: 'whatsnew.change.sidebarCard',
         names: { name: 'settings.sidebar.title', accounts: 'nav.accounts', instances: 'nav.instances' },
       },
-      // Drawn only in the desktop app, and its sentence says so.
+      // The next two are drawn only in the desktop app.
       {
         id: 'window-card',
         to: ['/settings/appearance'],
         text: 'whatsnew.change.windowCard',
         names: { name: 'settings.window.title' },
       },
-      // Drawn in the desktop app's window card and in the card a browser tab
-      // draws in its place.
       {
         id: 'desktop-card',
         to: ['/settings/appearance'],

@@ -58,8 +58,8 @@ const FILE_PAGES = [
   { file: 'src/pages/settings/Integrations.tsx', pages: ['integrations'] },
   { file: 'src/pages/settings/integrations/', pages: ['integrations'] },
   { file: 'src/pages/settings/accounts/', pages: ['accounts'] },
-  // The Free downloads card, which the Accounts page draws under both entries.
-  { file: 'src/components/FreeDownloadsCard.tsx', pages: ['accounts'] },
+  // The last line of the download priority card.
+  { file: 'src/components/FreeDownloadsSwitch.tsx', pages: ['accounts'] },
   // The Accounts page itself, which the tab draws whole, and the window of
   // its Usenet servers.
   { file: 'src/pages/Accounts.tsx', pages: ['accounts'] },

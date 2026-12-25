@@ -10,7 +10,7 @@ import {
 import { type TranslationKey, useT } from '../../../lib/i18n';
 import { IconSendTest } from '../../../lib/icons';
 import { useToast } from '../../../lib/toast';
-import { CardFoot, EmptyState, NumberInput, ToggleRow, type ButtonVerdict } from '../../../components/ui';
+import { Card, CardFoot, EmptyState, NumberInput, SectionTitle, ToggleRow, type ButtonVerdict } from '../../../components/ui';
 import { PriorityCard, PriorityLadder } from '../../../components/PriorityLadder';
 import { Tabs } from '../../../components/Tabs';
 import { TestButton } from '../../../components/TestButton';
@@ -19,9 +19,10 @@ import { SettingRow, SubCard } from '../controls';
 
 // The captcha priority card orders the connected captcha accounts the way the
 // download priority card beside it orders the backends, and holds when they
-// start and the test captcha. Captchas have no switch. The order lives in the
-// settings and only says who goes first: every captcha account with a key that
-// is switched on is tried, the ones in captchaSolverOrder first.
+// start. The test captcha has a card of its own under it. Captchas have no
+// switch. The order lives in the settings and only says who goes first: every
+// captcha account with a key that is switched on is tried, the ones in
+// captchaSolverOrder first.
 
 // Copies of the bounds in internal/settings/settings_captcha.go, which no route
 // serves.
@@ -58,9 +59,9 @@ export function solverAccount(id: string, accounts: Account[]): Account | undefi
 }
 
 /**
- * CaptchaPriorityCard draws the captcha priority card on `hue`. `accounts`
- * and `catalogue` are the Accounts page's own, so a key saved there shows here
- * at once.
+ * CaptchaPriorityCard draws the captcha priority card on `hue` and the test
+ * captcha's card on the next. `accounts` and `catalogue` are the Accounts
+ * page's own, so a key saved there shows here at once.
  */
 export function CaptchaPriorityCard({
   hue,
@@ -88,63 +89,65 @@ export function CaptchaPriorityCard({
   const title = t('settings.captcha.orderTitle');
 
   return (
-    <PriorityCard
-      hue={hue}
-      data-new="captcha-priority"
-      title={title}
-      hint={[
-        t('settings.modules.about.captcha'),
-        t('settings.captcha.orderHint', { accounts: t('accounts.captcha.title') }),
-      ].join(' ')}
-      intro={t('settings.captcha.orderIntro')}
-    >
-      <div data-new="priority-accounts">
-        {solvers.length === 0 ? (
-          <EmptyState art="captcha"
-            nested
-            title={t('settings.captcha.orderEmpty')}
-          />
-        ) : (
-          <PriorityLadder
-            ids={solvers.map((s) => s.id)}
-            title={title}
-            entry={t('settings.captcha.orderEntry')}
-            labelFor={(id) => labelOf.get(id) ?? id}
-            troubleFor={troubleFor}
-            thing="robot"
-            onReorder={reorder}
-          />
-        )}
-      </div>
-
-      {/* Nothing reads these while no captcha account is connected. */}
-      {solvers.length > 0 && (
-        <SubCard label={t('settings.captcha.whenTitle')}>
-          <ToggleRow
-            hue={0}
-            checked={cfg.captchaSolverOnlyUnwatched}
-            onChange={(v) => patch({ captchaSolverOnlyUnwatched: v })}
-            label={t('settings.captcha.onlyUnwatched')}
-            hint={t('settings.captcha.onlyUnwatchedHint')}
-          />
-          {/* sanitizeCaptcha clamps to 10..600; onValue does not, or 60 could
-              not be typed digit by digit. */}
-          {cfg.captchaSolverOnlyUnwatched && (
-            <SettingRow control="short" label={t('settings.captcha.wait')} hint={t('settings.captcha.waitHint')}>
-              <NumberInput
-                value={cfg.captchaSolverWait}
-                unit={t('fieldUnit.seconds', { n: cfg.captchaSolverWait })}
-                min={MIN_WAIT}
-                max={MAX_WAIT}
-                step={10}
-                onValue={(v) => patch({ captchaSolverWait: v })}
-              />
-            </SettingRow>
+    <div className="flex flex-col gap-10">
+      <PriorityCard
+        hue={hue}
+        data-new="captcha-priority"
+        title={title}
+        hint={[
+          t('settings.modules.about.captcha'),
+          t('settings.captcha.orderHint', { accounts: t('accounts.captcha.title') }),
+        ].join(' ')}
+        intro={t('settings.captcha.orderIntro')}
+      >
+        <div data-new="priority-accounts">
+          {solvers.length === 0 ? (
+            <EmptyState art="captcha"
+              nested
+              title={t('settings.captcha.orderEmpty')}
+            />
+          ) : (
+            <PriorityLadder
+              ids={solvers.map((s) => s.id)}
+              title={title}
+              entry={t('settings.captcha.orderEntry')}
+              labelFor={(id) => labelOf.get(id) ?? id}
+              troubleFor={troubleFor}
+              thing="robot"
+              onReorder={reorder}
+            />
           )}
-        </SubCard>
-      )}
-      <TestCaptcha solvers={solvers.length > 0} />
-    </PriorityCard>
+        </div>
+
+        {/* Nothing reads these while no captcha account is connected. */}
+        {solvers.length > 0 && (
+          <SubCard label={t('settings.captcha.whenTitle')}>
+            <ToggleRow
+              hue={0}
+              checked={cfg.captchaSolverOnlyUnwatched}
+              onChange={(v) => patch({ captchaSolverOnlyUnwatched: v })}
+              label={t('settings.captcha.onlyUnwatched')}
+              hint={t('settings.captcha.onlyUnwatchedHint')}
+            />
+            {/* sanitizeCaptcha clamps to 10..600; onValue does not, or 60 could
+                not be typed digit by digit. */}
+            {cfg.captchaSolverOnlyUnwatched && (
+              <SettingRow control="short" label={t('settings.captcha.wait')} hint={t('settings.captcha.waitHint')}>
+                <NumberInput
+                  value={cfg.captchaSolverWait}
+                  unit={t('fieldUnit.seconds', { n: cfg.captchaSolverWait })}
+                  min={MIN_WAIT}
+                  max={MAX_WAIT}
+                  step={10}
+                  onValue={(v) => patch({ captchaSolverWait: v })}
+                />
+              </SettingRow>
+            )}
+          </SubCard>
+        )}
+      </PriorityCard>
+      <TestCaptcha hue={hue + 1} solvers={solvers.length > 0} />
+    </div>
   );
 }
 
@@ -171,7 +174,7 @@ const VENDOR_NAMES: Record<Exclude<TestCaptchaKind, 'image'>, string> = {
  * captcha, so it goes to them only from the second button, which shows while
  * one of them could take it.
  */
-function TestCaptcha({ solvers }: { solvers: boolean }) {
+function TestCaptcha({ hue, solvers }: { hue: number; solvers: boolean }) {
   const { t } = useT();
   const { toast } = useToast();
   const [kind, setKind] = useState<TestCaptchaKind>('image');
@@ -189,7 +192,8 @@ function TestCaptcha({ solvers }: { solvers: boolean }) {
   };
 
   return (
-    <SubCard label={t('settings.captcha.testTitle')} className="gap-3">
+    <Card hue={hue} data-new="test-captcha" className="flex flex-col gap-3">
+      <SectionTitle>{t('settings.captcha.testTitle')}</SectionTitle>
       <SettingRow label={t('settings.captcha.testKind')} hint={t('settings.captcha.testKindHint')}>
         <Tabs
           variant="well"
@@ -224,6 +228,6 @@ function TestCaptcha({ solvers }: { solvers: boolean }) {
           />
         )}
       </CardFoot>
-    </SubCard>
+    </Card>
   );
 }

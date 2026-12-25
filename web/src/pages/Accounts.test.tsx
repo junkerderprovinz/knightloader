@@ -145,7 +145,7 @@ it('lists a stored captcha account among the accounts, and only the accounts the
   expect(host.textContent).not.toContain('No debrid accounts yet');
 });
 
-it('offers Allow free downloads on the Accounts page itself, not only on its settings tab', async () => {
+it('offers Allow free downloads as the last line of the download order', async () => {
   await act(async () =>
     root.render(
       <I18nProvider>
@@ -161,13 +161,9 @@ it('offers Allow free downloads on the Accounts page itself, not only on its set
   expect(toggle).not.toBeNull();
   expect(toggle!.getAttribute('aria-checked')).toBe('true');
 
-  // It stands above both priority cards.
-  const titled = (text: string) => [...host.querySelectorAll('h2, h3')].find((h) => h.textContent?.trim() === text);
-  for (const order of ['Download priority order', 'Captcha priority order']) {
-    const heading = titled(order);
-    expect(heading, order).toBeDefined();
-    expect(toggle!.compareDocumentPosition(heading!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-  }
+  const order = card('Download priority order');
+  expect(order.contains(toggle)).toBe(true);
+  expect([...order.querySelectorAll('button')].pop()).toBe(toggle);
 
   // Switching free downloads off is premium only on, the setting as stored.
   await act(async () => toggle!.click());
@@ -1152,6 +1148,7 @@ it('has no order to set while only the built-in backends and the free hoster cli
   await act(async () => root.render(page));
   expect(host.querySelector('ol[aria-label="Download priority order"]')).toBeNull();
   expect(host.textContent).toContain('No account is connected, so there is no order to set yet.');
+  expect(card('Download priority order').querySelector('[role="switch"][aria-label="Allow free downloads"]')).not.toBeNull();
 });
 
 it('offers to load the download order again when the request for it fails', async () => {

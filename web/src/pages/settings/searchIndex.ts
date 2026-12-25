@@ -325,10 +325,10 @@ export const SETTINGS_INDEX: Record<string, SettingsCard[]> = {
 
   // The `{appearance && …}` half of the same component.
   appearance: [
-    // The window's switches carry the tray menu's own words. A browser tab
-    // draws the card with a sentence in their place and the keep awake switch.
+    // The window's switches carry the tray menu's own words.
     {
       title: 'settings.window.title',
+      desktop: true,
       hint: 'settings.window.hint',
       rows: [
         { key: 'tray.startHidden', hint: 'settings.window.startHiddenHint' },
@@ -339,11 +339,9 @@ export const SETTINGS_INDEX: Record<string, SettingsCard[]> = {
       ],
       body: [
         'settings.window.noTray',
-        'settings.window.desktopOnly',
         'tray.raiseOff',
         'tray.raiseFront',
         'tray.raiseFocus',
-        'settings.downloads.keepAwakeContainerHint',
       ],
     },
     {
@@ -418,32 +416,6 @@ export const SETTINGS_INDEX: Record<string, SettingsCard[]> = {
   ],
 
   accounts: [
-    {
-      title: 'settings.accounts.freeTitle',
-      rows: [{ key: 'settings.accounts.allowFree', hint: 'settings.accounts.allowFreeHint' }],
-    },
-    // The solver rows are named by the server. When the accounts start and
-    // the test captcha are the card's groups under the picture.
-    {
-      title: 'settings.captcha.orderTitle',
-      hint: 'settings.captcha.orderHint',
-      rows: [
-        { key: 'settings.captcha.whenTitle' },
-        { key: 'settings.captcha.onlyUnwatched', hint: 'settings.captcha.onlyUnwatchedHint' },
-        { key: 'settings.captcha.wait', hint: 'settings.captcha.waitHint' },
-        { key: 'settings.captcha.testTitle' },
-        { key: 'settings.captcha.testKind', hint: 'settings.captcha.testKindHint' },
-        { key: 'settings.captcha.test', hint: 'settings.captcha.testHint' },
-        { key: 'settings.captcha.testSolvers', hint: 'settings.captcha.testSolversHint' },
-      ],
-      // The hint sends the reader to the captcha accounts card by its name.
-      also: ['accounts.captcha.title'],
-      body: [
-        'settings.captcha.orderIntro',
-        'settings.captcha.orderEmpty',
-        'settings.modules.about.captcha',
-      ],
-    },
     // The fields are in the windows the tiles open, so they lead to the card.
     {
       title: 'accounts.newAccount',
@@ -484,8 +456,34 @@ export const SETTINGS_INDEX: Record<string, SettingsCard[]> = {
     {
       title: 'accounts.routing.priorityTitle',
       hint: 'accounts.routing.orderHint',
-      rows: [],
+      rows: [{ key: 'settings.accounts.allowFree', hint: 'settings.accounts.allowFreeHint' }],
       body: ['accounts.routing.orderHintTorrents', 'accounts.routing.priorityIntro', 'accounts.routing.priorityAutoHint'],
+    },
+    // The solver rows are named by the server. When the accounts start is a
+    // group under the picture.
+    {
+      title: 'settings.captcha.orderTitle',
+      hint: 'settings.captcha.orderHint',
+      rows: [
+        { key: 'settings.captcha.whenTitle' },
+        { key: 'settings.captcha.onlyUnwatched', hint: 'settings.captcha.onlyUnwatchedHint' },
+        { key: 'settings.captcha.wait', hint: 'settings.captcha.waitHint' },
+      ],
+      // The hint sends the reader to the captcha accounts card by its name.
+      also: ['accounts.captcha.title'],
+      body: [
+        'settings.captcha.orderIntro',
+        'settings.captcha.orderEmpty',
+        'settings.modules.about.captcha',
+      ],
+    },
+    {
+      title: 'settings.captcha.testTitle',
+      rows: [
+        { key: 'settings.captcha.testKind', hint: 'settings.captcha.testKindHint' },
+        { key: 'settings.captcha.test', hint: 'settings.captcha.testHint' },
+        { key: 'settings.captcha.testSolvers', hint: 'settings.captcha.testSolversHint' },
+      ],
     },
   ],
 

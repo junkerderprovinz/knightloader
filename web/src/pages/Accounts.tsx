@@ -37,7 +37,7 @@ import { EmptyPicture, type EmptyKind } from '../components/pictures/emptyArt';
 import { ADD_HUE, ConnectionList, LIST_HUE, ServiceConnection, TrafficLine, placeLine, planLine, switchAction } from '../components/AccountConnection';
 import type { ConnectionTest } from '../components/ConnectionRow';
 import { AccountSwitches, type SwitchableAccount } from '../components/AccountSwitches';
-import { FreeDownloadsCard } from '../components/FreeDownloadsCard';
+import { FreeDownloadsSwitch } from '../components/FreeDownloadsSwitch';
 import { HosterLoginRows, HosterLoginWindows, useHosterLogins } from '../components/HosterLoginSection';
 import { UsenetServerRows, UsenetServerWindows, usenetName, useUsenetServers } from '../components/UsenetServersSection';
 import { IndexerRows, IndexerWindows, useIndexers } from '../components/IndexersSection';
@@ -1085,12 +1085,6 @@ function RoutingSection({
   return (
     // The gap the page keeps between its cards, side by side as well.
     <div className="grid grid-cols-1 gap-10 sm:grid-cols-2">
-      {/* The state of the backend that loads for free is on the Health page,
-          and its revision on the card of built-in parts. */}
-      <div data-new="free-first" className="sm:col-span-2">
-        <FreeDownloadsCard hue={2} />
-      </div>
-
       <PriorityCard
         hue={3}
         data-new="priority-flow"
@@ -1146,6 +1140,9 @@ ${t('accounts.routing.orderHintTorrents')}`}
             )}
           </div>
         )}
+        <div data-new="free-in-order" className="-mt-2 pt-5">
+          <FreeDownloadsSwitch />
+        </div>
       </PriorityCard>
 
       {captcha}
