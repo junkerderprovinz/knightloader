@@ -231,6 +231,9 @@ expect('the collector filters are the web list', COLLECTOR_FILTERS, listOf('COLL
   expect('a decimal comma is read', bytesOf('1,5', unitFor(2e6)), 1.5 * 1024 ** 2);
   expect('a bare amount counts in the unit on show', bytesOf('750', unitFor(1)), 750 * 1024);
   expect('a megabyte is 1024 KB', unitFor(1000 * 1024).label, 'KB/s');
+  expect('in bits every limit is shown in Mbit/s', [0, 1_250_000, 2e9].map((n) => unitFor(n, 'bits').label), Array(3).fill('Mbit/s'));
+  expect('a limit in bits is an eighth of it in bytes', bytesOf('10', unitFor(0, 'bits')), 1_250_000);
+  expect('and reads back as it was typed', amountIn(1_250_000, unitFor(1_250_000, 'bits')), '10');
   expect('a word is no amount', bytesOf('fast', unitFor(1)), null);
   expect('a negative is no amount', bytesOf('-1', unitFor(1)), null);
   expect('the count stops at the top', stepCount(64, 1), 64);
@@ -273,6 +276,9 @@ expect('the collector filters are the web list', COLLECTOR_FILTERS, listOf('COLL
   expect('a 4 TB disk reads 3.6 TB', sizeText(4e12), '3.6 TB');
   expect('nothing is 0 byte', sizeText(0), '0 byte');
   expect('a speed is a size a second', rateText(30 * 1024 ** 2), '30 MB/s');
+  expect('a speed in bits counts in steps of 1000', rateText(1_250_000, 'bits'), '10 Mbit/s');
+  expect('a slow one takes the kilobit', rateText(1_000, 'bits'), '8 Kbit/s');
+  expect('standing still is 0 bit/s', rateText(0, 'bits'), '0 bit/s');
 }
 
 // A repeat's row carries its button under the reason, so the long history

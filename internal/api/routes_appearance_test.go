@@ -96,6 +96,23 @@ func TestAppearanceCarriesTheLightGlyphsAndLayout(t *testing.T) {
 	}
 }
 
+// The phone writes its speeds in the unit the web interface shows.
+func TestAppearanceCarriesTheSpeedUnit(t *testing.T) {
+	t.Parallel()
+	srv, a := testServer(t)
+	defer srv.Close()
+
+	if got := appearanceCall(t, http.MethodGet, srv.URL, nil); got["speedUnit"] != "bytes" {
+		t.Fatalf("a fresh install answers speedUnit %v, want bytes", got["speedUnit"])
+	}
+	if got := appearanceCall(t, http.MethodPost, srv.URL, []byte(`{"speedUnit": "bits"}`)); got["speedUnit"] != "bits" {
+		t.Errorf("after choosing bits the answer is %v", got["speedUnit"])
+	}
+	if s := a.Settings.Get(); s.SpeedUnit != "bits" {
+		t.Errorf("stored speedUnit %q, want bits", s.SpeedUnit)
+	}
+}
+
 // The ground tone sits with the instance like the accent, so the phone and
 // the extension wear the same stone as the web interface.
 func TestAppearanceCarriesTheGroundTone(t *testing.T) {

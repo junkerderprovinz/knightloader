@@ -368,7 +368,7 @@ function statusLine(s) {
   // download appears.
   parts.push(`${c.files ?? 0} ${tn('instance.files', c.files ?? 0)}`);
   if ((c.remaining ?? 0) > 0) parts.push(`${fmtBytes(c.remaining)} ${t('instance.left')}`);
-  if ((c.speed ?? 0) > 0) parts.push(fmtBytes(c.speed, true));
+  if ((c.speed ?? 0) > 0) parts.push(fmtRate(c.speed));
   return parts.join(' · ');
 }
 
@@ -389,24 +389,34 @@ function livePulse(el) {
 }
 
 const SIZE_UNITS = ['byte', 'kilobyte', 'megabyte', 'gigabyte', 'terabyte'];
+const BIT_RATES = ['bit/s', 'Kbit/s', 'Mbit/s', 'Gbit/s'];
 
-/**
- * A size, or with perSecond a speed, as GlimStone's formatFileSize writes it
- * and the web UI shows it: steps of 1024 in the extension's language.
- */
-function fmtBytes(n, perSecond = false) {
+/** GlimStone's KB beside MB: the k of a two-letter unit such as kB or кБ, not that of a word written out. */
+const SHORT_K = /(^|\P{L})[kк](?=\p{L}(?!\p{L}))/u;
+
+/** figure steps n into one of `units`, as GlimStone's formatFileSize and formatRate do. */
+function figure(n, step, units) {
   let unit = 0;
   let value = Number.isFinite(n) && n > 0 ? n : 0;
-  while (value >= 1024 && unit < SIZE_UNITS.length - 1) {
-    value /= 1024;
+  while (value >= step && unit < units - 1) {
+    value /= step;
     unit++;
   }
-  return new Intl.NumberFormat(currentLanguage(), {
-    style: 'unit',
-    unit: perSecond ? `${SIZE_UNITS[unit]}-per-second` : SIZE_UNITS[unit],
-    unitDisplay: 'short',
-    maximumFractionDigits: unit === 0 || value >= 100 ? 0 : 1,
-  }).format(value);
+  return { value, unit, digits: { maximumFractionDigits: unit === 0 || value >= 100 ? 0 : 1 } };
+}
+
+/** A size as the web UI shows it: steps of 1024 in the extension's language. */
+function fmtBytes(n) {
+  const { value, unit, digits } = figure(n, 1024, SIZE_UNITS.length);
+  const size = new Intl.NumberFormat(currentLanguage(), { style: 'unit', unit: SIZE_UNITS[unit], unitDisplay: 'short', ...digits }).format(value);
+  return unit === 1 ? size.replace(SHORT_K, (k) => k.toUpperCase()) : size;
+}
+
+/** A speed as a size a second, or in bits where the followed look says so (applySpeedUnit). */
+function fmtRate(n) {
+  if (document.documentElement.dataset.speedUnit !== 'bits') return `${fmtBytes(n)}/s`;
+  const { value, unit, digits } = figure(n * 8, 1000, BIT_RATES.length);
+  return `${new Intl.NumberFormat(currentLanguage(), digits).format(value)} ${BIT_RATES[unit]}`;
 }
 
 /**

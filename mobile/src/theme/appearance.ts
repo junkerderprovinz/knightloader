@@ -359,6 +359,8 @@ export interface InstanceAppearance {
   light?: string;
   glyphs?: string;
   layout?: string;
+  /** What speeds are counted in (api/speedUnit.ts). */
+  speedUnit?: string;
   /** The ground tone, empty to follow the accent. */
   tone?: string;
   toneStrength?: string;

@@ -74,6 +74,19 @@ func TestAnUnknownOrMissingLookFallsBackToGlimStonesDefaults(t *testing.T) {
 	}
 }
 
+func TestSpeedsAreCountedInBytesUnlessBitsAreStored(t *testing.T) {
+	for doc, want := range map[string]string{
+		`{}`:                       SpeedBytes,
+		`{"speedUnit":"bytes"}`:    SpeedBytes,
+		`{"speedUnit":"bits"}`:     SpeedBits,
+		`{"speedUnit":"furlongs"}`: SpeedBytes,
+	} {
+		if got := loadFrom(t, doc).SpeedUnit; got != want {
+			t.Errorf("%s loads as %q, want %q", doc, got, want)
+		}
+	}
+}
+
 func TestAStoredGroundToneAndStrengthAreKept(t *testing.T) {
 	s := loadFrom(t, `{"tone":"#3DDBD9","toneStrength":"strong"}`)
 	if s.Tone != "#3DDBD9" || s.ToneStrength != ToneStrong {

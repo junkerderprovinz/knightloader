@@ -67,8 +67,8 @@ func rescaleSizes(raw []byte, n Settings) (Settings, bool) {
 	return n, true
 }
 
-// stepped converts a figure a field showed in kB, MB or GB, the largest that
-// made at least one, or in kB below that.
+// stepped converts a figure a field showed in KB, MB or GB, the largest that
+// made at least one, or in KB below that.
 func stepped(n int64) int64 {
 	k := 1
 	for k < 3 && float64(n) >= math.Pow(1000, float64(k+1)) {
@@ -95,7 +95,7 @@ func shownIn(n int64, k int) int64 {
 }
 
 // rescaleRules converts the sizes in the file size conditions. The rule editor
-// showed them in kB, MB or GB from a kilobyte on and as bytes below one.
+// showed them in KB, MB or GB from a kilobyte on and as bytes below one.
 func rescaleRules(set rules.Set) rules.Set {
 	set.Rules = append(set.Rules[:0:0], set.Rules...)
 	for i, r := range set.Rules {

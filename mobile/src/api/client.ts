@@ -544,8 +544,9 @@ export function captchaErrorText(t: (key: TranslationKey) => string, e: unknown)
 
 /**
  * fetchAppearance reads the accent, the shape, the light, the glyph style, the
- * layout, the ground tone and the rainbow state an instance is configured
- * with, so the app shows the same product as that instance's own web UI.
+ * layout, the unit for speeds, the ground tone and the rainbow state an
+ * instance is configured with, so the app shows the same product as that
+ * instance's own web UI.
  *
  * It reads GET /api/appearance rather than picking the fields out of
  * /api/settings, which would hand a sibling every download path and connection
@@ -613,6 +614,7 @@ function appearanceOf(s: Record<string, unknown>): InstanceAppearance {
     light: text(s.light),
     glyphs: text(s.glyphs),
     layout: text(s.layout),
+    speedUnit: text(s.speedUnit),
     tone: text(s.tone),
     toneStrength: text(s.toneStrength),
     rainbow: !!s.rainbow,

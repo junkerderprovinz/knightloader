@@ -16,7 +16,7 @@ const (
 	GB int64 = 1 << 30
 )
 
-var units = [...]string{"byte", "kB", "MB", "GB", "TB"}
+var units = [...]string{"byte", "KB", "MB", "GB", "TB"}
 
 // Text is n in the largest unit that keeps it at one or more: a decimal below
 // a hundred, none from there on or for whole bytes.

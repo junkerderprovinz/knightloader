@@ -47,6 +47,12 @@ const (
 	LayoutFlat  = "flat"
 )
 
+// What a speed is counted in: MB/s or Mbit/s.
+const (
+	SpeedBytes = "bytes"
+	SpeedBits  = "bits"
+)
+
 // How far the stone leans toward the ground tone: neutral leaves it grey, soft
 // is the lean it always had, and strong triples it.
 const (
@@ -174,6 +180,9 @@ func sanitizeAppearance(n Settings) Settings {
 	}
 	if n.Layout != LayoutFlat {
 		n.Layout = LayoutCards
+	}
+	if n.SpeedUnit != SpeedBits {
+		n.SpeedUnit = SpeedBytes
 	}
 	n.ButtonLabels = labelMode(n.ButtonLabels)
 	n.SidebarLabels = labelMode(n.SidebarLabels)

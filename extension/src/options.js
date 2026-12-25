@@ -1300,6 +1300,7 @@ async function applyStoredLook() {
   applyLight(next.light);
   applyGlyphs(next.glyphs);
   applyLayout(next.layout);
+  applySpeedUnit(next.speedUnit);
   wipeColours();
   applyAccent(next.accent);
   applyRainbow(next.rainbow);

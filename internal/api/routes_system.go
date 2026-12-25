@@ -16,7 +16,7 @@ import (
 // from, so a field cannot be readable without being writable or the other way
 // round.
 var appearanceFields = []string{
-	"shape", "accent", "tone", "toneStrength", "theme", "light", "glyphs", "layout", "rainbow", "rainbowReactive", "rainbowRotate", "rainbowSeed", "rainbowPalette",
+	"shape", "accent", "tone", "toneStrength", "theme", "light", "glyphs", "layout", "speedUnit", "rainbow", "rainbowReactive", "rainbowRotate", "rainbowSeed", "rainbowPalette",
 	"torrentCard", "finishedCard",
 }
 
@@ -30,6 +30,7 @@ func appearanceOf(s settings.Settings) map[string]any {
 		"light":           s.Light,
 		"glyphs":          s.Glyphs,
 		"layout":          s.Layout,
+		"speedUnit":       s.SpeedUnit,
 		"rainbow":         s.Rainbow,
 		"rainbowReactive": s.RainbowReactive,
 		"rainbowRotate":   s.RainbowRotate,
@@ -60,7 +61,7 @@ func registerSystem(reg *Registry, a *app.App) {
 	// a relay sibling) never needs /api/settings, which stays off the relay
 	// allowlist.
 	reg.Add(http.MethodGet, "/api/appearance",
-		"the instance's own accent, ground tone, corner shape, theme, light, glyph style, layout, rainbow settings and which cards its download list is split into - what a client needs to match its look, and nothing else",
+		"the instance's own accent, ground tone, corner shape, theme, light, glyph style, layout, speed unit, rainbow settings and which cards its download list is split into - what a client needs to match its look, and nothing else",
 		func(w http.ResponseWriter, r *http.Request) {
 			writeJSON(w, appearanceOf(a.Settings.Get()))
 		})

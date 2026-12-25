@@ -2,6 +2,7 @@ import { fetchQueue, request } from './client';
 import type { ServerConnection } from './types';
 import { ltr } from '../i18n/bidi';
 import { rateText, sizeText } from './sizeText';
+import { speedUnit } from './speedUnit';
 
 /**
  * What one instance is doing, in the figures the whole family shows. The
@@ -92,5 +93,5 @@ export function aggregate(all: (InstanceStats | null)[]): InstanceStats & {
  */
 export const fmtBytes = (n: number): string => ltr(sizeText(n));
 
-/** A transfer rate, one token with its unit for the same reason. */
-export const fmtSpeed = (n: number): string => ltr(rateText(n));
+/** A transfer rate in the unit the instance shows, one token with its unit for the same reason. */
+export const fmtSpeed = (n: number): string => ltr(rateText(n, speedUnit()));

@@ -527,13 +527,13 @@ function loadBackground(chrome) {
   // Both read a size as GlimStone's formatFileSize does, in steps of 1024: the
   // menu here and the instance card through shared.js, which video.js is
   // injected without.
-  const card = vm.createContext({ currentLanguage: () => 'en' });
+  const card = vm.createContext({ currentLanguage: () => 'en', document: { documentElement: { dataset: {} } } });
   vm.runInContext(read('src', 'shared.js'), card, { filename: 'shared.js' });
   for (const [bytes, lang, want] of [
     [412 * 1024 ** 2, 'en', '412 MB'],
     [3.4 * 1024 ** 2, 'en', '3.4 MB'],
     [1.2 * 1024 ** 3, 'de', '1,2 GB'],
-    [20000, 'en', '19.5 kB'],
+    [20000, 'en', '19.5 KB'],
     [4e12, 'en', '3.6 TB'],
     [512, 'en', '512 byte'],
   ]) {
@@ -542,6 +542,19 @@ function loadBackground(chrome) {
     vm.runInContext(`currentLanguage = () => '${lang}'`, card);
     const shown = vm.runInContext(`fmtBytes(${bytes})`, card).replace(/ /g, ' ');
     if (shown !== want) fail(`${bytes} bytes read ${shown} on the instance card in ${lang}, want ${want}`);
+  }
+
+  // A speed is that size a second, or in bits, in steps of 1000, where the
+  // instance whose look the extension follows shows it so.
+  vm.runInContext(`currentLanguage = () => 'de'`, card);
+  for (const [unit, bytes, want] of [
+    ['bytes', 2_458, '2,4 KB/s'],
+    ['bits', 1_250_000, '10 Mbit/s'],
+    ['bits', 1_000, '8 Kbit/s'],
+  ]) {
+    vm.runInContext(`document.documentElement.dataset.speedUnit = '${unit}'`, card);
+    const shown = vm.runInContext(`fmtRate(${bytes})`, card).replace(/ /g, ' ');
+    if (shown !== want) fail(`${bytes} bytes a second read ${shown} in ${unit}, want ${want}`);
   }
 
   // The defaults start the menu as they are: Best stays Best, a quality the

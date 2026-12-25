@@ -342,6 +342,8 @@ type Settings struct {
 	Light  string `json:"light"`
 	Glyphs string `json:"glyphs"`
 	Layout string `json:"layout"`
+	// SpeedUnit is what speeds are counted in, SpeedBytes or SpeedBits.
+	SpeedUnit string `json:"speedUnit"`
 	// Tone is the colour the stone leans toward, as #rrggbb, and empty to
 	// follow the accent. ToneStrength is how far it leans, one of the Tone*
 	// words.
@@ -868,6 +870,7 @@ func Defaults() Settings {
 		Light:          LightEdge,
 		Glyphs:         GlyphsFilled,
 		Layout:         LayoutCards,
+		SpeedUnit:      SpeedBytes,
 		ButtonLabels:   LabelsBoth,
 		SidebarLabels:  LabelsBoth,
 		TabLabels:      LabelsBoth,

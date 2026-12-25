@@ -29,6 +29,8 @@ const appearance = compile(theme('appearance.ts'), {
   './contrast': compile(theme('contrast.ts'), {}),
 });
 
+const speedUnits = [];
+
 function start(stored = {}) {
   const store = new Map(Object.entries(stored));
   const AsyncStorage = {
@@ -43,6 +45,7 @@ function start(stored = {}) {
     './accentSource': accentSource,
     './discoLoop': discoLoop,
     './MotionContext': { useMotion: () => ({ chosen: 'subtle', reduced: false }) },
+    '../api/speedUnit': { takeSpeedUnit: (unit) => void speedUnits.push(unit) },
     './systemAccent': { useSystemTones: () => undefined, watchSystemAccent: () => () => {} },
     './tokens': { TYPE: {}, cornersFor: () => ({}), glyphFor: () => '', inkFor: () => '', paletteFor: (look) => ({ look }) },
   });
@@ -61,6 +64,10 @@ const glowing = { light: 'glow', glyphs: 'line', layout: 'flat' };
   now().setInstanceAppearance(glowing);
   await view.settle();
   expect('while following, the instance look shows', look(), ['glow', 'line', 'flat']);
+  now().setInstanceAppearance({ ...glowing, speedUnit: 'bits' });
+  now().setInstanceAppearance(undefined);
+  await view.settle();
+  expect('the unit for speeds is the instance\'s, and stays while it cannot be reached', speedUnits, [undefined, 'bits']);
   now().setInstanceAppearance({ light: 'neon', glyphs: 'bold', layout: 'grid' });
   await view.settle();
   expect('an instance value nobody offers draws the default', look(), ['edge', 'filled', 'cards']);

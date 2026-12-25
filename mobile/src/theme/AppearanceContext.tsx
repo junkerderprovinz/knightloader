@@ -29,6 +29,7 @@ import {
   type Shape,
   type ToneStrength,
 } from './appearance';
+import { takeSpeedUnit } from '../api/speedUnit';
 import { SYSTEM_ACCENT, resolveAccent } from './accentSource';
 import { buildLoop } from './discoLoop';
 import { useMotion } from './MotionContext';
@@ -311,6 +312,11 @@ export function AppearanceProvider({ children }: { children: ReactNode }) {
       });
   }, []);
 
+  const setInstanceAppearance = useCallback((a: InstanceAppearance | undefined) => {
+    if (a) takeSpeedUnit(a.speedUnit);
+    setInstance(a);
+  }, []);
+
   const setOled = useCallback((on: boolean) => {
     setOledState(on);
     void AsyncStorage.setItem(OLED_KEY, on ? 'on' : 'off').catch(() => {});
@@ -511,7 +517,7 @@ export function AppearanceProvider({ children }: { children: ReactNode }) {
           theme: override.theme,
         });
       },
-      setInstanceAppearance: setInstance,
+      setInstanceAppearance,
       filedLook: { look: { ...override }, shelf: shelf && { ...shelf }, disco, oled },
       // Read through the same sanitiser as the stored look, since a backup is
       // a file anybody can edit.
@@ -522,7 +528,7 @@ export function AppearanceProvider({ children }: { children: ReactNode }) {
         setOled(filed.oled);
       },
     };
-  }, [override, shelf, instance, system, persist, shelve, rainbow, walking, walk, steps, loop, disco, setDisco, oled, setOled, tones]);
+  }, [override, shelf, instance, system, persist, shelve, rainbow, walking, walk, steps, loop, disco, setDisco, oled, setOled, tones, setInstanceAppearance]);
 
   return <AppearanceCtx.Provider value={value}>{children}</AppearanceCtx.Provider>;
 }

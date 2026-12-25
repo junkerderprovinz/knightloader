@@ -10,7 +10,7 @@ func TestTextReadsAsGlimStoneWritesAnEnglishPage(t *testing.T) {
 		{0, "0 byte"},
 		{512, "512 byte"},
 		{1000, "1,000 byte"},
-		{2_458, "2.4 kB"},
+		{2_458, "2.4 KB"},
 		{16_043_213, "15.3 MB"},
 		{3 << 30, "3 GB"},
 		{2456 * MB / 10, "246 MB"},

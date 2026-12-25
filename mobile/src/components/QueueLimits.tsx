@@ -9,7 +9,8 @@ import { TYPE } from '../theme/tokens';
 import { FieldRows } from './FieldRows';
 import { GlimButton } from './glim';
 import IconBadge, { Cross, Save } from './IconBadge';
-import { RATE_UNITS, amountIn, bytesOf, countOf, fitsAmount, fitsCount, stepCount, unitFor, type RateUnit } from './limitForm';
+import { speedUnit } from '../api/speedUnit';
+import { amountIn, bytesOf, countOf, fitsAmount, fitsCount, rateUnits, stepCount, unitFor, type RateUnit } from './limitForm';
 import { NumberField } from './NumberField';
 import { Sheet } from './Sheet';
 import { Text } from './Text';
@@ -37,7 +38,8 @@ export function QueueLimits({
   const { t } = useT();
   const { c } = useAppearance();
   const [stored, setStored] = useState<Limits | null>(null);
-  const [unit, setUnit] = useState<RateUnit>(RATE_UNITS[1]);
+  const units = rateUnits(speedUnit());
+  const [unit, setUnit] = useState<RateUnit>(units[0]);
   const [speedText, setSpeedText] = useState('');
   const [countText, setCountText] = useState('');
   const [error, setError] = useState('');
@@ -51,7 +53,7 @@ export function QueueLimits({
     fetchLimits(conn).then(
       (l) => {
         if (!alive) return;
-        const u = unitFor(l.speedLimit);
+        const u = unitFor(l.speedLimit, speedUnit());
         setStored(l);
         setUnit(u);
         setSpeedText(amountIn(l.speedLimit, u));
@@ -69,7 +71,7 @@ export function QueueLimits({
 
   // Switching the unit keeps the amount the field shows, the way a unit typed
   // after the digits does on the web, so "2" in KB/s becomes 2 MB/s.
-  const pickUnit = (label: RateUnit['label']) => setUnit(RATE_UNITS.find((u) => u.label === label) ?? RATE_UNITS[1]);
+  const pickUnit = (label: RateUnit['label']) => setUnit((shown) => units.find((u) => u.label === label) ?? shown);
 
   const step = (by: 1 | -1) => setCountText(String(stepCount(count ?? stored?.maxConcurrent ?? 1, by)));
 
@@ -121,7 +123,7 @@ export function QueueLimits({
                   fits={fitsAmount}
                   label={t('settings.globalSpeedLimit')}
                   unit={unit.label}
-                  units={RATE_UNITS.map((u) => u.label)}
+                  units={units.length > 1 ? units.map((u) => u.label) : undefined}
                   onUnit={pickUnit}
                   decimal
                 />

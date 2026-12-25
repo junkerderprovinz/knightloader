@@ -277,12 +277,13 @@ function videoSize(bytes, lang) {
     value /= 1024;
     unit++;
   }
-  return new Intl.NumberFormat(lang, {
+  const size = new Intl.NumberFormat(lang, {
     style: 'unit',
     unit: VIDEO_SIZE_UNITS[unit],
     unitDisplay: 'short',
     maximumFractionDigits: unit === 0 || value >= 100 ? 0 : 1,
   }).format(value);
+  return unit === 1 ? size.replace(/(^|\P{L})[kк](?=\p{L}(?!\p{L}))/u, (k) => k.toUpperCase()) : size;
 }
 
 /** Whether a video offers a part. One the instance could not say about

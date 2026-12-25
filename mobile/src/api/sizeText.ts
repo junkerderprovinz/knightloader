@@ -8,15 +8,27 @@ const UNITS = ['byte', 'KB', 'MB', 'GB', 'TB'];
 
 /** sizeText is a byte count in the largest unit that keeps it at one or more. */
 export function sizeText(n: number): string {
+  return figure(n, 1024, UNITS);
+}
+
+function figure(n: number, step: number, units: string[]): string {
   let unit = 0;
   let value = Number.isFinite(n) && n > 0 ? n : 0;
-  while (value >= 1024 && unit < UNITS.length - 1) {
-    value /= 1024;
+  while (value >= step && unit < units.length - 1) {
+    value /= step;
     unit++;
   }
   const digits = unit === 0 || value >= 100 ? 0 : 1;
-  return `${Number(value.toFixed(digits))} ${UNITS[unit]}`;
+  return `${Number(value.toFixed(digits))} ${units[unit]}`;
 }
 
-/** rateText is a transfer rate, a size a second. */
-export const rateText = (n: number): string => `${sizeText(n)}/s`;
+/** What a speed is counted in, the instance's setting: MB/s or Mbit/s. */
+export type SpeedUnit = 'bytes' | 'bits';
+
+const BIT_RATES = ['bit/s', 'Kbit/s', 'Mbit/s', 'Gbit/s'];
+
+/** rateText is a transfer rate from bytes a second: a size a second, or bits in steps of 1000. */
+export function rateText(n: number, unit: SpeedUnit = 'bytes'): string {
+  if (unit === 'bytes') return `${sizeText(n)}/s`;
+  return figure(n * 8, 1000, BIT_RATES);
+}
