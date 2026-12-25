@@ -28,8 +28,11 @@ vi.mock('../../lib/api', async (actual) => ({
 
 let root: Root;
 let host: HTMLDivElement;
+let phone: boolean;
 
 beforeEach(() => {
+  phone = false;
+  vi.stubGlobal('matchMedia', () => ({ matches: phone, addEventListener() {}, removeEventListener() {} }));
   host = document.createElement('div');
   document.body.append(host);
   root = createRoot(host);
@@ -38,6 +41,7 @@ beforeEach(() => {
 afterEach(() => {
   act(() => root.unmount());
   host.remove();
+  vi.unstubAllGlobals();
 });
 
 async function mount(categories: Category[], extractTo = '') {
@@ -105,5 +109,20 @@ describe('two categories', () => {
       { id: '', name: 'Mix ½' },
     ]);
     expect(document.body.textContent).toContain('There is already a category with this name.');
+  });
+});
+
+describe('a row of the category list', () => {
+  const remove = () => host.querySelector<HTMLButtonElement>('button[aria-label="Remove"]');
+
+  it('keeps its buttons on one line on a phone by showing their glyphs alone', async () => {
+    await mount([{ id: 'films', name: 'Films' }]);
+    expect(remove()?.textContent).toBe('Remove');
+
+    act(() => root.unmount());
+    root = createRoot(host);
+    phone = true;
+    await mount([{ id: 'films', name: 'Films' }]);
+    expect(remove()?.textContent).toBe('');
   });
 });

@@ -35,6 +35,7 @@ import {
   IconTrash,
 } from '../../lib/icons';
 import { useT } from '../../lib/i18n';
+import { usePhoneLayout } from '../../lib/phoneLayout';
 import { useDraft, useFieldError } from './context';
 import { SettingRow, ListEntry } from './controls';
 import { ModuleCard } from './ModuleToggle';
@@ -569,6 +570,7 @@ function RequestRow({
   onRemove: () => void;
 }) {
   const { t } = useT();
+  const compact = usePhoneLayout();
   const urlRefused = useRefusal(`requests.${index}.url`);
   const step = t('settings.reconnect.requestStep', { n: index + 1 });
   return (
@@ -578,7 +580,7 @@ function RequestRow({
         // `labelled`, so the actions follow the Beschriftung setting.
         <>
           <IconBadge
-            labelled
+            labelled={!compact}
             icon={<IconMoveUp width={16} height={16} />}
             hue={index}
             title={t('settings.reconnect.requestUp')}
@@ -587,7 +589,7 @@ function RequestRow({
             onClick={() => onMove(-1)}
           />
           <IconBadge
-            labelled
+            labelled={!compact}
             icon={<IconMoveDown width={16} height={16} />}
             hue={index}
             title={t('settings.reconnect.requestDown')}
@@ -596,7 +598,7 @@ function RequestRow({
             onClick={() => onMove(1)}
           />
           <IconBadge
-            labelled
+            labelled={!compact}
             icon={<IconTrash width={16} height={16} />}
             hue={index}
             title={t('settings.reconnect.requestRemove')}

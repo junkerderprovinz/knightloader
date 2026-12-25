@@ -25,6 +25,7 @@ import { RateInput } from '../../components/RateInput';
 import { fmtSpeed } from '../../lib/format';
 import { IconAdd, IconMoveDown, IconMoveUp, IconTrash } from '../../lib/icons';
 import { useT, type TranslationKey } from '../../lib/i18n';
+import { usePhoneLayout } from '../../lib/phoneLayout';
 import { COLLISION_LABEL } from './Archives';
 import { AfterDownloadRow } from './AfterDownload';
 import { useDraft, useFieldError } from './context';
@@ -413,6 +414,7 @@ function CategoryRow({
   onRemove: () => void;
 }) {
   const { t } = useT();
+  const compact = usePhoneLayout();
 
   const name = cat.name?.trim() ?? '';
   const derived = keyOf(cat);
@@ -481,7 +483,7 @@ function CategoryRow({
             and summary truncate instead. */}
         <div className="ms-auto flex min-w-0 flex-wrap items-center justify-end gap-1.5">
           <IconBadge
-            labelled
+            labelled={!compact}
             icon={<IconMoveUp width={16} height={16} />}
             hue={index}
             title={t('settings.rules.moveUp')}
@@ -490,7 +492,7 @@ function CategoryRow({
             onClick={() => onMove(-1)}
           />
           <IconBadge
-            labelled
+            labelled={!compact}
             icon={<IconMoveDown width={16} height={16} />}
             hue={index}
             title={t('settings.rules.moveDown')}
@@ -499,7 +501,7 @@ function CategoryRow({
             onClick={() => onMove(1)}
           />
           <IconBadge
-            labelled
+            labelled={!compact}
             icon={<IconTrash width={16} height={16} />}
             hue={index}
             title={t('settings.categories.remove')}

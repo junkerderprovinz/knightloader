@@ -1831,7 +1831,7 @@ export function ToggleRow({
           data-glim-label for the reason Caption carries it: a ToggleRow draws
           its caption inline, so without this the settings search could find
           every switch but never scroll to it. */}
-      <span data-glim-label={label} className="pointer-events-auto min-w-0 text-sm text-stone-text">
+      <span data-glim-label={label} className="pointer-events-auto min-w-0 flex-1 text-sm text-stone-text">
         <RowLabel label={label} hint={hint} dim={disabled || resting} />
       </span>
       <span className={`flex ${disabled ? 'opacity-40' : ''}`}>

@@ -31,6 +31,7 @@ import { fetchOptions } from '../../lib/api';
 import { RateInput } from '../../components/RateInput';
 import { fmtSpeed } from '../../lib/format';
 import { useT, type TranslationKey } from '../../lib/i18n';
+import { usePhoneLayout } from '../../lib/phoneLayout';
 import { fetchSpeedDay } from '../../lib/speedHistory';
 import { useResource } from '../../lib/useResource';
 import { useToast } from '../../lib/toast';
@@ -674,6 +675,7 @@ function EntryRow({
   locale: string;
 }) {
   const { t } = useT();
+  const compact = usePhoneLayout();
   const { entry } = row;
   const labels = useMemo(() => shortWeekdayLabels(locale), [locale]);
 
@@ -734,7 +736,7 @@ function EntryRow({
             line of their own they wrap too, rather than run out of the card. */}
         <div className="ms-auto flex min-w-0 flex-wrap items-center justify-end gap-1.5">
           <IconBadge
-            labelled
+            labelled={!compact}
             icon={<IconPencil width={16} height={16} />}
             hue={index}
             title={t('settings.schedule.edit')}
@@ -742,7 +744,7 @@ function EntryRow({
             onClick={onToggle}
           />
           <IconBadge
-            labelled
+            labelled={!compact}
             icon={<IconMoveUp width={16} height={16} />}
             hue={index}
             title={t('settings.schedule.moveUp')}
@@ -751,7 +753,7 @@ function EntryRow({
             onClick={() => onMove(-1)}
           />
           <IconBadge
-            labelled
+            labelled={!compact}
             icon={<IconMoveDown width={16} height={16} />}
             hue={index}
             title={t('settings.schedule.moveDown')}
@@ -760,7 +762,7 @@ function EntryRow({
             onClick={() => onMove(1)}
           />
           <IconBadge
-            labelled
+            labelled={!compact}
             icon={<IconTrash width={16} height={16} />}
             hue={index}
             title={t('settings.schedule.remove')}

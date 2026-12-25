@@ -43,6 +43,7 @@ import {
 import type { Category as Drawer } from '../../lib/api';
 import { rejectionReason } from '../../lib/rejectionReason';
 import { useT, type TranslationKey } from '../../lib/i18n';
+import { usePhoneLayout } from '../../lib/phoneLayout';
 import { CategoriesCard } from './Categories';
 import { useDraft } from './context';
 import { NeutralSwitch, RowRefusal, SettingRow, Sheet, ListEntry } from './controls';
@@ -556,6 +557,7 @@ function RuleRow({
   onRemove: () => void;
 }) {
   const { t } = useT();
+  const compact = usePhoneLayout();
   const broken = problems.length > 0;
   const name = rule.name?.trim() || t('settings.rules.unnamed', { n: index + 1 });
 
@@ -603,7 +605,7 @@ function RuleRow({
             and summary truncate instead. */}
         <div className="ms-auto flex min-w-0 flex-wrap items-center justify-end gap-1.5">
           <IconBadge
-            labelled
+            labelled={!compact}
             icon={<IconMoveUp width={16} height={16} />}
             hue={index}
             title={t('settings.rules.moveUp')}
@@ -612,7 +614,7 @@ function RuleRow({
             onClick={() => onMove(-1)}
           />
           <IconBadge
-            labelled
+            labelled={!compact}
             icon={<IconMoveDown width={16} height={16} />}
             hue={index}
             title={t('settings.rules.moveDown')}
@@ -621,7 +623,7 @@ function RuleRow({
             onClick={() => onMove(1)}
           />
           <IconBadge
-            labelled
+            labelled={!compact}
             icon={<IconCopy width={16} height={16} />}
             hue={index}
             title={t('settings.rules.duplicate')}
@@ -629,7 +631,7 @@ function RuleRow({
             onClick={onDuplicate}
           />
           <IconBadge
-            labelled
+            labelled={!compact}
             icon={<IconTrash width={16} height={16} />}
             hue={index}
             title={t('settings.rules.remove')}

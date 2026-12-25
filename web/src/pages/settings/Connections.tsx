@@ -18,6 +18,7 @@ import { IconAdd, IconClose, IconImport, IconMoveDown, IconMoveUp, IconNetwork, 
 import { useToast } from '../../lib/toast';
 import { fmtUnit } from '../../lib/format';
 import { useT } from '../../lib/i18n';
+import { usePhoneLayout } from '../../lib/phoneLayout';
 import { useResource } from '../../lib/useResource';
 import { useTasks } from '../../lib/useTasks';
 import { useDraft, useFeatures } from './context';
@@ -310,6 +311,7 @@ function ConnectionRow({
   onRemove: () => void;
 }) {
   const { t } = useT();
+  const compact = usePhoneLayout();
   const inert = row.type === 'none' || row.type === 'direct';
 
   return (
@@ -348,7 +350,7 @@ function ConnectionRow({
             truncates instead. */}
         <div className="ms-auto flex min-w-0 flex-wrap items-center justify-end gap-1.5">
           <IconBadge
-            labelled
+            labelled={!compact}
             icon={<IconMoveUp width={16} height={16} />}
             hue={index}
             title={t('settings.connections.moveUp')}
@@ -357,7 +359,7 @@ function ConnectionRow({
             onClick={() => onMove(-1)}
           />
           <IconBadge
-            labelled
+            labelled={!compact}
             icon={<IconMoveDown width={16} height={16} />}
             hue={index}
             title={t('settings.connections.moveDown')}
@@ -366,7 +368,7 @@ function ConnectionRow({
             onClick={() => onMove(1)}
           />
           <IconBadge
-            labelled
+            labelled={!compact}
             icon={<IconTrash width={16} height={16} />}
             hue={index}
             title={t('settings.connections.remove')}
