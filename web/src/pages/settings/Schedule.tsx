@@ -29,7 +29,7 @@ import {
 } from '../../lib/icons';
 import { fetchOptions } from '../../lib/api';
 import { RateInput } from '../../components/RateInput';
-import { fmtRateValue, splitRate } from '../../lib/format';
+import { fmtSpeed } from '../../lib/format';
 import { useT, type TranslationKey } from '../../lib/i18n';
 import { fetchSpeedDay } from '../../lib/speedHistory';
 import { useResource } from '../../lib/useResource';
@@ -242,11 +242,6 @@ function fmtWhen(d: Date, locale: string): string {
 
 function fmtClock(d: Date, locale: string): string {
   return new Intl.DateTimeFormat(locale || undefined, { hour: '2-digit', minute: '2-digit' }).format(d);
-}
-
-function fmtRate(bytesPerSecond: number): string {
-  const { value, unit } = splitRate(bytesPerSecond);
-  return `${fmtRateValue(value)} ${unit}`;
 }
 
 let keyCounter = 0;
@@ -598,7 +593,7 @@ function StateBanner({
     : state.paused
       ? t('settings.schedule.stateNow.paused')
       : state.limit > 0
-        ? t('settings.schedule.stateNow.limited', { rate: fmtRate(state.limit) })
+        ? t('settings.schedule.stateNow.limited', { rate: fmtSpeed(state.limit) })
         : t('settings.schedule.stateNow.running');
   const changeText = next
     ? t('settings.schedule.nextChange', { when: fmtWhen(new Date(next), locale) })

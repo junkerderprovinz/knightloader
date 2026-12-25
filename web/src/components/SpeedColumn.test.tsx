@@ -57,7 +57,7 @@ const uploadRate = (out: HTMLElement) => out.querySelector('[data-new="seed-rate
 
 it('shows what a seeding torrent uploads, with no glyph in front', () => {
   const out = cell(torrent({ seeding: true, uploadSpeed: 2048 }));
-  expect(uploadRate(out)?.textContent).toBe('2 kB/s');
+  expect(uploadRate(out)?.textContent).toBe('2 KB/s');
   expect(out.querySelector('svg')).toBeNull();
 });
 
@@ -73,7 +73,7 @@ it('shows nothing for a finished torrent that no longer seeds', () => {
 
 it('keeps the download speed for a torrent still downloading', () => {
   const out = cell(torrent({ status: 'running', loaded: 10, speed: 4096, uploadSpeed: 2048 }));
-  expect(out.textContent).toContain('4 kB/s');
+  expect(out.textContent).toContain('4 KB/s');
   expect(uploadRate(out)).toBeNull();
 });
 
@@ -82,7 +82,7 @@ it('sums the uploads of a package that only seeds', () => {
     torrent({ id: 'a', seeding: true, uploadSpeed: 1024 }),
     torrent({ id: 'b', seeding: true, uploadSpeed: 1024 }),
   ]);
-  expect(uploadRate(out)?.textContent).toBe('2 kB/s');
+  expect(uploadRate(out)?.textContent).toBe('2 KB/s');
 });
 
 it('sorts seeding rows by their upload', () => {

@@ -61,7 +61,7 @@ vi.mock('../components/DiskSpaceTile', () => ({ DiskSpaceTile: () => <div>disk c
 vi.mock('../components/TorrentCard', () => ({ TorrentCard: () => null }));
 vi.mock('../lib/useTransferFlow', () => ({ useTransferFlow: vi.fn(() => ({})) }));
 vi.mock('../components/pictures/TransferFlow', () => ({ TransferFlow: () => <div>flow picture</div> }));
-vi.mock('../components/InstanceCard', () => ({ InstanceRow: ({ name }: { name: string }) => <div>{name}</div> }));
+vi.mock('../components/InstancesSummary', () => ({ InstancesSummary: () => <div>instances summary</div> }));
 vi.mock('../components/EventBell', () => ({ EventBell: () => null }));
 vi.mock('../components/CaptchaModal', () => ({ showCaptcha: vi.fn() }));
 
@@ -194,7 +194,7 @@ describe('the head of the overview', () => {
     await render();
     expect(heading()).toBe('All is well');
     expect(detail()).toContain('1 download is running');
-    expect(detail()).toContain('kB/s');
+    expect(detail()).toContain('KB/s');
     expect(detail()).toContain('1min left');
     expect(detail()).toContain('1 in the queue');
     expect(summaryTone()).toBe('ok');

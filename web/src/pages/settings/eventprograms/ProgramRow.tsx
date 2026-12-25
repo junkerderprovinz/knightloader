@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Field, FieldGroup, IconBadge, NumberInput, TextArea, TextInput, ToggleRow } from '../../../components/ui';
+import { Field, FieldGroup, IconBadge, LabelBadge, NumberInput, TextArea, TextInput, ToggleRow } from '../../../components/ui';
 import type { IdleCommandSpec } from '../../../lib/api';
 import {
   DEFAULT_PARALLEL,
@@ -95,11 +95,7 @@ export function ProgramRow({
             </span>
           </span>
           {/* Only the off state is marked. */}
-          {!row.enabled && (
-            <span className="hidden shrink-0 text-meta uppercase tracking-wider text-stone-textMuted sm:block">
-              {t('settings.modules.off')}
-            </span>
-          )}
+          {!row.enabled && <LabelBadge label={t('settings.modules.off')} />}
         </button>
         <IconBadge
           // A lone glyph takes half its 32px badge.

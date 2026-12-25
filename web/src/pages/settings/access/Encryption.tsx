@@ -40,14 +40,17 @@ interface KeyCard {
 export function Encryption({ appKey, onKey, notify, hueIndex, signedOff = false }: KeyCard & { signedOff?: boolean }) {
   const { t, lang } = useT();
 
-  async function newCodes() {
+  async function newCodes(password?: string) {
     try {
-      const codes = await newRecoveryCodes();
+      const codes = await newRecoveryCodes(password);
       onKey({ ...appKey, codes: codes.length });
       return codes;
     } catch (e) {
+      const code = e instanceof ApiError ? e.code : undefined;
       // The password question was closed.
-      if (e instanceof ApiError && e.code === 'signInAgain') return null;
+      if (code === 'signInAgain') return null;
+      if (code === 'passwordWrong') return 'wrongPassword' as const;
+      if (code === 'throttled') return 'throttled' as const;
       throw new Error(t('signin.failed'));
     }
   }

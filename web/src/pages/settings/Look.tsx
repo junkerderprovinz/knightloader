@@ -4,6 +4,7 @@ import { componentText } from '@glimstone/core/componentTexts';
 import { AccentChoice } from '@glimstone/react/AccentChoice';
 import { ColorChoice } from '@glimstone/react/ColorChoice';
 import { LanguagePicker } from '@glimstone/react/LanguagePicker';
+import { SpeedUnitChoice } from '@glimstone/react/SpeedUnitChoice';
 import { RegionPicker } from '@glimstone/react/RegionPicker';
 import { ToneChoice } from '@glimstone/react/ToneChoice';
 import {
@@ -84,6 +85,7 @@ import { isDesktop } from '../../lib/desktop';
 import { LABEL_AXES, LABEL_MODES, LABEL_SETTING, asLabelMode, setLabelMode, useLabelMode, type LabelAxis, type LabelMode } from '../../lib/labelModes';
 import { useT, type TranslationKey } from '../../lib/i18n';
 import { ROW_HEIGHTS, setRowHeight, useRowHeight, type RowHeight } from '../../lib/rowHeight';
+import { asSpeedUnit } from '../../lib/speedUnit';
 import { LIST_SHADES, setListShade, useListShade, type ListShade } from '../../lib/listShade';
 import { useResource } from '../../lib/useResource';
 import {
@@ -510,6 +512,13 @@ export function Look({ section = 'general' }: { section?: LookSection } = {}) {
         <SettingRow label={t('lang.label')}>
           <LanguageField />
         </SettingRow>
+        <div data-new="speed-unit">
+          <SpeedUnitChoice
+            value={asSpeedUnit(cfg.speedUnit)}
+            onChange={(speedUnit) => patch({ speedUnit })}
+            text={{ ...componentText(lang).speedUnit, label: t('settings.speedUnit'), info: t('settings.speedUnitHint') }}
+          />
+        </div>
         <div data-new="region">
           <SettingRow label={t('settings.region')} hint={t('settings.regionHint')}>
             <RegionField />

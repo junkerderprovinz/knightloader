@@ -21,7 +21,7 @@ export async function setAppPassword(current: string, password: string): Promise
   return json<AppKey>(await send('PUT', '/password', { current, password }));
 }
 
-/** newRecoveryCodes makes new codes in place of the ones before. */
-export async function newRecoveryCodes(): Promise<string[]> {
-  return (await json<{ codes: string[] }>(await send('POST', '/codes', {}))).codes;
+/** newRecoveryCodes makes new codes in place of the ones before. Without a sign-in to vouch for the reader it takes the password. */
+export async function newRecoveryCodes(password?: string): Promise<string[]> {
+  return (await json<{ codes: string[] }>(await send('POST', '/codes', { password }))).codes;
 }

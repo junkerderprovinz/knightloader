@@ -1,6 +1,7 @@
 // Type-only imports: these types belong to the modules that own their data, so
 // they are named here rather than restated.
 import type { LabelMode } from './labelModes';
+import type { SpeedUnit } from '@glimstone/core/speedUnit';
 import type { EventProgramRow } from './eventprograms';
 import type { Channel } from './eventtargets';
 import type { GlyphStyle, Layout, Light, Shape, ToneStrength } from './appearance';
@@ -794,6 +795,8 @@ export interface Settings {
   light: Light;
   glyphs: GlyphStyle;
   layout: Layout;
+  /** What speeds are counted in, on the phone too (lib/speedUnit.ts). */
+  speedUnit: SpeedUnit;
   /** The ground tone as #rrggbb, empty to follow the accent, and how far the stone leans toward it. */
   tone: string;
   toneStrength: ToneStrength;

@@ -3,6 +3,7 @@
 // that file.
 import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { ConfirmVerb } from '@glimstone/core';
+import { watchButtonRowFit } from '@glimstone/core/buttonRow';
 import { componentText } from '@glimstone/core/componentTexts';
 import { ConfirmButton as GlimConfirmButton } from '@glimstone/react/ConfirmButton';
 import { EmptyState as GlimEmptyState } from '@glimstone/react/EmptyState';
@@ -13,6 +14,7 @@ import { hueVars } from '../lib/appearance';
 import { useLabelMode } from '../lib/labelModes';
 import { useDialogMute, type DialogId } from '../lib/dialogmute';
 import { followExternal } from '../lib/external';
+import { usePhoneLayout } from '../lib/phoneLayout';
 import { useT } from '../lib/i18n';
 import { IconClose, IconExternalLink, IconEye, IconEyeOff, IconFault, IconRetry } from '../lib/icons';
 import { openColorPickerPopover } from '../lib/colorPicker';
@@ -1472,7 +1474,7 @@ export interface FieldUnit {
 /**
  * unitAt is the unit a value reads in, the largest it makes at least one of.
  * `below` asks about the values just under it, which is where a step down
- * lands: from 1 MB/s among the kB/s.
+ * lands: from 1 MB among the KB.
  */
 function unitAt(units: readonly FieldUnit[], value: number, below = false): FieldUnit {
   let found = units[0];
@@ -1495,7 +1497,7 @@ function inUnit(value: number, u: FieldUnit): string {
  * unitNamed is the unit a suffix typed after a number names, compared without
  * case or spaces. A suffix names a unit when either begins with the other, the
  * suffix also read without a binary "i", so a habit from another program still
- * lands: "k", "KiB" and "kb/s" all name kB/s, "m" and "minutes" name min.
+ * lands: "k", "KiB" and "kb" all name KB, "m" and "minutes" name min.
  * Units are tried smallest first.
  */
 function unitNamed(units: readonly FieldUnit[], suffix: string): FieldUnit | undefined {
@@ -1892,42 +1894,16 @@ export function Card({
 }
 
 /**
- * PageHeader opens a page with the one line the navigation cannot carry. The
- * title is not rendered: the sidebar entry for this page is already
- * highlighted and says the same word. It stays in the props because it is the
- * page's accessible name.
+ * PageHeader is the page's accessible name. The sidebar shows the same word on
+ * its highlighted entry, and on a phone the page's head carries it
+ * (PhoneHead.tsx). sr-only takes the heading out of the flow, so it earns no
+ * gap in the page's column.
  */
-export function PageHeader({
-  title,
-  subtitle,
-  right,
-}: {
-  title: string;
-  subtitle?: string;
-  right?: ReactNode;
-}) {
-  // With nothing visible in it the whole header leaves the layout: every page
-  // using it sits in a `flex flex-col gap-6`, where a flex child with no
-  // content still earns its gap. sr-only rather than `hidden`, because the
-  // heading is the page's accessible name, and an absolutely positioned child
-  // is not a flex item.
-  const bare = !subtitle && !right;
-  if (bare) {
-    return (
-      <header className="sr-only">
-        <h1>{title}</h1>
-      </header>
-    );
-  }
-
+export function PageHeader({ title }: { title: string }) {
+  if (usePhoneLayout()) return null;
   return (
-    <header className="flex items-center gap-4">
-      <div className="min-w-0">
-        <h1 className="sr-only">{title}</h1>
-        {subtitle && <p className="text-stone-textSub text-sm">{subtitle}</p>}
-      </div>
-      <span className="flex-1" />
-      {right}
+    <header className="sr-only">
+      <h1>{title}</h1>
     </header>
   );
 }
@@ -1966,7 +1942,11 @@ export function EmptyState({
 
 /** CardFoot holds a card's own buttons, such as Add, at its bottom end (GlimStone, "Page actions"). */
 export function CardFoot({ children }: { children: ReactNode }) {
-  return <div className="glim-empty-foot">{children}</div>;
+  return (
+    <div ref={watchButtonRowFit} className="glim-empty-foot">
+      {children}
+    </div>
+  );
 }
 
 /**
@@ -2376,7 +2356,14 @@ export function Modal({
             button on the right, which only holds if the row reaches the edge.
             The window owns the alignment, so anything that belongs left of the
             pair has to be written before it. */}
-        {footer && <div className="glim-modal-foot flex flex-wrap items-center justify-end gap-3">{footer}</div>}
+        {footer && (
+          <div
+            ref={watchButtonRowFit}
+            className="glim-modal-foot flex flex-wrap items-center justify-end gap-3 data-[row-fit]:gap-2"
+          >
+            {footer}
+          </div>
+        )}
       </div>
     </div>
   );

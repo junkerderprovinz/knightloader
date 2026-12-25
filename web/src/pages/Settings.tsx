@@ -1,5 +1,5 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from 'react';
-import { componentText, settingsNavOrder } from '@glimstone/core';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from 'react';
+import { componentText, settingsNavOrder, settingsNavRow, settingsNavTile } from '@glimstone/core';
 import { useLayout } from '@glimstone/react/engines';
 import { SettingsNav } from '@glimstone/react/SettingsNav';
 import { Navigate, Route, Routes, useLocation, useMatch, useNavigate, useParams } from 'react-router-dom';
@@ -7,11 +7,17 @@ import { type Settings, connectWS, fetchSettings, patchSettings } from '../lib/a
 import { useResource } from '../lib/useResource';
 import { readUIState, useUIState } from '../lib/uistate';
 import { seedLabelModes } from '../lib/labelModes';
+import { asSpeedUnit, setSpeedUnit } from '../lib/speedUnit';
 import { setHidden } from '../lib/sidebarPrefs';
 import { useT } from '../lib/i18n';
+import { IconSignOut } from '../lib/icons';
+import { usePhoneLayout } from '../lib/phoneLayout';
+import { signOut } from '../lib/signin/note';
+import { useSignedIn } from '../lib/signin/useSignedIn';
 import { withBase } from '../lib/basePath';
 import { useStagger, useTabSlide } from '../lib/motion';
 import { useToast } from '../lib/toast';
+import { PhoneHead } from '../components/PhoneHead';
 import { ErrorCard, LoadingCard, PageHeader } from '../components/ui';
 import { PageActionsProvider, PageActionsSlot } from '../components/PageActions';
 import { SettingsProvider, type FeatureAccess, type SettingsDraft } from './settings/context';
@@ -120,6 +126,10 @@ export function SettingsPage() {
     if (draft) seedLabelModes(draft);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [draft?.buttonLabels, draft?.sidebarLabels, draft?.tabLabels]);
+  useEffect(() => {
+    if (draft) setSpeedUnit(asSpeedUnit(draft.speedUnit));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [draft?.speedUnit]);
 
   // The places a mounted control shows refusals at, so a refusal nobody shows
   // is raised as a toast rather than lost.
@@ -503,27 +513,65 @@ export function useShownOrder(pages: FeaturePage[]): string[] {
  * page beside it. With cards the pages stand as tiles in the order the person
  * dragged them into, which the instance keeps for every browser, and without
  * them as a list in their groups. Where the column is too narrow for both,
- * the list and the page take turns, and a page leads back to the list.
+ * the list and the page take turns, and a page leads back to the list, on a
+ * phone from the head, which then names the page.
  */
 function SettingsColumn({ pages, children }: { pages: FeaturePage[]; children: ReactNode }) {
   const { t, lang } = useT();
+  const { tx } = useTx();
   const navigate = useNavigate();
-  const here = useMatch('/settings/:page');
+  const here = useMatch('/settings/:page')?.params.page;
   const [order, setOrder] = useUIState<string[]>('settingsTabOrder', []);
+  const phone = usePhoneLayout();
+  const box = useRef<HTMLDivElement>(null);
+  const pageAlone = useTurns(box) && here !== undefined;
   return (
-    <SettingsNav
-      groups={useNavGroups(pages)}
-      value={here?.params.page ?? null}
-      label={t('settings.title')}
-      backHref={withBase('/settings')}
-      order={order}
-      onReorder={setOrder}
-      text={componentText(lang).settingsNav}
-      onChange={(next) => navigate(next ? pagePath(next) : '/settings')}
-      className="grow pb-4"
-    >
-      {children}
-    </SettingsNav>
+    <div ref={box} className="contents">
+      {pageAlone ? <PhoneHead title={label(tx, 'settings.nav.', here)} back="/settings" /> : <PhoneHead title={t('settings.title')} />}
+      <SettingsNav
+        groups={useNavGroups(pages)}
+        value={here ?? null}
+        label={t('settings.title')}
+        backHref={withBase('/settings')}
+        order={order}
+        onReorder={setOrder}
+        text={componentText(lang).settingsNav}
+        onChange={(next) => navigate(next ? pagePath(next) : '/settings')}
+        className="grow pb-4"
+      >
+        {children}
+      </SettingsNav>
+      {phone && !pageAlone && <SignOutRow rank={pages.length} />}
+    </div>
+  );
+}
+
+/** useTurns reports whether the navigation in `box` is too narrow to stand beside a page. */
+function useTurns(box: RefObject<HTMLDivElement | null>): boolean {
+  const [turns, setTurns] = useState(false);
+  useLayoutEffect(() => {
+    const nav = box.current!.querySelector('.glim-settings')!;
+    const measure = () => setTurns(nav.clientWidth < LIST_AND_PAGE);
+    measure();
+    const seen = new ResizeObserver(measure);
+    seen.observe(nav);
+    return () => seen.disconnect();
+  }, [box]);
+  return turns;
+}
+
+/** SignOutRow is the last row of the settings on a phone, whose bar has no place for it. */
+function SignOutRow({ rank }: { rank: number }) {
+  const { t } = useT();
+  const [layout] = useLayout();
+  const signedIn = useSignedIn();
+  if (!signedIn) return null;
+  const row = layout === 'flat' ? settingsNavRow(rank, false) : settingsNavTile(rank, false);
+  return (
+    <button type="button" {...row} onClick={() => void signOut()}>
+      <IconSignOut />
+      <span className={layout === 'flat' ? 'glim-nav-label' : 'glim-sel-tile-label'}>{t('auth.signOut')}</span>
+    </button>
   );
 }
 

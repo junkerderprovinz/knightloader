@@ -4,6 +4,7 @@ import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { I18nProvider } from '../lib/i18n';
+import { setSpeedUnit } from '../lib/speedUnit';
 import { RateInput } from './RateInput';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -46,6 +47,16 @@ describe('the rate field', () => {
     expect(host.querySelector('[data-glim="RateField"]')).not.toBeNull();
     expect(input().value).toBe('1.5');
     expect(host.querySelector('.glim-num-unit')!.textContent).toBe('MB/s');
+  });
+
+  it('reads in Mbit/s where speeds are shown in bits, and stores bytes either way', async () => {
+    setSpeedUnit('bits');
+    const onValue = await show(1_250_000);
+    expect(input().value).toBe('10');
+    expect(host.querySelector('.glim-num-unit')!.textContent).toBe('Mbit/s');
+    await act(async () => type('20'));
+    expect(Math.round(onValue.mock.lastCall![0] / 1000)).toBe(2500);
+    act(() => setSpeedUnit('bytes'));
   });
 
   it('shows no limit as an empty field', async () => {

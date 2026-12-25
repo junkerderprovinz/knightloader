@@ -60,7 +60,7 @@ export const FAMILY_OF: Record<NotificationKind, EventFamily> = {
 /** Chip order, most specific first: Actions is the catch-all and sits last. */
 export const EVENT_FAMILIES: readonly EventFamily[] = ['downloads', 'archives', 'captcha', 'accounts', 'actions'];
 
-/** About 60 kB of page memory at 200 bytes an event. */
+/** About 60 KB of page memory at 200 bytes an event. */
 export const CAPACITY = 300;
 
 // Newest first, the order the panel draws.

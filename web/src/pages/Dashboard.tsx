@@ -43,7 +43,7 @@ import { SpeedGraph } from '../components/SpeedGraph';
 import { VolumeCard } from '../components/VolumeCard';
 import { Counters } from '../components/Counters';
 import { DiskSpaceTile } from '../components/DiskSpaceTile';
-import { InstanceRow } from '../components/InstanceCard';
+import { InstancesSummary } from '../components/InstancesSummary';
 import { TorrentCard } from '../components/TorrentCard';
 import { HISTORY_LIMIT, HISTORY_WINDOW_DAYS, OverviewHistory } from '../components/OverviewHistory';
 import { OverviewSummary } from '../components/OverviewSummary';
@@ -195,22 +195,7 @@ export function Dashboard() {
       case 'recent':
         return <OverviewHistory entries={history} volume={volume} tasks={list} hue={hue} />;
       case 'instances':
-        return (
-          <Card hue={hue} className="flex flex-col gap-3">
-            <SectionTitle>{t('overview.instances')}</SectionTitle>
-            <div className="glim-well divide-y divide-stone-border/60 p-0">
-              <InstanceRow name={settings?.instanceName || t('instances.thisInstance')} base="/api" local />
-              {(instances ?? []).map((i) => (
-                <InstanceRow
-                  key={i.name}
-                  name={i.displayName ?? i.name}
-                  base={`/api/instances/${encodeURIComponent(i.name)}`}
-                  onOpen={inRemoteWindow() ? undefined : () => navigate(`/downloads?instance=${encodeURIComponent(i.name)}`)}
-                />
-              ))}
-            </div>
-          </Card>
-        );
+        return <InstancesSummary instances={instances ?? []} hue={hue} />;
       case 'torrents':
         return <TorrentCard settings={settings} hue={hue} />;
       case 'volume':

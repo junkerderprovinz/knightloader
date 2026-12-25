@@ -243,6 +243,15 @@ it('offers the language as GlimStone\'s picker, each language beside its flag', 
   expect(picker.querySelector('.glim-flag[data-flag="gb"]')).not.toBeNull();
 });
 
+it('shows speeds in MB/s until the instance is told to show them in Mbit/s', () => {
+  const patch = renderLook();
+  const choice = host.querySelector('[data-glim="SpeedUnitChoice"]')!;
+  expect(choice.querySelector('[aria-pressed="true"], [aria-selected="true"], [aria-checked="true"]')?.textContent).toBe('MB/s');
+  const bits = [...choice.querySelectorAll('button')].find((b) => b.textContent === 'Mbit/s')!;
+  act(() => bits.click());
+  expect(patch).toHaveBeenCalledWith({ speedUnit: 'bits' });
+});
+
 it('names the country dates follow, the browser\'s until one is picked', () => {
   renderLook();
   expect(host.querySelector('[data-glim="RegionPicker"]')!.textContent).toContain('Automatic (United States)');

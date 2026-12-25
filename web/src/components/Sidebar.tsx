@@ -1,16 +1,17 @@
-import { NavLink, useLocation } from 'react-router-dom';
+import { NavLink } from 'react-router-dom';
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { LOGO_SCOPE_ID, logoInline } from '../lib/logoInline';
 import { hueVars } from '../lib/appearance';
-import { setEventsPanelOpen, useUnreadEvents } from '../lib/eventLog';
 import { setHidden, useHidden } from '../lib/sidebarPrefs';
 import { seedLabelModes, useLabelMode, type LabelMode } from '../lib/labelModes';
-import { Button, IconTile, Modal, useTooltip } from './ui';
+import { asSpeedUnit, setSpeedUnit } from '../lib/speedUnit';
+import { useTooltip } from './ui';
 import { usePhoneLayout } from '../lib/phoneLayout';
+import { usePhonePlaces } from '../lib/phonePlaces';
 import { useT } from '../lib/i18n';
 import { fetchSettings } from '../lib/api';
 import { signOut } from '../lib/signin/note';
-import { signIn } from '../lib/signin/kit';
+import { useSignedIn } from '../lib/signin/useSignedIn';
 import { useTasks } from '../lib/useTasks';
 import { countTasks, openDownloads } from '../lib/needs';
 import { useNeeds } from '../lib/useNeeds';
@@ -22,10 +23,6 @@ import {
   IconDownloadArrow,
   IconFleet,
   IconAccounts,
-  IconNotifications,
-  IconForward,
-  IconClose,
-  IconMore,
   IconGear,
   IconSignOut,
 } from '../lib/icons';
@@ -211,19 +208,7 @@ export function Sidebar() {
   // The overview's own list, so the count here is the number of rows there.
   const needs = useNeeds(tasks).needs.length;
 
-  const [locked, setLocked] = useState(false);
-
-  useEffect(() => {
-    // Sign-out is offered only to a browser that signed in, and with the
-    // sign-in turned off everyone counts as signed in.
-    const read = async () => {
-      const [options, settings] = await Promise.all([signIn.options(), signIn.settings()]);
-      const signedIn = options.ok && !options.value.open && options.value.signedIn;
-      setLocked(signedIn && !(settings.ok && settings.value.signIn === false));
-    };
-    void read();
-    return signIn.subscribe(() => void read());
-  }, []);
+  const locked = useSignedIn();
 
   // Live stores that the settings tabs update directly; the fetch below only
   // seeds them after a reload.
@@ -239,6 +224,7 @@ export function Sidebar() {
         setHidden('instances', s.hideInstancesFromSidebar);
         setHidden('overview', s.hideOverviewFromSidebar);
         seedLabelModes(s);
+        setSpeedUnit(asSpeedUnit(s.speedUnit));
       })
       .catch(() => {});
   }, []);
@@ -264,19 +250,7 @@ export function Sidebar() {
 
   // Beside a phone's page the rail would take more than half its width.
   const phone = usePhoneLayout();
-  if (phone) {
-    return (
-      <PhoneBar
-        locked={locked}
-        showOverview={!hideOverview}
-        showInstances={!hideInstances}
-        showAccounts={!hideAccounts}
-        needs={needs}
-        active={active}
-        collected={collected}
-      />
-    );
-  }
+  if (phone) return <PhoneBar needs={needs} active={active} collected={collected} />;
 
   return (
     // GlimStone's rail: the card radius on a stone of its own, with the light
@@ -345,20 +319,19 @@ export function Sidebar() {
   );
 }
 
-// A segment of the phone's bar, shared with EventBell's. flex-1 and min-w-0
-// make the segments equal, so the filled one keeps its shape from page to page
-// (GlimStone, "The bottom bar").
-export const barSegment =
+// A segment of the phone's bar. flex-1 and min-w-0 make the segments equal, so
+// the filled one keeps its shape from page to page (GlimStone, "The bottom bar").
+const barSegment =
   'relative flex min-w-0 flex-1 items-center justify-center rounded-[var(--radius-pill)] transition-colors select-none';
-export const barIdle = 'text-[var(--sidebar-text)] hover:bg-hover hover:text-stone-text';
+const barIdle = 'text-[var(--sidebar-text)] hover:bg-hover hover:text-stone-text';
 
 /**
- * BarBody is a segment's glyph with its count on the corner. A fifth of a
+ * BarBody is a segment's glyph with its count on the corner. A quarter of a
  * phone holds no page name in German or Greek, so every segment shows its
  * glyph alone, a size larger than the rail's, and takes its word as its name
  * and its tooltip from the caller.
  */
-export function BarBody({ icon, badge = 0 }: { icon: ReactNode; badge?: number }) {
+function BarBody({ icon, badge = 0 }: { icon: ReactNode; badge?: number }) {
   // The bar's count is grey and takes the accent on the current segment, as
   // ink on the accent's own contrast, since the segment is filled with the
   // accent.
@@ -420,161 +393,27 @@ function BarItem({
 }
 
 /**
- * BarMore is the bar's last slot: everything the rail shows beyond the bar's
- * four places. It is filled while one of the pages behind it is open, and its
- * count is that of the event list, the one entry behind it that counts.
- */
-function BarMore({
-  hue,
-  current,
-  unread,
-  open,
-  onOpen,
-}: {
-  hue: number;
-  current: boolean;
-  unread: number;
-  open: boolean;
-  onOpen: () => void;
-}) {
-  const { t } = useT();
-  const label = t('menu.more');
-  const tip = useTooltip<HTMLButtonElement>(label);
-  const { role: _tipRole, tabIndex: _tipTabIndex, ...tipHoverProps } = tip.triggerProps;
-  return (
-    <>
-      <button
-        type="button"
-        aria-label={barName(label, unread)}
-        aria-haspopup="dialog"
-        aria-expanded={open}
-        {...tipHoverProps}
-        onClick={onOpen}
-        className={`${navHued} ${barSegment} ${current ? navActive : barIdle}`}
-        style={hueVars(hue) as CSSProperties}
-      >
-        <BarBody icon={<IconMore />} badge={unread} />
-      </button>
-      {tip.node}
-    </>
-  );
-}
-
-/** A row of the More sheet: the entry's glyph tile, its name and its count. */
-const sheetRow =
-  'glim-row flex w-full items-center gap-3 rounded-[var(--radius-control)] px-2 py-2 text-start text-body text-stone-text hover:bg-hover';
-
-/**
  * PhoneBar is the rail at phone width: a card along the bottom, where a thumb
- * reaches it (GlimStone, "The bottom bar"). It keeps four places, and whatever
- * else the rail shows opens from More as a sheet, so a page pinned to the rail
- * never squeezes another glyph into the bar. Where the event list is all that
- * is left, its bell takes the slot itself. Every entry keeps the colour it has
- * in the rail.
+ * reaches it (GlimStone, "The bottom bar"). Every place keeps the colour it
+ * has in the rail.
  */
-function PhoneBar({
-  locked,
-  showOverview,
-  showInstances,
-  showAccounts,
-  needs,
-  active,
-  collected,
-}: {
-  locked: boolean;
-  showOverview: boolean;
-  showInstances: boolean;
-  showAccounts: boolean;
-  needs: number;
-  active: number;
-  collected: number;
-}) {
+function PhoneBar({ needs, active, collected }: { needs: number; active: number; collected: number }) {
   const { t } = useT();
-  const { pathname } = useLocation();
-  const unread = useUnreadEvents();
-  const [sheet, setSheet] = useState(false);
-  let hue = 0;
-  const nextHue = () => hue++;
-
-  const overview = showOverview ? nextHue() : 0;
-  const downloads = nextHue();
-  const collector = nextHue();
-  const pinned = [
-    ...(showInstances ? [{ to: '/instances', label: t('nav.instances'), icon: <IconFleet />, hue: nextHue() }] : []),
-    ...(showAccounts ? [{ to: '/accounts', label: t('nav.accounts'), icon: <IconAccounts />, hue: nextHue() }] : []),
-  ];
-  const bell = nextHue();
-  if (locked) nextHue();
-  const settings = nextHue();
-  const more = pinned.length > 0 || locked;
-
+  const places = usePhonePlaces();
+  const items: Record<string, { label: string; icon: ReactNode; badge?: number }> = {
+    '/': { label: t('nav.overview'), icon: <IconDashboard />, badge: needs },
+    '/downloads': { label: t('nav.downloads'), icon: <IconDownloadArrow />, badge: active },
+    '/collector': { label: t('nav.collector'), icon: <IconCollector />, badge: collected },
+    '/instances': { label: t('nav.instances'), icon: <IconFleet /> },
+    '/accounts': { label: t('nav.accounts'), icon: <IconAccounts /> },
+  };
   return (
     // order-last draws it under the page while it stays ahead of the page in
     // the document, where the rail is.
-    <nav data-new="phone-bar" className="relative order-last flex h-12 shrink-0 gap-0.5 rounded-[var(--radius-card)] bg-stone-sidebar p-1">
-      {showOverview && <BarItem to="/" end hue={overview} label={t('nav.overview')} icon={<IconDashboard />} badge={needs} />}
-      <BarItem to="/downloads" hue={downloads} label={t('nav.downloads')} icon={<IconDownloadArrow />} badge={active} />
-      <BarItem to="/collector" hue={collector} label={t('nav.collector')} icon={<IconCollector />} badge={collected} />
-      <BarItem to="/settings" hue={settings} label={t('nav.settings')} icon={<IconGear />} />
-      {/* Behind More the bell draws no segment and stands its list on the bar. */}
-      <EventBell hue={bell} bar={more ? 'behind' : 'segment'} />
-      {more && (
-        <BarMore
-          hue={nextHue()}
-          current={pinned.some((p) => pathname.startsWith(p.to))}
-          unread={unread}
-          open={sheet}
-          onOpen={() => setSheet(true)}
-        />
-      )}
-      {sheet && (
-        <Modal
-          title={t('menu.more')}
-          onClose={() => setSheet(false)}
-          footer={
-            <>
-              <Button kind="secondary" labelled icon={<IconClose />} title={t('common.close')} onClick={() => setSheet(false)} />
-              {locked && (
-                <Button kind="secondary" icon={<IconSignOut />} onClick={() => void signOut()}>
-                  {t('auth.signOut')}
-                </Button>
-              )}
-            </>
-          }
-        >
-          <div className="flex flex-col gap-1">
-            {pinned.map((p) => (
-              <NavLink
-                key={p.to}
-                to={p.to}
-                onClick={() => setSheet(false)}
-                className={({ isActive }) => `${sheetRow} ${isActive ? 'glim-active glim-row-current' : ''}`}
-              >
-                <IconTile icon={p.icon} hue={p.hue} />
-                <span className="min-w-0 flex-1 truncate">{p.label}</span>
-                <IconForward aria-hidden width={14} height={14} className="shrink-0 text-stone-textMuted rtl:-scale-x-100" />
-              </NavLink>
-            ))}
-            <button
-              type="button"
-              className={sheetRow}
-              onClick={() => {
-                setSheet(false);
-                setEventsPanelOpen(true);
-              }}
-            >
-              <IconTile icon={<IconNotifications />} hue={bell} />
-              <span className="min-w-0 flex-1 truncate">{t('events.title')}</span>
-              {unread > 0 && (
-                <span className="glim-num rounded-[var(--radius-pill)] bg-stone-surface3 px-1.5 py-0.5 text-meta font-semibold leading-none text-stone-text">
-                  {unread > 99 ? '99+' : unread}
-                </span>
-              )}
-              <IconForward aria-hidden width={14} height={14} className="shrink-0 text-stone-textMuted rtl:-scale-x-100" />
-            </button>
-          </div>
-        </Modal>
-      )}
+    <nav data-new="phone-bar" className="order-last flex h-12 shrink-0 gap-0.5 rounded-[var(--radius-card)] bg-stone-sidebar p-1">
+      {places.map((to, hue) => (
+        <BarItem key={to} to={to} end={to === '/'} hue={hue} {...items[to]} />
+      ))}
     </nav>
   );
 }

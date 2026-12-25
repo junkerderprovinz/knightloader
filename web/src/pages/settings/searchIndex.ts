@@ -350,6 +350,7 @@ export const SETTINGS_INDEX: Record<string, SettingsCard[]> = {
       title: 'settings.look.displayTitle',
       rows: [
         { key: 'lang.label' },
+        { key: 'settings.speedUnit', hint: 'settings.speedUnitHint' },
         { key: 'settings.region', hint: 'settings.regionHint' },
         { key: 'settings.theme', hint: 'settings.themeHint' },
         { key: 'settings.oled', hint: 'settings.oledHint' },
@@ -1204,6 +1205,7 @@ export const SETTINGS_INDEX: Record<string, SettingsCard[]> = {
         { key: 'settings.eventTargets.testResult', hint: 'settings.eventTargets.testHint' },
       ],
       also: [
+        'settings.modules.off',
         'settings.eventTargets.add',
         'settings.eventTargets.remove',
         'settings.eventTargets.test',

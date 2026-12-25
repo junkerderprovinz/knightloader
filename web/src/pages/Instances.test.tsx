@@ -69,9 +69,23 @@ const buttons = (within: Element) =>
   [...within.querySelectorAll('button')].map((b) => b.textContent || b.getAttribute('aria-label'));
 const button = (within: Element, text: string) => [...within.querySelectorAll('button')].find((b) => b.textContent === text)!;
 
+/** Answers every width query as a window of px pixels would. */
+function width(px: number) {
+  vi.stubGlobal('matchMedia', (query: string) => {
+    const min = /min-width: ([\d.]+)(rem|px)/.exec(query);
+    const max = /max-width: ([\d.]+)(rem|px)/.exec(query);
+    const of = (m: RegExpExecArray) => Number(m[1]) * (m[2] === 'rem' ? 16 : 1);
+    return {
+      matches: !!(min || max) && (!min || px >= of(min)) && (!max || px <= of(max)),
+      addEventListener() {},
+      removeEventListener() {},
+    };
+  });
+}
+
 beforeEach(() => {
   // A desktop width, where the floating action shows its words.
-  vi.stubGlobal('matchMedia', () => ({ matches: false, addEventListener() {}, removeEventListener() {} }));
+  width(1280);
   vi.stubGlobal(
     'WebSocket',
     class {
@@ -177,15 +191,15 @@ describe('Instances', () => {
       ['cellar', 'Server'],
     ]) {
       expect(card(name).textContent, name).toContain(kind);
-      expect(card(name).querySelector('[data-new="card-names"]')!.textContent, name).not.toContain(kind);
+      expect(card(name).querySelector('.glim-instance-badges')!.textContent, name).not.toContain(kind);
     }
     expect(host.querySelector('[data-new="instance-kind"]')).toBeNull();
     for (const name of ['nas', 'Laptop', 'NAS', 'cellar', 'Pixel 8', 'Browser']) {
-      expect(card(name).querySelector('img'), name).not.toBeNull();
+      expect(card(name).querySelector('.glim-instance-mark svg'), name).not.toBeNull();
     }
     // The name is never cut short for the badges beside it.
     for (const name of ['Pixel 8', 'cellar']) {
-      const line = card(name).querySelector('[data-new="card-names"]')!;
+      const line = card(name).querySelector('.glim-instance-name')!;
       expect(line.textContent, name).toContain(name);
       expect(line.querySelector('[data-new="instance-badges"]'), name).not.toBeNull();
       expect(line.querySelector('.truncate'), name).toBeNull();
@@ -246,8 +260,8 @@ describe('Instances', () => {
     act(() => {
       spokes[0].querySelector('[role="button"]')!.dispatchEvent(new MouseEvent('pointerover', { bubbles: true }));
     });
-    expect(card('Laptop').className).toContain('outline-accent');
-    expect(card('Pixel 8').className).not.toContain('outline-accent');
+    expect(card('Laptop').hasAttribute('data-lit')).toBe(true);
+    expect(card('Pixel 8').hasAttribute('data-lit')).toBe(false);
   });
 
   it('leaves a device that waits for approval to the Pairing card', async () => {
@@ -608,13 +622,20 @@ describe('Instances', () => {
     serve({ ...noGroup, active: true, apps: [{ id: 'p1', name: 'Pixel 8', deployment: 'mobile', connected: true, lastSeen: 1 }] });
     await draw();
     const grid = card('Pixel 8').parentElement!;
-    expect(grid.className).toContain('auto-rows-fr');
+    expect(grid.classList.contains('glim-instance-grid')).toBe(true);
     expect(grid.contains(card('nas'))).toBe(true);
     expect(grid.contains(host.querySelector('[data-testid="group-net"]'))).toBe(false);
-    // The mark stands at the top of every card rather than in its middle.
-    for (const name of ['nas', 'Pixel 8']) {
-      expect(card(name).querySelector('[data-new="card-logo"]')!.parentElement!.className, name).toContain('items-start');
-    }
+  });
+
+  it('gathers the cards on one card on a phone, where a press anywhere on a card opens it', async () => {
+    width(390);
+    serve({ ...noGroup, active: true }, [cellar]);
+    await draw();
+    const group = card('nas').closest('[data-glim="InstanceGroup"]')!;
+    expect(group.querySelector('h2')!.textContent).toBe('Instances');
+    expect(group.contains(card('cellar'))).toBe(true);
+    await act(async () => card('nas').click());
+    expect(host.querySelector('[data-testid="where"]')!.textContent).toBe('/downloads');
   });
 
   it('opens another instance from a remote window only at its own address', async () => {

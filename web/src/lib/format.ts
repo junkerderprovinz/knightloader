@@ -4,10 +4,11 @@
 // as GlimStone's formatFileSize and the systems the app runs on do, so a 4 TB
 // disk reads 3.6 TB here as it does in its own tools.
 
-import { formatFileSize } from '@glimstone/core/fileUpload';
+import { formatFileSize, formatRate } from '@glimstone/core/fileUpload';
 
 import { isolate, ltr } from './bidi';
 import { pageLocale } from './region';
+import { speedUnit } from './speedUnit';
 
 /** A gigabyte, the unit the disk and volume thresholds are typed in. */
 export const GB = 1024 ** 3;
@@ -16,25 +17,7 @@ export const GB = 1024 ** 3;
 const locale = (): string => pageLocale() || 'en';
 
 const size = (n: number): string => formatFileSize(n, locale());
-
-const INTL_UNITS = ['byte', 'kilobyte', 'megabyte', 'gigabyte', 'terabyte'];
-
-// formatFileSize's arithmetic with "per second" on its unit, so a speed takes
-// the page's own symbol for it ("Mo/s", "МБ/c") the way a size does.
-function rate(n: number): string {
-  let unit = 0;
-  let value = n;
-  while (value >= 1024 && unit < INTL_UNITS.length - 1) {
-    value /= 1024;
-    unit++;
-  }
-  return new Intl.NumberFormat(locale(), {
-    style: 'unit',
-    unit: `${INTL_UNITS[unit]}-per-second`,
-    unitDisplay: 'short',
-    maximumFractionDigits: unit === 0 || value >= 100 ? 0 : 1,
-  }).format(value);
-}
+const rate = (n: number): string => formatRate(n, locale(), speedUnit());
 
 /** fmtBytes prints a size, or a dash for none. */
 export function fmtBytes(n: number): string {
@@ -115,44 +98,12 @@ export const fmtPct = (n: number): string => ltr(`${n}%`);
 /** fmtUnit prints a number with a unit that has no formatter of its own: "120 ms". */
 export const fmtUnit = (n: number | string, unit: string): string => ltr(`${n} ${unit}`);
 
-/**
- * The units a speed is written in, smallest first, each stepping by a round
- * amount of its own, four steps of 256 kB/s to the megabyte. The speed limit
- * fields are GlimStone's rate field (RateInput), which reads in kB/s and MB/s
- * and steps by its own marks.
- */
-export const RATE_UNITS = [
-  { label: 'kB/s', factor: 1024, step: 256 * 1024 },
-  { label: 'MB/s', factor: 1024 ** 2, step: 1024 ** 2 },
-  { label: 'GB/s', factor: GB, step: GB },
+/** The units a file size is entered in, smallest first, each stepping by a round amount of its own. */
+export const SIZE_UNITS = [
+  { label: 'KB', factor: 1024, step: 256 * 1024 },
+  { label: 'MB', factor: 1024 ** 2, step: 1024 ** 2 },
+  { label: 'GB', factor: GB, step: GB },
 ] as const;
-
-/** The units a file size is entered in, RATE_UNITS without the "/s". */
-export const SIZE_UNITS = RATE_UNITS.map((u) => ({ ...u, label: u.label.slice(0, -2) }));
-
-export type RateUnit = (typeof RATE_UNITS)[number]['label'];
-
-/**
- * splitRate turns a stored bytes-per-second limit into the number and unit a
- * person would have typed: "1.5 MB/s" rather than "1536 kB/s", but 900 kB/s
- * rather than 0.9 MB/s.
- */
-export function splitRate(bytesPerSecond: number): { value: number; unit: RateUnit } {
-  const n = Math.max(0, Math.round(bytesPerSecond));
-  if (n === 0) return { value: 0, unit: 'kB/s' };
-  let chosen: (typeof RATE_UNITS)[number] = RATE_UNITS[0];
-  for (const u of RATE_UNITS) {
-    if (n >= u.factor) chosen = u;
-  }
-  return { value: n / chosen.factor, unit: chosen.label };
-}
-
-/** fmtRateValue prints the number beside the unit, with at most two decimals
- *  and no trailing zeros. */
-export function fmtRateValue(value: number): string {
-  if (!Number.isFinite(value) || value <= 0) return '';
-  return String(Math.round(value * 100) / 100);
-}
 
 export function pct(loaded: number, size: number, done: boolean): number {
   if (size > 0) return Math.min(100, Math.round((loaded / size) * 100));

@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { act, useState } from 'react';
 import { createRoot } from 'react-dom/client';
-import { expect, it } from 'vitest';
+import { expect, it, vi } from 'vitest';
 
 import type { Channel, EventTargetStatus } from '../../../lib/eventtargets';
 import { I18nProvider } from '../../../lib/i18n';
@@ -20,26 +20,25 @@ it('names the kind and the host of the address, without its query', () => {
     root.render(
       <I18nProvider>
         <SettingsProvider draft={draft} features={{ features: { modules: [], pages: [] }, toggle: async () => {} }}>
-          <ul>
-            <TargetRow
-              row={{ id: '1', kind: 'ntfy', name: 'phone', enabled: true, ntfy: { url: 'https://new.example/topic?auth=secret' } }}
-              index={0}
-              last
-              open={false}
-              triggers={[]}
-              placeholders={[]}
-              status={status}
-              onToggle={() => {}}
-              onChange={() => {}}
-              onRemove={() => {}}
-            />
-          </ul>
+          <TargetRow
+            row={{ id: '1', kind: 'ntfy', name: 'phone', enabled: true, ntfy: { url: 'https://new.example/topic?auth=secret' } }}
+            index={0}
+            open={false}
+            triggers={[]}
+            placeholders={[]}
+            status={status}
+            onToggle={() => {}}
+            onChange={() => {}}
+            onRemove={() => {}}
+          />
         </SettingsProvider>
       </I18nProvider>,
     ),
   );
   expect(host.textContent).toContain('ntfy · new.example');
   expect(host.textContent).not.toContain('secret');
+  // The mark of its service lights the tile's edge.
+  expect(host.querySelector('[role="group"][aria-label="phone"] .glim-connection-mark svg')).not.toBeNull();
   act(() => root.unmount());
   host.remove();
 });
@@ -51,7 +50,6 @@ function WebhookRow() {
     <TargetRow
       row={row}
       index={0}
-      last
       open
       triggers={[]}
       placeholders={[]}
@@ -72,9 +70,7 @@ function openRow(caption: string) {
     root.render(
       <I18nProvider>
         <SettingsProvider draft={draft} features={{ features: { modules: [], pages: [] }, toggle: async () => {} }}>
-          <ul>
-            <WebhookRow />
-          </ul>
+          <WebhookRow />
         </SettingsProvider>
       </I18nProvider>,
     ),
@@ -132,4 +128,66 @@ it('says under the body that a placeholder is left open', () => {
   expect(body.box.getAttribute('aria-invalid')).toBe('true');
   expect(body.reason()).toBe('A placeholder is not closed. Each one starts and ends with %%, like %%task.name%%.');
   body.close();
+});
+
+/** A closed webhook tile, its buttons by hook and its row as last written. */
+function tile(enabled: boolean) {
+  const host = document.createElement('div');
+  document.body.append(host);
+  const root = createRoot(host);
+  const draft = { cfg: {}, fieldError: () => undefined, showRefusalsAt: () => () => {} } as unknown as SettingsDraft;
+  const onChange = vi.fn();
+  act(() =>
+    root.render(
+      <I18nProvider>
+        <SettingsProvider draft={draft} features={{ features: { modules: [], pages: [] }, toggle: async () => {} }}>
+          <TargetRow
+            row={{ id: '1', kind: 'webhook', name: 'hook', enabled, webhook: { url: 'https://hook.example/' } }}
+            index={0}
+            open={false}
+            triggers={[]}
+            placeholders={[]}
+            onToggle={() => {}}
+            onChange={onChange}
+            onRemove={() => {}}
+          />
+        </SettingsProvider>
+      </I18nProvider>,
+    ),
+  );
+  return {
+    host,
+    onChange,
+    button: (id: string) => host.querySelector<HTMLButtonElement>(`[data-connection="${id}"]`)!,
+    close() {
+      act(() => root.unmount());
+      host.remove();
+    },
+  };
+}
+
+it('switches the channel off and on from its tile', () => {
+  const on = tile(true);
+  act(() => on.button('switch').click());
+  expect(on.onChange).toHaveBeenCalledWith(expect.objectContaining({ id: '1', enabled: false }));
+  on.close();
+
+  const off = tile(false);
+  act(() => off.button('switch').click());
+  expect(off.onChange).toHaveBeenCalledWith(expect.objectContaining({ id: '1', enabled: true }));
+  off.close();
+});
+
+it('sends a test from the tile and says on the button why it failed', async () => {
+  const answer = { ok: false, code: 'invalid', error: 'no such topic', durationMs: 3 };
+  const fetched = vi.spyOn(globalThis, 'fetch').mockImplementation(async () => new Response(JSON.stringify(answer), { status: 200 }));
+  const shown = tile(true);
+  await act(async () => {
+    shown.button('test').click();
+    await new Promise((resolve) => setTimeout(resolve));
+  });
+  expect([...shown.host.querySelectorAll('[role="status"]')].map((s) => s.textContent).join()).toContain('no such topic');
+  expect(fetched.mock.calls.some(([url]) => url === '/api/eventtargets/test')).toBe(true);
+  shown.close();
+  fetched.mockRestore();
 });

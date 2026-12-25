@@ -125,17 +125,16 @@ export function EventTargetsCard({ hue }: { hue: number }) {
         </Button>
       }
     >
-      <div>
+      <div data-new="channel-tiles">
         {rows.length === 0 ? (
           <EmptyState art="events" nested title={t('settings.eventTargets.empty')} />
         ) : (
-          <ul className="flex flex-col">
+          <div className="glim-notify-tiles">
             {rows.map((row, i) => (
               <TargetRow
                 key={row.id}
                 row={row}
                 index={i}
-                last={i === rows.length - 1}
                 triggers={triggers}
                 placeholders={placeholders}
                 status={health[row.id]}
@@ -145,10 +144,10 @@ export function EventTargetsCard({ hue }: { hue: number }) {
                 onRemove={() => write(rows.filter((r) => r.id !== row.id))}
               />
             ))}
-          </ul>
+          </div>
         )}
         {rows.length > 0 && (
-          <div className="hidden border-t border-stone-border/60 pt-3 sm:block">
+          <div className="pt-4">
             <RunLegend text={runsText} />
           </div>
         )}

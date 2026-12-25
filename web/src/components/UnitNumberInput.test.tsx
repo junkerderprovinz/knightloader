@@ -3,7 +3,7 @@ import { act, useState } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
-import { RATE_UNITS } from '../lib/format';
+import { SIZE_UNITS } from '../lib/format';
 import { interpolate } from '../lib/interpolate';
 import { de } from '../lib/locales/de';
 import { en } from '../lib/locales/en';
@@ -31,13 +31,13 @@ afterEach(() => {
   host.remove();
 });
 
-/** The field over speeds and a value it owns, as a settings page keeps one. */
-function Limit({ start }: { start: number }) {
+/** The field over sizes and a value it owns, as a settings page keeps one. */
+function Size({ start }: { start: number }) {
   const [value, setValue] = useState(start);
   return (
     <UnitNumberInput
       value={value}
-      units={RATE_UNITS}
+      units={SIZE_UNITS}
       onValue={(v) => {
         sent.push(v);
         setValue(v);
@@ -64,101 +64,101 @@ function press(key: string) {
 
 describe('UnitNumberInput', () => {
   it('keeps the unit while a number is typed and moves to a larger one on Enter', () => {
-    act(() => root.render(<Limit start={0} />));
-    expect(shown()).toBe('0 kB/s');
+    act(() => root.render(<Size start={0} />));
+    expect(shown()).toBe('0 KB');
 
     type('1337');
-    expect(shown()).toBe('1337 kB/s');
+    expect(shown()).toBe('1337 KB');
     expect(latest()).toBe(1337 * KB);
 
     press('Enter');
-    expect(shown()).toBe('1.31 MB/s');
+    expect(shown()).toBe('1.31 MB');
     expect(latest()).toBe(1337 * KB);
   });
 
   it('crosses the unit boundary when stepped either way', () => {
-    act(() => root.render(<Limit start={768 * KB} />));
+    act(() => root.render(<Size start={768 * KB} />));
     press('ArrowUp');
-    expect(shown()).toBe('1 MB/s');
+    expect(shown()).toBe('1 MB');
     expect(latest()).toBe(MB);
 
     press('ArrowDown');
-    expect(shown()).toBe('768 kB/s');
+    expect(shown()).toBe('768 KB');
     expect(latest()).toBe(768 * KB);
   });
 
   it('steps a typed value to the next whole step of its unit', () => {
-    act(() => root.render(<Limit start={2 * MB} />));
+    act(() => root.render(<Size start={2 * MB} />));
     type('1.3');
     expect(latest()).toBe(Math.round(1.3 * MB));
     press('ArrowUp');
-    expect(shown()).toBe('2 MB/s');
+    expect(shown()).toBe('2 MB');
 
     type('1.3');
     press('ArrowDown');
-    expect(shown()).toBe('1 MB/s');
+    expect(shown()).toBe('1 MB');
   });
 
   it('sends nothing for text that is not a number and shows the value again on leaving', () => {
-    act(() => root.render(<Limit start={2 * MB} />));
+    act(() => root.render(<Size start={2 * MB} />));
     act(() => field().focus());
     type('fast');
     expect(sent).toEqual([]);
     expect(field().value).toBe('fast');
 
     act(() => field().blur());
-    expect(shown()).toBe('2 MB/s');
+    expect(shown()).toBe('2 MB');
   });
 
   it('never steps below zero', () => {
-    act(() => root.render(<Limit start={0} />));
+    act(() => root.render(<Size start={0} />));
     press('ArrowDown');
     expect(sent).toEqual([]);
-    expect(shown()).toBe('0 kB/s');
+    expect(shown()).toBe('0 KB');
   });
 
   it('reads a unit typed after the number, in any case and with or without a space', () => {
-    act(() => root.render(<Limit start={0} />));
+    act(() => root.render(<Size start={0} />));
     type('500k');
     expect(latest()).toBe(500 * KB);
     type('2m');
     expect(latest()).toBe(2 * MB);
-    expect(shown()).toBe('2 MB/s');
+    expect(shown()).toBe('2 MB');
     type('1.5 MB');
     expect(latest()).toBe(1.5 * MB);
-    type('3 GB/s');
+    type('3 GB');
     expect(latest()).toBe(3 * 1024 * MB);
-    type('640 KB/s');
+    type('640 KB');
     expect(latest()).toBe(640 * KB);
   });
 
-  it('takes a limit typed in MB/s as that many times 1024 kB a second', () => {
-    act(() => root.render(<Limit start={0} />));
-    type('30 MB/s');
+  it('takes a size typed in MB as that many times 1024 KB', () => {
+    act(() => root.render(<Size start={0} />));
+    type('30 MB');
     expect(latest()).toBe(30 * 1024 ** 2);
     press('Enter');
     expect(field().value).toBe('30');
-    expect(shown()).toBe('30 MB/s');
+    expect(shown()).toBe('30 MB');
   });
 
   it('reads a binary spelling as the unit the field shows', () => {
-    act(() => root.render(<Limit start={0} />));
-    type('2 MiB/s');
+    act(() => root.render(<Size start={0} />));
+    type('2 MiB');
     expect(latest()).toBe(2 * MB);
     type('500 KiB');
     expect(latest()).toBe(500 * KB);
   });
 
   it('moves to the unit the typed value named once it lets go', () => {
-    act(() => root.render(<Limit start={0} />));
+    act(() => root.render(<Size start={0} />));
     type('3M');
     press('Enter');
     expect(field().value).toBe('3');
-    expect(shown()).toBe('3 MB/s');
+    expect(shown()).toBe('3 MB');
   });
 
   it('sends nothing for a unit the field does not have', () => {
-    act(() => root.render(<Limit start={2 * MB} />));
+    act(() => root.render(<Size start={2 * MB} />));
     type('5 h');
     type('5 ms');
     expect(sent).toEqual([]);

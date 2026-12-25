@@ -20,7 +20,6 @@ globalThis.ResizeObserver ??= class {
 
 let root: Root;
 let host: HTMLDivElement;
-let locked: boolean;
 let hide: { accounts: boolean; instances: boolean; overview?: boolean };
 let stored: Record<string, string>;
 let tasks: unknown[];
@@ -35,7 +34,6 @@ const reply = (body: unknown) =>
   new Response(JSON.stringify(body), { status: 200, headers: { 'Content-Type': 'application/json' } });
 
 beforeEach(() => {
-  locked = false;
   hide = { accounts: false, instances: false };
   stored = {};
   tasks = [];
@@ -50,7 +48,7 @@ beforeEach(() => {
   vi.stubGlobal(
     'fetch',
     vi.fn(async (url: string) => {
-      if (url === '/api/signin/v1/options') return reply({ open: !locked, owner: true, minPassword: 12, signedIn: locked, passkeys: false, services: [] });
+      if (url === '/api/signin/v1/options') return reply({ open: true, owner: true, minPassword: 12, signedIn: false, passkeys: false, services: [] });
       if (url === '/api/tasks') return reply(tasks);
       if (url === '/api/settings')
         return reply({
@@ -93,46 +91,35 @@ async function show(): Promise<string[]> {
   return slots();
 }
 
-const segments = () => [...host.querySelectorAll('nav > a, nav > button, nav > div > button')];
+const segments = () => [...host.querySelectorAll('nav a, nav button')];
 
 /** The names of the bar's segments, in their order. */
 const slots = () => segments().map((s) => s.getAttribute('aria-label') ?? '');
 
-it('keeps four places and puts pinned pages behind More', async () => {
-  expect(await show()).toEqual(['Overview', 'Downloads', 'Link collector', 'Settings', 'More']);
+it('keeps four places at most, without the settings or a slot called More', async () => {
+  expect(await show()).toEqual(['Overview', 'Downloads', 'Link collector', 'Instances']);
 });
 
-it('lists what stands behind More in a sheet', async () => {
-  await show();
-  await act(async () => (host.querySelector('nav > button') as HTMLButtonElement).click());
-  const rows = [...document.querySelectorAll('[role="dialog"] .glim-row')].map((r) => r.textContent);
-  expect(rows).toEqual(['Instances', 'Accounts', 'Events']);
+it('gives a place that is free to the next page of the rail', async () => {
+  hide = { accounts: false, instances: true };
+  expect(await show()).toEqual(['Overview', 'Downloads', 'Link collector', 'Accounts']);
 });
 
-it('gives the last slot to the bell where nothing else is left over', async () => {
+it('has only the places the rail shows', async () => {
   hide = { accounts: true, instances: true };
-  expect(await show()).toEqual(['Overview', 'Downloads', 'Link collector', 'Settings', 'Open the event list']);
-});
-
-it('offers Sign out in the sheet once the instance has a password', async () => {
-  hide = { accounts: true, instances: true };
-  locked = true;
-  expect(await show()).toContain('More');
-  await act(async () => (host.querySelector('nav > button') as HTMLButtonElement).click());
-  const buttons = [...document.querySelectorAll('[role="dialog"] button')].map((b) => b.textContent);
-  expect(buttons).toContain('Sign out');
+  expect(await show()).toEqual(['Overview', 'Downloads', 'Link collector']);
 });
 
 it('shows each place as its glyph alone whatever the labels are set to', async () => {
   for (const axis of ['buttons', 'sidebar', 'tabs'] as const) setLabelMode(axis, 'text');
   stored = { buttonLabels: 'text', sidebarLabels: 'text', tabLabels: 'text', bottomBarLabels: 'text' };
   await show();
-  await vi.waitFor(() => expect(segments().map((s) => s.textContent)).toEqual(['', '', '', '', '']));
+  await vi.waitFor(() => expect(segments().map((s) => s.textContent)).toEqual(['', '', '', '']));
   for (const segment of segments()) {
     expect(segment.querySelector('svg')).not.toBeNull();
     expect(segment.textContent).toBe('');
   }
-  expect(slots()).toEqual(['Overview', 'Downloads', 'Link collector', 'Settings', 'More']);
+  expect(slots()).toEqual(['Overview', 'Downloads', 'Link collector', 'Instances']);
 });
 
 it('keeps the count at the glyph and in the place\'s name', async () => {
@@ -145,5 +132,5 @@ it('keeps the count at the glyph and in the place\'s name', async () => {
 
 it('leaves the overview out once it is switched off', async () => {
   hide = { accounts: false, instances: false, overview: true };
-  expect(await show()).toEqual(['Downloads', 'Link collector', 'Settings', 'More']);
+  expect(await show()).toEqual(['Downloads', 'Link collector', 'Instances', 'Accounts']);
 });

@@ -1,25 +1,17 @@
-import { useEffect, useState, type CSSProperties, type ReactNode } from 'react';
-import type { GlyphProps } from '../lib/glyphs';
-import logoUrl from '../assets/logo.svg';
-import { ApiError, fetchAbout, fetchTasks, pairedBetweenCalls, type InstanceAbout, type Task } from '../lib/api';
+import { useEffect, useState, type ReactNode } from 'react';
+import { InstanceCard as GlimInstanceCard } from '@glimstone/react/InstanceCard';
+import { fetchAbout, pairedBetweenCalls, type InstanceAbout } from '../lib/api';
 import { inRemoteWindow } from '../lib/basePath';
 import { fmtDate, fmtSpeed } from '../lib/format';
-import { hueVars } from '../lib/appearance';
 import { useT, type TranslationKey } from '../lib/i18n';
-import { Button, LabelBadge, Modal, useTooltip } from './ui';
-import {
-  IconBrowser,
-  IconClose,
-  IconContainer,
-  IconEye,
-  IconInfo,
-  IconPhone,
-  IconServer,
-  IconTabApp,
-} from '../lib/icons';
-import { StatePill } from './StatePill';
-import { RemoteWindow } from './RemoteWindow';
+import { IconClose, IconInfo } from '../lib/icons';
+import { askPeer, type PeerStats } from '../lib/peerStats';
+import { usePhoneLayout } from '../lib/phoneLayout';
 import { RemovalButton, type Removal } from './InstanceRemoval';
+import { LogoMark } from './LogoMark';
+import { RemoteWindow } from './RemoteWindow';
+import { StatePill } from './StatePill';
+import { Button, Modal } from './ui';
 
 // What each kind of instance calls itself, keyed by what an instance reports
 // (api.instanceKind) and by what the two clients announce themselves as,
@@ -32,41 +24,17 @@ const KINDS: Record<string, TranslationKey> = {
   extension: 'instances.kind.extension',
 };
 
-interface Stats {
-  online: boolean;
-  /**
-   * The peer answered with 401 or 403, typically because changing its password
-   * revoked the pairing token. The fix is re-pairing, not checking cables.
-   */
-  /** Whether the instance answered that it has not approved this one yet. */
-  waiting: boolean;
-  /** Whether it is a desktop app whose window waits for the master password. */
-  locked: boolean;
-  active: number;
-  total: number;
-  speed: number;
-}
-
 // usePeerStats polls one instance for its live figures; a null base polls nothing.
-export function usePeerStats(base: string | null): Stats | null {
-  const [stats, setStats] = useState<Stats | null>(null);
+function usePeerStats(base: string | null): PeerStats | null {
+  const [stats, setStats] = useState<PeerStats | null>(null);
   useEffect(() => {
     if (base === null) return;
     let alive = true;
     const load = async () => {
-      try {
-        const list: Task[] = await fetchTasks(base);
-        if (!alive) return;
-        const running = list.filter((x) => x.status === 'running' || x.status === 'extracting').length;
-        const speed = list.reduce((s, x) => s + (x.status === 'running' ? x.speed : 0), 0);
-        setStats({ online: true, waiting: false, locked: false, active: running, total: list.length, speed });
-      } catch (e) {
-        const waiting = e instanceof ApiError && e.code === 'memberPending';
-        const locked = e instanceof ApiError && e.code === 'desktopLocked';
-        if (alive) setStats({ online: false, waiting, locked, active: 0, total: 0, speed: 0 });
-      }
+      const got = await askPeer(base);
+      if (alive) setStats(got);
     };
-    load();
+    void load();
     const iv = setInterval(load, 3000);
     return () => {
       alive = false;
@@ -74,153 +42,6 @@ export function usePeerStats(base: string | null): Stats | null {
     };
   }, [base]);
   return stats;
-}
-
-// InstanceRow is the quiet form used where instances are a summary rather than
-// the subject of the page: the name and the state badge the Instances page shows.
-export function InstanceRow({
-  name,
-  base,
-  onOpen,
-  local = false,
-}: {
-  name: string;
-  base: string;
-  onOpen?: () => void;
-  /** The row of this instance, which answers whoever shows the page. */
-  local?: boolean;
-}) {
-  const { t } = useT();
-  // This instance answers whoever shows the row, and a remote window may not
-  // ask another one, so there the list of reachable instances has to do.
-  const known = local || inRemoteWindow();
-  const stats = usePeerStats(known ? null : base);
-  const online = known || (stats?.online ?? false);
-  const waiting = !local && (stats?.waiting ?? false);
-  const locked = !local && (stats?.locked ?? false);
-  const checking = !known && stats === null;
-  const state = online
-    ? t('instances.connected')
-    : checking
-      ? t('instances.checking')
-      : waiting
-        ? t('instances.notApproved')
-        : locked
-          ? t('instances.locked')
-          : t('instances.notReachable');
-
-  const body = (
-    <>
-      <span className="min-w-0 flex-1 truncate text-[14px] text-stone-text">{name}</span>
-      <LabelBadge
-        label={state}
-        tip={waiting ? t('instances.notApprovedTip') : locked ? t('instances.lockedTip') : undefined}
-        tone={online ? 'ok' : checking || waiting || locked ? undefined : 'fail'}
-        hue={waiting || locked ? 3 : undefined}
-      />
-    </>
-  );
-  return (
-    <>
-      {onOpen ? (
-        <button
-          onClick={onOpen}
-          className="flex w-full items-center gap-2.5 px-4 py-4 text-start transition-colors hover:bg-hover"
-        >
-          {body}
-        </button>
-      ) : (
-        <div className="flex items-center gap-2.5 px-4 py-4">{body}</div>
-      )}
-    </>
-  );
-}
-
-/**
- * Tile is the shape every card of the instance grid shares: the mark at the
- * start edge, the name with its state and the badge of its kind, one line of
- * facts, the figures in a row and the buttons at the bottom end. It is a card
- * of its own on the page, so it owns a place in the palette. The grid gives
- * every card one height, so the buttons line up. Nothing lifts under the
- * pointer, since the card is no control (check-card-hover.mjs).
- */
-function Tile({
-  entry,
-  hot,
-  hue,
-  mark,
-  name,
-  eyebrow,
-  state,
-  facts,
-  figures,
-  actions,
-}: {
-  /** The key the card shares with its node in the net (`data-nk`). */
-  entry: string;
-  hot: boolean;
-  hue: number;
-  mark: ReactNode;
-  name: string;
-  eyebrow?: string;
-  state: ReactNode;
-  facts: string[];
-  figures?: ReactNode;
-  actions?: ReactNode;
-}) {
-  const said = facts.filter(Boolean);
-  return (
-    <div
-      data-nk={entry}
-      data-new="instance-cards"
-      // An outline, since a shadow utility would take the card's own away.
-      className={`glim-card glim-hue flex flex-col overflow-hidden ${hot ? 'outline-2 -outline-offset-2 outline-accent' : ''}`}
-      style={hueVars(hue) as CSSProperties}
-    >
-      <div className="flex items-start">
-        {/* Level with the name rather than centred, so the mark stands in one
-            place on every card whatever the card holds. */}
-        <div data-new="card-logo" className="flex shrink-0 ps-4 pt-7 max-sm:pt-5">
-          {mark}
-        </div>
-        <div className="flex min-w-0 flex-1 flex-col gap-4 p-7 max-sm:p-5">
-          {/* The name is never cut short: the badges move under it when the
-              two do not fit one line. */}
-          <div data-new="card-names" className="flex flex-wrap items-start gap-x-2.5 gap-y-1.5">
-            <span className="min-w-0 max-w-full font-semibold text-stone-text [overflow-wrap:anywhere]">{name}</span>
-            <span className="ms-auto flex py-px">{state}</span>
-          </div>
-          {(eyebrow || said.length > 0) && (
-            <div className="-mt-3 flex flex-col gap-1">
-              {eyebrow && <span className="glim-eyebrow">{eyebrow}</span>}
-              {said.length > 0 && (
-                <div className="text-xs text-stone-textMuted">
-                  {said.map((fact, i) => (
-                    <span key={i}>
-                      {i > 0 && ' · '}
-                      <span dir="auto">{fact}</span>
-                    </span>
-                  ))}
-                </div>
-              )}
-            </div>
-          )}
-          {/* A figure that does not fit moves to the next line rather than
-              running into its neighbour's label. */}
-          {figures && <div className="flex flex-wrap items-baseline gap-x-7 gap-y-3">{figures}</div>}
-        </div>
-      </div>
-      {actions && <div className="mx-5 mb-5 mt-auto flex flex-wrap items-center justify-end gap-2">{actions}</div>}
-    </div>
-  );
-}
-
-/** The KnightLoader mark at the card's start edge, the same on every card of an
- *  instance. */
-function CardLogo() {
-  // h-26 matches the sidebar's brand mark (check-mark-scale.mjs); a larger
-  // mark squeezes the figures together.
-  return <img src={logoUrl} alt="" aria-hidden className="h-26 w-auto" />;
 }
 
 /** The state of an instance or a device that is in the group but not there
@@ -235,7 +56,7 @@ function NotReachableState() {
 }
 
 /** The state of an instance that has not answered its first call yet. */
-export function CheckingState() {
+function CheckingState() {
   const { t } = useT();
   return (
     <span data-new="checking-state" className="inline-flex">
@@ -247,11 +68,11 @@ export function CheckingState() {
 const lastSeenOf = (t: ReturnType<typeof useT>['t'], unix: number) =>
   t('instances.lastSeen', { time: fmtDate(new Date(unix * 1000).toISOString()) });
 
-/** The state pill with the way to the instance before it: directly, through
- *  the relay or over Yggdrasil. */
+/** The state with the way to the instance before it: directly, through the
+ *  relay or over Yggdrasil. */
 function StateWithRoute({ route, children }: { route?: string; children: ReactNode }) {
   return (
-    <span data-new="instance-badges" className="flex shrink-0 items-center gap-1.5">
+    <span data-new="instance-badges" className="contents">
       {route && (
         <span data-new="instance-route" className="inline-flex">
           <StatePill label={route} tone="neutral" />
@@ -278,15 +99,6 @@ function useAbout(base: string | null): InstanceAbout | null {
     };
   }, [base]);
   return about;
-}
-
-function Figure({ value, label }: { value: ReactNode; label: string }) {
-  return (
-    <div className="shrink-0">
-      <div className="glim-num text-sm font-semibold text-stone-text">{value}</div>
-      <div className="glim-eyebrow">{label}</div>
-    </div>
-  );
 }
 
 function DetailRow({ label, children }: { label: string; children: ReactNode }) {
@@ -355,10 +167,11 @@ export function InstanceCard({
   const about = useAbout(listed ? null : base);
   const [details, setDetails] = useState(false);
   const [windowed, setWindowed] = useState(false);
-  const online = local || listed || (stats?.online ?? false);
+  const phone = usePhoneLayout();
+  const online = local || listed || stats?.reach === 'online';
   const open = remote && online ? () => setWindowed(true) : onOpen;
-  const waiting = !local && (stats?.waiting ?? false);
-  const locked = !local && (stats?.locked ?? false);
+  const waiting = !local && stats?.reach === 'waiting';
+  const locked = !local && stats?.reach === 'locked';
   const answered = listed || stats !== null;
   useEffect(() => {
     if (answered) onReach?.(online);
@@ -379,50 +192,46 @@ export function InstanceCard({
   );
   const kindKey = KINDS[about?.kind || deployment || ''];
   const kind = kindKey ? t(kindKey) : '';
-  const figures = !listed && (
-    <>
-      <Figure value={stats?.active ?? '-'} label={t('instances.metricActive')} />
-      <Figure value={stats?.total ?? '-'} label={t('instances.metricTasks')} />
-      <Figure value={stats ? fmtSpeed(stats.speed) || '0' : '-'} label={t('instances.metricSpeed')} />
-    </>
-  );
-
-  const openButton = open && (
-    <Button kind="secondary" icon={<IconEye />} onClick={open}>
-      {t('instances.open')}
-    </Button>
-  );
+  const figures = listed
+    ? []
+    : [
+        { value: String(stats?.active ?? '-'), label: t('instances.metricActive') },
+        { value: String(stats?.total ?? '-'), label: t('instances.metricTasks') },
+        { value: stats ? fmtSpeed(stats.speed) || '0' : '-', label: t('instances.metricSpeed') },
+      ];
 
   return (
     <>
-      <Tile
-        entry={entry}
-        hot={hot}
-        hue={hue}
-        mark={<CardLogo />}
+      <GlimInstanceCard
+        data-nk={entry}
+        {...(remote ? { 'data-new': 'remote-window' } : { 'data-new': 'instance-cards' })}
+        lit={hot}
+        hueIndex={hue}
+        logo={<LogoMark data-new="card-logo" />}
         name={name}
-        eyebrow={isSelf ? t('instances.thisInstance') : undefined}
-        state={<StateWithRoute route={route}>{state}</StateWithRoute>}
-        facts={[about?.system ?? '', kind, about?.version ?? '']}
+        eyebrow={kind}
+        system={about?.system}
+        badges={
+          <>
+            {isSelf && <StatePill label={t('instances.thisInstance')} tone="neutral" />}
+            <StateWithRoute route={route}>{state}</StateWithRoute>
+          </>
+        }
+        facts={[about?.version]}
         figures={figures}
         actions={
-          <>
-            {!isSelf && (
+          !isSelf && (
+            <>
               <Button kind="secondary" icon={<IconInfo />} onClick={() => setDetails(true)}>
                 {t('instances.details')}
               </Button>
-            )}
-            {removal && onRemoved && <RemovalButton removal={removal} onRemoved={onRemoved} />}
-            {open &&
-              (remote ? (
-                <span data-new="remote-window" className="inline-flex">
-                  {openButton}
-                </span>
-              ) : (
-                openButton
-              ))}
-          </>
+              {removal && onRemoved && <RemovalButton removal={removal} onRemoved={onRemoved} />}
+            </>
+          )
         }
+        onOpen={open}
+        opensWhole={phone}
+        text={{ open: t('instances.open') }}
       />
       {windowed && remote && <RemoteWindow memberId={remote} name={name} onClose={() => setWindowed(false)} />}
       {details && (
@@ -441,10 +250,17 @@ export function InstanceCard({
             {route && <DetailRow label={t('columns.connection')}>{route}</DetailRow>}
           </dl>
           {waiting && <p className="text-sm text-stone-textSub">{t('instances.notApprovedTip')}</p>}
-          {figures && (
-            <div className="flex flex-wrap items-baseline gap-x-7 gap-y-3 rounded-[var(--radius-control)] bg-stone-surface2 px-4 py-3">
-              {figures}
-            </div>
+          {figures.length > 0 && (
+            <dl className="glim-instance-figures">
+              {figures.map(({ value, label }) => (
+                <div key={label}>
+                  <dt>{label}</dt>
+                  <dd className="glim-num">
+                    <bdi>{value}</bdi>
+                  </dd>
+                </div>
+              ))}
+            </dl>
           )}
         </Modal>
       )}
@@ -454,9 +270,7 @@ export function InstanceCard({
 
 // AppCard shows a phone or browser extension that joined the group with the
 // phrase: its name, whether it is there now and when it last was. It serves no
-// downloads, so it has no figures and nothing to open. It wears the
-// KnightLoader mark like every card, since it is KnightLoader's own app, and
-// its glyph beside the state.
+// downloads, so it has no figures and nothing to open.
 export function AppCard({
   entry,
   name,
@@ -499,21 +313,16 @@ export function AppCard({
     <NotReachableState />
   );
   return (
-    <Tile
-      entry={entry}
-      hot={hot}
-      hue={hue}
-      mark={
-        <span data-new="app-logo" className="flex">
-          <CardLogo />
-        </span>
-      }
+    <GlimInstanceCard
+      data-nk={entry}
+      lit={hot}
+      hueIndex={hue}
+      logo={<LogoMark data-new="app-logo" />}
       name={name}
-      state={<StateWithRoute>{state}</StateWithRoute>}
-      facts={[system || (KINDS[deployment] ? t(KINDS[deployment]) : ''), version ?? '', lastSeenOf(t, lastSeen)]}
-      actions={
-        <RemovalButton removal={removal} onRemoved={onRemoved} />
-      }
+      eyebrow={system || (KINDS[deployment] ? t(KINDS[deployment]) : '')}
+      badges={<StateWithRoute>{state}</StateWithRoute>}
+      facts={[version, lastSeenOf(t, lastSeen)]}
+      actions={<RemovalButton removal={removal} onRemoved={onRemoved} />}
     />
   );
 }
@@ -545,21 +354,16 @@ export function AwayCard({
 }) {
   const { t } = useT();
   return (
-    <Tile
-      entry={entry}
-      hot={hot}
-      hue={hue}
-      mark={<CardLogo />}
+    <GlimInstanceCard
+      data-nk={entry}
+      lit={hot}
+      hueIndex={hue}
+      logo={<LogoMark />}
       name={name}
-      state={
-        <StateWithRoute>
-          <NotReachableState />
-        </StateWithRoute>
-      }
-      facts={[KINDS[deployment] ? t(KINDS[deployment]) : '', lastSeenOf(t, lastSeen)]}
-      actions={
-        <RemovalButton removal={removal} onRemoved={onRemoved} />
-      }
+      eyebrow={KINDS[deployment] ? t(KINDS[deployment]) : ''}
+      badges={<StateWithRoute><NotReachableState /></StateWithRoute>}
+      facts={[lastSeenOf(t, lastSeen)]}
+      actions={<RemovalButton removal={removal} onRemoved={onRemoved} />}
     />
   );
 }

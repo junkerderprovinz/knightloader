@@ -347,7 +347,7 @@ export function FileSelectionFields({
   return (
     <>
       {/* Stored in bytes, so a sample of 40 MB is as easy to write as an
-          .nfo of 3 kB. */}
+          .nfo of 3 KB. */}
       <SettingRow
         control="short"
         label={t('settings.torrents.minFileSize')}

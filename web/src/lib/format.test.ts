@@ -2,7 +2,6 @@
 import { describe, expect, it } from 'vitest';
 
 import {
-  RATE_UNITS,
   SIZE_UNITS,
   fmtBytes,
   fmtDate,
@@ -15,8 +14,8 @@ import {
   fmtUptime,
   fromGB,
   inGB,
-  splitRate,
 } from './format';
+import { setSpeedUnit } from './speedUnit';
 import { fmtSkew } from './selftest';
 
 describe('durations', () => {
@@ -44,8 +43,8 @@ describe('durations', () => {
 describe('sizes and speeds', () => {
   it('counts in steps of 1024, as GlimStone and the system do', () => {
     expect(fmtBytes(512)).toBe('512 byte');
-    expect(fmtBytes(1024)).toBe('1 kB');
-    expect(fmtBytes(2_458)).toBe('2.4 kB');
+    expect(fmtBytes(1024)).toBe('1 KB');
+    expect(fmtBytes(2_458)).toBe('2.4 KB');
     expect(fmtBytes(16_043_213)).toBe('15.3 MB');
     expect(fmtBytes(245.6 * 1024 ** 2)).toBe('246 MB');
     expect(fmtTotal(0)).toBe('0 byte');
@@ -58,8 +57,8 @@ describe('sizes and speeds', () => {
   it('writes a size in the language of the page', () => {
     document.documentElement.lang = 'de';
     try {
-      expect(fmtBytes(2_458)).toBe('2,4 kB');
-      expect(fmtSpeed(2_458)).toBe('2,4 kB/s');
+      expect(fmtBytes(2_458)).toBe('2,4 KB');
+      expect(fmtSpeed(2_458)).toBe('2,4 KB/s');
     } finally {
       document.documentElement.lang = '';
     }
@@ -67,7 +66,7 @@ describe('sizes and speeds', () => {
 
   it('keeps a round limit round', () => {
     expect(fmtSpeed(30 * 1024 ** 2)).toBe('30 MB/s');
-    expect(fmtSpeed(500 * 1024)).toBe('500 kB/s');
+    expect(fmtSpeed(500 * 1024)).toBe('500 KB/s');
     expect(fmtSpeed(1.5 * 1024 ** 2)).toBe('1.5 MB/s');
     expect(fmtRate(0)).toBe('0 byte/s');
   });
@@ -77,27 +76,26 @@ describe('sizes and speeds', () => {
     expect(fmtGB(50 * 1024 ** 2)).toBe('< 0.1 GB');
   });
 
-  it('splits a stored limit into the number and unit a person would type', () => {
-    expect(splitRate(30 * 1024 ** 2)).toEqual({ value: 30, unit: 'MB/s' });
-    expect(splitRate(1.5 * 1024 ** 2)).toEqual({ value: 1.5, unit: 'MB/s' });
-    expect(splitRate(900 * 1024)).toEqual({ value: 900, unit: 'kB/s' });
-    expect(splitRate(0)).toEqual({ value: 0, unit: 'kB/s' });
-  });
-
   it('reads a threshold typed in GB as that many times 1024 MB', () => {
     expect(fromGB(1)).toBe(1024 ** 3);
     expect(inGB(512 * 1024 ** 2)).toBe(0.5);
     expect(inGB(1e9)).toBe(0.93);
   });
 
-  it('enters a speed and a size in the steps they are shown in', () => {
-    expect(RATE_UNITS.map((u) => [u.label, u.factor])).toEqual([
-      ['kB/s', 1024],
-      ['MB/s', 1024 ** 2],
-      ['GB/s', 1024 ** 3],
-    ]);
+  it('counts a speed in bits where the instance asks for it, and never a size', () => {
+    setSpeedUnit('bits');
+    try {
+      expect(fmtSpeed(1_250_000)).toBe('10 Mbit/s');
+      expect(fmtRate(0)).toBe('0 bit/s');
+      expect(fmtBytes(2_458)).toBe('2.4 KB');
+    } finally {
+      setSpeedUnit('bytes');
+    }
+  });
+
+  it('enters a size in the steps it is shown in', () => {
     expect(SIZE_UNITS.map((u) => [u.label, u.factor])).toEqual([
-      ['kB', 1024],
+      ['KB', 1024],
       ['MB', 1024 ** 2],
       ['GB', 1024 ** 3],
     ]);

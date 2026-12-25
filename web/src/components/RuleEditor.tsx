@@ -217,7 +217,7 @@ export function formatSize(n: number | undefined): string {
   const units: [string, number][] = [
     ['GB', 1024 ** 3],
     ['MB', 1024 ** 2],
-    ['kB', 1024],
+    ['KB', 1024],
   ];
   for (const [label, factor] of units) {
     if (n >= factor) return `${Number((n / factor).toFixed(2))} ${label}`;

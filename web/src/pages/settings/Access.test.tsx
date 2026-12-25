@@ -28,12 +28,13 @@ let me: object;
 let key: object;
 let services: object[];
 let calls: { path: string; init?: RequestInit }[];
+/** What the server says to a request for new codes. */
+let codes: () => Response;
 
 function serve(access: object) {
   const answers: Record<string, () => object> = {
     '/api/system/access': () => access,
     '/api/key': () => key,
-    '/api/key/codes': () => ({ codes: ['one-code', 'two-code'] }),
     '/api/masterpassword': () => ({ set: true, locked: false, lockAfterMinutes: 15 }),
     '/api/signin/v1/me': () => me,
     '/api/signin/v1/options': () => ({ open: true, owner: true, minPassword: 12, signedIn: false, passkeys: false, services: [] }),
@@ -46,6 +47,7 @@ function serve(access: object) {
     vi.fn((input: RequestInfo | URL, init?: RequestInit) => {
       const path = new URL(String(input), location.href).pathname;
       calls.push({ path, init });
+      if (path === '/api/key/codes') return Promise.resolve(codes());
       const body = answers[path]?.() ?? [];
       return Promise.resolve(new Response(JSON.stringify(body), { headers: { 'Content-Type': 'application/json' } }));
     }),
@@ -57,6 +59,7 @@ beforeEach(() => {
   key = KEY;
   services = [];
   calls = [];
+  codes = () => Response.json({ codes: ['one-code', 'two-code'] });
   host = document.createElement('div');
   document.body.append(host);
   root = createRoot(host);
@@ -91,10 +94,11 @@ describe('Access', () => {
 
   it('shows the sign-in tile from the kit', async () => {
     await render({ behindProxy: false });
-    expect(host.querySelector('[data-signin-card="password"]')).not.toBeNull();
+    expect(rows()).toContain('password');
   });
 
   const cards = () => [...host.querySelectorAll<HTMLElement>('[data-signin-card]')].map((c) => c.dataset.signinCard);
+  const rows = () => [...host.querySelectorAll<HTMLElement>('[data-signin-row]')].map((r) => r.dataset.signinRow);
   const encryption = () => host.querySelector<HTMLElement>('[data-signin-card="encryption"]')!;
   const press = (label: string) =>
     act(async () => [...document.querySelectorAll('button')].find((b) => b.textContent === label)!.click());
@@ -102,14 +106,15 @@ describe('Access', () => {
   it('says that nothing is encrypted without a password and offers no switch for the sign-in', async () => {
     await render({ behindProxy: false });
     expect(encryption().textContent).toContain('Not encrypted');
-    expect(cards()).not.toContain('signIn');
+    expect(rows()).not.toContain('signIn');
   });
 
-  it('puts the switch and the encryption under the password, before the other ways in', async () => {
+  it('puts the encryption right under the sign-in card, before the lists', async () => {
     me = { ...ME, via: 'password', password: true };
     key = { ...KEY, sealed: true, readable: false, codes: 5, password: true };
     await render({ behindProxy: false });
-    expect(cards().slice(0, 4)).toEqual(['password', 'signIn', 'encryption', 'askPassword']);
+    expect(cards().slice(0, 3)).toEqual(['signIn', 'encryption', 'sessions']);
+    expect(rows()).toContain('passkeys');
     expect(cards()).not.toContain('accounts');
     expect(encryption().textContent).toContain('Everything is encrypted');
   });
@@ -132,8 +137,46 @@ describe('Access', () => {
     me = { ...ME, via: 'noSignIn', password: true };
     key = { ...KEY, sealed: true, readable: false, codes: 5, password: true };
     await render({ behindProxy: false });
-    expect(cards()).toEqual(['password', 'signIn', 'encryption']);
-    expect(host.querySelector('[data-signin-tile="edit-password"]')).not.toBeNull();
+    expect(cards()).toEqual(['signIn', 'encryption']);
+    expect(rows()).toEqual(['password', 'signIn']);
+    expect(host.querySelector('[data-connection="edit-password"]')).not.toBeNull();
+  });
+
+  const typePassword = async (value: string) => {
+    const input = encryption().querySelector<HTMLInputElement>('input')!;
+    await act(async () => {
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(input, value);
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+  };
+  const sentForCodes = () => calls.filter((c) => c.path === '/api/key/codes').map((c) => JSON.parse(String(c.init?.body)));
+
+  describe('with the sign-in off', () => {
+    beforeEach(async () => {
+      me = { ...ME, via: 'noSignIn', password: true };
+      key = { ...KEY, sealed: true, readable: false, password: true };
+      await render({ behindProxy: false });
+      await press('Create codes');
+    });
+
+    it('makes new recovery codes for the current password', async () => {
+      expect(sentForCodes()).toEqual([]);
+      await typePassword('correct horse');
+      await press('Create codes');
+      expect(sentForCodes()).toEqual([{ password: 'correct horse' }]);
+      expect(document.body.textContent).toContain('two-code');
+    });
+
+    it.each([
+      [403, 'passwordWrong', "The current password isn't right"],
+      [429, 'throttled', 'Too many tries. Wait a minute, then try again.'],
+    ])('says at the field why a password did not do (%i)', async (status, code, sentence) => {
+      codes = () => Response.json({ error: 'refused', code }, { status });
+      await typePassword('wrong');
+      await press('Create codes');
+      expect(encryption().textContent).toContain(sentence);
+      expect(document.body.textContent).not.toContain('two-code');
+    });
   });
 
   it('shows new recovery codes once', async () => {

@@ -113,13 +113,13 @@ describe('the upload limit in the quick settings', () => {
     expect(captions().slice(0, 2)).toEqual(['Speed limit (0 = ∞)', 'Upload limit']);
   });
 
-  it('shows the stored bytes per second in kB/s', async () => {
+  it('shows the stored bytes per second in KB/s', async () => {
     await openPanel();
     expect(uploadInput()!.value).toBe('250');
-    expect(uploadInput()!.closest('[data-glim="RateField"]')!.textContent).toBe('kB/s');
+    expect(uploadInput()!.closest('[data-glim="RateField"]')!.textContent).toBe('KB/s');
   });
 
-  it('saves a limit typed in kB/s as bytes per second with the rest of the torrent settings kept', async () => {
+  it('saves a limit typed in KB/s as bytes per second with the rest of the torrent settings kept', async () => {
     await openPanel();
     type(uploadInput()!, '750');
     // The panel waits out the settings page's autosave delay before it sends.

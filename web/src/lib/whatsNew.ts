@@ -52,6 +52,27 @@ const SECURITY = ['/settings/access'];
 /** Every release that brought something new, newest first. */
 export const RELEASES: Release[] = [
   {
+    version: '3.2.5',
+    changes: [
+      { id: 'speed-unit', to: ['/settings/appearance'], text: 'whatsnew.change.speedUnit', names: { name: 'settings.speedUnit' } },
+      {
+        id: 'channel-tiles',
+        to: ['/settings/automation'],
+        text: 'whatsnew.change.channelTiles',
+        names: { name: 'settings.module.eventtargets' },
+      },
+      { id: 'codes-without-sign-in', to: SECURITY, text: 'whatsnew.change.codesWithoutSignIn' },
+      { id: 'volume-back', text: 'whatsnew.change.volumeBack' },
+      { id: 'no-free-captchas', text: 'whatsnew.change.noFreeCaptchas', names: { name: 'settings.accounts.allowFree' } },
+      { id: 'phone-head', text: 'whatsnew.change.phoneHead' },
+      {
+        id: 'overview-line',
+        text: 'whatsnew.change.overviewLine',
+        names: { overview: 'nav.overview', instances: 'nav.instances' },
+      },
+    ],
+  },
+  {
     version: '3.2.2',
     changes: [{ id: 'archive-org', text: 'whatsnew.change.archiveOrg', names: { name: 'accounts.hoster.title' } }],
   },
@@ -62,7 +83,7 @@ export const RELEASES: Release[] = [
       { id: 'recovery-codes', to: SECURITY, text: 'whatsnew.change.recoveryCodes' },
       { id: 'locked-start', text: 'whatsnew.change.lockedStart' },
       { id: 'unseal', text: 'whatsnew.change.unseal' },
-      { id: 'sign-in-switch', to: SECURITY, text: 'whatsnew.change.signInSwitch' },
+      { id: 'sign-in-switch', text: 'whatsnew.change.signInSwitch' },
       { id: 'one-password-backups', text: 'whatsnew.change.onePasswordBackups' },
       // The card is drawn in the desktop app only, so a server shows no way there.
       { id: 'desktop-password', text: 'whatsnew.change.desktopPassword' },
@@ -493,7 +514,7 @@ export const RELEASES: Release[] = [
         text: 'whatsnew.change.checkingState',
         names: { name: 'instances.title', checking: 'instances.checking', notConnected: 'instances.notReachable' },
       },
-      { id: 'card-names', to: INSTANCES, text: 'whatsnew.change.cardNames', names: { name: 'instances.title' } },
+      { id: 'card-names', text: 'whatsnew.change.cardNames', names: { name: 'instances.title' } },
       { id: 'card-size', to: INSTANCES, text: 'whatsnew.change.cardSize', names: { name: 'instances.title' } },
       { id: 'card-logo', to: INSTANCES, text: 'whatsnew.change.cardLogo', names: { name: 'instances.title' } },
       { id: 'net-shields', to: [...INSTANCES, '/settings/pairing'], text: 'whatsnew.change.netShields' },

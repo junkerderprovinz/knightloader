@@ -21,8 +21,7 @@ import { ModuleToggle } from './ModuleToggle';
 
 const TONE: Record<ToastSeverity, ToastTone> = { success: 'ok', warn: 'info', fail: 'fail' };
 
-// What stands under the password, the switch and the encryption. The accounts
-// card stays out, since KnightLoader has one account.
+// The accounts card stays out, since KnightLoader has one account.
 const WAYS_IN: SignInTileCard[] = ['askPassword', 'twoFactor', 'passkeys', 'sessions', 'tokens'];
 
 // GlimStone's rows take the page's size, which is a step larger than a settings row.
@@ -63,7 +62,7 @@ function Passwords() {
   // off. KnightLoader does not offer to add the first one.
   const waysIn: SignInTileCard[] = hasServices ? [...WAYS_IN, 'services'] : WAYS_IN;
 
-  const tile = (cards: SignInTileCard[], hueStart: number, code?: typeof arrived) => (
+  const tile = (cards: SignInTileCard[], hueStart: number, below?: ReactNode) => (
     <SignInTile
       api={reauthClient}
       text={text}
@@ -74,16 +73,19 @@ function Passwords() {
       scopes={[...TOKEN_LEVELS]}
       notify={notify}
       returnTo={withBase('/settings/access')}
-      arrived={code}
+      arrived={arrived}
       time={(iso) => fmtDate(iso)}
       hueStart={hueStart}
+      belowSignIn={below}
     />
   );
   const card = { onKey: setAppKey, notify };
-  // Two changes share the card. The wrappers are boxes, since a dot needs one to stand on.
+  // Three changes share the card. The wrappers are boxes, since a dot needs one to stand on.
   const encryption = (drawn: ReactNode) => (
     <div data-new="encryption">
-      <div data-new="recovery-codes">{drawn}</div>
+      <div data-new="recovery-codes">
+        <div data-new="codes-without-sign-in">{drawn}</div>
+      </div>
     </div>
   );
   const signedOff = via === 'noSignIn';
@@ -94,16 +96,17 @@ function Passwords() {
         <AppPassword appKey={appKey} hueIndex={0} {...card} />
         {encryption(<Encryption appKey={appKey} hueIndex={1} {...card} />)}
         <WindowLock hue={2} passwordSet={appKey.password} />
-        {via !== 'open' && tile(['password', 'signIn', ...waysIn], 3, arrived)}
+        {via !== 'open' && tile(['password', 'signIn', ...waysIn], 3)}
       </div>
     );
   }
   return (
     <div className={TILE}>
-      {tile(['password'], 0)}
-      {via !== 'open' && <div data-new="sign-in-switch">{tile(['signIn'], 1)}</div>}
-      {appKey && encryption(<Encryption appKey={appKey} hueIndex={2} signedOff={signedOff} {...card} />)}
-      {!signedOff && tile(waysIn, 3, arrived)}
+      {tile(
+        ['password', ...(via === 'open' ? [] : ['signIn' as const]), ...(signedOff ? [] : waysIn)],
+        0,
+        appKey && encryption(<Encryption appKey={appKey} hueIndex={1} signedOff={signedOff} {...card} />),
+      )}
     </div>
   );
 }

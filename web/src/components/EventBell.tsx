@@ -4,9 +4,10 @@
 // permission; only lib/notify.ts does, on a press in settings.
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { IconButton } from '@glimstone/react/IconButton';
 import { useNavigate } from 'react-router-dom';
 import { Button, EmptyState, SectionTitle, useTooltip } from './ui';
-import { BarBody, barIdle, barSegment, navBase, navCount, navHued, navInactive, NavLabel } from './Sidebar';
+import { navBase, navCount, navHued, navInactive, NavLabel } from './Sidebar';
 import { hueVars } from '../lib/appearance';
 import type { CSSProperties } from 'react';
 import { Tabs, type TabDef } from './Tabs';
@@ -43,13 +44,20 @@ const FAMILY_LABEL: Record<EventFamily, TranslationKey> = {
 
 const MARGIN = 8;
 
+interface Place {
+  left: number;
+  top?: number;
+  bottom?: number;
+  maxHeight: number;
+}
+
 /**
  * placePanel positions the panel against the window, like ui.tsx's placeBubble.
  * It opens on the far side of the rail and flips only when the other side has
  * room. Anchored by `bottom`, it grows upward and needs no re-measuring when a
  * row arrives. Reading its width is safe because the width is declared.
  */
-function placePanel(r: DOMRect, w: number, rtl: boolean): { left: number; bottom: number; maxHeight: number } {
+function placePanel(r: DOMRect, w: number, rtl: boolean): Place {
   const vw = document.documentElement.clientWidth || window.innerWidth;
   const vh = document.documentElement.clientHeight || window.innerHeight;
   const after = r.right + MARGIN;
@@ -66,18 +74,15 @@ function placePanel(r: DOMRect, w: number, rtl: boolean): { left: number; bottom
   };
 }
 
-/**
- * placeAbove stands the panel on the phone's bottom bar, centred on the bell as
- * far as the window allows.
- */
-function placeAbove(r: DOMRect, w: number): { left: number; bottom: number; maxHeight: number } {
+/** placeBelow hangs the panel under the bell in a phone page's head, as far to its end as the window allows. */
+function placeBelow(r: DOMRect, w: number): Place {
   const vw = document.documentElement.clientWidth || window.innerWidth;
   const vh = document.documentElement.clientHeight || window.innerHeight;
-  const bottom = vh - r.top + MARGIN;
+  const top = r.bottom + MARGIN;
   return {
     left: Math.max(MARGIN, Math.min(vw - MARGIN - w, r.left + r.width / 2 - w / 2)),
-    bottom,
-    maxHeight: vh - bottom - MARGIN,
+    top,
+    maxHeight: vh - top - MARGIN,
   };
 }
 
@@ -124,17 +129,14 @@ function EventRow({ event, onJump }: { event: LoggedEvent; onJump: (target: Even
 }
 
 /**
- * EventBell is the sidebar row that opens the event panel, or with `bar` the
- * phone bar's segment. Where the bar keeps the bell behind its More slot,
- * `behind` draws no segment and only stands the panel on the bar. It takes a
- * rail `hue` like every other row; the caller counts it so a hidden row leaves
- * no gap in the sequence.
+ * EventBell is the sidebar row that opens the event panel, or with `head` the
+ * button in the head of a phone's page. It takes a rail `hue` like every other
+ * row; the caller counts it so a hidden row leaves no gap in the sequence.
  */
-export function EventBell({ hue, bar = false }: { hue: number; bar?: false | 'segment' | 'behind' }) {
+export function EventBell({ hue = 0, head = false }: { hue?: number; head?: boolean }) {
   const { t } = useT();
   const { toast } = useToast();
   const navigate = useNavigate();
-  // The rail's row follows the rail's setting; the bar shows glyphs alone.
   const mode = useLabelMode('sidebar');
   const events = useEventLog();
   const unread = useUnreadEvents();
@@ -149,7 +151,7 @@ export function EventBell({ hue, bar = false }: { hue: number; bar?: false | 'se
   // comes in while it is open arrives on its own.
   const rowsRef = useRef<HTMLDivElement>(null);
   useStagger(() => rowsRef.current);
-  const [pos, setPos] = useState<{ left: number; bottom: number; maxHeight: number } | null>(null);
+  const [pos, setPos] = useState<Place | null>(null);
 
   // Only an open panel marks the log read (see markEventsSeen), including events
   // that arrive while it is open. Keyed on the newest id, which is all
@@ -195,7 +197,7 @@ export function EventBell({ hue, bar = false }: { hue: number; bar?: false | 'se
       if (!row || !panel) return;
       const r = row.getBoundingClientRect();
       const w = panel.offsetWidth;
-      setPos(bar ? placeAbove(r, w) : placePanel(r, w, getComputedStyle(row).direction === 'rtl'));
+      setPos(head ? placeBelow(r, w) : placePanel(r, w, getComputedStyle(row).direction === 'rtl'));
     };
     place();
     window.addEventListener('resize', place);
@@ -203,7 +205,7 @@ export function EventBell({ hue, bar = false }: { hue: number; bar?: false | 'se
       window.removeEventListener('resize', place);
       setPos(null);
     };
-  }, [open, bar]);
+  }, [open, head]);
 
   const counts = useMemo(() => {
     const m = new Map<EventFamily, number>();
@@ -251,26 +253,38 @@ export function EventBell({ hue, bar = false }: { hue: number; bar?: false | 'se
     requestReveal(target.id, () => toast(t('events.jumpGone'), 'fail'));
   }
 
-  // Centred on the bar, and on the rail in the same modes as Sidebar's Item.
-  const centred = bar !== false || mode === 'glyph' || mode === 'hover';
+  // Centred in the same modes as Sidebar's Item.
+  const centred = mode === 'glyph' || mode === 'hover';
   const name = t('events.title');
   // In the button's name rather than an aria-live region, which would announce
   // every event a third time.
   const spoken = unread > 0 ? `${name} (${t('events.unread', { n: unread })})` : t('events.open');
-  // No tooltip on the rail in hover mode, where the row reveals its own label;
-  // the bar has no such reveal.
-  const tipped = bar || mode !== 'hover';
+  // No tooltip in hover mode, where the row reveals its own label.
+  const tipped = mode !== 'hover';
   const tip = useTooltip<HTMLButtonElement>(tipped ? spoken : undefined);
   const { role: _tipRole, tabIndex: _tipTabIndex, ...tipHoverProps } = tip.triggerProps;
 
   return (
-    // Behind More the wrapper is a line along the bar's top edge, which is all
-    // the panel needs to stand on.
-    <div
-      ref={wrapRef}
-      className={bar === 'behind' ? 'pointer-events-none absolute inset-x-0 top-0' : bar ? 'flex min-w-0 flex-1' : undefined}
-    >
-      {bar !== 'behind' && (
+    <div ref={wrapRef}>
+      {head ? (
+        <IconButton
+          tip={spoken}
+          aria-haspopup="dialog"
+          aria-expanded={open}
+          onClick={() => setEventsPanelOpen(!open)}
+          className="relative"
+          glyph={
+            <>
+              <IconNotifications />
+              {unread > 0 && (
+                <span className="glim-num absolute end-0.5 top-1 rounded-[var(--radius-pill)] bg-stone-textSub px-1 py-px text-meta font-semibold leading-none text-stone-ground">
+                  {unread > 99 ? '99+' : unread}
+                </span>
+              )}
+            </>
+          }
+        />
+      ) : (
         <button
           type="button"
           aria-haspopup="dialog"
@@ -280,31 +294,21 @@ export function EventBell({ hue, bar = false }: { hue: number; bar?: false | 'se
           onClick={() => setEventsPanelOpen(!open)}
           // Not an Item, since it navigates nowhere. text-start because a
           // <button> centres its text where an <a> does not.
-          className={
-            bar
-              ? `${navHued} ${barSegment} ${barIdle}`
-              : `${navHued} ${navBase} ${navInactive} group w-full text-start ${centred ? 'justify-center' : 'gap-3'}`
-          }
+          className={`${navHued} ${navBase} ${navInactive} group w-full text-start ${centred ? 'justify-center' : 'gap-3'}`}
           style={hueVars(hue) as CSSProperties}
         >
-          {bar ? (
-            <BarBody icon={<IconNotifications />} badge={unread} />
-          ) : (
-            <>
-              {mode !== 'text' && <IconNotifications />}
-              <NavLabel label={name} mode={mode} />
-              {/* Sidebar Item's badge, pinned to the corner in the centred modes so
-                  the glyph stays centred. */}
-              {unread > 0 && (
-                <span className={`${navCount} ${centred ? 'absolute end-1 top-1' : ''}`}>
-                  {unread > 99 ? '99+' : unread}
-                </span>
-              )}
-            </>
+          {mode !== 'text' && <IconNotifications />}
+          <NavLabel label={name} mode={mode} />
+          {/* Sidebar Item's badge, pinned to the corner in the centred modes so
+              the glyph stays centred. */}
+          {unread > 0 && (
+            <span className={`${navCount} ${centred ? 'absolute end-1 top-1' : ''}`}>
+              {unread > 99 ? '99+' : unread}
+            </span>
           )}
         </button>
       )}
-      {tip.node}
+      {!head && tip.node}
 
       {open &&
         createPortal(
@@ -316,7 +320,8 @@ export function EventBell({ hue, bar = false }: { hue: number; bar?: false | 'se
             // it a scroller, focusing the list would scroll the rail sideways.
             style={{
               left: pos?.left ?? 0,
-              bottom: pos?.bottom ?? 0,
+              top: pos?.top,
+              bottom: pos?.bottom,
               maxHeight: pos?.maxHeight,
               visibility: pos ? undefined : 'hidden',
             }}

@@ -1,7 +1,12 @@
+import { useEffect, useState } from 'react';
 import { RunStrip } from '@glimstone/react/RunStrip';
-import { FieldGroup, IconBadge, NumberInput, TextInput, ToggleRow, useTooltip } from '../../../components/ui';
+import { switchAction } from '../../../components/AccountConnection';
+import { ConnectionRow, type ConnectionTest } from '../../../components/ConnectionRow';
+import { FieldGroup, LabelBadge, NumberInput, TextInput, ToggleRow, useTooltip } from '../../../components/ui';
 import { Tabs } from '../../../components/Tabs';
-import { IconTrash } from '../../../lib/icons';
+import { catalogEntry } from '../../../lib/catalogs/catalog';
+import { NOTIFY_PROVIDERS } from '../../../lib/catalogs/notifyProviders';
+import { IconLink } from '../../../lib/icons';
 import { deliveryMarks, useDeliveryRunsText } from '../../../lib/deliveryRuns';
 import { useT } from '../../../lib/i18n';
 import {
@@ -10,6 +15,7 @@ import {
   MAX_TIMEOUT_SECONDS,
   addressOf,
   hostOf,
+  testEventTarget,
   type Channel,
   type ChannelOn,
   type EventTargetStatus,
@@ -18,18 +24,18 @@ import {
 import { RowRefusal, SettingRow, Sheet } from '../controls';
 import { ChannelFields } from './ChannelFields';
 import { useKindName } from './kinds';
+import { problemText } from './problems';
 import { TargetEvents } from './TargetEvents';
 import { TargetHealth } from './TargetHealth';
 import { TargetProbe } from './TargetProbe';
 
 /**
- * TargetRow shows one channel as its name, kind and host with its last
- * messages at the end, and everything about it in the window the row opens.
+ * TargetRow shows one channel as a tile with its kind, its host and its last
+ * messages, and everything about it in the window its Edit opens.
  */
 export function TargetRow({
   row,
   index,
-  last,
   open,
   triggers,
   placeholders,
@@ -40,7 +46,6 @@ export function TargetRow({
 }: {
   row: Channel;
   index: number;
-  last: boolean;
   open: boolean;
   /** From GET /api/scripts/triggers. */
   triggers: string[];
@@ -59,41 +64,46 @@ export function TargetRow({
   const ticked = row.events?.length ?? 0;
   const on: ChannelOn = row.on || 'failure';
   const title = row.name?.trim() || kindName(row.kind);
+  const [test, setTest] = useState<ConnectionTest>();
+  const written = JSON.stringify(row);
+  // A verdict is about the channel it tested, so an edit drops it.
+  useEffect(() => setTest(undefined), [written]);
+
+  async function sendTest() {
+    setTest({ busy: true });
+    try {
+      const answer = await testEventTarget(row);
+      setTest(
+        answer.ok
+          ? { tone: 'ok', title: t('test.sent') }
+          : { tone: 'danger', title: [problemText(t, answer.code ?? 'invalid'), answer.error].filter(Boolean).join(' ') },
+      );
+    } catch (e) {
+      setTest({ tone: 'danger', title: e instanceof Error ? e.message : String(e) });
+    }
+  }
 
   return (
-    <li className={last ? '' : 'border-b border-stone-border/60'}>
-      <div className="grid grid-cols-[1fr_auto] items-center gap-3 py-2.5">
-        <button type="button" onClick={onToggle} aria-haspopup="dialog" className="flex min-w-0 items-center gap-3 text-start">
-          <span className="glim-num w-5 shrink-0 text-xs text-stone-textMuted">{index + 1}</span>
-          <span className="min-w-0 flex-1">
-            <span className="block truncate text-sm text-stone-text">{title}</span>
-            <span dir="ltr" className="block truncate text-meta text-stone-textMuted">
-              {host ? `${kindName(row.kind)} · ${host}` : kindName(row.kind)}
-            </span>
-          </span>
-          {ticked > 0 && <TickedCount n={ticked} />}
-          {/* Only the off state is marked. */}
-          {!row.enabled && (
-            <span className="hidden shrink-0 text-meta uppercase tracking-wider text-stone-textMuted sm:block">
-              {t('settings.modules.off')}
-            </span>
-          )}
-        </button>
-        <span className="flex shrink-0 items-center gap-1.5">
-          <span className="glim-list-row-runs">
-            <RunStrip runs={deliveryMarks(status?.recent ?? [])} text={runsText} />
-          </span>
-          <IconBadge
-            icon={<IconTrash width={16} height={16} />}
-            hue={index}
-            title={t('settings.eventTargets.remove')}
-            aria-label={t('settings.eventTargets.remove')}
-            // No blur, so no commit happens in front of the removal.
-            onMouseDown={(e) => e.preventDefault()}
-            onClick={onRemove}
-          />
-        </span>
-      </div>
+    <div className="flex flex-col">
+      <ConnectionRow
+        name={title}
+        mark={catalogEntry(NOTIFY_PROVIDERS, row.kind)?.mark ?? <IconLink />}
+        status={host ? `${kindName(row.kind)} · ${host}` : kindName(row.kind)}
+        badges={
+          <>
+            {!row.enabled && <LabelBadge label={t('settings.modules.off')} />}
+            {ticked > 0 && <LabelBadge label={String(ticked)} tip={t('settings.eventTargets.events')} />}
+          </>
+        }
+        text={{ test: t('settings.eventTargets.test'), edit: t('siteLogins.edit'), remove: t('settings.eventTargets.remove') }}
+        test={test}
+        actions={[switchAction(t, row.enabled, (enabled) => onChange({ ...row, enabled }))]}
+        onTest={() => void sendTest()}
+        onEdit={onToggle}
+        onRemove={onRemove}
+      >
+        <RunStrip runs={deliveryMarks(status?.recent ?? [])} text={runsText} />
+      </ConnectionRow>
       <RowRefusal field={`notifyChannels.${index}`} />
 
       {open && (
@@ -182,7 +192,7 @@ export function TargetRow({
           <TargetProbe row={row} />
         </Sheet>
       )}
-    </li>
+    </div>
   );
 }
 
@@ -192,22 +202,6 @@ function clamp(v: number, max: number): number {
   const whole = Math.round(v);
   if (whole <= 0) return 0;
   return Math.min(whole, max);
-}
-
-/** TickedCount shows how many events are ticked, with the house tooltip. */
-function TickedCount({ n }: { n: number }) {
-  const { t } = useT();
-  const tip = useTooltip<HTMLSpanElement>(t('settings.eventTargets.events'));
-  // The span sits inside the row's button, so it takes no role and no tab stop of its own.
-  const { role: _tipRole, tabIndex: _tipTabIndex, ...tipHoverProps } = tip.triggerProps;
-  return (
-    <>
-      <span {...tipHoverProps} className="glim-num hidden shrink-0 text-xs text-stone-textSub sm:block">
-        {n}
-      </span>
-      {tip.node}
-    </>
-  );
 }
 
 /** PlaceholderChip is its own component because the tooltip is a hook. */

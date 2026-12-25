@@ -7,6 +7,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { I18nProvider } from '../lib/i18n';
 import { useLabelMode } from '../lib/labelModes';
 import { setHidden, useHidden } from '../lib/sidebarPrefs';
+import { ToastProvider } from '../lib/toast';
 import { SettingsPage } from './Settings';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -15,11 +16,15 @@ let root: Root;
 let host: HTMLDivElement;
 let stored: Record<string, unknown>;
 let modules: Record<string, unknown>[];
+let signedIn: boolean;
+let phone: boolean;
 const sockets: { onmessage?: (e: { data: string }) => void }[] = [];
 
 beforeEach(() => {
   stored = { instanceName: 'nas', buttonLabels: 'both', sidebarLabels: 'both', tabLabels: 'both' };
   modules = [];
+  signedIn = false;
+  phone = false;
   vi.stubGlobal(
     'fetch',
     vi.fn(async (url: string, init?: RequestInit) => {
@@ -39,6 +44,8 @@ beforeEach(() => {
             ? { modules, pages }
             : lists.includes(path)
               ? []
+              : path === '/api/signin/v1/options'
+                ? { open: !signedIn, signedIn }
               : path === '/api/system/backups'
                 ? { files: [], running: false, nextRunAt: null, last: null }
                 : {};
@@ -57,7 +64,7 @@ beforeEach(() => {
     },
   );
   vi.stubGlobal('matchMedia', (query: string) => ({
-    matches: false,
+    matches: phone && query.includes('max-width: 767.98px'),
     media: query,
     addEventListener() {},
     removeEventListener() {},
@@ -183,5 +190,48 @@ describe('SettingsPage', () => {
     });
     const patch = vi.mocked(fetch).mock.calls.find(([url, init]) => url === '/api/settings' && init?.method === 'PATCH');
     expect(patch?.[1]).toMatchObject({ keepalive: true });
+  });
+
+  describe('on a phone', () => {
+    const show = (path: string) =>
+      act(async () =>
+        root.render(
+          <MemoryRouter initialEntries={[path]}>
+            <I18nProvider>
+              <ToastProvider>
+                <Routes>
+                  <Route path="/settings/*" element={<SettingsPage />} />
+                </Routes>
+              </ToastProvider>
+            </I18nProvider>
+          </MemoryRouter>,
+        ),
+      );
+    const title = () => host.querySelector('header h1')?.textContent;
+    const back = () => act(async () => host.querySelector<HTMLElement>('header [aria-label="Back"]')!.click());
+
+    it('names the open page in the head and leads back to the list of pages', async () => {
+      phone = true;
+      await show('/settings/look');
+      expect(title()).toBe('General');
+
+      await back();
+      expect(title()).toBe('Settings');
+      expect(host.querySelector('[data-root]')).not.toBeNull();
+    });
+
+    it('offers to sign out in the last row of the list, to a browser that signed in', async () => {
+      phone = true;
+      signedIn = true;
+      await show('/settings');
+      const rows = [...host.querySelectorAll('.glim-settings-tile, .glim-settings-row')].map((r) => r.textContent);
+      expect(rows[rows.length - 1]).toBe('Sign out');
+    });
+
+    it('offers no sign-out without a sign-in', async () => {
+      phone = true;
+      await show('/settings');
+      expect(host.textContent).not.toContain('Sign out');
+    });
   });
 });

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type Ref } from 'react';
 import { Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { Sidebar } from '../components/Sidebar';
+import { PhoneHead } from '../components/PhoneHead';
 import { QueueBar } from '../components/QueueBar';
 import { QuickSettings } from '../components/QuickSettings';
 import { SpeedMeter } from '../components/SpeedGraph';
@@ -263,6 +264,7 @@ export function Layout() {
         <main
           className={`-mt-[var(--page-gutter)] flex min-w-0 flex-1 flex-col ${ownsFrame ? 'overflow-hidden' : 'overflow-y-auto pt-[var(--page-gutter)]'}`}
         >
+          {!ownsFrame && <PhoneHead />}
           <ShellBar visible={section === 'downloads'} side={setSideSlot} />
           {/* flex flex-col lets a fitted page fill the height with flex-grow
               (Downloads.tsx, Collector.tsx), which a percentage height would
