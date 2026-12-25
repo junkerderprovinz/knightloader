@@ -37,9 +37,9 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-async function titles(method: string, module: Partial<Feature> = {}) {
+async function mount(reconnect: object, module: Partial<Feature> = {}) {
   const draft = {
-    cfg: { reconnect: { method } },
+    cfg: { reconnect },
     patch: () => {},
     fieldError: () => undefined,
     showRefusalsAt: () => () => {},
@@ -69,6 +69,10 @@ async function titles(method: string, module: Partial<Feature> = {}) {
       </I18nProvider>,
     ),
   );
+}
+
+async function titles(method: string, module?: Partial<Feature>) {
+  await mount({ method }, module);
   return [...host.querySelectorAll('h2, h3')].map((h) => h.textContent ?? '');
 }
 
@@ -81,4 +85,35 @@ it('gives the router login a card for the methods that talk to the router', asyn
 
 it('folds the router card away with the module', async () => {
   expect(await titles('http', { enabled: false, parked: true })).not.toContain(router);
+});
+
+const requests = [
+  { method: 'GET', url: 'http://router/login' },
+  { method: 'POST', url: 'http://router/reboot' },
+];
+const step = (n: number) => host.querySelector(`[data-glim-label="${en['settings.reconnect.requestStep'].replace('{n}', String(n))}"]`);
+
+it('lists every request as a card of its own outside the card it belongs to', async () => {
+  await mount({ method: 'http', requests });
+  const cards = [1, 2].map((n) => step(n)!.closest('.glim-card')!);
+  expect(cards[0]).not.toBe(cards[1]);
+  for (const card of cards) {
+    expect(card.parentElement!.closest('.glim-card')).toBeNull();
+    expect(card.querySelector('.glim-section-badge')).toBeNull();
+  }
+});
+
+it('folds the requests away with the module', async () => {
+  await mount({ method: 'http', requests }, { enabled: false, parked: true });
+  expect(step(1)).toBeNull();
+});
+
+it('draws one picture, the empty one until there is a request', async () => {
+  await mount({ method: 'http' });
+  expect(host.querySelectorAll('.glim-empty-art')).toHaveLength(1);
+  expect(host.querySelector('[data-new="reconnect-scene"]')).toBeNull();
+
+  await mount({ method: 'http', requests });
+  expect(host.querySelector('.glim-empty-art')).toBeNull();
+  expect(host.querySelector('[data-new="reconnect-scene"]')).not.toBeNull();
 });

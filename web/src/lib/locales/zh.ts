@@ -3698,7 +3698,7 @@ export const zh: Dict = {
   'settings.captcha.onlyUnwatchedHint': '关：验证码一到，验证码账户就开始工作，与验证码窗口同时进行。开：有人看着时，先弹出验证码窗口，验证码账户等待。以下情况算有人看着：带有 KnightLoader 的浏览器标签页在前台，或者桌面应用的窗口显示在屏幕上；手机应用在前台打开着这个实例，或者另一个应用一直在读取它的验证码列表。后台的标签页、被最小化或收进托盘的窗口都不算，关掉的页面几秒后也不再算。手机应用只对它能回答的验证码算数。对于 Cloudflare Turnstile，只有手机应用算数，因为浏览器标签页和桌面应用都无法显示它。一旦没人看着，或者下面的时间用完仍没有回答，排序里的第一个验证码账户就会接手。',
   'settings.accounts.freeTitle': '免费下载',
   'settings.accounts.allowFree': '允许免费下载',
-  'settings.accounts.allowFreeHint': '如果你的账户都无法获取某个网盘链接，而 KnightLoader 有该网盘的免费客户端，就会免费下载：速度慢，并有等待时间和验证码。关闭此项后，这类链接会在队列中等待并说明原因。你暂停的免费下载也一样。一旦你为该网盘添加登录，或添加支持它的 debrid 服务，下载就会自动开始。分类可以为自己的链接另行决定。',
+  'settings.accounts.allowFreeHint': '开启：如果你的账户都无法下载某个链接，比如流量已用完，而网盘允许免费下载，KnightLoader 就会免费下载它。这种方式较慢，而且经常需要验证码。\n\n关闭：链接会等待，一旦有账户可以下载就自动开始。这时免费下载不会弹出验证码。',
   'settings.accounts.driveHint': '把你 debrid 账户里的内容以只读网络驱动器的形式通过 WebDAV 展示出来。用 rclone 挂载后，Plex 或 Jellyfin 无需先下载任何东西就能直接从中串流播放。每个账户是一个文件夹，账户里的每个下载也是一个装着它的文件的文件夹。只有当某个程序读取文件时，服务才会解锁这个文件。',
   'settings.accounts.driveRefresh': '列表刷新间隔',
   'settings.accounts.driveRefreshHint': '网盘显示一份列表多久之后再去询问服务。你在服务上添加的内容最晚在这段时间后出现，再加上 rclone 保留它自己列表的时间。',

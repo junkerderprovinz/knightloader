@@ -110,6 +110,12 @@ describe('a connection row', () => {
 });
 
 describe('the picture of the routes', () => {
+  it('leaves an empty list to the picture for nothing', async () => {
+    await mount([]);
+    expect(host.querySelectorAll('.glim-empty-art')).toHaveLength(1);
+    expect(host.querySelector('[data-route]')).toBeNull();
+  });
+
   it('draws the row as a route out of this instance', async () => {
     await mount();
     expect(route().getAttribute('data-state')).toBe('on');

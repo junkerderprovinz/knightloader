@@ -7,7 +7,6 @@ import {
   EmptyState,
   Field,
   FieldError,
-  FieldGroup,
   IconBadge,
   InfoBubble,
   Modal,
@@ -37,7 +36,7 @@ import {
 import { useT } from '../../lib/i18n';
 import { usePhoneLayout } from '../../lib/phoneLayout';
 import { useDraft, useFieldError } from './context';
-import { SettingRow, ListEntry } from './controls';
+import { EntryCard, EntryCards, SettingRow } from './controls';
 import { ModuleCard, useModuleFold } from './ModuleToggle';
 
 /**
@@ -242,44 +241,52 @@ export function ReconnectCards({ hue }: { hue: number }) {
   }, []);
 
   const off = rc.method === 'none';
+  const requests = rc.method === 'http' ? (rc.requests ?? []) : null;
 
   return (
     <>
-      <ModuleCard id="reconnect" hue={hue} hint={t('settings.modules.about.reconnect')}>
-        <SettingRow label={t('settings.reconnect.method')} hint={t('settings.reconnect.methodHint')}>
-          <Tabs
-            label={t('settings.reconnect.method')}
-            variant="well"
-            size="sm"
-            inline
-            hug
-            labelled
-            active={off ? null : rc.method}
-            onSelect={(id) => write({ method: id as Method })}
-            items={METHODS.map((m) => ({
-              id: m.id,
-              // The ids are a literal union, so each template is a real key.
-              label: t(`settings.reconnect.method.${m.id}`),
-              icon: m.icon,
-            }))}
-          />
-        </SettingRow>
-        {methodRefused.line}
+      <div className="flex flex-col gap-4">
+        <ModuleCard id="reconnect" hue={hue} hint={t('settings.modules.about.reconnect')}>
+          <SettingRow label={t('settings.reconnect.method')} hint={t('settings.reconnect.methodHint')}>
+            <Tabs
+              label={t('settings.reconnect.method')}
+              variant="well"
+              size="sm"
+              inline
+              hug
+              labelled
+              active={off ? null : rc.method}
+              onSelect={(id) => write({ method: id as Method })}
+              items={METHODS.map((m) => ({
+                id: m.id,
+                // The ids are a literal union, so each template is a real key.
+                label: t(`settings.reconnect.method.${m.id}`),
+                icon: m.icon,
+              }))}
+            />
+          </SettingRow>
+          {methodRefused.line}
 
-        <ReconnectScene
-          method={rc.method}
-          glyph={METHODS.find((m) => m.id === rc.method)?.icon}
-          off={off}
-          from={moved?.oldIp}
-          to={moved?.newIp}
-        />
+          {requests?.length === 0 ? (
+            <EmptyState art="router" nested title={t('settings.reconnect.requestsEmpty')} />
+          ) : (
+            <ReconnectScene
+              method={rc.method}
+              glyph={METHODS.find((m) => m.id === rc.method)?.icon}
+              off={off}
+              from={moved?.oldIp}
+              to={moved?.newIp}
+            />
+          )}
 
-        {off && <StateLine tone="muted">{t('settings.reconnect.offState')}</StateLine>}
-        {rc.method === 'command' && <CommandFields rc={rc} write={write} />}
-        {rc.method === 'http' && <RequestFields rc={rc} write={write} />}
-        {rc.method === 'upnp' && <UPnPFields rc={rc} write={write} />}
-        {rc.method === 'script' && <ScriptFields rc={rc} write={write} />}
-      </ModuleCard>
+          {off && <StateLine tone="muted">{t('settings.reconnect.offState')}</StateLine>}
+          {rc.method === 'command' && <CommandFields rc={rc} write={write} />}
+          {rc.method === 'http' && <RequestFields rc={rc} write={write} />}
+          {rc.method === 'upnp' && <UPnPFields rc={rc} write={write} />}
+          {rc.method === 'script' && <ScriptFields rc={rc} write={write} />}
+        </ModuleCard>
+        {open && requests && requests.length > 0 && <RequestCards hue={hue} requests={requests} write={write} />}
+      </div>
 
       {open && usesRouterFields(rc.method) && <RouterCard hue={hue + 1} rc={rc} write={write} />}
 
@@ -479,54 +486,16 @@ function RouterCard({ hue, rc, write }: FieldProps & { hue: number }) {
   );
 }
 
+/** RequestFields adds to the requests, which RequestCards lists. */
 function RequestFields({ rc, write }: FieldProps) {
   const { t } = useT();
   const [importing, setImporting] = useState(false);
   const rows = rc.requests ?? [];
   const refused = useRefusal('requests');
 
-  const update = (i: number, fields: Partial<ReconnectRequest>) =>
-    write({ requests: rows.map((q, n) => (n === i ? { ...q, ...fields } : q)) });
-
-  const move = (i: number, by: number) => {
-    const to = i + by;
-    if (to < 0 || to >= rows.length) return;
-    const next = [...rows];
-    [next[i], next[to]] = [next[to], next[i]];
-    write({ requests: next });
-  };
-
   return (
-    <FieldGroup label={t('settings.reconnect.requests')} hint={t('settings.reconnect.requestsHint')}>
-      <div className="flex flex-col gap-4 pt-2">
-        {importing && (
-          <ImportPanel
-            replaces={rows.length > 0}
-            onClose={() => setImporting(false)}
-            onUse={(requests) => {
-              write({ requests });
-              setImporting(false);
-            }}
-          />
-        )}
-
-        {rows.length === 0 ? (
-          <EmptyState art="router" nested title={t('settings.reconnect.requestsEmpty')} />
-        ) : (
-          <ul className="flex flex-col gap-4">
-            {rows.map((q, i) => (
-              <RequestRow
-                key={i}
-                index={i}
-                last={i === rows.length - 1}
-                row={q}
-                onChange={(fields) => update(i, fields)}
-                onMove={(by) => move(i, by)}
-                onRemove={() => write({ requests: rows.filter((_, n) => n !== i) })}
-              />
-            ))}
-          </ul>
-        )}
+    <>
+      <SettingRow label={t('settings.reconnect.requests')} hint={t('settings.reconnect.requestsHint')}>
         <CardFoot>
           <Button kind="secondary" icon={<IconImport />} onClick={() => setImporting(true)}>
             {t('settings.reconnect.import')}
@@ -539,16 +508,62 @@ function RequestFields({ rc, write }: FieldProps) {
             {t('settings.reconnect.requestAdd')}
           </Button>
         </CardFoot>
-        {refused.line}
-      </div>
-    </FieldGroup>
+      </SettingRow>
+      {refused.line}
+      {importing && (
+        <ImportPanel
+          replaces={rows.length > 0}
+          onClose={() => setImporting(false)}
+          onUse={(requests) => {
+            write({ requests });
+            setImporting(false);
+          }}
+        />
+      )}
+    </>
+  );
+}
+
+function RequestCards({
+  hue,
+  requests,
+  write,
+}: {
+  hue: number;
+  requests: ReconnectRequest[];
+  write: FieldProps['write'];
+}) {
+  const move = (i: number, by: number) => {
+    const to = i + by;
+    if (to < 0 || to >= requests.length) return;
+    const next = [...requests];
+    [next[i], next[to]] = [next[to], next[i]];
+    write({ requests: next });
+  };
+
+  return (
+    <EntryCards>
+      {requests.map((q, i) => (
+        <RequestCard
+          key={i}
+          hue={hue}
+          index={i}
+          last={i === requests.length - 1}
+          row={q}
+          onChange={(fields) => write({ requests: requests.map((r, n) => (n === i ? { ...r, ...fields } : r)) })}
+          onMove={(by) => move(i, by)}
+          onRemove={() => write({ requests: requests.filter((_, n) => n !== i) })}
+        />
+      ))}
+    </EntryCards>
   );
 }
 
 /** The verbs a router script uses; free entry would let a typo reach the router. */
 const VERBS = ['GET', 'POST', 'PUT', 'DELETE', 'HEAD'];
 
-function RequestRow({
+function RequestCard({
+  hue,
   index,
   last,
   row,
@@ -556,6 +571,7 @@ function RequestRow({
   onMove,
   onRemove,
 }: {
+  hue: number;
   index: number;
   last: boolean;
   row: ReconnectRequest;
@@ -568,7 +584,8 @@ function RequestRow({
   const urlRefused = useRefusal(`requests.${index}.url`);
   const step = t('settings.reconnect.requestStep', { n: index + 1 });
   return (
-    <ListEntry
+    <EntryCard
+      hue={hue}
       label={step}
       right={
         // `labelled`, so the actions follow the Beschriftung setting.
@@ -643,7 +660,7 @@ function RequestRow({
           />
         </Field>
       </div>
-    </ListEntry>
+    </EntryCard>
   );
 }
 

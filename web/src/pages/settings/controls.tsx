@@ -5,7 +5,7 @@ import {
   type TextareaHTMLAttributes,
 } from 'react';
 import { PathInput } from '../../components/FolderPicker';
-import { Button, FieldError, HintBubble, Modal, RowLabel, TextArea } from '../../components/ui';
+import { Button, Card, FieldError, HintBubble, Modal, RowLabel, TextArea } from '../../components/ui';
 import { hueVars } from '../../lib/appearance';
 import { IconClose } from '../../lib/icons';
 import { useT } from '../../lib/i18n';
@@ -86,23 +86,54 @@ export function SubHead({ label, hint, right }: { label: string; hint?: Hint; ri
 
 /**
  * ListEntry is one item of a list whose every item is a set of fields, such as
- * an indexer: its name and its buttons on the first row, the fields under it,
- * and a hairline to the item before.
+ * a header of a profile: its name and its buttons on the first row, the fields
+ * under it, and a hairline to the item before.
  */
-export function ListEntry({ label, right, children }: { label: string; right?: ReactNode; children: ReactNode }) {
+export function ListEntry({ label, right, children }: EntryProps) {
   return (
     <li className="flex flex-col gap-4 border-t border-stone-border/60 pt-4 first:border-t-0 first:pt-0">
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-        <span
-          data-glim-label={label}
-          className="min-w-0 flex-1 text-sm font-medium text-stone-text [overflow-wrap:anywhere]"
-        >
-          {label}
-        </span>
-        {right && <span className="flex flex-wrap items-center justify-end gap-2">{right}</span>}
-      </div>
+      <EntryHead label={label} right={right} />
       {children}
     </li>
+  );
+}
+
+/**
+ * EntryCards lists such items as a card each, under the card they belong to. A
+ * card of an item has no title badge, so it reads as part of the card above.
+ */
+export function EntryCards({ children }: { children: ReactNode }) {
+  return <ul className="flex flex-col gap-4">{children}</ul>;
+}
+
+export function EntryCard({ hue, label, right, children }: EntryProps & { hue: number }) {
+  return (
+    <li>
+      <Card hue={hue} className="flex flex-col gap-4">
+        <EntryHead label={label} right={right} />
+        {children}
+      </Card>
+    </li>
+  );
+}
+
+interface EntryProps {
+  label: string;
+  right?: ReactNode;
+  children: ReactNode;
+}
+
+function EntryHead({ label, right }: Omit<EntryProps, 'children'>) {
+  return (
+    <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+      <span
+        data-glim-label={label}
+        className="min-w-0 flex-1 text-sm font-medium text-stone-text [overflow-wrap:anywhere]"
+      >
+        {label}
+      </span>
+      {right && <span className="flex flex-wrap items-center justify-end gap-2">{right}</span>}
+    </div>
   );
 }
 

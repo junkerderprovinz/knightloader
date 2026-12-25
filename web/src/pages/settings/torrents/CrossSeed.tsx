@@ -16,7 +16,7 @@ import { fmtDate } from '../../../lib/format';
 import { useT } from '../../../lib/i18n';
 import type { TranslationKey } from '../../../lib/locales/en';
 import { IconAdd, IconCheck, IconRetry, IconTrash } from '../../../lib/icons';
-import { RowRefusal, SettingPathInput, SettingRow, ListEntry } from '../controls';
+import { EntryCard, EntryCards, RowRefusal, SettingPathInput, SettingRow } from '../controls';
 
 /** Mirrors settings.GazelleSite. */
 interface GazelleSite {
@@ -272,17 +272,30 @@ function IndexersCard({
   const { t } = useT();
   const indexers = c.indexers ?? [];
   return (
-    <Card hue={hue} className="flex flex-col gap-4">
-      <SectionTitle hint={t('settings.torrents.crossSeedIndexersHint')}>
-        {t('settings.torrents.crossSeedIndexers')}
-      </SectionTitle>
-      {indexers.length === 0 ? (
-        <EmptyState art="search" nested title={t('settings.torrents.crossSeedIndexersEmpty')} />
-      ) : (
-        <ul className="flex flex-col gap-4">
+    <div className="flex flex-col gap-4">
+      <Card hue={hue} className="flex flex-col gap-4">
+        <SectionTitle hint={t('settings.torrents.crossSeedIndexersHint')}>
+          {t('settings.torrents.crossSeedIndexers')}
+        </SectionTitle>
+        {indexers.length === 0 && (
+          <EmptyState art="search" nested title={t('settings.torrents.crossSeedIndexersEmpty')} />
+        )}
+        <CardFoot>
+          <Button
+            kind="secondary"
+            icon={<IconAdd width={16} height={16} />}
+            onClick={() => onChange({ indexers: [...indexers, { name: '', url: '', apiKey: '' }] })}
+          >
+            {t('settings.torrents.crossSeedIndexerAdd')}
+          </Button>
+        </CardFoot>
+      </Card>
+      {indexers.length > 0 && (
+        <EntryCards>
           {indexers.map((x, i) => (
-            <IndexerRow
+            <IndexerCard
               key={i}
+              hue={hue}
               index={i}
               row={x}
               c={c}
@@ -292,28 +305,21 @@ function IndexersCard({
               onRemove={() => onChange({ indexers: indexers.filter((_, j) => j !== i) })}
             />
           ))}
-        </ul>
+        </EntryCards>
       )}
-      <CardFoot>
-        <Button
-          kind="secondary"
-          icon={<IconAdd width={16} height={16} />}
-          onClick={() => onChange({ indexers: [...indexers, { name: '', url: '', apiKey: '' }] })}
-        >
-          {t('settings.torrents.crossSeedIndexerAdd')}
-        </Button>
-      </CardFoot>
-    </Card>
+    </div>
   );
 }
 
-function IndexerRow({
+function IndexerCard({
+  hue,
   index,
   row,
   c,
   onChange,
   onRemove,
 }: {
+  hue: number;
   index: number;
   row: TorznabIndexer;
   c: CrossSeedSettings;
@@ -322,7 +328,8 @@ function IndexerRow({
 }) {
   const { t } = useT();
   return (
-    <ListEntry
+    <EntryCard
+      hue={hue}
       label={row.name.trim() || t('settings.torrents.crossSeedIndexer', { n: index + 1 })}
       right={
         <IconBadge
@@ -376,7 +383,7 @@ function IndexerRow({
         hint={t('settings.torrents.crossSeedTestIndexerHint')}
         disabled={row.url.trim() === ''}
       />
-    </ListEntry>
+    </EntryCard>
   );
 }
 

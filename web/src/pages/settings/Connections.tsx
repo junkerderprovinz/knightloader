@@ -235,7 +235,9 @@ export function ConnectionsCard({ hue }: { hue: number }) {
           </>
         }
       >
-        <Routes routes={routes} test={test} label={t('settings.module.connections')} onPick={pickRoute} />
+        {rows.length > 0 && (
+          <Routes routes={routes} test={test} label={t('settings.module.connections')} onPick={pickRoute} />
+        )}
         {dialled.length > 0 && (
           <div className="flex flex-col items-center gap-2">
             {/* Why a route did not answer, in the server's words; the button and the lines hold the answer. */}

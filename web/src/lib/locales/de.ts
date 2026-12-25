@@ -8,7 +8,7 @@ export const de: Dict = {
   'nav.accounts': 'Konten',
   'settings.accounts.freeTitle': 'Free-Downloads',
   'settings.accounts.allowFree': 'Free-Downloads erlauben',
-  'settings.accounts.allowFreeHint': 'Einen Hoster-Link, den keines deiner Konten laden kann, lädt KnightLoader kostenlos, wenn es für diesen Hoster einen kostenlosen Client hat: langsam, mit Wartezeiten und Captchas. Schaltest du das aus, wartet so ein Link stattdessen in der Warteschlange und sagt warum. Genauso ein kostenloser Download, den du pausiert hast. Er startet von selbst, sobald du eine Anmeldung für den Hoster oder einen Debrid-Dienst hinzufügst, der ihn anbietet. Eine Kategorie kann das für ihre eigenen Links anders regeln.',
+  'settings.accounts.allowFreeHint': 'An: Kann keines deiner Konten einen Link laden, etwa weil das Volumen aufgebraucht ist, lädt KnightLoader ihn kostenlos, wenn der Hoster das erlaubt. Das ist langsam und braucht oft Captchas.\n\nAus: Der Link wartet und startet von selbst, sobald ein Konto ihn laden kann. Captchas für kostenlose Downloads kommen dann keine.',
   'settings.accounts.driveHint': 'Zeigt, was auf deinen Debrid-Konten liegt, als schreibgeschütztes Netzlaufwerk über WebDAV. Häng es mit rclone ein, dann können Plex oder Jellyfin davon streamen, ohne vorher etwas herunterzuladen. Jedes Konto ist ein Ordner, und jeder Download darauf ein Ordner mit seinen Dateien. Eine Datei wird beim Dienst erst freigeschaltet, wenn etwas sie liest.',
   'settings.accounts.driveRefresh': 'Listen neu laden alle',
   'settings.accounts.driveRefreshHint': 'So lange zeigt das Laufwerk eine Liste, bevor es den Dienst neu fragt. Was du beim Dienst hinzufügst, taucht spätestens nach dieser Zeit auf, dazu kommt die Zeit, die rclone seine eigene Liste behält.',

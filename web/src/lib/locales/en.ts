@@ -8,7 +8,7 @@ export const en = {
   'nav.accounts': 'Accounts',
   'settings.accounts.freeTitle': 'Free downloads',
   'settings.accounts.allowFree': 'Allow free downloads',
-  'settings.accounts.allowFreeHint': 'A hoster link that none of your accounts can fetch is downloaded for free where KnightLoader has a free client for that hoster: slowly, with waiting times and captchas. Switch this off and such a link waits in the queue instead and says why. So does a free download you paused. It starts by itself once you add a login for that hoster, or a debrid service that carries it. A category can decide this differently for its own links.',
+  'settings.accounts.allowFreeHint': 'On: when none of your accounts can load a link, for example because the volume is used up, KnightLoader downloads it for free if the hoster allows it. That is slow and often needs captchas.\n\nOff: the link waits and starts by itself as soon as an account can load it. Free downloads then bring up no captchas.',
   'settings.accounts.driveHint': 'Shows what is on your debrid accounts as a read-only network drive over WebDAV. Mount it with rclone, and Plex or Jellyfin can stream from it without downloading anything first. Each account is a folder, and each download on it is a folder holding its files. A file is unlocked on the service only when something reads it.',
   'settings.accounts.driveRefresh': 'Refresh listings every',
   'settings.accounts.driveRefreshHint': 'How long the drive keeps showing a listing before it asks the service again. Something you add on the service appears after this long at most, plus however long rclone keeps its own listing.',
