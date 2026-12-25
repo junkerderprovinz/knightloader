@@ -1,6 +1,8 @@
 {
   "onboarding.done": true,
-  "whatsNew": { "version": "2.0.0", "after": "", "seen": [], "notes": true, "dots": true },
+  "whatsNew": { "version": "3.2.5", "after": "", "seen": [], "notes": true, "dots": true },
+  "list.headerTipDone": true,
+  "list.expanded.collector": ["Sprite Fright - Blender Open Movie"],
   "list.expanded.downloads": ["Big Buck Bunny", "Tears of Steel", "Ubuntu 26.04 LTS", "Sintel", "Debian 13.1"],
   "overview.cards": {
     "order": ["speed", "recent", "instances", "volume"],

@@ -1,0 +1,88 @@
+[
+  {
+    "taskId": "f96bcd5a7c4e8fa2",
+    "url": "https://mirror.example.net/debian-13.1.0-arm64-netinst.iso",
+    "name": "debian-13.1.0-arm64-netinst.iso",
+    "package": "Debian 13.1",
+    "host": "mirror.example.net",
+    "size": 587202560,
+    "createdAt": "2026-09-24T13:32:00Z",
+    "finishedAt": "2026-09-24T13:40:00Z",
+    "checksum": "ok"
+  },
+  {
+    "taskId": "f96bcd5a7c4e8fa1",
+    "url": "https://mirror.example.net/debian-13.1.0-amd64-netinst.iso",
+    "name": "debian-13.1.0-amd64-netinst.iso",
+    "package": "Debian 13.1",
+    "host": "mirror.example.net",
+    "size": 754974720,
+    "createdAt": "2026-09-24T13:32:00Z",
+    "finishedAt": "2026-09-24T13:38:00Z",
+    "checksum": "ok"
+  },
+  {
+    "taskId": "e85abc4f6b3d7e93",
+    "url": "https://files.example/Sintel.2010.2160p.part3.rar",
+    "name": "Sintel.2010.2160p.part3.rar",
+    "package": "Sintel",
+    "host": "files.example",
+    "size": 612368384,
+    "createdAt": "2026-09-24T12:55:00Z",
+    "finishedAt": "2026-09-24T13:26:00Z",
+    "unpack": "done"
+  },
+  {
+    "taskId": "e85abc4f6b3d7e92",
+    "url": "https://files.example/Sintel.2010.2160p.part2.rar",
+    "name": "Sintel.2010.2160p.part2.rar",
+    "package": "Sintel",
+    "host": "files.example",
+    "size": 2147483648,
+    "createdAt": "2026-09-24T12:55:00Z",
+    "finishedAt": "2026-09-24T13:24:00Z",
+    "unpack": "done"
+  },
+  {
+    "taskId": "e85abc4f6b3d7e91",
+    "url": "https://files.example/Sintel.2010.2160p.part1.rar",
+    "name": "Sintel.2010.2160p.part1.rar",
+    "package": "Sintel",
+    "host": "files.example",
+    "size": 2147483648,
+    "createdAt": "2026-09-24T12:55:00Z",
+    "finishedAt": "2026-09-24T13:19:00Z",
+    "unpack": "done"
+  },
+  {
+    "taskId": "07a1",
+    "url": "https://podcasts.example.net/night-sky-radio-111-the-harvest-moon.mp3",
+    "name": "night-sky-radio-111-the-harvest-moon.mp3",
+    "package": "Night Sky Radio",
+    "host": "podcasts.example.net",
+    "size": 57671680,
+    "createdAt": "2026-09-23T18:00:00Z",
+    "finishedAt": "2026-09-23T18:01:00Z"
+  },
+  {
+    "taskId": "07a2",
+    "url": "https://media.example.org/elephants_dream_1080p.mkv",
+    "name": "elephants_dream_1080p.mkv",
+    "package": "Elephants Dream",
+    "host": "media.example.org",
+    "size": 912680550,
+    "createdAt": "2026-09-23T16:20:00Z",
+    "finishedAt": "2026-09-23T16:34:00Z"
+  },
+  {
+    "taskId": "07a3",
+    "url": "https://files.example/public-domain-comics-1948.zip",
+    "name": "public-domain-comics-1948.zip",
+    "package": "Public Domain Comics",
+    "host": "files.example",
+    "size": 1503238553,
+    "createdAt": "2026-09-22T20:10:00Z",
+    "finishedAt": "2026-09-22T20:41:00Z",
+    "unpack": "done"
+  }
+]

@@ -1,0 +1,9 @@
+{
+  "minPassword": 12,
+  "open": true,
+  "owner": true,
+  "passkeys": false,
+  "pinned": false,
+  "services": [],
+  "signedIn": false
+}

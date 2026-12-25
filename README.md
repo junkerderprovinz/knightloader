@@ -147,96 +147,115 @@ Looking after my projects takes a lot of time, and I do all of it in my spare ti
 
 <p><a id="3-screenshots" href="#3-screenshots"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/sections/3-screenshots-dark.svg"><img src=".github/assets/sections/3-screenshots.svg" alt="3. Screenshots" width="100%"></picture></a></p>
 
-The downloads, hosts and accounts in these pictures are made up.
+The downloads, hosts and accounts in these pictures are made up. The desktop app looks just like the web interface.
 
 <p align="center">
-  <img src=".github/assets/screenshots/container.png" alt="The web interface of the container in a browser, on the overview page" width="100%">
-  <br><em>The web interface from the container, in any browser on your network.</em>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/junkerderprovinz/knightloader/main/.github/assets/screenshots/overview.png"><img src="https://raw.githubusercontent.com/junkerderprovinz/knightloader/main/.github/assets/screenshots/overview-light.png" alt="Overview page with what needs you, the total speed, the history of the last 30 days and the other instances" width="100%"></picture>
 </p>
+
+### See what needs you first
+
+The overview starts with whatever is waiting for you, such as a captcha or a failed download. Below it you find the speed, the last 30 days and how your other instances are doing.
 
 <br>
 
 <p align="center">
-  <img src=".github/assets/screenshots/desktop.png" alt="The desktop app showing the download list with running, failed and unpacked downloads" width="100%">
-  <br><em>The same interface as a desktop app for Windows, macOS and Linux.</em>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/junkerderprovinz/knightloader/main/.github/assets/screenshots/downloads.png"><img src="https://raw.githubusercontent.com/junkerderprovinz/knightloader/main/.github/assets/screenshots/downloads-light.png" alt="Download list grouped by package, with running downloads, a failed file and an unpacked archive" width="100%"></picture>
 </p>
+
+### Everything sorted by package
+
+Files that belong together sit in one package, under the queue controls and the speed curve. When the last part of an archive arrives, KnightLoader unpacks it for you.
 
 <br>
 
 <p align="center">
-  <img src=".github/assets/screenshots/android.png" alt="The Android app: adding links, all instances on one screen and connecting with the twelve words" width="100%">
-  <br><em>The Android app: a remote for every KnightLoader you run.</em>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/junkerderprovinz/knightloader/main/.github/assets/screenshots/quick-settings.png"><img src="https://raw.githubusercontent.com/junkerderprovinz/knightloader/main/.github/assets/screenshots/quick-settings-light.png" alt="The quick settings open over the download list" width="100%"></picture>
 </p>
+
+### The limits you change most, one click away
+
+Speed limit, downloads at once and what happens when the queue is done open right over the download list.
 
 <br>
 
 <p align="center">
-  <img src=".github/assets/screenshots/extension.png" alt="The browser extension's popup over a film page, ready to send the page to an instance" width="100%">
-  <br><em>The browser extension sends the page you are on, a link or a Click'n'Load button to the instance you pick.</em>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/junkerderprovinz/knightloader/main/.github/assets/screenshots/collector.png"><img src="https://raw.githubusercontent.com/junkerderprovinz/knightloader/main/.github/assets/screenshots/collector-light.png" alt="The link collector with a YouTube video split into its variants" width="100%"></picture>
 </p>
+
+### Pick what you want before it downloads
+
+Links land in the collector first. A YouTube link arrives as video, audio, thumbnail, subtitles and description, and you choose format and quality on the row.
 
 <br>
 
 <p align="center">
-  <img src=".github/assets/screenshots/knightloader-1-overview.png" alt="Overview with what needs you, the total speed, the way from hoster to disk and the latest downloads" width="100%">
-  <br><em>Overview: what needs you comes first, then the speed and where the downloads come from.</em>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/junkerderprovinz/knightloader/main/.github/assets/screenshots/accounts.png"><img src="https://raw.githubusercontent.com/junkerderprovinz/knightloader/main/.github/assets/screenshots/accounts-light.png" alt="Accounts with debrid services, Usenet servers and a hoster login" width="100%"></picture>
 </p>
+
+### All your accounts in one place
+
+Add your debrid services, Usenet servers and hoster logins, and see on each card how much volume is left.
 
 <br>
 
 <p align="center">
-  <img src=".github/assets/screenshots/knightloader-2-downloads.png" alt="Download list grouped by package, with running downloads, a failed file and an unpacked archive" width="100%">
-  <br><em>Downloads, grouped by package, under the queue controls and the speed curve.</em>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/junkerderprovinz/knightloader/main/.github/assets/screenshots/rules.png"><img src="https://raw.githubusercontent.com/junkerderprovinz/knightloader/main/.github/assets/screenshots/rules-light.png" alt="Rules in the order they run, and the test box with a sample link" width="100%"></picture>
 </p>
+
+### Links that sort themselves
+
+Rules choose the folder, package and category as links arrive, and they run in the order you give them. Put a link into the test box to see what they would do with it.
 
 <br>
 
 <p align="center">
-  <img src=".github/assets/screenshots/knightloader-3-quick-settings.png" alt="The quick settings open over the download list" width="100%">
-  <br><em>Quick settings: the limits you change most often, one click from the download list.</em>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/junkerderprovinz/knightloader/main/.github/assets/screenshots/appearance.png"><img src="https://raw.githubusercontent.com/junkerderprovinz/knightloader/main/.github/assets/screenshots/appearance-light.png" alt="The Appearance page in Settings" width="100%"></picture>
 </p>
+
+### Make it look the way you like
+
+Set the theme, colours, corners, icons and motion. In rainbow mode every card gets a colour of its own.
 
 <br>
 
 <p align="center">
-  <img src=".github/assets/screenshots/knightloader-4-collector.png" alt="The link collector with a YouTube video split into its variants" width="100%">
-  <br><em>The link collector: one YouTube link as video, audio, thumbnail, subtitles and description. Format and quality are picked on the row.</em>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/junkerderprovinz/knightloader/main/.github/assets/screenshots/instances.png"><img src="https://raw.githubusercontent.com/junkerderprovinz/knightloader/main/.github/assets/screenshots/instances-light.png" alt="Instances: this one, others at home, one through the relay and a phone" width="100%"></picture>
 </p>
+
+### All your KnightLoaders together
+
+Connect the one on your server with the ones on your computers, at home or through the relay, and open any of them from here.
 
 <br>
 
 <p align="center">
-  <img src=".github/assets/screenshots/knightloader-5-appearance.png" alt="The Appearance page in Settings" width="100%">
-  <br><em>Appearance: corners, labels, motion, colours and the theme.</em>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/junkerderprovinz/knightloader/main/.github/assets/screenshots/app.png"><img src="https://raw.githubusercontent.com/junkerderprovinz/knightloader/main/.github/assets/screenshots/app-light.png" alt="The Apps page with the desktop apps, the phone app, the browser extensions and the bookmarklet" width="100%"></picture>
 </p>
+
+### Get it on your other devices
+
+The desktop apps, the phone app, the browser extensions and a bookmarklet all wait on the Apps page.
 
 <br>
 
 <p align="center">
-  <img src=".github/assets/screenshots/knightloader-6-accounts.png" alt="Accounts with four debrid services, two Usenet servers and a hoster login" width="100%">
-  <br><em>Accounts: debrid services, your own Usenet servers and hoster logins.</em>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/junkerderprovinz/knightloader/main/.github/assets/screenshots/android.png"><img src="https://raw.githubusercontent.com/junkerderprovinz/knightloader/main/.github/assets/screenshots/android-light.png" alt="The Android app: adding links, all instances on one screen and the download list" width="100%"></picture>
 </p>
+
+### Take it with you on Android
+
+The phone app is a remote for every KnightLoader you run. Add links on the go, see all your instances on one screen and start or stop their downloads.
 
 <br>
 
 <p align="center">
-  <img src=".github/assets/screenshots/knightloader-7-rules.png" alt="Packagizer rules in the order they run, and the test box with a sample link" width="100%">
-  <br><em>Rules &amp; categories: rules sort links as they arrive, and the test box shows what they would do to one.</em>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/junkerderprovinz/knightloader/main/.github/assets/screenshots/extension.png"><img src="https://raw.githubusercontent.com/junkerderprovinz/knightloader/main/.github/assets/screenshots/extension-light.png" alt="The browser extension's popup over a film page, ready to send the page to an instance" width="100%"></picture>
 </p>
 
-<br>
+### Send a page straight from the browser
 
-<p align="center">
-  <img src=".github/assets/screenshots/knightloader-8-app.png" alt="The Apps page with the desktop apps, the phone app, the browser extensions and the bookmarklet" width="100%">
-  <br><em>The Apps page: the desktop builds, the phone app, the browser extension and the bookmarklet.</em>
-</p>
-
-<br>
-
-<p align="center">
-  <img src=".github/assets/screenshots/knightloader-9-instances.png" alt="Instances: this one, one at home, one through the relay and a phone" width="100%">
-  <br><em>Instances: your other KnightLoaders, at home or through the relay.</em>
-</p>
+The extension sends the page you are on, a link or a Click'n'Load button to the instance you pick.
 
 <br>
 

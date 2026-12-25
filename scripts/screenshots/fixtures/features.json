@@ -7,11 +7,9 @@
       "enabled": true,
       "switch": "setting",
       "parked": false,
-      "detail": "archives are moved to .knightloader-trash after a successful extraction",
-      "detailCode": "extractionTrash",
-      "detailArgs": {
-        "folder": ".knightloader-trash"
-      }
+      "unset": false,
+      "detail": "archives are kept after extraction",
+      "detailCode": "extractionKeep"
     },
     {
       "id": "watch",
@@ -20,11 +18,9 @@
       "enabled": true,
       "switch": "parked",
       "parked": false,
-      "detail": "/watch",
-      "detailCode": "watchFolder",
-      "detailArgs": {
-        "folder": "/watch"
-      }
+      "unset": true,
+      "detail": "no folder set",
+      "detailCode": "watchNone"
     },
     {
       "id": "feeds",
@@ -32,7 +28,8 @@
       "page": "downloads",
       "enabled": false,
       "switch": "parked",
-      "parked": false
+      "parked": false,
+      "unset": true
     },
     {
       "id": "eventtargets",
@@ -40,7 +37,17 @@
       "page": "automation",
       "enabled": false,
       "switch": "parked",
-      "parked": false
+      "parked": false,
+      "unset": true
+    },
+    {
+      "id": "eventprograms",
+      "verdict": "shipped",
+      "page": "automation",
+      "enabled": true,
+      "switch": "setting",
+      "parked": false,
+      "unset": false
     },
     {
       "id": "crawler",
@@ -48,7 +55,8 @@
       "page": "collector",
       "enabled": true,
       "switch": "setting",
-      "parked": false
+      "parked": false,
+      "unset": false
     },
     {
       "id": "checksums",
@@ -56,7 +64,8 @@
       "page": "downloads",
       "enabled": true,
       "switch": "setting",
-      "parked": false
+      "parked": false,
+      "unset": false
     },
     {
       "id": "scheduler",
@@ -64,7 +73,17 @@
       "page": "automation",
       "enabled": false,
       "switch": "parked",
-      "parked": false
+      "parked": false,
+      "unset": true
+    },
+    {
+      "id": "playback",
+      "verdict": "shipped",
+      "page": "automation",
+      "enabled": false,
+      "switch": "setting",
+      "parked": false,
+      "unset": false
     },
     {
       "id": "reconnect",
@@ -73,6 +92,7 @@
       "enabled": false,
       "switch": "parked",
       "parked": false,
+      "unset": true,
       "detail": "reconnect: not configured: reconnect is switched off",
       "detailCode": "reconnect.off",
       "detailArgs": {
@@ -87,7 +107,8 @@
       "page": "rules",
       "enabled": true,
       "switch": "setting",
-      "parked": false
+      "parked": false,
+      "unset": false
     },
     {
       "id": "linkfilter",
@@ -95,7 +116,8 @@
       "page": "rules",
       "enabled": true,
       "switch": "setting",
-      "parked": false
+      "parked": false,
+      "unset": false
     },
     {
       "id": "connections",
@@ -103,7 +125,8 @@
       "page": "network",
       "enabled": true,
       "switch": "setting",
-      "parked": false
+      "parked": false,
+      "unset": false
     },
     {
       "id": "cnl",
@@ -112,11 +135,11 @@
       "enabled": true,
       "switch": "setting",
       "parked": false,
-      "detail": "listening on 127.0.0.1:9666",
-      "detailCode": "cnlListening",
-      "detailArgs": {
-        "address": "127.0.0.1:9666"
-      }
+      "unset": false,
+      "reason": "the standard Click'n'Load port, 127.0.0.1:9666 unless KL_CNL names another; switching this off here does not change KL_CNL itself, so after a restart the listener comes back up the way the environment says",
+      "reasonCode": "cnlSwitch",
+      "detail": "switched off with KL_CNL=0",
+      "detailCode": "cnlOffByEnv"
     },
     {
       "id": "federation",
@@ -124,22 +147,8 @@
       "page": "instances",
       "enabled": true,
       "switch": "setting",
-      "parked": false
-    },
-    {
-      "id": "ytdlp",
-      "verdict": "shipped",
-      "page": "resolvers",
-      "enabled": true,
-      "switch": "none",
       "parked": false,
-      "detail": "yt-dlp 2026.09.12 (managed); quality: best",
-      "detailCode": "ytdlpVersion",
-      "detailArgs": {
-        "version": "2026.09.12",
-        "source": "managed",
-        "quality": "best"
-      }
+      "unset": false
     },
     {
       "id": "torrents",
@@ -148,6 +157,7 @@
       "enabled": true,
       "switch": "setting",
       "parked": false,
+      "unset": false,
       "detail": "magnet links and uploaded .torrent files are routed to the embedded torrent engine",
       "detailCode": "torrentsRouted"
     },
@@ -157,7 +167,10 @@
       "page": "accounts",
       "enabled": true,
       "switch": "none",
-      "parked": false
+      "parked": false,
+      "unset": false,
+      "reason": "captchas cannot be switched off; they always show in the web interface and the phone app",
+      "reasonCode": "captchaAlways"
     },
     {
       "id": "downloadclient",
@@ -166,16 +179,18 @@
       "enabled": false,
       "switch": "setting",
       "parked": false,
+      "unset": false,
       "detail": "off; Sonarr and Radarr get a 404 from it, the same as for an endpoint that does not exist",
       "detailCode": "downloadclientOff"
     },
     {
       "id": "debriddrive",
       "verdict": "shipped",
-      "page": "debriddrive",
+      "page": "integrations",
       "enabled": false,
       "switch": "setting",
       "parked": false,
+      "unset": false,
       "detail": "off; the address answers 404, the same as an endpoint that does not exist",
       "detailCode": "debriddriveOff"
     },
@@ -186,6 +201,7 @@
       "enabled": false,
       "switch": "setting",
       "parked": false,
+      "unset": false,
       "detail": "off; /api/metrics answers 404, the same as an endpoint that does not exist",
       "detailCode": "metricsOff",
       "detailArgs": {
@@ -198,7 +214,8 @@
       "page": "automation",
       "enabled": true,
       "switch": "setting",
-      "parked": false
+      "parked": false,
+      "unset": false
     },
     {
       "id": "keepawake",
@@ -207,31 +224,126 @@
       "enabled": false,
       "switch": "none",
       "parked": false,
+      "unset": false,
       "reason": "only the desktop app can keep a computer awake; the machine a container runs on decides for itself when it sleeps",
       "reasonCode": "keepawake"
     }
   ],
   "pages": [
-    { "id": "look", "modules": null },
-    { "id": "appearance", "modules": ["keepawake"] },
-    { "id": "accounts", "modules": ["captcha"] },
-    { "id": "integrations", "modules": null },
-    { "id": "collector", "modules": ["cnl", "watch", "crawler"] },
-    { "id": "downloads", "modules": ["feeds", "checksums"] },
-    { "id": "archives", "modules": ["extraction"] },
-    { "id": "rules", "modules": ["packagizer", "linkfilter"] },
-    { "id": "network", "modules": ["connections", "reconnect"] },
-    { "id": "pairing", "modules": null },
-    { "id": "instances", "modules": ["federation"] },
-    { "id": "access", "modules": ["downloadclient"] },
-    { "id": "resolvers", "modules": ["ytdlp"] },
-    { "id": "torrents", "modules": ["torrents"] },
-    { "id": "debriddrive", "modules": ["debriddrive"] },
-    { "id": "automation", "modules": ["scheduler", "eventtargets", "scripting"] },
-    { "id": "shortcuts", "modules": null },
-    { "id": "browsertools", "modules": null },
-    { "id": "advanced", "modules": ["metrics"] },
-    { "id": "health", "modules": null },
-    { "id": "help", "modules": null }
+    {
+      "id": "look",
+      "modules": null
+    },
+    {
+      "id": "appearance",
+      "modules": [
+        "keepawake"
+      ]
+    },
+    {
+      "id": "accounts",
+      "modules": [
+        "captcha"
+      ]
+    },
+    {
+      "id": "integrations",
+      "modules": [
+        "debriddrive"
+      ]
+    },
+    {
+      "id": "collector",
+      "modules": [
+        "cnl",
+        "watch",
+        "crawler"
+      ]
+    },
+    {
+      "id": "downloads",
+      "modules": [
+        "feeds",
+        "checksums"
+      ]
+    },
+    {
+      "id": "archives",
+      "modules": [
+        "extraction"
+      ]
+    },
+    {
+      "id": "rules",
+      "modules": [
+        "packagizer",
+        "linkfilter"
+      ]
+    },
+    {
+      "id": "network",
+      "modules": [
+        "connections",
+        "reconnect"
+      ]
+    },
+    {
+      "id": "pairing",
+      "modules": null
+    },
+    {
+      "id": "instances",
+      "modules": [
+        "federation"
+      ]
+    },
+    {
+      "id": "access",
+      "modules": [
+        "downloadclient"
+      ]
+    },
+    {
+      "id": "resolvers",
+      "modules": null
+    },
+    {
+      "id": "torrents",
+      "modules": [
+        "torrents"
+      ]
+    },
+    {
+      "id": "automation",
+      "modules": [
+        "scheduler",
+        "playback",
+        "eventtargets",
+        "eventprograms",
+        "scripting"
+      ]
+    },
+    {
+      "id": "shortcuts",
+      "modules": null
+    },
+    {
+      "id": "browsertools",
+      "modules": null
+    },
+    {
+      "id": "advanced",
+      "modules": [
+        "metrics"
+      ]
+    },
+    {
+      "id": "health",
+      "modules": null
+    },
+    {
+      "id": "help",
+      "modules": null
+    }
   ]
 }

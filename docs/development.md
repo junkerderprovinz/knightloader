@@ -51,9 +51,14 @@ exist fails the build.
 
 ## Screenshots
 
-`scripts/screenshots/shoot.mjs` draws the README's screenshots from made-up
-sample data, in both themes. Run `npm install` and
-`npx playwright install chromium` in that folder once, then `node shoot.mjs`.
+`scripts/screenshots/shoot.mjs` takes the README's pictures from the built web
+interface in `web/dist`, filled with made-up sample data, and
+`scripts/frame_screenshots.py` sets them into a window or a row of phones, for
+GitHub's dark and light page. The phone screens in `scripts/screenshots/phone`
+are taken by hand. Run `npm install` and `npx playwright install chromium` in
+`scripts/screenshots` once, then `node shoot.mjs`, or `node shoot.mjs rules` for
+a single picture. The framing needs [uv](https://docs.astral.sh/uv/), which
+fetches Blender on the first run.
 
 ## Hoster logos
 

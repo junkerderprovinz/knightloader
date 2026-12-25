@@ -49,15 +49,15 @@
   <screenshots>
     <screenshot type="default">
       <caption>The download list, grouped by package</caption>
-      <image>https://raw.githubusercontent.com/junkerderprovinz/knightloader/main/.github/assets/screenshots/desktop.png</image>
+      <image>https://raw.githubusercontent.com/junkerderprovinz/knightloader/main/.github/assets/screenshots/downloads.png</image>
     </screenshot>
     <screenshot>
-      <caption>The overview with the total speed and the latest downloads</caption>
-      <image>https://raw.githubusercontent.com/junkerderprovinz/knightloader/main/.github/assets/screenshots/knightloader-1-overview.png</image>
+      <caption>The overview with the total speed and the last 30 days</caption>
+      <image>https://raw.githubusercontent.com/junkerderprovinz/knightloader/main/.github/assets/screenshots/overview.png</image>
     </screenshot>
     <screenshot>
       <caption>The link collector, which checks every link before it downloads</caption>
-      <image>https://raw.githubusercontent.com/junkerderprovinz/knightloader/main/.github/assets/screenshots/knightloader-4-collector.png</image>
+      <image>https://raw.githubusercontent.com/junkerderprovinz/knightloader/main/.github/assets/screenshots/collector.png</image>
     </screenshot>
   </screenshots>
 
