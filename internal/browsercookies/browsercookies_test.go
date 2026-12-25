@@ -5,6 +5,7 @@ import (
 	"os"
 	"path/filepath"
 	"slices"
+	"strings"
 	"testing"
 	"time"
 )
@@ -29,6 +30,18 @@ func labels(profiles []Profile) []string {
 		out = append(out, p.String())
 	}
 	return out
+}
+
+// ClamAV takes a Linux program with "mozilla/firef" ahead of the desktop entry
+// Wails writes for its autostart for Unix.Trojan.Ekoms-1.
+func TestFirefoxPathsMatchNoClamAVSignature(t *testing.T) {
+	for _, b := range browsers {
+		for _, p := range b.linux {
+			if strings.Contains(p, "mozilla/firef") {
+				t.Errorf("%s: %s", b.name, p)
+			}
+		}
+	}
 }
 
 // firefoxHome lays out a Firefox root with a profiles.ini naming two

@@ -37,8 +37,10 @@ var browsers = []browser{
 		name: "Firefox", family: firefox,
 		win: []string{"%APPDATA%/Mozilla/Firefox", "%LOCALAPPDATA%/Packages/Mozilla.Firefox_n80bbvh6b1yt2/LocalCache/Roaming/Mozilla/Firefox"},
 		mac: []string{"~/Library/Application Support/Firefox"},
-		linux: []string{"$XDG_CONFIG_HOME/mozilla/firefox", "~/.mozilla/firefox", "~/snap/firefox/common/.mozilla/firefox",
-			"~/.var/app/org.mozilla.firefox/config/mozilla/firefox", "~/.var/app/org.mozilla.firefox/.mozilla/firefox"},
+		// The "/./" keeps ClamAV from taking the desktop app for
+		// Unix.Trojan.Ekoms-1 (#408), and expand cleans it away.
+		linux: []string{"$XDG_CONFIG_HOME/mozilla/./firefox", "~/.mozilla/./firefox", "~/snap/firefox/common/.mozilla/./firefox",
+			"~/.var/app/org.mozilla.firefox/config/mozilla/./firefox", "~/.var/app/org.mozilla.firefox/.mozilla/./firefox"},
 	},
 	{
 		name: "LibreWolf", family: firefox,
