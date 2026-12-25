@@ -63,14 +63,17 @@ export function spokeLayout(shape: SpokeShape, n: number, sizes: SpokeSizes, roo
     const row = (wide ? j >> 1 : j) - ((side > 0 ? right : left) - 1) / 2;
     const x = hub.x + side * reach;
     const y = hub.y + row * sizes.pitch;
-    const length = Math.hypot(x - hub.x, y - hub.y);
-    const ux = (x - hub.x) / length;
+    // In a narrow box the nodes stand close to the hub, so a line ends beside
+    // its node, where it cannot cross the ones it passes.
+    const end = wide ? x : x - sizes.node - GAP;
+    const length = Math.hypot(end - hub.x, y - hub.y);
+    const ux = (end - hub.x) / length;
     const uy = (y - hub.y) / length;
     return {
       x,
       y,
       from: [hub.x + ux * (sizes.hub + GAP), hub.y + uy * (sizes.hub + GAP)],
-      to: [x - ux * (sizes.node + GAP), y - uy * (sizes.node + GAP)],
+      to: wide ? [x - ux * (sizes.node + GAP), y - uy * (sizes.node + GAP)] : [end, y],
       label:
         side > 0
           ? { x: x + text, y: y - LABEL_HEIGHT / 2, width: width - x - text - 4, align: 'start' }
