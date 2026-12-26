@@ -40,6 +40,7 @@ import { HOUSE_FONTS, familyFor } from './src/theme/font';
 import { onBatteryAsk, useOpenRequests, useWatch } from './src/watch/watch';
 import { takeCnl } from './src/cnl/listener';
 import { useCnl } from './src/cnl/useCnl';
+import { KnightNavigationBar } from './modules/navigation-bar';
 import { KnightWatch, type OpenRequest } from './modules/watch';
 import { instanceStack, onScreen, tabOf, tabStep, type ListTab, type SettingsPage, type Tab } from './src/routes';
 import { useAppLock } from './src/lock/useAppLock';
@@ -129,6 +130,7 @@ function Shell() {
   };
   const barShown = tab !== null && conn !== null;
   useEffect(() => setListCounts({ running: 0, collected: 0 }), [conn?.id]);
+  useEffect(() => KnightNavigationBar?.setLight(!dark), [dark]);
   const { t, lang } = useT();
   const lock = useAppLock(t('lock.title'), t('lock.detail'));
   // Set when an instance has taken this phone out of its group.

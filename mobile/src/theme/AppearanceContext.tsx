@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { useColorScheme } from 'react-native';
+import { Appearance as DeviceLook, useColorScheme } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {
   DEFAULT_ACCENT,
@@ -280,6 +280,9 @@ export function AppearanceProvider({ children }: { children: ReactNode }) {
   const steps = motionChosen === 'off' || reduced;
   const tones = useSystemTones();
   useEffect(() => watchSystemAccent(), []);
+  // Android draws the navigation bar under a Modal, and its own pickers, by
+  // this rather than by the app's colours.
+  useEffect(() => DeviceLook.setColorScheme(override.theme ?? 'auto'), [override.theme]);
 
   // Read once at start. Not awaited before the first paint: the defaults are
   // GlimStone's own, so the worst case is one frame in Sunflower before a

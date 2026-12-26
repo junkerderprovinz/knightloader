@@ -366,6 +366,8 @@ stop, how fast to look) live in `src/watch/rules.ts`, which
   colour from Android 12 on, read again when the app comes back to the front
   and when Android reports a new palette. It is the wand swatch's colour on the
   Settings screen's accent row, chosen on the phone alone.
+- `modules/navigation-bar/`: gives Android's navigation bar the app's light or
+  dark look where it differs from the phone's.
 - `src/storage/connections.ts`: every saved connection plus which one is
   active, in the OS keychain.
 - `src/api/seedphrase.ts`: twelve words to the group key, entirely on the

@@ -30,6 +30,7 @@ const appearance = compile(theme('appearance.ts'), {
 });
 
 const speedUnits = [];
+const deviceLooks = [];
 
 function start(stored = {}) {
   const store = new Map(Object.entries(stored));
@@ -39,7 +40,7 @@ function start(stored = {}) {
     removeItem: async (k) => void store.delete(k),
   };
   const { AppearanceProvider } = compile(theme('AppearanceContext.tsx'), {
-    'react-native': { useColorScheme: () => 'dark' },
+    'react-native': { useColorScheme: () => 'dark', Appearance: { setColorScheme: (look) => void deviceLooks.push(look) } },
     '@react-native-async-storage/async-storage': { __esModule: true, default: AsyncStorage },
     './appearance': appearance,
     './accentSource': accentSource,
@@ -138,6 +139,17 @@ const glowing = { light: 'glow', glyphs: 'line', layout: 'flat' };
   now().snapshotAsLocal();
   await view.settle();
   expect("leaving it brings the phone's own tone back", tone(), [null, 'neutral']);
+}
+
+{
+  deviceLooks.length = 0;
+  const { view, now } = start({ 'glim-appearance-override': JSON.stringify({ theme: 'light' }) });
+  await view.settle();
+  now().setTheme('dark');
+  await view.settle();
+  now().setTheme(undefined);
+  await view.settle();
+  expect("Android's own surfaces wear the chosen look, or the phone's", deviceLooks, ['auto', 'light', 'dark', 'auto']);
 }
 
 if (problems.length) {
