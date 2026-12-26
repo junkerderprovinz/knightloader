@@ -430,7 +430,7 @@ export const ms: Dict = {
   'settings.oled': 'OLED',
   'settings.oledHint': 'Menjadikan rupa gelap hitam sebenar, untuk skrin OLED dan AMOLED.',
   'settings.oledLight': 'Hanya dengan {dark} atau {system}. Di atas, {light} dipilih.',
-  'settings.appLock': 'Kunci apl',
+  'settings.appLock': 'Buka kunci biometrik',
   'settings.appLockHint': 'Meminta kunci skrin apabila KnightLoader dibuka dan apabila anda kembali selepas beberapa ketika.',
   'settings.appLockNone': 'Telefon ini tiada kunci skrin. Tetapkan dahulu PIN, corak, kata laluan atau cap jari dalam tetapan Android.',
   'lock.title': 'KnightLoader dikunci',

@@ -424,7 +424,7 @@ export const ar: Dict = {
   'settings.oled': 'OLED',
   'settings.oledHint': 'يجعل المظهر الداكن أسود حقيقيًا لشاشات OLED وAMOLED.',
   'settings.oledLight': 'فقط مع {dark} أو {system}. تم اختيار {light} في الأعلى.',
-  'settings.appLock': 'قفل التطبيق',
+  'settings.appLock': 'إلغاء القفل بالمقاييس الحيوية',
   'settings.appLockHint': 'يطلب قفل الشاشة عند فتح KnightLoader وعند العودة إليه بعد فترة.',
   'settings.appLockNone': 'هذا الهاتف ليس له قفل شاشة. اضبط أولاً رقماً سرياً أو نمطاً أو كلمة مرور أو بصمة في إعدادات Android.',
   'lock.title': 'KnightLoader مقفل',

@@ -411,7 +411,7 @@ export const zh: Dict = {
   'settings.oled': 'OLED',
   'settings.oledHint': '让深色外观使用纯黑，适合 OLED 和 AMOLED 屏幕。',
   'settings.oledLight': '仅在{dark}或{system}下可用。上方选择的是{light}。',
-  'settings.appLock': '应用锁',
+  'settings.appLock': '生物识别解锁',
   'settings.appLockHint': '打开 KnightLoader 时，以及隔一段时间返回时，会要求验证屏幕锁。',
   'settings.appLockNone': '这部手机没有设置屏幕锁。请先在 Android 设置中设置 PIN、图案、密码或指纹。',
   'lock.title': 'KnightLoader 已锁定',

@@ -422,7 +422,7 @@ export const th: Dict = {
   'settings.oled': 'OLED',
   'settings.oledHint': 'เปลี่ยนรูปแบบมืดเป็นสีดำสนิท สำหรับหน้าจอ OLED และ AMOLED',
   'settings.oledLight': 'ใช้ได้เฉพาะกับ {dark} หรือ {system} ด้านบนเลือก {light} ไว้',
-  'settings.appLock': 'ล็อกแอป',
+  'settings.appLock': 'ปลดล็อกด้วยไบโอเมตริก',
   'settings.appLockHint': 'ขอให้ปลดล็อกหน้าจอเมื่อเปิด KnightLoader และเมื่อกลับมาใช้หลังจากผ่านไปสักพัก',
   'settings.appLockNone': 'โทรศัพท์เครื่องนี้ไม่มีการล็อกหน้าจอ ให้ตั้ง PIN รูปแบบ รหัสผ่าน หรือลายนิ้วมือในการตั้งค่า Android ก่อน',
   'lock.title': 'KnightLoader ถูกล็อกอยู่',

@@ -427,7 +427,7 @@ export const lv: Dict = {
   'settings.oled': 'OLED',
   'settings.oledHint': 'Pārslēdz tumšo izskatu uz īstu melnu OLED un AMOLED ekrāniem.',
   'settings.oledLight': 'Tikai ar {dark} vai {system}. Augšā ir izvēlēts {light}.',
-  'settings.appLock': 'Lietotnes bloķēšana',
+  'settings.appLock': 'Biometriskā atbloķēšana',
   'settings.appLockHint': 'Prasa ekrāna bloķēšanu, kad atveras KnightLoader un kad pēc kāda laika atgriezies lietotnē.',
   'settings.appLockNone': 'Šim tālrunim nav ekrāna bloķēšanas. Vispirms Android iestatījumos iestati PIN kodu, kustību, paroli vai pirksta nospiedumu.',
   'lock.title': 'KnightLoader ir bloķēts',

@@ -502,7 +502,7 @@ export const en = {
   'settings.oled': 'OLED',
   'settings.oledHint': 'Puts the dark look on true black, for OLED and AMOLED screens.',
   'settings.oledLight': 'Only with {dark} or {system}. {light} is chosen above.',
-  'settings.appLock': 'App lock',
+  'settings.appLock': 'Biometric unlock',
   'settings.appLockHint': 'Asks for your screen lock when KnightLoader opens and when you come back to it after a while.',
   'settings.appLockNone': 'This phone has no screen lock. Set a PIN, pattern, password or fingerprint in Android\'s settings first.',
   'lock.title': 'KnightLoader is locked',

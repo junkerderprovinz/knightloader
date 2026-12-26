@@ -427,7 +427,7 @@ export const sr: Dict = {
   'settings.oled': 'OLED',
   'settings.oledHint': 'Пребацује тамни изглед на праву црну, за OLED и AMOLED екране.',
   'settings.oledLight': 'Само уз {dark} или {system}. Горе је изабрано {light}.',
-  'settings.appLock': 'Закључавање апликације',
+  'settings.appLock': 'Биометријско откључавање',
   'settings.appLockHint': 'Тражи закључавање екрана када се KnightLoader отвори и када му се вратиш након неког времена.',
   'settings.appLockNone': 'Овај телефон нема закључавање екрана. Прво у подешавањима Андроида постави PIN, шаблон, лозинку или отисак прста.',
   'lock.title': 'KnightLoader је закључан',

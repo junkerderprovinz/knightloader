@@ -428,7 +428,7 @@ export const ro: Dict = {
   'settings.oled': 'OLED',
   'settings.oledHint': 'Trece aspectul întunecat pe negru adevărat, pentru ecranele OLED și AMOLED.',
   'settings.oledLight': 'Doar cu {dark} sau {system}. Mai sus este ales {light}.',
-  'settings.appLock': 'Blocarea aplicației',
+  'settings.appLock': 'Deblocare biometrică',
   'settings.appLockHint': 'Cere blocarea ecranului când se deschide KnightLoader și când revii în aplicație după un timp.',
   'settings.appLockNone': 'Acest telefon nu are blocare a ecranului. Setează mai întâi un PIN, un model, o parolă sau o amprentă în setările Android.',
   'lock.title': 'KnightLoader este blocat',

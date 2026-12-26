@@ -78,7 +78,7 @@ import {
   ZipMark,
 } from '../components/IconBadge';
 import { SubHead } from '../components/shell';
-import { Chev, NavTile } from '../components/rows';
+import { Chev, NavTile, Row, Tile } from '../components/rows';
 import { SETTINGS_PAGES, type SettingsPage } from '../routes';
 import { Glyph, type GlyphName } from '../components/glyphs';
 import { InfoTip } from '../components/InfoTip';
@@ -884,11 +884,12 @@ export default function SettingsScreen({
                   <InfoTip text={t('settings.deviceKeyHint')} />
                 </View>
               )}
-              <GlimRow
-                label={t('settings.appLock')}
+              <Row
+                tile={<Tile glyph="fingerprint" />}
+                name={t('settings.appLock')}
                 info={t('settings.appLockHint')}
                 sub={lockRefused}
-                control={
+                end={
                   <Animated.View style={lockZitterStil}>
                     <GlimToggle
                       value={appLock.enabled}

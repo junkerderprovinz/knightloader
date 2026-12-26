@@ -416,7 +416,7 @@ export const ko: Dict = {
   'settings.oled': 'OLED',
   'settings.oledHint': 'OLED와 AMOLED 화면을 위해 어두운 모양을 완전한 검정으로 바꿉니다.',
   'settings.oledLight': '{dark} 또는 {system}에서만 됩니다. 위에서 {light}이(가) 선택되어 있습니다.',
-  'settings.appLock': '앱 잠금',
+  'settings.appLock': '생체 인식 잠금 해제',
   'settings.appLockHint': 'KnightLoader를 열 때와 잠시 후 다시 돌아올 때 화면 잠금을 요청합니다.',
   'settings.appLockNone': '이 휴대전화에는 화면 잠금이 없습니다. 먼저 Android 설정에서 PIN, 패턴, 비밀번호 또는 지문을 설정하세요.',
   'lock.title': 'KnightLoader가 잠겨 있습니다',

@@ -427,7 +427,7 @@ export const hi: Dict = {
   'settings.oled': 'OLED',
   'settings.oledHint': 'गहरे रूप को OLED और AMOLED स्क्रीन के लिए असली काले रंग पर ले जाता है।',
   'settings.oledLight': 'केवल {dark} या {system} के साथ। ऊपर {light} चुना गया है।',
-  'settings.appLock': 'ऐप लॉक',
+  'settings.appLock': 'बायोमेट्रिक अनलॉक',
   'settings.appLockHint': 'KnightLoader खुलने पर और कुछ देर बाद लौटने पर आपकी स्क्रीन लॉक माँगता है।',
   'settings.appLockNone': 'इस फ़ोन में स्क्रीन लॉक नहीं है। पहले Android की सेटिंग में PIN, पैटर्न, पासवर्ड या फ़िंगरप्रिंट सेट करें।',
   'lock.title': 'KnightLoader लॉक है',

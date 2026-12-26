@@ -430,7 +430,7 @@ export const el: Dict = {
   'settings.oled': 'OLED',
   'settings.oledHint': 'Κάνει το σκούρο θέμα πραγματικά μαύρο, για οθόνες OLED και AMOLED.',
   'settings.oledLight': 'Μόνο με {dark} ή {system}. Επάνω είναι επιλεγμένο το {light}.',
-  'settings.appLock': 'Κλείδωμα εφαρμογής',
+  'settings.appLock': 'Βιομετρικό ξεκλείδωμα',
   'settings.appLockHint': 'Ζητά το κλείδωμα οθόνης όταν ανοίγει το KnightLoader και όταν επιστρέφεις σε αυτό μετά από λίγο.',
   'settings.appLockNone': 'Αυτό το τηλέφωνο δεν έχει κλείδωμα οθόνης. Όρισε πρώτα PIN, μοτίβο, κωδικό πρόσβασης ή δακτυλικό αποτύπωμα στις ρυθμίσεις του Android.',
   'lock.title': 'Το KnightLoader είναι κλειδωμένο',

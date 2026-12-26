@@ -428,7 +428,7 @@ export const is: Dict = {
   'settings.oled': 'OLED',
   'settings.oledHint': 'Setur dökka útlitið á hreinan svartan lit fyrir OLED- og AMOLED-skjái.',
   'settings.oledLight': 'Aðeins með {dark} eða {system}. Hér fyrir ofan er {light} valið.',
-  'settings.appLock': 'Forritalás',
+  'settings.appLock': 'Lífkennaopnun',
   'settings.appLockHint': 'Biður um skjálásinn þegar KnightLoader opnast og þegar þú kemur aftur í hann eftir smá stund.',
   'settings.appLockNone': 'Þessi sími er ekki með skjálás. Settu fyrst upp PIN-númer, mynstur, lykilorð eða fingrafar í stillingum Android.',
   'lock.title': 'KnightLoader er læst',

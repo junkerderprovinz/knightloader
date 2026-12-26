@@ -429,7 +429,7 @@ export const it: Dict = {
   'settings.oled': 'OLED',
   'settings.oledHint': 'Porta l\'aspetto scuro al nero puro, per gli schermi OLED e AMOLED.',
   'settings.oledLight': 'Solo con {dark} o {system}. Sopra è scelto {light}.',
-  'settings.appLock': 'Blocco dell\'app',
+  'settings.appLock': 'Sblocco biometrico',
   'settings.appLockHint': 'Chiede il blocco schermo all\'apertura di KnightLoader e quando ci torni dopo un po\'.',
   'settings.appLockNone': 'Questo telefono non ha un blocco schermo. Imposta prima un PIN, una sequenza, una password o un\'impronta nelle impostazioni di Android.',
   'lock.title': 'KnightLoader è bloccato',

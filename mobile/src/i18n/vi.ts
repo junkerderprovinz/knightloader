@@ -427,7 +427,7 @@ export const vi: Dict = {
   'settings.oled': 'OLED',
   'settings.oledHint': 'Chuyển giao diện tối sang màu đen tuyệt đối, cho màn hình OLED và AMOLED.',
   'settings.oledLight': 'Chỉ dùng được với {dark} hoặc {system}. Phía trên đang chọn {light}.',
-  'settings.appLock': 'Khóa ứng dụng',
+  'settings.appLock': 'Mở khóa sinh trắc học',
   'settings.appLockHint': 'Yêu cầu khóa màn hình khi KnightLoader mở và khi bạn quay lại sau một lúc.',
   'settings.appLockNone': 'Điện thoại này chưa có khóa màn hình. Hãy đặt mã PIN, hình mở khóa, mật khẩu hoặc vân tay trong phần cài đặt Android trước.',
   'lock.title': 'KnightLoader đang bị khóa',

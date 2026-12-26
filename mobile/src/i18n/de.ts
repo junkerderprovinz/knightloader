@@ -503,7 +503,7 @@ export const de: Dict = {
   'settings.oled': 'OLED',
   'settings.oledHint': 'Setzt das dunkle Design auf echtes Schwarz, für OLED- und AMOLED-Bildschirme.',
   'settings.oledLight': 'Nur mit {dark} oder {system}. Oben ist {light} gewählt.',
-  'settings.appLock': 'App-Sperre',
+  'settings.appLock': 'Biometrisch entsperren',
   'settings.appLockHint': 'Fragt nach deiner Bildschirmsperre, wenn KnightLoader startet und wenn du nach einer Weile zurückkehrst.',
   'settings.appLockNone': 'Dieses Telefon hat keine Bildschirmsperre. Richte zuerst in den Android-Einstellungen eine PIN, ein Muster, ein Passwort oder einen Fingerabdruck ein.',
   'lock.title': 'KnightLoader ist gesperrt',

@@ -428,7 +428,7 @@ export const da: Dict = {
   'settings.oled': 'OLED',
   'settings.oledHint': 'Giver det mørke udseende ægte sort til OLED- og AMOLED-skærme.',
   'settings.oledLight': 'Kun med {dark} eller {system}. Ovenfor er {light} valgt.',
-  'settings.appLock': 'Applås',
+  'settings.appLock': 'Biometrisk oplåsning',
   'settings.appLockHint': 'Spørger efter din skærmlås, når KnightLoader åbner, og når du vender tilbage efter et stykke tid.',
   'settings.appLockNone': 'Denne telefon har ingen skærmlås. Indstil først en pinkode, et mønster, en adgangskode eller et fingeraftryk i Androids indstillinger.',
   'lock.title': 'KnightLoader er låst',

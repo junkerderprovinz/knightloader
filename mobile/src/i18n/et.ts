@@ -427,7 +427,7 @@ export const et: Dict = {
   'settings.oled': 'OLED',
   'settings.oledHint': 'Muudab tumeda välimuse päris mustaks OLED- ja AMOLED-ekraanide jaoks.',
   'settings.oledLight': 'Ainult koos {dark} või {system} valikuga. Üleval on valitud {light}.',
-  'settings.appLock': 'Rakenduse lukk',
+  'settings.appLock': 'Biomeetriline avamine',
   'settings.appLockHint': 'Küsib ekraanilukku, kui KnightLoader avatakse ja kui naased selle juurde mõne aja pärast.',
   'settings.appLockNone': 'Sellel telefonil pole ekraanilukku. Seadista esmalt Androidi sätetes PIN-kood, muster, parool või sõrmejälg.',
   'lock.title': 'KnightLoader on lukus',

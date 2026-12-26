@@ -427,7 +427,7 @@ export const lt: Dict = {
   'settings.oled': 'OLED',
   'settings.oledHint': 'Tamsią išvaizdą paverčia tikra juoda OLED ir AMOLED ekranams.',
   'settings.oledLight': 'Tik su {dark} arba {system}. Viršuje pasirinkta {light}.',
-  'settings.appLock': 'Programos užraktas',
+  'settings.appLock': 'Biometrinis atrakinimas',
   'settings.appLockHint': 'Paprašo ekrano užrakto, kai atidaromas KnightLoader ir kai po kurio laiko į jį grįžti.',
   'settings.appLockNone': 'Šiame telefone nėra ekrano užrakto. Pirmiausia „Android“ nustatymuose nustatyk PIN kodą, piešinį, slaptažodį arba piršto atspaudą.',
   'lock.title': 'KnightLoader užrakintas',

@@ -429,7 +429,7 @@ export const nl: Dict = {
   'settings.oled': 'OLED',
   'settings.oledHint': 'Zet het donkere uiterlijk op echt zwart, voor OLED- en AMOLED-schermen.',
   'settings.oledLight': 'Alleen met {dark} of {system}. Hierboven is {light} gekozen.',
-  'settings.appLock': 'App-vergrendeling',
+  'settings.appLock': 'Biometrisch ontgrendelen',
   'settings.appLockHint': 'Vraagt om je schermvergrendeling wanneer KnightLoader opent en wanneer je na een tijdje terugkomt.',
   'settings.appLockNone': 'Deze telefoon heeft geen schermvergrendeling. Stel eerst een pincode, patroon, wachtwoord of vingerafdruk in via de Android-instellingen.',
   'lock.title': 'KnightLoader is vergrendeld',

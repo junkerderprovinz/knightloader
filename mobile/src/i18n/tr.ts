@@ -427,7 +427,7 @@ export const tr: Dict = {
   'settings.oled': 'OLED',
   'settings.oledHint': 'Koyu görünümü OLED ve AMOLED ekranlar için gerçek siyaha çevirir.',
   'settings.oledLight': 'Yalnızca {dark} veya {system} ile. Yukarıda {light} seçili.',
-  'settings.appLock': 'Uygulama kilidi',
+  'settings.appLock': 'Biyometrik kilit açma',
   'settings.appLockHint': 'KnightLoader açılırken ve bir süre sonra geri döndüğünde ekran kilidini ister.',
   'settings.appLockNone': 'Bu telefonda ekran kilidi yok. Önce Android ayarlarından bir PIN, desen, parola veya parmak izi belirle.',
   'lock.title': 'KnightLoader kilitli',

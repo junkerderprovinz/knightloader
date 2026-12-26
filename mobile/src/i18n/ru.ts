@@ -427,7 +427,7 @@ export const ru: Dict = {
   'settings.oled': 'OLED',
   'settings.oledHint': 'Делает тёмное оформление по-настоящему чёрным для экранов OLED и AMOLED.',
   'settings.oledLight': 'Только с {dark} или {system}. Выше выбрано {light}.',
-  'settings.appLock': 'Блокировка приложения',
+  'settings.appLock': 'Биометрическая разблокировка',
   'settings.appLockHint': 'Запрашивает блокировку экрана при запуске KnightLoader и при возвращении в приложение спустя некоторое время.',
   'settings.appLockNone': 'На этом телефоне не настроена блокировка экрана. Сначала задайте PIN-код, графический ключ, пароль или отпечаток пальца в настройках Android.',
   'lock.title': 'KnightLoader заблокирован',

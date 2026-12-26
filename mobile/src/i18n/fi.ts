@@ -427,7 +427,7 @@ export const fi: Dict = {
   'settings.oled': 'OLED',
   'settings.oledHint': 'Vaihtaa tumman ulkoasun aidoksi mustaksi OLED- ja AMOLED-näytöille.',
   'settings.oledLight': 'Vain asetuksella {dark} tai {system}. Ylhäällä on valittu {light}.',
-  'settings.appLock': 'Sovelluslukitus',
+  'settings.appLock': 'Biometrinen avaus',
   'settings.appLockHint': 'Kysyy näytön lukitusta, kun KnightLoader avataan ja kun palaat siihen hetken kuluttua.',
   'settings.appLockNone': 'Tässä puhelimessa ei ole näytön lukitusta. Aseta ensin PIN-koodi, kuvio, salasana tai sormenjälki Androidin asetuksissa.',
   'lock.title': 'KnightLoader on lukittu',

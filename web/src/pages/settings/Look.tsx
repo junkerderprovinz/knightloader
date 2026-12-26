@@ -260,12 +260,12 @@ function PaletteSwatch({ color, name, onEdit }: { color: string; name: string; o
       <button
         type="button"
         aria-label={name}
-        // The app's one square size, as on the reset badge.
-        className="relative h-[var(--btn-h)] w-[var(--btn-h)] shrink-0 cursor-pointer overflow-hidden rounded-[var(--radius-pill)]"
-        style={{ backgroundColor: color }}
+        className="glim-hue-disc glim-color-choice-swatch"
         onClick={(e) => onEdit(e.currentTarget)}
         {...tipHoverProps}
-      />
+      >
+        <span style={{ background: color }} />
+      </button>
       {tip.node}
     </>
   );
@@ -933,7 +933,7 @@ export function Look({ section = 'general' }: { section?: LookSection } = {}) {
                 {t('settings.rainbowPaletteLabel')}
                 <InfoBubble tip={t('settings.rainbowPaletteHint')} />
               </span>
-              <div className="flex flex-wrap items-center gap-2">
+              <div className="glim-hue-choice">
                 {palette.map((hex, i) => (
                   // A button with its own accessible name, opening the app's picker.
                   <PaletteSwatch

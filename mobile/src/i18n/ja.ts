@@ -417,7 +417,7 @@ export const ja: Dict = {
   'settings.oled': 'OLED',
   'settings.oledHint': 'OLED と AMOLED の画面向けに、暗いデザインを真っ黒にします。',
   'settings.oledLight': '{dark} または {system} のときだけ使えます。上で {light} が選ばれています。',
-  'settings.appLock': 'アプリロック',
+  'settings.appLock': '生体認証でロック解除',
   'settings.appLockHint': 'KnightLoader を開いたときと、しばらくして戻ってきたときに、画面ロックを求めます。',
   'settings.appLockNone': 'この端末には画面ロックがありません。先に Android の設定で PIN、パターン、パスワード、指紋のいずれかを設定してください。',
   'lock.title': 'KnightLoader はロックされています',

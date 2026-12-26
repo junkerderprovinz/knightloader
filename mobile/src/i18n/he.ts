@@ -423,7 +423,7 @@ export const he: Dict = {
   'settings.oled': 'OLED',
   'settings.oledHint': 'מעביר את המראה הכהה לשחור אמיתי, למסכי OLED ו-AMOLED.',
   'settings.oledLight': 'רק עם {dark} או {system}. למעלה נבחר {light}.',
-  'settings.appLock': 'נעילת אפליקציה',
+  'settings.appLock': 'ביטול נעילה ביומטרי',
   'settings.appLockHint': 'מבקש את נעילת המסך כש-KnightLoader נפתח וכשחוזרים אליו אחרי זמן מה.',
   'settings.appLockNone': 'בטלפון הזה אין נעילת מסך. קודם כול הגדירו קוד PIN, קו ביטול נעילה, סיסמה או טביעת אצבע בהגדרות של Android.',
   'lock.title': 'KnightLoader נעול',

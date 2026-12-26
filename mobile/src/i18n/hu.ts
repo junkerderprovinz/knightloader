@@ -427,7 +427,7 @@ export const hu: Dict = {
   'settings.oled': 'OLED',
   'settings.oledHint': 'A sötét megjelenést valódi feketére állítja OLED és AMOLED kijelzőkhöz.',
   'settings.oledLight': 'Csak {dark} vagy {system} mellett. Fent a(z) {light} van kiválasztva.',
-  'settings.appLock': 'Alkalmazászár',
+  'settings.appLock': 'Biometrikus feloldás',
   'settings.appLockHint': 'Elkéri a képernyőzárat, amikor a KnightLoader megnyílik, és amikor egy idő után visszatérsz hozzá.',
   'settings.appLockNone': 'Ezen a telefonon nincs képernyőzár. Először állíts be PIN-kódot, mintát, jelszót vagy ujjlenyomatot az Android beállításaiban.',
   'lock.title': 'A KnightLoader zárolva van',

@@ -430,7 +430,7 @@ export const eu: Dict = {
   'settings.oled': 'OLED',
   'settings.oledHint': 'Itxura iluna benetako beltz bihurtzen du, OLED eta AMOLED pantailentzat.',
   'settings.oledLight': '{dark} edo {system} aukerarekin bakarrik. Goian {light} dago aukeratuta.',
-  'settings.appLock': 'Aplikazioaren blokeoa',
+  'settings.appLock': 'Desblokeatze biometrikoa',
   'settings.appLockHint': 'Pantailaren blokeoa eskatzen du KnightLoader irekitzean eta denbora baten ondoren itzultzean.',
   'settings.appLockNone': 'Telefono honek ez du pantaila-blokeorik. Ezarri lehenik PIN bat, eredu bat, pasahitz bat edo hatz-marka bat Androiden ezarpenetan.',
   'lock.title': 'KnightLoader blokeatuta dago',

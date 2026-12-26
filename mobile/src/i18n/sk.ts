@@ -426,7 +426,7 @@ export const sk: Dict = {
   'settings.oled': 'OLED',
   'settings.oledHint': 'Prepne tmavý vzhľad na skutočnú čiernu pre displeje OLED a AMOLED.',
   'settings.oledLight': 'Len s {dark} alebo {system}. Hore je zvolené {light}.',
-  'settings.appLock': 'Zámok aplikácie',
+  'settings.appLock': 'Biometrické odomykanie',
   'settings.appLockHint': 'Pri spustení KnightLoaderu a pri návrate po dlhšom čase sa opýta na zámok obrazovky.',
   'settings.appLockNone': 'Tento telefón nemá zámok obrazovky. Najprv v nastaveniach Androidu nastav PIN, vzor, heslo alebo odtlačok prsta.',
   'lock.title': 'KnightLoader je zamknutý',

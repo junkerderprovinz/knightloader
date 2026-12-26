@@ -430,7 +430,7 @@ export const fr: Dict = {
   'settings.oled': 'OLED',
   'settings.oledHint': 'Passe l\'apparence sombre au noir pur, pour les écrans OLED et AMOLED.',
   'settings.oledLight': 'Seulement avec {dark} ou {system}. {light} est choisi plus haut.',
-  'settings.appLock': 'Verrouillage de l\'app',
+  'settings.appLock': 'Déverrouillage biométrique',
   'settings.appLockHint': 'Demande le verrouillage de l\'écran à l\'ouverture de KnightLoader et quand tu y reviens après un moment.',
   'settings.appLockNone': 'Ce téléphone n\'a pas de verrouillage d\'écran. Configure d\'abord un code PIN, un schéma, un mot de passe ou une empreinte dans les réglages d\'Android.',
   'lock.title': 'KnightLoader est verrouillé',

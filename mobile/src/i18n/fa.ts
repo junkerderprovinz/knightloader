@@ -427,7 +427,7 @@ export const fa: Dict = {
   'settings.oled': 'OLED',
   'settings.oledHint': 'ظاهر تیره را برای صفحه‌های OLED و AMOLED به سیاه واقعی می‌برد.',
   'settings.oledLight': 'فقط با {dark} یا {system}. در بالا {light} انتخاب شده است.',
-  'settings.appLock': 'قفل برنامه',
+  'settings.appLock': 'باز کردن قفل زیست‌سنجی',
   'settings.appLockHint': 'هنگام باز شدن KnightLoader و هنگام بازگشت پس از مدتی، قفل صفحه را می‌خواهد.',
   'settings.appLockNone': 'این گوشی قفل صفحه ندارد. ابتدا در تنظیمات Android یک پین، الگو، گذرواژه یا اثر انگشت تنظیم کنید.',
   'lock.title': 'KnightLoader قفل است',
