@@ -7,7 +7,7 @@
 // types and these checks call the real functions.
 //
 // Run by hand and by CI, from mobile/: `node check-remote-window.mjs`
-import { readdirSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
@@ -127,6 +127,15 @@ for (const f of readdirSync(join(here, 'src', 'i18n')).filter((f) => /^[a-z]{2}\
   if (!said) problems.push(`${f}: instance.remoteNeedsPassword is missing`);
   else if (f !== 'en.ts' && said === english['instance.remoteNeedsPassword']) problems.push(`${f}: instance.remoteNeedsPassword is still English`);
 }
+
+// Android refuses the web view plain HTTP, to the phone itself as well, unless
+// the release build names the address.
+const android = join(here, 'modules', 'remote-window', 'android', 'src');
+const read = (...path) => (existsSync(join(android, ...path)) ? readFileSync(join(android, ...path), 'utf8') : '');
+const config = /android:networkSecurityConfig="@xml\/(\w+)"/.exec(read('release', 'AndroidManifest.xml'))?.[1];
+const plain = [...read('release', 'res', 'xml', `${config}.xml`).matchAll(/<domain includeSubdomains="false">([^<]+)</g)].map((m) => m[1]);
+const [, host] = /url: `http:\/\/([^:]+):/.exec(readFileSync(join(here, 'src', 'remote', 'windowServer.ts'), 'utf8'));
+expect('the only address open to plain HTTP', plain, [host]);
 
 if (problems.length) {
   console.error(problems.join('\n'));

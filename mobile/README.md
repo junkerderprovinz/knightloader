@@ -446,6 +446,9 @@ Android refuses plain HTTP to an app whose `targetSdk` is 28 or higher (this
 one targets 36), and `app.json` leaves it at that. Everything the app opens
 goes to a relay over `wss://`: the default relay, or the one an instance's QR
 code names, which `src/api/pairingCode.ts` refuses unless it is `wss://`.
+The one exception is 127.0.0.1, the phone itself, where the Remote Control
+window reads its page: `modules/remote-window` opens that address to plain HTTP
+in release builds.
 Debug builds allow cleartext anyway, because Expo turns it on for the dev
 server, so only a release build shows what is blocked.
 
