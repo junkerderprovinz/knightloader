@@ -36,6 +36,48 @@ release is a fixed download. Once a release is out and is the newest one,
 `stores.yml` sends the extension to the Chrome Web Store, Edge Add-ons and
 Firefox Add-ons and the app to Google Play, each only when it changed.
 
+## [3.2.5] - 2026-12-26
+
+Downloads that wait for a hoster's volume go on by themselves once it is back, and speeds can read in Mbit/s.
+
+### Added
+
+- **Speeds in Mbit/s.** Under Settings, Appearance you choose between MB/s and Mbit/s. The phone app and the browser extension follow your choice.
+- **New recovery codes without the sign-in.** You can make them with the sign-in switched off. Your password is enough.
+- **KnightLoader is on [itch.io](https://junkerderprovinz.itch.io/knightloader).** You can get the desktop apps and the Android app there too.
+
+### Design
+
+- **Statuses are badges**, in the web interface and in the phone app. The download lists keep their plain words.
+- **Settings pages have one card per topic**, with no more cards inside cards. Router requests and Torznab indexers each get a card of their own.
+- **Graph colours are picked like the accent colour** under Settings, Appearance, with room for a colour of your own.
+- **You pick a time on a clock face.** In a narrow window and in the phone app you spin two wheels instead.
+- **Notification channels are tiles** across the full width, with buttons to test them, switch them off and edit them.
+- **Settings and events sit at the top on a phone.** The bar at the bottom only holds the pages.
+- **The overview sums up your instances in one line** and names the ones that are not connected. Their cards are on the Instances page.
+- **Settings sit closer to what they do.** "Allow free downloads" is the last line of the download priority order, the test captcha is under Settings, Health & diagnostics, and the window and tray settings only show in the desktop app.
+- **Password, two-factor and passkeys share one card** under Settings, Security. It starts empty, and each one gets its line once you set it up.
+- **The phone app's lock is called "Biometric unlock"** and has a fingerprint as its picture.
+- **Settings stay readable on a wide screen.** The pages stop growing at 1100 pixels, so a switch stands near its name.
+
+### Improved
+
+- **The download priority order is explained in plain words**, including what happens when an account has used up its volume. The hint on "Allow free downloads" says in short what on and off do.
+- **Uploady's daily limit is checked every 20 to 30 minutes.** Your files start as soon as it is lifted, without a captcha. If Uploady names the limit only after a captcha, they still wait a day ([#404](https://github.com/junkerderprovinz/knightloader/issues/404)).
+- **Fresh building blocks.** GlimStone 5.4.0 and ParleyPort 1.6.4.
+
+### Fixed
+
+- **Links waiting for an account's volume stayed put after it came back.** They now start by themselves, and an empty volume no longer counts as a failed try.
+- **Captchas came up with free downloads switched off** when an account ran out of volume. Those downloads now wait for the volume instead.
+- **Sensitive changes went through without your password** once you had signed out everywhere else. KnightLoader keeps asking now.
+- **A second reset code made the first one useless.** Each one now lasts its full ten minutes.
+- **Wrong reset codes locked everyone out for a while.** Now only the address they came from has to wait.
+- **The Remote Control window opened light and in your browser's language.** It now opens in the look, language and region you use, from the phone app too.
+- **On most phones, the app's Remote Control window stayed empty.** It now loads the instance you picked.
+- **The phone's navigation bar stayed white in the dark app** when the phone itself was set to light. It now takes the app's colours, under open windows too.
+- **ClamAV no longer mistakes the Linux desktop app for a trojan.** Thanks to [@editon96](https://github.com/editon96) for the report ([#408](https://github.com/junkerderprovinz/knightloader/issues/408)).
+
 ## [3.2.4] - 2026-12-24
 
 When you reach Uploady's daily limit, your files wait a day and no more captchas come up.

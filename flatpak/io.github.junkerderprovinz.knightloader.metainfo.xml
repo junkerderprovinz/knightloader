@@ -77,6 +77,11 @@
   <content_rating type="oars-1.1"/>
 
   <releases>
+    <release version="3.2.5" date="2026-12-26">
+      <description>
+        <p>Downloads that ran out of a hoster's volume get back to work by themselves once it is back, and speeds can read in Mbit/s: same speed, bigger number.</p>
+      </description>
+    </release>
     <release version="3.2.4" date="2026-12-24">
       <description>
         <p>When you reach Uploady's daily limit, your files wait a day and no more captchas come up.</p>
