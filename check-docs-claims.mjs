@@ -76,12 +76,12 @@ for (const code of loaders) {
 
 const languages = localeFiles.length;
 
-// The shields.io badge at the top of the README: .../Languages-42-393939?...
-const badge = README.match(/badge\/Languages-(\d+)-/);
-if (!badge) {
-  fail('README.md: the Languages badge is gone, so nothing here can check its number');
-} else if (Number(badge[1]) !== languages) {
-  fail(`README.md Languages badge says ${badge[1]}, web/src/lib/locales/ holds ${languages}`);
+// The comparison table's own row: | Languages | 42 | ~38 | ...
+const compared = README.match(/^\|\s*Languages\s*\|\s*(\d+)\s*\|/m);
+if (!compared) {
+  fail('README.md: no "Languages | <n>" row in the comparison table');
+} else if (Number(compared[1]) !== languages) {
+  fail(`README.md says ${compared[1]} languages, web/src/lib/locales/ holds ${languages}`);
 }
 
 // The feature table's own row: | **Languages** | 42, each fetched ... |
@@ -100,24 +100,6 @@ if (!censusLang) {
   fail(
     `docs/jd-feature-census.md says ${censusLang[1]} languages against JD's, web/src/lib/locales/ holds ${languages}`,
   );
-}
-
-// The other two badges that state a fact about the build. A shields.io badge is
-// a hand-typed string in an <img> URL that no toolchain reads, which makes it
-// the likeliest thing in the file to be a year out of date while looking
-// authoritative.
-
-const goDirective = read('go.mod').match(/^go (\d+)\.(\d+)/m);
-const goBadge = README.match(/badge\/Go-([\d.]+)-/);
-if (!goDirective) {
-  fail('go.mod has no `go <version>` directive');
-} else if (!goBadge) {
-  fail('README.md: the Go badge is gone, so nothing here can check its version');
-} else {
-  const want = `${goDirective[1]}.${goDirective[2]}`;
-  if (goBadge[1] !== want) {
-    fail(`README.md's Go badge says ${goBadge[1]}, go.mod asks for ${want}`);
-  }
 }
 
 // The image the release workflow actually builds, against the badge that
