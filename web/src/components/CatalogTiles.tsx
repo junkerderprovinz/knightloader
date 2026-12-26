@@ -80,7 +80,7 @@ export function catalogBrands<G extends string, I extends string>(
         return {
           id: item.id,
           name: item.label,
-          sub: item.status ?? item.sub,
+          sub: item.status,
           mark: isTileMark(mark) ? <TileMarkView mark={mark} /> : <GlyphMark>{mark}</GlyphMark>,
           wordmark: (isTileMark(mark) && mark.wordmark) || undefined,
           paint: lit,

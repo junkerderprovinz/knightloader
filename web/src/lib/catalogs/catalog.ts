@@ -36,8 +36,6 @@ export interface PickGroup {
 export interface PickItem<M = unknown> {
   id: string;
   label: string;
-  /** What kind of thing it is, as the tile's second line. */
-  sub?: string;
   mark?: M | TileMark;
   group?: string;
   /** What the name cannot say, in the tile's info bubble. */
@@ -55,7 +53,7 @@ export interface CatalogEntry<G extends string = string, I extends string = stri
   id: I;
   /** The provider's own name. A brand's name is not translated. */
   name: string;
-  /** What kind of thing it is, as the tile's second line, such as "Windows share" beside SMB. */
+  /** What kind of thing it is, such as "Windows share" beside SMB, which the search finds it by. */
   kind?: string;
   group: G;
   /** Further words a search finds it by, such as the protocol it speaks or the company behind it. */
@@ -104,10 +102,9 @@ export function catalogPicker<G extends string, I extends string, M>(
     .filter((e) => asked.has(e.id))
     .map((e) => {
       const item: PickItem<M> = { id: e.id, label: e.name, group: e.group, ...pick.own?.(e) };
-      if (e.kind && item.sub === undefined) item.sub = e.kind;
       if (e.last && item.last === undefined) item.last = true;
       // A translated name still finds the provider by the name its own documentation uses.
-      const terms = [...(item.label !== e.name ? [e.name] : []), ...(e.terms ?? []), ...(item.terms ?? [])];
+      const terms = [...(item.label !== e.name ? [e.name] : []), ...(e.kind ? [e.kind] : []), ...(e.terms ?? []), ...(item.terms ?? [])];
       if (terms.length > 0) item.terms = terms;
       item.mark ??= e.mark ?? pick.glyph(e);
       return { item, group: e.group };

@@ -24,9 +24,6 @@ const TONE: Record<ToastSeverity, ToastTone> = { success: 'ok', warn: 'info', fa
 // The accounts card stays out, since KnightLoader has one account.
 const WAYS_IN: SignInTileCard[] = ['askPassword', 'twoFactor', 'passkeys', 'sessions', 'tokens'];
 
-// GlimStone's rows take the page's size, which is a step larger than a settings row.
-const TILE = 'glim-signin-tile [&_.glim-field-row]:text-body';
-
 export function Access() {
   // An old link to the pairing section lands on the page that holds it.
   if (useLocation().hash === '#pairing') return <Navigate to="/settings/pairing" replace />;
@@ -92,7 +89,7 @@ function Passwords() {
 
   if (appKey?.ownPassword) {
     return (
-      <div className={TILE}>
+      <div className="glim-signin-tile">
         <AppPassword appKey={appKey} hueIndex={0} {...card} />
         {encryption(<Encryption appKey={appKey} hueIndex={1} {...card} />)}
         <WindowLock hue={2} passwordSet={appKey.password} />
@@ -101,7 +98,7 @@ function Passwords() {
     );
   }
   return (
-    <div className={TILE}>
+    <div className="glim-signin-tile">
       {tile(
         ['password', ...(via === 'open' ? [] : ['signIn' as const]), ...(signedOff ? [] : waysIn)],
         0,

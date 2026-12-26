@@ -23,7 +23,7 @@ export const TOKEN_LEVELS = ['status', 'read', 'add', 'admin'] as const;
 
 const LEVEL_PRESET = { status: 'status', read: 'read', add: 'addRead', admin: 'full' } as const;
 
-export const ERROR_CODES = [...SIGN_IN_ERRORS, 'offline', 'cancelled'] as const;
+export const ERROR_CODES = [...SIGN_IN_ERRORS, 'offline', 'cancelled', 'passkeyExists'] as const;
 export const ARRIVED_CODES = SIGN_IN_REDIRECTS;
 
 const key = (k: string) => ('signin.' + k) as TranslationKey;
@@ -109,6 +109,7 @@ export function words(t: Translate, lang: string) {
       ...eye,
       wrong: s('errors.wrongPassword'),
       off: s('errors.confirmOff'),
+      throttled: s('reauth.throttled'),
       failed: s('failed'),
     };
   }
@@ -180,10 +181,10 @@ export function words(t: Translate, lang: string) {
         newCodes: tile('twoFactor.newCodes'),
         turnOff: tile('twoFactor.turnOff'),
         setupTitle: tile('twoFactor.setupTitle'),
-        scan: tile('twoFactor.scan'),
         qr: tile('twoFactor.qr'),
         key: tile('twoFactor.key'),
         code: tile('twoFactor.code'),
+        offCode: tile('twoFactor.offCode'),
         confirm: tile('twoFactor.turnOn'),
         sixDigits: tile('twoFactor.sixDigits'),
         codesTitle: tile('twoFactor.codes'),

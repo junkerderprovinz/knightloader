@@ -5,6 +5,7 @@ import { MemoryRouter } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { Access } from './Access';
+import { en } from '../../lib/locales/en';
 import { SettingsProvider, type SettingsDraft } from './context';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -94,11 +95,14 @@ describe('Access', () => {
 
   it('shows the sign-in tile from the kit', async () => {
     await render({ behindProxy: false });
-    expect(rows()).toContain('password');
+    expect(cards()[0]).toBe('signIn');
+    expect(host.querySelector('[data-signin-card="signIn"] .glim-empty-art')).not.toBeNull();
+    expect(rows()).toEqual([]);
   });
 
   const cards = () => [...host.querySelectorAll<HTMLElement>('[data-signin-card]')].map((c) => c.dataset.signinCard);
   const rows = () => [...host.querySelectorAll<HTMLElement>('[data-signin-row]')].map((r) => r.dataset.signinRow);
+  const footButtons = () => [...host.querySelectorAll('[data-signin-card="signIn"] .glim-signin-tile-foot button')].map((b) => b.textContent);
   const encryption = () => host.querySelector<HTMLElement>('[data-signin-card="encryption"]')!;
   const press = (label: string) =>
     act(async () => [...document.querySelectorAll('button')].find((b) => b.textContent === label)!.click());
@@ -114,7 +118,8 @@ describe('Access', () => {
     key = { ...KEY, sealed: true, readable: false, codes: 5, password: true };
     await render({ behindProxy: false });
     expect(cards().slice(0, 3)).toEqual(['signIn', 'encryption', 'sessions']);
-    expect(rows()).toContain('passkeys');
+    expect(rows()).toContain('password');
+    expect(footButtons()).toContain(en['signin.tile.passkeys.add']);
     expect(cards()).not.toContain('accounts');
     expect(encryption().textContent).toContain('Everything is encrypted');
   });

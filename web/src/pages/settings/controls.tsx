@@ -98,25 +98,6 @@ export function ListEntry({ label, right, children }: EntryProps) {
   );
 }
 
-/**
- * EntryCards lists such items as a card each, under the card they belong to. A
- * card of an item has no title badge, so it reads as part of the card above.
- */
-export function EntryCards({ children }: { children: ReactNode }) {
-  return <ul className="flex flex-col gap-4">{children}</ul>;
-}
-
-export function EntryCard({ hue, label, right, children }: EntryProps & { hue: number }) {
-  return (
-    <li>
-      <Card hue={hue} className="flex flex-col gap-4">
-        <EntryHead label={label} right={right} />
-        {children}
-      </Card>
-    </li>
-  );
-}
-
 interface EntryProps {
   label: string;
   right?: ReactNode;

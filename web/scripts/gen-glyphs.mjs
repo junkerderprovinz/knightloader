@@ -25,7 +25,7 @@ const USED = [
   'IconPower', 'IconSleep', 'IconTrash', 'IconTrashFiles', 'IconEmpty', 'IconAdd', 'IconClose',
   'IconWindowMinimise', 'IconWindowMaximise', 'IconWindowRestore',
   'IconPencil', 'IconCopy', 'IconCheck', 'IconConfirm', 'IconReject', 'IconApply',
-  'IconUndo', 'IconLink', 'IconUnlink', 'IconKey', 'IconKeyRevoke', 'IconUnlock', 'IconForgotPassword', 'IconSignIn',
+  'IconUndo', 'IconLink', 'IconUnlink', 'IconKey', 'IconPasskey', 'IconKeyRevoke', 'IconUnlock', 'IconForgotPassword', 'IconSignIn',
   'IconSignOut', 'IconInfo', 'IconHelp', 'IconMore', 'IconMenu', 'IconSave', 'IconCompact',
   'IconBack', 'IconForward', 'IconLatest', 'IconFirst', 'IconMoveUp', 'IconMoveDown',
   'IconMove', 'IconExpand', 'IconCollapse', 'IconSelectAll', 'IconClearSelection',

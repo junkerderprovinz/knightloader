@@ -418,15 +418,16 @@ export function BackupCard({ hue, onRestored }: { hue: number; onRestored: (lang
       </ButtonRow>
       {backup.said ? <Text style={[styles.said, { color: c.textSub }]}>{backup.said}</Text> : null}
       {backup.dialogs}
-      <TimeSheet
-        visible={timeOpen}
-        value={prefs.at}
-        onClose={() => setTimeOpen(false)}
-        onPick={(at) => {
-          setTimeOpen(false);
-          void change({ at });
-        }}
-      />
+      {timeOpen && (
+        <TimeSheet
+          value={prefs.at}
+          onClose={() => setTimeOpen(false)}
+          onPick={(at) => {
+            setTimeOpen(false);
+            void change({ at });
+          }}
+        />
+      )}
       <PasswordDialog
         visible={passwordOpen}
         title={t('backup.setPassword')}

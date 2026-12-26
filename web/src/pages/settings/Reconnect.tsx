@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from 'react';
+import { EntryCard, EntryCards } from '@glimstone/react/EntryCards';
 import {
   Button,
   Card,
@@ -36,7 +37,7 @@ import {
 import { useT } from '../../lib/i18n';
 import { usePhoneLayout } from '../../lib/phoneLayout';
 import { useDraft, useFieldError } from './context';
-import { EntryCard, EntryCards, SettingRow } from './controls';
+import { SettingRow } from './controls';
 import { ModuleCard, useModuleFold } from './ModuleToggle';
 
 /**
@@ -585,9 +586,9 @@ function RequestCard({
   const step = t('settings.reconnect.requestStep', { n: index + 1 });
   return (
     <EntryCard
-      hue={hue}
+      hueIndex={hue}
       label={step}
-      right={
+      end={
         // `labelled`, so the actions follow the Beschriftung setting.
         <>
           <IconBadge

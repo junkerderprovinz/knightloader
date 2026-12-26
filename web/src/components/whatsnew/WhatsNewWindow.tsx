@@ -15,7 +15,7 @@ import {
   type Change,
 } from '../../lib/whatsNew';
 import { label } from '../../pages/settings/tx';
-import { Button, LinkBadge, Modal, SectionTitle } from '../ui';
+import { Button, LinkBadge, Modal } from '../ui';
 import { ReleaseNotes } from './ReleaseNotes';
 
 const RAIL: Record<string, TranslationKey> = {
@@ -84,14 +84,14 @@ function ReleaseCard({
     <section
       data-release={version}
       aria-labelledby={id}
-      className="glim-subcard glim-hue relative flex flex-col gap-4 p-4 sm:p-5"
+      className="glim-subcard glim-hue flex flex-col gap-4 p-4"
       style={hueVars(hue) as CSSProperties}
     >
-      <SectionTitle id={id} hue={hue}>
+      <h2 id={id} className="glim-subcard-title">
         <span dir="ltr" className="glim-num">
           {version}
         </span>
-      </SectionTitle>
+      </h2>
       {notes ? <ReleaseNotes text={notes} /> : <p className="text-sm text-stone-textSub">{t('whatsnew.notesMissing')}</p>}
       {byPage(changes).map((page) => (
         <div key={page.route ?? ''} className="flex flex-col gap-1.5">
@@ -182,7 +182,7 @@ export function WhatsNewWindow({ news, onClose }: { news: WhatsNew; onClose: () 
         </div>
       )}
       {/* The top padding holds the half of the first badge that stands above its card. */}
-      <div className="flex flex-col gap-6 pt-3">
+      <div className="flex flex-col gap-6">
         {news.releases.length > 0 ? (
           news.releases.map((version, i) => <ReleaseCard key={version} news={news} version={version} hue={i} onGo={go} />)
         ) : (

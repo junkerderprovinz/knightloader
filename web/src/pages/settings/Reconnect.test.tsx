@@ -95,10 +95,10 @@ const step = (n: number) => host.querySelector(`[data-glim-label="${en['settings
 
 it('lists every request as a card of its own outside the card it belongs to', async () => {
   await mount({ method: 'http', requests });
-  const cards = [1, 2].map((n) => step(n)!.closest('.glim-card')!);
+  const cards = [1, 2].map((n) => step(n)!.closest('.glim-panel')!);
   expect(cards[0]).not.toBe(cards[1]);
   for (const card of cards) {
-    expect(card.parentElement!.closest('.glim-card')).toBeNull();
+    expect(card.parentElement!.closest('.glim-card, .glim-panel')).toBeNull();
     expect(card.querySelector('.glim-section-badge')).toBeNull();
   }
 });

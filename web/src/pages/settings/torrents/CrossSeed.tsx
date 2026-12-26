@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { EntryCard, EntryCards } from '@glimstone/react/EntryCards';
 import {
   Button,
   Card,
@@ -16,7 +17,7 @@ import { fmtDate } from '../../../lib/format';
 import { useT } from '../../../lib/i18n';
 import type { TranslationKey } from '../../../lib/locales/en';
 import { IconAdd, IconCheck, IconRetry, IconTrash } from '../../../lib/icons';
-import { EntryCard, EntryCards, RowRefusal, SettingPathInput, SettingRow } from '../controls';
+import { RowRefusal, SettingPathInput, SettingRow } from '../controls';
 
 /** Mirrors settings.GazelleSite. */
 interface GazelleSite {
@@ -329,9 +330,9 @@ function IndexerCard({
   const { t } = useT();
   return (
     <EntryCard
-      hue={hue}
+      hueIndex={hue}
       label={row.name.trim() || t('settings.torrents.crossSeedIndexer', { n: index + 1 })}
-      right={
+      end={
         <IconBadge
           labelled
           icon={<IconTrash width={16} height={16} />}

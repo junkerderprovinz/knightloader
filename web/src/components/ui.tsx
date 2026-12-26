@@ -1246,7 +1246,7 @@ export function TextArea({
  */
 const STEPPER =
   'flex h-3.5 w-4 items-center justify-center text-stone-textMuted transition-colors ' +
-  'hover:text-accentGlyph disabled:text-off disabled:hover:text-off';
+  'hover:text-accentGlyphLit disabled:text-off disabled:hover:text-off';
 
 /**
  * Solid triangles with rounded corners, not two-stroke chevrons (GlimStone
@@ -1663,7 +1663,7 @@ export function PasswordInput({
         onClick={() => setReveal((r) => !r)}
         aria-label={label}
         {...tipHoverProps}
-        className="absolute inset-y-0 end-0 flex w-[var(--btn-h)] items-center justify-center text-stone-textMuted transition-colors hover:text-accentGlyph"
+        className="absolute inset-y-0 end-0 flex w-[var(--btn-h)] items-center justify-center text-stone-textMuted transition-colors hover:text-accentGlyphLit"
       >
         {reveal ? <IconEyeOff width={16} height={16} /> : <IconEye width={16} height={16} />}
       </button>
@@ -2281,7 +2281,7 @@ export function Modal({
       // app changes with them.
       // A list row opens its windows in place, so the row's truncation and its
       // unselectable text stop here.
-      className="glim-modal-backdrop glim-sheet fixed inset-0 z-50 grid place-items-center p-6 whitespace-normal select-text"
+      className="glim-modal-backdrop glim-modal-sheet fixed inset-0 z-50 grid place-items-center p-6 whitespace-normal select-text"
       onMouseDown={(e) => {
         if (closeOnBackdrop && e.target === e.currentTarget) onClose();
       }}

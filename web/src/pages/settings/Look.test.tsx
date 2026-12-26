@@ -229,17 +229,17 @@ const disc = (name: string, colour: string) => line(name).querySelector<HTMLButt
 it('offers each speed line the colours of the accent row after its default', () => {
   renderLook({ accent: '#1D99F3', downloadLine: '', seedingLine: '' });
   const colours = (name: string) => [...line(name).querySelectorAll('[role="radio"]')].map((d) => d.getAttribute('aria-label'));
-  expect(colours('Download graph')).toEqual(['Default', ...colours('Accent colour')]);
+  expect(colours('Download graph')).toEqual(['Default colour', ...colours('Accent colour')]);
   expect(colours('Upload graph')).toEqual(colours('Download graph'));
-  expect(disc('Download graph', 'Default').getAttribute('aria-checked')).toBe('true');
+  expect(disc('Download graph', 'Default colour').getAttribute('aria-checked')).toBe('true');
 });
 
 it('stores the colour picked for a speed line, and nothing for its default', () => {
   const patch = renderLook({ accent: '#1D99F3', downloadLine: '#E0383E' });
-  expect(disc('Download graph', 'Default').getAttribute('aria-checked')).toBe('false');
+  expect(disc('Download graph', 'Default colour').getAttribute('aria-checked')).toBe('false');
   act(() => disc('Download graph', 'Green').click());
   expect(patch).toHaveBeenCalledWith({ downloadLine: expect.stringMatching(/^#[0-9a-f]{6}$/i) });
-  act(() => disc('Download graph', 'Default').click());
+  act(() => disc('Download graph', 'Default colour').click());
   expect(patch).toHaveBeenCalledWith({ downloadLine: '' });
 });
 

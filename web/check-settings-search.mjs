@@ -47,7 +47,6 @@ const FILE_PAGES = [
   // One component, two rail entries, split by `{appearance && (` / `{general && (`.
   { file: 'src/pages/settings/Look.tsx', pages: ['look', 'appearance'] },
   { file: 'src/pages/settings/TileOrderRow.tsx', pages: ['appearance'] },
-  { file: 'src/pages/settings/LineChoice.tsx', pages: ['appearance'] },
   { file: 'src/pages/settings/look/', pages: ['look'] },
   { file: 'src/pages/settings/appearance/', pages: ['appearance'] },
   // The Info tile: the Version, Components, Help and About cards, whose

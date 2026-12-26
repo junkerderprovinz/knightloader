@@ -3,6 +3,7 @@ import { SYSTEM_ACCENT, dismissedNoticeCount, restoreNotices, subscribeNotices }
 import { componentText } from '@glimstone/core/componentTexts';
 import { AccentChoice } from '@glimstone/react/AccentChoice';
 import { LanguagePicker } from '@glimstone/react/LanguagePicker';
+import { LineColorChoice } from '@glimstone/react/LineColorChoice';
 import { SpeedUnitChoice } from '@glimstone/react/SpeedUnitChoice';
 import { RegionPicker } from '@glimstone/react/RegionPicker';
 import { ToneChoice } from '@glimstone/react/ToneChoice';
@@ -130,7 +131,6 @@ import {
 import { applyDisco, discoTap } from '../../lib/disco';
 import { applySpeedLines, lineColours, linesFromSettings } from '../../lib/speedLines';
 import { useDraft } from './context';
-import { LineChoice } from './LineChoice';
 import { SettingRow } from './controls';
 import { TileOrderRow } from './TileOrderRow';
 import { same } from './paths';
@@ -297,7 +297,7 @@ function ResetBadge({ label, dim, onClick }: { label: string; dim?: boolean; onC
 function LineRow({
   label,
   hint,
-  value = '',
+  value,
   fallback,
   onChange,
 }: {
@@ -307,13 +307,20 @@ function LineRow({
   fallback: string;
   onChange: (hex: string) => void;
 }) {
+  const { lang } = useT();
   return (
     <div className="flex flex-wrap items-center justify-between gap-3">
       <span data-glim-label={label} className="flex shrink-0 items-center gap-1.5 text-sm text-stone-text">
         {label}
         <InfoBubble tip={hint} />
       </span>
-      <LineChoice label={label} value={value} fallback={fallback} onChange={onChange} />
+      <LineColorChoice
+        label={label}
+        value={value || undefined}
+        defaultValue={fallback}
+        onChange={(next) => onChange(next ?? '')}
+        text={componentText(lang).lineColorChoice}
+      />
     </div>
   );
 }
@@ -507,7 +514,7 @@ export function Look({ section = 'general' }: { section?: LookSection } = {}) {
         <SettingRow control="long" compound label={t('lang.label')}>
           <LanguageField />
         </SettingRow>
-        <div data-new="speed-unit" className="text-sm">
+        <div data-new="speed-unit">
           <SpeedUnitChoice
             value={asSpeedUnit(cfg.speedUnit)}
             onChange={(speedUnit) => patch({ speedUnit })}

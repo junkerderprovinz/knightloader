@@ -31,7 +31,6 @@ const SINGLE_LINE = [
   'PasswordInput',
   'PathInput',
   'SettingPathInput',
-  'TimePicker',
   'ActionSelect',
   'TriggerSelect',
   'SuggestField',

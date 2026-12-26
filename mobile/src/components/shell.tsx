@@ -81,7 +81,7 @@ export function AppHead({
     <View style={[styles.apphead, { paddingTop: top - HEAD_LIFT, backgroundColor: c.bg }]}>
       <Image source={MARK} style={styles.mark} resizeMode="contain" />
       <View style={styles.headText}>
-        <Text style={[styles.appTitle, { color: c.text }]} numberOfLines={1}>
+        <Text style={[styles.appTitle, { color: c.text }]} numberOfLines={2}>
           {title}
         </Text>
         {sub}
