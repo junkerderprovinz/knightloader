@@ -12,7 +12,7 @@
  * claim a release the files are not from. Bump it in the change that lifts the
  * ports.
  */
-const GLIMSTONE_VERSION = '5.3.6';
+const GLIMSTONE_VERSION = '5.4.0';
 
 const GLIMSTONE_REPO = 'https://github.com/junkerderprovinz/glimstone';
 
@@ -808,7 +808,7 @@ function takePageHue(el) {
   }
   const i = Array.prototype.indexOf.call(document.querySelectorAll(TINTED_BUTTONS), el);
   const n = ((i % RAINBOW.length) + RAINBOW.length) % RAINBOW.length;
-  el.style.setProperty('--btn-tint', glyphCss(`var(--rb-${n})`));
+  el.style.setProperty('--btn-tint', inkCss(`var(--rb-${n})`));
 }
 
 /**
