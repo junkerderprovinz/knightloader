@@ -349,9 +349,21 @@ without a password.
 
 ### The Flatpak
 
-Every release also attaches `knightloader-linux-amd64.flatpak` and
-`knightloader-linux-arm64.flatpak`. Open one in your software center, or
-install it from a terminal:
+Add my Flatpak repository once, and new versions come through `flatpak update`
+or your software center like your other Flatpaks:
+
+```sh
+flatpak remote-add --user --if-not-exists junkerderprovinz https://junkerderprovinz.github.io/flatpak/junkerderprovinz.flatpakrepo
+flatpak install junkerderprovinz io.github.junkerderprovinz.knightloader
+```
+
+[Its page](https://junkerderprovinz.github.io/flatpak/) has an Install button
+that does both in your software center. This works on every distribution with
+Flatpak, Arch Linux and its relatives included.
+
+For a computer that cannot reach the repository, every release also attaches
+`knightloader-linux-amd64.flatpak` and `knightloader-linux-arm64.flatpak`. Open
+one in your software center, or install it from a terminal:
 
 ```sh
 flatpak install --user knightloader-linux-amd64.flatpak
@@ -369,8 +381,8 @@ flatpak override --user --filesystem=/srv/downloads io.github.junkerderprovinz.k
 ```
 
 The Flatpak never replaces itself, so its switch on the Version card is
-**Check for updates automatically**, which only looks: install the newer
-bundle to update it. It is built from the same sources as the
+**Check for updates automatically**, which only looks. `flatpak update` brings
+the new version, or you install the newer file by hand. It is built from the same sources as the
 other downloads but without the DLC service key, so it cannot open a `.dlc`
 file. It keeps the computer awake through the desktop's Inhibit portal,
 but cannot put it to sleep once the queue is done, so the Idle card does not

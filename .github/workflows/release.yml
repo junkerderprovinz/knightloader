@@ -600,6 +600,20 @@ jobs:
             echo "${image}: latest, ${version%.*} and ${version%%.*} are ${version}"
           done
 
+  # The Flatpak repository would otherwise only see this release on its weekly
+  # run. A job of its own, so an expired token holds up nothing else.
+  flatpak-repo:
+    needs: publish
+    if: github.event_name == 'push' && github.ref_type == 'tag'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions: {}
+    steps:
+      - name: Update the Flatpak repository
+        env:
+          GH_TOKEN: ${{ secrets.FLATPAK_DISPATCH_TOKEN }}
+        run: gh api repos/junkerderprovinz/flatpak/dispatches -f event_type=release
+
   itch-io:
     needs: publish
     if: github.event_name == 'push' && github.ref_type == 'tag'
