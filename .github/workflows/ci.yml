@@ -1019,6 +1019,9 @@ jobs:
       - name: Lock screen picture
         run: node check-lock-picture.mjs
 
+      - name: Choosing the lock screen picture
+        run: node check-lock-choice.mjs
+
       - name: Where a carried row lands
         run: node check-drag-order.mjs
 
