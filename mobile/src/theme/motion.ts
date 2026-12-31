@@ -82,6 +82,9 @@ interface Gestures {
   /** GlimStone's --motion-art-idle, how far a picture's marks drift once
    *  they have landed, as a share of their reach. Zero holds them still. */
   artIdle: number;
+  /** GlimStone's --motion-signin-reach, how far the lock screen's picture
+   *  goes from a finger. Zero draws it as a still. */
+  signinReach: number;
 }
 
 /** Everything a component draws with: GlimStone's numbers and this app's own. */
@@ -100,6 +103,7 @@ const GESTURES: Record<Motion, Gestures> = {
     liftScale: 1,
     artDur: 0,
     artIdle: 0,
+    signinReach: 0,
   },
   // Smaller numbers, the same gestures, and GlimStone's subtle tremble: a
   // little less far and a little slower than the top level's.
@@ -113,6 +117,7 @@ const GESTURES: Record<Motion, Gestures> = {
     liftScale: 1.015,
     artDur: 520,
     artIdle: 0.6,
+    signinReach: 1,
   },
   // The top level a picker offers: the 360ms/4pt shake the whole family draws,
   // GlimStone's wiggle and the 1.03 lift, the numbers the web's tokens carry,
@@ -128,6 +133,7 @@ const GESTURES: Record<Motion, Gestures> = {
     liftScale: 1.03,
     artDur: 760,
     artIdle: 1,
+    signinReach: 1.25,
   },
   // The hidden fourth (GlimStone 1.17.0). Same gestures, same table, bigger
   // figures, from the web's own storm ladder rather than invented here: shake
@@ -143,6 +149,7 @@ const GESTURES: Record<Motion, Gestures> = {
     liftScale: 1.054,
     artDur: 1100,
     artIdle: 1.5,
+    signinReach: 1.7,
   },
 };
 
@@ -186,14 +193,14 @@ export function resolveMotion(chosen: Motion, reduced: boolean): Motion {
  *
  * Under reduced motion the storm keeps its one-shot figures and loses its
  * loops: wanting more movement is not wanting something that never stops, so
- * the wiggle and a picture's drift stay still at every level while the system
- * asks for less.
+ * the wiggle, a picture's drift and the lock screen's picture stay still at
+ * every level while the system asks for less.
  */
 export function motionNumbers(chosen: Motion, reduced: boolean): MotionNumbers {
   const level = resolveMotion(chosen, reduced);
   const n = MOTION[level];
   // The offered levels are already `off` here, whose wiggle and drift do not move.
-  return reduced && level === 'storm' ? { ...n, wiggleTilt: 0, wiggleLift: 0, wiggleDur: 0, artIdle: 0 } : n;
+  return reduced && level === 'storm' ? { ...n, wiggleTilt: 0, wiggleLift: 0, wiggleDur: 0, artIdle: 0, signinReach: 0 } : n;
 }
 
 /**

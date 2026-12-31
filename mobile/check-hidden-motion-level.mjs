@@ -167,7 +167,10 @@ if (m) {
     if (sn.artIdle !== 0) {
       fail(`${MOTION_MODULE}: a picture's drift still loops in the storm under reduced motion - the exemption stops at anything continuous`);
     }
-    const loops = (k) => k.startsWith('wiggle') || k === 'artIdle';
+    if (sn.signinReach !== 0) {
+      fail(`${MOTION_MODULE}: the lock screen's picture still drifts in the storm under reduced motion - the exemption stops at anything continuous`);
+    }
+    const loops = (k) => k.startsWith('wiggle') || k === 'artIdle' || k === 'signinReach';
     for (const k of Object.keys(st).filter((k) => !loops(k))) {
       if (sn[k] !== st[k]) {
         fail(

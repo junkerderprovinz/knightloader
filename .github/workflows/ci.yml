@@ -139,12 +139,15 @@ jobs:
             # web's and the server's list settings, check-away.mjs the web's
             # words, check-contrast.mjs the web's contrast arithmetic,
             # check-settings-pages.mjs the web's settings groups,
-            # check-glyphs.mjs the web's glyph list and check-empty-pictures.mjs
-            # the web's picture kit and empty drawings.
+            # check-glyphs.mjs the web's glyph list, check-empty-pictures.mjs
+            # the web's picture kit and empty drawings, and
+            # check-lock-picture.mjs the web's logo and its sign-in values.
             mobile:
               - 'mobile/**'
               - 'web/src/components/pictures/kit/**'
               - 'web/src/components/pictures/emptyArt.tsx'
+              - 'web/src/assets/logo.svg'
+              - 'web/src/lib/signInPicture.ts'
               - 'web/src/pages/settings/groups.ts'
               - 'web/scripts/glyphs.json'
               - 'web/src/lib/donate.ts'
@@ -1009,6 +1012,9 @@ jobs:
 
       - name: App lock
         run: node check-app-lock.mjs
+
+      - name: Lock screen picture
+        run: node check-lock-picture.mjs
 
       - name: Where a carried row lands
         run: node check-drag-order.mjs

@@ -36,6 +36,7 @@ import { useMotion } from './MotionContext';
 import { useSystemTones, watchSystemAccent } from './systemAccent';
 import { TYPE, cornersFor, glyphFor, inkFor, paletteFor, type Corners, type Palette } from './tokens';
 import type { FiledLook } from '../backup/settingsFile';
+import { DEFAULT_LOCK_SCENE, asLockScene, type LockScene } from '../lock/lockScene';
 
 // Where the app's look comes from, and in which order.
 //
@@ -97,6 +98,9 @@ export interface Appearance {
   /** Whether OLED is switched on. It shows whenever dark does. */
   oled: boolean;
   setOled: (on: boolean) => void;
+  /** The picture over the locked app, undefined until the stored one is read. */
+  lockScene: LockScene | undefined;
+  setLockScene: (s: LockScene) => void;
   /** How light falls on the stone; `stone` stays hidden until found. */
   light: Light;
   setLight: (l: Light) => void;
@@ -187,6 +191,9 @@ const DISCO_KEY = 'glim-disco';
  *  screen, and no instance ever carries it. */
 const OLED_KEY = 'glim-oled';
 
+/** The picture over the locked app, the phone's alone as well: the lock is. */
+const LOCK_SCENE_KEY = 'knightloader-lock-scene';
+
 /**
  * Where a local look waits while the instance's own is being worn.
  *
@@ -255,11 +262,17 @@ const AppearanceCtx = createContext<Appearance | null>(null);
 /** storedLook is the filed look as the provider keeps it, for a backup made
  *  without the screen, as the watch's background pass makes one. */
 export async function storedLook(): Promise<Omit<FiledLook, 'motion'>> {
-  const [look, shelf, disco, oled] = await Promise.all(
-    [STORE_KEY, SHELF_KEY, DISCO_KEY, OLED_KEY].map((k) => AsyncStorage.getItem(k).catch(() => null)),
+  const [look, shelf, disco, oled, lockScene] = await Promise.all(
+    [STORE_KEY, SHELF_KEY, DISCO_KEY, OLED_KEY, LOCK_SCENE_KEY].map((k) => AsyncStorage.getItem(k).catch(() => null)),
   );
   const parsed = (raw: string | null) => (raw ? { ...sanitise(JSON.parse(raw) as Override) } : null);
-  return { look: parsed(look) ?? {}, shelf: parsed(shelf), disco: disco === 'on', oled: oled === 'on' };
+  return {
+    look: parsed(look) ?? {},
+    shelf: parsed(shelf),
+    disco: disco === 'on',
+    oled: oled === 'on',
+    lockScene: asLockScene(lockScene),
+  };
 }
 
 export function AppearanceProvider({ children }: { children: ReactNode }) {
@@ -269,6 +282,7 @@ export function AppearanceProvider({ children }: { children: ReactNode }) {
   const [instance, setInstance] = useState<InstanceAppearance | undefined>(undefined);
   const [disco, setDiscoState] = useState(false);
   const [oled, setOledState] = useState(false);
+  const [lockScene, setLockSceneState] = useState<LockScene>();
   /** How much of a full turn disco has walked, from 0 up to 1, and only ever
    *  a whole colour's worth while it steps. Never stored and never written
    *  into the rainbow state, so stopping hands back the palette as it was set. */
@@ -313,6 +327,9 @@ export function AppearanceProvider({ children }: { children: ReactNode }) {
       .catch(() => {
         /* an unreadable switch is off */
       });
+    AsyncStorage.getItem(LOCK_SCENE_KEY)
+      .catch(() => null)
+      .then((raw) => setLockSceneState(asLockScene(raw)));
   }, []);
 
   const setInstanceAppearance = useCallback((a: InstanceAppearance | undefined) => {
@@ -323,6 +340,11 @@ export function AppearanceProvider({ children }: { children: ReactNode }) {
   const setOled = useCallback((on: boolean) => {
     setOledState(on);
     void AsyncStorage.setItem(OLED_KEY, on ? 'on' : 'off').catch(() => {});
+  }, []);
+
+  const setLockScene = useCallback((s: LockScene) => {
+    setLockSceneState(s);
+    void AsyncStorage.setItem(LOCK_SCENE_KEY, s).catch(() => {});
   }, []);
 
   const setDisco = useCallback((on: boolean) => {
@@ -453,6 +475,8 @@ export function AppearanceProvider({ children }: { children: ReactNode }) {
       setDisco,
       oled,
       setOled,
+      lockScene,
+      setLockScene,
       light,
       setLight: (l) => persist((p) => ({ ...p, light: l })),
       glyphs,
@@ -521,7 +545,7 @@ export function AppearanceProvider({ children }: { children: ReactNode }) {
         });
       },
       setInstanceAppearance,
-      filedLook: { look: { ...override }, shelf: shelf && { ...shelf }, disco, oled },
+      filedLook: { look: { ...override }, shelf: shelf && { ...shelf }, disco, oled, lockScene: lockScene ?? DEFAULT_LOCK_SCENE },
       // Read through the same sanitiser as the stored look, since a backup is
       // a file anybody can edit.
       restoreLook: (filed) => {
@@ -529,9 +553,10 @@ export function AppearanceProvider({ children }: { children: ReactNode }) {
         shelve(filed.shelf && sanitise(filed.shelf as Override));
         setDisco(filed.disco);
         setOled(filed.oled);
+        setLockScene(asLockScene(filed.lockScene));
       },
     };
-  }, [override, shelf, instance, system, persist, shelve, rainbow, walking, walk, steps, loop, disco, setDisco, oled, setOled, tones, setInstanceAppearance]);
+  }, [override, shelf, instance, system, persist, shelve, rainbow, walking, walk, steps, loop, disco, setDisco, oled, setOled, lockScene, setLockScene, tones, setInstanceAppearance]);
 
   return <AppearanceCtx.Provider value={value}>{children}</AppearanceCtx.Provider>;
 }

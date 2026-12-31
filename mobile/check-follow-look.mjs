@@ -46,6 +46,7 @@ function start(stored = {}) {
     './accentSource': accentSource,
     './discoLoop': discoLoop,
     './MotionContext': { useMotion: () => ({ chosen: 'subtle', reduced: false }) },
+    '../lock/lockScene': compile(join(here, 'src', 'lock', 'lockScene.ts'), {}),
     '../api/speedUnit': { takeSpeedUnit: (unit) => void speedUnits.push(unit) },
     './systemAccent': { useSystemTones: () => undefined, watchSystemAccent: () => () => {} },
     './tokens': { TYPE: {}, cornersFor: () => ({}), glyphFor: () => '', inkFor: () => '', paletteFor: (look) => ({ look }) },
