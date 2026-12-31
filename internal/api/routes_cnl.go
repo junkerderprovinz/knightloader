@@ -35,7 +35,6 @@ func registerCnL(reg *Registry, a *app.App) {
 				writeSwitchRefusal(w, err)
 				return
 			}
-			a.Hub.Broadcast("settings", nil)
 			writeJSON(w, featureState(a, requestBasePath(r)))
 		})
 
@@ -70,8 +69,18 @@ type cnlRefusal struct {
 
 func (e *cnlRefusal) Error() string { return e.text }
 
-// takeOverCnL asks whatever holds the port to let go of it and listens here.
+// takeOverCnL switches Click'n'Load on here, for good, after whatever holds the
+// port has let go of it.
 func takeOverCnL(ctx context.Context, a *app.App) error {
+	if err := freeAndStartCnL(ctx, a); err != nil {
+		return err
+	}
+	return setFeature(a, "cnl", true)
+}
+
+// freeAndStartCnL asks whatever holds the port to let go of it and listens
+// here.
+func freeAndStartCnL(ctx context.Context, a *app.App) error {
 	if a.CnL == nil {
 		return errNoSwitch
 	}

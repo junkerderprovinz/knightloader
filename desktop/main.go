@@ -140,7 +140,7 @@ func main() {
 	// The browser whose Click'n'Load buttons post to 127.0.0.1 runs on this
 	// machine, so the desktop build listens the way the server does, KL_CNL
 	// included.
-	a.CnL = cnl.Listen(a)
+	a.CnL = cnl.Listen(a, a.ModuleOff("cnl"))
 
 	// Outside app.New because every test calls the constructor and this spawns
 	// four processes. KL_STARTUP_CHECK=0 turns it off, as on the server.

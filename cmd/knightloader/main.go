@@ -215,7 +215,7 @@ func main() {
 	// so the container opens none unless KL_CNL asks for it, as with host
 	// networking (see the cnl row in routes_features.go).
 	if !buildinfo.InContainer() || os.Getenv("KL_CNL") != "" {
-		a.CnL = cnl.Listen(a)
+		a.CnL = cnl.Listen(a, a.ModuleOff("cnl"))
 		defer a.CnL.Stop()
 	}
 

@@ -215,10 +215,6 @@ func registerFeatures(reg *Registry, a *app.App) {
 				writeSwitchRefusal(w, err)
 				return
 			}
-			if id == "cnl" {
-				// The listener is not a setting, so no settings save announced it.
-				a.Hub.Broadcast("settings", nil)
-			}
 			// The whole table, since one switch can change what other rows and
 			// pages may offer.
 			writeJSON(w, featureState(a, requestBasePath(r)))
@@ -494,16 +490,15 @@ func setFeature(a *app.App, id string, on bool) error {
 	var value any
 	switch id {
 	case "cnl":
-		// A live listener rather than a setting, so it skips ApplySettings
-		// (see app.App.CnL). Without a listener the loop above has already
-		// refused, since the row then has no switch.
+		// Without a listener the loop above has already refused, since the
+		// row then has no switch.
 		if err := a.CnL.Toggle(on); err != nil {
 			// The system's words stay in the log, where they help someone
 			// working out a failure the row cannot name.
 			log.Printf("Click'n'Load could not open %s: %v", a.CnL.Address(), err)
 			return cnlBusy(a.CnL, a.CnL.Holding(context.Background()))
 		}
-		return nil
+		key, value = "modulesOff", switchModule(cur.ModulesOff, id, on)
 
 	case "extraction":
 		key, value = "extract", on
@@ -944,7 +939,7 @@ func cnlFeature(a *app.App) Feature {
 	f.Switch, f.Enabled = SwitchSetting, l.Port() > 0
 	f = withReason(f, line{
 		text: "the standard Click'n'Load port, 127.0.0.1:9666 unless KL_CNL names another; " +
-			"switching this off here does not change KL_CNL itself, so after a restart the listener comes back up the way the environment says",
+			"the switch is kept across a restart unless KL_CNL is set, which then decides at every start",
 		code: "cnlSwitch",
 	})
 	switch err := l.Err(); {

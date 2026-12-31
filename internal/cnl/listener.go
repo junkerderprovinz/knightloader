@@ -13,9 +13,9 @@ import (
 const DefaultPort = 9666
 
 // Listener is the Click'n'Load server as a process runs it: bound at start-up
-// unless KL_CNL says otherwise, then started and stopped by the settings switch
-// without a restart. The server and the desktop build both run one, so KL_CNL
-// means the same in each.
+// unless KL_CNL or the settings switch says otherwise, then started and stopped
+// by that switch without a restart. The server and the desktop build both run
+// one, so KL_CNL means the same in each.
 type Listener struct {
 	adder Adder
 	port  int
@@ -34,11 +34,16 @@ func NewListener(adder Adder, port int) *Listener {
 
 // Listen starts the listener KL_CNL describes. KL_CNL=0 leaves it down, and
 // turning the switch on afterwards binds DefaultPort; any other number is the
-// port. A port that is taken, usually by another downloader, is logged and
-// kept in Err rather than stopping the process.
-func Listen(adder Adder) *Listener {
-	port, atStart := portFromEnv(os.Getenv("KL_CNL"))
+// port. off is the settings switch, which decides where KL_CNL names no number.
+// A port that is taken, usually by another downloader, is logged and kept in
+// Err rather than stopping the process.
+func Listen(adder Adder, off bool) *Listener {
+	port, atStart, set := portFromEnv(os.Getenv("KL_CNL"))
 	l := NewListener(adder, port)
+	if !set && off {
+		log.Printf("Click'n'Load is switched off")
+		return l
+	}
 	if !atStart {
 		l.envOff = true
 		log.Printf("Click'n'Load is off (KL_CNL=0)")
@@ -54,15 +59,15 @@ func Listen(adder Adder) *Listener {
 
 // portFromEnv reads a KL_CNL value. A value that is not a number counts as
 // unset, as it does for every other numeric KL_ variable.
-func portFromEnv(v string) (port int, atStart bool) {
+func portFromEnv(v string) (port int, atStart, set bool) {
 	n, err := strconv.Atoi(v)
 	switch {
 	case err != nil:
-		return DefaultPort, true
+		return DefaultPort, true, false
 	case n <= 0:
-		return DefaultPort, false
+		return DefaultPort, false, true
 	}
-	return n, true
+	return n, true, true
 }
 
 // Start binds the port. A running listener is left as it is.

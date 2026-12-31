@@ -228,3 +228,37 @@ func TestAPhoneOfTheGroupCannotReleaseTheListener(t *testing.T) {
 		t.Error("a phone of the group closed the Click'n'Load listener")
 	}
 }
+
+func TestTheClickNLoadSwitchIsRemembered(t *testing.T) {
+	a := testApp(t)
+	a.CnL = cnl.NewListener(a, freeLoopbackPort(t))
+	t.Cleanup(a.CnL.Stop)
+
+	if err := setFeature(a, "cnl", false); err != nil {
+		t.Fatal(err)
+	}
+	if !a.ModuleOff("cnl") {
+		t.Error("switched off, but the settings do not say so")
+	}
+	if err := setFeature(a, "cnl", true); err != nil {
+		t.Fatal(err)
+	}
+	if a.ModuleOff("cnl") {
+		t.Error("switched back on, but the settings still say off")
+	}
+}
+
+func TestATakeOverSwitchesClickNLoadBackOn(t *testing.T) {
+	a := testApp(t)
+	a.CnL = cnl.NewListener(a, freeLoopbackPort(t))
+	t.Cleanup(a.CnL.Stop)
+	if err := setFeature(a, "cnl", false); err != nil {
+		t.Fatal(err)
+	}
+	if err := takeOverCnL(t.Context(), a); err != nil {
+		t.Fatal(err)
+	}
+	if a.ModuleOff("cnl") {
+		t.Error("the listener runs, but the settings still say off")
+	}
+}
