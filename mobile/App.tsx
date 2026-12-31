@@ -131,8 +131,8 @@ function Shell() {
   const barShown = tab !== null && conn !== null;
   useEffect(() => setListCounts({ running: 0, collected: 0 }), [conn?.id]);
   useEffect(() => KnightNavigationBar?.setLight(!dark), [dark]);
-  const { t, lang } = useT();
-  const lock = useAppLock(t('lock.title'), t('lock.detail'), c.bg);
+  const { t, lang, worded } = useT();
+  const lock = useAppLock(t('lock.title'), t('lock.detail'), c.bg, worded);
   // Set when an instance has taken this phone out of its group.
   const [removed, setRemoved] = useState(false);
   // The names of the connections an older build saved by address, which the

@@ -8,7 +8,8 @@
 //
 // src/lock/lockDecision.ts imports nothing at run time, so node strips its
 // types and these checks call the real function. useAppLock.ts is mounted with
-// stand-ins.
+// stand-ins, and so is the provider of the app's words, which the phone's dialog
+// waits for.
 //
 // Run by hand and by CI, from mobile/: `node check-app-lock.mjs`
 import { dirname, join } from 'node:path';
@@ -61,8 +62,12 @@ expect('a start that was never left does not lock here', shouldLockOnReturn({ ..
     await view.settle();
   };
   let lock;
-  const view = mount(() => ((lock = useAppLock('', '', '#1c1917')), null));
+  let worded = false;
+  const view = mount(() => ((lock = useAppLock('', '', '#1c1917', worded)), null));
   expect('nothing covers the windows on return while the lock is up', armed.at(-1), [0, '#1c1917']);
+  await view.settle();
+  expect('nobody is asked before the words are there', asked, 0);
+  worded = true;
   await view.settle();
   expect('the phone’s own lock opens the app', lock.locked, false);
   const [after, colour] = armed.at(-1);
@@ -94,6 +99,31 @@ expect('a start that was never left does not lock here', shouldLockOnReturn({ ..
   lock.unlock();
   await view.settle();
   expect('unlocking takes the cover off', [lock.locked, uncovered > 0], [false, true]);
+}
+
+for (const [what, stored, load, want] of [
+  ['the language of the phone', async () => null, async (code) => ({ in: code }), ['de', 'de']],
+  ['the language picked in the app', async () => 'fr', async (code) => ({ in: code }), ['fr', 'fr']],
+  ['English where the words fail to load', async () => null, async () => Promise.reject(new Error('gone')), ['de', 'en']],
+  ['the language of the phone where the picked one cannot be read', async () => Promise.reject(new Error('gone')), async (code) => ({ in: code }), ['de', 'de']],
+]) {
+  const { I18nProvider } = compile(join(here, 'src', 'i18n', 'I18nContext.tsx'), {
+    'expo-localization': { getLocales: () => [{ languageCode: 'de' }] },
+    './en': { en: { in: 'en' } },
+    './index': { AVAILABLE: ['en', 'de', 'fr'], load, loaded: () => undefined },
+    './bidi': { isolate: (s) => s, setRightToLeft() {} },
+    './catalogue': { LANGUAGES: [] },
+    '../storage/languagePreference': { getLanguageOverride: stored, setLanguageOverride: async () => {} },
+  });
+  const seen = [];
+  const view = mount(() => {
+    const { value } = I18nProvider({ children: null }).props;
+    if (value.worded) seen.push([value.lang, value.t('in')]);
+    return null;
+  });
+  expect(`${what} is not there at once`, seen, []);
+  await view.settle();
+  expect(`${what} is what the dialog is worded in`, [seen[0], seen.at(-1)], [want, want]);
 }
 
 if (problems.length) {

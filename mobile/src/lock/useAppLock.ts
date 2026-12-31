@@ -24,9 +24,10 @@ export interface AppLock {
  * useAppLock keeps the app locked until the phone's own screen lock has been
  * given. It starts locked, so nothing shows before the stored switch is read,
  * and asks again after a long stay in the background. ground is the colour the
- * windows wear on such a return until the lock is up.
+ * windows wear on such a return until the lock is up. worded says that title
+ * and detail are in the app's language, which the phone's dialog waits for.
  */
-export function useAppLock(title: string, detail: string, ground: string): AppLock {
+export function useAppLock(title: string, detail: string, ground: string, worded: boolean): AppLock {
   const { ready, enabled } = useAppLockSetting();
   const [{ locked, turn }, setLock] = useState({ locked: true, turn: 0 });
   const asking = useRef(false);
@@ -74,8 +75,8 @@ export function useAppLock(title: string, detail: string, ground: string): AppLo
   }, [enabled]);
 
   useEffect(() => {
-    if (locked && ready && enabled) unlock();
-  }, [locked, turn, ready, enabled, unlock]);
+    if (locked && ready && enabled && worded) unlock();
+  }, [locked, turn, ready, enabled, worded, unlock]);
 
   return { locked, on: ready && enabled, turn, unlock };
 }

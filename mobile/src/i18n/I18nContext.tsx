@@ -23,6 +23,8 @@ export function detectDeviceLanguage(): string {
 interface I18nAPI {
   t: (key: TranslationKey, vars?: Record<string, string | number>) => string;
   lang: string;
+  /** Whether t speaks lang yet, rather than the English that stands in for it. */
+  worded: boolean;
   /** null clears the override and goes back to following the device. */
   setLanguage: (code: string | null) => void;
 }
@@ -30,6 +32,7 @@ interface I18nAPI {
 const Ctx = createContext<I18nAPI>({
   t: (k) => en[k],
   lang: 'en',
+  worded: false,
   setLanguage: () => {},
 });
 
@@ -41,15 +44,21 @@ export function I18nProvider({ children }: { children: ReactNode }) {
   // English stands in rather than the UI showing raw keys, as in the web UI's
   // I18nProvider.
   const [dict, setDict] = useState<Dict>(() => loaded(lang) ?? en);
+  const [picked, setPicked] = useState(false);
+  const [spoken, setSpoken] = useState<string | null>(null);
 
   // A saved override from the language picker beats the device setting once it
   // is read back; the device-detected language renders in the meantime rather
   // than a loading flash.
   useEffect(() => {
     let current = true;
-    getLanguageOverride().then((override) => {
-      if (current && override && AVAILABLE.includes(override)) setLangState(override);
-    });
+    getLanguageOverride()
+      .catch(() => null)
+      .then((override) => {
+        if (!current) return;
+        if (override && AVAILABLE.includes(override)) setLangState(override);
+        setPicked(true);
+      });
     return () => {
       current = false;
     };
@@ -57,12 +66,18 @@ export function I18nProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     let current = true;
-    load(lang).then((d) => {
-      if (!current) return;
-      // Before the dictionary, so the render it causes already isolates.
-      setRightToLeft(LANGUAGES.some((l) => l.code === lang && l.rtl));
-      setDict(d);
-    });
+    load(lang)
+      .then((d) => {
+        if (!current) return;
+        // Before the dictionary, so the render it causes already isolates.
+        setRightToLeft(LANGUAGES.some((l) => l.code === lang && l.rtl));
+        setDict(d);
+      })
+      // What stands in is then all there is to say it with.
+      .catch(() => {})
+      .then(() => {
+        if (current) setSpoken(lang);
+      });
     return () => {
       current = false;
     };
@@ -78,7 +93,7 @@ export function I18nProvider({ children }: { children: ReactNode }) {
     [dict]
   );
 
-  return <Ctx.Provider value={{ t, lang, setLanguage }}>{children}</Ctx.Provider>;
+  return <Ctx.Provider value={{ t, lang, worded: picked && spoken === lang, setLanguage }}>{children}</Ctx.Provider>;
 }
 
 /** translate is t outside React, for the background watch, which has no provider. */
