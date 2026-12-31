@@ -404,3 +404,28 @@ func TestAnAddressOnASitesOwnHostKeepsTheSitesEncryption(t *testing.T) {
 		}
 	}
 }
+
+func TestSameSiteComparesHostNamesAsTheyGoOnTheWire(t *testing.T) {
+	for _, tt := range []struct {
+		from, to string
+		want     bool
+	}{
+		{"https://www.example.com/a", "https://dl.Example.com/b", true},
+		{"https://example.com/a", "https://badexample.com/b", false},
+		{"https://bücher.example/a", "https://xn--bcher-kva.example/b", true},
+		{"https://mail.example/a", "https://ma\u0130l.example/b", false},
+		{"http://127.0.0.1/a", "http://127.0.0.1:81/b", true},
+	} {
+		from, err := url.Parse(tt.from)
+		if err != nil {
+			t.Fatal(err)
+		}
+		to, err := url.Parse(tt.to)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if got := SameSite(from, to); got != tt.want {
+			t.Errorf("SameSite(%s, %s) = %v, want %v", tt.from, tt.to, got, tt.want)
+		}
+	}
+}

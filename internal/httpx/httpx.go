@@ -24,6 +24,7 @@ import (
 	"syscall"
 	"time"
 
+	"golang.org/x/net/http/httpguts"
 	"golang.org/x/net/publicsuffix"
 
 	"github.com/junkerderprovinz/knightloader/internal/buildinfo"
@@ -312,12 +313,26 @@ func SameSite(from, to *url.URL) bool {
 	if !strings.EqualFold(from.Scheme, to.Scheme) && !strings.EqualFold(to.Scheme, "https") {
 		return false
 	}
-	a, b := strings.ToLower(from.Hostname()), strings.ToLower(to.Hostname())
+	a, err := wireHost(from)
+	if err != nil {
+		return false
+	}
+	b, err := wireHost(to)
+	if err != nil {
+		return false
+	}
 	if a == b {
 		return true
 	}
 	site, err := publicsuffix.EffectiveTLDPlusOne(a)
 	return err == nil && net.ParseIP(a) == nil && (b == site || strings.HasSuffix(b, "."+site))
+}
+
+// wireHost is the host name of u as it goes on the wire, which is the form
+// net/http compares.
+func wireHost(u *url.URL) (string, error) {
+	host, err := httpguts.PunycodeHostPort(u.Hostname())
+	return strings.ToLower(host), err
 }
 
 // credentialHeaders authenticate us to the host they were set for and mean
