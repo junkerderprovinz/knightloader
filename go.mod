@@ -144,7 +144,7 @@ require (
 // running task, reads a link that answers once from its resolve response, and
 // starts a download restored from a saved task without a ten second wait:
 // https://github.com/junkerderprovinz/gopeed/tree/knightloader
-replace github.com/GopeedLab/gopeed => github.com/junkerderprovinz/gopeed v0.0.0-20261228211419-71688b1d91fe
+replace github.com/GopeedLab/gopeed => github.com/junkerderprovinz/gopeed v0.0.0-20261231204156-5c05766fcb0d
 
 // imroc/req, which gopeed's script engine pulls in, does not build against
 // quic-go 0.65 and later (https://github.com/imroc/req/issues/549), while
