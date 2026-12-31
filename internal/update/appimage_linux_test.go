@@ -29,7 +29,7 @@ func TestAnAppImageReplacesTheFileItRunsFrom(t *testing.T) {
 	}
 	defer running.Close()
 
-	u := &Updater{Repo: "owner/prog", Version: "v1.3.0", Assets: Assets, API: srv.URL, Client: srv.Client(), Logf: t.Logf}
+	u := &Updater{Repo: "owner/prog", Version: "v1.3.0", Assets: Assets, API: srv.URL, Client: srv.Client(), Keys: []string{publicKey(testKey)}, Logf: t.Logf}
 	u.ForAppImage(image)
 	ctx := context.Background()
 	found, err := u.Check(ctx)
