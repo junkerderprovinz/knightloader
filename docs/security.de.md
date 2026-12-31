@@ -10,7 +10,15 @@ Ein einziges Passwort schützt KnightLoader. Du brauchst es bei der Anmeldung, e
 
 Jede Länge geht, ab 12 Zeichen ist es schwer zu erraten. Mit **Passwort entfernen** nimmst du es wieder weg. Dann ist alles lesbar, was KnightLoader speichert, und deine Wiederherstellungscodes sind ungültig.
 
-Gab es die [zwölf Wörter](connecting.md#twelve-words) zum Koppeln schon vor dem ersten Passwort, dann konnte jeder, der KnightLoader bis dahin geöffnet hat, die Wörter lesen. Sie gelten auch mit Passwort weiter, und wer sie kennt, kann sein eigenes KnightLoader mit deinem verbinden, deine Downloads steuern und Einstellungen ändern. Daran erinnert dich ein Hinweis oben unter **Einstellungen > Sicherheit**, und **Neue Wörter holen** bringt dich zur Seite **Kopplung**, wo du sie änderst. Hatte sonst niemand Zugang, schließ den Hinweis mit dem X.
+Gab es die [zwölf Wörter](connecting.md#twelve-words) zum Koppeln schon vor dem ersten Passwort, dann konnte jeder, der KnightLoader bis dahin geöffnet hat, die Wörter lesen. Sie gelten auch mit Passwort weiter, und wer sie kennt, kann sein eigenes KnightLoader mit deinem verbinden, deine Downloads steuern und Einstellungen ändern. Daran erinnert dich ein Hinweis oben unter **Einstellungen > Sicherheit**, und **Neue Wörter holen** bringt dich zur Seite **Kopplung**. Hatte sonst niemand Zugang, schließ den Hinweis mit dem X.
+
+So änderst du die Wörter:
+
+1. Klick auf der Seite **Kopplung** auf **Gruppe verlassen**, dann auf **Phrase generieren**.
+2. Klick auf jeder anderen Instanz auch auf **Gruppe verlassen**, dann auf **Phrase eingeben**, und gib die neuen Wörter ein.
+3. [Verbinde](connecting.md) deine Handys und Browser mit den neuen Wörtern noch einmal.
+
+Ist KnightLoader einer [Festung](mcp.md#fortress) beigetreten, klickst du stattdessen auf **Phrase ändern**. Die anderen Apps ziehen dann von selbst mit, nur Handys und Browser verbindest du neu.
 
 **Anmeldung verlangen** legt fest, ob Besucher das Passwort eingeben müssen. Ist das aus, kann jeder KnightLoader benutzen, der es erreicht. Die Daten bleiben trotzdem verschlüsselt.
 
@@ -23,9 +31,9 @@ Gab es die [zwölf Wörter](connecting.md#twelve-words) zum Koppeln schon vor de
 | | das Profil des Browsers für Anmeldungen |
 | | die Symbole der Hoster |
 
-Kopiert jemand den Datenordner, etwa über eine Sicherung, kann er die linke Spalte nicht lesen.
+Kopiert jemand den [Datenordner](configuration.md#data-folder), etwa über eine Sicherung, kann er die linke Spalte nicht lesen.
 
-Startet KnightLoader auf demselben Gerät neu, öffnet es seine Daten selbst. Meldet die Karte **Verschlüsselung** „Der Schlüssel liegt offen“, hat das Gerät nichts, womit sich der Schlüssel sperren lässt. Eine Kopie des Ordners ist dann lesbar.
+Startet KnightLoader auf demselben Gerät neu, öffnet es seine Daten selbst. Meldet die Karte **Verschlüsselung** „Der Schlüssel liegt offen“, hat das Gerät nichts, womit sich der Schlüssel sperren lässt. KnightLoader läuft trotzdem normal, und einstellen kannst du dagegen nichts. Eine Kopie des Datenordners ist dann aber lesbar, also bewahr sie nur dort auf, wo sonst niemand hinkommt.
 
 ## Wiederherstellungscodes {#recovery-codes}
 
@@ -62,7 +70,7 @@ Beides findest du unter **Einstellungen > Sicherheit**, sobald ein Passwort gese
     | Container | im Log des Containers, zum Beispiel mit `docker logs knightloader` |
     | Unraid | Tab **Docker**, KnightLoader-Symbol, **Logs** |
     | Dienst unter Linux | `journalctl -u knightloader` |
-    | Desktop-App | `password-reset-code.txt` im Datenordner |
+    | Desktop-App | `password-reset-code.txt` im [Datenordner](configuration.md#data-folder) |
 
 2. Gib den Code und ein neues Passwort ein. Der Code aus dem Log gilt 10 Minuten. In dasselbe Feld passt auch einer deiner [Wiederherstellungscodes](#recovery-codes), egal wie alt er ist.
 
@@ -82,16 +90,16 @@ Ist eine App der Festung beim Zurücksetzen aus, übernimmt sie die neuen Wörte
 !!! warning "Achtung"
     Wer das Log des Containers lesen kann, kann auf diesem Weg die Instanz übernehmen. Das gilt auch für Log-Anzeigen wie Dozzle und für alles, was auf den Docker-Socket zugreift.
 
-Deine Skripte und Ereignisprogramme bleiben, wie sie sind. Hatte vielleicht jemand anderes Zugriff, sieh sie durch.
+Deine [Skripte](automation.md#scripts) und die [Programme, die KnightLoader bei einem Ereignis startet](automation.md#programs), bleiben, wie sie sind. Hatte vielleicht jemand anderes Zugriff, sieh sie unter **Einstellungen > Automatisierung** durch und lösch, was nicht von dir ist.
 
 ## Auf ein anderes Gerät umziehen {#move}
 
-1. Stopp KnightLoader und kopier den Datenordner auf das neue Gerät.
+1. Stopp KnightLoader und kopier den [Datenordner](configuration.md#data-folder) auf das neue Gerät.
 2. Starte KnightLoader dort.
-3. Öffne KnightLoader. Als Erstes fragt es nach dem Passwort. Gib das Passwort oder einen Wiederherstellungscode ein.
+3. Öffne KnightLoader. Als Erstes fragt es nach dem Passwort. Gib das Passwort oder einen Wiederherstellungscode ein. Einen Code im Log gibt es hier noch nicht.
 4. Danach kommt die Anmeldeseite. Kennst du das Passwort nicht, klick dort auf **Passwort vergessen?** und setz ein neues. Dafür brauchst du einen zweiten Wiederherstellungscode oder den Code aus dem Log.
 
-Bis Schritt 3 erledigt ist, warten die Downloads. Auch ein neues Mainboard zählt als neues Gerät, ebenso ein Container, bei dem du die Docker-Option `--user` hinzufügst oder weglässt. Hast du sie nie gesetzt, betrifft dich das nicht. Bei Schritt 3 steht noch kein Code im Log.
+Bis Schritt 3 erledigt ist, warten die Downloads. Auch ein neues Mainboard zählt als neues Gerät, ebenso ein Container, bei dem du die Docker-Option `--user` hinzufügst oder weglässt. Hast du sie nie gesetzt, betrifft dich das nicht.
 
 ## Die Desktop-App sperren {#desktop-lock}
 
@@ -104,7 +112,7 @@ Nach ein paar falschen Passwörtern lässt KnightLoader die Adresse warten, von 
 1. Öffne **Einstellungen > Sicherheit** über den Proxy. Dann erscheint das Feld **Vorgeschaltete Proxys**.
 2. Gib die Adresse deines Proxys ein, eine pro Zeile, zum Beispiel `172.18.0.5` oder `10.10.0.0/28`.
 
-Trag nur Proxys ein, die du selbst betreibst. Ein Bereich darf höchstens sechzehn Adressen haben, das ist `/28` bei IPv4 und `/124` bei IPv6. Ist der Port von KnightLoader auch direkt freigegeben, trag das Gateway seines Docker-Netzwerks nicht ein. Seine Adresse endet meist auf `.1`, zum Beispiel `172.18.0.1`. Auch direkte Besucher können mit ihr ankommen und sich dann als eine andere Adresse ausgeben.
+Trag nur Proxys ein, die du selbst betreibst. Ein Bereich darf höchstens sechzehn Adressen haben, das ist `/28` bei IPv4 und `/124` bei IPv6. Kommt man auch ohne den Proxy an KnightLoader heran, trag keine Adresse ein, die auf `.1` endet, zum Beispiel `172.18.0.1`. Das ist meist Docker selbst (das Gateway) und nicht dein Proxy. Auch direkte Besucher können mit ihr ankommen und sich dann als eine andere Adresse ausgeben.
 
 ## Unter einem eigenen Namen öffnen {#host-names}
 
@@ -130,7 +138,7 @@ docker exec knightloader knightloader allow-host files.example.com
 
 Mit einem Passwort öffnet sich KnightLoader unter jedem Namen und fragt nach dem Passwort. Skripte mit einem [API-Token](connecting.md#api-tokens-and-their-rights), gekoppelte Geräte und [Click'n'Load](clicknload.md)-Knöpfe auf Webseiten funktionieren ebenfalls unter jedem Namen.
 
-Ein vorgeschalteter Proxy muss den Namen aus dem Browser weitergeben, wie es Caddy und Traefik tun. nginx braucht dafür die Zeile `proxy_set_header Host $host;`. Ohne sie sieht KnightLoader die Adresse, an die nginx weiterleitet, öffnet sich ohne Nachfrage und kann eine fremde Website nicht fernhalten.
+Ein vorgeschalteter Proxy muss den Namen aus dem Browser weitergeben, wie es Caddy und Traefik tun. nginx braucht dafür die Zeile `proxy_set_header Host $host;`. Fehlt die Zeile, erfährt KnightLoader den Namen nicht. Es öffnet sich dann ohne Nachfrage und ist vor fremden Websites nicht geschützt.
 
 ## Eine verschlüsselte Datei lesen {#unseal}
 

@@ -12,8 +12,8 @@ KnightLoader kann nach der Uhr pausieren, langsamer laden, während du einen Fil
 
 | Aktion | Was passiert |
 |---|---|
-| **Pause** | Es startet nichts Neues. Laufende Downloads werden fertig. |
-| **Fortsetzen** | Eine Ausnahme von einer längeren Pause |
+| **Pausieren** | Es startet nichts Neues. Laufende Downloads werden fertig. |
+| **Fortsetzen** | Downloads laufen, obwohl ein anderer Zeitplan gerade pausiert. Dieser hier muss dafür unter dem anderen stehen. Mit **Nach unten** in seiner Zeile schiebst du ihn dorthin. |
 | **Geschwindigkeit begrenzen** | Alles zusammen bleibt unter dem Limit, das du setzt. |
 | **Ruhemodus** | Es gelten die Limits aus dem [Ruhemodus](#quiet-mode). |
 | **Linksammler starten** | Zur Startzeit startet alles, was im Linksammler liegt. |
@@ -30,7 +30,7 @@ Der Ruhemodus ist ein zweiter Satz Limits. Er kann sich selbst einschalten, wäh
 
     | Server | Adresse, zum Beispiel | Schlüssel |
     |---|---|---|
-    | Plex | `http://192.168.1.20:32400` | Der X-Plex-Token vom Konto des Besitzers |
+    | Plex | `http://192.168.1.20:32400` | Der X-Plex-Token vom Konto des Besitzers. Wo er steht, zeigt die [Hilfe von Plex](https://support.plex.tv/articles/204059436-finding-an-authentication-token-x-plex-token/). |
     | Jellyfin oder Emby | `http://192.168.1.20:8096` | Ein API-Schlüssel aus dem Dashboard des Servers, unter **API-Schlüssel** |
 
 4. Klick auf **Server speichern** und dann zum Testen auf **Fragen, was läuft**.
@@ -40,7 +40,7 @@ Der Ruhemodus ist ein zweiter Satz Limits. Er kann sich selbst einschalten, wäh
 | Gut zu wissen | |
 |---|---|
 | Anfang und Ende | Er beginnt nach etwa zehn Sekunden und endet etwa eine halbe Minute nach dem letzten Stream. |
-| Welche Streams zählen | Alle, ein pausierter 30 Minuten lang. Mit **Streams zu Hause nicht mitzählen** zählen nur die von außerhalb. |
+| Welche Streams zählen | Alle. Hältst du einen Film an, zählt er noch 30 Minuten weiter. Mit **Streams zu Hause nicht mitzählen** zählen nur die von außerhalb. |
 | Entpacken | Archive warten, bis der Stream zu Ende ist, außer du schaltest **Nur entpacken, wenn nichts läuft** aus. |
 | **Für diesen Stream aus** | Holt die üblichen Limits zurück, bis der nächste Stream startet. |
 
@@ -48,9 +48,9 @@ Der Ruhemodus ist ein zweiter Satz Limits. Er kann sich selbst einschalten, wäh
 
 ## Ein eigenes Programm starten {#programs}
 
-Dieses Beispiel führt eine Liste aller fertigen Downloads.
+Dieses Beispiel führt eine Liste aller fertigen Downloads. Es ist für Linux, macOS und den Container. Unter Windows schreibst du statt des Skripts eine `.bat`-Datei.
 
-1. Speicher dieses Skript und mach es ausführbar. Läuft KnightLoader im Container, binde den Ordner des Skripts ein, zum Beispiel als `/scripts`.
+1. Speicher dieses Skript als `finished.sh` und ersetz darin `/downloads` durch deinen Download-Ordner, im Container meist `/data/downloads`. Mach es in einem Terminal mit `chmod +x finished.sh` ausführbar. Läuft KnightLoader im Container, binde den Ordner des Skripts ein, zum Beispiel als `/scripts`.
 
     ```sh
     #!/bin/sh
@@ -130,7 +130,7 @@ Diese Befehle gelten für die ganze Warteschlange:
 | `extraction.password` | `true`, wenn es am fehlenden oder falschen Passwort lag |
 | `extraction.error` | Was schiefging |
 
-Dieses Skript schickt dir eine Benachrichtigung, wenn ein Passwort fehlt:
+Willst du eine Benachrichtigung, wenn ein Passwort fehlt, leg ein zweites Skript an. Wähl unter **Läuft bei** wieder **Jedes Entpack-Ereignis** und füg das unter **Code** ein:
 
 ```js
 if (extraction.event === "failed" && extraction.password) {
@@ -162,7 +162,7 @@ if (extraction.event === "failed" && extraction.password) {
 !!! warning "Achtung"
     Wer ein Thema auf einem öffentlichen ntfy-Server kennt, kann deine Nachrichten lesen. Nimm einen Namen, den niemand errät.
 
-Der folgende Webhook meldet einen fertigen Download an eine Automatisierung in Home Assistant, die auf den Webhook `knightloader` wartet:
+Der folgende Webhook meldet einen fertigen Download an eine Automatisierung in Home Assistant, die auf den Webhook `knightloader` wartet. Wähl als Dienst **Andere Adresse** und füll das Fenster so aus:
 
 | Feld | Wert |
 |---|---|
@@ -170,11 +170,13 @@ Der folgende Webhook meldet einen fertigen Download an eine Automatisierung in H
 | **Methode** | POST |
 | **Kopfzeilen** | `Content-Type: application/json` |
 
+In das Feld **Rumpfvorlage** kommt diese Zeile:
+
 ```json
 {"title": "Download finished", "message": "%%task.name%% from %%task.host%%"}
 ```
 
-Der Text kommt in die **Rumpfvorlage**. Im Fenster stehen alle Platzhalter.
+Was zwischen `%%` steht, ist ein Platzhalter, den KnightLoader beim Senden ausfüllt. Alle Platzhalter stehen im Fenster.
 
 ## Eine neue IP-Adresse holen {#reconnect}
 
@@ -186,7 +188,7 @@ Manche Hoster lassen Nutzer ohne Premium-Konto warten und erkennen sie an ihrer 
     | Methode | Was sie tut | Was sie braucht |
     |---|---|---|
     | **UPnP** | Bittet den Router über das Netzwerk | Sonst nichts. Probier sie zuerst. |
-    | **Anfragen** | Wiederholt die Klicks auf der Webseite deines Routers | Die aufgezeichneten Anfragen oder ein LiveHeader- oder curl-Skript unter **Skript importieren** |
+    | **Anfragen** | Ruft die Adressen auf, die sonst dein Browser aufruft, wenn du auf der Webseite deines Routers neu verbindest | Diese Adressen, jede mit **Anfrage hinzufügen** eingetragen. Hast du für deinen Router schon ein LiveHeader- oder curl-Skript, füg es unter **Skript importieren** ein. |
     | **Befehl** | Startet ein Programm | Den vollständigen Pfad |
     | **Skript** | Führt ein Skript aus, das du einfügst | Einen Interpreter, etwa `/bin/sh` |
 

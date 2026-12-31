@@ -22,9 +22,13 @@ Willst du Samples und andere Beigaben immer auslassen, nimm die **Dateiauswahl**
 | **Nur diese Dateien** | Lädt nur Dateien, die passen | `\.mkv$` |
 | **Nie diese Dateien** | Überspringt Dateien, die passen | `(?i)sample` |
 
-Die Muster sind reguläre Ausdrücke, einer pro Zeile, und werden mit dem Pfad im Torrent verglichen. Was du selbst anhakst, gewinnt immer. Bliebe gar nichts übrig, werden alle Dateien geladen. Eine Kategorie kann unter **Einstellungen > Regeln & Kategorien** ihre eigene Auswahl haben.
+Die beiden unteren Felder nehmen ein Muster pro Zeile, geschrieben als regulärer Ausdruck. `\.mkv$` trifft Dateien, die auf .mkv enden. Für eine andere Endung tauschst du `mkv` aus. `(?i)sample` trifft alles mit „sample“ im Namen oder Ordner, egal ob groß oder klein geschrieben.
+
+Was du selbst anhakst, gewinnt immer. Bliebe gar nichts übrig, werden alle Dateien geladen. Eine Kategorie kann unter **Einstellungen > Regeln & Kategorien** ihre eigene Auswahl haben.
 
 ## Länger seeden {#seeding}
+
+Seeden heißt, dass du einen fertigen Torrent weiter für andere hochlädst. Bei einer Ratio von 1 hast du so viel hochgeladen, wie der Torrent groß ist.
 
 1. Öffne **Einstellungen > Torrents**.
 2. Setz **Ziel-Ratio zum Seeden** und **Ziel-Dauer zum Seeden**. Das Seeden endet mit dem Ziel, das zuerst erreicht ist, und 0 schaltet ein Ziel ab.
@@ -44,11 +48,11 @@ Läuft auf dem System schon ein VPN, binde die Torrents an dessen Schnittstelle.
 
 ![Die Karte Port & Weiterleitung mit der Netzwerkschnittstelle wg0 und der Adresse, über die Torrents laufen.](assets/screenshots/torrents-interface.png)
 
-Für das eingebaute VPN von KnightLoader richtest du es unter **Einstellungen > Anbindungen** ein und schaltest unter **Was übers VPN läuft** die **Torrents** ein. Ist es getrennt, warten die Torrents. Peers können dich auf diesem Weg nicht von sich aus erreichen, auch nicht mit weitergeleitetem Port. Für die Ratio auf privaten Trackern eignet sich deshalb ein VPN-Container besser.
+Willst du das eingebaute VPN von KnightLoader nutzen, richte es unter **Einstellungen > Anbindungen** ein und schalte unter **Was übers VPN läuft** die **Torrents** ein. Ist das VPN getrennt, warten die Torrents. Peers können dich auf diesem Weg nicht von sich aus erreichen, auch nicht mit weitergeleitetem Port. Für die Ratio auf privaten Trackern eignet sich deshalb ein VPN-Container besser.
 
 ## Torrents über einen Debrid-Dienst laden {#debrid}
 
-Der Dienst lädt den Torrent, und die Dateien kommen per HTTP zu dir. Andere Peers sehen deine Adresse nicht, außer du [seedest den Torrent danach](#own-qbittorrent).
+Der Dienst lädt den Torrent, und du bekommst die Dateien von ihm wie einen normalen Download. Hat er den Torrent im Cache, also schon fertig bei sich liegen, geht es sofort los. Andere Peers sehen deine Adresse nicht, außer du [seedest den Torrent danach](#own-qbittorrent).
 
 1. Trag den Dienst unter **Konten** ein.
 2. Zieh ihn auf derselben Seite in der **Prioritätsreihenfolge Download** über **Torrent-Engine (qBittorrent)**.
@@ -71,7 +75,7 @@ Lehnt ein Dienst einen Torrent ab oder kommt er 10 Minuten lang nicht voran, üb
 
 ## Einen Dienst nur für gecachte Torrents nutzen {#cached}
 
-Schalte **Nur gecachte Torrents an den Debrid-Dienst geben** unter **Einstellungen > Torrents** ein. Jeder andere Torrent geht an den nächsten Dienst oder an die Torrent-Engine.
+Soll der Dienst nur Torrents bekommen, die er schon fertig bei sich hat, schalte **Nur gecachte Torrents an den Debrid-Dienst geben** unter **Einstellungen > Torrents** ein. Jeder andere Torrent geht an den nächsten Dienst oder an die Torrent-Engine.
 
 Wo in der Tabelle „Zeigt sich beim Hinzufügen“ steht, fügt KnightLoader den Torrent dort hinzu und entfernt ihn wieder, wenn er nicht in wenigen Sekunden bereit ist.
 
@@ -82,8 +86,8 @@ Wo in der Tabelle „Zeigt sich beim Hinzufügen“ steht, fügt KnightLoader de
 Torrents, die ein Debrid-Dienst geholt hat, kannst du seeden, sobald alle Dateien da sind:
 
 1. Schalte **Seeden, was der Debrid-Dienst geholt hat** unter **Einstellungen > Torrents** ein.
-2. Stell **Seeden in** auf **Dein eigenes qBittorrent** oder lass es auf der Torrent-Engine.
-3. Trag die **qBittorrent-Adresse** ein, etwa `http://192.168.1.10:8080`, und die Zugangsdaten.
+2. Steht **Seeden in** auf **Torrent-Engine (qBittorrent)**, seedet KnightLoader selbst, und du bist fertig. Für die nächsten Schritte wählst du **Dein eigenes qBittorrent**.
+3. Trag unter **qBittorrent-Adresse** ein, wo du seine Weboberfläche öffnest, etwa `http://192.168.1.10:8080`, und dazu die Zugangsdaten.
 4. Sieht qBittorrent den Download-Ordner unter einem anderen Pfad, trag diesen Pfad unter **Download-Ordner in qBittorrent** ein, zum Beispiel `/data/downloads`.
 5. Klick auf **Verbindung testen**.
 
@@ -91,12 +95,12 @@ Fehlt eine Datei oder ist sie beschädigt, wird der Torrent nicht geseedet, und 
 
 ### Auf deinen anderen Trackern cross-seeden {#cross-seed}
 
-KnightLoader sucht jeden fertigen Torrent auf deinen anderen Trackern und seedet ihn dort aus denselben Dateien.
+KnightLoader sucht jeden fertigen Torrent auf deinen anderen Trackern und seedet ihn dort aus denselben Dateien. Den Torrent vom anderen Tracker nennt es Zwilling.
 
 1. Schalte **Fertige Torrents cross-seeden** unter **Einstellungen > Torrents** ein.
-2. Für RED und OPS trägst du deinen **API-Schlüssel** und deine **Announce-Adresse** ein.
+2. Bist du bei den Musik-Trackern RED oder OPS, trag deinen **API-Schlüssel** und deine **Announce-Adresse** ein. Den Schlüssel legst du dort in deinen Einstellungen an, mit Zugriff auf Torrents. Die Adresse steht auf der Upload-Seite.
 3. Für andere Tracker klickst du auf **Indexer hinzufügen** und trägst Torznab-Adresse und API-Schlüssel aus Prowlarr oder Jackett ein.
-4. Wähl unter **Dateien für die Zwillinge**, woraus sie seeden. Für Hardlinks und Reflinks muss der **Link-Ordner** auf demselben Laufwerk liegen wie die Downloads.
+4. Lass **Dateien für die Zwillinge** auf **Direkt**, dann seeden sie aus deinen Downloads. Soll jeder Tracker einen eigenen Ordner bekommen, nimm **Hardlinks**. Die Dateien stehen dann auch im **Link-Ordner**, ohne mehr Platz zu brauchen. Er muss auf demselben Laufwerk liegen wie die Downloads.
 
 Ein Torrent mit ausgelassenen Dateien wird übersprungen. Für die Zwillinge gelten die Ziele zum Seeden nicht, sie seeden, solange ihr Torrent in der Liste steht. **Letzte Cross-Seeds** zeigt, was gefunden oder abgelehnt wurde.
 

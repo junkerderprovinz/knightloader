@@ -11,7 +11,7 @@ hero:
 
 # KnightLoader
 
-KnightLoader lädt herunter, was du ihm gibst: Hoster-Links, Torrents, Dateien aus dem Usenet, Videos und Streams. Es läuft auf deinem Server oder deinem Rechner, und du bedienst es im Browser, am Handy oder in der Desktop-App.
+KnightLoader lädt herunter, was du ihm gibst: Hoster-Links, Torrents, Dateien aus dem Usenet, Videos und Streams. Ein Hoster ist eine Seite, die Dateien zum Herunterladen speichert. KnightLoader läuft auf deinem Server oder deinem Rechner, und du bedienst es im Browser, am Handy oder in der Desktop-App.
 
 ![Die Downloadliste mit einigen Paketen, ihrem Fortschritt und ihrer Geschwindigkeit.](assets/screenshots/downloads-list.png)
 
@@ -27,7 +27,7 @@ Du kommst von JDownloader? [Nimm deine Konten, Regeln und Links mit](from-jdownl
 
 | Aufgabe | Seite |
 |---|---|
-| meinen Debrid-Dienst oder mein Premium-Konto nutzen | [Konten](accounts.md) |
+| mein Premium-Konto oder einen Debrid-Dienst nutzen, also ein bezahltes Konto für viele Hoster | [Konten](accounts.md) |
 | nachsehen, ob ein Hoster funktioniert | [Unterstützte Hoster](hosters.md) |
 | Torrents herunterladen und weiter seeden | [Torrents](torrents.md) |
 | aus dem Usenet herunterladen | [Usenet](usenet.md) |

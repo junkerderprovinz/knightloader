@@ -24,11 +24,11 @@ Use this for a premium account at a single hoster.
 1. Open **Accounts** and click **Hoster account**.
 2. Pick the hoster. The list holds the ones KnightLoader can sign in to.
 3. Enter **Username** and **Password** and click **Save**.
-4. If the hoster asks for a two-factor code, enter it under **Sign-in code**.
+4. If the hoster wants a two-factor code, the field **Sign-in code** appears in the same window. Enter the code there and click **Save** again.
 
 ![The window for a hoster login with the username and the password.](assets/screenshots/accounts-hoster-login.png)
 
-The code is used once and not stored. The row shows the plan, how long it runs and the traffic left. A few hosters want an API key as the password, see [Hoster notes](hoster-notes.md#steps).
+The code is used once and not stored. The row shows the plan, how long it runs and the traffic left. For ExtMatrix, Gofile, Nexus Mods and Pixeldrain the window asks only for an **API key**. [Hoster notes](hoster-notes.md#steps) shows where to find it.
 
 Passwords and keys are stored encrypted on your machine.
 
@@ -45,8 +45,8 @@ When several accounts can load the same link, the one at the top of **Download p
 
 1. Open **Settings > Network** and click **Add hoster** under **Per-host exceptions**.
 2. Enter the hoster, for example `rapidgator.net`.
-3. Pick the **Backend** that goes first.
-4. Under **Backends for this hoster**, switch off the ones it must never use.
+3. Under **Backend**, pick the way its links load first, for example through a certain debrid service.
+4. Under **Backends for this hoster**, switch off the ways it must never take.
 
 For a single download, choose the **Backend** in its **Properties**. It then goes only there.
 
@@ -54,7 +54,7 @@ For a single download, choose the **Backend** in its **Properties**. It then goe
 
 Without a suitable account, KnightLoader downloads for free where the hoster allows it. That is slow and often brings captchas.
 
-Switch off **Allow free downloads** under **Download priority order**. Such links then wait and start as soon as an account can load them. This includes MEGA, and Pixeldrain and Gofile links even with your key stored: they wait for a debrid service.
+Switch off **Allow free downloads** under **Download priority order**. Such links then wait and start as soon as an account can load them. Links from MEGA, Pixeldrain and Gofile then load only through a debrid service. For Pixeldrain and Gofile that is so even if you stored a key.
 
 A category can differ, with **Free downloads** under **Settings > Rules & categories**.
 
@@ -78,8 +78,8 @@ Patreon, Twitch, Vimeo and YouTube take no password from a program, so KnightLoa
 | Good to know | |
 |---|---|
 | Chrome on Windows | Its cookies cannot be read. Use the extension or **Sign in here**. |
-| When the session is used | On Patreon for every link. On the others only for a video that asks for it, because these sites flag accounts that download a lot. |
-| Whose links | Only links you add yourself. Subscriptions, the watched folder, the phone app and tokens that may only add links go without it. |
+| When the session is used | On Patreon for every link. On Twitch, Vimeo and YouTube only for videos that do not work without a sign-in, because these sites flag accounts that download a lot. |
+| For which links | Links you add in the web interface, in the desktop app or with the browser extension. KnightLoader does not use the session for links from the phone app, subscriptions, the watched folder and tokens that may only add links. |
 | Signing out | Signing out in that browser signs KnightLoader out too. **Remove** in the row's menu ends it without touching your browser. |
 | Session ran out | The row says so. Sign in again, and the failed download restarts by itself. |
 | Still "members only" | The account does not have that membership. |

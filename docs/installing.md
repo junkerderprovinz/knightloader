@@ -15,6 +15,8 @@ After the installation, go on with the [first start](first-start.md).
 
 ## As a container {#as-a-container}
 
+Replace `/path/to/appdata` with a folder for the settings and `/path/to/downloads` with your download folder. Leave the part after the colon as it is.
+
 ```sh
 docker run -d --name knightloader \
   --restart unless-stopped \
@@ -42,17 +44,17 @@ services:
       TZ: Europe/Berlin
 ```
 
-Then go to `http://<host>:8749`. The image runs on amd64 and arm64 and brings everything along except qBittorrent, which it fetches at the first start. To use KnightLoader from outside you don't have to open a port, see [Connecting](connecting.md).
+Then open `http://<host>:8749` in your browser. Put the IP address of your server in place of `<host>`, for example `http://192.168.1.20:8749`. The image runs on amd64 and arm64 and brings everything along except qBittorrent, which it fetches at the first start. To use KnightLoader from outside you don't have to open a port, see [Connecting](connecting.md).
 
 ### The user the files belong to {#user}
 
-KnightLoader runs as user and group 1000. Choose another account with `PUID` and `PGID`, and the rights of new files with `UMASK`. These values suit Unraid:
+New files belong to the user and the group with the number 1000. If your own user cannot change or delete them, give KnightLoader that user's numbers. The command `id yourname` shows them on the server as `uid` and `gid`. Enter them as `PUID` and `PGID` beside `TZ`. `UMASK` sets the rights of new files. These values suit Unraid:
 
 ```sh
 -e PUID=99 -e PGID=100 -e UMASK=000
 ```
 
-Empty folders Docker has just created are handed to that account. A folder that already holds files keeps its owner, and the log names the `chown` command if KnightLoader cannot write to it.
+A folder that Docker creates belongs to this user afterwards. A folder that already holds files keeps its owner. If KnightLoader cannot write to it, the log names the `chown` command that helps.
 
 ### Unraid {#unraid}
 
@@ -71,7 +73,7 @@ A container does not update itself. Pull the new image the way you installed it:
 | Unraid | the update in the **Docker** tab |
 | TrueNAS | the update under **Apps** |
 | Compose | `docker compose pull && docker compose up -d` |
-| `docker run` | `docker pull ghcr.io/junkerderprovinz/knightloader:latest`, then remove the container and create it again |
+| `docker run` | `docker pull ghcr.io/junkerderprovinz/knightloader:latest`, then `docker stop knightloader`, `docker rm knightloader` and your [`docker run` command](#as-a-container) once more |
 
 Settings, accounts and downloads are in `/data` and stay. The **Version** card under **Settings > Info** tells you when there is something new.
 
@@ -150,7 +152,7 @@ If the wrong passwords of one person lock everybody out, set [Trusted proxies](s
 
 ## The desktop app {#desktop}
 
-Take it from the [latest release](https://github.com/junkerderprovinz/knightloader/releases/latest). Take x64 for most computers and ARM64 for one with an ARM processor, such as a Snapdragon laptop. KnightLoader fetches the programs it needs for videos and torrents by itself.
+Take it from the [latest release](https://github.com/junkerderprovinz/knightloader/releases/latest). Take x64 for most computers and ARM64 for one with an ARM processor, such as a Snapdragon laptop. KnightLoader fetches the programs it needs for videos and torrents by itself. Only [on macOS](#macos) you install one of them by hand.
 
 ### Windows {#windows}
 
@@ -163,7 +165,18 @@ Settings and accounts are in `%APPDATA%\KnightLoader`. They stay when you uninst
 
 ### macOS {#macos}
 
-Unpack the zip and move KnightLoader to your applications. It runs on Intel and Apple silicon. ffmpeg does not come along, so install it yourself, for example with `brew install ffmpeg`. Videos need it to join picture and sound.
+Unpack the zip and move KnightLoader to your applications. It runs on Intel and Apple silicon.
+
+Videos also need ffmpeg, which joins picture and sound:
+
+1. Install [Homebrew](https://brew.sh). It fetches programs from the terminal.
+2. Open the program **Terminal** and enter this line:
+
+    ```sh
+    brew install ffmpeg
+    ```
+
+3. Restart KnightLoader.
 
 ### Linux {#linux}
 
@@ -231,7 +244,7 @@ On Windows, the scheduled task **KnightLoader Update** updates the installed cop
 
 ### Programs KnightLoader uses {#components}
 
-**Update components automatically** on the **Components** card keeps yt-dlp, ffmpeg and Deno current. **Update components** does it at once. qBittorrent stays at the version you pick, because private trackers allow only some versions.
+For videos, KnightLoader uses yt-dlp, ffmpeg and Deno. Open **Settings > Info** and find the **Components** card. The switch **Update components automatically** keeps the three current, and **Update components** does it at once. qBittorrent stays at the version you pick, because private trackers allow only some versions.
 
 On Linux, **Use the system's programs** takes them from your package manager instead and deletes the fetched ones.
 

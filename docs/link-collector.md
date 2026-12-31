@@ -5,13 +5,14 @@ Every link you add waits here first. KnightLoader looks up its name, size and wh
 ## Check your links {#check}
 
 1. Open **Link collector**, paste your links into the box, one per line, and click **Add links**. The other ways are in [Getting links in](getting-links-in.md).
-2. Watch the **Status** column fill in. A link that nothing can download stays in the list with the reason.
+2. Watch the **Status** column fill in. A link that KnightLoader cannot download stays in the list with the reason.
 3. To see only some states, open the filter arrow in the **Status** header and pick **Online**, **Offline** or **Could not be checked**.
-4. To remove all links from one site, click the small arrow beside the column title **Host**. A window opens with every site in your list. At the end of the site's row, click **Select the links from …**, then right-click a selected link and choose **Remove**. To see only that site's links, click its name in the window. **Clear** in the same window shows all links again.
+4. To remove all links from one site, click the small arrow beside the column title **Host**. A window shows every site in your list. In it, click the small icon at the right end of that site's row. Point at it and it says **Select the links from …**. Then right-click one of the selected links in the list and choose **Remove**.
+5. To see only the links from one site, click its name in the same window. **Clear** shows all of them again.
 
 ![The link collector with the box for new links, two packages of links and the button Start all.](assets/screenshots/link-collector-list.png)
 
-Right-click a link and choose **Recheck** to ask again. **Check all**, in the menu of the empty space under the list, asks for every link. **Clean up > Remove offline** in the same menu throws the dead ones out.
+Right-click a link and choose **Recheck** to ask again. For all links, right-click the empty space under the list and choose **Check all**. **Clean up > Remove offline** in the same menu throws the dead ones out.
 
 ## Change the folder or the package {#change}
 
@@ -53,15 +54,15 @@ A video link becomes up to five rows: video, audio, thumbnail, subtitles and des
 
 1. Wait until the **Variant** column has read the qualities.
 2. Pick a format and a quality on the video row, for example **MP4 (H.264)** and **1080p**.
-3. On the audio row, pick a format and a bitrate. Formats under **Convert to** are not offered by the site, so KnightLoader converts the audio.
+3. On the audio row, pick a format and a bitrate. The video site does not have the formats under **Convert to**. KnightLoader then downloads the audio and converts it.
 
 ![A video in the link collector with its rows, and the format and quality menus in the Variant column.](assets/screenshots/link-collector-quality.png)
 
-To set the same choice for every link from a site, click the gear on the package. It opens **Variant defaults** for that site.
+To avoid repeating this for every link, click the gear on the package. Under **Variant defaults** you set the rows, format and quality for that site. Format and quality apply to new links, the choice of rows also to those already in the list.
 
 ## Duplicates and mirrors {#duplicates}
 
-The same link twice is always refused, and a note says so. A different link to the same file is a mirror. The card **Copies of the same file** under **Settings > Link collector** decides about mirrors:
+While a link is waiting or downloading, KnightLoader does not take it a second time, and a note says so. Once it has finished or failed, you can add it again. A different link to the same file is a mirror. The card **Copies of the same file** under **Settings > Link collector** decides about mirrors:
 
 | Setting | What it does |
 |---|---|
@@ -74,7 +75,7 @@ Spare copies can also [speed up a download](downloads.md#sources).
 
 ## Get a rejected link back {#rejected}
 
-A link is rejected by the [link filter](rules.md#filter), by the list of banned trackers or because you already downloaded it. It is not lost: a notice above the list shows each one with its reason.
+A link is rejected when the [link filter](rules.md#filter) sorts it out, or when you already downloaded it and **Reject links already downloaded** is on. Torrents have one more reason: their tracker, the server that brings the participants together, is on your [list of banned trackers](torrents.md#trackers). The link is not lost: a notice above the list shows each one with its reason.
 
 ![The notice about rejected links, each with its reason and a button to restore it.](assets/screenshots/link-collector-rejected.png)
 

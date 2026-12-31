@@ -1,6 +1,6 @@
 # Erster Start
 
-KnightLoader öffnet sich im Browser unter `http://<host>:8749`, als Desktop-App in einem eigenen Fenster. Eine kurze Tour fragt nach der Sprache und dem Download-Ordner. Du kannst sie überspringen und beides später ändern.
+Läuft KnightLoader auf einem Server, öffne im Browser `http://<host>:8749` und setz für `<host>` die IP-Adresse des Servers ein. Die Desktop-App hat ein eigenes Fenster. Eine kurze Tour fragt nach der Sprache und dem Download-Ordner. Du kannst sie überspringen und beides später ändern.
 
 ## Ein Passwort setzen {#password}
 
@@ -9,20 +9,20 @@ Ein Passwort ist freiwillig. Ohne eines kann jeder KnightLoader benutzen, der di
 1. Öffne **Einstellungen > Sicherheit**.
 2. Klick auf der Karte **Passwort** auf **Passwort setzen**.
 3. Gib es ein und klick auf **Passwort speichern**.
-4. Klick unter **Verschlüsselung** auf **Codes erstellen** und bewahre die Wiederherstellungscodes nicht auf diesem Gerät auf.
+4. Klick unter **Verschlüsselung** auf **Codes erstellen**. Mit einem dieser Codes kommst du wieder hinein, wenn du das Passwort vergisst. Bewahre sie deshalb auf Papier oder einem anderen Gerät auf.
 
 Mit dem Passwort wird auch verschlüsselt, was KnightLoader speichert. Mehr dazu unter [Passwort und Verschlüsselung](security.md).
 
 ## Den Download-Ordner wählen {#folder}
 
 1. Öffne **Einstellungen > Downloads**.
-2. Wähl den Download-Ordner. Im Container ist das der Ordner, den du eingebunden hast.
+2. Wähl den Download-Ordner. Mit dem Befehl aus [Installieren](installing.md#as-a-container) heißt er im Container `/data/downloads`.
 
 Regeln und Kategorien können Dateien in Ordner darunter einsortieren, siehe [Wo die Dateien landen](where-files-land.md).
 
 ## Deine Konten hinzufügen {#accounts}
 
-KnightLoader läuft auch ganz ohne Konto. Mit einem Debrid-Dienst oder einem Premium-Konto laden die Dateien schneller, und Captchas kommen kaum noch vor. Eintragen kannst du beides auf der Seite **Konten**, siehe [Konten](accounts.md).
+KnightLoader läuft auch ganz ohne Konto. Schneller und fast ohne Captchas lädst du mit einem Premium-Konto bei einem Hoster oder mit einem Debrid-Dienst, einem bezahlten Konto für viele Hoster zugleich. Eintragen kannst du beides auf der Seite **Konten**, siehe [Konten](accounts.md).
 
 ## Etwas herunterladen {#download}
 

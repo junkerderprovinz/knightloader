@@ -5,23 +5,23 @@ Send links to KnightLoader from the page you are looking at, without copying the
 ## Install and connect the extension {#extension}
 
 1. Install it from the [Chrome Web Store](https://chromewebstore.google.com/detail/knightloader/elofnnhhimbaeknbmncmlhhfkbncdpdf) (Chrome, Brave, Opera, Vivaldi), [Edge Add-ons](https://microsoftedge.microsoft.com/addons/detail/knightloader/fjmmdihlohkllidleeofpmhbekibfkfl) or [Firefox Add-ons](https://addons.mozilla.org/addon/knightloader/). The buttons under **Settings > Apps** lead there too.
-2. The extension shows its settings page. Under **Remote access**, enter the [twelve words](connecting.md#twelve-words) of your instances and click **Connect**. If your group has its own relay, enter its address in **Relay**.
-3. On one of your instances, go to **Settings > Pairing** and click **Approve** next to the browser.
+2. The extension shows its settings page. Under **Remote access**, enter your [twelve words](connecting.md#twelve-words) and click **Connect**. KnightLoader shows them under **Settings > Pairing** with **Show phrase**. Leave the field **Relay** empty unless you run [your own relay](connecting.md#own-relay).
+3. In KnightLoader, open **Settings > Pairing**. Your browser is listed under **Waiting for approval**. Click **Approve** in its row.
 
 ![The Apps page with the Browser extension card and its buttons for each browser.](assets/screenshots/browser-tools-apps.png)
 
-The extension needs no address and no password of your instance. Everything it sends is encrypted for your instances alone.
+Every KnightLoader you run, for example on a NAS, is an instance. The extension needs neither its address nor its password. Everything it sends is encrypted for your instances alone.
 
 ## Send a link {#send}
 
 - Right-click a page, link, image or selected text and choose **Send link to KnightLoader** or the matching entry.
 - Or click the KnightLoader button in the toolbar and then **Send this page**. The **Collector** tab there takes pasted links and link files.
 
-With several instances online, the extension asks which one gets it. Right-click an instance and choose **Make default** to have it preselected. The links wait in the [link collector](link-collector.md).
+With several instances online, the extension asks in its window which one gets the link. Right-click one there and choose **Make default** to have it preselected. This default instance also gets everything the extension sends without asking. The links wait in the [link collector](link-collector.md).
 
 ## What each switch does {#switches}
 
-The switches are on the extension's settings page. The browser asks for access when you switch one on, never at the installation.
+The switches are on the extension's settings page. To open it, click the KnightLoader button in the toolbar and then the gear. The browser asks for access when you switch one on, never at the installation.
 
 | Switch | What it does | Access it asks for |
 |---|---|---|
@@ -36,7 +36,7 @@ Switching one off gives back the access no other switch needs. Only the access t
 
 ## Click'n'Load in the browser {#clicknload}
 
-After the installation, a card asks for the access. Click **Allow access**, and the buttons work with an instance on any machine. A caught button brings up the extension, which sends the links after a countdown. Change its length with **Countdown before sending**.
+After the installation, the extension's settings page shows the card **Click'n'Load needs your OK**. Click **Allow access** there, and the buttons work with an instance on any machine. A caught button brings up the extension, which sends the links after a countdown. Change its length with **Countdown before sending**.
 
 Reload tabs that were already there. If a button does nothing, see [Click'n'Load](clicknload.md#problems).
 
@@ -71,7 +71,7 @@ On the settings page you choose what a click downloads on each site. **All other
 
 With **Watch the clipboard** on, every link you copy anywhere goes to your default instance while the browser is running. Only the links leave the browser, no other text.
 
-Magnet links and links that lead into your home network, such as `http://192.168.1.20/film.mkv`, or to one of your own servers under **Accounts**, are added only after you say yes in the extension's popup, because a website can put a link on your clipboard without you noticing. If the popup does not open by itself, the KnightLoader icon in the toolbar shows a badge with three dots. Click the icon to answer.
+For some links the extension first asks in its popup: magnet links, links into your home network, such as `http://192.168.1.20/film.mkv`, and links to your own servers under **Accounts**. A website can put a link on your clipboard without you noticing. If the popup does not open by itself, the KnightLoader icon in the toolbar shows a badge with three dots. Click the icon to answer.
 
 The desktop app and the web interface can watch too, under **Settings > Link collector**, and ask the same question. If another device already watches the clipboard, the extension asks whether to switch the watch off there. With both on, each link is sent twice. You only get it twice if the two send to different instances, because one instance puts it in the list once.
 
@@ -104,5 +104,5 @@ On Android, use the [KnightLoader app](connecting.md#android): tap **Share** in 
 Without the app, install the web interface:
 
 1. Go to your instance in the phone's browser, then to **Settings > Apps**.
-2. Tap **Install** under **Or install this page as an app**. It shows only where the browser offers it.
+2. Tap **Install** under **Or install this page as an app**. The button is there only in browsers such as Chrome, and only if the address starts with `https://`, for example [behind a reverse proxy](installing.md#behind-a-reverse-proxy). If it is missing, copy the link and paste it into the link collector.
 3. Tap **Share** on a page, choose KnightLoader, check the link and tap **Add**.

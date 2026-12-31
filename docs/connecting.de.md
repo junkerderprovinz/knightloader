@@ -10,7 +10,7 @@ Zwölf Wörter verbinden alle deine KnightLoader-Instanzen, die Android-App und 
 
 ![Die Seite Kopplung einer Instanz in einer Gruppe, mit der Karte für die Phrase und der Liste ihrer Instanzen und Handys.](assets/screenshots/connecting-pairing.png)
 
-Die anderen erscheinen auf der Seite **Instanzen**, und dort steuerst du auch ihre Downloads. **Öffnen** zeigt die ganze Oberfläche einer anderen Instanz in einem Fenster. Hat die andere ein Passwort, braucht auch diese hier eins.
+Die anderen erscheinen auf der Seite **Instanzen**, und dort steuerst du auch ihre Downloads. **Öffnen** zeigt die ganze Oberfläche einer anderen Instanz in einem Fenster. Hat die Instanz, die du öffnen willst, ein Passwort, dann klappt das nur, wenn auch die Instanz, auf der du gerade klickst, eins hat.
 
 !!! warning "Achtung"
     Die zwölf Wörter sind der Schlüssel. Wer sie hat, kann eine Instanz in deine Gruppe bringen, ohne dass jemand sie freigibt. Gib sie niemandem weiter und setz unter **Einstellungen > Sicherheit** ein Passwort, denn ohne kann sie jeder lesen, der die Seite öffnet.
@@ -28,12 +28,12 @@ Mit **Phrase zeigen** siehst du die Wörter noch einmal. Soll eine Instanz aus d
 Ein neues Handy oder ein neuer Browser kann nichts tun, bis du das Gerät freigibst:
 
 1. Öffne **Einstellungen > Kopplung** auf einer deiner Instanzen. Das Gerät steht unter **Wartet auf Freigabe**.
-2. Vergleich den Schlüssel dort mit dem Schlüssel auf dem Gerät. Der Name beweist nichts, den sucht sich jedes Gerät selbst aus.
-3. Klick auf **Freigeben** oder **Ablehnen**. Eine Entscheidung gilt für die ganze Gruppe.
+2. Vergleich den Schlüssel dort mit dem, den das Gerät selbst zeigt. Am Handy steht er in der App unter **Einstellungen > Kopplung**, im Browser auf der Einstellungsseite der Erweiterung. Der Name beweist nichts, den sucht sich jedes Gerät selbst aus.
+3. Sind beide Schlüssel gleich, klick auf **Freigeben**, sonst auf **Ablehnen**. Eine Entscheidung gilt für die ganze Gruppe.
 
-Hast du einmal eine Instanz entfernt, warten auch neue Instanzen auf deine Freigabe.
+Hast du einmal eine Instanz entfernt, warten auch neue Instanzen auf deine Freigabe. Ihren Schlüssel zeigen sie unter **Einstellungen > Kopplung**.
 
-| | Ein freigegebenes Handy, ein Browser oder eine Instanz |
+| | Ein freigegebenes Handy oder ein Browser |
 |---|---|
 | Kann | Downloads, Warteschlange und Abos sehen und steuern, Links hinzufügen, Captchas beantworten |
 | Kann nur das Handy | nach einer Rückfrage heruntergeladene Dateien löschen. **Öffnen** auf der Karte einer anderen Instanz zeigt deren ganze Oberfläche samt Einstellungen und Konten, sobald du dich dort mit dem Passwort dieser Instanz anmeldest |
@@ -41,9 +41,14 @@ Hast du einmal eine Instanz entfernt, warten auch neue Instanzen auf deine Freig
 
 Am Handy lehnt eine Instanz **Öffnen** ab, wenn sie kein Passwort hat oder **Anmeldung verlangen** aus ist.
 
-Eine freigegebene Instanz darf mehr, als in der Tabelle steht. Wer auf ihr bei einer anderen Instanz auf **Öffnen** klickt, kann in dem Fenster auch deren Einstellungen sehen und ändern. Gesperrt bleiben dort nur Anmeldung, Festung, Kopplung, Relay, Sicherungen, Neustarts und Updates. Gib deshalb nur frei, wem du so weit vertraust.
+Eine freigegebene Instanz darf mehr als ein Handy oder Browser. Wer auf ihr bei einer anderen Instanz auf **Öffnen** klickt, kann in dem Fenster auch deren Einstellungen sehen und ändern. Gesperrt bleiben dort nur Anmeldung, Kopplung, Relay, Sicherungen, Neustarts, Updates und die [Festung](mcp.md#fortress), also die Verbindung mit deinen anderen Apps. Gib deshalb nur frei, wem du so weit vertraust.
 
-Zeigt die Handy-App eine deiner Instanzen als **Wartet auf Freigabe**, sind sich deine Instanzen nicht einig, wer zur Gruppe gehört. Vergleich dann den Schlüssel auf der Karte mit dem, den diese Instanz in ihrer Weboberfläche unter **Einstellungen > Kopplung** für sich selbst zeigt. Sind beide gleich, tipp auf die Karte, öffne den Tab **Sammler**, tipp auf den Plus-Knopf und wähl **Als Standard festlegen**. Damit ist sie auf diesem Handy auch freigegeben. Sind sie verschieden, wähl dort **Entfernen**. In der Browser-Erweiterung wählst du die Instanz im Popup aus.
+Zeigt die Handy-App eine deiner Instanzen als **Wartet auf Freigabe**, sind sich deine Instanzen nicht einig, wer zur Gruppe gehört. Vergleich dann den Schlüssel auf der Karte mit dem, den diese Instanz in ihrer Weboberfläche unter **Einstellungen > Kopplung** für sich selbst zeigt. Tipp danach auf die Karte, öffne den Tab **Sammler** und tipp auf den Plus-Knopf. In dem Menü wählst du:
+
+- **Als Standard festlegen**, wenn beide Schlüssel gleich sind. Die App öffnet dann diese Instanz zuerst, und auf diesem Handy ist sie damit freigegeben.
+- **Entfernen**, wenn sie verschieden sind.
+
+In der Browser-Erweiterung wählst du die Instanz im Popup aus.
 
 **Entfernen** nimmt ein Gerät auf allen Instanzen heraus. Mit den Wörtern kommt es nur als neues Gerät zurück, das auf Freigabe wartet.
 
@@ -62,7 +67,7 @@ Durch das normale Bridge-Netzwerk von Docker kommt diese Suche nicht. So ein Con
 
 Du kannst die Wörter auch einfügen und auf **Verbinden** tippen. Hat deine Gruppe ein eigenes Relay, scann den Code oder nimm **Kopieren** auf der Instanz, denn beides bringt die Adresse des Relays mit.
 
-Zu Hause kommt eine Datei, die du abspielst oder speicherst, direkt von der Instanz, die dafür keinen offenen Port braucht. Alles andere geht am Handy über ein Relay. So kommen [Captcha-Antworten](captchas.md) und [geteilte Links](browser-tools.md#share) von überall an.
+Die App spricht mit deinen Instanzen über ein [Relay](#relay), also einen Vermittlungsserver, auch zu Hause. So kommen [Captcha-Antworten](captchas.md) und [geteilte Links](browser-tools.md#share) von überall an. Nur eine Datei, die du zu Hause abspielst oder speicherst, kommt direkt von der Instanz. Einen Port musst du dafür nicht öffnen.
 
 ## Die Browser-Erweiterung {#extension}
 
@@ -94,7 +99,7 @@ Steht auf der Karte **Keine Verbindung**, prüf, ob die Instanz HTTPS-Verbindung
 
 Dein Relay ist ein kleiner Container namens [ParleyPort](https://github.com/junkerderprovinz/parleyport) auf einem Rechner, den alle deine Geräte erreichen. Ein Datenlimit hat es nur, wenn du eins setzt.
 
-Mit einer Domain holt und erneuert es sein Zertifikat selbst. Öffne dafür Port 443 für TCP und UDP:
+Mit einer Domain holt und erneuert es sein Zertifikat selbst. Öffne dafür Port 443 für TCP und UDP. Ersetz im Befehl `relay.example.com` durch deine Domain und `/path/to/parleyport` durch einen Ordner auf diesem Rechner, in dem das Zertifikat liegen soll:
 
 ```sh
 docker run -d --name parleyport --restart unless-stopped \
@@ -104,7 +109,7 @@ docker run -d --name parleyport --restart unless-stopped \
   junkerderprovinz/parleyport:latest
 ```
 
-Hinter einem Reverse-Proxy lauscht es auf Port 8760:
+Hinter einem Reverse-Proxy lauscht es auf Port 8760. Setz auch hier deine Domain ein:
 
 ```sh
 docker run -d --name parleyport --restart unless-stopped \

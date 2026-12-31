@@ -5,7 +5,7 @@ Everything you want to download starts in the link collector. Paste a link there
 | Way in | What it takes | More |
 |---|---|---|
 | Paste or drop | Links, a whole text, files | [Paste or drop](#paste) |
-| Container file | `.txt`, `.dlc`, `.rsdf`, `.ccf` | [Container files](#containers) |
+| Container file | A file with a list of links: `.txt`, `.dlc`, `.rsdf`, `.ccf` | [Container files](#containers) |
 | Link protector | Filecrypt and Keeplinks pages | [Filecrypt and Keeplinks](#protectors) |
 | Web page | Every file the page links to | [Collect the files of a page](#pages) |
 | Watched folder | Link lists, containers, `.torrent`, `.nzb` | [Watched folder](#watch) |
@@ -17,7 +17,7 @@ Everything you want to download starts in the link collector. Paste a link there
 | Sonarr and Radarr | What they grab | [Sonarr and Radarr](sonarr-radarr.md) |
 | Seedbox or NAS | FTP, SFTP and WebDAV links | [Seedboxes](#seedboxes-ftp-sftp-webdav) |
 
-Video links work like any other. yt-dlp fetches them in the quality you pick.
+Video links work like any other. The program yt-dlp fetches them in the quality you pick.
 
 ## Paste or drop {#paste}
 
@@ -33,6 +33,8 @@ The text can be untidy. KnightLoader finds links inside a sentence and joins one
 If the hoster asks for a password, enter it as **Link password** under **Options**. The **Archive password** is for unpacking.
 
 ## Open a container file {#containers}
+
+A container file holds a list of links. It has nothing to do with a Docker container.
 
 Click **Choose a file** and pick a `.txt`, `.dlc`, `.rsdf` or `.ccf`, or drop it onto the field. If it does not open, KnightLoader names the reason.
 
@@ -67,11 +69,11 @@ It takes `.txt`, `.magnet`, `.crawljob`, `.torrent`, `.nzb` and the container fi
 |---|---|
 | `films.txt.done` | Taken |
 | `films.dlc.opening` | Being read. After a restart it is taken again. |
-| `films.dlc` still there | KnightLoader could not open it. The log says why. |
+| `films.dlc` still there | KnightLoader could not open it. The **Log** card under **Settings > Health & diagnostics** says why. |
 
 An `.nzb` without a Usenet server or account stays there until you add one.
 
-Keep the watched folder apart from the folders you download and unpack to. If one lies inside the other, a finished download or an unpacked file could add new links by itself, so KnightLoader refuses to save such a folder. That goes for the folders of a category, a [Packagizer rule](rules.md#packagizer), a subscription and a single download too. If you saved such a folder in an older version, it keeps working, and **Settings > Link collector** shows a notice.
+The watched folder must not be inside a folder you download or unpack to, and none of those may be inside the watched folder. KnightLoader does not save such a folder, because a finished download could then add new links by itself. That goes for the folders of a category, a [Packagizer rule](rules.md#packagizer), a subscription and a single download too. If you saved such a folder in an older version, it keeps working, and **Settings > Link collector** shows a notice.
 
 ## Torrents {#torrents}
 
@@ -107,16 +109,18 @@ A folder link adds every file in it, subfolders included.
 |---|---|
 | Links | `ftp://`, `ftps://`, `sftp://`, `webdav://` and `webdavs://`. WebDAV is access to files over a web address. Once you stored a WebDAV login for a server and port, KnightLoader signs in with it for `https://` links too and reads their folders. |
 | Two services on one server | Add a login for each. A login is only used for its own protocol and port, so the password never reaches another program on the same server. FTP and FTPS on one port share a login. |
-| Logins from older versions | A login saved without a protocol works for the whole server, `https://` links included, until the first download finishes. From then on it belongs to the protocol and port of that download. |
+| Logins from older versions | You do not have to do anything. At first they work for the whole server, `https://` links included. After the first finished download they only work for its protocol and port. |
 | Password in the link | Refused, because it would end up in the download list in plain text. |
 | Wrong password | Shows on the download once it starts. For a folder link you see a single entry in place of the files in it. Save the right password under **Accounts** and paste the link again. |
-| Outside your network | With a stored login, `ftp://` is fetched encrypted and `webdav://` is refused. Use `webdavs://`. |
+| Server outside your home network | If you stored a login for it, `ftp://` is fetched encrypted and `webdav://` is refused. Use `webdavs://`. |
 | Public FTP servers | Need no login. |
 | SFTP says "host key changed" | The server shows another SSH key than the first time. If you rebuilt it, click **Forget SSH key** on its entry under **Accounts** and start the download again. If not, do not click it, and ask whoever runs the server whether they changed the key. Another machine may be posing as your server. |
 
 ## Sites that want their own headers {#headers}
 
-Some sites hand over a file only with a certain referrer, a cookie or a basic sign-in. A header profile stores those headers for one site.
+Some downloads work only in the browser, because the site checks your sign-in or which page you come from. The easiest way is to let the browser extension [hand over](browser-tools.md#take-over) such a download.
+
+Without it, create a header profile. Headers are details a browser sends with every request, such as `Referer` for the page you come from or `Cookie` for your sign-in. Your browser shows you the values: press F12, open the **Network** tab and start the download. Then click the line with the name of the file and copy the values from the request headers, not the response headers.
 
 1. Open **Settings > Network** and click **Add a profile** under **Header profiles**.
 2. Enter a **Profile name** and paste the page's address as **Site**.

@@ -20,19 +20,24 @@ Sieh zuerst unter **Einstellungen > Zustand & Diagnose** nach. Dort prüft Knigh
 
 ## Die Seite öffnet sich nicht {#page}
 
-- Prüf, ob der Container läuft und der Port freigegeben ist: `docker ps` zeigt `0.0.0.0:8749->8749/tcp`.
-- Sieh ins Log: `docker logs knightloader`.
-- Hinter einem Reverse-Proxy öffnest du `http://<host>:8749` direkt. Klappt das, liegt es am Proxy, siehe [Hinter einem Reverse-Proxy](installing.md#behind-a-reverse-proxy).
+- Gib auf dem Server `docker ps` ein. In der Zeile von KnightLoader muss `0.0.0.0:8749->8749/tcp` stehen. Fehlt nur diese Angabe, leg den Container mit `-p 8749:8749` [neu an](installing.md#updating-the-container).
+- Fehlt die ganze Zeile, starte den Container mit `docker start knightloader`.
+- Geht er gleich wieder aus oder steht dort `Restarting`, gib `docker logs knightloader` ein. Die letzten Zeilen nennen den Grund.
+- Nutzt du einen Reverse-Proxy, öffne KnightLoader einmal ohne ihn: Gib im Browser die IP-Adresse deines Servers mit Port 8749 ein, zum Beispiel `http://192.168.1.20:8749`. Klappt das, liegt es am Proxy, siehe [Hinter einem Reverse-Proxy](installing.md#behind-a-reverse-proxy).
 
 ## Rechte der Ordner {#permissions}
 
-Der Container läuft als Benutzer und Gruppe 1000 oder mit den Werten aus `PUID` und `PGID`. Kann er in einen Ordner nicht schreiben, steht im Log der passende `chown`-Befehl für den Host. Auf Unraid sind `PUID=99`, `PGID=100` und `UMASK=000` üblich.
+Der Container läuft als Benutzer und Gruppe 1000 oder mit den Werten aus [`PUID` und `PGID`](configuration.md). Auf Unraid sind `PUID=99`, `PGID=100` und `UMASK=000` üblich. Was gerade gilt, zeigt **Einstellungen > Zustand & Diagnose**.
 
-Welcher Benutzer und welche Maske gelten, zeigt **Einstellungen > Zustand & Diagnose**.
+Kann er in einen Ordner nicht schreiben, hilft ein Befehl, der mit `chown` anfängt:
+
+1. Für Download-Ordner zeigt ihn **Ordner jetzt prüfen** unter **Einstellungen > Downloads**, für den Datenordner `/data` das Log des Containers.
+2. Ersetz darin den Ordner durch den echten Ordner auf deinem Server, denn der Befehl nennt ihn so, wie er im Container heißt.
+3. Führ den Befehl auf dem Server aus, nicht im Container.
 
 ## Ein Download startet nicht {#waiting}
 
-Zeig in der Liste auf den Zustand, dann siehst du den Grund. Die häufigsten:
+Wartet ein Download, nennt die Spalte **Status** am Computer den Grund. Ist er fehlgeschlagen, steht der Grund unter seinem Namen, auch in der Handy-App. Ist der Text abgeschnitten, fahr mit der Maus darüber. Die häufigsten Gründe:
 
 | Grund | Das hilft |
 |---|---|
@@ -46,8 +51,8 @@ Ist ein Download fehlgeschlagen, lies [Einen fehlgeschlagenen Download wiederhol
 
 ## Videos {#videos}
 
-- Aktualisier zuerst yt-dlp: **Einstellungen > Info**, **Komponenten aktualisieren**.
-- Ohne Deno bietet YouTube weniger Qualitäten an. Ob es da ist, siehst du auf derselben Seite unter **Komponenten**.
+- Aktualisier zuerst yt-dlp, das Programm, das die Videos lädt. Öffne **Einstellungen > Info** und klick auf **Komponenten aktualisieren**.
+- Für YouTube braucht yt-dlp ein zweites Programm, Deno. Ohne Deno gibt es weniger Qualitäten. Ob es da ist, siehst du auf derselben Seite unter **Komponenten**. Fehlt es, starte die Desktop-App neu, dann holt sie es selbst. Der Container bringt es mit.
 - Ein Video für Mitglieder oder Erwachsene braucht deine Anmeldung, siehe [Mit deinem Browser anmelden](accounts.md#browser-sign-in).
 - Ein Video, das in deinem Land gesperrt ist, kann über einen Proxy laufen, siehe [Wenn ein Video bei dir gesperrt ist](subscriptions.md#blocked).
 

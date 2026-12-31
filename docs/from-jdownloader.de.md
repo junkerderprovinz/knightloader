@@ -8,9 +8,9 @@ KnightLoader liest die Einstellungen von JDownloader 2 und übernimmt deine Kont
 2. Geh in KnightLoader zu **Einstellungen > Allgemein** und such dort **Umzug von JDownloader**.
 3. Übergib den Ordner auf einem der zwei Wege:
     - Pack den Ordner `cfg` in ein Zip und wähl es mit **Zip auswählen**. Das geht von jedem Rechner aus.
-    - Oder gib den Pfad des Ordners auf dem Rechner ein, auf dem KnightLoader läuft. Bei einem Container bindest du den Ordner vorher ein.
+    - Oder klick auf **Ordner auswählen** und such ihn auf dem Rechner, auf dem KnightLoader läuft. Läuft es im Docker-Container, nimm das Zip, denn dort sieht es nur die Ordner, die du beim Anlegen angegeben hast.
 4. Sieh die Liste der Funde durch und schalte aus, was du nicht willst.
-5. Übernimm den Rest. Von selbst startet dabei kein Download.
+5. Klick unten auf **… übernehmen**. Auf dem Knopf steht, wie viele Einträge es sind. Von selbst startet dabei kein Download.
 
 ![Die Vorschau mit Konten, Regeln und Links aus JDownloader, jeder Eintrag mit einem Schalter.](assets/screenshots/from-jdownloader-preview.png)
 
@@ -39,17 +39,18 @@ Was in JDownloader ausgeschaltet ist, kommt ausgeschaltet an.
 
 - **Real-Debrid und Debrid-Link.** JDownloader speichert dafür keinen Schlüssel. Trag ihn unter **Konten** ein.
 - **Dienste und Hoster, die KnightLoader nicht kennt.** Alle bekannten stehen in der [Liste](hosters.md).
-- **Captcha-Dienste, Proxys und die Liste im Linksammler von JDownloader.**
+- **Captcha-Dienste und Proxys.**
+- **Links, die in JDownloader noch im Linksammler liegen.** Nur die aus seiner Downloadliste kommen mit.
 - **Reconnect-Skripte.** Ein LiveHeader-Skript fügst du unter [Eine neue IP-Adresse holen](automation.md#reconnect) ein.
-- **Links aus einem geschützten Container.** Füg den Container noch einmal hinzu.
+- **Links aus einer geschützten Container-Datei, etwa einer `.dlc`.** Füg die Datei noch einmal hinzu.
 - **Fertige und ausgeschaltete Links.**
 
 ## Regeln, die zurückbleiben {#rules}
 
-Eine Regel kommt nur mit, wenn KnightLoader alles darin prüfen kann. An diesen Bedingungen scheitert es:
+Eine Regel kommt nur mit, wenn KnightLoader alles darin prüfen kann. Ob eine von deinen zurückbleibt, zeigt dir die Vorschau mit dem Grund. An diesen Bedingungen scheitert es:
 
 - woher ein Link kommt, ob er online ist, sein Kommentar oder ob er doppelt ist
-- „enthält nicht“ oder „ist nicht gleich“ mit einem Platzhalter oder einem regulären Ausdruck
+- „enthält nicht“ oder „ist nicht gleich“ mit einem Platzhalter oder einem regulären Ausdruck, also einem Suchmuster
 - eine Größe außerhalb eines Bereichs oder „ist nicht“ bei einem Dateityp
 - ein regulärer Ausdruck, den nur Java versteht, etwa mit einem Lookbehind
 

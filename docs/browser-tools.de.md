@@ -5,23 +5,23 @@ Schick Links direkt von der Seite, die du gerade offen hast, an KnightLoader, oh
 ## Erweiterung installieren und verbinden {#extension}
 
 1. Installiere sie aus dem [Chrome Web Store](https://chromewebstore.google.com/detail/knightloader/elofnnhhimbaeknbmncmlhhfkbncdpdf) (Chrome, Brave, Opera, Vivaldi), über [Edge Add-ons](https://microsoftedge.microsoft.com/addons/detail/knightloader/fjmmdihlohkllidleeofpmhbekibfkfl) oder über [Firefox Add-ons](https://addons.mozilla.org/addon/knightloader/). Die Knöpfe unter **Einstellungen > Apps** führen auch dorthin.
-2. Die Erweiterung zeigt ihre Einstellungsseite. Gib unter **Fernzugriff** die [zwölf Wörter](connecting.md#twelve-words) deiner Instanzen ein und klick auf **Verbinden**. Hat deine Gruppe ein eigenes Relay, trag dessen Adresse unter **Relay** ein.
-3. Öffne auf einer deiner Instanzen **Einstellungen > Kopplung** und klick neben dem Browser auf **Freigeben**.
+2. Die Erweiterung zeigt ihre Einstellungsseite. Gib unter **Fernzugriff** deine [zwölf Wörter](connecting.md#twelve-words) ein und klick auf **Verbinden**. KnightLoader zeigt sie dir unter **Einstellungen > Kopplung** mit **Phrase zeigen**. Das Feld **Relay** lässt du leer, außer du betreibst ein [eigenes Relay](connecting.md#own-relay).
+3. Öffne in KnightLoader **Einstellungen > Kopplung**. Unter **Wartet auf Freigabe** steht dein Browser. Klick in seiner Zeile auf **Freigeben**.
 
 ![Die Seite Apps mit der Karte Browsererweiterung und ihren Knöpfen für die einzelnen Browser.](assets/screenshots/browser-tools-apps.png)
 
-Die Erweiterung braucht weder die Adresse noch das Passwort deiner Instanz. Alles, was sie sendet, ist so verschlüsselt, dass nur deine Instanzen es lesen können.
+Jedes KnightLoader, das bei dir läuft, etwa auf einem NAS, ist eine Instanz. Die Erweiterung braucht weder ihre Adresse noch ihr Passwort. Alles, was sie sendet, ist so verschlüsselt, dass nur deine Instanzen es lesen können.
 
 ## Einen Link senden {#send}
 
 - Klick mit der rechten Maustaste auf eine Seite, einen Link, ein Bild oder markierten Text und wähl **Link an KnightLoader senden** oder den passenden Eintrag.
 - Oder klick in der Symbolleiste auf den KnightLoader-Knopf und dann auf **Diese Seite senden**. Im Reiter **Linksammler** kannst du dort Links einfügen und Link-Dateien ablegen.
 
-Sind mehrere Instanzen online, fragt die Erweiterung, welche den Link bekommt. Soll eine davon vorausgewählt sein, klick sie mit der rechten Maustaste an und wähl **Als Standard festlegen**. Die Links warten dann im [Linksammler](link-collector.md).
+Sind mehrere Instanzen online, fragt die Erweiterung in ihrem Fenster, welche den Link bekommt. Klick dort eine mit der rechten Maustaste an und wähl **Als Standard festlegen**, dann ist sie vorausgewählt. An diese Standardinstanz geht auch alles, was die Erweiterung ohne Nachfrage schickt. Die Links warten dann im [Linksammler](link-collector.md).
 
 ## Was die Schalter machen {#switches}
 
-Die Schalter findest du auf der Einstellungsseite der Erweiterung. Der Browser fragt erst nach dem Zugriff, wenn du einen einschaltest, nie bei der Installation.
+Die Schalter findest du auf der Einstellungsseite der Erweiterung. Du öffnest sie mit dem KnightLoader-Knopf in der Symbolleiste und dann mit dem Zahnrad. Der Browser fragt erst nach dem Zugriff, wenn du einen einschaltest, nie bei der Installation.
 
 | Schalter | Was er macht | Welchen Zugriff er braucht |
 |---|---|---|
@@ -36,7 +36,7 @@ Schaltest du einen aus, gibt die Erweiterung den Zugriff zurück, den kein ander
 
 ## Click'n'Load im Browser {#clicknload}
 
-Nach der Installation bittet eine Karte um den Zugriff. Klick auf **Zugriff erlauben**, dann funktionieren die Knöpfe mit einer Instanz auf jedem beliebigen Rechner. Klickst du auf einer Webseite auf so einen Knopf, meldet sich die Erweiterung und schickt die Links nach einem Countdown los. Wie lang er dauert, stellst du mit **Countdown vor dem Senden** ein.
+Auf der Einstellungsseite der Erweiterung steht nach der Installation die Karte **Click'n'Load braucht dein OK**. Klick dort auf **Zugriff erlauben**, dann funktionieren die Knöpfe mit einer Instanz auf jedem beliebigen Rechner. Klickst du auf einer Webseite auf so einen Knopf, meldet sich die Erweiterung und schickt die Links nach einem Countdown los. Wie lang er dauert, stellst du mit **Countdown vor dem Senden** ein.
 
 Tabs, die schon offen waren, musst du neu laden. Tut ein Knopf nichts, hilft dir [Click'n'Load](clicknload.md#problems) weiter.
 
@@ -71,7 +71,7 @@ Auf der Einstellungsseite legst du für jede Seite fest, was ein Klick herunterl
 
 Ist **Zwischenablage überwachen** an, geht jeder Link, den du irgendwo kopierst, an deine Standardinstanz, solange der Browser läuft. Nur die Links verlassen den Browser, kein anderer Text.
 
-Magnet-Links und Links, die in dein Heimnetz führen, etwa `http://192.168.1.20/film.mkv`, oder zu einem deiner eigenen Server unter **Konten**, werden erst hinzugefügt, wenn du im Popup der Erweiterung zustimmst. Eine Website kann dir nämlich unbemerkt einen Link in die Zwischenablage legen. Geht das Popup nicht von selbst auf, trägt das KnightLoader-Symbol in der Symbolleiste ein Schildchen mit drei Punkten. Klick auf das Symbol und antworte.
+Bei manchen Links fragt die Erweiterung erst in ihrem Popup nach: bei Magnet-Links, bei Links in dein Heimnetz, etwa `http://192.168.1.20/film.mkv`, und bei Links zu deinen eigenen Servern unter **Konten**. Eine Website kann dir nämlich unbemerkt einen Link in die Zwischenablage legen. Geht das Popup nicht von selbst auf, trägt das KnightLoader-Symbol in der Symbolleiste ein Schildchen mit drei Punkten. Klick auf das Symbol und antworte.
 
 Auch die Desktop-App und die Weboberfläche können die Zwischenablage überwachen, unter **Einstellungen > Linksammler**, und stellen dieselbe Frage. Überwacht schon ein anderes Gerät die Zwischenablage, fragt die Erweiterung, ob sie die Überwachung dort ausschalten soll. Lässt du beide an, wird jeder Link zweimal geschickt. Doppelt hast du ihn nur, wenn die beiden an verschiedene Instanzen schicken, denn dieselbe Instanz nimmt ihn nur einmal in die Liste auf.
 
@@ -104,5 +104,5 @@ Unter Android nimmst du die [KnightLoader-App](connecting.md#android): Tipp in e
 Ohne die App installierst du die Weboberfläche:
 
 1. Öffne im Browser des Handys deine Instanz und dort **Einstellungen > Apps**.
-2. Tipp unter **Oder diese Seite als App installieren** auf **Installieren**. Das siehst du nur, wenn der Browser es anbietet.
+2. Tipp unter **Oder diese Seite als App installieren** auf **Installieren**. Den Knopf gibt es nur in Browsern wie Chrome und nur, wenn die Adresse mit `https://` beginnt, etwa [hinter einem Reverse-Proxy](installing.md#behind-a-reverse-proxy). Fehlt er, kopier den Link und füg ihn im Linksammler ein.
 3. Tipp auf einer Seite auf **Teilen**, wähl KnightLoader, sieh dir den Link an und tipp auf **Hinzufügen**.

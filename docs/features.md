@@ -7,7 +7,7 @@ Everything KnightLoader can do, with the page that explains it.
 | Feature | Where to read on |
 |---|---|
 | **Paste, drop, watched folder** | [Getting links in](getting-links-in.md) |
-| **Container files** | `.dlc`, `.rsdf`, `.ccf`, link lists, Filecrypt and Keeplinks pages: [Getting links in](getting-links-in.md#containers) |
+| **Container files** | files that hold a list of links, such as `.dlc`, `.rsdf` and `.ccf`, and Filecrypt and Keeplinks pages: [Getting links in](getting-links-in.md#containers) |
 | **Browser** | send links, take over downloads and find videos with the [browser extension](browser-tools.md) |
 | **Click'n'Load** | [one click on the site](clicknload.md) |
 | **Subscriptions** | feeds, YouTube channels and Mediathek searches: [Subscriptions](subscriptions.md) |
@@ -20,7 +20,7 @@ Everything KnightLoader can do, with the page that explains it.
 |---|---|
 | **Hosters and debrid services** | [the list](hosters.md), and how to add an [account](accounts.md) |
 | **Free downloads** | for hosters that allow them, with a [switch](accounts.md#free-downloads) |
-| **Torrents** | with seeding, VPN and cross-seeding, or through a debrid service: [Torrents](torrents.md) |
+| **Torrents** | with a VPN and seeding, also on your other trackers (cross-seeding), or through a debrid service: [Torrents](torrents.md) |
 | **Usenet** | your own servers, repair and search: [Usenet](usenet.md) |
 | **Videos and streams** | in the quality you pick: [Pick the quality of a video](link-collector.md#quality) |
 | **Seedbox and server** | FTP, SFTP and WebDAV: [Seedboxes](getting-links-in.md#seedboxes-ftp-sftp-webdav) |
@@ -48,15 +48,15 @@ Everything KnightLoader can do, with the page that explains it.
 | **Messages** | Discord, Telegram, e-mail and more: [Get a message](automation.md#messages) |
 | **Your own programs** | [start one when a download is done](automation.md#programs) |
 | **New IP address** | [reconnect the router](automation.md#reconnect) |
-| **Proxies** | [several routes with limits](automation.md#proxies) |
+| **Proxies** | [send downloads through one or more other servers](automation.md#proxies) |
 | **Media library** | [Plex, Jellyfin and Emby rescan by themselves](where-files-land.md#media-library) |
 
 ## Use it anywhere {#anywhere}
 
 | Feature | Where to read on |
 |---|---|
-| **Phone and other instances** | connected with [twelve words](connecting.md), without a port forward |
-| **Your own relay** | [run it yourself](connecting.md#own-relay) |
+| **Phone and other instances** | [connect](connecting.md) the phone or a second KnightLoader: you enter twelve words there and change nothing on the router |
+| **Your own relay** | [run the server yourself](connecting.md#own-relay) through which your devices find each other away from home, which is optional |
 | **Debrid drive** | [stream from your debrid account](debrid-drive.md) |
 | **AI assistants** | [control downloads through MCP](mcp.md) |
 | **Languages** | 42 |

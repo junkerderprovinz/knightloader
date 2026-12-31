@@ -8,8 +8,9 @@ Wenn in der Zeile nichts anderes steht, gilt:
 - **Mit einer Anmeldung** nutzt KnightLoader dein Premium-Konto ohne diese Wartezeiten. Wie du sie einträgst, steht unter [Eine Hoster-Anmeldung hinzufügen](accounts.md#hosters).
 - **Ein Debrid-Dienst**, der den Hoster abdeckt, kommt vor einem Free-Download dran. Er holt auch, was in einer Zeile „nur per Debrid“ heißt.
 - **Link-Passwort** ist ein Feld unter **Optionen** im Linksammler.
+- **Turnstile, hCaptcha und reCAPTCHA** sind Arten von Captchas. Ein Turnstile löst du in der Handy-App oder überlässt es einem [Captcha-Konto](captchas.md#order).
 
-In der Spalte **Konto nötig?** heißt **Nein**, dass KnightLoader für den Hoster keine Anmeldung hat. **Optional** heißt, es geht mit und ohne. Bei **Ja** lädt ohne Konto nichts, ein kostenloses reicht aber. Bei **Premium** lädt ohne Premium-Konto nichts.
+In der Spalte **Konto nötig?** heißt **Nein**, dass du für den Hoster keine Anmeldung eintragen kannst. Steht daneben „Nur per Debrid“, brauchst du einen Debrid-Dienst. **Optional** heißt, es geht mit und ohne. Bei **Ja** lädt ohne Konto nichts, ein kostenloses reicht aber. Bei **Premium** lädt ohne Premium-Konto nichts.
 
 ## Hoster {#hosters}
 
@@ -41,8 +42,8 @@ In der Spalte **Konto nötig?** heißt **Nein**, dass KnightLoader für den Host
 | <a id="keep2share"></a><a id="keep2share-fileboom-and-tezfiles"></a>Keep2Share | Optional | Bild-Captcha, eine halbe Minute Countdown, Wartezeit zwischen Dateien | Auch bei der Anmeldung kann ein Captcha kommen, meist aus einem neuen Netzwerk. |
 | <a id="krakenfiles"></a>Krakenfiles | Nein | Turnstile, 5 GB am Tag | Die Dateiliste eines Profils nur per Debrid. |
 | <a id="mediafire"></a>Mediafire | Nein | Kein Captcha, bis zu 15 Verbindungen | Ordner gehen. Gesperrte und als Schadsoftware markierte Dateien gehen nicht. |
-| <a id="mega"></a>MEGA | Nein | Begrenzte Menge pro Adresse, dann Wartezeit | Kommt vor den Debrid-Diensten dran. Um das Limit zu umgehen, zieh einen in [der Reihenfolge](accounts.md#order) über **MEGA**. |
-| <a id="mixdrop"></a>Mixdrop | Nein | Unsichtbares reCAPTCHA | |
+| <a id="mega"></a>MEGA | Nein | Begrenzte Menge pro Adresse, dann Wartezeit | Kommt vor den Debrid-Diensten dran. Um das Limit zu umgehen, zieh deinen Debrid-Dienst in [der Reihenfolge](accounts.md#order) über **MEGA**. |
+| <a id="mixdrop"></a>Mixdrop | Nein | Unsichtbares reCAPTCHA v3 | |
 | <a id="moddb"></a>ModDB | Nein | Free-Download | Verlangt die [Browser-Prüfung](accounts.md#browser-check). |
 | [Nexus Mods](#nexus-mods) | Premium | Nur per Debrid | Du meldest dich mit einem API-Schlüssel an. Ein Mod-Link fügt alle aktuellen Dateien der Mod hinzu. |
 | <a id="nitroflare"></a>Nitroflare | Premium | Nur per Debrid | Fragt manchmal nach einem reCAPTCHA, bevor es die Anmeldung annimmt. |
@@ -143,7 +144,7 @@ Keiner davon braucht ein Konto oder zeigt ein Captcha. Player-, Embed- und Downl
 
 | Hoster | Gut zu wissen |
 |---|---|
-| Abstream, CDNPlus, LuluStream, SaveFiles, StreamRuby, StreamWish, Upbolt, Uqload, VidHide, VidMoly, VidSpeed, VOE | Das Video ist ein Stream, den yt-dlp holt. Dafür muss yt-dlp laufen. |
+| Abstream, CDNPlus, LuluStream, SaveFiles, StreamRuby, StreamWish, Upbolt, Uqload, VidHide, VidMoly, VidSpeed, VOE | Das Video ist ein Stream, den das Programm yt-dlp holt. Steht es unter **Einstellungen > Info** in der Karte **Komponenten** als **Nicht gefunden**, klick dort auf **Komponenten aktualisieren**. |
 | DoodStream, mp4upload | Das Video kommt als Datei. |
 | ImageTwist, Vipr | Du bekommst das Bild in voller Größe, nicht das Vorschaubild. |
 
@@ -156,7 +157,7 @@ Viele Videoseiten laufen mit Kernel Video Sharing. KnightLoader holt von ihren V
 
 ## Schritte für einzelne Hoster {#steps}
 
-Meldest du dich mit einem Schlüssel oder Token an, trag als **Benutzername** irgendetwas ein und den Schlüssel als **Passwort**.
+Bei ExtMatrix, Gofile, Nexus Mods und Pixeldrain meldest du dich mit einem Schlüssel oder Token statt mit deinem Passwort an.
 
 ### ddownload {#ddownload}
 
@@ -169,25 +170,25 @@ Das Turnstile bei der Anmeldung muss deine Handy-App oder ein [Captcha-Konto](ca
 ### ExtMatrix {#extmatrix}
 
 1. Kopier den API-Schlüssel aus deinem ExtMatrix-Konto.
-2. Wähl unter **Konten > Hoster-Konto** ExtMatrix und füg den Schlüssel als **Passwort** ein.
+2. Wähl unter **Konten > Hoster-Konto** ExtMatrix und füg den Schlüssel bei **API-Schlüssel** ein.
 
 ### Gofile {#gofile}
 
 1. Kopier das Konto-Token von deiner Profilseite bei Gofile.
-2. Wähl unter **Konten > Hoster-Konto** Gofile und füg das Token als **Passwort** ein.
+2. Wähl unter **Konten > Hoster-Konto** Gofile und füg das Token bei **API-Schlüssel** ein.
 
 Damit gehen auch Inhalte, die nur mit Premium-Konten geteilt sind.
 
 ### Nexus Mods {#nexus-mods}
 
 1. Öffne bei Nexus Mods in deinem Konto den Reiter **API access** und kopier den persönlichen API-Schlüssel.
-2. Wähl unter **Konten > Hoster-Konto** Nexus Mods und füg den Schlüssel als **Passwort** ein.
+2. Wähl unter **Konten > Hoster-Konto** Nexus Mods und füg den Schlüssel bei **API-Schlüssel** ein.
 
 Dafür brauchst du eine Premium-Mitgliedschaft. Mit einem kostenlosen Konto lässt du den Schlüssel weg, dann gehen die Links an einen Debrid-Dienst. Ein Schlüssel erlaubt 2.500 Anfragen am Tag und danach 100 pro Stunde. Ist auch das aufgebraucht, wartet der Download.
 
 ### Pixeldrain {#pixeldrain}
 
 1. Kopier einen Schlüssel von der Seite mit den API-Schlüsseln bei Pixeldrain.
-2. Wähl unter **Konten > Hoster-Konto** Pixeldrain und füg den Schlüssel als **Passwort** ein.
+2. Wähl unter **Konten > Hoster-Konto** Pixeldrain und füg den Schlüssel bei **API-Schlüssel** ein.
 
 Mit einem bezahlten Tarif nutzen Downloads dann so viele Verbindungen, wie du eingestellt hast.

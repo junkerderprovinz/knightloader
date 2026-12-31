@@ -12,7 +12,7 @@
 
 ![Die Karte MCP-Server auf der Seite Anbindungen mit zwei verbundenen Clients.](assets/screenshots/mcp-card.png)
 
-Jeder Client hat sein eigenes Token, und nur so ein Token öffnet den MCP-Server. Mit einem Token von **Einstellungen > Sicherheit** geht es nicht. **Entfernen** sperrt einen Client sofort aus. Setzt du zum ersten Mal ein Passwort oder ein vergessenes zurück, verschwinden alle Clients. Füg sie danach neu hinzu.
+Jeder Client hat sein eigenes Token, und nur so ein Token öffnet den MCP-Server. Mit einem Token von **Einstellungen > Sicherheit** geht es nicht. **Entfernen** sperrt einen Client sofort aus. Alle Clients verschwinden, wenn du zum ersten Mal ein Passwort vergibst oder ein vergessenes Passwort zurücksetzt. Füg sie danach neu hinzu.
 
 !!! warning "Achtung"
     Was ein Assistent liest, geht an den KI-Anbieter dahinter. Dazu gehören die Namen deiner Downloads, aber nie die Passwörter und Zugangsdaten, die in einem Link stecken können.
@@ -32,7 +32,7 @@ Jeder Client hat sein eigenes Token, und nur so ein Token öffnet den MCP-Server
 | `pause_downloads` | Hält Downloads an | steuern |
 | `resume_downloads` | Setzt angehaltene Downloads fort | steuern |
 | `remove_downloads` | Entfernt Einträge aus der Liste, die Dateien bleiben auf der Platte | steuern |
-| `set_queue` | Startet die Warteschlange oder hält sie an und schaltet den Ruhemodus | steuern |
+| `set_queue` | Startet die Warteschlange oder hält sie an und schaltet den [Ruhemodus](automation.md#quiet-mode), der langsamer lädt, ein oder aus | steuern |
 | `stop_all` | Stoppt sofort jede Übertragung und hält die Warteschlange an | steuern |
 
 Einstellungen, Konten, Passwörter, Tokens und Tempolimits kann ein Assistent nicht ändern. Er kann auch keine heruntergeladenen Dateien löschen und keine `.nzb`-Dateien hinzufügen.
@@ -47,13 +47,13 @@ Eine Festung verbindet die Apps deines Haushalts, zum Beispiel KnightLoader und 
 | `fortress_status` | Zeigt, wie es jeder App geht und wo du gebraucht wirst | jedes |
 | `fortress_log` | Zeigt die neuesten Log-Einträge der anderen Apps | jedes |
 
-Vor den Werkzeugen der anderen Apps steht der Name der App, etwa `bombvault_start_backup`. Nur ein Client mit dem Recht **Steuern** kann sie aufrufen, und die andere App prüft jeden Aufruf gegen ihre eigenen Grenzen. Läuft die App auf mehreren Geräten, muss der Aufruf eins davon nennen.
+Vor den Werkzeugen der anderen Apps steht der Name der App, etwa `bombvault_start_backup`. Nur ein Client mit den Rechten **Lesen, hinzufügen und steuern** kann sie aufrufen, und die andere App prüft jeden Aufruf gegen ihre eigenen Grenzen. Läuft die App auf mehreren Geräten, sag dem Assistenten, welches du meinst.
 
-Umgekehrt dürfen die anderen Apps hier `add_links`, `start_collector`, `pause_downloads`, `resume_downloads` und `set_queue` benutzen. Willst du das verbieten, schalte unter **Einstellungen > Kopplung** in den Rechten der Festung bei dieser App **Die Werkzeuge der App für Assistenten nutzen** aus.
+Umgekehrt dürfen die anderen Apps hier `add_links`, `start_collector`, `pause_downloads`, `resume_downloads` und `set_queue` benutzen. Willst du das einer App verbieten, öffne **Einstellungen > Kopplung** und such auf der Karte **Berechtigungen** nach **Die Werkzeuge für KI-Assistenten nutzen**. Schalte dort die Zeile aus, unter der zum Beispiel „BombVault darf das in KnightLoader“ steht.
 
 ## Clients in der Cloud {#cloud}
 
-Grok und Le Chat rufen KnightLoader aus dem Internet auf. Für sie braucht KnightLoader eine https-Adresse mit einem vertrauenswürdigen Zertifikat, zum Beispiel hinter einem Reverse-Proxy. Verlangt der Proxy eine Anmeldung, lass `/mcp` ohne durch. Das Token prüft KnightLoader dort selbst.
+Grok und Le Chat rufen KnightLoader aus dem Internet auf. Für sie braucht KnightLoader eine https-Adresse mit einem vertrauenswürdigen Zertifikat, zum Beispiel hinter einem Reverse-Proxy. Verlangt der Proxy eine Anmeldung, nimm die Adresse `/mcp` davon aus. Das Token prüft KnightLoader dort selbst.
 
 ChatGPT und Claude auf claude.ai funktionieren nicht. Sie brauchen eine Anmeldung über OAuth, und die bietet KnightLoader nicht an.
 

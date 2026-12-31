@@ -13,7 +13,7 @@ KnightLoader can pause by the clock, slow down while you watch a film, start you
 | Action | What happens |
 |---|---|
 | **Pause** | Nothing new starts. Running downloads finish. |
-| **Resume** | An exception from a longer pause |
+| **Resume** | Downloads run although another schedule is pausing them. This one has to be below the other in the list. **Move down** in its row takes it there. |
 | **Limit speed** | Everything together stays below the limit you set. |
 | **Quiet mode** | The limits of [quiet mode](#quiet-mode) apply. |
 | **Start the link collector** | At the start time, everything in the link collector starts. |
@@ -30,7 +30,7 @@ Quiet mode is a second set of limits. It can switch itself on while Plex, Jellyf
 
     | Server | Address, for example | Token |
     |---|---|---|
-    | Plex | `http://192.168.1.20:32400` | The X-Plex-Token of the owner's account |
+    | Plex | `http://192.168.1.20:32400` | The X-Plex-Token of the owner's account. The [Plex help](https://support.plex.tv/articles/204059436-finding-an-authentication-token-x-plex-token/) shows where to find it. |
     | Jellyfin or Emby | `http://192.168.1.20:8096` | An API key from its dashboard, under **API Keys** |
 
 4. Click **Save server**, then **Ask what is playing** to test it.
@@ -40,7 +40,7 @@ Quiet mode is a second set of limits. It can switch itself on while Plex, Jellyf
 | Good to know | |
 |---|---|
 | Start and end | It starts within about ten seconds and ends about half a minute after the last stream. |
-| Which streams count | All of them, a paused one for 30 minutes. **Leave out streams at home** counts only those from outside. |
+| Which streams count | All of them. A film you pause goes on counting for 30 minutes. With **Leave out streams at home**, only those from outside count. |
 | Unpacking | Archives wait until the stream ends, unless you switch off **Unpack only when nothing is playing**. |
 | **Off for this stream** | Brings the usual limits back until the next stream starts. |
 
@@ -48,9 +48,9 @@ Quiet mode is a second set of limits. It can switch itself on while Plex, Jellyf
 
 ## Start a program of your own {#programs}
 
-This example keeps a list of every finished download.
+This example keeps a list of every finished download. It is for Linux, macOS and the container. On Windows, write a `.bat` file instead of the script.
 
-1. Save this script and make it executable. In a container, map its folder in, for example to `/scripts`.
+1. Save this script as `finished.sh` and replace `/downloads` in it with your download folder, in a container usually `/data/downloads`. Make it executable by running `chmod +x finished.sh` in a terminal. In a container, map its folder in, for example to `/scripts`.
 
     ```sh
     #!/bin/sh
@@ -130,7 +130,7 @@ These verbs act on the whole queue:
 | `extraction.password` | `true` if it failed because the password is missing or wrong |
 | `extraction.error` | What went wrong |
 
-This script sends you a notification when a password is missing:
+To get a notification when a password is missing, add a second script. Choose **Any unpacking event** under **Runs on** again and paste this under **Code**:
 
 ```js
 if (extraction.event === "failed" && extraction.password) {
@@ -162,7 +162,7 @@ if (extraction.event === "failed" && extraction.password) {
 !!! warning
     Anyone who knows a topic on a public ntfy server can read your messages. Pick a name nobody would guess.
 
-This webhook hands a finished download to an automation in Home Assistant that waits for the webhook `knightloader`:
+This webhook hands a finished download to an automation in Home Assistant that waits for the webhook `knightloader`. Pick **Any other address** as the service and fill in the window like this:
 
 | Field | Value |
 |---|---|
@@ -170,11 +170,13 @@ This webhook hands a finished download to an automation in Home Assistant that w
 | **Method** | POST |
 | **Headers** | `Content-Type: application/json` |
 
+This line goes into the field **Body template**:
+
 ```json
 {"title": "Download finished", "message": "%%task.name%% from %%task.host%%"}
 ```
 
-The text goes into **Body template**. The window lists all placeholders.
+What is between `%%` is a placeholder that KnightLoader fills in when it sends. The window lists all placeholders.
 
 ## Get a new IP address {#reconnect}
 
@@ -186,7 +188,7 @@ Some hosters make free users wait and recognise them by their address. KnightLoa
     | Method | What it does | What it needs |
     |---|---|---|
     | **UPnP** | Asks the router over the network | Nothing else. Try it first. |
-    | **Requests** | Repeats the clicks in your router's web page | The recorded requests, or a LiveHeader or curl script under **Import a script** |
+    | **Requests** | Calls the addresses your browser calls when you reconnect on your router's web page | Those addresses, each entered with **Add a request**. If you already have a LiveHeader or curl script for your router, paste it under **Import a script**. |
     | **Command** | Starts a program | Its full path |
     | **Script** | Runs a script you paste | An interpreter, such as `/bin/sh` |
 

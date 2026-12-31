@@ -15,6 +15,8 @@ Nach der Installation geht es mit dem [ersten Start](first-start.md) weiter.
 
 ## Als Container {#as-a-container}
 
+Ersetz `/path/to/appdata` durch einen Ordner für die Einstellungen und `/path/to/downloads` durch deinen Download-Ordner. Was hinter dem Doppelpunkt steht, bleibt so.
+
 ```sh
 docker run -d --name knightloader \
   --restart unless-stopped \
@@ -42,17 +44,17 @@ services:
       TZ: Europe/Berlin
 ```
 
-Öffne danach `http://<host>:8749`. Das Image läuft auf amd64 und arm64 und bringt alles mit außer qBittorrent, das es beim ersten Start holt. Damit du KnightLoader von außen erreichst, musst du keinen Port öffnen, siehe [Verbinden](connecting.md).
+Öffne danach im Browser `http://<host>:8749`. Für `<host>` setzt du die IP-Adresse deines Servers ein, zum Beispiel `http://192.168.1.20:8749`. Das Image läuft auf amd64 und arm64 und bringt alles mit außer qBittorrent, das es beim ersten Start holt. Damit du KnightLoader von außen erreichst, musst du keinen Port öffnen, siehe [Verbinden](connecting.md).
 
 ### Wem die Dateien gehören {#user}
 
-KnightLoader läuft als Benutzer und Gruppe 1000. Ein anderes Konto wählst du mit `PUID` und `PGID`, die Rechte neuer Dateien mit `UMASK`. Für Unraid passen diese Werte:
+Neue Dateien gehören dem Benutzer und der Gruppe mit der Nummer 1000. Kannst du sie mit deinem eigenen Benutzer nicht ändern oder löschen, gib KnightLoader dessen Nummern. Der Befehl `id deinname` zeigt sie auf dem Server als `uid` und `gid`. Trag sie als `PUID` und `PGID` neben `TZ` ein. `UMASK` bestimmt die Rechte neuer Dateien. Für Unraid passen diese Werte:
 
 ```sh
 -e PUID=99 -e PGID=100 -e UMASK=000
 ```
 
-Leere Ordner, die Docker gerade erst angelegt hat, bekommt dieses Konto. Liegen in einem Ordner schon Dateien, behält er seinen Besitzer. Kann KnightLoader dort nicht schreiben, steht der passende `chown`-Befehl im Log.
+Legt Docker einen Ordner neu an, gehört er danach diesem Benutzer. Liegen in einem Ordner schon Dateien, behält er seinen Besitzer. Kann KnightLoader dort nicht schreiben, steht der passende `chown`-Befehl im Log.
 
 ### Unraid {#unraid}
 
@@ -71,7 +73,7 @@ Ein Container aktualisiert sich nicht selbst. Hol das neue Image auf dem Weg, au
 | Unraid | das Update im Tab **Docker** |
 | TrueNAS | das Update unter **Apps** |
 | Compose | `docker compose pull && docker compose up -d` |
-| `docker run` | `docker pull ghcr.io/junkerderprovinz/knightloader:latest`, dann den Container entfernen und neu anlegen |
+| `docker run` | `docker pull ghcr.io/junkerderprovinz/knightloader:latest`, dann `docker stop knightloader`, `docker rm knightloader` und noch einmal dein [`docker run`-Befehl](#as-a-container) |
 
 Einstellungen, Konten und Downloads liegen in `/data` und bleiben erhalten. Ob es etwas Neues gibt, zeigt die Karte **Version** unter **Einstellungen > Info**.
 
@@ -150,7 +152,7 @@ Sperren die falschen Passwörter einer Person alle anderen mit aus, trag deinen 
 
 ## Die Desktop-App {#desktop}
 
-Du findest sie in der [neuesten Version](https://github.com/junkerderprovinz/knightloader/releases/latest). Für die meisten Rechner ist x64 richtig, ARM64 für einen mit ARM-Prozessor, etwa einen Snapdragon-Laptop. Die Programme für Videos und Torrents holt KnightLoader selbst.
+Du findest sie in der [neuesten Version](https://github.com/junkerderprovinz/knightloader/releases/latest). Für die meisten Rechner ist x64 richtig, ARM64 für einen mit ARM-Prozessor, etwa einen Snapdragon-Laptop. Die Programme für Videos und Torrents holt KnightLoader selbst. Nur [unter macOS](#macos) installierst du eines davon von Hand.
 
 ### Windows {#windows}
 
@@ -163,7 +165,18 @@ Einstellungen und Konten liegen in `%APPDATA%\KnightLoader`. Wenn du KnightLoade
 
 ### macOS {#macos}
 
-Entpack das Zip und zieh KnightLoader zu deinen Programmen. Es läuft auf Intel und Apple Silicon. ffmpeg ist nicht dabei, installiere es also selbst, zum Beispiel mit `brew install ffmpeg`. Bei Videos fügt es Bild und Ton zusammen.
+Entpack das Zip und zieh KnightLoader zu deinen Programmen. Es läuft auf Intel und Apple Silicon.
+
+Für Videos brauchst du noch ffmpeg, das Bild und Ton zusammenfügt:
+
+1. Installiere [Homebrew](https://brew.sh). Damit holst du Programme über das Terminal.
+2. Öffne das Programm **Terminal** und gib diese Zeile ein:
+
+    ```sh
+    brew install ffmpeg
+    ```
+
+3. Starte KnightLoader neu.
 
 ### Linux {#linux}
 
@@ -231,7 +244,7 @@ Unter Windows aktualisiert die geplante Aufgabe **KnightLoader Update** die inst
 
 ### Programme, die KnightLoader nutzt {#components}
 
-**Komponenten automatisch aktualisieren** auf der Karte **Komponenten** hält yt-dlp, ffmpeg und Deno aktuell. **Komponenten aktualisieren** erledigt das sofort. qBittorrent bleibt bei der Version, die du auswählst, weil private Tracker nur bestimmte Versionen erlauben.
+Für Videos nutzt KnightLoader yt-dlp, ffmpeg und Deno. Öffne **Einstellungen > Info** und such die Karte **Komponenten**. Der Schalter **Komponenten automatisch aktualisieren** hält die drei aktuell, **Komponenten aktualisieren** erledigt das sofort. qBittorrent bleibt bei der Version, die du auswählst, weil private Tracker nur bestimmte Versionen erlauben.
 
 Unter Linux kommen sie mit **Programme des Systems nutzen** stattdessen aus deiner Paketverwaltung, und die geholten werden gelöscht.
 

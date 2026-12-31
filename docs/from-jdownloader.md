@@ -8,9 +8,9 @@ KnightLoader reads the settings of JDownloader 2 and takes over your accounts, r
 2. In KnightLoader, go to **Settings > General** and find **Move over from JDownloader**.
 3. Hand the folder over in one of two ways:
     - Zip the `cfg` folder and pick it with **Choose zip**. This works from any computer.
-    - Or enter the path of the folder on the machine KnightLoader runs on. In a container, mount the folder first.
+    - Or click **Choose folder** and find it on the machine KnightLoader runs on. If that is a Docker container, take the zip, because KnightLoader only sees the folders you named when you created it.
 4. Look through the list of what was found and switch off what you don't want.
-5. Take it over. Nothing starts to download by itself.
+5. Click **Take over …** at the bottom. The button says how many entries there are. Nothing starts to download by itself.
 
 ![The preview with accounts, rules and links from JDownloader, each with a switch.](assets/screenshots/from-jdownloader-preview.png)
 
@@ -39,17 +39,18 @@ What is switched off in JDownloader arrives switched off.
 
 - **Real-Debrid and Debrid-Link.** JDownloader stores no key for them. Add it under **Accounts**.
 - **Services and hosters KnightLoader does not know.** See the [list](hosters.md).
-- **Captcha services, proxies and the link grabber list.**
+- **Captcha services and proxies.**
+- **Links that are still in JDownloader's link grabber.** Only those in its download list come over.
 - **Reconnect scripts.** Paste a LiveHeader script under [Get a new IP address](automation.md#reconnect).
-- **Links from a protected container.** Add the container again.
+- **Links from a protected container file, such as a `.dlc`.** Add the file again.
 - **Finished and switched-off links.**
 
 ## Rules that stay behind {#rules}
 
-A rule comes over only when KnightLoader can test everything in it. These conditions keep it out:
+A rule comes over only when KnightLoader can test everything in it. The preview shows whether one of yours stays behind, with the reason. These conditions keep it out:
 
 - where a link came from, whether it is online, its comment, or whether it is a duplicate
-- "does not contain" or "does not equal" with a wildcard or a regular expression
+- "does not contain" or "does not equal" with a wildcard or a regular expression, which is a search pattern
 - a size outside a range, or "is not" a file type
 - a regular expression only Java understands, for example with a lookbehind
 

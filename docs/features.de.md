@@ -7,7 +7,7 @@ Alles, was KnightLoader kann, und die Seite, die es erklärt.
 | Funktion | Mehr dazu |
 |---|---|
 | **Einfügen, Ablegen, überwachter Ordner** | [Links hinzufügen](getting-links-in.md) |
-| **Container-Dateien** | `.dlc`, `.rsdf`, `.ccf`, Linklisten, Seiten von Filecrypt und Keeplinks: [Links hinzufügen](getting-links-in.md#containers) |
+| **Container-Dateien** | Dateien, in denen eine Liste von Links steckt, etwa `.dlc`, `.rsdf` und `.ccf`, dazu Seiten von Filecrypt und Keeplinks: [Links hinzufügen](getting-links-in.md#containers) |
 | **Browser** | mit der [Browser-Erweiterung](browser-tools.md) Links schicken, Downloads übernehmen und Videos finden |
 | **Click'n'Load** | [ein Klick auf der Seite](clicknload.md) |
 | **Abos** | Feeds, YouTube-Kanäle und Suchen in der Mediathek: [Abos](subscriptions.md) |
@@ -20,7 +20,7 @@ Alles, was KnightLoader kann, und die Seite, die es erklärt.
 |---|---|
 | **Hoster und Debrid-Dienste** | [die Liste](hosters.md), und wie du ein [Konto](accounts.md) hinzufügst |
 | **Free-Downloads** | bei Hostern, die sie erlauben, mit einem [Schalter](accounts.md#free-downloads) |
-| **Torrents** | mit Seeden, VPN und Cross-Seeding oder über einen Debrid-Dienst: [Torrents](torrents.md) |
+| **Torrents** | mit VPN und Seeden, auch auf deinen anderen Trackern (Cross-Seeding), oder über einen Debrid-Dienst: [Torrents](torrents.md) |
 | **Usenet** | eigene Server, Reparatur und Suche: [Usenet](usenet.md) |
 | **Videos und Streams** | in der Qualität, die du auswählst: [Die Qualität eines Videos wählen](link-collector.md#quality) |
 | **Seedbox und Server** | FTP, SFTP und WebDAV: [Seedboxen](getting-links-in.md#seedboxes-ftp-sftp-webdav) |
@@ -48,15 +48,15 @@ Alles, was KnightLoader kann, und die Seite, die es erklärt.
 | **Nachrichten** | Discord, Telegram, E-Mail und mehr: [Eine Nachricht bekommen](automation.md#messages) |
 | **Eigene Programme** | [eines starten, wenn ein Download fertig ist](automation.md#programs) |
 | **Neue IP-Adresse** | [den Router neu verbinden](automation.md#reconnect) |
-| **Proxys** | [mehrere Wege mit Limits](automation.md#proxies) |
+| **Proxys** | [Downloads über einen oder mehrere andere Server leiten](automation.md#proxies) |
 | **Mediathek** | [Plex, Jellyfin und Emby lesen von selbst neu ein](where-files-land.md#media-library) |
 
 ## Überall nutzen {#anywhere}
 
 | Funktion | Mehr dazu |
 |---|---|
-| **Handy und andere Instanzen** | mit [zwölf Wörtern](connecting.md) verbunden, ohne Portfreigabe |
-| **Eigenes Relay** | [selbst betreiben](connecting.md#own-relay) |
+| **Handy und andere Instanzen** | das Handy oder ein zweites KnightLoader [verbinden](connecting.md): Du gibst dort zwölf Wörter ein, am Router stellst du nichts um |
+| **Eigenes Relay** | den Server, über den sich deine Geräte unterwegs finden, [selbst betreiben](connecting.md#own-relay), nötig ist das nicht |
 | **Debrid-Laufwerk** | [aus deinem Debrid-Konto streamen](debrid-drive.md) |
 | **KI-Assistenten** | [Downloads über MCP steuern](mcp.md) |
 | **Sprachen** | 42 |

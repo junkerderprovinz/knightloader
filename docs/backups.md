@@ -13,11 +13,11 @@ With a password set, the file is locked with it. Without one, stored passwords, 
 
 1. On the same card, switch on **Back up automatically**.
 2. Set the **Interval** in days, the time and how many backups to **Keep**.
-3. Pick a **Folder**, best on another disk. Left empty, it is `backups` in the data folder.
+3. Pick a **Folder**, best on another disk. Left empty, it is `backups` in the [data folder](configuration.md#data-folder). In a container, the folder has to be [mapped](installing.md#as-a-container), or the backups are gone with the next update.
 
 ![The Automatic backups card with the interval, the time, the number to keep and the folder.](assets/screenshots/backups-card.png)
 
-KnightLoader deletes only the oldest backups it made itself, never other files in the folder. **Sign-ins** decides whether passwords and keys are part of the backups. A backup that failed shows under **Settings > Health & diagnostics** and is tried again an hour later.
+KnightLoader deletes only the oldest backups it made itself, never other files in the folder. With a password set, every backup also holds the stored passwords and keys, whether it is made by schedule or by hand. If you don't want that, switch off **Sign-ins**. A backup that failed shows under **Settings > Health & diagnostics** and is tried again an hour later.
 
 ## Restore a backup {#restore}
 
@@ -32,8 +32,8 @@ KnightLoader deletes only the oldest backups it made itself, never other files i
 ## Good to know {#good-to-know}
 
 - A backup keeps its password, even when you change yours later.
-- A backup without passwords leaves the passwords of this instance alone where it has the same entry. The window lists what you have to enter again.
+- If the stored passwords are missing from the backup, KnightLoader keeps the ones it already has here. The window lists what you have to enter again.
 - Passkeys are never part of a backup.
-- If the backup comes from a paired instance, the restored one takes its place in the group. Switch the old one off afterwards.
-- A file ending in `.zip.sealed` comes from an old version. It needs the `KL_APP_KEY` of the instance that made it.
+- If the backup comes from a paired instance, the restored one takes its place in the group. Stop the old one then and do not start it again. But do not remove the old one from the group. The group sees both as the same device, so you would remove the new one too.
+- A file ending in `.zip.sealed` comes from an old version. If another instance made it, enter its `KL_APP_KEY` under **Encryption key of the backup**. That is 64 characters in the settings of the old container, for example in its Compose file.
 - To move to a new machine, you can also [copy the data folder](security.md#move).

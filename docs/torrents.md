@@ -22,9 +22,13 @@ To skip samples and other extras every time, use **File selection** under **Sett
 | **Only these files** | Fetches only files that match | `\.mkv$` |
 | **Never these files** | Skips files that match | `(?i)sample` |
 
-The patterns are regular expressions, one per line, tried on the path inside the torrent. What you tick yourself always wins, and if nothing would be left, every file is fetched. A category can have its own selection, under **Settings > Rules & categories**.
+The two lower fields take one pattern per line, written as a regular expression. `\.mkv$` matches files that end in .mkv. For another ending, replace `mkv`. `(?i)sample` matches anything with "sample" in its name or folder, in capitals or not.
+
+What you tick yourself always wins, and if nothing would be left, every file is fetched. A category can have its own selection, under **Settings > Rules & categories**.
 
 ## Seed for longer {#seeding}
+
+Seeding means you keep uploading a finished torrent for others. At a ratio of 1 you have uploaded as much as the torrent is large.
 
 1. Open **Settings > Torrents**.
 2. Set **Seed ratio target** and **Seed duration target**. The one reached first ends the seeding, and 0 switches a target off.
@@ -44,11 +48,11 @@ If a VPN already runs on the system, tie torrents to its interface. In **Setting
 
 ![The Port & mapping card with the network interface wg0 chosen and the address torrents go out from.](assets/screenshots/torrents-interface.png)
 
-To use the VPN built into KnightLoader, add it under **Settings > Integrations** and switch on **Torrents** under **What goes through the VPN**. Torrents wait while it is down. Peers cannot connect to you this way, even with a forwarded port, so for ratio on private trackers a VPN container works better.
+To use the VPN built into KnightLoader, add it under **Settings > Integrations** and switch on **Torrents** under **What goes through the VPN**. Torrents wait while the VPN is down. Peers cannot connect to you this way, even with a forwarded port, so for ratio on private trackers a VPN container works better.
 
 ## Download torrents through a debrid service {#debrid}
 
-The service downloads the torrent and the files come to you over HTTP. Other peers do not see your address unless you [seed the torrent afterwards](#own-qbittorrent).
+The service downloads the torrent, and you get the files from it like a normal download. If it has the torrent cached, meaning finished and ready on its servers, that starts at once. Other peers do not see your address unless you [seed the torrent afterwards](#own-qbittorrent).
 
 1. Add the service under **Accounts**.
 2. In **Download priority order** on the same page, drag it above **Torrent engine (qBittorrent)**.
@@ -71,7 +75,7 @@ When a service turns a torrent down or makes no progress for 10 minutes, the nex
 
 ## Use a service only for cached torrents {#cached}
 
-Switch on **Send only cached torrents to the debrid service** under **Settings > Torrents**. Any other torrent goes to the next service or to the torrent engine.
+To give the service only torrents it already has finished, switch on **Send only cached torrents to the debrid service** under **Settings > Torrents**. Any other torrent goes to the next service or to the torrent engine.
 
 Where the table says "found out by adding it", KnightLoader adds the torrent and removes it again if it is not ready within a few seconds.
 
@@ -82,8 +86,8 @@ Where the table says "found out by adding it", KnightLoader adds the torrent and
 Torrents a debrid service fetched can be seeded once all files are here:
 
 1. Under **Settings > Torrents**, switch on **Seed what the debrid service fetched**.
-2. Set **Seed in** to **Your own qBittorrent**, or leave it on the torrent engine.
-3. Enter the **qBittorrent address**, such as `http://192.168.1.10:8080`, and the login.
+2. With **Seed in** on **Torrent engine (qBittorrent)**, KnightLoader seeds by itself and you are done. For the next steps, choose **Your own qBittorrent**.
+3. Under **qBittorrent address**, enter where you open its web interface, such as `http://192.168.1.10:8080`, and add the login.
 4. If qBittorrent sees the download folder under another path, enter that path in **Download folder in qBittorrent**, for example `/data/downloads`.
 5. Click **Test connection**.
 
@@ -91,14 +95,14 @@ If a file is missing or damaged, the torrent is not seeded and its row says why.
 
 ### Cross-seed on your other trackers {#cross-seed}
 
-KnightLoader looks for each finished torrent on your other trackers and seeds it there from the same files.
+KnightLoader looks for each finished torrent on your other trackers and seeds it there from the same files. It calls the torrent from the other tracker a twin.
 
 1. Under **Settings > Torrents**, switch on **Cross-seed finished torrents**.
-2. For RED and OPS, enter your **API key** and your **Announce address**.
+2. If you are on the music trackers RED or OPS, enter your **API key** and your **Announce address**. You make the key in your settings there, with access to torrents. The address is on the upload page.
 3. For other trackers, click **Add indexer** and enter the Torznab address and API key from Prowlarr or Jackett.
-4. Choose under **Files for the twins** where they seed from. Hardlinks and reflinks need the **Link folder** on the same drive as the downloads.
+4. Leave **Files for the twins** on **In place**, and they seed from your downloads. To give each tracker a folder of its own, choose **Hardlinks**. The files then also appear in the **Link folder** without taking more space. It has to be on the same drive as the downloads.
 
-A torrent with files left out is skipped. The copies ignore the seed targets and seed as long as their torrent is in the list. **Recent cross-seeds** shows what was found or refused.
+A torrent with files left out is skipped. The twins ignore the seed targets and seed as long as their torrent is in the list. **Recent cross-seeds** shows what was found or refused.
 
 ### Use your own cross-seed {#cross-seed-daemon}
 

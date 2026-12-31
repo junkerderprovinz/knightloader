@@ -15,7 +15,7 @@ Some websites have a Click'n'Load button that hands all their links to your down
 
 ![The Link intake card with the Click'n'Load switch on, listening on 127.0.0.1:9666.](assets/screenshots/clicknload-switch.png)
 
-The switch lasts until the next restart. To keep Click'n'Load off for good, set [`KL_CNL=0`](configuration.md).
+KnightLoader remembers the switch across a restart. If the environment variable [`KL_CNL`](configuration.md) is set, it decides at every start instead: `0` keeps Click'n'Load off, any other number is the port to open.
 
 ## On another machine {#other-machine}
 
@@ -25,21 +25,21 @@ Publishing port 9666 of the server does not help, because the button never calls
 2. On its settings page, switch on **Catch Click'n'Load buttons** and allow access to all websites. A button can be on any page.
 3. Click the button on the website and choose the instance.
 
-The bridge does the same without an extension. Run KnightLoader on the computer with the browser and give it the address of your instance:
+Without the extension, use the bridge. It is a KnightLoader on the computer with the browser that only passes links on to your instance. The desktop app cannot do this. You need the server program `knightloader`, which you [build yourself](development.md#checkout). Then type this command in a terminal, with the address of your instance:
 
 ```sh
 knightloader -bridge http://nas:8749
 ```
 
-Behind a proxy with a path, use the whole address:
+If the address you open KnightLoader with has something after the name, such as `/kl`, give all of it:
 
 ```sh
 knightloader -bridge https://example.com/kl
 ```
 
-It downloads nothing itself and runs until you close it. Use the extension if your instance has a password.
+It downloads nothing itself and runs until you close it. If your instance has a password, put it in the environment variable `KL_BRIDGE_PASSWORD` before you start the bridge. If the instance also asks for a code when you sign in, use the extension.
 
-A container with host networking can listen itself with `KL_CNL=9666`. That only helps a browser on the same machine as the container.
+If the container runs on the same computer as your browser, you need neither. Start it with `--network host`, which means without a Docker network of its own, and set `KL_CNL=9666`. This does not help with a NAS.
 
 ## On an Android phone {#phone}
 
@@ -72,15 +72,15 @@ curl -X POST http://127.0.0.1:9666/flash/add --data-urlencode "urls=https://exam
 | The switch is greyed out | KnightLoader runs in a container, whose port 9666 your browser cannot reach | Use [the extension](#other-machine) |
 | The switch says another program holds the port | Another download manager is running | Close it, or switch Click'n'Load off there |
 | The website shows no button, and the first check fails | Nothing listens on this computer | Start KnightLoader or the bridge, or use the extension |
-| The check works, but the button does nothing | The browser does not let the website reach your computer (Private Network Access) | Allow it if the browser asks. In the network panel of the developer tools, the `OPTIONS` request has to come back with `Access-Control-Allow-Private-Network: true` |
+| The check works, but the button does nothing | The browser does not let the website reach your computer (Private Network Access) | Allow it if the browser asks. If it does not ask, use the extension |
 | Only an https page fails | The page calls a name instead of `127.0.0.1`. Browsers allow an https page only the address itself | Use the extension |
 | The browser reports a cross-origin error | Another program answers on port 9666. KnightLoader allows every website there | Close that program |
-| The extension says the button uses an old encrypted format | The extension cannot open this format, but the desktop app from the download page can | Switch Click'n'Load off in the extension and click the button with the desktop app running |
+| The extension says the button uses an old encrypted format | The extension cannot open this format, but the [ready-made desktop app](installing.md#desktop) can | Switch Click'n'Load off in the extension and click the button with the desktop app running |
 
 The port is open to your own computer only. Click'n'Load has no password, so KnightLoader never opens it to the network.
 
 ## Two KnightLoaders on one computer {#two}
 
-Only one program can hold port 9666, and the first one started gets it. On the other one, open **Settings > Link collector** and click **Take over**.
+Only one program can hold port 9666, and the first one started gets it. In the KnightLoader that should get the links, open **Settings > Link collector** and click **Take over**.
 
-This works when both are [paired](connecting.md#twelve-words). Otherwise switch Click'n'Load off on the first one, then on here.
+This works when both are [paired](connecting.md#twelve-words). Otherwise switch Click'n'Load off where it is running, then on here.

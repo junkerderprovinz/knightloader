@@ -5,7 +5,7 @@ Du legst einen Download-Ordner fest. Vorlagen und Kategorien sortieren alles, wa
 ## Den Download-Ordner festlegen {#folder}
 
 1. Öffne **Einstellungen > Downloads**.
-2. Trag unter **Download-Ordner** einen vollständigen Pfad ein, etwa `/downloads`, oder such den Ordner dort aus. Läuft KnightLoader im Container, gilt der Pfad im Container.
+2. Trag unter **Download-Ordner** einen vollständigen Pfad ein, etwa `/downloads`, oder such den Ordner dort aus. Läuft KnightLoader im Container, nimm nur Ordner, die du ihm [mit `-v` eingebunden](installing.md#as-a-container) hast, und schreib den Pfad hinter dem Doppelpunkt hin. Das gilt auch für die Ordner von Kategorien.
 3. Schalte **Jedes Paket in einen eigenen Unterordner legen** ein, wenn du einen Ordner je Paket willst.
 
 ![Die Karte Speicherort mit dem Download-Ordner, dem Schalter für Paketordner und dem Arbeitsordner.](assets/screenshots/where-files-land-folder.png)
@@ -17,13 +17,13 @@ Ist an mehreren Stellen ein Ordner eingetragen, gilt der erste aus dieser Liste:
 3. Die [Kategorie](#categories)
 4. Der Download-Ordner
 
-Leg einen **Arbeitsordner** fest, wenn ein anderes Programm den Download-Ordner beobachtet, zum Beispiel eine Mediathek oder der Mover von Unraid. Downloads kommen dann zuerst dort an und ziehen um, sobald sie vollständig sind.
+Leg einen **Arbeitsordner** fest, wenn ein anderes Programm den Download-Ordner beobachtet, zum Beispiel eine Mediathek oder der Mover von Unraid. Ein Download liegt dann im Arbeitsordner, bis er vollständig ist. Danach verschiebt KnightLoader ihn in seinen endgültigen Ordner.
 
 Ordner in seinem eigenen Datenordner lehnt KnightLoader ab, im Container ist das `/data`. Ausgenommen ist nur `/data/downloads`. Dorthin lädt KnightLoader, solange kein Download-Ordner gesetzt ist.
 
 ## Ordner per Vorlage benennen {#templates}
 
-Schreib Variablen in den Ordner. So sieht das Ergebnis für das Paket `Holiday 2026` von `files.example` aus, hinzugefügt am 27. Dezember 2026:
+Variablen sind Platzhalter wie `<packagename>`, für die KnightLoader den echten Namen einsetzt. Schreib sie in das Feld **Download-Ordner** oder in den Ordner einer Kategorie, eines Abos oder eines einzelnen Links. So sieht das Ergebnis für das Paket `Holiday 2026` von `files.example` aus, hinzugefügt am 27. Dezember 2026:
 
 | Vorlage | Ergebnis |
 |---|---|
@@ -72,7 +72,7 @@ Passwörter, die du oft brauchst, kommen unter **Archiv-Passwörter**, eines pro
 
 ## Dateien auf Schäden prüfen {#checksums}
 
-KnightLoader vergleicht eine fertige Datei mit der `.sfv`-, `.md5`- oder `.sha`-Datei, die mitkam, oder mit einer CRC in ihrem Namen. Am Download steht dann **Prüfsumme stimmt** oder **Prüfsumme stimmt nicht**. Gibt es keine Prüfsumme, steht dort nichts.
+An einer Prüfsumme, einer kurzen Zeichenfolge, erkennt KnightLoader, ob eine Datei heil angekommen ist. Sie steht in einer `.sfv`-, `.md5`- oder `.sha`-Datei, die mitkam, oder im Dateinamen, etwa `film [1A2B3C4D].mkv`. Am fertigen Download liest du dann **Prüfsumme stimmt** oder **Prüfsumme stimmt nicht**. Gibt es keine Prüfsumme, steht dort nichts.
 
 Die Prüfung ist von Anfang an eingeschaltet. Der Schalter heißt **Prüfsummen-Kontrolle** und liegt unter **Einstellungen > Downloads**.
 
@@ -90,7 +90,7 @@ Unter **Einstellungen > Downloads** wählst du bei **Wenn die Datei schon da ist
 !!! warning "Achtung"
     **Überschreiben** löscht die alte Datei endgültig.
 
-Für Videos, die yt-dlp holt, gelten nur **Überspringen** und **Fragen**.
+Videos von YouTube und vielen anderen Seiten holt das Programm yt-dlp. Bei ihnen wirken **Beide behalten** und **Überschreiben** nur, wenn du einen [Arbeitsordner](#folder) nutzt. Ohne ihn bleibt die vorhandene Datei, und das Video wird nicht noch einmal geladen.
 
 ## Eine Datei oder ein Paket umbenennen {#rename}
 
@@ -102,7 +102,7 @@ Klick mit der rechten Maustaste darauf und wähl **Umbenennen**, oder drück **F
 | Einem Paket, das gerade entpackt oder verschoben wird | Warte, bis das fertig ist. |
 | Einem Ordner, aus dem ein anderes Programm eine Datei offen hat | Schließ zuerst die Datei. |
 
-Ein Torrent, der gerade seedet, macht damit weiter, aber sein Ziel zum Seeden beginnt von vorn.
+Ein Paket mit einem Torrent, der gerade [seedet](torrents.md#seeding), also fertige Dateien an andere hochlädt, kannst du umbenennen. Der Torrent seedet danach weiter, und was er schon hochgeladen hat, zählt mit.
 
 ## Die Mediathek auffrischen {#media-library}
 
@@ -116,7 +116,7 @@ Sobald ein Paket vollständig ist und in seinem Ordner liegt, kann KnightLoader 
     | **Adresse** | `http://192.168.1.20:8096/Library/Refresh` | `http://192.168.1.20:32400/library/sections/all/refresh` |
     | **Methode** | POST | GET |
     | **Name der Kopfzeile** | `X-Emby-Token` | `X-Plex-Token` |
-    | **Wert der Kopfzeile** | Dein API-Schlüssel | Dein Token |
+    | **Wert der Kopfzeile** | Ein API-Schlüssel aus dem Dashboard von Jellyfin, unter **API-Schlüssel** | Dein X-Plex-Token. Wo er steht, zeigt die [Hilfe von Plex](https://support.plex.tv/articles/204059436-finding-an-authentication-token-x-plex-token/). |
 
 3. Klick auf **Adresse speichern** und dann auf **Testaufruf senden**.
 4. Öffne **Einstellungen > Regeln & Kategorien** und wähl in jeder Kategorie, die Bescheid geben soll, die Adresse unter **Mediathek anstoßen**.

@@ -24,11 +24,11 @@ Das ist der Weg für ein Premium-Konto bei einem einzelnen Hoster.
 1. Öffne **Konten** und klick auf **Hoster-Konto**.
 2. Wähl den Hoster. In der Liste stehen die, bei denen KnightLoader sich anmelden kann.
 3. Gib **Benutzername** und **Passwort** ein und klick auf **Speichern**.
-4. Fragt der Hoster nach einem Zwei-Faktor-Code, gib ihn unter **Anmeldecode** ein.
+4. Verlangt der Hoster einen Zwei-Faktor-Code, erscheint im selben Fenster das Feld **Anmeldecode**. Gib den Code dort ein und klick noch einmal auf **Speichern**.
 
 ![Das Fenster für eine Hoster-Anmeldung mit Benutzername und Passwort.](assets/screenshots/accounts-hoster-login.png)
 
-Der Code wird einmal benutzt und nicht gespeichert. In der Zeile siehst du den Tarif, wie lange er läuft und wie viel Volumen übrig ist. Ein paar Hoster wollen als Passwort einen API-Schlüssel, siehe [Hinweise zu Hostern](hoster-notes.md#steps).
+Der Code wird einmal benutzt und nicht gespeichert. In der Zeile siehst du den Tarif, wie lange er läuft und wie viel Volumen übrig ist. Bei ExtMatrix, Gofile, Nexus Mods und Pixeldrain fragt das Fenster nur nach einem **API-Schlüssel**. Wo du ihn findest, steht in den [Hinweisen zu Hostern](hoster-notes.md#steps).
 
 Passwörter und Schlüssel liegen verschlüsselt auf deinem Rechner.
 
@@ -45,8 +45,8 @@ Können mehrere Konten denselben Link laden, ist das oberste in der **Priorität
 
 1. Öffne **Einstellungen > Netzwerk** und klick unter **Ausnahmen pro Hoster** auf **Hoster hinzufügen**.
 2. Gib den Hoster ein, zum Beispiel `rapidgator.net`.
-3. Wähl das **Backend**, das zuerst drankommt.
-4. Schalte unter **Backends für diesen Hoster** die aus, die er nie benutzen soll.
+3. Wähl unter **Backend**, über welchen Weg seine Links zuerst laden, zum Beispiel über einen bestimmten Debrid-Dienst.
+4. Schalte unter **Backends für diesen Hoster** die Wege aus, die er nie nehmen soll.
 
 Für einen einzelnen Download wählst du das **Backend** in seinen **Eigenschaften**. Er geht dann nur dorthin.
 
@@ -54,7 +54,7 @@ Für einen einzelnen Download wählst du das **Backend** in seinen **Eigenschaft
 
 Ohne passendes Konto lädt KnightLoader kostenlos, wo der Hoster das erlaubt. Das ist langsam und bringt oft Captchas mit sich.
 
-Schalte unter **Prioritätsreihenfolge Download** den Schalter **Free-Downloads erlauben** aus. Solche Links warten dann und starten, sobald ein Konto sie laden kann. Das gilt auch für MEGA und sogar für Links von Pixeldrain und Gofile, für die du einen Schlüssel hinterlegt hast: Sie warten auf einen Debrid-Dienst.
+Schalte unter **Prioritätsreihenfolge Download** den Schalter **Free-Downloads erlauben** aus. Solche Links warten dann und starten, sobald ein Konto sie laden kann. Links von MEGA, Pixeldrain und Gofile laden dann nur noch über einen Debrid-Dienst, bei Pixeldrain und Gofile auch dann, wenn du dort einen Schlüssel hinterlegt hast.
 
 Für eine Kategorie kannst du es anders regeln, mit **Free-Downloads** unter **Einstellungen > Regeln & Kategorien**.
 
@@ -78,8 +78,8 @@ Patreon, Twitch, Vimeo und YouTube nehmen von einem Programm kein Passwort an. K
 | Gut zu wissen | |
 |---|---|
 | Chrome unter Windows | Seine Cookies lassen sich nicht lesen. Nimm die Erweiterung oder **Hier anmelden**. |
-| Wann die Sitzung benutzt wird | Bei Patreon für jeden Link. Bei den anderen nur für ein Video, das sie verlangt, weil Konten, die viel herunterladen, auf diesen Seiten auffallen. |
-| Für wessen Links | Nur für Links, die du selbst hinzufügst. Abos, der überwachte Ordner, die Handy-App und Tokens, die nur Links hinzufügen dürfen, kommen ohne sie aus. |
+| Wann die Sitzung benutzt wird | Bei Patreon für jeden Link. Bei Twitch, Vimeo und YouTube nur für Videos, die ohne Anmeldung nicht gehen. Konten, die viel herunterladen, fallen dort nämlich auf. |
+| Für welche Links | Für Links, die du in der Weboberfläche, in der Desktop-App oder mit der Browser-Erweiterung hinzufügst. Bei Links aus der Handy-App, aus Abos, aus dem überwachten Ordner und von Tokens, die nur Links hinzufügen dürfen, benutzt KnightLoader die Sitzung nicht. |
 | Abmelden | Meldest du dich in diesem Browser ab, ist auch KnightLoader abgemeldet. **Entfernen** im Menü der Zeile beendet die Sitzung, ohne deinen Browser anzufassen. |
 | Sitzung abgelaufen | Das steht dann in der Zeile. Melde dich neu an, und der fehlgeschlagene Download startet von selbst wieder. |
 | Immer noch „Nur für Mitglieder“ | Das Konto hat diese Mitgliedschaft nicht. |

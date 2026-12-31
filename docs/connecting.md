@@ -10,7 +10,7 @@ Twelve words connect all your KnightLoader instances, the Android app and the br
 
 ![The Pairing page of an instance in a group, with the phrase card and the list of its instances and phones.](assets/screenshots/connecting-pairing.png)
 
-The others show up on the **Instances** page, where you control their downloads. **Open** shows the whole interface of another instance in a window. If that one has a password, this one needs a password too.
+The others show up on the **Instances** page, where you control their downloads. **Open** shows the whole interface of another instance in a window. If the instance you want to open has a password, this only works when the instance you click on has one too.
 
 !!! warning
     The twelve words are the key. Whoever has them can add an instance to your group without anyone approving it. Give them to nobody else, and set a password under **Settings > Security**, because without one everybody who opens the page can read them.
@@ -28,12 +28,12 @@ To see the words again, click **Show phrase**. To take an instance out, click **
 A new phone or browser can do nothing until you approve it:
 
 1. Open **Settings > Pairing** on one of your instances. The device is listed under **Waiting for approval**.
-2. Compare the key shown there with the key on the device. The name is no proof, since a device picks its own.
-3. Click **Approve** or **Refuse**. One decision counts for the whole group.
+2. Compare the key shown there with the one the device shows for itself. On a phone it is in the app under **Settings > Pairing**, in a browser on the extension's settings page. The name is no proof, since a device picks its own.
+3. If the two keys match, click **Approve**, otherwise **Refuse**. One decision counts for the whole group.
 
-After you removed an instance, new instances wait for approval too.
+After you removed an instance, new instances wait for approval too. They show their key under **Settings > Pairing**.
 
-| | An approved phone, browser or instance |
+| | An approved phone or browser |
 |---|---|
 | Can | see and control downloads, the queue and subscriptions, add links, answer captchas |
 | Can only on a phone | delete downloaded files, after a question. **Open** on the card of another instance shows its whole interface, settings and accounts included, once you sign in there with the password of that instance |
@@ -41,9 +41,14 @@ After you removed an instance, new instances wait for approval too.
 
 On a phone, **Open** is refused by an instance without a password or with **Require sign-in** off.
 
-An approved instance can do more than the table says. Whoever clicks **Open** there for another instance can also see and change the settings of that one in the window. Only the sign-in, the fortress, pairing, the relay, backups, restarts and updates stay closed there. Approve only what you trust that far.
+An approved instance can do more than a phone or browser. Whoever clicks **Open** there for another instance can also see and change the settings of that one in the window. Only the sign-in, pairing, the relay, backups, restarts, updates and the [fortress](mcp.md#fortress), the link with your other apps, stay closed there. Approve only what you trust that far.
 
-If the phone app shows one of your instances as **Waiting for approval**, your instances disagree about who belongs to the group. Compare the key on the card with the one that instance shows for itself in its web interface, under **Settings > Pairing**. If the keys match, tap the card, open the **Collector** tab, tap the plus button and choose **Make default**. This also approves the instance on this phone. If they differ, choose **Remove** there. In the browser extension, choose that instance in the popup.
+If the phone app shows one of your instances as **Waiting for approval**, your instances disagree about who belongs to the group. Compare the key on the card with the one that instance shows for itself in its web interface, under **Settings > Pairing**. Then tap the card, open the **Collector** tab and tap the plus button. In that menu, choose:
+
+- **Make default** if the keys match. The app then opens this instance first, and it is approved on this phone.
+- **Remove** if they differ.
+
+In the browser extension, choose that instance in the popup.
 
 **Remove** takes a device out on every instance. With the words it can only come back as a new device that waits for approval.
 
@@ -62,7 +67,7 @@ This search does not get through Docker's default bridge network. Such a contain
 
 You can also paste the words and tap **Connect**. If your group runs its own relay, scan the code or use **Copy** on the instance, because both bring the relay's address along.
 
-At home, a file you play or save comes straight from the instance, and the instance needs no open port for it. Everything else on the phone goes through a relay, so [captcha answers](captchas.md) and [shared links](browser-tools.md#share) work from anywhere.
+The app talks to your instances through a [relay](#relay), a server that passes messages on, even at home. That way [captcha answers](captchas.md) and [shared links](browser-tools.md#share) arrive from anywhere. Only a file you play or save at home comes straight from the instance. You need no open port for it.
 
 ## The browser extension {#extension}
 
@@ -94,7 +99,7 @@ If the card says **No connection**, check that the instance may open HTTPS conne
 
 Your relay is a small container, [ParleyPort](https://github.com/junkerderprovinz/parleyport), on a machine all your devices can reach. It has no data limit unless you set one.
 
-With a domain, it fetches and renews its own certificate. Open port 443 for TCP and UDP:
+With a domain, it fetches and renews its own certificate. Open port 443 for TCP and UDP. In the command, replace `relay.example.com` with your domain and `/path/to/parleyport` with a folder on this machine that will hold the certificate:
 
 ```sh
 docker run -d --name parleyport --restart unless-stopped \
@@ -104,7 +109,7 @@ docker run -d --name parleyport --restart unless-stopped \
   junkerderprovinz/parleyport:latest
 ```
 
-Behind a reverse proxy, it listens on port 8760:
+Behind a reverse proxy, it listens on port 8760. Put in your domain here too:
 
 ```sh
 docker run -d --name parleyport --restart unless-stopped \

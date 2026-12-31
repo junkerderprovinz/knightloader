@@ -21,7 +21,7 @@ Beide findest du unter **Einstellungen > Regeln & Kategorien**. Sie greifen, sob
 | Mehrere Bedingungen | Alle müssen zutreffen. Für ein Entweder-oder legst du zwei Regeln an. |
 | Keine Bedingung | Die Regel passt auf jeden Link. |
 | Mehrere Regeln passen | Alle gelten. Setzen zwei dasselbe, gewinnt die untere. |
-| **Bei der ersten passenden Regel aufhören** | Nur die erste passende Regel gilt. |
+| **Bei der ersten passenden Regel aufhören** | Nur die erste passende Regel gilt. Der Schalter steht oben in der Karte **Regelsatz** und gilt für alle Regeln der Liste darunter. |
 | Groß- und Kleinschreibung | Spielt keine Rolle, außer bei **passt auf Muster**. Setz `(?i)` vor ein Muster, damit sie auch dort egal ist. |
 | Name oder Größe noch unbekannt | Manche Hoster nennen sie erst später. Der Packagizer geht den Link dann noch einmal durch, und was du selbst geändert hast, bleibt. |
 | **Dateityp** mit **passt auf Muster** | Bietet fertige Listen wie **Video**, **Archive** oder **Untertitel** an. |
@@ -48,7 +48,7 @@ Klick neben einem Feld auf **Variable einfügen**, um einen Teil des Links in ei
 
 Abgelehnte Links werden nicht gelöscht. Du findest sie im Linksammler und kannst sie [zurückholen](link-collector.md#rejected).
 
-Soll etwas durchkommen, das eine spätere Regel ablehnen würde, setz eine Regel mit **Link annehmen** darüber. Schalte dann **Bei der ersten passenden Regel aufhören** ein.
+Soll etwas durchkommen, das eine spätere Regel ablehnen würde, setz eine Regel mit **Link annehmen** darüber. Schalte dann oben in der Karte **Regelsatz** den Schalter **Bei der ersten passenden Regel aufhören** ein.
 
 ## Eine Regel testen {#test}
 
@@ -66,12 +66,14 @@ Dabei wird nichts heruntergeladen oder gespeichert. Mit **Beispiel hinzufügen**
 |---|---|---|
 | Jede Serie in ihrem eigenen Ordner | **Dateiname** passt auf Muster `(?i)^(.+?)[. ]S(\d+)E\d+` | **Download-Ordner** `/media/tv/<match:filename:1>/Season <match:filename:2>` |
 | Musik in der Kategorie Musik | **Dateityp** passt auf Muster, Liste **Audio** | **Kategorie** Musik |
-| Kleine Dateien zuerst | **Dateigröße** liegt zwischen, höchstens `100 MB` | **Priorität** `1` |
+| Kleine Dateien zuerst | **Dateigröße** liegt zwischen, **Mindestens** leer, **Höchstens** `100 MB` | **Priorität** **Hoch** |
 | Alles von einem Hoster in seinem eigenen Ordner | **Hoster** ist `files.example` | **Download-Ordner** `/downloads/<hoster>/<packagename>` |
-| Reparaturdateien nur bei Bedarf | **Dateiname** enthält `.par2` | **Link aktiviert** Aus |
-| Keine Samples | **Dateiname** enthält `sample`, und **Dateigröße** liegt zwischen, höchstens `100 MB` | Filter: **Link ablehnen** |
+| Reparaturdateien erst laden, wenn du sie selbst aktivierst | **Dateiname** enthält `.par2` | **Link aktiviert** Aus |
+| Keine Samples | **Dateiname** enthält `sample`, und **Dateigröße** liegt zwischen, **Mindestens** leer, **Höchstens** `100 MB` | Filter: **Link ablehnen** |
 | Keine Programme | **Dateityp** passt auf Muster, Liste **Programme und Pakete** | Filter: **Link ablehnen** |
 
-Mit der ersten Regel landet `Example.Show.S01E02.mkv` in `/media/tv/Example.Show/Season 01`.
+Ein Muster beschreibt, wie ein Name aufgebaut ist. Das erste erkennt Serienfolgen und merkt sich in den runden Klammern den Namen der Serie und die Nummer der Staffel. So landet `Example.Show.S01E02.mkv` in `/media/tv/Example.Show/Season 01`.
+
+Ersetz `/media/tv` und `/downloads` durch Ordner, die dein KnightLoader erreicht, im Container zum Beispiel `/data/downloads/tv`.
 
 **Exportieren** unter der Liste speichert deine Regeln als Datei, **Importieren** lädt sie wieder. Ein Import ersetzt die ganze Liste.

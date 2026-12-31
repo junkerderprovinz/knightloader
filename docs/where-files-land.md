@@ -5,7 +5,7 @@ You choose one download folder. Templates and categories sort what arrives into 
 ## Choose the download folder {#folder}
 
 1. Open **Settings > Downloads**.
-2. Enter a full path under **Download folder**, such as `/downloads`, or browse to it. In a container, use the path inside the container.
+2. Enter a full path under **Download folder**, such as `/downloads`, or browse to it. In a container, use only folders you [mapped with `-v`](installing.md#as-a-container), and enter the path after the colon. The same goes for the folders of categories.
 3. Switch on **Put each package in its own subfolder** if you want one folder per package.
 
 ![The card Location with the download folder, the switch for package folders and the working folder.](assets/screenshots/where-files-land-folder.png)
@@ -17,13 +17,13 @@ If several places name a folder, the first one in this list wins:
 3. The [category](#categories)
 4. The download folder
 
-Set a **Working folder** if another program watches the download folder, such as a media library or the Unraid mover. Downloads then arrive there and move over once they are complete.
+Set a **Working folder** if another program watches the download folder, such as a media library or the Unraid mover. A download then stays in the working folder until it is complete. After that KnightLoader moves it to its final folder.
 
 KnightLoader refuses folders inside its own data folder, `/data` in the container. The one exception is `/data/downloads`, which it uses while no download folder is set.
 
 ## Name folders with a template {#templates}
 
-Write variables into the folder. These are the results for the package `Holiday 2026` from `files.example`, added on 27 December 2026:
+Variables are placeholders such as `<packagename>` that KnightLoader replaces with the real name. Write them into the field **Download folder**, or into the folder of a category, a subscription or a single link. These are the results for the package `Holiday 2026` from `files.example`, added on 27 December 2026:
 
 | Template | Result |
 |---|---|
@@ -72,7 +72,7 @@ Put passwords you need often under **Archive passwords**, one per line. For a si
 
 ## Check files for damage {#checksums}
 
-KnightLoader compares a finished file with the `.sfv`, `.md5` or `.sha` file that came with it, or with a CRC in its name. The download then says **Checksum verified** or **Checksum does not match**. Without a checksum it says nothing.
+A checksum is a short string of characters that tells KnightLoader whether a file arrived undamaged. It is in an `.sfv`, `.md5` or `.sha` file that came with the download, or in the file name, as in `film [1A2B3C4D].mkv`. The finished download then says **Checksum verified** or **Checksum does not match**. Without a checksum it says nothing.
 
 This is on from the start. The switch is **Checksum verification** under **Settings > Downloads**.
 
@@ -90,7 +90,7 @@ Choose under **Settings > Downloads**, in **If the file is already there**:
 !!! warning
     **Overwrite** deletes the old file for good.
 
-Videos that yt-dlp fetches follow only **Skip** and **Ask**.
+Videos from YouTube and many other sites are fetched by the program yt-dlp. For them, **Keep both** and **Overwrite** work only if you use a [working folder](#folder). Without one, the file on the disk stays and the video is not downloaded again.
 
 ## Rename a file or package {#rename}
 
@@ -102,7 +102,7 @@ Right-click it and choose **Rename**, or press **F2**. If the folder is named af
 | A package that is being unpacked or moved | Wait until it is done. |
 | A folder with a file open in another program | Close the file first. |
 
-A torrent that is seeding keeps seeding, but its seeding target starts again.
+You can rename a package with a torrent that is [seeding](torrents.md#seeding), which means uploading finished files to others. The torrent goes on seeding, and what it has already uploaded still counts.
 
 ## Refresh your media library {#media-library}
 
@@ -116,7 +116,7 @@ KnightLoader can call your media server once a package is complete and in its fo
     | **Address** | `http://192.168.1.20:8096/Library/Refresh` | `http://192.168.1.20:32400/library/sections/all/refresh` |
     | **Method** | POST | GET |
     | **Header name** | `X-Emby-Token` | `X-Plex-Token` |
-    | **Header value** | Your API key | Your token |
+    | **Header value** | An API key from the Jellyfin dashboard, under **API Keys** | Your X-Plex-Token. The [Plex help](https://support.plex.tv/articles/204059436-finding-an-authentication-token-x-plex-token/) shows where to find it. |
 
 3. Click **Save address**, then **Send a test call**.
 4. Open **Settings > Rules & categories** and pick the address under **Media library call** in each category that should use it.

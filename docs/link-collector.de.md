@@ -5,13 +5,14 @@ Jeder Link, den du hinzufügst, wartet zuerst hier. KnightLoader sieht nach, wie
 ## Deine Links prüfen {#check}
 
 1. Öffne den **Linksammler**, füg deine Links in das Feld ein, einen pro Zeile, und klick auf **Links hinzufügen**. Die anderen Wege stehen unter [Links hinzufügen](getting-links-in.md).
-2. Sieh zu, wie sich die Spalte **Status** füllt. Kann nichts einen Link herunterladen, bleibt er mit dem Grund in der Liste.
+2. Sieh zu, wie sich die Spalte **Status** füllt. Einen Link, den KnightLoader nicht herunterladen kann, lässt es mit dem Grund in der Liste stehen.
 3. Willst du nur bestimmte Zustände sehen, öffne den Filterpfeil im Spaltenkopf **Status** und wähl **Online**, **Offline** oder **Nicht prüfbar**.
-4. Willst du alle Links einer Seite entfernen, klick auf den kleinen Pfeil neben dem Spaltentitel **Hoster**. Es öffnet sich ein Fenster mit allen Seiten aus deiner Liste. Am Ende der Zeile klickst du auf **Die Links von … auswählen**, dann mit der rechten Maustaste auf einen markierten Link und auf **Entfernen**. Willst du nur die Links einer Seite sehen, klick im Fenster auf ihren Namen. **Zurücksetzen** im selben Fenster zeigt wieder alle Links.
+4. Willst du alle Links einer Seite entfernen, klick auf den kleinen Pfeil neben dem Spaltentitel **Hoster**. Ein Fenster zeigt alle Seiten aus deiner Liste. Klick darin auf das kleine Symbol am rechten Ende der Zeile dieser Seite. Fährst du mit der Maus darüber, steht dort **Die Links von … auswählen**. Klick danach in der Liste mit der rechten Maustaste auf einen der markierten Links und wähl **Entfernen**.
+5. Willst du nur die Links einer Seite sehen, klick im selben Fenster auf ihren Namen. **Zurücksetzen** zeigt wieder alle.
 
 ![Der Linksammler mit dem Feld für neue Links, zwei Paketen und dem Knopf „Alle starten“.](assets/screenshots/link-collector-list.png)
 
-Mit einem Rechtsklick auf einen Link und **Erneut prüfen** fragst du noch einmal nach. **Alle prüfen** im Menü der leeren Fläche unter der Liste macht das für jeden Link. Mit **Aufräumen > Offline entfernen** im selben Menü wirfst du die toten hinaus.
+Mit einem Rechtsklick auf einen Link und **Erneut prüfen** fragst du noch einmal nach. Für alle Links klickst du mit der rechten Maustaste auf die leere Fläche unter der Liste und wählst **Alle prüfen**. **Aufräumen > Offline entfernen** im selben Menü wirft die toten hinaus.
 
 ## Ordner oder Paket ändern {#change}
 
@@ -53,15 +54,15 @@ Aus einem Video-Link werden bis zu fünf Zeilen: Video, Ton, Vorschaubild, Unter
 
 1. Warte, bis in der Spalte **Variante** die Qualitäten stehen.
 2. Wähl in der Videozeile ein Format und eine Qualität, zum Beispiel **MP4 (H.264)** und **1080p**.
-3. Wähl in der Tonzeile ein Format und eine Bitrate. Die Formate unter **Umwandeln in** bietet die Seite nicht an, dafür wandelt KnightLoader den Ton um.
+3. Wähl in der Tonzeile ein Format und eine Bitrate. Die Formate unter **Umwandeln in** gibt es auf der Videoseite nicht. KnightLoader lädt dann den Ton und wandelt ihn um.
 
 ![Ein Video im Linksammler mit seinen Zeilen und den Menüs für Format und Qualität in der Spalte „Variante“.](assets/screenshots/link-collector-quality.png)
 
-Soll die Auswahl für alle Links einer Seite gelten, klick auf das Zahnrad am Paket. Es öffnet die **Variantenvorgaben** für diese Seite.
+Willst du das nicht bei jedem Link wiederholen, klick auf das Zahnrad am Paket. Unter **Variantenvorgaben** stellst du dort Zeilen, Format und Qualität für diese Seite ein. Format und Qualität gelten für neue Links, die Auswahl der Zeilen auch für die, die schon in der Liste stehen.
 
 ## Doppelte Links und Mirrors {#duplicates}
 
-Denselben Link ein zweites Mal lehnt KnightLoader immer ab und sagt es dir. Ein anderer Link zur selben Datei ist ein Mirror. Was mit Mirrors passiert, bestimmt die Karte **Kopien derselben Datei** unter **Einstellungen > Linksammler**:
+Solange ein Link wartet oder lädt, nimmt KnightLoader ihn kein zweites Mal an und sagt es dir. Ist er fertig oder gescheitert, kannst du ihn wieder hinzufügen. Ein anderer Link zur selben Datei ist ein Mirror. Was mit Mirrors passiert, bestimmt die Karte **Kopien derselben Datei** unter **Einstellungen > Linksammler**:
 
 | Einstellung | Was sie macht |
 |---|---|
@@ -74,7 +75,7 @@ Reservekopien können auch [einen Download beschleunigen](downloads.md#sources).
 
 ## Einen abgelehnten Link zurückholen {#rejected}
 
-Ein Link wird abgelehnt, wenn der [Linkfilter](rules.md#filter) oder die Liste der gesperrten Tracker ihn aussortiert oder wenn du ihn schon heruntergeladen hast. Verloren ist er nicht: Ein Hinweis über der Liste zeigt jeden davon mit seinem Grund.
+Ein Link wird abgelehnt, wenn der [Linkfilter](rules.md#filter) ihn aussortiert oder wenn du ihn schon heruntergeladen hast und **Schon heruntergeladene Links ablehnen** an ist. Bei Torrents gibt es noch einen Grund: Ihr Tracker, also der Server, der die Teilnehmer zusammenbringt, steht auf deiner [Liste der gesperrten Tracker](torrents.md#trackers). Verloren ist der Link nicht: Ein Hinweis über der Liste zeigt jeden davon mit seinem Grund.
 
 ![Der Hinweis auf abgelehnte Links, jeder mit seinem Grund und einem Knopf zum Wiederherstellen.](assets/screenshots/link-collector-rejected.png)
 

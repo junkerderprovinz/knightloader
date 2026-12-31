@@ -4,11 +4,11 @@ Manche Hoster verlangen vor einem Free-Download oder einer Anmeldung ein Captcha
 
 ## Ein Captcha beantworten {#answer}
 
-In der Weboberfläche öffnet sich ein Fenster, und die Handy-App zeigt dasselbe Captcha. Tipp den Text ab, klick auf die Punkte oder lös die Prüfung. Die erste Antwort zählt. Ist die App geschlossen, [benachrichtigt sie dich](connecting.md) über ein neues Captcha.
+In der Weboberfläche öffnet sich ein Fenster, und die Handy-App zeigt dasselbe Captcha. Tipp den Text ab, klick auf die Punkte oder lös die Prüfung. Antwortest du an einem Gerät, ist das Captcha auch auf den anderen erledigt. Ist die App geschlossen, [benachrichtigt sie dich](connecting.md) über ein neues Captcha.
 
 ![Das Captcha-Fenster mit einem Bild und dem Feld für die Antwort.](assets/screenshots/captchas-window.png)
 
-Ein Cloudflare Turnstile erscheint nur in der Handy-App. Ohne die App brauchst du dafür ein Captcha-Konto.
+Ein Turnstile, das Captcha von Cloudflare, kannst du nur in der Handy-App lösen. Am Computer öffnet sich trotzdem ein Fenster, es schickt dich aber zur App. Ohne die App brauchst du dafür ein Captcha-Konto.
 
 Lädt eine Prüfung nicht, steht vielleicht ein Werbeblocker oder Netzwerkfilter im Weg. **Aktualisieren** versucht es noch einmal, **Abbrechen** überspringt das Captcha.
 
@@ -24,7 +24,7 @@ Lädt eine Prüfung nicht, steht vielleicht ein Werbeblocker oder Netzwerkfilter
 | DeathByCaptcha | Ja | Nein | Ja | Ja | Nein | Nein | Ja |
 | Solvecha | Ja | Nein | Nein | Nein | Nein | Nein | Nein |
 
-Was ein Hoster verlangt, steht in den [Hinweisen zu Hostern](hoster-notes.md).
+Was ein Hoster verlangt, steht in den [Hinweisen zu Hostern](hoster-notes.md). Bei „reCAPTCHA“ gilt hier die Spalte v2, nur bei Mixdrop v3. Steht dort nur „Captcha“, kann es jede Art sein.
 
 ## Captcha-Konten hinzufügen und sortieren {#order}
 
@@ -33,7 +33,7 @@ Was ein Hoster verlangt, steht in den [Hinweisen zu Hostern](hoster-notes.md).
 3. Klick auf **Speichern**. KnightLoader prüft das Konto vorher.
 4. Hast du mehrere Konten, zieh sie unter **Prioritätsreihenfolge Captchas** in die gewünschte Reihenfolge.
 
-Das erste Konto, das ein Captcha lösen kann, bekommt es. Lehnt es ab, ist das nächste dran. Nimmt es an und schickt keine Antwort, wird kein weiteres gefragt, weil das erste vielleicht trotzdem Geld dafür nimmt. Selbst antworten kannst du weiterhin.
+Das erste Konto, das ein Captcha lösen kann, bekommt es. Lehnt es ab, ist das nächste dran. Hat ein Konto das Captcha angenommen und schickt dann keine Antwort, fragt KnightLoader kein weiteres, damit du nicht doppelt zahlst. Selbst antworten kannst du weiterhin.
 
 ## Nur zahlen, wenn niemand zuschaut {#nobody-watching}
 

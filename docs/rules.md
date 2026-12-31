@@ -21,7 +21,7 @@ Both are under **Settings > Rules & categories** and work on links as they are a
 | Several conditions | All of them have to be true. For an either/or, make two rules. |
 | No condition | The rule fits every link. |
 | Several rules fit | All of them apply. If two set the same thing, the lower one wins. |
-| **Stop at the first matching rule** | Only the first rule that fits applies. |
+| **Stop at the first matching rule** | Only the first rule that fits applies. The switch is at the top in the **Rule set** card and covers every rule in the list below. |
 | Upper and lower case | Ignored, except by **matches pattern**. Put `(?i)` in front of a pattern to ignore it there too. |
 | Name or size not known yet | Some hosters tell them only later. The Packagizer then goes over the link again, and what you changed yourself stays. |
 | **File type** with **matches pattern** | Offers ready lists such as **Video**, **Archives** or **Subtitles**. |
@@ -48,7 +48,7 @@ Click **Insert a variable** beside a box to put a part of the link into a folder
 
 Refused links are not deleted. You find them in the link collector and can [bring them back](link-collector.md#rejected).
 
-To let something through that a later rule would refuse, put a rule with **Accept the link** above it. Then switch on **Stop at the first matching rule**.
+To let something through that a later rule would refuse, put a rule with **Accept the link** above it. Then switch on **Stop at the first matching rule** at the top, in the **Rule set** card.
 
 ## Test a rule {#test}
 
@@ -66,12 +66,14 @@ Nothing is downloaded or saved. **Add a sample** tries several links at once.
 |---|---|---|
 | Each series in its own folder | **File name** matches pattern `(?i)^(.+?)[. ]S(\d+)E\d+` | **Download folder** `/media/tv/<match:filename:1>/Season <match:filename:2>` |
 | Music in the category Music | **File type** matches pattern, list **Audio** | **Category** Music |
-| Small files first | **File size** is between, at most `100 MB` | **Priority** `1` |
+| Small files first | **File size** is between, **At least** empty, **At most** `100 MB` | **Priority** **High** |
 | Everything from one hoster in its own folder | **Hoster** is `files.example` | **Download folder** `/downloads/<hoster>/<packagename>` |
-| Repair files only when needed | **File name** contains `.par2` | **Link enabled** Off |
-| No samples | **File name** contains `sample`, and **File size** is between, at most `100 MB` | Filter: **Reject the link** |
+| Repair files only once you enable them yourself | **File name** contains `.par2` | **Link enabled** Off |
+| No samples | **File name** contains `sample`, and **File size** is between, **At least** empty, **At most** `100 MB` | Filter: **Reject the link** |
 | No programs | **File type** matches pattern, list **Programs and packages** | Filter: **Reject the link** |
 
-The first one puts `Example.Show.S01E02.mkv` into `/media/tv/Example.Show/Season 01`.
+A pattern describes how a name is built. The first one recognizes episodes of a series and keeps the name of the series and the number of the season in its round brackets. That puts `Example.Show.S01E02.mkv` into `/media/tv/Example.Show/Season 01`.
+
+Replace `/media/tv` and `/downloads` with folders your KnightLoader can reach, in a container for example `/data/downloads/tv`.
 
 **Import** and **Export** under the list save your rules as a file and load them again. An import replaces the whole list.

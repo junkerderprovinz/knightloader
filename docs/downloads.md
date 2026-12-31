@@ -1,6 +1,6 @@
 # Downloads
 
-Everything you started is here, in the order it runs. You decide what goes first, how fast it goes and when it stops.
+Everything you started is here. You decide what goes first, how fast it goes and when it stops.
 
 ![The download list with running, waiting and finished packages, and Play, Pause and Stop in the bar at the top.](assets/screenshots/downloads-list.png)
 
@@ -21,16 +21,18 @@ The search takes several words and leaves out a word with a minus in front:
 holiday -sample >500mb older:7d
 ```
 
+This finds everything with "holiday" and without "sample" that is larger than 500 MB and has been in the list for more than seven days.
+
 Finished packages and torrents move to cards of their own below the list. They leave the list after 30 days, and their files stay. You change both under **Settings > Downloads**.
 
 ## Change the order {#order}
 
-Priority comes first, and within one priority the order of the list counts. Sorting by a column changes only what you see. **Queue order** in the sort menu brings the real order back.
+Priority comes first, and within one priority the place in the queue counts. The list starts out sorted by name, and any sorting changes only what you see. To see what runs next, right-click the empty space under the list and choose **Sort > Queue order**. If the page also shows the cards **Finished** or **Torrents**, the way is **Sort > Download list > Queue order**.
 
-- **Drag** a link or a package up or down. Dropped among links with another priority, it takes that priority.
+- **Drag** a link or a package up or down in this view. Dropped among links with another priority, it takes that priority.
 - Right-click and choose **Priority**, from **Highest** to **Lowest**.
 - Right-click and choose **Move > Move to top**.
-- Right-click and choose **Start now** to skip the queue and its limits. Up to three downloads run this way at once.
+- Right-click and choose **Start now** to skip the queue and its limits. Up to three downloads run this way, on top of those your limit allows.
 
 ## Pause and stop {#pause}
 
@@ -43,7 +45,7 @@ Priority comes first, and within one priority the order of the list counts. Sort
 | Right-click a download | **Stop after this one** | The queue stops once this download is finished. |
 | Right-click the empty space | **Pause all**, **Resume all** | Every download waits or goes on. |
 
-When KnightLoader restarts, the queue waits until you press **Play**. **After a restart** under **Settings > Downloads** can start it by itself. Downloads that were running then begin from zero.
+When KnightLoader restarts, the queue waits until you press **Play**. **After a restart** under **Settings > Downloads** can start it by itself. Either way, a download carries on where it was. If the server does not allow that, it begins from zero.
 
 To pause by the clock, use the [timetable](automation.md#timetable).
 
@@ -58,7 +60,7 @@ The limits are under **Settings > Downloads**. The **Quick settings** button in 
 | **Connections per download** | 0, automatic | Connections for one file |
 | **Speed limit** | 0, no limit | The speed of everything together |
 | **Volume cap** | 0, no cap | How much you download in a month. **When the cap is reached** decides whether downloads stop, slow down or go on. |
-| **Headroom per download** | 0.5 GB | Starts nothing that would leave less free space than this |
+| **Headroom per download** | 0.5 GB | The space on the disk. This much has to be free after a download, or it does not start. |
 
 For a hoster that needs other numbers, add a row under **Settings > Network**, in the card **Per-host exceptions**.
 
@@ -71,9 +73,9 @@ KnightLoader fetches the part you are watching first. If you jump ahead, playbac
 
 | Good to know | |
 |---|---|
-| No **Play** in the menu | The file is no video or song, the download is not running, or the list shows another instance. |
+| No **Play** in the menu | The file is no video or song, the download is not running, or the list shows another instance, which is another KnightLoader you are [connected](connecting.md) to. |
 | Torrent with several files | The largest video or song plays. |
-| Phone away from home | The file comes through the relay instead of straight from your instance. |
+| Phone away from home | The file comes through a go-between server, the [relay](connecting.md#relay), instead of straight from your instance. |
 
 ## Load one file from several sources {#sources}
 
@@ -98,7 +100,7 @@ KnightLoader tries a failed download up to three more times. It waits 15 seconds
 | The empty space | **Reset failed** | Every failed download starts over. |
 | The empty space | **Reset by cause** | Only those with the same reason start over. |
 
-The **Status** column names the reason. [Troubleshooting](troubleshooting.md) says what helps.
+The reason stands below the name of the download. [Troubleshooting](troubleshooting.md) says what helps.
 
 A download stuck at 0 B/s can be marked in the list and gets new connections. Switch on **Mark downloads that stop moving** under **Settings > Downloads**.
 
@@ -110,7 +112,7 @@ A download stuck at 0 B/s can be marked in the list and gets new connections. Sw
     | Choice | Deleted | Stays |
     |---|---|---|
     | **Only the link** | The row in the list | All files |
-    | **Link and unpacked archives** | Archives that were unpacked without an error, all parts | The unpacked files, and downloads that were never unpacked |
+    | **Link and unpacked archives** | Archive files such as `.rar` and `.zip` with all their parts, if they were unpacked without an error | Everything that was unpacked from them, and downloads that were never unpacked |
     | **Link and all files** | The downloaded files and what was unpacked from them | Files that were in the folder before |
 
 3. Click **Remove**. Your choice is offered again next time.

@@ -12,7 +12,7 @@ With the MCP server, an AI assistant such as Claude Code, Claude Desktop, Cursor
 
 ![The MCP server card on the Integrations page with two connected clients.](assets/screenshots/mcp-card.png)
 
-Each client has its own token, and only such a token opens the MCP server. A token from **Settings > Security** does not. **Remove** locks a client out at once. Setting a first password or resetting a forgotten one removes all clients, so add them again afterwards.
+Each client has its own token, and only such a token opens the MCP server. A token from **Settings > Security** does not. **Remove** locks a client out at once. All clients are removed when you set a password for the first time or reset a forgotten one. Add them again afterwards.
 
 !!! warning
     What an assistant reads goes to the AI provider behind it. That includes the names of your downloads, but never the passwords and credentials a link can hold.
@@ -32,7 +32,7 @@ Each client has its own token, and only such a token opens the MCP server. A tok
 | `pause_downloads` | Pauses downloads | control |
 | `resume_downloads` | Resumes paused downloads | control |
 | `remove_downloads` | Removes entries from the list, the files stay on disk | control |
-| `set_queue` | Runs or halts the queue and switches quiet mode | control |
+| `set_queue` | Runs or halts the queue and switches [quiet mode](automation.md#quiet-mode), which downloads more slowly, on or off | control |
 | `stop_all` | Stops every transfer now and halts the queue | control |
 
 An assistant cannot change settings, accounts, passwords, tokens or speed limits. It cannot delete downloaded files or add `.nzb` files either.
@@ -47,13 +47,13 @@ A fortress joins the apps of your household, such as KnightLoader and BombVault.
 | `fortress_status` | Shows how each app is doing and what needs you | any |
 | `fortress_log` | Shows the latest log entries of the other apps | any |
 
-Tools of the other apps appear with the app's name in front, such as `bombvault_start_backup`. Only a client with the **control** right can call them, and the other app checks each call against its own limits. When several devices run that app, the call has to name one.
+Tools of the other apps appear with the app's name in front, such as `bombvault_start_backup`. Only a client with the rights **Read, add and control** can call them, and the other app checks each call against its own limits. When several devices run that app, tell the assistant which one you mean.
 
-The other way round, the other apps may use `add_links`, `start_collector`, `pause_downloads`, `resume_downloads` and `set_queue` here. To forbid it, switch off **Use its tools for assistants** for that app in the fortress permissions under **Settings > Pairing**.
+The other way round, the other apps may use `add_links`, `start_collector`, `pause_downloads`, `resume_downloads` and `set_queue` here. To forbid it for an app, open **Settings > Pairing** and find **Use the tools for AI assistants** on the **Permissions** card. Switch off the row that says, for example, "Lets BombVault do this in KnightLoader".
 
 ## Clients in the cloud {#cloud}
 
-Grok and Le Chat call KnightLoader from the internet. For them, KnightLoader needs an https address with a trusted certificate, for example behind a reverse proxy. If the proxy asks for a login, let `/mcp` through without one. KnightLoader checks the token there itself.
+Grok and Le Chat call KnightLoader from the internet. For them, KnightLoader needs an https address with a trusted certificate, for example behind a reverse proxy. If the proxy asks for a login, exempt the address `/mcp` from it. KnightLoader checks the token there itself.
 
 ChatGPT and Claude on claude.ai do not work, because they need a sign-in through OAuth, which KnightLoader does not offer.
 

@@ -1,6 +1,6 @@
 # Downloads
 
-Hier steht alles, was du gestartet hast, in der Reihenfolge, in der es läuft. Du bestimmst, was zuerst drankommt, wie schnell es geht und wann Schluss ist.
+Hier steht alles, was du gestartet hast. Du bestimmst, was zuerst drankommt, wie schnell es geht und wann Schluss ist.
 
 ![Die Downloadliste mit laufenden, wartenden und fertigen Paketen, oben in der Leiste Wiedergabe, Pause und Stopp.](assets/screenshots/downloads-list.png)
 
@@ -21,16 +21,18 @@ Die Suche nimmt mehrere Wörter und lässt weg, was ein Minus davor hat:
 holiday -sample >500mb older:7d
 ```
 
+Das findet alles mit „holiday“ und ohne „sample“, das größer als 500 MB ist und seit mehr als sieben Tagen in der Liste steht.
+
 Fertige Pakete und Torrents wandern in eigene Karten unter der Liste. Nach 30 Tagen verschwinden sie von dort, die Dateien bleiben. Beides änderst du unter **Einstellungen > Downloads**.
 
 ## Die Reihenfolge ändern {#order}
 
-Zuerst zählt die Priorität, bei gleicher Priorität die Reihenfolge der Liste. Wenn du nach einer Spalte sortierst, ändert das nur deine Ansicht. Die echte Reihenfolge bringt **Reihenfolge der Warteschlange** im Sortiermenü zurück.
+Zuerst zählt die Priorität, bei gleicher Priorität der Platz in der Warteschlange. Die Liste ist anfangs nach Namen sortiert, und jede Sortierung ändert nur deine Ansicht. Willst du sehen, was als Nächstes drankommt, klick mit der rechten Maustaste auf die leere Fläche unter der Liste und wähl **Sortieren > Reihenfolge der Warteschlange**. Zeigt die Seite auch die Karten **Fertig** oder **Torrents**, heißt der Weg **Sortieren > Downloadliste > Reihenfolge der Warteschlange**.
 
-- **Zieh** einen Link oder ein Paket nach oben oder unten. Legst du ihn zwischen Links mit anderer Priorität ab, übernimmt er sie.
+- **Zieh** in dieser Ansicht einen Link oder ein Paket nach oben oder unten. Legst du ihn zwischen Links mit anderer Priorität ab, übernimmt er sie.
 - Klick mit der rechten Maustaste und wähl eine **Priorität** von **Höchste** bis **Niedrigste**.
 - Klick mit der rechten Maustaste und wähl **Verschieben > Nach ganz oben**.
-- Klick mit der rechten Maustaste und wähl **Jetzt starten**, um die Warteschlange und ihre Limits zu überspringen. Bis zu drei Downloads laufen so gleichzeitig.
+- Klick mit der rechten Maustaste und wähl **Jetzt starten**, um die Warteschlange und ihre Limits zu überspringen. So laufen bis zu drei Downloads zusätzlich zu denen, die dein Limit erlaubt.
 
 ## Pausieren und stoppen {#pause}
 
@@ -43,7 +45,7 @@ Zuerst zählt die Priorität, bei gleicher Priorität die Reihenfolge der Liste.
 | Rechtsklick auf einen Download | **Danach stoppen** | Die Warteschlange hält an, sobald dieser Download fertig ist. |
 | Rechtsklick auf die leere Fläche | **Alle pausieren**, **Alle fortsetzen** | Alle Downloads warten oder laufen weiter. |
 
-Startet KnightLoader neu, wartet die Warteschlange, bis du auf **Wiedergabe** drückst. Mit **Nach einem Neustart** unter **Einstellungen > Downloads** läuft sie auf Wunsch von selbst los. Downloads, die gerade liefen, fangen dann bei null an.
+Startet KnightLoader neu, wartet die Warteschlange, bis du auf **Wiedergabe** drückst. Mit **Nach einem Neustart** unter **Einstellungen > Downloads** läuft sie auf Wunsch von selbst los. In beiden Fällen macht ein Download dort weiter, wo er war. Lässt der Server das nicht zu, fängt er bei null an.
 
 Nach der Uhr pausierst du mit dem [Zeitplan](automation.md#timetable).
 
@@ -58,7 +60,7 @@ Die Limits stehen unter **Einstellungen > Downloads**. Die gängigen findest du 
 | **Verbindungen pro Download** | 0, automatisch | Verbindungen für eine Datei |
 | **Tempolimit** | 0, kein Limit | Die Geschwindigkeit von allem zusammen |
 | **Volumendeckel** | 0, kein Deckel | Wie viel du in einem Monat herunterlädst. **Wenn der Deckel erreicht ist** bestimmt, ob Downloads anhalten, langsamer werden oder weiterlaufen. |
-| **Reserve pro Download** | 0,5 GB | Startet nichts, wenn danach weniger Platz frei wäre |
+| **Reserve pro Download** | 0,5 GB | Den Platz auf der Platte. So viel muss nach einem Download noch frei sein, sonst startet er nicht. |
 
 Braucht ein Hoster andere Werte, leg unter **Einstellungen > Netzwerk** auf der Karte **Ausnahmen pro Hoster** eine Zeile für ihn an.
 
@@ -71,9 +73,9 @@ KnightLoader holt zuerst den Teil, den du gerade ansiehst. Springst du nach vorn
 
 | Gut zu wissen | |
 |---|---|
-| Im Menü fehlt **Abspielen** | Die Datei ist weder Video noch Lied, der Download läuft nicht, oder die Liste zeigt eine andere Instanz. |
+| Im Menü fehlt **Abspielen** | Die Datei ist weder Video noch Lied, der Download läuft nicht, oder die Liste zeigt eine andere Instanz, also ein anderes KnightLoader, mit dem du [verbunden](connecting.md) bist. |
 | Torrent mit mehreren Dateien | Es läuft das größte Video oder Lied. |
-| Handy unterwegs | Die Datei kommt über das Relay statt direkt von deiner Instanz. |
+| Handy unterwegs | Die Datei kommt über einen Vermittlungsserver, das [Relay](connecting.md#relay), statt direkt von deiner Instanz. |
 
 ## Eine Datei aus mehreren Quellen laden {#sources}
 
@@ -98,7 +100,7 @@ KnightLoader versucht einen fehlgeschlagenen Download bis zu dreimal erneut. Zue
 | die leere Fläche | **Fehlgeschlagene zurücksetzen** | Alle fehlgeschlagenen Downloads fangen neu an. |
 | die leere Fläche | **Nach Ursache zurücksetzen** | Nur die mit demselben Grund fangen neu an. |
 
-Den Grund nennt die Spalte **Status**. Was dagegen hilft, steht unter [Fehlerbehebung](troubleshooting.md).
+Der Grund steht unter dem Namen des Downloads. Was dagegen hilft, steht unter [Fehlerbehebung](troubleshooting.md).
 
 Einen Download, der bei 0 B/s hängt, kann KnightLoader in der Liste markieren und mit neuen Verbindungen versorgen. Schalte dafür **Downloads markieren, die stehenbleiben** unter **Einstellungen > Downloads** ein.
 
@@ -110,7 +112,7 @@ Einen Download, der bei 0 B/s hängt, kann KnightLoader in der Liste markieren u
     | Auswahl | Wird gelöscht | Bleibt |
     |---|---|---|
     | **Nur der Link** | Die Zeile in der Liste | Alle Dateien |
-    | **Link und entpackte Archive** | Archive, die ohne Fehler entpackt wurden, mit allen Teilen | Die entpackten Dateien und Downloads, die nie entpackt wurden |
+    | **Link und entpackte Archive** | Archivdateien wie `.rar` und `.zip` mit allen Teilen, wenn sie ohne Fehler entpackt wurden | Alles, was daraus entpackt wurde, und Downloads, die nie entpackt wurden |
     | **Link und alle Dateien** | Die heruntergeladenen Dateien und was daraus entpackt wurde | Dateien, die vorher schon im Ordner lagen |
 
 3. Klick auf **Entfernen**. Beim nächsten Mal ist deine Auswahl schon eingestellt.

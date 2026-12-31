@@ -8,8 +8,9 @@ These rules apply unless a row says otherwise:
 - **With a login**, KnightLoader uses your premium account without those waits. Add it as described under [Add a hoster login](accounts.md#hosters).
 - **A debrid service** that carries the hoster goes before a free download. It is also the way to fetch what a row calls "debrid only".
 - **Link password** is a field under **Options** in the link collector.
+- **Turnstile, hCaptcha and reCAPTCHA** are kinds of captcha. Solve a Turnstile in the phone app or leave it to a [captcha account](captchas.md#order).
 
-Under **Account needed?**, **No** means KnightLoader has no login for the hoster. **Optional** means it works with and without one. **Yes** means nothing downloads without one, and a free account is enough. **Premium** means nothing downloads without a premium account.
+Under **Account needed?**, **No** means you cannot enter a login for the hoster. If "Debrid only" stands beside it, you need a debrid service. **Optional** means it works with and without one. **Yes** means nothing downloads without one, and a free account is enough. **Premium** means nothing downloads without a premium account.
 
 ## Hosters {#hosters}
 
@@ -41,8 +42,8 @@ Under **Account needed?**, **No** means KnightLoader has no login for the hoster
 | <a id="keep2share"></a><a id="keep2share-fileboom-and-tezfiles"></a>Keep2Share | Optional | Picture captcha, half a minute's countdown, waits between files | A sign-in can bring a captcha too, mostly from a new network. |
 | <a id="krakenfiles"></a>Krakenfiles | No | Turnstile, 5 GB a day | A profile's file list is debrid only. |
 | <a id="mediafire"></a>Mediafire | No | No captcha, up to 15 connections | Folders open. Locked files and ones flagged as malware do not work. |
-| <a id="mega"></a>MEGA | No | Limited amount per address, then a wait | Goes before debrid services. Drag one above **MEGA** in [the order](accounts.md#order) to avoid the limit. |
-| <a id="mixdrop"></a>Mixdrop | No | Invisible reCAPTCHA | |
+| <a id="mega"></a>MEGA | No | Limited amount per address, then a wait | Goes before debrid services. To avoid the limit, drag your debrid service above **MEGA** in [the order](accounts.md#order). |
+| <a id="mixdrop"></a>Mixdrop | No | Invisible reCAPTCHA v3 | |
 | <a id="moddb"></a>ModDB | No | Free download | Needs the [browser check](accounts.md#browser-check). |
 | [Nexus Mods](#nexus-mods) | Premium | Debrid only | The login is an API key. A mod link adds all current files of the mod. |
 | <a id="nitroflare"></a>Nitroflare | Premium | Debrid only | Sometimes asks for a reCAPTCHA before it takes the login. |
@@ -143,7 +144,7 @@ None of these needs an account or shows a captcha. Player, embed and download li
 
 | Hosters | Good to know |
 |---|---|
-| Abstream, CDNPlus, LuluStream, SaveFiles, StreamRuby, StreamWish, Upbolt, Uqload, VidHide, VidMoly, VidSpeed, VOE | The video is a stream, which yt-dlp fetches. It has to be running. |
+| Abstream, CDNPlus, LuluStream, SaveFiles, StreamRuby, StreamWish, Upbolt, Uqload, VidHide, VidMoly, VidSpeed, VOE | The video is a stream, which the program yt-dlp fetches. If the **Components** card under **Settings > Info** lists it as **Not found**, click **Update components** there. |
 | DoodStream, mp4upload | The video comes as a file. |
 | ImageTwist, Vipr | You get the full picture, not the thumbnail. |
 
@@ -156,7 +157,7 @@ Many video sites run on Kernel Video Sharing. KnightLoader takes the best qualit
 
 ## Steps for single hosters {#steps}
 
-Where the login is a key or a token, enter anything as **Username** and put the key in **Password**.
+For ExtMatrix, Gofile, Nexus Mods and Pixeldrain, you sign in with a key or token instead of your password.
 
 ### ddownload {#ddownload}
 
@@ -169,25 +170,25 @@ Your phone app or a [captcha account](captchas.md) has to answer the Turnstile a
 ### ExtMatrix {#extmatrix}
 
 1. Copy the API key from your ExtMatrix account.
-2. Under **Accounts > Hoster account**, pick ExtMatrix and paste the key as **Password**.
+2. Under **Accounts > Hoster account**, pick ExtMatrix and paste the key under **API key**.
 
 ### Gofile {#gofile}
 
 1. Copy the account token from your profile page on Gofile.
-2. Under **Accounts > Hoster account**, pick Gofile and paste the token as **Password**.
+2. Under **Accounts > Hoster account**, pick Gofile and paste the token under **API key**.
 
 It also opens content that is shared with premium accounts only.
 
 ### Nexus Mods {#nexus-mods}
 
 1. On Nexus Mods, open the **API access** tab of your account and copy the personal API key.
-2. Under **Accounts > Hoster account**, pick Nexus Mods and paste the key as **Password**.
+2. Under **Accounts > Hoster account**, pick Nexus Mods and paste the key under **API key**.
 
 This needs a premium membership. With a free account, leave the key out, so the links go to a debrid service. A key allows 2,500 requests a day and then 100 an hour. After that the download waits.
 
 ### Pixeldrain {#pixeldrain}
 
 1. Copy a key from the API keys page on Pixeldrain.
-2. Under **Accounts > Hoster account**, pick Pixeldrain and paste the key as **Password**.
+2. Under **Accounts > Hoster account**, pick Pixeldrain and paste the key under **API key**.
 
 With a paid plan, downloads then use as many connections as you have set.

@@ -5,7 +5,7 @@ Alles, was du herunterladen willst, beginnt im Linksammler. Füg dort einen Link
 | Weg | Was er annimmt | Mehr dazu |
 |---|---|---|
 | Einfügen oder ablegen | Links, ganze Texte, Dateien | [Einfügen oder ablegen](#paste) |
-| Container-Datei | `.txt`, `.dlc`, `.rsdf`, `.ccf` | [Container-Dateien](#containers) |
+| Container-Datei | Eine Datei mit einer Liste von Links: `.txt`, `.dlc`, `.rsdf`, `.ccf` | [Container-Dateien](#containers) |
 | Linkschutz | Seiten von Filecrypt und Keeplinks | [Filecrypt und Keeplinks](#protectors) |
 | Webseite | Jede Datei, auf die die Seite verlinkt | [Die Dateien einer Seite einsammeln](#pages) |
 | Überwachter Ordner | Linklisten, Container, `.torrent`, `.nzb` | [Überwachter Ordner](#watch) |
@@ -17,7 +17,7 @@ Alles, was du herunterladen willst, beginnt im Linksammler. Füg dort einen Link
 | Sonarr und Radarr | Was sie finden | [Sonarr und Radarr](sonarr-radarr.md) |
 | Seedbox oder NAS | FTP-, SFTP- und WebDAV-Links | [Seedboxen](#seedboxes-ftp-sftp-webdav) |
 
-Links zu Videos fügst du genauso ein. yt-dlp holt sie in der Qualität, die du auswählst.
+Links zu Videos fügst du genauso ein. Das Programm yt-dlp holt sie in der Qualität, die du auswählst.
 
 ## Einfügen oder ablegen {#paste}
 
@@ -33,6 +33,8 @@ Der Text darf unordentlich sein. KnightLoader findet Links mitten im Satz und se
 Verlangt der Hoster ein Passwort, trag es unter **Optionen** als **Link-Passwort** ein. Das **Archiv-Passwort** ist zum Entpacken da.
 
 ## Eine Container-Datei öffnen {#containers}
+
+In einer Container-Datei steckt eine Liste von Links. Mit einem Docker-Container hat sie nichts zu tun.
 
 Klick auf **Datei wählen** und such eine `.txt`, `.dlc`, `.rsdf` oder `.ccf` aus, oder zieh sie auf das Feld. Lässt sie sich nicht öffnen, nennt KnightLoader den Grund.
 
@@ -67,11 +69,11 @@ Der Ordner nimmt `.txt`, `.magnet`, `.crawljob`, `.torrent`, `.nzb` und die Cont
 |---|---|
 | `films.txt.done` | Übernommen |
 | `films.dlc.opening` | Wird gerade gelesen. Nach einem Neustart kommt sie noch einmal dran. |
-| `films.dlc` liegt noch da | KnightLoader konnte sie nicht öffnen. Warum, steht im Log. |
+| `films.dlc` liegt noch da | KnightLoader konnte sie nicht öffnen. Warum, steht unter **Einstellungen > Zustand & Diagnose** in der Karte **Log**. |
 
 Eine `.nzb` bleibt liegen, solange kein Usenet-Server oder passendes Konto eingetragen ist.
 
-Halte den überwachten Ordner von den Ordnern getrennt, in die du herunterlädst und entpackst. Liegt einer im anderen, könnte ein fertiger Download oder eine entpackte Datei von selbst neue Links hinzufügen, deshalb lehnt KnightLoader so einen Ordner beim Speichern ab. Das gilt auch für Ordner, die du bei Kategorien, [Packagizer-Regeln](rules.md#packagizer), Abos oder einzelnen Downloads einträgst. Hast du so einen Ordner schon in einer älteren Version eingestellt, funktioniert er weiter, und unter **Einstellungen > Linksammler** steht ein Hinweis.
+Der überwachte Ordner darf nicht in einem Ordner liegen, in den du herunterlädst oder entpackst, und umgekehrt auch nicht. KnightLoader speichert so einen Ordner nicht, denn sonst könnte ein fertiger Download von selbst neue Links hinzufügen. Das gilt auch für Ordner, die du bei Kategorien, [Packagizer-Regeln](rules.md#packagizer), Abos oder einzelnen Downloads einträgst. Hast du so einen Ordner schon in einer älteren Version eingestellt, funktioniert er weiter, und unter **Einstellungen > Linksammler** steht ein Hinweis.
 
 ## Torrents {#torrents}
 
@@ -107,16 +109,18 @@ Bei einem Link zu einem Ordner kommen alle Dateien darin dazu, auch die aus Unte
 |---|---|
 | Links | `ftp://`, `ftps://`, `sftp://`, `webdav://` und `webdavs://`. WebDAV ist Dateizugriff über eine Webadresse. Hast du für einen Server und Port WebDAV-Zugangsdaten gespeichert, meldet sich KnightLoader damit auch bei `https://`-Links an und liest ihre Ordner aus. |
 | Zwei Dienste auf einem Server | Leg für jeden eigene Zugangsdaten an. Sie gelten nur für ihr Protokoll und ihren Port, damit das Passwort nie an ein anderes Programm auf demselben Server geht. FTP und FTPS auf demselben Port teilen sich einen Eintrag. |
-| Zugangsdaten aus älteren Versionen | Ohne gespeichertes Protokoll gelten sie für den ganzen Server, auch für `https://`-Links, bis der erste Download fertig ist. Danach gehören sie zu Protokoll und Port dieses Downloads. |
+| Zugangsdaten aus älteren Versionen | Du musst nichts tun. Sie gelten zuerst für den ganzen Server, auch für `https://`-Links. Nach dem ersten fertigen Download gelten sie nur noch für dessen Protokoll und Port. |
 | Passwort im Link | Wird abgelehnt, weil es sonst im Klartext in der Downloadliste stünde. |
 | Falsches Passwort | Zeigt sich am Download, sobald er startet. Bei einem Ordner-Link siehst du nur einen einzigen Eintrag statt der Dateien darin. Speicher das richtige Passwort unter **Konten** und füg den Link noch einmal ein. |
-| Außerhalb deines Netzwerks | Mit gespeicherten Zugangsdaten läuft `ftp://` verschlüsselt, und `webdav://` wird abgelehnt. Nimm dann `webdavs://`. |
+| Server außerhalb deines Heimnetzes | Hast du für ihn Zugangsdaten gespeichert, läuft `ftp://` verschlüsselt, und `webdav://` wird abgelehnt. Nimm dann `webdavs://`. |
 | Öffentliche FTP-Server | Brauchen keine Zugangsdaten. |
 | SFTP meldet „host key changed“ | Der Server zeigt einen anderen SSH-Schlüssel als beim ersten Mal. Hast du ihn neu aufgesetzt, klick unter **Konten** an seinem Eintrag auf **SSH-Schlüssel vergessen** und starte den Download noch einmal. Wenn nicht, klick nicht darauf und frag den Betreiber, ob er den Schlüssel geändert hat. Vielleicht gibt sich ein fremder Rechner als dein Server aus. |
 
 ## Seiten, die eigene Header verlangen {#headers}
 
-Manche Seiten geben eine Datei nur mit einem bestimmten Referrer, einem Cookie oder einer Basic-Anmeldung heraus. Ein Header-Profil speichert diese Header für genau eine Seite.
+Manche Downloads klappen nur im Browser, weil die Seite deine Anmeldung prüft oder von welcher Seite du kommst. Am einfachsten [übergibt die Browser-Erweiterung](browser-tools.md#take-over) so einen Download.
+
+Ohne sie legst du ein Header-Profil an. Header sind Angaben, die ein Browser bei jedem Abruf mitschickt, etwa `Referer` für die Seite, von der du kommst, oder `Cookie` für deine Anmeldung. Die Werte zeigt dir dein Browser: Drück F12, öffne den Tab **Netzwerk** (in Firefox **Netzwerkanalyse**) und starte den Download. Klick dann auf die Zeile mit dem Namen der Datei und kopier die Werte aus den Headern der Anfrage, nicht der Antwort.
 
 1. Öffne **Einstellungen > Netzwerk** und klick unter **Header-Profile** auf **Profil anlegen**.
 2. Füll **Profilname** aus und füg die Adresse der Seite unter **Seite** ein.

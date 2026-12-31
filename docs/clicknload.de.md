@@ -15,7 +15,7 @@ Manche Webseiten haben einen Click'n'Load-Knopf, der alle ihre Links mit einem K
 
 ![Die Karte Linkeingang mit eingeschaltetem Click'n'Load, das auf 127.0.0.1:9666 lauscht.](assets/screenshots/clicknload-switch.png)
 
-Der Schalter gilt bis zum nächsten Neustart. Soll Click'n'Load dauerhaft aus bleiben, setz [`KL_CNL=0`](configuration.md).
+KnightLoader merkt sich den Schalter auch nach einem Neustart. Ist die Umgebungsvariable [`KL_CNL`](configuration.md) gesetzt, bestimmt stattdessen sie bei jedem Start: Mit `0` bleibt Click'n'Load aus, jede andere Zahl ist der Port, der geöffnet wird.
 
 ## Auf einem anderen Rechner {#other-machine}
 
@@ -25,21 +25,21 @@ Port 9666 des Servers freizugeben hilft nicht, weil der Knopf deinen Server nie 
 2. Schalte auf ihrer Einstellungsseite **Click'n'Load-Knöpfe abfangen** ein und erlaub den Zugriff auf alle Webseiten. So ein Knopf kann auf jeder Seite sitzen.
 3. Klick auf der Webseite auf den Knopf und wähl die Instanz.
 
-Ohne Erweiterung erledigt das die Bridge. Starte KnightLoader auf dem Rechner mit dem Browser und gib ihm die Adresse deiner Instanz mit:
+Ohne Erweiterung geht es mit der Bridge. Das ist ein KnightLoader auf dem Rechner mit dem Browser, das Links nur an deine Instanz weiterreicht. Die Desktop-App kann das nicht. Du brauchst das Serverprogramm `knightloader`, das du [selbst baust](development.md#checkout). Gib dann in einem Terminal diesen Befehl mit der Adresse deiner Instanz ein:
 
 ```sh
 knightloader -bridge http://nas:8749
 ```
 
-Hinter einem Proxy mit Pfad nimmst du die ganze Adresse:
+Steht in der Adresse, unter der du KnightLoader öffnest, hinter dem Namen noch etwas, etwa `/kl`, gib sie vollständig an:
 
 ```sh
 knightloader -bridge https://example.com/kl
 ```
 
-Die Bridge lädt selbst nichts herunter und läuft, bis du sie beendest. Hat deine Instanz ein Passwort, nimm die Erweiterung.
+Die Bridge lädt selbst nichts herunter und läuft, bis du sie beendest. Hat deine Instanz ein Passwort, setz es vor dem Start in die Umgebungsvariable `KL_BRIDGE_PASSWORD`. Verlangt die Instanz beim Anmelden auch einen Code, nimm die Erweiterung.
 
-Ein Container im Host-Netzwerk kann mit `KL_CNL=9666` selbst lauschen. Das hilft aber nur einem Browser auf derselben Maschine wie der Container.
+Läuft der Container auf demselben Rechner wie dein Browser, geht es auch ohne beides. Starte ihn mit `--network host`, also ohne ein eigenes Docker-Netzwerk, und setz `KL_CNL=9666`. Bei einem NAS hilft das nicht.
 
 ## Auf einem Android-Handy {#phone}
 
@@ -72,15 +72,15 @@ curl -X POST http://127.0.0.1:9666/flash/add --data-urlencode "urls=https://exam
 | Der Schalter ist ausgegraut | KnightLoader läuft in einem Container, dessen Port 9666 dein Browser nicht erreicht | Nimm [die Erweiterung](#other-machine) |
 | Am Schalter steht, dass ein anderes Programm den Port belegt | Ein anderer Downloadmanager läuft | Beende ihn oder schalte dort Click'n'Load aus |
 | Die Webseite zeigt keinen Knopf, und der erste Test schlägt fehl | Auf diesem Rechner lauscht nichts | Starte KnightLoader oder die Bridge, oder nimm die Erweiterung |
-| Der Test klappt, aber der Knopf tut nichts | Der Browser lässt die Webseite nicht an deinen Rechner (Private Network Access) | Erlaub es, wenn der Browser fragt. In der Netzwerkansicht der Entwicklerwerkzeuge muss die `OPTIONS`-Anfrage mit `Access-Control-Allow-Private-Network: true` zurückkommen |
+| Der Test klappt, aber der Knopf tut nichts | Der Browser lässt die Webseite nicht an deinen Rechner (Private Network Access) | Erlaub es, wenn der Browser fragt. Fragt er nicht, nimm die Erweiterung |
 | Nur eine https-Seite schafft es nicht | Die Seite ruft einen Namen statt `127.0.0.1` auf. Browser erlauben einer https-Seite nur die Adresse selbst | Nimm die Erweiterung |
 | Der Browser meldet einen Cross-Origin-Fehler | Auf Port 9666 antwortet ein anderes Programm. KnightLoader lässt dort jede Webseite zu | Beende dieses Programm |
-| Die Erweiterung sagt, der Knopf nutzt ein altes verschlüsseltes Format | Die Erweiterung kann dieses Format nicht öffnen, die Desktop-App von der Download-Seite aber schon | Schalte Click'n'Load in der Erweiterung aus und klick auf den Knopf, während die Desktop-App läuft |
+| Die Erweiterung sagt, der Knopf nutzt ein altes verschlüsseltes Format | Die Erweiterung kann dieses Format nicht öffnen, die [fertige Desktop-App](installing.md#desktop) aber schon | Schalte Click'n'Load in der Erweiterung aus und klick auf den Knopf, während die Desktop-App läuft |
 
 Der Port ist nur für deinen eigenen Rechner offen. Click'n'Load kennt kein Passwort, deshalb öffnet KnightLoader ihn nie zum Netzwerk.
 
 ## Zwei KnightLoader auf einem Rechner {#two}
 
-Port 9666 kann nur ein Programm belegen, und wer zuerst startet, bekommt ihn. Öffne auf dem anderen **Einstellungen > Linksammler** und klick auf **Übernehmen**.
+Port 9666 kann nur ein Programm belegen, und wer zuerst startet, bekommt ihn. Öffne in dem KnightLoader, das die Links bekommen soll, **Einstellungen > Linksammler** und klick auf **Übernehmen**.
 
-Das geht, wenn beide [gekoppelt](connecting.md#twelve-words) sind. Sonst schaltest du Click'n'Load erst auf dem einen aus und dann auf dem anderen ein.
+Das geht, wenn beide [gekoppelt](connecting.md#twelve-words) sind. Sonst schaltest du Click'n'Load erst dort aus, wo es gerade läuft, und dann hier ein.

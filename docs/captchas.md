@@ -4,11 +4,11 @@ Some hosters ask for a captcha before a free download or a sign-in. You can answ
 
 ## Answer a captcha {#answer}
 
-A window opens in the web interface, and the phone app shows the same captcha. Type the text, click the points or solve the check. The first answer counts. The app also [notifies you](connecting.md) of a new captcha while it is closed.
+A window opens in the web interface, and the phone app shows the same captcha. Type the text, click the points or solve the check. Once you answer on one device, the captcha is done on the others too. The app also [notifies you](connecting.md) of a new captcha while it is closed.
 
 ![The captcha window with a picture and the field for the answer.](assets/screenshots/captchas-window.png)
 
-A Cloudflare Turnstile shows in the phone app only. Without the app, you need a captcha account for it.
+A Turnstile, the captcha from Cloudflare, can only be solved in the phone app. A window still opens on the computer, but it sends you to the app. Without the app, you need a captcha account for it.
 
 If a check does not load, an ad blocker or network filter may be in the way. **Refresh** tries again and **Cancel** skips the captcha.
 
@@ -24,7 +24,7 @@ If a check does not load, an ad blocker or network filter may be in the way. **R
 | DeathByCaptcha | Yes | No | Yes | Yes | No | No | Yes |
 | Solvecha | Yes | No | No | No | No | No | No |
 
-What a hoster asks for is in the [hoster notes](hoster-notes.md).
+What a hoster asks for is in the [hoster notes](hoster-notes.md). Where they say "reCAPTCHA", look at the v2 column here, or at v3 for Mixdrop. Where they only say "captcha", it can be any kind.
 
 ## Add captcha accounts and set their order {#order}
 
@@ -33,7 +33,7 @@ What a hoster asks for is in the [hoster notes](hoster-notes.md).
 3. Click **Save**. KnightLoader checks the account first.
 4. With several accounts, drag them into order under **Captcha priority order**.
 
-The first account that can solve the captcha gets it. If it declines, the next one is asked. If it accepts and sends no answer, no other account is asked, because the first may charge for it anyway. You can still answer yourself.
+The first account that can solve the captcha gets it. If it declines, the next one is asked. If an account accepts the captcha and then sends no answer, KnightLoader asks no other, so you do not pay twice. You can still answer yourself.
 
 ## Pay only when nobody is watching {#nobody-watching}
 

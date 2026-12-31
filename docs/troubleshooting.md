@@ -20,19 +20,24 @@ Start with **Settings > Health & diagnostics**. It checks the folders, the progr
 
 ## The page does not open {#page}
 
-- Check that the container runs and that the port is published: `docker ps` shows `0.0.0.0:8749->8749/tcp`.
-- Look at the log: `docker logs knightloader`.
-- Behind a reverse proxy, open `http://<host>:8749` directly. If that works, the proxy is the reason, see [Behind a reverse proxy](installing.md#behind-a-reverse-proxy).
+- Run `docker ps` on the server. The line for KnightLoader has to show `0.0.0.0:8749->8749/tcp`. If only that part is missing, [create the container again](installing.md#updating-the-container) with `-p 8749:8749`.
+- If the whole line is missing, start the container with `docker start knightloader`.
+- If it stops again right away or the line says `Restarting`, run `docker logs knightloader`. The last lines give the reason.
+- If you use a reverse proxy, open KnightLoader once without it: enter the IP address of your server with port 8749 in the browser, for example `http://192.168.1.20:8749`. If that works, the proxy is the reason, see [Behind a reverse proxy](installing.md#behind-a-reverse-proxy).
 
 ## Folder permissions {#permissions}
 
-The container runs as user and group 1000, or as `PUID` and `PGID`. If it cannot write a folder, the log names the `chown` command to run on the host. On Unraid the usual values are `PUID=99`, `PGID=100` and `UMASK=000`.
+The container runs as user and group 1000, or with the values from [`PUID` and `PGID`](configuration.md). On Unraid the usual values are `PUID=99`, `PGID=100` and `UMASK=000`. **Settings > Health & diagnostics** shows what is in use.
 
-**Settings > Health & diagnostics** shows the user and the mask in use.
+If it cannot write to a folder, a command that starts with `chown` helps:
+
+1. For download folders, **Check the folders now** under **Settings > Downloads** shows it. For the data folder `/data`, it is in the container log.
+2. Replace the folder in it with the real folder on your server, because the command names it as the container sees it.
+3. Run the command on the server, not in the container.
 
 ## A download does not start {#waiting}
 
-Point at the state in the list to read the reason. The common ones:
+While a download waits, the **Status** column on the computer gives the reason. If it failed, the reason is below its name, in the phone app too. If the text is cut off, hover over it with the mouse. The common reasons:
 
 | Reason | What to do |
 |---|---|
@@ -46,8 +51,8 @@ For a failed download, see [Retry a failed download](downloads.md#retry).
 
 ## Videos {#videos}
 
-- Update yt-dlp first: **Settings > Info**, **Update components**.
-- Without Deno, YouTube offers fewer qualities. **Components** on the same page shows whether it is there.
+- First update yt-dlp, the program that downloads the videos. Open **Settings > Info** and click **Update components**.
+- For YouTube, yt-dlp needs a second program, Deno. Without it there are fewer qualities. **Components** on the same page shows whether it is there. If it is missing, restart the desktop app and it fetches Deno by itself. The container comes with it.
 - A video for members or adults needs your sign-in, see [Sign in with your browser](accounts.md#browser-sign-in).
 - A video blocked in your country can go through a proxy, see [When a video is blocked where you are](subscriptions.md#blocked).
 

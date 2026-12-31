@@ -1,8 +1,8 @@
 # Usenet
 
-KnightLoader lädt `.nzb`-Dateien von deinen eigenen Usenet-Servern oder über ein Konto bei TorBox, Premiumize.me oder Deepbrid. Lade die Datei im Linksammler hoch, leg sie in den überwachten Ordner oder lass sie von [Sonarr und Radarr](sonarr-radarr.md) schicken. Eine `.nzb` darf bis zu 64 MB groß sein.
+KnightLoader lädt `.nzb`-Dateien von deinen eigenen Usenet-Servern oder über ein Konto bei TorBox, Premiumize.me oder Deepbrid. Lade die Datei im Linksammler hoch, leg sie in den [überwachten Ordner](getting-links-in.md#watch) oder lass sie von [Sonarr und Radarr](sonarr-radarr.md) schicken. Eine `.nzb` darf bis zu 64 MB groß sein.
 
-Hast du beides, kommen deine eigenen Server zuerst dran. Ändern kannst du das auf der Seite **Konten**, indem du die Zeilen unter **Prioritätsreihenfolge Download** verschiebst.
+Hast du eigene Server und ein Konto bei einem dieser Dienste, kommen deine Server zuerst dran. Ändern kannst du das auf der Seite **Konten**, indem du die Zeilen unter **Prioritätsreihenfolge Download** verschiebst.
 
 ## Deinen Usenet-Server eintragen {#servers}
 
@@ -18,7 +18,7 @@ Hast du mehrere Server, entscheiden diese Felder, welcher gefragt wird:
 
 | Feld | Was es bewirkt |
 |---|---|
-| **Stufe** | Stufe 0 wird zuerst gefragt. Höhere Stufen bekommen nur die Artikel, die darunter fehlen. Das passt gut zu einem Block-Konto. |
+| **Stufe** | Stufe 0 wird zuerst gefragt. Höhere Stufen liefern nur die Artikel, also die Stücke einer Datei, die darunter fehlen. Gib einem Block-Konto, bei dem du ein festes Datenvolumen gekauft hast, deshalb Stufe 1 oder höher. |
 | **Vorhaltezeit** | So viele Tage bewahrt der Server Artikel auf. Nach älteren wird er nicht gefragt. 0 heißt keine Grenze. |
 | **Optional** | Der Server wird übersprungen, solange er nicht erreichbar ist. Bei jedem anderen Server wartet der Download. |
 
@@ -42,14 +42,12 @@ Trag dein Konto bei TorBox, Premiumize.me oder Deepbrid unter **Konten** ein. Me
 | Dienst | Gut zu wissen |
 |---|---|
 | TorBox | Nimmt 60 `.nzb`-Dateien pro Stunde an. |
-| Premiumize.me | Nimmt eine neue an, sobald Fair-Use-Punkte und ein Transferplatz frei sind. |
+| Premiumize.me | Nimmt eine neue an, sobald dein Kontingent dort (die Fair-Use-Punkte) reicht und nicht zu viele Downloads gleichzeitig laufen. |
 | Deepbrid | Braucht ein Premium-Konto. Lässt Dateien aus Archiven weg, die komprimiert, unvollständig oder mit einem ihm unbekannten Passwort geschützt sind. Welche das sind, steht im Log. |
 
 Ist ein Dienst ausgelastet, nimmt das nächste Konto in der Reihenfolge die `.nzb`. Gibt es kein weiteres, wartet sie, und die Statusleiste zählt sie unter **Usenet** mit. Ein Konto, dessen Tarif kein Usenet enthält, wird übergangen.
 
-Hält Deepbrid deinen Server für einen Proxy oder ein VPN, bitte den Support dort, dein Konto freizugeben.
-
-Gibt ein Dienst eine `.nzb` auf, steht sie mit dem Grund bei den Links, die nicht hinzugefügt wurden.
+Gibt ein Dienst eine `.nzb` auf, steht sie mit dem Grund bei den Links, die nicht hinzugefügt wurden. Nennt Deepbrid dort „proxy or VPN“, hält es den Rechner, auf dem KnightLoader läuft, für einen Proxy oder ein VPN. Bitte dann den Support von Deepbrid, dein Konto freizugeben.
 
 ## Deine Indexer durchsuchen {#indexers}
 
@@ -62,6 +60,8 @@ Mit einem Newznab-Indexer wie NZBgeek suchst du direkt in KnightLoader nach Rele
     |---|---|
     | NZBgeek | `https://api.nzbgeek.info` |
     | Einer aus Prowlarr | `http://prowlarr:9696/1/api` |
+
+    Prowlarr ist ein eigenes Programm, das deine Indexer verwaltet. Klick dort auf den Namen des Indexers und kopier die **Newznab Url**. Den API-Schlüssel findest du in Prowlarr unter **Settings > General**.
 
 3. Klick auf **Indexer testen** und speicher dann.
 4. Klick im Linksammler auf **Indexer durchsuchen**, gib den Namen des Release ein und wähl eine Art, etwa **Serien** oder **Filme**.
