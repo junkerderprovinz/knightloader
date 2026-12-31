@@ -7,6 +7,7 @@ import type { Category as Drawer } from '../lib/api';
 import { en } from '../lib/locales/en';
 import { IconAdd, IconCode, IconFolder, IconTrash } from '../lib/icons';
 import { Button, CardFoot, FIELD_INPUT, FieldError, IconBadge, InfoBubble, TextInput } from './ui';
+import { usePriorityNames } from './columns';
 import { Dropdown } from './Dropdown';
 import { FolderPicker } from './FolderPicker';
 import { Tabs } from './Tabs';
@@ -756,6 +757,36 @@ const ACTION_HINTS: Partial<Record<keyof RuleAction, TranslationKey>> = {
 // The actions that name a folder, which get the folder chooser too.
 const FOLDER_ACTIONS: ReadonlySet<keyof RuleAction> = new Set(['downloadDir', 'extractDir']);
 
+/** PriorityField picks one of the seven priorities by name, or leaves it unchanged. */
+function PriorityField({
+  t,
+  label,
+  hint,
+  value,
+  onChange,
+}: {
+  t: Translate;
+  label: string;
+  hint?: string;
+  value?: number;
+  onChange: (next?: number) => void;
+}) {
+  const names = [...usePriorityNames()].reverse();
+  return (
+    <SettingRow control="long" label={label} hint={hint}>
+      <Dropdown
+        value={value === undefined ? '' : String(value)}
+        onChange={(next) => onChange(next === '' ? undefined : Number(next))}
+        options={[
+          { value: '', label: t('settings.rules.unchanged') },
+          ...names.map(([n, id]) => ({ value: String(n), label: t(`priority.${id}` as TranslationKey) })),
+        ]}
+        label={label}
+      />
+    </SettingRow>
+  );
+}
+
 /** ActionField renders one action in the control its grammar kind calls for. */
 function ActionField({
   t,
@@ -792,6 +823,10 @@ function ActionField({
         />
       </SettingRow>
     );
+  }
+
+  if (action.id === 'priority') {
+    return <PriorityField t={t} label={label} hint={hint} value={value.priority} onChange={(priority) => onChange({ priority })} />;
   }
 
   if (action.kind === 'int') {
@@ -913,7 +948,12 @@ export function Segments<T extends string>({
  * ruleSummary is a one-line reading of a rule for the collapsed row, built from
  * the editor's own labels.
  */
-export function ruleSummary(t: Translate, rule: Rule, flavour: Flavour): string {
+export function ruleSummary(
+  t: Translate,
+  rule: Rule,
+  flavour: Flavour,
+  priorityNames: ReadonlyMap<number, string>,
+): string {
   const conds = (rule.conditions ?? []).map((c) => {
     const op = opLabel(t, c.op);
     if (c.op === 'is-between') {
@@ -936,7 +976,11 @@ export function ruleSummary(t: Translate, rule: Rule, flavour: Flavour): string 
       const v = rule.action[key];
       if (v) acts.push(`${label}: ${v}`);
     }
-    if (rule.action.priority !== undefined) acts.push(`${actionLabel(t, 'priority')} ${rule.action.priority}`);
+    const { priority } = rule.action;
+    if (priority !== undefined) {
+      const id = priorityNames.get(priority);
+      acts.push(`${actionLabel(t, 'priority')}: ${id ? t(`priority.${id}` as TranslationKey) : priority}`);
+    }
     if (rule.action.chunks !== undefined) acts.push(`${actionLabel(t, 'chunks')} ${rule.action.chunks}`);
     for (const key of ['autoExtract', 'linkEnabled'] as const) {
       const v = rule.action[key];

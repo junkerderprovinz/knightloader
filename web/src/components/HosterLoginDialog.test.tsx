@@ -80,6 +80,7 @@ beforeEach(() => {
           { id: 'rapidgator.net', label: 'Rapidgator' },
           { id: 'nitroflare.com', label: 'Nitroflare' },
           { id: 'wetafiles.com', label: 'WetaFiles' },
+          { id: 'pixeldrain.com', label: 'Pixeldrain', key: true },
         ]);
       if (url === '/api/connect') return reply({ active: true, apps: [] });
       return reply([]);
@@ -177,6 +178,20 @@ describe('the hoster login window', () => {
   it('gives a hoster outside the catalog its bundled wordmark the width of one', async () => {
     await openPicker();
     expect(tileNamed('WetaFiles').querySelector('.glim-readme-btn-mark--wordmark')).not.toBeNull();
+  });
+
+  it('asks for the key alone where the login is a key', async () => {
+    await openPicker();
+    const tile = tileNamed('Pixeldrain');
+    await act(async () => (tile.querySelector('button') ?? tile).click());
+
+    expect(document.querySelector('input[autocomplete="off"]')).toBeNull();
+    expect(dialog()!.textContent).toContain(en['accounts.field.apiKey']);
+    expect(dialog()!.textContent).not.toContain(en['accounts.passwordField']);
+
+    type(passwordField()!, 'pd-key');
+    await save();
+    expect(saves).toEqual([{ host: 'pixeldrain.com', username: '', password: 'pd-key' }]);
   });
 
   it('stays open after Save and says Connected once the hoster takes the login', async () => {

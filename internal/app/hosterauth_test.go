@@ -40,6 +40,20 @@ func TestHosterPickerOffersOnlyHostsWithAnOwnLogin(t *testing.T) {
 	}
 }
 
+// The window asks for one key instead of a user name and a password where the
+// login is nothing else.
+func TestHosterPickerMarksTheLoginsThatAreAKey(t *testing.T) {
+	offered := pickerHosts(t)
+	for _, host := range []string{"pixeldrain.com", "gofile.io", "extmatrix.com", "nexusmods.com"} {
+		if !offered[host].Key {
+			t.Errorf("%s does not say that its login is a key", host)
+		}
+	}
+	if offered["ddownload.com"].Key {
+		t.Error("ddownload.com signs in with a user name but is marked as a key")
+	}
+}
+
 // The picker shows the name KnightLoader's own client goes by.
 func TestHosterPickerNamesAHosterByItsOwnName(t *testing.T) {
 	offered := pickerHosts(t)

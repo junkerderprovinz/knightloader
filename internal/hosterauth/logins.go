@@ -98,6 +98,8 @@ type LoginState struct {
 type Host struct {
 	ID    string `json:"id"`
 	Label string `json:"label"`
+	// Key is a login that is an API key or token alone, stored as its password.
+	Key bool `json:"key,omitempty"`
 }
 
 // Logins holds one App's hoster logins: what Store keeps, and through Own what

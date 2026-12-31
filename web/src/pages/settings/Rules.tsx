@@ -31,6 +31,7 @@ import {
   type Rule,
   type RuleSet,
 } from '../../components/RuleEditor';
+import { usePriorityNames } from '../../components/columns';
 import {
   IconAdd,
   IconCopy,
@@ -548,6 +549,7 @@ function RuleRow({
 }) {
   const { t } = useT();
   const compact = usePhoneLayout();
+  const priorityNames = usePriorityNames();
   const broken = problems.length > 0;
   const name = rule.name?.trim() || t('settings.rules.unnamed', { n: index + 1 });
 
@@ -572,7 +574,7 @@ function RuleRow({
           <span className="min-w-0 flex-1">
             <span className="block truncate text-sm text-stone-text">{name}</span>
             <span className="block truncate text-meta text-stone-textMuted">
-              {ruleSummary(t, rule, flavour)}
+              {ruleSummary(t, rule, flavour, priorityNames)}
             </span>
           </span>
           {/* Shown only once there are samples, or "0 of 0" reads as broken. */}

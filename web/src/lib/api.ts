@@ -3405,6 +3405,8 @@ export async function resolveFeed(url: string): Promise<FeedResolved> {
 export interface HosterHost {
   id: string;
   label: string;
+  /** The login is an API key or token alone, saved as the password. */
+  key?: boolean;
 }
 
 /**

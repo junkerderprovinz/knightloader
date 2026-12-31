@@ -190,10 +190,9 @@ function verdictKey(verdict: string): TranslationKey {
 }
 
 /**
- * fixes lists what helps for a verdict: naming the account in the run command
- * or handing the folder over on the host. PUID and PGID are never offered
- * because the image reads neither, and the mask verdicts get no chown, which
- * would not change the mode of new files.
+ * fixes lists what helps for a verdict: running the container as the folder's
+ * owner or handing the folder over on the host. The mask verdicts get no chown,
+ * which would not change the mode of new files.
  */
 function fixes(verdict: string): TranslationKey[] {
   switch (verdict) {

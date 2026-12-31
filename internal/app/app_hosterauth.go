@@ -52,7 +52,7 @@ func (a *App) HosterHosts() []hosterauth.Host {
 		if a.hiddenOffline(h) {
 			continue
 		}
-		out = append(out, hosterauth.Host{ID: h, Label: cmp.Or(names[h], h)})
+		out = append(out, hosterauth.Host{ID: h, Label: cmp.Or(names[h], h), Key: keyLogins[h]})
 	}
 	slices.SortFunc(out, func(x, y hosterauth.Host) int {
 		return strings.Compare(strings.ToLower(x.Label), strings.ToLower(y.Label))

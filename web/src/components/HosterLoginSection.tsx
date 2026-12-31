@@ -499,7 +499,7 @@ function HosterLoginDialog({
   const { t } = useT();
   const [last, setLast] = useState<string>();
   const [picked, setPicked] = useState<HosterHost | null>(
-    editing ? { id: editing.host, label: editing.label } : null,
+    editing ? (hosts.find((h) => h.id === editing.host) ?? { id: editing.host, label: editing.label }) : null,
   );
   const [username, setUsername] = useState(editing?.username ?? '');
   const [password, setPassword] = useState(editing ? REDACTED : '');
@@ -617,7 +617,7 @@ function HosterLoginDialog({
   const asksCode = offersCode(tested);
   // A refusal a code only may get past can be tested again without one.
   const codeOk = tested?.askCode ? CODE.test(code) : code === '' || CODE.test(code);
-  const canSave = username.trim() !== '' && password.trim() !== '' && (!asksCode || codeOk);
+  const canSave = (picked?.key || username.trim() !== '') && password.trim() !== '' && (!asksCode || codeOk);
   const connected = tested?.status === 'active' && savedAs?.username === username && savedAs.password === password;
   // Only a code the hoster turned down, or one that did not get past its
   // refusal, reads as an error.
@@ -695,10 +695,16 @@ function HosterLoginDialog({
         </div>
       ) : (
         <div data-new="picker-form" className="flex flex-col gap-4">
-          <SettingRow control="long" label={t('accounts.usernameField')}>
-            <TextInput autoComplete="off" value={username} onChange={(e) => setUsername(e.target.value)} />
-          </SettingRow>
-          <SettingRow control="long" label={t('accounts.passwordField')} hint={t('accounts.hoster.passwordCustody')}>
+          {!picked.key && (
+            <SettingRow control="long" label={t('accounts.usernameField')}>
+              <TextInput autoComplete="off" value={username} onChange={(e) => setUsername(e.target.value)} />
+            </SettingRow>
+          )}
+          <SettingRow
+            control="long"
+            label={t(picked.key ? 'accounts.field.apiKey' : 'accounts.passwordField')}
+            hint={t(picked.key ? 'accounts.hoster.keyCustody' : 'accounts.hoster.passwordCustody')}
+          >
             <TextInput type="password" autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} />
           </SettingRow>
           {outcome && <div data-new="login-test">{outcome}</div>}
