@@ -47,6 +47,9 @@ func main() {
 		}
 		return
 	}
+	if runtime.GOOS == "darwin" {
+		os.Setenv("PATH", withHomebrew(os.Getenv("PATH")))
+	}
 	useAppImageLoaders()
 	restarted, unlocked := waitForPrevious(os.Args)
 
