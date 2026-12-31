@@ -724,6 +724,7 @@ export function Look({ section = 'general' }: { section?: LookSection } = {}) {
         <div data-new="signin-scene">
           <SettingRow control="long" compound label={t('settings.signInScene')} hint={t('settings.signInSceneHint')}>
             <SignInSceneChoice
+              className="w-full [&>div>button]:w-full"
               value={scene}
               mark={SIGN_IN_MARK}
               text={words.signInScene}

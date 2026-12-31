@@ -6,7 +6,7 @@ import { useT, type TranslationKey } from '../lib/i18n';
 import type { Category as Drawer } from '../lib/api';
 import { en } from '../lib/locales/en';
 import { IconAdd, IconCode, IconFolder, IconTrash } from '../lib/icons';
-import { Button, CardFoot, FIELD_INPUT, FieldError, IconBadge, InfoBubble, TextInput } from './ui';
+import { Button, CardFoot, FIELD_INPUT, FieldError, IconBadge, InfoBubble, NumberInput, TextInput } from './ui';
 import { usePriorityNames } from './columns';
 import { Dropdown } from './Dropdown';
 import { FolderPicker } from './FolderPicker';
@@ -833,18 +833,14 @@ function ActionField({
     const current = value[action.id] as number | undefined;
     return (
       <SettingRow control="short" label={label} hint={hint}>
-        <TextInput
-          type="number"
+        <NumberInput
           inputMode="numeric"
           min={action.min}
           max={action.max}
-          // Empty means unchanged; 0 is a real value.
-          value={current === undefined ? '' : String(current)}
+          value={current}
           placeholder={t('settings.rules.emptyMeansUnchanged')}
-          onChange={(e) => {
-            const raw = e.target.value.trim();
-            onChange({ [action.id]: raw === '' ? undefined : Number(raw) } as Partial<RuleAction>);
-          }}
+          onValue={(n) => onChange({ [action.id]: n } as Partial<RuleAction>)}
+          onEmpty={() => onChange({ [action.id]: undefined } as Partial<RuleAction>)}
         />
       </SettingRow>
     );

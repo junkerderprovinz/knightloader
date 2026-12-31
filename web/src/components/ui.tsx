@@ -1341,6 +1341,7 @@ function Steppers({
 export function NumberInput({
   value,
   onValue,
+  onEmpty,
   min,
   max,
   step = 1,
@@ -1348,8 +1349,11 @@ export function NumberInput({
   className = '',
   ...rest
 }: {
-  value: number;
+  /** undefined leaves the field empty, which needs `onEmpty`. */
+  value: number | undefined;
   onValue: (n: number) => void;
+  /** Takes the field being cleared. Without it an empty field counts as 0. */
+  onEmpty?: () => void;
   min?: number;
   max?: number;
   step?: number;
@@ -1374,13 +1378,18 @@ export function NumberInput({
   }
 
   useFocusWheel(field, (up) => {
-    const next = value + (up ? step : -step);
+    const next = (value ?? 0) + (up ? step : -step);
     const clamped = min !== undefined && next < min ? min : max !== undefined && next > max ? max : next;
     if (clamped !== value) onValue(clamped);
   });
 
-  const upDisabled = max !== undefined && value >= max;
-  const downDisabled = min !== undefined && value <= min;
+  const upDisabled = value !== undefined && max !== undefined && value >= max;
+  const downDisabled = value === undefined || (min !== undefined && value <= min);
+
+  function type(text: string) {
+    if (text === '' && onEmpty) onEmpty();
+    else onValue(Number(text));
+  }
 
   if (unit) {
     return (
@@ -1388,13 +1397,13 @@ export function NumberInput({
         <input
           ref={field}
           type="number"
-          aria-valuetext={`${value} ${unit}`}
+          aria-valuetext={value === undefined ? undefined : `${value} ${unit}`}
           className={`${UNIT_FIGURE} glim-num-hide-spin ${className}`}
-          value={value}
+          value={value ?? ''}
           min={min}
           max={max}
           step={step}
-          onChange={(e) => onValue(Number(e.target.value))}
+          onChange={(e) => type(e.target.value)}
           {...rest}
         />
       </UnitBox>
@@ -1407,11 +1416,11 @@ export function NumberInput({
         ref={field}
         type="number"
         className={`${inputClass} h-[var(--btn-h)] glim-num glim-num-hide-spin pe-7 ${className}`}
-        value={value}
+        value={value ?? ''}
         min={min}
         max={max}
         step={step}
-        onChange={(e) => onValue(Number(e.target.value))}
+        onChange={(e) => type(e.target.value)}
         {...rest}
       />
       <Steppers

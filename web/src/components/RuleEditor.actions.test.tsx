@@ -45,7 +45,10 @@ afterEach(() => {
 const grammar = {
   fields: [],
   variables: [],
-  actions: [{ id: 'priority', kind: 'int' }],
+  actions: [
+    { id: 'priority', kind: 'int' },
+    { id: 'chunks', kind: 'int', min: 1, max: 16 },
+  ],
 } as unknown as Grammar;
 
 async function edit(action: Rule['action'], onChange = vi.fn()) {
@@ -83,4 +86,23 @@ it('names the priority in the one-line reading of a rule', () => {
   const t = ((key: string) => (en as Record<string, string>)[key]) as Parameters<typeof ruleSummary>[0];
   const line = ruleSummary(t, { action: { priority: -3 } }, 'packagizer', new Map([[-3, 'lowest']]));
   expect(line).toContain(`${en['settings.rules.action.priority']}: ${en['priority.lowest']}`);
+});
+
+const connections = () => document.querySelector<HTMLInputElement>('input[type="number"]')!;
+const arrows = () => [...connections().parentElement!.querySelectorAll('button')];
+
+it('starts the connections of a rule at the lowest number', async () => {
+  const onChange = await edit({});
+  expect(connections().value).toBe('');
+  act(() => arrows()[0].click());
+  expect(onChange).toHaveBeenLastCalledWith(expect.objectContaining({ action: { chunks: 1 } }));
+});
+
+it('leaves the connections unchanged once the field is empty', async () => {
+  const onChange = await edit({ chunks: 4 });
+  act(() => {
+    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(connections(), '');
+    connections().dispatchEvent(new Event('input', { bubbles: true }));
+  });
+  expect(onChange.mock.lastCall![0].action.chunks).toBeUndefined();
 });
