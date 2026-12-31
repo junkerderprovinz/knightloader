@@ -4,6 +4,7 @@ import { componentText } from '@glimstone/core/componentTexts';
 import { AccentChoice } from '@glimstone/react/AccentChoice';
 import { LanguagePicker } from '@glimstone/react/LanguagePicker';
 import { LineColorChoice } from '@glimstone/react/LineColorChoice';
+import { SignInSceneChoice } from '@glimstone/react/SignInSceneChoice';
 import { SpeedUnitChoice } from '@glimstone/react/SpeedUnitChoice';
 import { RegionPicker } from '@glimstone/react/RegionPicker';
 import { ToneChoice } from '@glimstone/react/ToneChoice';
@@ -139,7 +140,6 @@ import { NotificationsCard } from './look/Notifications';
 import { WindowCard } from './appearance/WindowCard';
 import { AutoBackupsCard } from './look/AutoBackups';
 import { JDImportCard } from './look/JDImport';
-import { SignInPictures } from './look/SignInPictures';
 
 /** The appearance fields this page saves on every change. */
 const LOOK_KEYS = [
@@ -723,8 +723,9 @@ export function Look({ section = 'general' }: { section?: LookSection } = {}) {
         </div>
         <div data-new="signin-scene">
           <SettingRow control="long" compound label={t('settings.signInScene')} hint={t('settings.signInSceneHint')}>
-            <SignInPictures
+            <SignInSceneChoice
               value={scene}
+              mark={SIGN_IN_MARK}
               text={words.signInScene}
               onChange={(next) => {
                 setScene(next);

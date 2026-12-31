@@ -1,4 +1,6 @@
-import { useLayoutEffect, type MouseEvent, type ReactNode } from 'react';
+import { useId, useLayoutEffect, useMemo, type MouseEvent, type ReactNode } from 'react';
+import { scopeSvgIds } from '@glimstone/core';
+
 import { followExternal } from '../lib/external';
 import { useConfirm } from '../lib/useShake';
 import { InfoBubble } from './ui';
@@ -226,10 +228,12 @@ export function fitReadmeText(root: HTMLElement): void {
  */
 export function BrandMark({ svg, lit, className = '' }: { svg: string; lit?: string; className?: string }) {
   const box = `block h-full w-full [&>svg]:block [&>svg]:h-full [&>svg]:w-full ${className}`;
-  if (!lit) return <span className={box} aria-hidden dangerouslySetInnerHTML={{ __html: svg }} />;
+  const id = useId();
+  const drawn = useMemo(() => scopeSvgIds(svg, id), [svg, id]);
+  if (!lit) return <span className={box} aria-hidden dangerouslySetInnerHTML={{ __html: drawn }} />;
   return (
     <>
-      <span className={`glim-mark-rest ${box}`} aria-hidden dangerouslySetInnerHTML={{ __html: svg }} />
+      <span className={`glim-mark-rest ${box}`} aria-hidden dangerouslySetInnerHTML={{ __html: drawn }} />
       <span className={`glim-mark-hover ${box}`} aria-hidden dangerouslySetInnerHTML={{ __html: lit }} />
     </>
   );

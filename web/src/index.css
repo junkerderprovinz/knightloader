@@ -5691,49 +5691,55 @@ div:has(> .kl-net-wide) {
 @keyframes glim-signin-through { 60% { opacity: 1; } to { opacity: 0; transform: scale(4.5); } }
 @keyframes glim-signin-glint { to { background-position: -30% 0; } }
 
-/* The open picker of the sign-in screens: one picture, and below it its
-   name and its place among the others between two arrows. */
-.kl-scene-pick { width: 20rem; max-width: 100%; }
-.kl-scene-picture {
+/* The picker of the sign-in screens (SignInSceneChoice): a dropdown field
+   that opens on one picture, with its name and its place among the others
+   between two arrows. */
+.glim-scene-pick {
+  width: 20rem;
+  max-width: 100%;
+}
+.glim-scene-picture {
   position: relative;
   aspect-ratio: 16 / 9;
   overflow: hidden;
   border-radius: var(--radius-control);
   box-shadow: 0 0 0 1px var(--stone-border);
 }
-.kl-scene-picture > canvas {
+.glim-scene-picture > canvas {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
   opacity: 0;
 }
-.kl-scene-picture > canvas[data-shown] { opacity: 1; }
-/* A canvas is painted in the colours read off it right after they are set, so
-   no transition of its text colour may run. */
-.kl-scene-picture > canvas,
-.glim-shape-transitions .kl-scene-picture > canvas { transition: opacity var(--motion-control-dur); }
-.kl-scene-foot {
+.glim-scene-picture > canvas[data-shown] { opacity: 1; }
+.glim-scene-foot {
   display: flex;
   align-items: center;
   justify-content: space-between;
   margin-block-start: var(--space-3);
 }
-.kl-scene-name {
+.glim-scene-foot > .glim-icon-btn:dir(rtl) > svg { scale: -1 1; }
+.glim-scene-name {
   display: grid;
   justify-items: center;
   gap: var(--space-2);
-  color: var(--stone-text);
   font-size: var(--text-subline);
 }
-.kl-scene-marks { display: flex; gap: var(--space-2); }
-.kl-scene-marks > span {
+.glim-scene-marks {
+  display: flex;
+  gap: var(--space-2);
+}
+.glim-scene-marks > span {
   width: 0.375rem;
   height: 0.375rem;
   border-radius: 50%;
-  background-color: var(--stone-border);
+  background-color: color-mix(in srgb, var(--stone-text) 35%, transparent);
 }
-.kl-scene-marks > span[data-shown] { background-color: var(--accent); }
+.glim-scene-marks > span[data-shown] { background-color: var(--accent); }
+@media (prefers-reduced-motion: no-preference) {
+  .glim-scene-picture > canvas { transition: opacity var(--motion-control-dur, 0s) var(--motion-ease); }
+}
 
 /* The Info tile's Version and Components cards (GlimStone's tokens.css). A
    number reads as plain text that opens its release, and the Version card
@@ -8219,8 +8225,8 @@ a.glim-version-number {
     flex-direction: column;
     gap: var(--space-2);
   }
-  .glim-signin-tile-rows > .glim-field-row-group { padding-block: var(--space-4) var(--space-6); }
-  .glim-signin-tile-rows > .glim-field-row-group:last-child { padding-bottom: 0; }
+  .glim-signin-tile-rows > form { padding-block: var(--space-4) var(--space-6); }
+  .glim-signin-tile-rows > form:last-child { padding-bottom: 0; }
   .glim-signin-tile-text,
   .glim-signin-tile-quiet,
   .glim-signin-tile-said {
@@ -9161,13 +9167,14 @@ a.glim-version-number {
   .glim-num-wrap:has(> .glim-num-unit) > .glim-num-field:not(:placeholder-shown) { padding-inline-end: calc(var(--num-unit-end) + var(--num-unit-room)); }
   .glim-num-wrap > .glim-num-field:placeholder-shown + .glim-num-unit { display: none; }
   .glim-field-row--short > .glim-num-wrap:has(> .glim-num-unit) { --num-unit-end: var(--space-11); }
-  .glim-field-row--short > .glim-num-wrap:has(> .glim-num-unit) > .glim-num-field { width: 7.5rem; }
+  /* The short numbers of a card are as wide as the one that carries a unit. */
+  :has(> .glim-field-row--short > .glim-num-wrap > .glim-num-unit) > .glim-field-row--short > .glim-num-wrap > .glim-num-field { width: 7.5rem; }
   /* Under a coarse pointer the two arrows stand side by side, each 2rem wide. */
   @media (pointer: coarse) {
     .glim-num-wrap:has(> .glim-num-unit) { --num-unit-end: calc(4rem + var(--space-4)); }
     .glim-num-wrap:has(> .glim-num-unit) > .glim-num-field { width: 11.5rem; }
     .glim-field-row--short > .glim-num-wrap:has(> .glim-num-unit) { --num-unit-end: calc(4rem + var(--space-2)); }
-    .glim-field-row--short > .glim-num-wrap:has(> .glim-num-unit) > .glim-num-field { width: 10rem; }
+    :has(> .glim-field-row--short > .glim-num-wrap > .glim-num-unit) > .glim-field-row--short > .glim-num-wrap > .glim-num-field { width: 10rem; }
   }
 
   /* The unit field (UnitField) puts a quiet picker in the unit's place. It is
@@ -10157,7 +10164,7 @@ a.glim-version-number {
     .glim-popover {
       position-area: block-end;
       position-try-fallbacks: flip-block;
-      margin-block: 8px;
+      margin: 8px;
     }
   }
 }
