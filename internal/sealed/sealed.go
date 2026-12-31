@@ -56,6 +56,11 @@ func inUse() (key *appkey.Key, on bool) {
 
 // Open opens the file at path for reading, sealed or not.
 func Open(path string) (io.ReadCloser, error) {
+	defer hold(path)()
+	return open(path)
+}
+
+func open(path string) (io.ReadCloser, error) {
 	f, err := os.Open(path)
 	if err != nil {
 		return nil, err
@@ -88,7 +93,8 @@ type reading struct {
 
 // ReadFile reads the file at path, sealed or not.
 func ReadFile(path string) ([]byte, error) {
-	f, err := Open(path)
+	defer hold(path)()
+	f, err := open(path)
 	if err != nil {
 		return nil, err
 	}
@@ -145,7 +151,9 @@ func WriteFile(path string, data []byte, perm fs.FileMode) error {
 	return errors.Join(err, f.Close())
 }
 
-// holds keeps Replace, Rewrite and Remove of one file apart.
+// holds keeps reading and changing one file apart. Windows Server can show a
+// file as missing for the moment another is renamed over it, and most callers
+// take a missing file for an empty one.
 var holds sync.Map
 
 func hold(path string) (release func()) {
@@ -205,7 +213,7 @@ func Rewrite(path string) error {
 	if !sealed && !On() {
 		return nil
 	}
-	from, err := Open(path)
+	from, err := open(path)
 	if err != nil {
 		return err
 	}
@@ -222,19 +230,19 @@ func Rewrite(path string) error {
 		_, err = io.Copy(io.MultiWriter(to, plain), from)
 		// Windows does not replace a file that is still open.
 		return errors.Join(err, to.Close(), from.Close())
-	}, Open)
+	}, open)
 }
 
 // swap puts a file in the other form in place of the one at path, once it has
 // been read back. write makes it at tmp and says what it holds in plain.
-func swap(path string, write func(tmp string, plain io.Writer) error, open func(string) (io.ReadCloser, error)) error {
+func swap(path string, write func(tmp string, plain io.Writer) error, read func(string) (io.ReadCloser, error)) error {
 	tmp := tempName(path)
 	defer os.Remove(tmp)
 	want, got := sha256.New(), sha256.New()
 	if err := write(tmp, want); err != nil {
 		return fmt.Errorf("rewrite %s: %w", path, err)
 	}
-	back, err := open(tmp)
+	back, err := read(tmp)
 	if err != nil {
 		return err
 	}

@@ -61,6 +61,11 @@ func openRecord(key *appkey.Key, line []byte) ([]byte, error) {
 
 // OpenLog opens a log for reading, whichever form its lines have.
 func OpenLog(path string) (io.ReadCloser, error) {
+	defer hold(path)()
+	return openLog(path)
+}
+
+func openLog(path string) (io.ReadCloser, error) {
 	f, err := os.Open(path)
 	if err != nil {
 		return nil, err
@@ -135,5 +140,5 @@ func RewriteLog(path string) error {
 	return swap(path, func(tmp string, sum io.Writer) error {
 		_, _ = sum.Write(plain.Bytes())
 		return fsretry.Replace(tmp, out.Bytes(), info.Mode().Perm())
-	}, OpenLog)
+	}, openLog)
 }

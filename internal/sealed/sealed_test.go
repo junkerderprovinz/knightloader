@@ -158,6 +158,37 @@ func TestAFileWrittenWhileItsFormChangesKeepsTheNewContent(t *testing.T) {
 	}
 }
 
+func TestAFileReadsTheSameWhileItIsReplaced(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "backup-lock.json")
+	use(t, testKey(1), true)
+	if err := Replace(path, []byte("kept"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	written := make(chan error, 1)
+	go func() {
+		var err error
+		for range 300 {
+			err = errors.Join(err, Replace(path, []byte("kept"), 0o600))
+		}
+		written <- err
+	}()
+	for {
+		select {
+		case err := <-written:
+			if err != nil {
+				t.Error(err)
+			}
+			return
+		default:
+		}
+		if got, err := ReadFile(path); err != nil || string(got) != "kept" {
+			t.Errorf("read %q, %v", got, err)
+			<-written
+			return
+		}
+	}
+}
+
 func TestAFileRemovedWhileItsFormChangesStaysGone(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "1.nzb")
 	if err := os.WriteFile(path, make([]byte, 16<<20), 0o600); err != nil {
