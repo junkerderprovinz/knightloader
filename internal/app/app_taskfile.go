@@ -21,6 +21,7 @@ import (
 	"github.com/junkerderprovinz/knightloader/internal/core"
 	"github.com/junkerderprovinz/knightloader/internal/engine"
 	"github.com/junkerderprovinz/knightloader/internal/extract"
+	"github.com/junkerderprovinz/knightloader/internal/fsretry"
 	"github.com/junkerderprovinz/knightloader/internal/resolver/mega"
 	"github.com/junkerderprovinz/knightloader/internal/resolver/remotefs"
 	"github.com/junkerderprovinz/knightloader/internal/resolver/torrent"
@@ -195,12 +196,12 @@ func (l leftover) drop(taskID string) {
 		log.Printf("left %s where it is: nothing shows it is still the file this download was writing%s", l.path, taskTag(taskID))
 		return
 	}
-	if err := os.Remove(l.path); err != nil {
+	if err := fsretry.Remove(l.path); err != nil {
 		log.Printf("could not delete %s: %v%s", l.path, err, taskTag(taskID))
 		return
 	}
 	for _, s := range l.sidecars {
-		if err := os.Remove(s); err != nil && !errors.Is(err, fs.ErrNotExist) {
+		if err := fsretry.Remove(s); err != nil && !errors.Is(err, fs.ErrNotExist) {
 			log.Printf("could not delete %s: %v%s", s, err, taskTag(taskID))
 		}
 	}

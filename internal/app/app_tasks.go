@@ -23,6 +23,7 @@ import (
 	"github.com/junkerderprovinz/knightloader/internal/checksum"
 	"github.com/junkerderprovinz/knightloader/internal/core"
 	"github.com/junkerderprovinz/knightloader/internal/dedupe"
+	"github.com/junkerderprovinz/knightloader/internal/fsretry"
 	"github.com/junkerderprovinz/knightloader/internal/httpx"
 	"github.com/junkerderprovinz/knightloader/internal/resolver"
 	"github.com/junkerderprovinz/knightloader/internal/resolver/ytdlp"
@@ -1600,7 +1601,7 @@ func (a *App) removeTask(id string, erase Erase) (collected bool) {
 			local.RemovePart(usenetPart)
 		}
 		if remotePart != "" {
-			if err := os.Remove(remotePart); err != nil && !os.IsNotExist(err) {
+			if err := fsretry.Remove(remotePart); err != nil && !os.IsNotExist(err) {
 				log.Printf("could not delete %s: %v%s", remotePart, err, taskTag(id))
 			}
 		}

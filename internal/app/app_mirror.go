@@ -24,6 +24,7 @@ import (
 
 	"github.com/junkerderprovinz/knightloader/internal/core"
 	"github.com/junkerderprovinz/knightloader/internal/dedupe"
+	"github.com/junkerderprovinz/knightloader/internal/fsretry"
 	"github.com/junkerderprovinz/knightloader/internal/usenet/local"
 )
 
@@ -199,7 +200,7 @@ func (a *App) standDownLocked(c *core.Task) {
 		be.Remove(id, backendFiles)
 		own.drop(id)
 		if part != "" {
-			if err := os.Remove(part); err != nil && !os.IsNotExist(err) {
+			if err := fsretry.Remove(part); err != nil && !os.IsNotExist(err) {
 				log.Printf("could not delete %s: %v%s", part, err, taskTag(id))
 			}
 		}

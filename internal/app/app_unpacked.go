@@ -18,6 +18,7 @@ import (
 
 	"github.com/junkerderprovinz/knightloader/internal/collide"
 	"github.com/junkerderprovinz/knightloader/internal/core"
+	"github.com/junkerderprovinz/knightloader/internal/fsretry"
 )
 
 // takenAt is where each entry of dir would land in dst under its own name, for
@@ -428,7 +429,7 @@ func dropUnpacked(o core.UnpackOutput, taskID string) {
 		log.Printf("left %s where it is: %s%s", o.Path, why, taskTag(taskID))
 		return
 	}
-	if err := os.RemoveAll(o.Path); err != nil {
+	if err := fsretry.Do(func() error { return os.RemoveAll(o.Path) }); err != nil {
 		log.Printf("could not delete %s: %v%s", o.Path, err, taskTag(taskID))
 	}
 }

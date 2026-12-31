@@ -1,4 +1,5 @@
-// Package fsretry renames and replaces files, retrying while Windows refuses.
+// Package fsretry renames, replaces and deletes files, retrying while Windows
+// refuses.
 package fsretry
 
 import (
@@ -12,8 +13,7 @@ import (
 	"time"
 )
 
-// sharingViolation is what Windows answers when the file to be moved is open
-// elsewhere. It does not match fs.ErrPermission.
+// sharingViolation is what Windows answers when the file is open elsewhere. It does not match fs.ErrPermission.
 const sharingViolation = syscall.Errno(32)
 
 // Rename is os.Rename, retried as Do does.
@@ -21,13 +21,18 @@ func Rename(from, to string) error {
 	return Do(func() error { return os.Rename(from, to) })
 }
 
-// Do runs replace, which puts a file in place of another, and runs it again
+// Remove is os.Remove, retried as Do does.
+func Remove(path string) error {
+	return Do(func() error { return os.Remove(path) })
+}
+
+// Do runs change, which renames, replaces or deletes a file, and runs it again
 // for up to three seconds while Windows refuses. A virus scanner or the search
 // indexer opens a file it has just seen written and holds it briefly, and
-// until it lets go the file cannot be renamed or replaced. Elsewhere a refusal
-// is final.
-func Do(replace func() error) error {
-	err := replace()
+// until it lets go nothing can be done with the file. Elsewhere a refusal is
+// final.
+func Do(change func() error) error {
+	err := change()
 	if runtime.GOOS != "windows" {
 		return err
 	}
@@ -36,7 +41,7 @@ func Do(replace func() error) error {
 			return err
 		}
 		time.Sleep(100 * time.Millisecond)
-		err = replace()
+		err = change()
 	}
 	return err
 }

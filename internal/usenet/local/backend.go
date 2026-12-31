@@ -14,6 +14,7 @@ import (
 	"github.com/junkerderprovinz/knightloader/internal/collide"
 	"github.com/junkerderprovinz/knightloader/internal/core"
 	"github.com/junkerderprovinz/knightloader/internal/filemode"
+	"github.com/junkerderprovinz/knightloader/internal/fsretry"
 	"github.com/junkerderprovinz/knightloader/internal/nntp"
 	"github.com/junkerderprovinz/knightloader/internal/nzb"
 	"github.com/junkerderprovinz/knightloader/internal/reclaim"
@@ -185,7 +186,7 @@ func PartFile(dir, link, taskID string) string {
 
 // RemovePart deletes a part file and the segment map beside it.
 func RemovePart(part string) {
-	_ = os.Remove(part)
+	_ = fsretry.Remove(part)
 	removeMap(part + mapSuffix)
 }
 

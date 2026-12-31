@@ -27,6 +27,7 @@ import (
 
 	"github.com/junkerderprovinz/knightloader/internal/core"
 	"github.com/junkerderprovinz/knightloader/internal/filemode"
+	"github.com/junkerderprovinz/knightloader/internal/fsretry"
 	"github.com/junkerderprovinz/knightloader/internal/httpx"
 	"github.com/junkerderprovinz/knightloader/internal/nowindow"
 	"github.com/junkerderprovinz/knightloader/internal/realpath"
@@ -2229,7 +2230,7 @@ func Discard(taskID string, folders, paths []string, inUse func(taskID, path str
 			continue
 		}
 		for _, f := range writtenFor(p) {
-			if err := os.Remove(f); err != nil && !errors.Is(err, fs.ErrNotExist) {
+			if err := fsretry.Remove(f); err != nil && !errors.Is(err, fs.ErrNotExist) {
 				log.Printf("could not delete %s: %v (task %s)", f, err, taskID)
 			}
 		}
