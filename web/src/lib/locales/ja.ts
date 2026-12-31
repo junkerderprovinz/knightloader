@@ -4941,6 +4941,7 @@ export const ja: Dict = {
   'remove.noArchives': 'ディスクに展開済みの書庫がないため、すべてそのまま残ります。',
   'remove.erasesFiles': 'ファイルをディスクから削除します ({size})。',
   'whatsnew.change.signInScene': 'サインインページのロゴが、散らばる粒子で表示されます。「{name}」で切り絵、ステンドグラス、シンプルなカードも選べます。',
+  'whatsnew.change.lockPicture': 'ロック中の Android アプリに、ロゴの絵が表示されます。アプリの設定の「{name}」で、粒子、切り絵、ステンドグラス、シンプルな画面から選べます。',
   'whatsnew.change.removeChoice': 'ダウンロードを外すとき、一緒に消すものを選べます。リンクだけ、展開済みの書庫も、またはすべてのファイルです。KnightLoader は選択を覚えています。',
   'whatsnew.change.systemPrograms': 'Linux では「{name}」が yt-dlp、FFmpeg、Deno、UnRAR をパッケージマネージャーのものに切り替えます。',
   'whatsnew.change.torrentsOff': 'トレントがオフのときは、qBittorrent をダウンロードも起動もしません。',

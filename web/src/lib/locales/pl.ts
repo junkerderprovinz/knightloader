@@ -4929,6 +4929,7 @@ export const pl: Dict = {
   'remove.noArchives': 'Na dysku nie ma rozpakowanego archiwum, więc zostaje tam wszystko.',
   'remove.erasesFiles': 'Pliki znikną z dysku ({size}).',
   'whatsnew.change.signInScene': 'Strona logowania pokazuje logo z rozsypanych cząstek. W „{name}” możesz też wybrać wycinankę, witraż albo zwykłą kartę.',
+  'whatsnew.change.lockPicture': 'Zablokowana aplikacja na Androida pokazuje logo na obrazku. W jej ustawieniach, w „{name}”, wybierasz cząstki, wycinankę, witraż albo zwykły ekran.',
   'whatsnew.change.removeChoice': 'Przy usuwaniu pobierania wybierasz, co zniknie razem z nim: tylko link, także rozpakowane archiwa czy wszystkie pliki. KnightLoader zapamiętuje twój wybór.',
   'whatsnew.change.systemPrograms': 'W Linuksie „{name}” bierze yt-dlp, FFmpeg, Deno i UnRAR z twojego menedżera pakietów.',
   'whatsnew.change.torrentsOff': 'Gdy torrenty są wyłączone, qBittorrent nie jest ani pobierany, ani uruchamiany.',

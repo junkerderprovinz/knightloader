@@ -4944,6 +4944,7 @@ export const sv: Dict = {
   'remove.noArchives': 'Det finns inget uppackat arkiv på disken, så allt ligger kvar där.',
   'remove.erasesFiles': 'Filerna raderas från disken ({size}).',
   'whatsnew.change.signInScene': 'Inloggningssidan visar logotypen i lösa partiklar. Under ”{name}” kan du också välja pappersklipp, blyinfattat glas eller det enkla kortet.',
+  'whatsnew.change.lockPicture': 'Den låsta Android-appen visar logotypen i en bild. Under ”{name}” i appens inställningar väljer du partiklar, pappersklipp, blyinfattat glas eller den enkla skärmen.',
   'whatsnew.change.removeChoice': 'När du tar bort en nedladdning väljer du vad som följer med: bara länken, även de uppackade arkiven eller alla filer. KnightLoader minns ditt val.',
   'whatsnew.change.systemPrograms': 'På Linux hämtar ”{name}” yt-dlp, FFmpeg, Deno och UnRAR från din pakethanterare.',
   'whatsnew.change.torrentsOff': 'När torrenter är avstängda varken laddas qBittorrent ner eller startas.',

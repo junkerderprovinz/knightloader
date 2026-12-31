@@ -4944,6 +4944,7 @@ export const id: Dict = {
   'remove.noArchives': 'Tidak ada arsip yang sudah diekstrak di disk, jadi semuanya tetap di sana.',
   'remove.erasesFiles': 'Berkasnya dihapus dari disk ({size}).',
   'whatsnew.change.signInScene': 'Halaman masuk menampilkan logo dari partikel lepas. Di “{name}” tersedia juga potongan kertas, kaca patri, atau kartu polos.',
+  'whatsnew.change.lockPicture': 'Aplikasi Android yang terkunci menampilkan logo dalam sebuah gambar. Di “{name}” pada pengaturannya tersedia partikel, potongan kertas, kaca patri, atau layar polos.',
   'whatsnew.change.removeChoice': 'Saat menghapus unduhan, kamu memilih apa yang ikut hilang: hanya tautannya, arsip yang sudah diekstrak juga, atau semua berkas. KnightLoader mengingat pilihanmu.',
   'whatsnew.change.systemPrograms': 'Di Linux, “{name}” mengambil yt-dlp, FFmpeg, Deno, dan UnRAR dari pengelola paketmu.',
   'whatsnew.change.torrentsOff': 'Saat torrent dimatikan, qBittorrent tidak diunduh dan tidak berjalan.',

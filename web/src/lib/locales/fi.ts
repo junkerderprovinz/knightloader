@@ -4945,6 +4945,7 @@ export const fi: Dict = {
   'remove.noArchives': 'Levyllä ei ole purettua arkistoa, joten kaikki jää sinne.',
   'remove.erasesFiles': 'Tiedostot poistetaan levyltä ({size}).',
   'whatsnew.change.signInScene': 'Kirjautumissivu näyttää logon irtonaisina hiukkasina. Kohdassa ”{name}” voit valita myös paperileikkauksen, lasimaalauksen tai pelkistetyn kortin.',
+  'whatsnew.change.lockPicture': 'Lukittu Android-sovellus näyttää logon kuvassa. Sen asetusten kohdassa ”{name}” valitset hiukkaset, paperileikkauksen, lasimaalauksen tai pelkistetyn näytön.',
   'whatsnew.change.removeChoice': 'Kun poistat latauksen, valitset, mitä lähtee mukana: vain linkki, myös puretut arkistot vai kaikki tiedostot. KnightLoader muistaa valintasi.',
   'whatsnew.change.systemPrograms': 'Linuxissa ”{name}” ottaa yt-dlp:n, FFmpegin, Denon ja UnRARin paketinhallinnastasi.',
   'whatsnew.change.torrentsOff': 'Kun torrentit on kytketty pois, qBittorrentia ei ladata eikä käynnistetä.',

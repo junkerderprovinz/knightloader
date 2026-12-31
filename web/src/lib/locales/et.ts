@@ -4935,6 +4935,7 @@ export const et: Dict = {
   'remove.noArchives': 'Kettal pole ühtegi lahti pakitud arhiivi, seega jääb sinna kõik alles.',
   'remove.erasesFiles': 'Failid kustutatakse kettalt ({size}).',
   'whatsnew.change.signInScene': 'Sisselogimisleht näitab logo lahtistest osakestest. Jaotises „{name}“ saad valida ka paberilõike, vitraaži või lihtsa kaardi.',
+  'whatsnew.change.lockPicture': 'Lukustatud Androidi rakendus näitab logo pildina. Selle seadetes jaotises „{name}“ valid osakesed, paberilõike, vitraaži või lihtsa ekraani.',
   'whatsnew.change.removeChoice': 'Allalaadimist eemaldades valid, mis kaasa läheb: ainult link, ka lahti pakitud arhiivid või kõik failid. KnightLoader jätab su valiku meelde.',
   'whatsnew.change.systemPrograms': 'Linuxis võtab „{name}“ yt-dlp, FFmpegi, Deno ja UnRARi sinu paketihaldurist.',
   'whatsnew.change.torrentsOff': 'Kui torrentid on välja lülitatud, siis qBittorrentit ei laadita alla ega käivitata.',

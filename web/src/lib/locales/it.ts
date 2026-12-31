@@ -4928,6 +4928,7 @@ export const it: Dict = {
   'remove.noArchives': "Sul disco non c'è nessun archivio estratto, quindi resta tutto.",
   'remove.erasesFiles': 'I file vengono cancellati dal disco ({size}).',
   'whatsnew.change.signInScene': 'La pagina di accesso mostra il logo fatto di particelle sciolte. In «{name}» puoi scegliere anche carta ritagliata, vetrata o la scheda semplice.',
+  'whatsnew.change.lockPicture': 'L\'app Android bloccata mostra il logo in un\'immagine. In «{name}», nelle sue impostazioni, scegli particelle, carta ritagliata, vetrata o la schermata semplice.',
   'whatsnew.change.removeChoice': 'Quando togli un download scegli che cosa va via: solo il link, anche gli archivi estratti o tutti i file. KnightLoader ricorda la tua scelta.',
   'whatsnew.change.systemPrograms': 'Su Linux «{name}» prende yt-dlp, FFmpeg, Deno e UnRAR dal tuo gestore di pacchetti.',
   'whatsnew.change.torrentsOff': 'Con i torrent disattivati, qBittorrent non viene né scaricato né avviato.',

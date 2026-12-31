@@ -4945,6 +4945,7 @@ export const hu: Dict = {
   'remove.noArchives': 'A lemezen nincs kicsomagolt archívum, ezért ott minden megmarad.',
   'remove.erasesFiles': 'A fájlok törlődnek a lemezről ({size}).',
   'whatsnew.change.signInScene': 'A bejelentkezési oldal szétszórt részecskékből mutatja a logót. A(z) „{name}” alatt papírkivágást, ólomüveget vagy az egyszerű kártyát is választhatod.',
+  'whatsnew.change.lockPicture': 'A zárolt Android-alkalmazás egy képen mutatja a logót. A beállításaiban a(z) „{name}” alatt részecskéket, papírkivágást, ólomüveget vagy az egyszerű képernyőt választhatod.',
   'whatsnew.change.removeChoice': 'Letöltés eltávolításakor te választod ki, mi menjen vele: csak a link, a kicsomagolt archívumok is, vagy minden fájl. A KnightLoader megjegyzi a választásodat.',
   'whatsnew.change.systemPrograms': 'Linuxon a(z) „{name}” a yt-dlp, az FFmpeg, a Deno és az UnRAR programot a csomagkezelődből veszi.',
   'whatsnew.change.torrentsOff': 'Kikapcsolt torrentek mellett a qBittorrent nem töltődik le és nem is fut.',

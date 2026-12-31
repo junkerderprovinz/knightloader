@@ -4945,6 +4945,7 @@ export const hi: Dict = {
   'remove.noArchives': 'डिस्क पर कोई खोला गया आर्काइव नहीं है, इसलिए वहाँ सब कुछ रहता है।',
   'remove.erasesFiles': 'फ़ाइलें डिस्क से मिटाई जाती हैं ({size})।',
   'whatsnew.change.signInScene': 'साइन-इन पेज लोगो को बिखरे कणों में दिखाता है। “{name}” में आप काग़ज़ की कटाई, रंगीन काँच या सादा कार्ड भी चुन सकते हैं।',
+  'whatsnew.change.lockPicture': 'लॉक होने पर Android ऐप लोगो को एक चित्र में दिखाता है। उसकी सेटिंग में “{name}” के नीचे आप कण, काग़ज़ की कटाई, रंगीन काँच या सादी स्क्रीन चुनते हैं।',
   'whatsnew.change.removeChoice': 'डाउनलोड हटाते समय आप चुनते हैं कि साथ में क्या जाए: केवल लिंक, खोले गए आर्काइव भी, या सभी फ़ाइलें। KnightLoader आपकी पसंद याद रखता है।',
   'whatsnew.change.systemPrograms': 'Linux पर “{name}” yt-dlp, FFmpeg, Deno और UnRAR को आपके पैकेज मैनेजर से लेता है।',
   'whatsnew.change.torrentsOff': 'टॉरेंट बंद होने पर qBittorrent न डाउनलोड होता है, न चलता है।',

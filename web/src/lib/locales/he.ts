@@ -4961,6 +4961,7 @@ export const he: Dict = {
   'remove.noArchives': 'אין בדיסק ארכיון שחולץ, ולכן הכול נשאר שם.',
   'remove.erasesFiles': 'הקבצים נמחקים מהדיסק ({size}).',
   'whatsnew.change.signInScene': 'דף הכניסה מציג את הלוגו מחלקיקים מפוזרים. תחת „{name}” אפשר לבחור גם במגזרת נייר, בוויטראז\' או בכרטיס הפשוט.',
+  'whatsnew.change.lockPicture': 'אפליקציית Android הנעולה מציגה את הלוגו בתמונה. תחת „{name}” בהגדרות שלה בוחרים בחלקיקים, במגזרת נייר, בוויטראז\' או במסך הפשוט.',
   'whatsnew.change.removeChoice': 'בהסרת הורדה בוחרים מה הולך איתה: רק הקישור, גם הארכיונים שחולצו או כל הקבצים. KnightLoader זוכר את הבחירה.',
   'whatsnew.change.systemPrograms': 'בלינוקס „{name}” לוקח את yt-dlp, FFmpeg, Deno ו־UnRAR ממנהל החבילות שלך.',
   'whatsnew.change.torrentsOff': 'כשהטורנטים כבויים, qBittorrent לא יורד ולא פועל.',

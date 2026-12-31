@@ -4942,6 +4942,7 @@ export const ar: Dict = {
   'remove.noArchives': 'لا يوجد على القرص أرشيف مفكوك، لذلك يبقى كل شيء هناك.',
   'remove.erasesFiles': 'تُحذف الملفات من القرص ({size}).',
   'whatsnew.change.signInScene': 'تعرض صفحة تسجيل الدخول الشعار على هيئة جسيمات متناثرة. ضمن «{name}» يمكنك أيضًا اختيار الورق المقصوص أو الزجاج الملوّن أو البطاقة البسيطة.',
+  'whatsnew.change.lockPicture': 'يعرض تطبيق Android المقفل الشعار في صورة. ضمن «{name}» في إعداداته تختار الجسيمات أو الورق المقصوص أو الزجاج الملوّن أو الشاشة البسيطة.',
   'whatsnew.change.removeChoice': 'عند إزالة تنزيل تختار ما يُزال معه: الرابط فقط، أو الأرشيفات المفكوكة أيضًا، أو كل الملفات. ويتذكر KnightLoader اختيارك.',
   'whatsnew.change.systemPrograms': 'على Linux يأخذ «{name}» برامج yt-dlp وFFmpeg وDeno وUnRAR من مدير الحزم لديك.',
   'whatsnew.change.torrentsOff': 'عند إيقاف التورنت لا يُنزَّل qBittorrent ولا يعمل.',

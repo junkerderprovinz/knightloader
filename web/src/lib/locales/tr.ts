@@ -4943,6 +4943,7 @@ export const tr: Dict = {
   'remove.noArchives': 'Diskte açılmış arşiv yok, bu yüzden her şey orada kalır.',
   'remove.erasesFiles': 'Dosyalar diskten silinir ({size}).',
   'whatsnew.change.signInScene': 'Oturum açma sayfası logoyu dağınık parçacıklarla gösterir. “{name}” altında kâğıt kesme, vitray veya sade kartı da seçebilirsin.',
+  'whatsnew.change.lockPicture': 'Kilitli Android uygulaması logoyu bir resimde gösterir. Ayarlarındaki “{name}” altında parçacıkları, kâğıt kesmeyi, vitrayı veya sade ekranı seçersin.',
   'whatsnew.change.removeChoice': 'Bir indirmeyi kaldırırken onunla neyin gideceğini seçersin: yalnızca bağlantı, açılmış arşivler de ya da tüm dosyalar. KnightLoader seçimini hatırlar.',
   'whatsnew.change.systemPrograms': "Linux'ta “{name}”, yt-dlp, FFmpeg, Deno ve UnRAR'ı paket yöneticinden alır.",
   'whatsnew.change.torrentsOff': 'Torrentler kapalıyken qBittorrent ne indirilir ne de çalışır.',

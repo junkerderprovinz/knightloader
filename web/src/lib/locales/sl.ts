@@ -4943,6 +4943,7 @@ export const sl: Dict = {
   'remove.noArchives': 'Na disku ni razpakiranega arhiva, zato tam ostane vse.',
   'remove.erasesFiles': 'Datoteke se izbrišejo z diska ({size}).',
   'whatsnew.change.signInScene': 'Stran za prijavo kaže logotip iz raztresenih delcev. Pod »{name}« lahko izbereš tudi izrezan papir, vitraž ali preprosto kartico.',
+  'whatsnew.change.lockPicture': 'Zaklenjena aplikacija za Android kaže logotip na sliki. Pod »{name}« v njenih nastavitvah izbereš delce, izrezan papir, vitraž ali preprost zaslon.',
   'whatsnew.change.removeChoice': 'Pri odstranjevanju prenosa izbereš, kaj gre z njim: samo povezava, tudi razpakirani arhivi ali vse datoteke. KnightLoader si tvojo izbiro zapomni.',
   'whatsnew.change.systemPrograms': 'V Linuxu »{name}« vzame yt-dlp, FFmpeg, Deno in UnRAR iz tvojega upravitelja paketov.',
   'whatsnew.change.torrentsOff': 'Ko so torrenti izklopljeni, se qBittorrent ne prenese in ne zažene.',

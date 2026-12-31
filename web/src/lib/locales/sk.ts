@@ -4954,6 +4954,7 @@ export const sk: Dict = {
   'remove.noArchives': 'Na disku nie je žiadny rozbalený archív, preto tam ostane všetko.',
   'remove.erasesFiles': 'Súbory sa zmažú z disku ({size}).',
   'whatsnew.change.signInScene': 'Prihlasovacia stránka ukazuje logo z rozptýlených častíc. Pod „{name}“ si môžeš vybrať aj vystrihovaný papier, vitráž alebo jednoduchú kartu.',
+  'whatsnew.change.lockPicture': 'Zamknutá aplikácia pre Android ukazuje logo v obrázku. Pod „{name}“ v jej nastaveniach si vyberieš častice, vystrihovaný papier, vitráž alebo jednoduchú obrazovku.',
   'whatsnew.change.removeChoice': 'Pri odoberaní sťahovania si vyberieš, čo zmizne: len odkaz, aj rozbalené archívy alebo všetky súbory. KnightLoader si tvoju voľbu pamätá.',
   'whatsnew.change.systemPrograms': 'V Linuxe berie „{name}“ yt-dlp, FFmpeg, Deno a UnRAR z tvojho správcu balíkov.',
   'whatsnew.change.torrentsOff': 'Keď sú torrenty vypnuté, qBittorrent sa nesťahuje ani nebeží.',

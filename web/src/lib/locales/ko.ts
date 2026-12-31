@@ -4932,6 +4932,7 @@ export const ko: Dict = {
   'remove.noArchives': '디스크에 압축을 푼 압축 파일이 없어서 모두 그대로 남습니다.',
   'remove.erasesFiles': '파일을 디스크에서 삭제합니다({size}).',
   'whatsnew.change.signInScene': '로그인 페이지가 흩어진 입자로 로고를 보여 줍니다. “{name}”에서 종이 공예, 스테인드글라스, 단순한 카드도 고를 수 있습니다.',
+  'whatsnew.change.lockPicture': '잠긴 Android 앱이 로고를 그림으로 보여 줍니다. 앱 설정의 “{name}”에서 입자, 종이 공예, 스테인드글라스, 단순한 화면 중에 고를 수 있습니다.',
   'whatsnew.change.removeChoice': '다운로드를 제거할 때 함께 지울 것을 고릅니다. 링크만, 압축을 푼 압축 파일까지, 또는 모든 파일입니다. KnightLoader가 선택을 기억합니다.',
   'whatsnew.change.systemPrograms': 'Linux에서 “{name}”은 yt-dlp, FFmpeg, Deno, UnRAR을 패키지 관리자에서 가져옵니다.',
   'whatsnew.change.torrentsOff': '토렌트가 꺼져 있으면 qBittorrent를 다운로드하지도 실행하지도 않습니다.',

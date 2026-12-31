@@ -4661,6 +4661,7 @@ export const en = {
   'whatsnew.change.cardSize': 'Every card on "{name}" is as wide and as tall as the others.',
   'whatsnew.change.speedUnit': '"{name}" switches all speeds between MB/s and Mbit/s.',
   'whatsnew.change.signInScene': 'The sign-in page shows the logo in loose particles. Under "{name}" you can also pick paper cut, stained glass or the plain card.',
+  'whatsnew.change.lockPicture': 'The locked Android app shows the logo in a picture. Under "{name}" in its settings you pick particles, paper cut, stained glass or the plain screen.',
   'whatsnew.change.removeChoice': 'Removing a download asks what goes with it: only the link, the unpacked archives too, or all files. KnightLoader remembers your choice.',
   'whatsnew.change.systemPrograms': 'On Linux, "{name}" takes yt-dlp, FFmpeg, Deno and UnRAR from your package manager.',
   'whatsnew.change.torrentsOff': 'With torrents switched off, qBittorrent is neither downloaded nor running.',

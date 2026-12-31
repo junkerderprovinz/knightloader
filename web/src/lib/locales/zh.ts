@@ -4928,6 +4928,7 @@ export const zh: Dict = {
   'remove.noArchives': '磁盘上没有已解压的压缩包，因此全部保留。',
   'remove.erasesFiles': '文件会从磁盘删除（{size}）。',
   'whatsnew.change.signInScene': '登录页面用散开的粒子显示标志。在“{name}”中还可以选择剪纸、彩绘玻璃或简洁卡片。',
+  'whatsnew.change.lockPicture': '锁定的 Android 应用会用一幅图画显示标志。在应用设置的“{name}”中，可以选择粒子、剪纸、彩绘玻璃或简洁屏幕。',
   'whatsnew.change.removeChoice': '移除下载时，你可以选择一并去掉什么：仅链接、连同已解压的压缩包，或所有文件。KnightLoader 会记住你的选择。',
   'whatsnew.change.systemPrograms': '在 Linux 上，“{name}”会使用包管理器提供的 yt-dlp、FFmpeg、Deno 和 UnRAR。',
   'whatsnew.change.torrentsOff': '关闭 Torrent 后，qBittorrent 既不会下载，也不会运行。',

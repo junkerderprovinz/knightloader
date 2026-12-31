@@ -4946,6 +4946,7 @@ export const lt: Dict = {
   'remove.noArchives': 'Diske nėra išpakuoto archyvo, todėl ten viskas lieka.',
   'remove.erasesFiles': 'Failai ištrinami iš disko ({size}).',
   'whatsnew.change.signInScene': 'Prisijungimo puslapis rodo logotipą iš pabirusių dalelių. Skiltyje „{name}“ gali pasirinkti ir popieriaus karpinį, vitražą ar paprastą kortelę.',
+  'whatsnew.change.lockPicture': 'Užrakinta Android programa rodo logotipą paveikslėlyje. Jos nustatymuose, skiltyje „{name}“, pasirenki daleles, popieriaus karpinį, vitražą arba paprastą ekraną.',
   'whatsnew.change.removeChoice': 'Šalindamas atsisiuntimą renkiesi, kas dingsta kartu: tik nuoroda, ir išpakuoti archyvai ar visi failai. KnightLoader įsimena tavo pasirinkimą.',
   'whatsnew.change.systemPrograms': 'Sistemoje „Linux“ „{name}“ ima yt-dlp, FFmpeg, Deno ir UnRAR iš tavo paketų tvarkytuvės.',
   'whatsnew.change.torrentsOff': 'Kai torentai išjungti, qBittorrent nei atsiunčiamas, nei paleidžiamas.',

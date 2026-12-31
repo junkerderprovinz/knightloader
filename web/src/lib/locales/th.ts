@@ -4943,6 +4943,7 @@ export const th: Dict = {
   'remove.noArchives': 'ไม่มีไฟล์เก็บถาวรที่แตกแล้วบนดิสก์ ทุกอย่างจึงยังอยู่ที่เดิม',
   'remove.erasesFiles': 'ไฟล์จะถูกลบออกจากดิสก์ ({size})',
   'whatsnew.change.signInScene': 'หน้าลงชื่อเข้าใช้แสดงโลโก้เป็นอนุภาคที่กระจายอยู่ ใน “{name}” ยังเลือกงานตัดกระดาษ กระจกสี หรือการ์ดแบบเรียบได้ด้วย',
+  'whatsnew.change.lockPicture': 'แอป Android ที่ล็อกอยู่แสดงโลโก้เป็นภาพ ใน “{name}” ในการตั้งค่าของแอป เลือกอนุภาค งานตัดกระดาษ กระจกสี หรือหน้าจอแบบเรียบได้',
   'whatsnew.change.removeChoice': 'เมื่อลบการดาวน์โหลด คุณเลือกได้ว่าจะลบอะไรไปด้วย: เฉพาะลิงก์ รวมไฟล์เก็บถาวรที่แตกแล้ว หรือไฟล์ทั้งหมด KnightLoader จะจำตัวเลือกของคุณไว้',
   'whatsnew.change.systemPrograms': 'บน Linux “{name}” จะใช้ yt-dlp, FFmpeg, Deno และ UnRAR จากตัวจัดการแพ็กเกจของคุณ',
   'whatsnew.change.torrentsOff': 'เมื่อปิดทอร์เรนต์ไว้ qBittorrent จะไม่ถูกดาวน์โหลดและไม่ทำงาน',

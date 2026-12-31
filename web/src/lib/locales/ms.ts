@@ -4944,6 +4944,7 @@ export const ms: Dict = {
   'remove.noArchives': 'Tiada arkib yang telah diekstrak pada cakera, jadi semuanya kekal di situ.',
   'remove.erasesFiles': 'Fail dipadam daripada cakera ({size}).',
   'whatsnew.change.signInScene': 'Halaman log masuk memaparkan logo daripada zarah longgar. Di bawah “{name}” anda juga boleh memilih potongan kertas, kaca berwarna atau kad ringkas.',
+  'whatsnew.change.lockPicture': 'Apl Android yang berkunci memaparkan logo dalam sebuah gambar. Di bawah “{name}” dalam tetapannya, anda memilih zarah, potongan kertas, kaca berwarna atau skrin ringkas.',
   'whatsnew.change.removeChoice': 'Semasa membuang muat turun, anda memilih apa yang turut hilang: pautan sahaja, arkib yang telah diekstrak juga, atau semua fail. KnightLoader mengingati pilihan anda.',
   'whatsnew.change.systemPrograms': 'Pada Linux, “{name}” mengambil yt-dlp, FFmpeg, Deno dan UnRAR daripada pengurus pakej anda.',
   'whatsnew.change.torrentsOff': 'Apabila torrent dimatikan, qBittorrent tidak dimuat turun dan tidak berjalan.',

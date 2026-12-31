@@ -4940,6 +4940,7 @@ export const is: Dict = {
   'remove.noArchives': 'Engin afþjöppuð safnskrá er á disknum, svo þar verður allt áfram.',
   'remove.erasesFiles': 'Skránum er eytt af disknum ({size}).',
   'whatsnew.change.signInScene': 'Innskráningarsíðan sýnir merkið úr lausum ögnum. Undir „{name}“ geturðu líka valið pappírsklipp, steint gler eða einfalda spjaldið.',
+  'whatsnew.change.lockPicture': 'Læst Android-forritið sýnir merkið í mynd. Undir „{name}“ í stillingum þess velurðu agnir, pappírsklipp, steint gler eða einfaldan skjá.',
   'whatsnew.change.removeChoice': 'Þegar þú fjarlægir niðurhal velurðu hvað fer með því: aðeins tengillinn, líka afþjappaðar safnskrár eða allar skrár. KnightLoader man valið þitt.',
   'whatsnew.change.systemPrograms': 'Á Linux sækir „{name}“ yt-dlp, FFmpeg, Deno og UnRAR í pakkastjórann þinn.',
   'whatsnew.change.torrentsOff': 'Þegar slökkt er á torrentum er qBittorrent hvorki sótt né keyrt.',

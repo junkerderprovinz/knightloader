@@ -4953,6 +4953,7 @@ export const ro: Dict = {
   'remove.noArchives': 'Pe disc nu există nicio arhivă dezarhivată, așa că rămâne totul acolo.',
   'remove.erasesFiles': 'Fișierele se șterg de pe disc ({size}).',
   'whatsnew.change.signInScene': 'Pagina de conectare arată sigla din particule răzlețe. La „{name}” poți alege și hârtie decupată, vitraliu sau cardul simplu.',
+  'whatsnew.change.lockPicture': 'Aplicația Android blocată arată sigla într-o imagine. La „{name}”, în setările ei, alegi particule, hârtie decupată, vitraliu sau ecranul simplu.',
   'whatsnew.change.removeChoice': 'Când elimini o descărcare alegi ce dispare odată cu ea: doar linkul, și arhivele dezarhivate sau toate fișierele. KnightLoader îți ține minte alegerea.',
   'whatsnew.change.systemPrograms': 'Pe Linux, „{name}” ia yt-dlp, FFmpeg, Deno și UnRAR din managerul tău de pachete.',
   'whatsnew.change.torrentsOff': 'Cu torrentele oprite, qBittorrent nu este nici descărcat, nici pornit.',

@@ -4958,6 +4958,7 @@ export const sr: Dict = {
   'remove.noArchives': 'На диску нема распаковане архиве, па тамо остаје све.',
   'remove.erasesFiles': 'Датотеке се бришу са диска ({size}).',
   'whatsnew.change.signInScene': 'Страница за пријаву приказује логотип од расутих честица. Под „{name}“ можеш да изабереш и исечени папир, витраж или једноставну картицу.',
+  'whatsnew.change.lockPicture': 'Закључана Android апликација приказује логотип на слици. Под „{name}“ у њеним подешавањима бираш честице, исечени папир, витраж или једноставан екран.',
   'whatsnew.change.removeChoice': 'При уклањању преузимања бираш шта одлази с њим: само веза, и распаковане архиве или све датотеке. KnightLoader памти твој избор.',
   'whatsnew.change.systemPrograms': 'На Linux-у „{name}“ узима yt-dlp, FFmpeg, Deno и UnRAR из твог менаџера пакета.',
   'whatsnew.change.torrentsOff': 'Кад су торенти искључени, qBittorrent се не преузима и не покреће.',

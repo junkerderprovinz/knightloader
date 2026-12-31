@@ -4940,6 +4940,7 @@ export const eu: Dict = {
   'remove.noArchives': 'Diskoan ez dago erauzitako artxiborik, beraz dena han geratzen da.',
   'remove.erasesFiles': 'Fitxategiak diskotik ezabatzen dira ({size}).',
   'whatsnew.change.signInScene': 'Saioa hasteko orriak partikula solteekin erakusten du logotipoa. «{name}» atalean paper moztua, beirate koloreduna edo txartel soila ere aukera ditzakezu.',
+  'whatsnew.change.lockPicture': 'Blokeatutako Android aplikazioak irudi batean erakusten du logotipoa. Haren ezarpenetan, «{name}» atalean, partikulak, paper moztua, beirate koloreduna edo pantaila soila aukeratzen duzu.',
   'whatsnew.change.removeChoice': 'Deskarga bat kentzean zer doan aukeratzen duzu: esteka bakarrik, erauzitako artxiboak ere bai, edo fitxategi guztiak. KnightLoaderrek zure aukera gogoratzen du.',
   'whatsnew.change.systemPrograms': 'Linuxen, «{name}» aukerak zure pakete-kudeatzailetik hartzen ditu yt-dlp, FFmpeg, Deno eta UnRAR.',
   'whatsnew.change.torrentsOff': 'Torrentak itzalita daudenean, qBittorrent ez da deskargatzen ezta exekutatzen ere.',

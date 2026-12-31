@@ -4935,6 +4935,7 @@ export const lv: Dict = {
   'remove.noArchives': 'Diskā nav neviena izpakota arhīva, tāpēc tur viss paliek.',
   'remove.erasesFiles': 'Faili tiek dzēsti no diska ({size}).',
   'whatsnew.change.signInScene': 'Pierakstīšanās lapa rāda logotipu no izkaisītām daļiņām. Sadaļā „{name}“ vari izvēlēties arī papīra griezumu, vitrāžu vai vienkāršo karti.',
+  'whatsnew.change.lockPicture': 'Bloķētā Android lietotne rāda logotipu attēlā. Tās iestatījumos sadaļā „{name}“ izvēlies daļiņas, papīra griezumu, vitrāžu vai vienkāršo ekrānu.',
   'whatsnew.change.removeChoice': 'Noņemot lejupielādi, tu izvēlies, kas pazūd līdz ar to: tikai saite, arī izpakotie arhīvi vai visi faili. KnightLoader atceras tavu izvēli.',
   'whatsnew.change.systemPrograms': 'Linux sistēmā „{name}“ ņem yt-dlp, FFmpeg, Deno un UnRAR no tava pakotņu pārvaldnieka.',
   'whatsnew.change.torrentsOff': 'Kad torrenti ir izslēgti, qBittorrent netiek ne lejupielādēts, ne palaists.',

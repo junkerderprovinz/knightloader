@@ -4931,6 +4931,7 @@ export const ca: Dict = {
   'remove.noArchives': 'Al disc no hi ha cap arxiu extret, així que s’hi queda tot.',
   'remove.erasesFiles': 'Els fitxers s’esborren del disc ({size}).',
   'whatsnew.change.signInScene': 'La pàgina d\'inici de sessió mostra el logotip fet de partícules soltes. A «{name}» també pots triar paper retallat, vitrall o la targeta senzilla.',
+  'whatsnew.change.lockPicture': 'L\'aplicació d\'Android blocada mostra el logotip en una imatge. A «{name}», a la seva configuració, tries partícules, paper retallat, vitrall o la pantalla senzilla.',
   'whatsnew.change.removeChoice': 'En treure una baixada tries què se’n va: només l’enllaç, també els arxius extrets o tots els fitxers. KnightLoader recorda la teva tria.',
   'whatsnew.change.systemPrograms': 'A Linux, «{name}» agafa yt-dlp, FFmpeg, Deno i UnRAR del teu gestor de paquets.',
   'whatsnew.change.torrentsOff': 'Amb els torrents desactivats, qBittorrent ni es baixa ni s’executa.',

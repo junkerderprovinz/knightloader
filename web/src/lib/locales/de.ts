@@ -4424,6 +4424,7 @@ export const de: Dict = {
   'whatsnew.change.cardSize': 'Alle Karten unter „{name}“ sind gleich breit und gleich hoch.',
   'whatsnew.change.speedUnit': '„{name}“ stellt alle Geschwindigkeiten zwischen MB/s und Mbit/s um.',
   'whatsnew.change.signInScene': 'Die Anmeldeseite zeigt das Logo aus losen Teilchen. Unter „{name}“ kannst du auch Papierschnitt, Glasscherben oder die schlichte Karte wählen.',
+  'whatsnew.change.lockPicture': 'Die gesperrte Android-App zeigt das Logo in einem Bild. Unter „{name}“ in ihren Einstellungen wählst du Teilchen, Papierschnitt, Glasscherben oder den schlichten Bildschirm.',
   'whatsnew.change.removeChoice': 'Beim Entfernen wählst du, was mitgeht: nur der Link, auch die entpackten Archive oder alle Dateien. KnightLoader merkt sich deine Wahl.',
   'whatsnew.change.systemPrograms': 'Unter Linux nimmt „{name}“ yt-dlp, FFmpeg, Deno und UnRAR aus deiner Paketverwaltung.',
   'whatsnew.change.torrentsOff': 'Sind Torrents ausgeschaltet, wird qBittorrent weder geladen noch gestartet.',

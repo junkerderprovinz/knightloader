@@ -4944,6 +4944,7 @@ export const vi: Dict = {
   'remove.noArchives': 'Trên đĩa không có kho lưu trữ nào đã giải nén, nên mọi thứ vẫn ở đó.',
   'remove.erasesFiles': 'Các tệp bị xóa khỏi đĩa ({size}).',
   'whatsnew.change.signInScene': 'Trang đăng nhập hiển thị logo bằng những hạt rời. Trong “{name}” bạn cũng có thể chọn giấy cắt, kính màu hoặc thẻ đơn giản.',
+  'whatsnew.change.lockPicture': 'Ứng dụng Android khi bị khóa hiển thị logo trong một bức hình. Trong “{name}” ở phần cài đặt của ứng dụng, bạn chọn hạt, giấy cắt, kính màu hoặc màn hình đơn giản.',
   'whatsnew.change.removeChoice': 'Khi xóa một bản tải xuống, bạn chọn những gì đi cùng: chỉ liên kết, cả kho lưu trữ đã giải nén, hoặc mọi tệp. KnightLoader nhớ lựa chọn của bạn.',
   'whatsnew.change.systemPrograms': 'Trên Linux, “{name}” lấy yt-dlp, FFmpeg, Deno và UnRAR từ trình quản lý gói của bạn.',
   'whatsnew.change.torrentsOff': 'Khi tắt torrent, qBittorrent không được tải về và cũng không chạy.',

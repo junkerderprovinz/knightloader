@@ -4933,6 +4933,7 @@ export const fr: Dict = {
   'remove.noArchives': 'Aucune archive extraite ne se trouve sur le disque, tout y reste donc.',
   'remove.erasesFiles': 'Les fichiers sont supprimés du disque ({size}).',
   'whatsnew.change.signInScene': 'La page de connexion montre le logo en particules. Sous « {name} », tu peux aussi choisir le papier découpé, le vitrail ou la carte simple.',
+  'whatsnew.change.lockPicture': 'L\'app Android verrouillée montre le logo dans une image. Sous « {name} », dans ses réglages, tu choisis les particules, le papier découpé, le vitrail ou l\'écran simple.',
   'whatsnew.change.removeChoice': 'Quand vous retirez un téléchargement, vous choisissez ce qui part avec lui : le lien seulement, aussi les archives extraites ou tous les fichiers. KnightLoader retient votre choix.',
   'whatsnew.change.systemPrograms': 'Sous Linux, « {name} » prend yt-dlp, FFmpeg, Deno et UnRAR dans votre gestionnaire de paquets.',
   'whatsnew.change.torrentsOff': 'Quand les torrents sont désactivés, qBittorrent n’est ni téléchargé ni lancé.',

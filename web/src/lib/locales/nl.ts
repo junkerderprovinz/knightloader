@@ -4927,6 +4927,7 @@ export const nl: Dict = {
   'remove.noArchives': 'Er staat geen uitgepakt archief op de schijf, dus daar blijft alles.',
   'remove.erasesFiles': 'De bestanden worden van de schijf gewist ({size}).',
   'whatsnew.change.signInScene': 'De inlogpagina toont het logo in losse deeltjes. Onder “{name}” kun je ook papierknipsel, glas-in-lood of de eenvoudige kaart kiezen.',
+  'whatsnew.change.lockPicture': 'De vergrendelde Android-app toont het logo in een afbeelding. Onder “{name}” in de instellingen van de app kies je deeltjes, papierknipsel, glas-in-lood of het eenvoudige scherm.',
   'whatsnew.change.removeChoice': 'Bij het verwijderen van een download kies je wat er meegaat: alleen de link, ook de uitgepakte archieven of alle bestanden. KnightLoader onthoudt je keuze.',
   'whatsnew.change.systemPrograms': 'Op Linux haalt “{name}” yt-dlp, FFmpeg, Deno en UnRAR uit je pakketbeheer.',
   'whatsnew.change.torrentsOff': 'Staan torrents uit, dan wordt qBittorrent niet gedownload en niet gestart.',

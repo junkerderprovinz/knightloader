@@ -4930,6 +4930,7 @@ export const da: Dict = {
   'remove.noArchives': 'Der ligger intet udpakket arkiv på disken, så alt bliver der.',
   'remove.erasesFiles': 'Filerne slettes fra disken ({size}).',
   'whatsnew.change.signInScene': 'Loginsiden viser logoet i løse partikler. Under „{name}“ kan du også vælge papirklip, glasmosaik eller det enkle kort.',
+  'whatsnew.change.lockPicture': 'Den låste Android-app viser logoet i et billede. Under „{name}“ i dens indstillinger vælger du partikler, papirklip, glasmosaik eller den enkle skærm.',
   'whatsnew.change.removeChoice': 'Når du fjerner et download, vælger du, hvad der ryger med: kun linket, også de udpakkede arkiver eller alle filer. KnightLoader husker dit valg.',
   'whatsnew.change.systemPrograms': 'På Linux tager „{name}“ yt-dlp, FFmpeg, Deno og UnRAR fra din pakkehåndtering.',
   'whatsnew.change.torrentsOff': 'Når torrents er slået fra, bliver qBittorrent hverken hentet eller startet.',
