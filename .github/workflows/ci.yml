@@ -1013,6 +1013,9 @@ jobs:
       - name: App lock
         run: node check-app-lock.mjs
 
+      - name: Lock screen
+        run: node check-lock-screen.mjs
+
       - name: Lock screen picture
         run: node check-lock-picture.mjs
 

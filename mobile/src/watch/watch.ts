@@ -83,6 +83,7 @@ const watched = new Map<string, Watched>();
 let delay = FAST_MS;
 let startedAt = 0;
 let onScreen: string | null = null;
+let appLocked = false;
 let passing: Promise<boolean> | null = null;
 
 /** What the last pass saw going on, which the service's notification says. */
@@ -496,12 +497,13 @@ export async function watchTask(): Promise<void> {
 /**
  * Whether the app may post notifications, asking Android once on its own. The
  * question comes up the first time the service is about to start, which is
- * when somebody can see what it is for.
+ * when somebody can see what it is for. A locked app does not ask, since the
+ * question would close the dialog that unlocks it.
  */
 async function mayNotify(prefs: NotifyPrefs): Promise<boolean> {
   if (!KnightWatch || Platform.OS !== 'android') return false;
   if (Platform.Version >= 33 && !(await PermissionsAndroid.check(PermissionsAndroid.PERMISSIONS.POST_NOTIFICATIONS))) {
-    if (prefs.asked) return false;
+    if (prefs.asked || appLocked) return false;
     await saveNotifyPrefs({ asked: true });
     const answer = await PermissionsAndroid.request(PermissionsAndroid.PERMISSIONS.POST_NOTIFICATIONS);
     if (answer !== PermissionsAndroid.RESULTS.GRANTED) return false;
@@ -518,7 +520,7 @@ async function startable(): Promise<boolean> {
   if (!KnightWatch || Platform.OS !== 'android') return false;
   const prefs = await loadNotifyPrefs();
   if (!anyKind(prefs)) return false;
-  return KnightWatch.enabled() || (Platform.Version >= 33 && !prefs.asked);
+  return KnightWatch.enabled() || (Platform.Version >= 33 && !prefs.asked && !appLocked);
 }
 
 /** askNotifications puts Android's question up again, for the settings card. */
@@ -589,12 +591,13 @@ export function stopWatch(): void {
  * at once with "Stay connected" on and otherwise as soon as a look every
  * CHECK_MS finds something on the go.
  */
-export function useWatch(connectionOnScreen: string | null): void {
+export function useWatch(connectionOnScreen: string | null, locked: boolean): void {
   useEffect(() => {
     onScreen = connectionOnScreen;
   }, [connectionOnScreen]);
 
   useEffect(() => {
+    appLocked = locked;
     if (!KnightWatch) return;
     let checking = false;
     const check = async () => {
@@ -623,7 +626,7 @@ export function useWatch(connectionOnScreen: string | null): void {
       clearInterval(timer);
       sub.remove();
     };
-  }, []);
+  }, [locked]);
 }
 
 /**

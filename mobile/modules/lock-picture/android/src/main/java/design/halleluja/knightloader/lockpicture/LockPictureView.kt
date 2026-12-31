@@ -44,7 +44,7 @@ class LockPictureView(context: Context, appContext: AppContext) : ExpoView(conte
 
   fun refuse() = picture.refuse()
 
-  /** Opens the picture and calls [gone] once the app stands alone. The app under it takes touches meanwhile. */
+  /** Opens the picture, lets touches through to the app at once and calls [gone] when nothing is left over it. */
   fun leave(gone: () -> Unit) {
     letThrough()
     picture.leave(gone)

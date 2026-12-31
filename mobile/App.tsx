@@ -132,7 +132,7 @@ function Shell() {
   useEffect(() => setListCounts({ running: 0, collected: 0 }), [conn?.id]);
   useEffect(() => KnightNavigationBar?.setLight(!dark), [dark]);
   const { t, lang } = useT();
-  const lock = useAppLock(t('lock.title'), t('lock.detail'));
+  const lock = useAppLock(t('lock.title'), t('lock.detail'), c.bg);
   // Set when an instance has taken this phone out of its group.
   const [removed, setRemoved] = useState(false);
   // The names of the connections an older build saved by address, which the
@@ -163,7 +163,7 @@ function Shell() {
   const connRef = useRef(conn);
   connRef.current = conn;
 
-  useWatch(onScreen(screen, conn?.id ?? null));
+  useWatch(onScreen(screen, conn?.id ?? null), lock.locked);
   useOpenRequests(setOpening);
   useCnl();
   const [askBattery, setAskBattery] = useState(false);
@@ -235,18 +235,24 @@ function Shell() {
     };
   }, [standard, setInstanceAppearance, lookAgain]);
 
-  if (loading || (!fontLoaded && !fontError)) {
+  // Its key keeps the picture going when the screens take over from the spinner.
+  const lockScreen = <LockScreen key="lock" lock={lock} />;
+  const fontsSettled = fontLoaded || !!fontError;
+  if (loading || !fontsSettled) {
     return (
-      <View style={[styles.loading, { backgroundColor: c.bg }]}>
-        <ActivityIndicator color={accentGlyph} size="large" />
-      </View>
+      <HouseFontReady value={fontLoaded}>
+        <View style={[styles.loading, { backgroundColor: c.bg }]}>
+          <ActivityIndicator color={accentGlyph} size="large" />
+        </View>
+        {fontsSettled && lockScreen}
+      </HouseFontReady>
     );
   }
 
   return (
     <HouseFontReady value={fontLoaded}>
       <ConfirmDialog
-        visible={removed}
+        visible={removed && !lock.locked}
         title={t('group.removedTitle')}
         message={t('group.removedBody')}
         cancelLabel={t('group.removedLater')}
@@ -259,7 +265,7 @@ function Shell() {
         }}
       />
       <ConfirmDialog
-        visible={addressGone.length > 0}
+        visible={addressGone.length > 0 && !lock.locked}
         title={t('connections.addressGoneTitle')}
         message={t('connections.addressGoneBody', { names: addressGone.join(', ') })}
         cancelLabel={t('connections.addressGoneLater')}
@@ -272,7 +278,7 @@ function Shell() {
         }}
       />
       <ConfirmDialog
-        visible={peerAuthOffer && addressGone.length === 0}
+        visible={peerAuthOffer && addressGone.length === 0 && !lock.locked}
         title={t('connections.peerAuthTitle')}
         message={t('connections.peerAuthBody')}
         cancelLabel={t('connections.peerAuthLater')}
@@ -285,7 +291,7 @@ function Shell() {
         }}
       />
       <ConfirmDialog
-        visible={askBattery}
+        visible={askBattery && !lock.locked}
         title={t('battery.askTitle')}
         message={t('battery.askBody')}
         cancelLabel={t('battery.askLater')}
@@ -518,7 +524,7 @@ function Shell() {
       {light === 'stone' && (
         <Image source={GRAIN} resizeMode="repeat" pointerEvents="none" style={styles.grain} />
       )}
-      {lock.locked && <LockScreen on={lock.on} onUnlock={lock.unlock} />}
+      {lockScreen}
     </HouseFontReady>
   );
 }

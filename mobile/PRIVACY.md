@@ -144,6 +144,7 @@ The app makes no other network requests.
 | Permission | Used for |
 | --- | --- |
 | Camera | Scanning the QR code of your phrase. Asked for when you open the scanner and press "Allow access". |
+| Biometrics | Unlocking the app with your fingerprint or face when "Biometric unlock" is on. Android does the check and only tells the app whether it passed. |
 | Internet | Reaching the relay and your instances. |
 | Network state | Seeing whether the phone is online, and its address on your Wi-Fi when you play or save a file. |
 | Notifications | Telling you about a captcha that waits for an answer and a download that finished or failed, and showing links a web page handed over through Click'n'Load. Asked once, the first time the app starts its connection or when you switch Click'n'Load on, and switchable per kind in Settings. |

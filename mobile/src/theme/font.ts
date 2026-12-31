@@ -40,8 +40,14 @@ const NOTO = [
 /** The languages whose script Plex does not draw and Noto Sans does. */
 const NOTO_LANGUAGES = ['hi'];
 
+/** Bree Serif, which the lock screen sets the app's name in as the web's sign-in page does. */
+export const NAME_FONT = 'BreeSerif';
+
 /** The map expo-font's useFonts loads, family name to bundled file. */
-export const HOUSE_FONTS: Record<string, number> = Object.fromEntries([...PLEX, ...NOTO].map((c) => [c.family, c.source]));
+export const HOUSE_FONTS: Record<string, number> = {
+  ...Object.fromEntries([...PLEX, ...NOTO].map((c) => [c.family, c.source])),
+  [NAME_FONT]: require('../../assets/fonts/BreeSerif.ttf'),
+};
 
 const NAMED_WEIGHTS: Record<string, number> = {
   thin: 100,
