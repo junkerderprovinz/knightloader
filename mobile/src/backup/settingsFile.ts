@@ -68,6 +68,8 @@ export interface FiledLook {
   shelf: Record<string, unknown> | null;
   disco: boolean;
   oled: boolean;
+  /** The picture over the locked app. */
+  lockScene: string;
   motion: string;
 }
 
@@ -185,12 +187,12 @@ export async function openSecrets(backup: SettingsBackup, password: string): Pro
 }
 
 export function settingsFile(settings: PhoneSettings, lockedSecrets?: string): string {
-  const { look, shelf, disco, oled, motion } = settings.appearance;
+  const { look, shelf, disco, oled, lockScene, motion } = settings.appearance;
   const file: SettingsBackup = {
     kind: SETTINGS_KIND,
     version: SETTINGS_VERSION,
     language: settings.language,
-    appearance: { look, shelf, disco, oled, motion },
+    appearance: { look, shelf, disco, oled, lockScene, motion },
     notifications: choices(settings.notifications),
     deviceName: settings.deviceName,
     connections: settings.connections,
@@ -225,6 +227,7 @@ export function readSettingsFile(text: string): ReadFile {
       shelf: isRecord(look.shelf) ? look.shelf : null,
       disco: look.disco === true,
       oled: look.oled === true,
+      lockScene: typeof look.lockScene === 'string' ? look.lockScene : '',
       motion: typeof look.motion === 'string' ? look.motion : '',
     },
     notifications: choices(isRecord(raw.notifications) ? raw.notifications : {}),

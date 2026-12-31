@@ -6,7 +6,7 @@ import { FIELD_GAP, fieldsBelow } from './fieldFit';
 import { InfoTip } from './InfoTip';
 import { Text } from './Text';
 
-/** How wide a box stands beside its name. */
+/** How wide a box stands beside its name where the card names no width. */
 const BOX = 160;
 const HINT = 15;
 const HINT_GAP = 6;
@@ -18,10 +18,12 @@ const HINT_GAP = 6;
  */
 export function FieldRows({
   fields,
+  box = BOX,
   rowStyle,
   style,
 }: {
   fields: { label: string; info?: string; field: ReactNode }[];
+  box?: number;
   /** Each row's own ground, where it has one. */
   rowStyle?: StyleProp<ViewStyle>;
   style?: StyleProp<ViewStyle>;
@@ -30,7 +32,7 @@ export function FieldRows({
   const [room, setRoom] = useState(0);
   const [widths, setWidths] = useState<Record<string, number>>({});
   const names = fields.map((f) => (widths[f.label] ?? 0) + (f.info ? HINT_GAP + HINT : 0));
-  const below = fieldsBelow(room, names, BOX);
+  const below = fieldsBelow(room, names, box);
   return (
     <View style={[styles.rows, style]}>
       {/* The names at full width, out of sight, so a wrapped one is still known at its whole length. */}
@@ -60,7 +62,7 @@ export function FieldRows({
               <Text style={[styles.name, { color: c.text }]}>{f.label}</Text>
               {f.info ? <InfoTip text={f.info} size={HINT} /> : null}
             </View>
-            <View style={below ? null : styles.box}>{f.field}</View>
+            <View style={below ? null : { width: box }}>{f.field}</View>
           </View>
         </View>
       ))}
@@ -75,5 +77,4 @@ const styles = StyleSheet.create({
   below: { gap: 6 },
   nameLine: { flexDirection: 'row', alignItems: 'center', gap: HINT_GAP, flexShrink: 1 },
   name: { fontSize: TYPE.body, flexShrink: 1 },
-  box: { width: BOX },
 });

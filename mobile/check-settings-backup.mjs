@@ -133,7 +133,7 @@ expect('the question before the import names a relay that is not the project’s
 
 const settings = {
   language: 'de',
-  appearance: { look: { accent: '#E0A100', shape: 'leaf' }, shelf: null, disco: true, oled: false, motion: 'wild' },
+  appearance: { look: { accent: '#E0A100', shape: 'leaf' }, shelf: null, disco: true, oled: false, lockScene: 'glass', motion: 'wild' },
   notifications: { captcha: true, finished: false, failed: true, unpacked: false, unpackFailed: true, accountPaused: true, accountBack: false, stay: true, asked: true, batteryAsked: true },
   deviceName: 'Pixel',
   connections,
@@ -181,6 +181,7 @@ expect('a file of another version is refused', file.readSettingsFile(JSON.string
 const heavy = Buffer.from(restanza(`-> scrypt ${stanza[1]} 30`)).toString('base64');
 expect('a lock that asks for too much work is refused when the file is read, before any password', file.readSettingsFile(JSON.stringify({ ...written, secrets: { age: heavy } })), { refused: 'damaged' });
 expect('a lock that is no age at all is refused when the file is read', file.readSettingsFile(JSON.stringify({ ...written, secrets: { age: 'bm90IGFnZQ==' } })), { refused: 'damaged' });
+expect('a file from before the lock screen had pictures names none', file.readSettingsFile(JSON.stringify({ ...written, appearance: { ...written.appearance, lockScene: undefined } })).backup?.appearance.lockScene, '');
 expect('a value of the wrong type is dropped, not trusted', file.readSettingsFile(JSON.stringify({ ...written, deviceName: 7, dismissed: [1, 'i4'] })).backup?.deviceName, '');
 
 if (problems.length) {

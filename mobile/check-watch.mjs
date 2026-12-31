@@ -225,6 +225,8 @@ expect('different parts give different ids', w.noticeId('finished', 'x', 'p') !=
 const s = {
   appState: 'background',
   running: false,
+  allowed: true,
+  asked: 0,
   listeners: [],
   cleanups: [],
   calls: [],
@@ -257,7 +259,7 @@ s.native = {
   batteryExempt: () => true,
   notify: (n) => s.calls.push({ notify: n.channel, text: n.text, id: n.id }),
   cancel: (id) => s.calls.push({ cancel: id }),
-  enabled: () => true,
+  enabled: () => s.allowed,
   takeOpen: () => null,
   addListener: () => ({ remove() {} }),
 };
@@ -270,7 +272,7 @@ const stubs = {
     'const s = globalThis.watchStandIns;\n' +
     'export const AppState = { get currentState() { return s.appState; }, addEventListener(_, f) { s.listeners.push(f); return { remove() {} }; } };\n' +
     "export const Platform = { OS: 'android', Version: 34 };\n" +
-    "export const PermissionsAndroid = { PERMISSIONS: {}, RESULTS: { GRANTED: 'granted' }, check: async () => true, request: async () => 'granted' };",
+    "export const PermissionsAndroid = { PERMISSIONS: {}, RESULTS: { GRANTED: 'granted' }, check: async () => s.allowed, request: async () => { s.asked++; s.allowed = true; return 'granted'; } };",
   '../../modules/watch': 'export const KnightWatch = globalThis.watchStandIns.native;',
   '../api/client':
     'const s = globalThis.watchStandIns;\n' +
@@ -451,7 +453,7 @@ const lastNext = () => s.calls.filter((c) => c.next).at(-1);
   prefs({ stay: false });
   answer([task('a', 'queued')]);
   s.appState = 'active';
-  watch.useWatch(null);
+  watch.useWatch(null, false);
   await settle();
   s.appState = 'background';
   answer([task('a', 'done'), task('b', 'done')]);
@@ -460,6 +462,23 @@ const lastNext = () => s.calls.filter((c) => c.next).at(-1);
   await settle();
   for (const undo of s.cleanups) undo();
   expect('what finished while the app was away is not announced', notices(), []);
+}
+
+// Android's own question would close the dialog that unlocks the app.
+{
+  fresh();
+  s.cleanups = [];
+  s.allowed = false;
+  prefs({ asked: false });
+  s.appState = 'active';
+  watch.useWatch(null, true);
+  await settle();
+  expect('a locked app does not ask for notifications', [s.asked, s.running], [0, false]);
+  for (const undo of s.cleanups) undo();
+  watch.useWatch(null, false);
+  await settle();
+  expect('it asks once it is open', [s.asked, s.running], [1, true]);
+  for (const undo of s.cleanups) undo();
 }
 
 // Every kind switched off.

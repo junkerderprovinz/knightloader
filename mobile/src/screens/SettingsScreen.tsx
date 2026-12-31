@@ -82,6 +82,7 @@ import { Chev, NavTile, Row, Tile } from '../components/rows';
 import { SETTINGS_PAGES, type SettingsPage } from '../routes';
 import { Glyph, type GlyphName } from '../components/glyphs';
 import { InfoTip } from '../components/InfoTip';
+import { LockSceneChoice } from '../components/LockSceneChoice';
 import { KnightAppLock } from '../../modules/app-lock';
 import { setAppLock, useAppLockSetting } from '../lock/lockSetting';
 import { AccentChoice, ToneChoice } from '../components/HueChoice';
@@ -578,6 +579,11 @@ export default function SettingsScreen({
                   hue={6}
                   onPick={setToneStrength}
                 />
+              </View>
+
+              {/* Over the switch below, since the lock and its picture are this phone's. */}
+              <View style={styles.lockScene}>
+                <LockSceneChoice />
               </View>
 
               {/* A switch rather than a link that appears once something is
@@ -1341,6 +1347,7 @@ const styles = StyleSheet.create({
   // that also carries a label, because opacity composites the subtree.
   dimmed: { opacity: 0.4 },
   options: { gap: 4 },
+  lockScene: { marginTop: 12, marginBottom: 4 },
   input: { paddingHorizontal: 14, paddingVertical: 12, fontSize: TYPE.body },
   // The README's own gap between its buttons, 13 on its 16.
   readmeRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 13, marginBottom: 10 },

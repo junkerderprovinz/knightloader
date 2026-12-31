@@ -14,6 +14,7 @@ import { useT } from '../i18n/I18nContext';
 import { FloatingPalette, useAppearance } from '../theme/AppearanceContext';
 import { useMotion, usePress } from '../theme/MotionContext';
 import { floatShadow, raisedShadow } from '../theme/light';
+import { arrivalDelay } from '../theme/motionNative';
 import { NUM, TYPE } from '../theme/tokens';
 import { askInk, useAsk } from './glim';
 import { Glyph, type GlyphName } from './glyphs';
@@ -198,14 +199,22 @@ export interface FabAction {
   ask?: string;
 }
 
-/** One entry of the action menu, which asks first where it has a question. */
-function FabEntry({ action, primary, onDone }: { action: FabAction; primary: boolean; onDone: () => void }) {
-  const { c, dark, accent, accentContrast, corners } = useAppearance();
+/** One entry of the action column, which asks first where it has a question. */
+function FabEntry({ action, place, onDone }: { action: FabAction; place: number; onDone: () => void }) {
+  const { c, dark, corners } = useAppearance();
+  const { n } = useMotion();
+  const rise = useRef(new Animated.Value(n.toast === 0 ? 1 : 0)).current;
+  useEffect(() => {
+    if (n.toast === 0) return;
+    const up = Animated.timing(rise, { toValue: 1, duration: n.toast, delay: arrivalDelay(place, n), useNativeDriver: true });
+    up.start();
+    return () => up.stop();
+  }, [rise, place, n]);
   const question = useAsk();
   const press = usePress();
   const asking = action.ask !== undefined && question.asking;
-  const ground = asking ? c.statusFailSolid : primary ? accent : c.overlay;
-  const ink = asking ? askInk(dark) : primary ? accentContrast : c.text;
+  const ground = asking ? c.statusFailSolid : c.overlay;
+  const ink = asking ? askInk(dark) : c.text;
   const act = () => {
     onDone();
     action.onPress();
@@ -213,7 +222,12 @@ function FabEntry({ action, primary, onDone }: { action: FabAction; primary: boo
   // A question keeps the menu open until the work behind it is done.
   const actAsked = () => Promise.resolve(action.onPress()).finally(onDone);
   return (
-    <Animated.View style={{ transform: [{ scale: press.scale }] }}>
+    <Animated.View
+      style={{
+        opacity: rise,
+        transform: [{ translateY: rise.interpolate({ inputRange: [0, 1], outputRange: [12, 0] }) }, { scale: press.scale }],
+      }}
+    >
       <TouchableOpacity
         activeOpacity={0.85}
         accessibilityRole="button"
@@ -224,8 +238,8 @@ function FabEntry({ action, primary, onDone }: { action: FabAction; primary: boo
         onPressOut={press.onPressOut}
         style={[styles.fabact, corners.control, { backgroundColor: ground, boxShadow: floatShadow(dark) }]}
       >
-        {question.running ? <ActivityIndicator size={16} color={ink} /> : <Glyph name={action.glyph} size={16} color={ink} />}
-        <Text style={[styles.fabactText, (primary || asking) && styles.strong, { color: ink }]}>
+        {question.running ? <ActivityIndicator size={20} color={ink} /> : <Glyph name={action.glyph} size={20} color={ink} />}
+        <Text style={[styles.fabactText, asking && styles.strong, { color: ink }]}>
           {asking ? action.ask : action.label}
         </Text>
       </TouchableOpacity>
@@ -235,28 +249,24 @@ function FabEntry({ action, primary, onDone }: { action: FabAction; primary: boo
 
 /**
  * The action button at the foot of a page. With one action it is that action;
- * with more it opens a menu over a scrim, the last entry filled with the accent
- * as the page's main act.
+ * with more it opens into a column of buttons over a scrim, the usual one last
+ * and so nearest to the finger.
  */
 export function Fab({ actions, face = 'add' }: { actions: FabAction[]; face?: GlyphName }) {
   const { t } = useT();
   const { c, dark, accent, accentContrast, corners } = useAppearance();
-  const { n } = useMotion();
   const press = usePress();
   const [open, setOpen] = useState(false);
-  const rise = useRef(new Animated.Value(0)).current;
   const single = actions.length === 1 && actions[0].ask === undefined ? actions[0] : null;
 
   useEffect(() => {
     if (!open) return;
-    rise.setValue(n.toast === 0 ? 1 : 0);
-    if (n.toast > 0) Animated.timing(rise, { toValue: 1, duration: n.toast, useNativeDriver: true }).start();
     const back = BackHandler.addEventListener('hardwareBackPress', () => {
       setOpen(false);
       return true;
     });
     return () => back.remove();
-  }, [open, rise, n.toast]);
+  }, [open]);
 
   if (actions.length === 0) return null;
   return (
@@ -269,18 +279,13 @@ export function Fab({ actions, face = 'add' }: { actions: FabAction[]; face?: Gl
         />
       )}
       {open && (
-        <Animated.View
-          style={[
-            styles.fabmenu,
-            { opacity: rise, transform: [{ translateY: rise.interpolate({ inputRange: [0, 1], outputRange: [12, 0] }) }] },
-          ]}
-        >
+        <View style={styles.fabmenu} pointerEvents="box-none">
           <FloatingPalette>
             {actions.map((a, i) => (
-              <FabEntry key={a.label} action={a} primary={i === actions.length - 1} onDone={() => setOpen(false)} />
+              <FabEntry key={a.label} action={a} place={actions.length - 1 - i} onDone={() => setOpen(false)} />
             ))}
           </FloatingPalette>
-        </Animated.View>
+        </View>
       )}
       <Animated.View style={[styles.fabSpot, { transform: [{ scale: press.scale }] }]}>
         <TouchableOpacity
@@ -385,9 +390,9 @@ const styles = StyleSheet.create({
   cntText: { fontSize: 11, lineHeight: 13, fontWeight: '600' },
   fabSpot: { position: 'absolute', end: 16, bottom: 16 },
   fab: { width: 56, height: 56, alignItems: 'center', justifyContent: 'center' },
-  fabmenu: { position: 'absolute', end: 16, bottom: 82, alignItems: 'flex-end', gap: 8 },
-  fabact: { height: 40, flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 14 },
-  fabactText: { fontSize: TYPE.body, fontWeight: '500' },
+  fabmenu: { position: 'absolute', start: 16, end: 16, bottom: 82, alignItems: 'flex-end', gap: 10 },
+  fabact: { minHeight: 48, flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 8, paddingHorizontal: 16 },
+  fabactText: { flexShrink: 1, fontSize: TYPE.body, fontWeight: '500' },
   strong: { fontWeight: '600' },
   toasts: { position: 'absolute', start: 12 },
   toast: { minHeight: 44, paddingVertical: 12, paddingHorizontal: 16, justifyContent: 'center' },
