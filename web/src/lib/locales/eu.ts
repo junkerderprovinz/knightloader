@@ -1749,6 +1749,7 @@ export const eu: Dict = {
   'settings.info.updateError.fromStore': 'Flatpak-ek instalatzen ditu kopia honen eguneratzeak.',
   'settings.info.updateError.taskUnavailable': 'Windows-ek ezin izan du eguneratze-zeregina abiarazi.',
   'settings.info.updateError.taskEnded': 'Eguneratze-zeregina gelditu egin da bertsio berria bere lekuan egon aurretik. Bere erregistroa, update.log, ProgramData barruko KnightLoader karpetan dago.',
+  'settings.info.updateError.unsigned': 'Bertsio berriari KnightLoaderren sinadura falta zaio. Baliteke benetakoa ez izatea, horregatik ez da instalatu. Mesedez, ez instalatu eskuz ere.',
   'settings.info.updateError.refused': 'Eguneratzeak administratzaile baten baimena behar du, eta ukatu egin da.',
   'settings.info.updateError.notReady': 'Ez dago berrabiaraztearen zain dagoen bertsio deskargaturik.',
   'settings.info.updateError.shuttingDown': 'KnightLoader ixten ari da jada.',

@@ -1748,6 +1748,7 @@ export const sl: Dict = {
   'settings.info.updateError.fromStore': 'Posodobitve te kopije namešča Flatpak.',
   'settings.info.updateError.taskUnavailable': 'Windows ni mogel zagnati opravila za posodobitev.',
   'settings.info.updateError.taskEnded': 'Opravilo za posodobitev se je ustavilo, preden je bila nova različica na svojem mestu. Njegov dnevnik, update.log, je v mapi KnightLoader pod ProgramData.',
+  'settings.info.updateError.unsigned': 'Novi različici manjka podpis KnightLoaderja. Morda ni pristna, zato ni bila nameščena. Prosim, ne nameščaj je niti ročno.',
   'settings.info.updateError.refused': 'Posodobitev potrebuje dovoljenje skrbnika, to pa je bilo zavrnjeno.',
   'settings.info.updateError.notReady': 'Nobena prenesena različica ne čaka na vnovični zagon.',
   'settings.info.updateError.shuttingDown': 'KnightLoader se že zapira.',

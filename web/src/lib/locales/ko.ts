@@ -1748,6 +1748,7 @@ export const ko: Dict = {
   'settings.info.updateError.fromStore': '이 사본의 업데이트는 Flatpak이 설치합니다.',
   'settings.info.updateError.taskUnavailable': 'Windows가 업데이트 작업을 시작하지 못했습니다.',
   'settings.info.updateError.taskEnded': '새 버전이 자리를 잡기 전에 업데이트 작업이 멈췄습니다. 로그 update.log는 ProgramData 아래 KnightLoader 폴더에 있습니다.',
+  'settings.info.updateError.unsigned': '새 버전에 KnightLoader의 서명이 없습니다. 진짜가 아닐 수 있어 설치하지 않았습니다. 직접 설치하지도 마세요.',
   'settings.info.updateError.refused': '업데이트에는 관리자 권한이 필요한데 거부되었습니다.',
   'settings.info.updateError.notReady': '다시 시작을 기다리는 다운로드된 버전이 없습니다.',
   'settings.info.updateError.shuttingDown': 'KnightLoader가 이미 종료 중입니다.',

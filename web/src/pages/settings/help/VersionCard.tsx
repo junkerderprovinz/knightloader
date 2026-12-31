@@ -57,6 +57,7 @@ const UPDATE_ERRORS: Partial<Record<string, TranslationKey>> = {
   fromPackage: 'settings.look.updatesRefusedPackage',
   taskUnavailable: 'settings.info.updateError.taskUnavailable',
   taskEnded: 'settings.info.updateError.taskEnded',
+  unsigned: 'settings.info.updateError.unsigned',
   refused: 'settings.info.updateError.refused',
   notReady: 'settings.info.updateError.notReady',
   shuttingDown: 'settings.info.updateError.shuttingDown',

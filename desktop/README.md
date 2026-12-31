@@ -52,7 +52,8 @@ KL_VERSION=v1.3.0 node scripts/desktop.mjs
 A build without it is a dev build and never looks for updates. `updates.go`
 runs the daily check and reads the Update automatically setting;
 `internal/update` finds the release, downloads this platform's zip, checks it
-against `checksums.txt` and swaps the program inside it in for the next start.
+against the signed `checksums.txt` and swaps the program inside it in for the
+next start.
 On Windows the running exe steps aside as `KnightLoader.exe.old`, which the next
 start removes.
 

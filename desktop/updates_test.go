@@ -4,7 +4,9 @@ import (
 	"archive/zip"
 	"bytes"
 	"context"
+	"crypto/ed25519"
 	"crypto/sha256"
+	"encoding/base64"
 	"encoding/hex"
 	"encoding/json"
 	"errors"
@@ -14,6 +16,7 @@ import (
 	"os"
 	"path/filepath"
 	"runtime"
+	"slices"
 	"strconv"
 	"strings"
 	"testing"
@@ -24,8 +27,11 @@ import (
 	"github.com/junkerderprovinz/knightloader/internal/update"
 )
 
-// fakeGitHub serves a latest release with files and a checksums.txt that
-// sums lists, the way release.yml publishes one.
+// signingKey stands in for the key the releases are signed with.
+var signingKey = ed25519.NewKeyFromSeed(make([]byte, ed25519.SeedSize))
+
+// fakeGitHub serves a latest release with files and a signed checksums.txt
+// that sums lists, the way release.yml publishes one.
 func fakeGitHub(t *testing.T, tag string, files map[string][]byte, sums string) *httptest.Server {
 	t.Helper()
 	var srv *httptest.Server
@@ -35,7 +41,10 @@ func fakeGitHub(t *testing.T, tag string, files map[string][]byte, sums string) 
 			Name string `json:"name"`
 			URL  string `json:"browser_download_url"`
 		}
-		assets := []asset{{update.ChecksumsFile, srv.URL + "/download/" + update.ChecksumsFile}}
+		assets := []asset{
+			{update.ChecksumsFile, srv.URL + "/download/" + update.ChecksumsFile},
+			{update.SignatureFile, srv.URL + "/download/" + update.SignatureFile},
+		}
 		for name := range files {
 			assets = append(assets, asset{name, srv.URL + "/download/" + name})
 		}
@@ -44,8 +53,12 @@ func fakeGitHub(t *testing.T, tag string, files map[string][]byte, sums string) 
 	mux.HandleFunc("GET /download/{name}", func(w http.ResponseWriter, r *http.Request) {
 		name := r.PathValue("name")
 		data, ok := files[name]
-		if name == update.ChecksumsFile {
+		switch name {
+		case update.ChecksumsFile:
 			data, ok = []byte(sums), true
+		case update.SignatureFile:
+			message := update.SignedMessage(update.Repo, strings.TrimPrefix(tag, "v"), []byte(sums))
+			data, ok = []byte(base64.StdEncoding.EncodeToString(ed25519.Sign(signingKey, message))), true
 		}
 		if !ok {
 			http.NotFound(w, r)
@@ -101,6 +114,7 @@ func testUpdater(t *testing.T, srv *httptest.Server) (*updater, *string) {
 	up.u.Version = "v1.3.0"
 	up.u.API = srv.URL
 	up.u.Client = srv.Client()
+	up.u.Keys = []string{base64.StdEncoding.EncodeToString(signingKey.Public().(ed25519.PublicKey))}
 	up.u.Path = prog
 	up.u.Assets = map[string]string{platform: "knightloader-test.zip"}
 	return up, &installed
@@ -128,6 +142,28 @@ func settled(t *testing.T, up *updater) update.Progress {
 	}
 	t.Fatalf("the install is still at %+v", up.currentProgress())
 	return update.Progress{}
+}
+
+func TestInstallRefusesAReleaseSignedWithAForeignKey(t *testing.T) {
+	files := map[string][]byte{"knightloader-test.zip": zippedProgram("new program")}
+	up, _ := testUpdater(t, fakeGitHub(t, "v1.4.0", files, sumsOf(files)))
+	up.u.Keys = newUpdater(t.Logf, nil).u.Keys
+
+	if err := up.install(context.Background(), false); err != nil {
+		t.Fatal(err)
+	}
+	if got := settled(t, up); got.State != update.Failed || got.Code != "unsigned" {
+		t.Errorf("install ended at %+v, want it refused as unsigned", got)
+	}
+	if data, _ := os.ReadFile(up.u.Path); string(data) != "old program" {
+		t.Errorf("program is %q after a refused update", data)
+	}
+}
+
+func TestTheAppKnowsTheReleaseKeys(t *testing.T) {
+	if got := newUpdater(t.Logf, nil).u.Keys; len(got) == 0 || !slices.Equal(got, update.ReleaseKeys) {
+		t.Errorf("the updater takes the keys %q, want %q", got, update.ReleaseKeys)
+	}
 }
 
 func TestInstallOfTheInstalledCopyEndsReadyForARestart(t *testing.T) {

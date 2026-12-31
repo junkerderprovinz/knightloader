@@ -1748,6 +1748,7 @@ export const is: Dict = {
   'settings.info.updateError.fromStore': 'Flatpak setur upp uppfærslur þessa eintaks.',
   'settings.info.updateError.taskUnavailable': 'Windows gat ekki ræst uppfærsluverkið.',
   'settings.info.updateError.taskEnded': 'Uppfærsluverkið stöðvaðist áður en nýja útgáfan var komin á sinn stað. Atvikaskrá þess, update.log, er í möppunni KnightLoader undir ProgramData.',
+  'settings.info.updateError.unsigned': 'Nýju útgáfuna vantar undirskrift KnightLoader. Hún er kannski ekki ósvikin og var því ekki sett upp. Settu hana ekki heldur upp handvirkt.',
   'settings.info.updateError.refused': 'Uppfærslan þarf leyfi kerfisstjóra og því var hafnað.',
   'settings.info.updateError.notReady': 'Engin sótt útgáfa bíður eftir endurræsingu.',
   'settings.info.updateError.shuttingDown': 'KnightLoader er þegar að loka.',

@@ -1748,6 +1748,7 @@ export const sk: Dict = {
   'settings.info.updateError.fromStore': 'Aktualizácie tejto kópie inštaluje Flatpak.',
   'settings.info.updateError.taskUnavailable': 'Windows nedokázal spustiť úlohu aktualizácie.',
   'settings.info.updateError.taskEnded': 'Úloha aktualizácie skončila skôr, než bola nová verzia na svojom mieste. Jej protokol update.log je v priečinku KnightLoader v ProgramData.',
+  'settings.info.updateError.unsigned': 'Novej verzii chýba podpis KnightLoader. Možno nie je pravá, preto sa nenainštalovala. Neinštaluj ju, prosím, ani ručne.',
   'settings.info.updateError.refused': 'Aktualizácia potrebuje súhlas správcu a ten bol odmietnutý.',
   'settings.info.updateError.notReady': 'Na reštart nečaká žiadna stiahnutá verzia.',
   'settings.info.updateError.shuttingDown': 'KnightLoader sa už ukončuje.',

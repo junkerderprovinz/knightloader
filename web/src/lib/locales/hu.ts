@@ -1749,6 +1749,7 @@ export const hu: Dict = {
   'settings.info.updateError.fromStore': 'Ennek a példánynak a frissítéseit a Flatpak telepíti.',
   'settings.info.updateError.taskUnavailable': 'A Windows nem tudta elindítani a frissítési feladatot.',
   'settings.info.updateError.taskEnded': 'A frissítési feladat leállt, mielőtt az új verzió a helyére került volna. A naplója, az update.log, a ProgramData alatti KnightLoader mappában van.',
+  'settings.info.updateError.unsigned': 'Az új verzióról hiányzik a KnightLoader aláírása. Lehet, hogy nem eredeti, ezért nem lett telepítve. Kérlek, kézzel se telepítsd.',
   'settings.info.updateError.refused': 'A frissítéshez rendszergazdai engedély kell, és ezt elutasították.',
   'settings.info.updateError.notReady': 'Egyetlen letöltött verzió sem vár újraindításra.',
   'settings.info.updateError.shuttingDown': 'A KnightLoader már leáll.',

@@ -1748,6 +1748,7 @@ export const th: Dict = {
   'settings.info.updateError.fromStore': 'Flatpak เป็นผู้ติดตั้งอัปเดตของสำเนานี้',
   'settings.info.updateError.taskUnavailable': 'Windows เริ่มงานอัปเดตไม่ได้',
   'settings.info.updateError.taskEnded': 'งานอัปเดตหยุดก่อนที่เวอร์ชันใหม่จะเข้าที่ บันทึกของงานนี้ update.log อยู่ในโฟลเดอร์ KnightLoader ใต้ ProgramData',
+  'settings.info.updateError.unsigned': 'เวอร์ชันใหม่ไม่มีลายเซ็นของ KnightLoader อาจไม่ใช่ของแท้ จึงไม่ได้ติดตั้ง โปรดอย่าติดตั้งด้วยตัวเองเช่นกัน',
   'settings.info.updateError.refused': 'การอัปเดตต้องได้รับอนุญาตจากผู้ดูแลระบบ แต่ถูกปฏิเสธ',
   'settings.info.updateError.notReady': 'ไม่มีเวอร์ชันที่ดาวน์โหลดแล้วรอการรีสตาร์ต',
   'settings.info.updateError.shuttingDown': 'KnightLoader กำลังปิดอยู่แล้ว',

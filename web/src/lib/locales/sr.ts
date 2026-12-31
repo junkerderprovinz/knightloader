@@ -1748,6 +1748,7 @@ export const sr: Dict = {
   'settings.info.updateError.fromStore': 'Ажурирања ове копије инсталира Flatpak.',
   'settings.info.updateError.taskUnavailable': 'Windows није могао да покрене задатак ажурирања.',
   'settings.info.updateError.taskEnded': 'Задатак ажурирања се зауставио пре него што је нова верзија била на свом месту. Његов дневник, update.log, налази се у фасцикли KnightLoader под ProgramData.',
+  'settings.info.updateError.unsigned': 'Новој верзији недостаје потпис KnightLoader-а. Можда није права, па није инсталирана. Немој је инсталирати ни ручно.',
   'settings.info.updateError.refused': 'Ажурирање тражи дозволу администратора, а она је одбијена.',
   'settings.info.updateError.notReady': 'Ниједна преузета верзија не чека поновно покретање.',
   'settings.info.updateError.shuttingDown': 'KnightLoader се већ гаси.',

@@ -1749,6 +1749,7 @@ export const el: Dict = {
   'settings.info.updateError.fromStore': 'Τις ενημερώσεις αυτού του αντιγράφου τις εγκαθιστά το Flatpak.',
   'settings.info.updateError.taskUnavailable': 'Τα Windows δεν μπόρεσαν να ξεκινήσουν την εργασία ενημέρωσης.',
   'settings.info.updateError.taskEnded': 'Η εργασία ενημέρωσης σταμάτησε πριν μπει η νέα έκδοση στη θέση της. Το αρχείο καταγραφής της, update.log, βρίσκεται στον φάκελο KnightLoader μέσα στο ProgramData.',
+  'settings.info.updateError.unsigned': 'Από τη νέα έκδοση λείπει η υπογραφή του KnightLoader. Ίσως δεν είναι γνήσια, γι\' αυτό δεν εγκαταστάθηκε. Μην την εγκαταστήσεις ούτε με το χέρι.',
   'settings.info.updateError.refused': 'Η ενημέρωση χρειάζεται άδεια διαχειριστή, και αυτή δεν δόθηκε.',
   'settings.info.updateError.notReady': 'Καμία έκδοση που λήφθηκε δεν περιμένει επανεκκίνηση.',
   'settings.info.updateError.shuttingDown': 'Το KnightLoader κλείνει ήδη.',

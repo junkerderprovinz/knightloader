@@ -1748,6 +1748,7 @@ export const vi: Dict = {
   'settings.info.updateError.fromStore': 'Flatpak cài các bản cập nhật cho bản sao này.',
   'settings.info.updateError.taskUnavailable': 'Windows không khởi động được tác vụ cập nhật.',
   'settings.info.updateError.taskEnded': 'Tác vụ cập nhật đã dừng trước khi phiên bản mới vào đúng chỗ. Nhật ký của nó, update.log, nằm trong thư mục KnightLoader dưới ProgramData.',
+  'settings.info.updateError.unsigned': 'Phiên bản mới thiếu chữ ký của KnightLoader. Có thể đó không phải bản thật nên đã không được cài đặt. Xin đừng tự cài đặt bằng tay.',
   'settings.info.updateError.refused': 'Bản cập nhật cần quyền của quản trị viên, và quyền đó đã bị từ chối.',
   'settings.info.updateError.notReady': 'Không có phiên bản đã tải xuống nào đang chờ khởi động lại.',
   'settings.info.updateError.shuttingDown': 'KnightLoader đang đóng rồi.',

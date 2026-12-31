@@ -1750,6 +1750,7 @@ export const ar: Dict = {
   'settings.info.updateError.fromStore': 'يثبّت Flatpak تحديثات هذه النسخة.',
   'settings.info.updateError.taskUnavailable': 'تعذّر على Windows تشغيل مهمة التحديث.',
   'settings.info.updateError.taskEnded': 'توقفت مهمة التحديث قبل أن يصبح الإصدار الجديد في مكانه. سجلها update.log موجود في مجلد KnightLoader داخل ProgramData.',
+  'settings.info.updateError.unsigned': 'الإصدار الجديد لا يحمل توقيع KnightLoader. قد لا يكون أصليًا، لذلك لم يُثبَّت. من فضلك لا تثبّته يدويًا أيضًا.',
   'settings.info.updateError.refused': 'يحتاج التحديث إلى إذن من المسؤول، وقد رُفض.',
   'settings.info.updateError.notReady': 'لا يوجد إصدار منزَّل ينتظر إعادة التشغيل.',
   'settings.info.updateError.shuttingDown': 'KnightLoader يُغلق بالفعل.',

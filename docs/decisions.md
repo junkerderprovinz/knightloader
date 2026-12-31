@@ -299,24 +299,26 @@ is patched to load them from there. A Deno update in the container comes with
 a new image, never at run time. The self-test does not take a Deno on disk as proof: it asks yt-dlp, whose
 `-v` header names the runtimes it found, and warns on `JS runtimes: none`.
 
-## The desktop update: on the next start or a restart asked for, checked by its checksum
+## The desktop update: on the next start or a restart asked for, signed outside the build
 
 **Built:** a desktop app that downloads a newer release in the background once
-a day, checks it against the release's `checksums.txt` and puts it in place of
-the program for the next start. The switch is on from the start. **Update now**
+a day, checks it against the release's signed `checksums.txt` and puts it in
+place of the program for the next start. The switch is on from the start. **Update now**
 on the Version card fetches the new version at once and restarts into it, and
 once one waits, **Restart now** there or on the note ends the program and starts
 the new one.
 
-**Not built:** a restart nobody asked for, and a code signature check.
+**Not built:** a restart nobody asked for.
 
 A restart in the middle of the day would cut off whatever is downloading, so
 the program never restarts on its own: the new version waits for the next
 start, or for the person who presses the button and knows what runs. The
-checksum proves the file is the one the release workflow published, not that
-the workflow was trustworthy, since both come out of the same job. Only a
-signature tied to a key outside the build would close that gap, and the
-releases are not signed yet.
+checksum alone proves the file is the one the release workflow published, not
+that the workflow was trustworthy, since both come out of the same job. So the
+list is signed with an Ed25519 key that GitHub never holds: the workflow waits
+while the maintainer's machine signs it and hands the signature back as the
+commit status `update-signature`. The app knows the public key and refuses a
+release without a signature for exactly its version.
 
 ## The end-of-queue command is redacted whole
 

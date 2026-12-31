@@ -1743,6 +1743,7 @@ export const es: Dict = {
   'settings.info.updateError.fromStore': 'Flatpak instala las actualizaciones de esta copia.',
   'settings.info.updateError.taskUnavailable': 'Windows no pudo iniciar la tarea de actualización.',
   'settings.info.updateError.taskEnded': 'La tarea de actualización se detuvo antes de que la versión nueva estuviera en su sitio. Su registro, update.log, está en la carpeta KnightLoader dentro de ProgramData.',
+  'settings.info.updateError.unsigned': 'A la versión nueva le falta la firma de KnightLoader. Puede que no sea auténtica, por eso no se instaló. Por favor, tampoco la instales a mano.',
   'settings.info.updateError.refused': 'La actualización necesita el permiso de un administrador, y se denegó.',
   'settings.info.updateError.notReady': 'Ninguna versión descargada espera un reinicio.',
   'settings.info.updateError.shuttingDown': 'KnightLoader ya se está cerrando.',

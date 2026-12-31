@@ -1748,6 +1748,7 @@ export const fi: Dict = {
   'settings.info.updateError.fromStore': 'Tämän kopion päivitykset asentaa Flatpak.',
   'settings.info.updateError.taskUnavailable': 'Windows ei voinut käynnistää päivitystehtävää.',
   'settings.info.updateError.taskEnded': 'Päivitystehtävä pysähtyi ennen kuin uusi versio oli paikallaan. Sen loki update.log on ProgramDatan alla kansiossa KnightLoader.',
+  'settings.info.updateError.unsigned': 'Uudesta versiosta puuttuu KnightLoaderin allekirjoitus. Se ei ehkä ole aito, joten sitä ei asennettu. Älä asenna sitä käsinkään.',
   'settings.info.updateError.refused': 'Päivitys tarvitsee järjestelmänvalvojan luvan, ja se evättiin.',
   'settings.info.updateError.notReady': 'Mikään ladattu versio ei odota uudelleenkäynnistystä.',
   'settings.info.updateError.shuttingDown': 'KnightLoader sulkeutuu jo.',

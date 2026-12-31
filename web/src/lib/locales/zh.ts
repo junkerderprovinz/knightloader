@@ -1747,6 +1747,7 @@ export const zh: Dict = {
   'settings.info.updateError.fromStore': '这个副本的更新由 Flatpak 安装。',
   'settings.info.updateError.taskUnavailable': 'Windows 无法启动更新任务。',
   'settings.info.updateError.taskEnded': '新版本就位之前，更新任务就停止了。它的日志 update.log 位于 ProgramData 下的 KnightLoader 文件夹中。',
+  'settings.info.updateError.unsigned': '新版本缺少 KnightLoader 的签名。它可能不是真的，因此没有安装。也请不要手动安装。',
   'settings.info.updateError.refused': '更新需要管理员许可，但被拒绝了。',
   'settings.info.updateError.notReady': '没有已下载的版本在等待重启。',
   'settings.info.updateError.shuttingDown': 'KnightLoader 已在关闭中。',

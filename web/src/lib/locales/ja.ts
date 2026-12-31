@@ -1748,6 +1748,7 @@ export const ja: Dict = {
   'settings.info.updateError.fromStore': 'このコピーの更新は Flatpak がインストールします。',
   'settings.info.updateError.taskUnavailable': 'Windows が更新タスクを開始できませんでした。',
   'settings.info.updateError.taskEnded': '新しいバージョンが配置される前に更新タスクが止まりました。ログ update.log は ProgramData 内の KnightLoader フォルダーにあります。',
+  'settings.info.updateError.unsigned': '新しいバージョンにKnightLoaderの署名がありません。本物ではない可能性があるため、インストールしませんでした。手動でもインストールしないでください。',
   'settings.info.updateError.refused': '更新には管理者の許可が必要ですが、許可されませんでした。',
   'settings.info.updateError.notReady': '再起動を待っているダウンロード済みのバージョンはありません。',
   'settings.info.updateError.shuttingDown': 'KnightLoader はすでに終了処理中です。',

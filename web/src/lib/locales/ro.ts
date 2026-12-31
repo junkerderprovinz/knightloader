@@ -1750,6 +1750,7 @@ export const ro: Dict = {
   'settings.info.updateError.fromStore': 'Actualizările acestei copii le instalează Flatpak.',
   'settings.info.updateError.taskUnavailable': 'Windows nu a putut porni sarcina de actualizare.',
   'settings.info.updateError.taskEnded': 'Sarcina de actualizare s-a oprit înainte ca versiunea nouă să fie la locul ei. Jurnalul ei, update.log, se află în dosarul KnightLoader din ProgramData.',
+  'settings.info.updateError.unsigned': 'Versiunii noi îi lipsește semnătura KnightLoader. S-ar putea să nu fie autentică, de aceea nu a fost instalată. Te rog să nu o instalezi nici manual.',
   'settings.info.updateError.refused': 'Actualizarea are nevoie de permisiunea unui administrator, iar aceasta a fost refuzată.',
   'settings.info.updateError.notReady': 'Nicio versiune descărcată nu așteaptă o repornire.',
   'settings.info.updateError.shuttingDown': 'KnightLoader se închide deja.',

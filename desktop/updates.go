@@ -114,6 +114,7 @@ func newUpdater(logf func(format string, args ...any), announce func(version str
 		Repo:    update.Repo,
 		Version: buildinfo.Version,
 		Assets:  update.Assets,
+		Keys:    update.ReleaseKeys,
 		API:     updateAPI,
 		// Long enough for the zip on a slow line, short enough that a
 		// connection that stalls does not hold up every later check.

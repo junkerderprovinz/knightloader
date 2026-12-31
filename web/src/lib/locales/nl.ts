@@ -1740,6 +1740,7 @@ export const nl: Dict = {
   'settings.info.updateError.fromStore': 'Flatpak installeert de updates van deze kopie.',
   'settings.info.updateError.taskUnavailable': 'Windows kon de updatetaak niet starten.',
   'settings.info.updateError.taskEnded': 'De updatetaak stopte voordat de nieuwe versie op zijn plek stond. Het logboek ervan, update.log, staat in de map KnightLoader onder ProgramData.',
+  'settings.info.updateError.unsigned': 'In de nieuwe versie ontbreekt de handtekening van KnightLoader. Misschien is hij niet echt, daarom is hij niet geïnstalleerd. Installeer hem ook niet met de hand.',
   'settings.info.updateError.refused': 'De update heeft toestemming van een beheerder nodig, en die werd geweigerd.',
   'settings.info.updateError.notReady': 'Er wacht geen gedownloade versie op een herstart.',
   'settings.info.updateError.shuttingDown': 'KnightLoader wordt al afgesloten.',

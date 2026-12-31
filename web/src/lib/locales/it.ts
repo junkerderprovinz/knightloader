@@ -1740,6 +1740,7 @@ export const it: Dict = {
   'settings.info.updateError.fromStore': 'Gli aggiornamenti di questa copia li installa Flatpak.',
   'settings.info.updateError.taskUnavailable': 'Windows non è riuscito ad avviare l’attività di aggiornamento.',
   'settings.info.updateError.taskEnded': 'L’attività di aggiornamento si è fermata prima che la nuova versione fosse al suo posto. Il suo log, update.log, è nella cartella KnightLoader sotto ProgramData.',
+  'settings.info.updateError.unsigned': 'Alla nuova versione manca la firma di KnightLoader. Potrebbe non essere autentica, quindi non è stata installata. Per favore, non installarla nemmeno a mano.',
   'settings.info.updateError.refused': 'L’aggiornamento richiede il permesso di un amministratore, che è stato negato.',
   'settings.info.updateError.notReady': 'Nessuna versione scaricata attende un riavvio.',
   'settings.info.updateError.shuttingDown': 'KnightLoader si sta già chiudendo.',

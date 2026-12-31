@@ -2152,6 +2152,7 @@ export const en = {
   'settings.info.updateError.fromStore': 'Flatpak installs the updates for this copy.',
   'settings.info.updateError.taskUnavailable': 'Windows could not start the update task.',
   'settings.info.updateError.taskEnded': 'The update task stopped before the new version was installed. Its log, update.log, is in the KnightLoader folder under ProgramData.',
+  'settings.info.updateError.unsigned': 'The new version is missing KnightLoader\'s signature. It may not be genuine, so it was not installed. Please don\'t install it by hand either.',
   'settings.info.updateError.refused': 'The update needs permission from an administrator, and it was refused.',
   'settings.info.updateError.notReady': 'No downloaded version is waiting for a restart.',
   'settings.info.updateError.shuttingDown': 'KnightLoader is already shutting down.',

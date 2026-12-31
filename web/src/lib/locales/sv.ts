@@ -1748,6 +1748,7 @@ export const sv: Dict = {
   'settings.info.updateError.fromStore': 'Flatpak installerar uppdateringarna för den här kopian.',
   'settings.info.updateError.taskUnavailable': 'Windows kunde inte starta uppdateringsuppgiften.',
   'settings.info.updateError.taskEnded': 'Uppdateringsuppgiften stannade innan den nya versionen var på plats. Dess logg, update.log, ligger i mappen KnightLoader under ProgramData.',
+  'settings.info.updateError.unsigned': 'Den nya versionen saknar KnightLoaders signatur. Den kanske inte är äkta, så den installerades inte. Installera den inte för hand heller.',
   'settings.info.updateError.refused': 'Uppdateringen behöver tillstånd från en administratör, och det nekades.',
   'settings.info.updateError.notReady': 'Ingen hämtad version väntar på en omstart.',
   'settings.info.updateError.shuttingDown': 'KnightLoader håller redan på att avslutas.',

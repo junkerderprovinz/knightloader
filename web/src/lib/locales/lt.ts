@@ -1749,6 +1749,7 @@ export const lt: Dict = {
   'settings.info.updateError.fromStore': 'Šios kopijos atnaujinimus įdiegia Flatpak.',
   'settings.info.updateError.taskUnavailable': 'Windows nepavyko paleisti atnaujinimo užduoties.',
   'settings.info.updateError.taskEnded': 'Atnaujinimo užduotis sustojo, kol nauja versija dar nebuvo savo vietoje. Jos žurnalas update.log yra aplanke KnightLoader, esančiame ProgramData.',
+  'settings.info.updateError.unsigned': 'Naujai versijai trūksta KnightLoader parašo. Ji gali būti netikra, todėl nebuvo įdiegta. Prašau, neįdiek jos ir rankiniu būdu.',
   'settings.info.updateError.refused': 'Atnaujinimui reikia administratoriaus leidimo, o jis buvo atmestas.',
   'settings.info.updateError.notReady': 'Jokia atsisiųsta versija nelaukia paleidimo iš naujo.',
   'settings.info.updateError.shuttingDown': 'KnightLoader jau užsidaro.',

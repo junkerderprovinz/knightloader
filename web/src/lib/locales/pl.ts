@@ -1741,6 +1741,7 @@ export const pl: Dict = {
   'settings.info.updateError.fromStore': 'Aktualizacje tej kopii instaluje Flatpak.',
   'settings.info.updateError.taskUnavailable': 'Windows nie mógł uruchomić zadania aktualizacji.',
   'settings.info.updateError.taskEnded': 'Zadanie aktualizacji zatrzymało się, zanim nowa wersja była na miejscu. Jego dziennik, update.log, jest w folderze KnightLoader w ProgramData.',
+  'settings.info.updateError.unsigned': 'Nowej wersji brakuje podpisu KnightLoader. Może nie być prawdziwa, dlatego nie została zainstalowana. Nie instaluj jej też ręcznie.',
   'settings.info.updateError.refused': 'Aktualizacja wymaga zgody administratora, a tej odmówiono.',
   'settings.info.updateError.notReady': 'Żadna pobrana wersja nie czeka na ponowne uruchomienie.',
   'settings.info.updateError.shuttingDown': 'KnightLoader już się zamyka.',

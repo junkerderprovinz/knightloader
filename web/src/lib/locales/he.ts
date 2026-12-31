@@ -1750,6 +1750,7 @@ export const he: Dict = {
   'settings.info.updateError.fromStore': 'את העדכונים של העותק הזה מתקין Flatpak.',
   'settings.info.updateError.taskUnavailable': 'Windows לא הצליח להפעיל את משימת העדכון.',
   'settings.info.updateError.taskEnded': 'משימת העדכון נעצרה לפני שהגרסה החדשה הייתה במקומה. היומן שלה, update.log, נמצא בתיקייה KnightLoader תחת ProgramData.',
+  'settings.info.updateError.unsigned': 'לגרסה החדשה חסרה החתימה של KnightLoader. ייתכן שהיא לא מקורית, ולכן היא לא הותקנה. בבקשה לא להתקין אותה גם ידנית.',
   'settings.info.updateError.refused': 'העדכון צריך הרשאה של מנהל מערכת, והיא נדחתה.',
   'settings.info.updateError.notReady': 'אין גרסה שהורדה שממתינה להפעלה מחדש.',
   'settings.info.updateError.shuttingDown': 'KnightLoader כבר נסגר.',

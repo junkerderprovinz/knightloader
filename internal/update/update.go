@@ -1,7 +1,7 @@
 // Package update keeps the desktop app current from KnightLoader's GitHub
 // releases. It finds a newer published release, downloads this platform's zip,
-// checks it against the release's checksums.txt and puts the program inside it
-// where the next start picks it up, leaving the running program alone.
+// checks it against the release's signed checksums.txt and puts the program
+// inside it where the next start picks it up, leaving the running program alone.
 //
 // Check, the package function, only reports whether a newer release exists. It
 // serves both deployments' General tab, since a container is updated the way it
@@ -67,6 +67,9 @@ type Updater struct {
 	// Assets maps "GOOS/GOARCH" to the name of that platform's release zip.
 	// A platform without an entry is never updated.
 	Assets map[string]string
+	// Keys are the public keys one of which must have signed a release, see
+	// ReleaseKeys. Without any, Fetch refuses every release.
+	Keys []string
 	// UninstallKey names the entry under
 	// HKLM\Software\Microsoft\Windows\CurrentVersion\Uninstall whose
 	// DisplayVersion follows an update of the installed copy.
@@ -104,6 +107,7 @@ type Release struct {
 	asset   string
 	url     string
 	sumsURL string
+	sigURL  string
 }
 
 type githubRelease struct {
@@ -157,6 +161,8 @@ func (u *Updater) Check(ctx context.Context) (*Release, error) {
 			rel.url = a.URL
 		case ChecksumsFile:
 			rel.sumsURL = a.URL
+		case SignatureFile:
+			rel.sigURL = a.URL
 		}
 	}
 	if rel.url == "" {
@@ -166,10 +172,11 @@ func (u *Updater) Check(ctx context.Context) (*Release, error) {
 }
 
 // Fetch downloads the release's file into Dir, or into the folder the program
-// sits in, and verifies it against checksums.txt. The download keeps the
-// file's extension, so an installer can be started as it is. A folder the user
-// cannot write to, as under Program Files or on a read-only mount, fails here
-// before anything is downloaded.
+// sits in, once a known key vouches for the release's checksums.txt, and
+// verifies the file against that list. The download keeps the file's
+// extension, so an installer can be started as it is. A folder the user cannot
+// write to, as under Program Files or on a read-only mount, fails here before
+// anything is downloaded.
 func (u *Updater) Fetch(ctx context.Context, rel *Release) (string, error) {
 	target, err := u.target()
 	if err != nil {
@@ -198,6 +205,15 @@ func (u *Updater) Fetch(ctx context.Context, rel *Release) (string, error) {
 	if err != nil {
 		return "", err
 	}
+	var sig []byte
+	if rel.sigURL != "" {
+		if sig, err = u.get(ctx, rel.sigURL, 1<<20); err != nil {
+			return "", err
+		}
+	}
+	if err := VerifySignature(u.Keys, u.Repo, rel.Version, sums, sig); err != nil {
+		return "", err
+	}
 	want, ok := lookupSum(sums, rel.asset)
 	if !ok {
 		return "", fmt.Errorf("%s of release %s lists no checksum for %s", ChecksumsFile, rel.Version, rel.asset)
@@ -223,7 +239,6 @@ func (u *Updater) Fetch(ctx context.Context, rel *Release) (string, error) {
 	return f.Name(), nil
 }
 
-// counter passes on what is written and reports the running total.
 // Progress is how far an update the user asked for has come, for the Updates
 // card to show while it runs.
 type Progress struct {

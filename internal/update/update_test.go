@@ -27,8 +27,8 @@ type fakeRelease struct {
 	files      map[string][]byte
 }
 
-// withSums adds a checksums.txt holding the real hash of every file, then
-// applies edit to it.
+// withSums adds a checksums.txt holding the real hash of every file, applies
+// edit to it and signs the result.
 func (r fakeRelease) withSums(edit func(string) string) fakeRelease {
 	var b strings.Builder
 	for name, data := range r.files {
@@ -36,7 +36,7 @@ func (r fakeRelease) withSums(edit func(string) string) fakeRelease {
 		fmt.Fprintf(&b, "%s  %s\n", hex.EncodeToString(sum[:]), name)
 	}
 	r.files[ChecksumsFile] = []byte(edit(b.String()))
-	return r
+	return r.signedAs(r.tag, testKey)
 }
 
 func keep(s string) string { return s }
@@ -91,6 +91,7 @@ func newUpdater(t *testing.T, srv *httptest.Server, version string) *Updater {
 		Assets:  map[string]string{runtime.GOOS + "/" + runtime.GOARCH: assetName},
 		API:     srv.URL,
 		Client:  srv.Client(),
+		Keys:    []string{publicKey(testKey)},
 		Path:    prog,
 		Logf:    t.Logf,
 	}
@@ -467,7 +468,8 @@ func TestTheReleasePublishesTheUnversionedFilesWithTheirChecksums(t *testing.T) 
 		"sha256sum *.zip",
 		" *.AppImage ",
 		"dist/*.AppImage",
-		"dist/" + ChecksumsFile,
+		"dist/" + ChecksumsFile + " dist/" + SignatureFile,
+		"await-signature.sh dist",
 	} {
 		if !strings.Contains(string(yml), want) {
 			t.Errorf("release.yml does not contain %s", want)

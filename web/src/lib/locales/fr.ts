@@ -1741,6 +1741,7 @@ export const fr: Dict = {
   'settings.info.updateError.fromStore': 'Flatpak installe les mises à jour de cette copie.',
   'settings.info.updateError.taskUnavailable': 'Windows n’a pas pu lancer la tâche de mise à jour.',
   'settings.info.updateError.taskEnded': 'La tâche de mise à jour s’est arrêtée avant que la nouvelle version soit en place. Son journal, update.log, se trouve dans le dossier KnightLoader sous ProgramData.',
+  'settings.info.updateError.unsigned': 'Il manque à la nouvelle version la signature de KnightLoader. Elle n\'est peut-être pas authentique, elle n\'a donc pas été installée. Merci de ne pas l\'installer à la main non plus.',
   'settings.info.updateError.refused': 'La mise à jour demande l’autorisation d’un administrateur, et elle a été refusée.',
   'settings.info.updateError.notReady': 'Aucune version téléchargée n’attend de redémarrage.',
   'settings.info.updateError.shuttingDown': 'KnightLoader est déjà en train de se fermer.',

@@ -351,6 +351,14 @@ describe('updating the desktop build from the Version card', () => {
     expect(note()).toBe(en['settings.info.updateError.busy']);
   });
 
+  it('warns of a release nobody signed', async () => {
+    await draw({}, DESKTOP);
+    await checkNow();
+    answers['/api/system/update-install'] = { state: 'failed', error: 'no valid signature', code: 'unsigned' };
+    await act(async () => button(card('Version'), 'Update now').click());
+    expect(note()).toBe(en['settings.info.updateError.unsigned']);
+  });
+
   it('says in general words that an update did not work when the reason has no code', async () => {
     await draw({}, DESKTOP);
     await checkNow();

@@ -1748,6 +1748,7 @@ export const ms: Dict = {
   'settings.info.updateError.fromStore': 'Kemas kini salinan ini dipasang oleh Flatpak.',
   'settings.info.updateError.taskUnavailable': 'Windows tidak dapat memulakan tugas kemas kini.',
   'settings.info.updateError.taskEnded': 'Tugas kemas kini berhenti sebelum versi baharu berada di tempatnya. Lognya, update.log, ada dalam folder KnightLoader di bawah ProgramData.',
+  'settings.info.updateError.unsigned': 'Versi baharu ini tiada tandatangan KnightLoader. Versi ini mungkin tidak tulen, jadi ia tidak dipasang. Tolong jangan pasang secara manual juga.',
   'settings.info.updateError.refused': 'Kemas kini memerlukan kebenaran pentadbir, dan kebenaran itu ditolak.',
   'settings.info.updateError.notReady': 'Tiada versi yang dimuat turun sedang menunggu mula semula.',
   'settings.info.updateError.shuttingDown': 'KnightLoader sudah sedang ditutup.',

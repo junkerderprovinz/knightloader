@@ -1748,6 +1748,7 @@ export const id: Dict = {
   'settings.info.updateError.fromStore': 'Pembaruan salinan ini dipasang oleh Flatpak.',
   'settings.info.updateError.taskUnavailable': 'Windows tidak bisa memulai tugas pembaruan.',
   'settings.info.updateError.taskEnded': 'Tugas pembaruan berhenti sebelum versi baru terpasang. Lognya, update.log, ada di folder KnightLoader di bawah ProgramData.',
+  'settings.info.updateError.unsigned': 'Versi baru ini tidak memiliki tanda tangan KnightLoader. Mungkin versi ini tidak asli, jadi tidak dipasang. Mohon jangan memasangnya secara manual juga.',
   'settings.info.updateError.refused': 'Pembaruan perlu izin dari administrator, dan izin itu ditolak.',
   'settings.info.updateError.notReady': 'Tidak ada versi terunduh yang menunggu mulai ulang.',
   'settings.info.updateError.shuttingDown': 'KnightLoader sudah sedang ditutup.',

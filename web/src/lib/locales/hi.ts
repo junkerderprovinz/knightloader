@@ -1749,6 +1749,7 @@ export const hi: Dict = {
   'settings.info.updateError.fromStore': 'इस कॉपी के अपडेट Flatpak इंस्टॉल करता है।',
   'settings.info.updateError.taskUnavailable': 'Windows अपडेट टास्क शुरू नहीं कर सका।',
   'settings.info.updateError.taskEnded': 'नया संस्करण अपनी जगह पहुँचने से पहले ही अपडेट टास्क रुक गया। उसका लॉग, update.log, ProgramData के अंदर KnightLoader फ़ोल्डर में है।',
+  'settings.info.updateError.unsigned': 'नए संस्करण पर KnightLoader का हस्ताक्षर नहीं है। हो सकता है कि यह असली न हो, इसलिए इसे इंस्टॉल नहीं किया गया। कृपया इसे खुद भी इंस्टॉल न करें।',
   'settings.info.updateError.refused': 'अपडेट को एडमिनिस्ट्रेटर की अनुमति चाहिए, और वह नहीं मिली।',
   'settings.info.updateError.notReady': 'कोई डाउनलोड किया हुआ संस्करण रीस्टार्ट का इंतज़ार नहीं कर रहा।',
   'settings.info.updateError.shuttingDown': 'KnightLoader पहले से बंद हो रहा है।',

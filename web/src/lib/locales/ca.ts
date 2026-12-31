@@ -1748,6 +1748,7 @@ export const ca: Dict = {
   'settings.info.updateError.fromStore': 'Flatpak instal·la les actualitzacions d’aquesta còpia.',
   'settings.info.updateError.taskUnavailable': 'Windows no ha pogut iniciar la tasca d’actualització.',
   'settings.info.updateError.taskEnded': 'La tasca d’actualització s’ha aturat abans que la versió nova fos al seu lloc. El seu registre, update.log, és a la carpeta KnightLoader dins de ProgramData.',
+  'settings.info.updateError.unsigned': 'A la versió nova li falta la signatura de KnightLoader. Potser no és autèntica, per això no s\'ha instal·lat. Si us plau, tampoc no la instal·lis a mà.',
   'settings.info.updateError.refused': 'L’actualització necessita el permís d’un administrador, i s’ha denegat.',
   'settings.info.updateError.notReady': 'Cap versió baixada espera un reinici.',
   'settings.info.updateError.shuttingDown': 'KnightLoader ja s’està tancant.',

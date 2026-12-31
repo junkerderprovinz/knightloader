@@ -1748,6 +1748,7 @@ export const gl: Dict = {
   'settings.info.updateError.fromStore': 'Flatpak instala as actualizacións desta copia.',
   'settings.info.updateError.taskUnavailable': 'Windows non puido iniciar a tarefa de actualización.',
   'settings.info.updateError.taskEnded': 'A tarefa de actualización detívose antes de que a versión nova estivese no seu sitio. O seu rexistro, update.log, está no cartafol KnightLoader dentro de ProgramData.',
+  'settings.info.updateError.unsigned': 'Á versión nova fáltalle a sinatura de KnightLoader. Pode que non sexa auténtica, por iso non se instalou. Por favor, tampouco a instales a man.',
   'settings.info.updateError.refused': 'A actualización precisa o permiso dun administrador, e denegouse.',
   'settings.info.updateError.notReady': 'Ningunha versión descargada agarda un reinicio.',
   'settings.info.updateError.shuttingDown': 'KnightLoader xa se está pechando.',

@@ -1953,6 +1953,7 @@ export const de: Dict = {
   'settings.info.updateError.fromStore': 'Die Updates für diese Kopie installiert Flatpak.',
   'settings.info.updateError.taskUnavailable': 'Windows konnte die Update-Aufgabe nicht starten.',
   'settings.info.updateError.taskEnded': 'Die Update-Aufgabe hat aufgehört, bevor die neue Version installiert war. Das Log dazu, update.log, liegt im Ordner KnightLoader unter ProgramData.',
+  'settings.info.updateError.unsigned': 'Der neuen Version fehlt die Signatur von KnightLoader. Vielleicht ist sie nicht echt, deshalb wurde sie nicht installiert. Installier sie bitte auch nicht von Hand.',
   'settings.info.updateError.refused': 'Das Update braucht die Erlaubnis eines Administrators, und die wurde verweigert.',
   'settings.info.updateError.notReady': 'Keine heruntergeladene Version wartet auf einen Neustart.',
   'settings.info.updateError.shuttingDown': 'KnightLoader wird schon beendet.',

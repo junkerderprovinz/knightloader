@@ -1748,6 +1748,7 @@ export const et: Dict = {
   'settings.info.updateError.fromStore': 'Selle koopia uuendused paigaldab Flatpak.',
   'settings.info.updateError.taskUnavailable': 'Windows ei saanud uuendusülesannet käivitada.',
   'settings.info.updateError.taskEnded': 'Uuendusülesanne lõppes enne, kui uus versioon oli paigas. Selle logi update.log on ProgramData all kaustas KnightLoader.',
+  'settings.info.updateError.unsigned': 'Uuel versioonil puudub KnightLoaderi allkiri. See ei pruugi olla ehtne, seepärast seda ei paigaldatud. Palun ära paigalda seda ka käsitsi.',
   'settings.info.updateError.refused': 'Uuendus vajab administraatori luba ja see lükati tagasi.',
   'settings.info.updateError.notReady': 'Ükski allalaaditud versioon ei oota taaskäivitust.',
   'settings.info.updateError.shuttingDown': 'KnightLoader juba sulgub.',

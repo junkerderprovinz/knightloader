@@ -1748,6 +1748,7 @@ export const tr: Dict = {
   'settings.info.updateError.fromStore': 'Bu kopyanın güncellemelerini Flatpak kurar.',
   'settings.info.updateError.taskUnavailable': 'Windows güncelleme görevini başlatamadı.',
   'settings.info.updateError.taskEnded': 'Güncelleme görevi, yeni sürüm yerine geçmeden önce durdu. Görevin günlüğü update.log, ProgramData altındaki KnightLoader klasöründe.',
+  'settings.info.updateError.unsigned': 'Yeni sürümde KnightLoader\'ın imzası eksik. Gerçek olmayabilir, bu yüzden kurulmadı. Lütfen elle de kurma.',
   'settings.info.updateError.refused': 'Güncelleme bir yöneticinin iznine ihtiyaç duyuyor ve bu izin reddedildi.',
   'settings.info.updateError.notReady': 'Yeniden başlatmayı bekleyen indirilmiş bir sürüm yok.',
   'settings.info.updateError.shuttingDown': 'KnightLoader zaten kapanıyor.',

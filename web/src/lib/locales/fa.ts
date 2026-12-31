@@ -1748,6 +1748,7 @@ export const fa: Dict = {
   'settings.info.updateError.fromStore': 'به‌روزرسانی‌های این نسخه را Flatpak نصب می‌کند.',
   'settings.info.updateError.taskUnavailable': 'Windows نتوانست وظیفهٔ به‌روزرسانی را شروع کند.',
   'settings.info.updateError.taskEnded': 'وظیفهٔ به‌روزرسانی پیش از آنکه نسخهٔ تازه سر جایش قرار بگیرد متوقف شد. گزارش آن، update.log، در پوشهٔ KnightLoader زیر ProgramData است.',
+  'settings.info.updateError.unsigned': 'نسخهٔ تازه امضای KnightLoader را ندارد. شاید اصل نباشد، برای همین نصب نشد. لطفاً آن را دستی هم نصب نکن.',
   'settings.info.updateError.refused': 'به‌روزرسانی به اجازهٔ مدیر سیستم نیاز دارد و این اجازه داده نشد.',
   'settings.info.updateError.notReady': 'هیچ نسخهٔ بارگیری‌شده‌ای منتظر راه‌اندازی دوباره نیست.',
   'settings.info.updateError.shuttingDown': 'KnightLoader از قبل در حال بسته شدن است.',

@@ -1749,6 +1749,7 @@ export const uk: Dict = {
   'settings.info.updateError.fromStore': 'Оновлення цієї копії встановлює Flatpak.',
   'settings.info.updateError.taskUnavailable': 'Windows не вдалося запустити завдання оновлення.',
   'settings.info.updateError.taskEnded': 'Завдання оновлення зупинилося раніше, ніж нова версія стала на місце. Його журнал, update.log, лежить у теці KnightLoader у ProgramData.',
+  'settings.info.updateError.unsigned': 'У новій версії немає підпису KnightLoader. Можливо, вона несправжня, тому її не встановлено. Будь ласка, не встановлюйте її й вручну.',
   'settings.info.updateError.refused': 'Для оновлення потрібен дозвіл адміністратора, а його не надали.',
   'settings.info.updateError.notReady': 'Жодна завантажена версія не чекає на перезапуск.',
   'settings.info.updateError.shuttingDown': 'KnightLoader уже завершує роботу.',
