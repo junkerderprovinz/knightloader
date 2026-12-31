@@ -1022,6 +1022,9 @@ jobs:
       - name: Choosing the lock screen picture
         run: node check-lock-choice.mjs
 
+      - name: Action column
+        run: node check-action-column.mjs
+
       - name: Where a carried row lands
         run: node check-drag-order.mjs
 
