@@ -14,6 +14,7 @@ import './index.css';
 import { AppRouter } from './app/router';
 import { applyStoredTheme } from './lib/theme';
 import { applyStoredLanguage } from './lib/i18n';
+import { keepReadableLanguages } from './lib/browserLanguages';
 import { applyCachedAppearance, readCachedDisco } from './lib/appearance';
 import { applyDisco } from './lib/disco';
 import { applyCachedSpeedLines } from './lib/speedLines';
@@ -47,6 +48,7 @@ keepPageInHistory();
 // Apply persisted preferences before first paint (no flash). Disco starts from
 // the rainbow state, so it comes after it.
 applyStoredTheme();
+keepReadableLanguages();
 applyStoredLanguage();
 applyCachedAppearance();
 watchSystemAccent();
