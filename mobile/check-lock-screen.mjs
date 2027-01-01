@@ -52,7 +52,7 @@ const { LockScreen } = compile(join(here, 'src', 'lock', 'LockScreen.tsx'), {
   '../../modules/app-lock': {
     KnightAppLock: { addListener: (name, f) => ((refused = name === 'onRefused' ? f : refused), { remove: () => (refused = undefined) }) },
   },
-  '../../modules/lock-picture': { LockPicture: 'LockPicture' },
+  '../../modules/lock-picture': { LockPicture: 'LockPicture', LockLogo: 'LockLogo' },
   '../components/glim': { GlimButton: 'GlimButton' },
   '../components/Text': { Text: 'Text' },
   '../i18n/I18nContext': { useT: () => ({ t: (key) => key }) },
@@ -81,6 +81,8 @@ function openPage(props) {
   const view = mount(() => props.type(props.props));
   const picture = () => of(view, 'LockPicture')[0];
   if (picture()) picture().props.ref.current = drawn;
+  const logo = of(view, 'LockLogo')[0];
+  if (logo) logo.props.ref.current = { refuse: order('refuse') };
   return { view, told, picture, gone: () => gone() };
 }
 
@@ -205,14 +207,10 @@ scene = 'grains';
   const props = { type: el.type, props: el.props };
   const open = openPage(props);
   expect('the plain screen is a card of the app’s own', [of(open.view, 'LockPicture').length, open.view.shown().words], [0, ['KnightLoader', 'lock.title', 'lock.unlock']]);
-  const red = flat(of(open.view, 'Animated.Image')[0]?.props.style);
-  expect('a red copy lies unseen over the logo', [red.tintColor, red.opacity?.v], ['rgb(226, 44, 46)', 0]);
   await open.view.settle();
   shakes = 0;
-  timings.length = 0;
   refused();
-  expect('it shakes at a refusal', shakes, 1);
-  expect('and its logo is red from 90 to 500 ms, gone at 900', timings.map((t) => [t.toValue, t.delay ?? 0, t.duration]), [[0.8, 0, 90], [0, 410, 400]]);
+  expect('it shakes at a refusal and its logo turns red', [shakes, open.told], [1, [['refuse']]]);
   state.locked = false;
   await view.settle();
   props.props = page().props;
@@ -224,9 +222,8 @@ scene = 'grains';
   reach = 0;
   const open = openPage(lockScreen().page());
   await open.view.settle();
-  timings.length = 0;
   refused();
-  expect('with motion off the logo keeps its colours', timings, []);
+  expect('with motion off the logo keeps its colours', open.told, []);
   reach = 1;
 }
 

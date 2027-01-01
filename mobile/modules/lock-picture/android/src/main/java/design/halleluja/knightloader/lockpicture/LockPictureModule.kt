@@ -36,5 +36,11 @@ class LockPictureModule : Module() {
       Prop("accent") { view: LockStillView, colour: String -> view.accent = Color.parseColor(colour) }
       OnViewDidUpdateProps { view: LockStillView -> view.paint() }
     }
+
+    View(LockLogoView::class) {
+      Name("LockLogo")
+
+      AsyncFunction("refuse") { view: LockLogoView -> view.refuse() }
+    }
   }
 }

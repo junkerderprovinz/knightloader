@@ -3,7 +3,6 @@ import {
   Animated,
   BackHandler,
   Easing,
-  Image,
   Modal,
   StyleSheet,
   View,
@@ -12,7 +11,7 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { KnightAppLock } from '../../modules/app-lock';
-import { LockPicture, type LockPictureRef } from '../../modules/lock-picture';
+import { LockLogo, LockPicture, type LockLogoRef, type LockPictureRef } from '../../modules/lock-picture';
 import { GlimButton } from '../components/glim';
 import { Text } from '../components/Text';
 import { useT } from '../i18n/I18nContext';
@@ -63,9 +62,6 @@ const WIDE = 700;
 
 const OUT = Easing.bezier(0.16, 1, 0.3, 1);
 
-/** The plain card's logo after a refusal, GlimStone's REFUSED and its times in milliseconds. */
-const RED = { colour: 'rgb(226, 44, 46)', share: 0.8, full: 90, until: 500, gone: 900 };
-
 function LockPage({
   scene,
   locked,
@@ -86,7 +82,7 @@ function LockPage({
   const insets = useSafeAreaInsets();
   const drawn = useRef<LockPictureRef>(null);
   const shown = useRef(new Animated.Value(1)).current;
-  const red = useRef(new Animated.Value(0)).current;
+  const logo = useRef<LockLogoRef>(null);
 
   useEffect(() => {
     if (locked) return;
@@ -106,15 +102,10 @@ function LockPage({
     const heard = KnightAppLock?.addListener('onRefused', () => {
       void drawn.current?.refuse();
       shake();
-      if (scene !== 'plain' || !reach) return;
-      // A second refusal starts from the red in sight.
-      Animated.sequence([
-        Animated.timing(red, { toValue: RED.share, duration: RED.full, easing: Easing.linear, useNativeDriver: true }),
-        Animated.timing(red, { toValue: 0, delay: RED.until - RED.full, duration: RED.gone - RED.until, easing: Easing.linear, useNativeDriver: true }),
-      ]).start();
+      if (reach) void logo.current?.refuse();
     });
     return () => heard?.remove();
-  }, [shake, scene, reach, red]);
+  }, [shake, reach]);
 
   const name = (align: 'left' | 'center') => (
     <Text
@@ -149,11 +140,7 @@ function LockPage({
           style={[styles.card, corners.card, { backgroundColor: c.surface, boxShadow: raisedShadow(light, dark) }, refusal]}
         >
           <View style={styles.logo}>
-            <Image source={require('../../assets/android-icon-foreground.png')} style={styles.logoImage} />
-            <Animated.Image
-              source={require('../../assets/android-icon-foreground.png')}
-              style={[styles.logoImage, styles.logoRed, { opacity: red }]}
-            />
+            <LockLogo ref={logo} style={styles.logoImage} />
           </View>
           {name('center')}
           {line('center')}
@@ -230,8 +217,8 @@ const styles = StyleSheet.create({
   line: { fontSize: TYPE.body, lineHeight: 20, marginTop: 16, marginBottom: 20 },
   plain: { alignItems: 'center', justifyContent: 'center', padding: EDGE },
   card: { width: '100%', maxWidth: 384, padding: EDGE },
-  // The launcher icon leaves a third of its canvas empty around the shield.
-  logo: { height: 96, marginBottom: 16, alignItems: 'center', justifyContent: 'center' },
-  logoImage: { width: 156, height: 156 },
-  logoRed: { position: 'absolute', tintColor: RED.colour },
+  // The picture is as tall as the logo and the empty strip under it that puts
+  // the shield in its middle.
+  logo: { height: 96, marginBottom: 16, alignItems: 'center' },
+  logoImage: { width: 109, height: 109 },
 });

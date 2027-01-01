@@ -40,3 +40,11 @@ export type LockStillProps = ViewProps & {
 
 /** A still of one lock screen, 320 by 460 or in that proportion. */
 export const LockStill: ComponentType<LockStillProps> = requireNativeView('KnightLockPicture', 'LockStill');
+
+export interface LockLogoRef {
+  /** Turns the logo red for a moment. */
+  refuse(): Promise<void>;
+}
+
+/** The logo of the lock screen without a picture, for a square whose top edge is the logo's. */
+export const LockLogo: ComponentType<ViewProps & { ref?: Ref<LockLogoRef> }> = requireNativeView('KnightLockPicture', 'LockLogo');
