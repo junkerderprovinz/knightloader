@@ -63,6 +63,9 @@ const WIDE = 700;
 
 const OUT = Easing.bezier(0.16, 1, 0.3, 1);
 
+/** The plain card's logo after a refusal, GlimStone's REFUSED and its times in milliseconds. */
+const RED = { colour: 'rgb(226, 44, 46)', share: 0.8, full: 90, until: 500, gone: 900 };
+
 function LockPage({
   scene,
   locked,
@@ -83,6 +86,7 @@ function LockPage({
   const insets = useSafeAreaInsets();
   const drawn = useRef<LockPictureRef>(null);
   const shown = useRef(new Animated.Value(1)).current;
+  const red = useRef(new Animated.Value(0)).current;
 
   useEffect(() => {
     if (locked) return;
@@ -102,9 +106,15 @@ function LockPage({
     const heard = KnightAppLock?.addListener('onRefused', () => {
       void drawn.current?.refuse();
       shake();
+      if (scene !== 'plain' || !reach) return;
+      // A second refusal starts from the red in sight.
+      Animated.sequence([
+        Animated.timing(red, { toValue: RED.share, duration: RED.full, easing: Easing.linear, useNativeDriver: true }),
+        Animated.timing(red, { toValue: 0, delay: RED.until - RED.full, duration: RED.gone - RED.until, easing: Easing.linear, useNativeDriver: true }),
+      ]).start();
     });
     return () => heard?.remove();
-  }, [shake]);
+  }, [shake, scene, reach, red]);
 
   const name = (align: 'left' | 'center') => (
     <Text
@@ -140,6 +150,10 @@ function LockPage({
         >
           <View style={styles.logo}>
             <Image source={require('../../assets/android-icon-foreground.png')} style={styles.logoImage} />
+            <Animated.Image
+              source={require('../../assets/android-icon-foreground.png')}
+              style={[styles.logoImage, styles.logoRed, { opacity: red }]}
+            />
           </View>
           {name('center')}
           {line('center')}
@@ -219,4 +233,5 @@ const styles = StyleSheet.create({
   // The launcher icon leaves a third of its canvas empty around the shield.
   logo: { height: 96, marginBottom: 16, alignItems: 'center', justifyContent: 'center' },
   logoImage: { width: 156, height: 156 },
+  logoRed: { position: 'absolute', tintColor: RED.colour },
 });

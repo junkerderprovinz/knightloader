@@ -32,10 +32,12 @@ const { LockScreen } = compile(join(here, 'src', 'lock', 'LockScreen.tsx'), {
   'react-native': {
     Animated: {
       View: 'Animated.View',
+      Image: 'Animated.Image',
       Value: function Value(v) {
         return value(v);
       },
       timing: (_v, config) => ({ start: () => void timings.push(config) }),
+      sequence: (parts) => ({ start: () => parts.forEach((p) => p.start()) }),
     },
     BackHandler: { exitApp: () => void exits++ },
     Easing: { bezier: () => 'curve' },
@@ -203,15 +205,29 @@ scene = 'grains';
   const props = { type: el.type, props: el.props };
   const open = openPage(props);
   expect('the plain screen is a card of the app’s own', [of(open.view, 'LockPicture').length, open.view.shown().words], [0, ['KnightLoader', 'lock.title', 'lock.unlock']]);
+  const red = flat(of(open.view, 'Animated.Image')[0]?.props.style);
+  expect('a red copy lies unseen over the logo', [red.tintColor, red.opacity?.v], ['rgb(226, 44, 46)', 0]);
+  await open.view.settle();
   shakes = 0;
+  timings.length = 0;
   refused();
   expect('it shakes at a refusal', shakes, 1);
+  expect('and its logo is red from 90 to 500 ms, gone at 900', timings.map((t) => [t.toValue, t.delay ?? 0, t.duration]), [[0.8, 0, 90], [0, 410, 400]]);
   state.locked = false;
   await view.settle();
   props.props = page().props;
   await open.view.settle();
   await view.settle();
   expect('and goes at once', of(view, 'Modal').length, 0);
+}
+{
+  reach = 0;
+  const open = openPage(lockScreen().page());
+  await open.view.settle();
+  timings.length = 0;
+  refused();
+  expect('with motion off the logo keeps its colours', timings, []);
+  reach = 1;
 }
 
 if (problems.length) {
