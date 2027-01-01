@@ -7,6 +7,7 @@
 import { createContext, useContext, type ReactNode, type Ref } from 'react';
 import { createPortal } from 'react-dom';
 import { usePhoneLayout } from '../lib/phoneLayout';
+import { useRootMark } from '../lib/useRootMark';
 import { ContextMenu, anchorAbove, useContextMenu, type MenuGroup } from './ContextMenu';
 import { Button } from './ui';
 
@@ -33,7 +34,9 @@ export function PageActionsSlot({ ref, className }: { ref: Ref<HTMLDivElement>; 
       ref={ref}
       // The slot lies over the page's last rows while it scrolls, so only the
       // actions themselves take the pointer.
-      className={`glim-page-actions pointer-events-none sticky bottom-0 z-30 flex shrink-0 items-end justify-end ${className}`}
+      // Without a layer of its own WebKitGTK paints the slot behind a list that
+      // scrolls in its own box, because the slot has no height.
+      className={`glim-page-actions pointer-events-none sticky bottom-0 z-30 flex shrink-0 will-change-transform items-end justify-end ${className}`}
     />
   );
 }
@@ -45,6 +48,7 @@ export function PageActionsSlot({ ref, className }: { ref: Ref<HTMLDivElement>; 
  */
 export function PageActions({ children }: { children: ReactNode }) {
   const slot = useContext(SlotContext);
+  useRootMark('data-page-actions', Boolean(slot));
   const row = (
     <div data-new="page-actions" className="flex items-center gap-2.5">
       {children}

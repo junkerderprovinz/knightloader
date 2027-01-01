@@ -60,6 +60,19 @@ it('draws the actions of a page into the slot of the frame around it, the primar
   expect(held.querySelectorAll('button')[0].className).not.toContain('bg-accent');
 });
 
+it('keeps the slot on a layer of its own, above a list that scrolls in its own box', async () => {
+  await act(async () => root.render(<Frame />));
+  expect(host.querySelector('.glim-page-actions')!.classList).toContain('will-change-transform');
+});
+
+it('marks the root while a page has actions in the slot', async () => {
+  const marked = () => document.documentElement.hasAttribute('data-page-actions');
+  await act(async () => root.render(<Frame />));
+  expect(marked()).toBe(true);
+  await act(async () => root.render(null));
+  expect(marked()).toBe(false);
+});
+
 it('draws the actions in place where no frame holds a slot', async () => {
   await act(async () =>
     root.render(

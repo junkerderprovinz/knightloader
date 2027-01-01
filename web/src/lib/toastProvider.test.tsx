@@ -81,3 +81,14 @@ it('lets a plain bubble go on its own', () => {
   act(() => vi.advanceTimersByTime(5_000));
   expect(bubbles()).toBe(0);
 });
+
+it('shows the newest three of many finished downloads and every failure', () => {
+  act(() => toast('broken.bin failed', 'fail', 'download-failed'));
+  for (let i = 1; i <= 6; i++) act(() => toast(`file ${i} finished`, 'ok', 'download-done'));
+  expect([...host.querySelectorAll('.kl-toast p')].map((p) => p.textContent)).toEqual([
+    'broken.bin failed',
+    'file 4 finished',
+    'file 5 finished',
+    'file 6 finished',
+  ]);
+});

@@ -292,11 +292,13 @@
 /* A page's floating actions (components/PageActions.tsx) stand in a slot at
    the foot of the column that scrolls. The slot has no height of its own, so
    whatever stands before a filled one keeps the room under its last row, and a
-   toast stands that much higher while a page has actions in its corner. */
-:root {
+   toast stands that much higher while a page has actions in its corner. Set on
+   the root, the length would be inherited by every element, and each page with
+   actions would style the whole document twice as it opens. */
+.kl-over-actions {
   --page-actions-space: 0px;
 }
-:root:has(.glim-page-actions:not(:empty)) {
+:root[data-page-actions] .kl-over-actions {
   --page-actions-space: calc(var(--btn-h-key) + 0.75rem);
 }
 :has(+ .glim-page-actions:not(:empty)):not(:has(.glim-actions-room)) {
@@ -305,16 +307,16 @@
 /* A page whose list fills the window keeps that room inside the list's card
    instead, so the card reaches the window's foot and the action floats over
    its corner, with the last row still clear of it. */
-:root:has(.glim-page-actions:not(:empty)) .glim-actions-room {
+:root[data-page-actions] .glim-actions-room {
   padding-bottom: calc(var(--btn-h-key) + 1.5rem);
 }
 /* The link collector keeps that room under its card instead, inside the box
    that scrolls: a list that fits ends above the action, and one that does
    not scrolls its rows behind it with the last row still clear of it. */
-:root:has(.glim-page-actions:not(:empty)) .glim-actions-below {
+:root[data-page-actions] .glim-actions-below {
   padding-bottom: calc(var(--btn-h-key) + 1.5rem);
 }
-:root:has(.glim-page-actions:not(:empty)) .glim-actions-below .glim-actions-room {
+:root[data-page-actions] .glim-actions-below .glim-actions-room {
   padding-bottom: 0;
 }
 /* The desktop window frame (components/WindowBar.tsx), GlimStone's rules from

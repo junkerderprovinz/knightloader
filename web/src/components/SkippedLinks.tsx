@@ -79,7 +79,7 @@ export function SkippedLinks() {
     // Floating, it stands bottom right with the other notices, above the toast
     // stack at bottom-5. In the page, pt-3 leaves its title badge clear of the
     // card above.
-    <div className={phone ? 'pt-3' : 'fixed bottom-[calc(5rem+var(--page-actions-space))] end-5 z-40 w-[min(92vw,34rem)]'}>
+    <div className={phone ? 'pt-3' : 'kl-over-actions fixed bottom-[calc(5rem+var(--page-actions-space))] end-5 z-40 w-[min(92vw,34rem)]'}>
       <Notice
         id="skipped"
         className={phone ? '' : 'glim-toast'}

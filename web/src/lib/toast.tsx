@@ -152,6 +152,18 @@ const CRITICAL: Record<NotificationKind, boolean> = {
 // Long enough to read a short line, short enough not to pile up.
 const DURATION_MS = 4000;
 
+// A package of small files finishes many downloads a second. The newest few
+// bubbles say so, and the event log holds the rest.
+const DONE_SHOWN = 3;
+const isDone = (k: NotificationKind) => k === 'download-done' || k === 'extraction-done';
+
+/** withNewest adds a bubble and lets the oldest finished file go once there are too many. */
+function withNewest(shown: ToastMessage[], item: ToastMessage): ToastMessage[] {
+  const next = [...shown, item];
+  const done = next.filter((m) => isDone(m.kind) && !m.parade);
+  return done.length > DONE_SHOWN ? next.filter((m) => m !== done[0]) : next;
+}
+
 const QUIET_KEY = 'notifications.quiet';
 
 /**
@@ -329,7 +341,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
       // Counted here, after the returns above, so only bubbles actually shown
       // make up a parade, and only finished files count.
       let parade = false;
-      if (k === 'download-done' || k === 'extraction-done') {
+      if (isDone(k)) {
         const now = Date.now();
         burst.current.count = now - burst.current.at > PARADE_WINDOW_MS ? 1 : burst.current.count + 1;
         burst.current.at = now;
@@ -338,7 +350,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
       }
 
       const id = ++seq.current;
-      setItems((s) => [...s, { id, message, tone, kind: k, action, parade }]);
+      setItems((s) => withNewest(s, { id, message, tone, kind: k, action, parade }));
       // Read out through the two regions below rather than the bubble, since
       // some screen readers skip a live role on an element that has just
       // arrived. A failure interrupts, the rest waits for a pause.
@@ -359,7 +371,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
         document.body,
       )}
       {/* Above a page's floating actions, which stand in the same corner. */}
-      <div className="kl-toast-stack fixed bottom-[calc(1.25rem+var(--phone-bar-space)+var(--page-actions-space))] end-5 z-50 flex flex-col gap-2 pointer-events-none">
+      <div className="kl-toast-stack kl-over-actions fixed bottom-[calc(1.25rem+var(--phone-bar-space)+var(--page-actions-space))] end-5 z-50 flex flex-col gap-2 pointer-events-none">
         {items.map((m) => (
           <ToastBubble key={m.id} item={m} onDismiss={dismiss} />
         ))}

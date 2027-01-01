@@ -1,5 +1,6 @@
 import {
   Fragment,
+  memo,
   useCallback,
   useEffect,
   useLayoutEffect,
@@ -175,6 +176,7 @@ import {
   IconTrash,
 } from '../lib/icons';
 import { SettingRow } from '../pages/settings/controls';
+import { useStable } from '../lib/useStable';
 import type { Folded } from '../lib/selectionReach';
 
 export interface Selection {
@@ -204,6 +206,7 @@ const ROW_GRID: CSSProperties = { gridTemplateColumns: 'var(--kl-cols)' };
 // whatever the stylesheet and the landing slide say about it. Shared
 // constants, so neither the style nor the map is rebuilt per row.
 const NO_SLIDE: CSSProperties = {};
+const slideStyle = (by: number | undefined): CSSProperties => (by === undefined ? NO_SLIDE : { translate: `0px ${by}px` });
 const NO_OFFSETS = new Map<string, number>();
 
 // How long a dropped order is drawn after the server took it, as the phone's
@@ -429,33 +432,42 @@ function FilesTwisty({ open, onToggle, focusable }: { open: boolean; onToggle: (
   );
 }
 
-function TaskRow({
+// Memoised: every scroll frame, menu and progress tick renders the list, and
+// drawing each row again for it makes a long list sluggish.
+const TaskRow = memo(function TaskRow({
   task,
   base,
   ctx,
   columns,
-  selection,
+  selected,
   index,
-  dnd,
+  look,
+  slideBy,
+  onPress,
   onOpenProperties,
   current,
-  onKeyDown,
+  onRowKeyDown,
   level,
   posinset,
   setsize,
-  files,
+  filesOpen,
+  onToggleFiles,
   band,
 }: {
   task: Task;
   base: string;
   ctx: CellContext;
   columns: ColumnDef[];
-  selection?: Selection;
+  /** Absent in a list without a selection. */
+  selected?: boolean;
   /** Position in the rendered list, which is the rainbow palette position. */
   index: number;
-  /** Press, sweep-select and move-by-drag; see TaskListCard, the one place it
-   *  is built and the one place that knows what a press means. */
-  dnd: RowDnD;
+  /** See RowMotion. */
+  look: string;
+  slideBy?: number;
+  /** The press. Everything it can turn into, a click, a selection sweep or a
+   *  move, is decided by TaskListCard; see its gesture section. */
+  onPress: RowPress;
   /** Opens the properties panel for what a double-click selected. A plain
    *  click opening it made a quick multi-select impossible, with the panel
    *  flashing open and shut on every intermediate click. The double-click's
@@ -465,19 +477,21 @@ function TaskRow({
   /** True for the one row that owns the list's tab stop. Everything focusable
    *  inside a row reads it too, or Tab would still walk four hundred badges. */
   current: boolean;
-  onKeyDown: (e: KeyboardEvent<HTMLElement>) => void;
+  onRowKeyDown: RowKeyDown;
   /** The tree's own sibling-set numbers, off the model and never off the
    *  window; see ListRow. */
   level: number;
   posinset: number;
   setsize: number;
-  /** A torrent with files to show under it: whether they are shown, and the
-   *  twisty that shows and hides them. Absent for every other row. */
-  files?: { open: boolean; onToggle: () => void };
+  /** Whether a torrent's files are shown under it. Absent for a row without
+   *  files to show, which has no twisty. */
+  filesOpen?: boolean;
+  onToggleFiles: (id: string) => void;
   band: RowBand;
 }) {
   const parked = isParked([task]);
   const unit: RowDragKey = { kind: 'task', id: task.id };
+  const key = rowKey(unit);
 
   // In rainbow mode the row owns a colour, and everything inside it that paints
   // activity, the progress fill above all, reads it through --accent without
@@ -497,20 +511,20 @@ function TaskRow({
       // What the window measures. Separate from data-task-id above because a
       // folder header carries the same pair and has no task id to be found by;
       // see useRowWindow's measureRows.
-      data-row-key={rowKey({ kind: 'task', id: task.id })}
+      data-row-key={key}
       data-row-kind="task"
       data-band={band}
       data-parked={parked || undefined}
       role="treeitem"
       // Roving tabindex: one row is the tab stop, not five thousand.
       tabIndex={current ? 0 : -1}
-      aria-selected={selection ? selection.ids.has(task.id) : undefined}
-      aria-expanded={files ? files.open : undefined}
+      aria-selected={selected}
+      aria-expanded={filesOpen}
       aria-level={level}
       aria-posinset={posinset}
       aria-setsize={setsize}
       data-new="list-rows"
-      onKeyDown={onKeyDown}
+      onKeyDown={(e) => onRowKeyDown(e, key)}
       // The live drag preview slides this row with a translate rather than
       // rendering it somewhere else in the list; see TaskListCard's
       // previewOffsets. With no drag in flight the property is absent and the
@@ -519,7 +533,7 @@ function TaskRow({
         {
           ...hueVars(index),
           ...ROW_GRID,
-          ...dnd.slide(unit),
+          ...slideStyle(slideBy),
         } as CSSProperties
       }
       // One press, and the row does not know what it means. Selecting, sweeping
@@ -530,7 +544,7 @@ function TaskRow({
       // No `draggable` attribute: a native HTML5 drag takes the pointer over as
       // soon as it starts, so a press that might still turn out to be a
       // selection sweep cannot be one while the row is draggable.
-      onPointerDown={(e) => dnd.press(e, unit)}
+      onPointerDown={(e) => onPress(e, unit)}
       // A double-click and not a second press-and-hold: it cannot be confused
       // with a move, because it never travels the five pixels that start one.
       onDoubleClick={(e) => {
@@ -543,8 +557,8 @@ function TaskRow({
       //
       // has-[:focus-visible] is the keyboard's hover, and the fill has to
       // arrive with it.
-      className={`glim-row glim-hue glim-tint select-none ${task.status === 'running' ? 'glim-active' : ''} ${dnd.look(unit)} ${
-        selection?.ids.has(task.id) ? 'glim-row-selected' : ''
+      className={`glim-row glim-hue glim-tint select-none ${task.status === 'running' ? 'glim-active' : ''} ${look} ${
+        selected ? 'glim-row-selected' : ''
       } relative grid items-center ${ROW_EDGES} py-[var(--row-pad)] transition-colors
         hover:bg-hover has-[:focus-visible]:bg-hover`}
     >
@@ -572,7 +586,7 @@ function TaskRow({
             style={
               col.id === 'name'
                 ? {
-                    paddingInlineStart: `${files ? TREE_INDENT - TWISTY_STEP : TREE_INDENT}px`,
+                    paddingInlineStart: `${filesOpen === undefined ? TREE_INDENT : TREE_INDENT - TWISTY_STEP}px`,
                     paddingInlineEnd: '0.5rem',
                   }
                 : undefined
@@ -588,9 +602,9 @@ function TaskRow({
                 bubble, so a name too long for its width is readable without
                 widening the column first. Never a native `title` and the
                 operating system's balloon beside it; see columns.tsx's Tip. */}
-            {col.id === 'name' && files ? (
+            {col.id === 'name' && filesOpen !== undefined ? (
               <div className="flex min-w-0 items-center gap-1.5">
-                <FilesTwisty open={files.open} onToggle={files.onToggle} focusable={current} />
+                <FilesTwisty open={filesOpen} onToggle={() => onToggleFiles(task.id)} focusable={current} />
                 <div className="min-w-0 flex-1">{cellText(node)}</div>
               </div>
             ) : (
@@ -613,7 +627,7 @@ function TaskRow({
       <TaskActions task={task} base={base} current={current} onRemove={ctx.onRemove} />
     </div>
   );
-}
+});
 
 /**
  * openRowMenu opens a row's menu under its More button. The menu is the one the
@@ -1021,6 +1035,42 @@ function HosterPresetDialog({ host, base, onClose }: { host: string; base: strin
   );
 }
 
+interface PackageRowProps {
+  name: string;
+  items: Task[];
+  base: string;
+  ctx: CellContext;
+  columns: ColumnDef[];
+  /** Whether all its links are selected; absent in a list without a selection. */
+  selected?: boolean;
+  collapsed: boolean;
+  onToggleCollapsed: (name: string, torrent: Task | undefined, collapsed: boolean) => void;
+  /** The rule between one package and the next. `divide-y` is not available to
+   *  a flat run of rows, where a divider between every pair would draw a line
+   *  under every link, so the seam is a property of the header that opens a
+   *  package and the first row of the table has none. */
+  divider: boolean;
+  /** See TaskRow's identical props. */
+  look: string;
+  slideBy?: number;
+  onPress: RowPress;
+  /** TaskRow's onOpenProperties, for a double-click on the package header. */
+  onOpenProperties?: () => void;
+  /** See TaskRow's identical prop. */
+  current: boolean;
+  onRowKeyDown: RowKeyDown;
+  level: number;
+  posinset: number;
+  setsize: number;
+  /** The package's one torrent, when the header is that torrent's row (see
+   *  loneTorrent): its cells and badges replace the package's totals, and
+   *  `collapsed` and the twisty are about its files. */
+  torrent?: Task;
+  /** The torrent's rainbow position, as a link row's `index`. */
+  index?: number;
+  band: RowBand;
+}
+
 // Anything that is itself a control keeps its own click. Everything else on a
 // package header folds it, which is what people try first.
 const CONTROL = 'button, a, input, select, textarea, [role="switch"], .glim-info-icon';
@@ -1036,62 +1086,33 @@ const CONTROL = 'button, a, input, select, textarea, [role="switch"], .glim-info
 // windowing is what keeps a list of several thousand links usable. The tree is
 // still a tree, drawn by the indent on the name cell rather than by the nesting
 // of the elements (see TREE_INDENT).
-function PackageRow({
+const PackageRow = memo(function PackageRow({
   name,
   items,
   base,
   ctx,
   columns,
-  selection,
+  selected,
   collapsed,
   onToggleCollapsed,
   divider,
-  dnd,
+  look,
+  slideBy,
+  onPress,
   onOpenProperties,
   current,
-  onKeyDown,
+  onRowKeyDown,
   level,
   posinset,
   setsize,
   torrent,
   index,
   band,
-}: {
-  name: string;
-  items: Task[];
-  base: string;
-  ctx: CellContext;
-  columns: ColumnDef[];
-  selection?: Selection;
-  collapsed: boolean;
-  onToggleCollapsed: () => void;
-  /** The rule between one package and the next. `divide-y` is not available to
-   *  a flat run of rows, where a divider between every pair would draw a line
-   *  under every link, so the seam is a property of the header that opens a
-   *  package and the first row of the table has none. */
-  divider: boolean;
-  /** See TaskRow's identical prop: one press, and this row does not know what
-   *  it means. */
-  dnd: RowDnD;
-  /** TaskRow's onOpenProperties, for a double-click on the package header. */
-  onOpenProperties?: () => void;
-  /** See TaskRow's identical prop. */
-  current: boolean;
-  onKeyDown: (e: KeyboardEvent<HTMLElement>) => void;
-  level: number;
-  posinset: number;
-  setsize: number;
-  /** The package's one torrent, when the header is that torrent's row (see
-   *  loneTorrent): its cells and badges replace the package's totals, and
-   *  `collapsed` and the twisty are about its files. */
-  torrent?: Task;
-  /** The torrent's rainbow position, as a link row's `index`. */
-  index?: number;
-  band: RowBand;
-}) {
-  const allSelected = selection && items.every((x) => selection.ids.has(x.id));
+}: PackageRowProps) {
   const parked = isParked(items);
   const unit: RowDragKey = { kind: 'package', name };
+  const key = rowKey(unit);
+  const toggle = () => onToggleCollapsed(name, torrent, collapsed);
   const ytdlpHost = items.find((x) => variantKindOf(x) && x.host)?.host;
   const hued = torrent !== undefined && index !== undefined;
 
@@ -1102,19 +1123,19 @@ function PackageRow({
       // and empty rather than absent and the page tells the two apart.
       data-package-row={name}
       // See TaskRow's own pair: what useRowWindow measures this row by.
-      data-row-key={rowKey({ kind: 'package', name })}
+      data-row-key={key}
       data-row-kind="package"
       data-band={band}
       data-parked={parked || undefined}
       role="treeitem"
       tabIndex={current ? 0 : -1}
-      aria-selected={selection ? !!allSelected : undefined}
+      aria-selected={selected}
       aria-expanded={!collapsed}
       aria-level={level}
       aria-posinset={posinset}
       aria-setsize={setsize}
       data-new="list-rows"
-      onKeyDown={onKeyDown}
+      onKeyDown={(e) => onRowKeyDown(e, key)}
       // Slid out of the way by a drag in flight exactly like a link row; see
       // TaskRow's identical style above and previewOffsets for the arithmetic.
       // A folder header is a row like any other here, so the folders a drag
@@ -1123,13 +1144,13 @@ function PackageRow({
         {
           ...(hued ? hueVars(index) : undefined),
           ...ROW_GRID,
-          ...dnd.slide(unit),
+          ...slideStyle(slideBy),
         } as CSSProperties
       }
       // See TaskRow's identical pair. A press on a folder header selects the
       // whole folder; the twisty button beside the name matches CONTROL, so it
       // keeps folding and unfolding on its own click.
-      onPointerDown={(e) => dnd.press(e, unit)}
+      onPointerDown={(e) => onPress(e, unit)}
       onDoubleClick={(e) => {
         if (e.target instanceof Element && e.target.closest(CONTROL)) return;
         onOpenProperties?.();
@@ -1140,9 +1161,9 @@ function PackageRow({
       // .glim-row-selected.
       className={`glim-row relative grid cursor-pointer select-none items-center ${
         hued ? `glim-hue glim-tint ${torrent.status === 'running' ? 'glim-active' : ''}` : ''
-      } ${allSelected ? 'glim-row-selected' : ''} ${
+      } ${selected ? 'glim-row-selected' : ''} ${
         divider ? 'border-t border-stone-border/60' : ''
-      } ${ROW_EDGES} py-[var(--row-pad)] transition-colors hover:bg-hover has-[:focus-visible]:bg-hover ${dnd.look(unit)}`}
+      } ${ROW_EDGES} py-[var(--row-pad)] transition-colors hover:bg-hover has-[:focus-visible]:bg-hover ${look}`}
     >
       {columns.map((col) => (
         <div
@@ -1158,7 +1179,7 @@ function PackageRow({
               <TorrentHeadName
                 name={col.render(torrent, ctx)}
                 open={!collapsed}
-                onToggle={onToggleCollapsed}
+                onToggle={toggle}
                 focusable={current}
               />
             ) : (
@@ -1170,7 +1191,7 @@ function PackageRow({
               items={items}
               ctx={ctx}
               collapsed={collapsed}
-              onToggle={onToggleCollapsed}
+              onToggle={toggle}
               focusable={current}
             />
           ) : (
@@ -1222,22 +1243,29 @@ function PackageRow({
       ) : null}
     </div>
   );
+}, sameRow);
+
+/** sameRow compares a package row's props, its links one by one: the list
+ *  groups them anew on every tick. */
+function sameRow(a: PackageRowProps, b: PackageRowProps): boolean {
+  return (Object.keys(b) as (keyof PackageRowProps)[]).every((k) =>
+    k === 'items' ? a.items.length === b.items.length && a.items.every((x, i) => x === b.items[i]) : Object.is(a[k], b[k]),
+  );
 }
 
-/** The bundle TaskRow and PackageRow share, built once per render in TaskListCard. */
-interface RowDnD {
+type RowPress = (e: PointerEvent<HTMLElement>, unit: RowDragKey) => void;
+type RowKeyDown = (e: KeyboardEvent<HTMLElement>, key: string) => void;
+
+/** What a move in flight does to a row, read off once per render in TaskListCard. */
+interface RowMotion {
   /** The row's drag class: LIFT for a row a move in flight is carrying (the
    *  whole selection, so it can be several), SETTLE while it lands, SHIFT for
    *  the others while they make room, and none at rest. */
-  look: (unit: RowDragKey) => string;
-  /** The press. Everything it can turn into, a click, a selection sweep or a
-   *  move, is decided by TaskListCard; see its gesture section. */
-  press: (e: PointerEvent<HTMLElement>, unit: RowDragKey) => void;
+  look: string;
   /** How far this row has to slide to show where the move in flight would put
-   *  it, as the inline style that does it, or an empty object when no move is
-   *  running. Every link row and every folder header spreads this into its own
-   *  style; see TaskListCard's previewOffsets for where the numbers come from. */
-  slide: (unit: RowDragKey) => CSSProperties;
+   *  it, and nothing when no move is running; see TaskListCard's
+   *  previewOffsets for where the numbers come from. */
+  slideBy?: number;
 }
 
 /** The three fields TaskListCard's own selectUnit reads off a press. */
@@ -2199,7 +2227,7 @@ export function TaskListCard({
   const stripRef = useRef<HTMLDivElement>(null);
   const drag = useRef<{ id: ColumnId; startX: number; startWidth: number; width: number } | null>(null);
 
-  const heads = useHeadWidths(profile);
+  const heads = useHeadWidths();
   const layout = useMemo(() => resolveLayout(profile, stored, heads), [profile, stored, heads]);
   const columnDrag = useColumnDrag({
     ids: layout.visible.map((c) => c.id),
@@ -2210,9 +2238,22 @@ export function TaskListCard({
   const shown = withVisible(layout, columnDrag.order);
   const folded = fold?.folded === true;
   const phoneCaptchas = usePhoneCaptchas();
+  const removePackage = useStable((ids: string[]) => onRemovePackage?.(ids));
+  const remove = useStable((ids: string[]) => onRemove?.(ids));
+  const removesPackages = onRemovePackage !== undefined;
+  const removes = onRemove !== undefined;
   const ctx = useMemo<CellContext>(
-    () => ({ t, base, profile, onRemovePackage, onRemove, extractions, stopMark, phoneCaptchas }),
-    [t, base, profile, onRemovePackage, onRemove, extractions, stopMark, phoneCaptchas],
+    () => ({
+      t,
+      base,
+      profile,
+      onRemovePackage: removesPackages ? removePackage : undefined,
+      onRemove: removes ? remove : undefined,
+      extractions,
+      stopMark,
+      phoneCaptchas,
+    }),
+    [t, base, profile, removesPackages, removePackage, removes, remove, extractions, stopMark, phoneCaptchas],
   );
 
   // A sort on a column that is currently hidden is ignored rather than cleared,
@@ -3447,28 +3488,24 @@ export function TaskListCard({
     }
   }
 
-  const dnd: RowDnD = {
-    // Every drawn row takes SHIFT for the whole move, including the ones that
-    // are not in the way yet: the transition has to be on a row before its
-    // offset changes, or its first step aside is a jump. It reads the motion
-    // level's duration and curve, none at "off".
-    look: (unit) => {
-      const key = rowKey(unit);
-      if (rowDrag) return movingRows.has(key) ? LIFT : SHIFT;
-      if (settle) return settle.has(key) ? SETTLE : SHIFT;
-      return '';
-    },
-    press: pressRow,
-    // The carried rows are left out: placeCarried draws them under the pointer.
-    //
-    // No will-change: it would buy layers for several hundred rows that never
-    // move, and a translate transition is composited without being told.
-    slide: (unit) => {
-      const key = rowKey(unit);
-      const dy = movingRows.has(key) ? undefined : rowOffsets.get(key);
-      return dy === undefined ? NO_SLIDE : { translate: `0px ${dy}px` };
-    },
-  };
+  // Every drawn row takes SHIFT for the whole move, including the ones that are
+  // not in the way yet: the transition has to be on a row before its offset
+  // changes, or its first step aside is a jump. It reads the motion level's
+  // duration and curve, none at "off".
+  function lookOf(key: string): string {
+    if (rowDrag) return movingRows.has(key) ? LIFT : SHIFT;
+    if (settle) return settle.has(key) ? SETTLE : SHIFT;
+    return '';
+  }
+
+  // The carried rows do not slide: placeCarried draws them under the pointer.
+  //
+  // No will-change: it would buy layers for several hundred rows that never
+  // move, and a translate transition is composited without being told.
+  function motionOf(unit: RowDragKey): RowMotion {
+    const key = rowKey(unit);
+    return { look: lookOf(key), slideBy: movingRows.has(key) ? undefined : rowOffsets.get(key) };
+  }
 
   const template = gridTemplate(shown);
 
@@ -3559,6 +3596,18 @@ export function TaskListCard({
     },
     enabled: rows.length > 0 && !folded,
   });
+
+  // The rows are memoised, so what they call keeps its identity.
+  const onPress = useStable(pressRow);
+  const onRowKeyDown = useStable(keys.onRowKeyDown);
+  const openProperties = useStable(() => {
+    setPropertiesAutoFocus(false);
+    setPropertiesOpen(true);
+  });
+  const toggleFiles = useStable((id: string) => showFiles(id, !openTorrents.has(id)));
+  const togglePackage = useStable((name: string, torrent: Task | undefined, shut: boolean) =>
+    torrent ? showFiles(torrent.id, shut) : toggle(name),
+  );
 
   // Scroll a named row into view, exactly once per request.
   //
@@ -3753,7 +3802,7 @@ export function TaskListCard({
               {/* `rows` is built from `view` and not from liveView: the rows
                   stay in the order the server last gave for the whole of a
                   drag, and each one is slid to where the drag would put it
-                  (previewOffsets above, applied by dnd.slide). Reordering them
+                  (previewOffsets above, applied by slideStyle). Reordering them
                   here leaves the move with nothing to animate but an
                   after-the-fact measurement, and walks the rainbow hues over a
                   moving list, so colours shuffle under the pointer as a side
@@ -3846,8 +3895,8 @@ export function TaskListCard({
                       current={keys.currentKey === row.key}
                       onKeyDown={(e) => keys.onRowKeyDown(e, row.key)}
                       onChanged={(files) => putFiles(row.task.id, files)}
-                      look={dnd.look(fileUnit(row))}
-                      slide={dnd.slide(fileUnit(row))}
+                      look={motionOf(fileUnit(row)).look}
+                      slide={slideStyle(motionOf(fileUnit(row)).slideBy)}
                       band={bands[win.start + i]}
                     />
                   ) : row.kind === 'package' ? (
@@ -3858,25 +3907,21 @@ export function TaskListCard({
                       base={base}
                       ctx={ctx}
                       columns={shown.visible}
-                      selection={selection}
+                      selected={selection && row.items.every((x) => selection.ids.has(x.id))}
                       collapsed={row.collapsed}
                       divider={row.divider}
                       torrent={row.torrent}
                       index={row.index}
                       band={bands[win.start + i]}
-                      onToggleCollapsed={() =>
-                        row.torrent ? showFiles(row.torrent.id, row.collapsed) : toggle(row.name)
-                      }
-                      dnd={dnd}
+                      onToggleCollapsed={togglePackage}
+                      {...motionOf({ kind: 'package', name: row.name })}
+                      onPress={onPress}
                       level={row.level}
                       posinset={row.posinset}
                       setsize={row.setsize}
                       current={keys.currentKey === row.key}
-                      onKeyDown={(e) => keys.onRowKeyDown(e, row.key)}
-                      onOpenProperties={() => {
-                        setPropertiesAutoFocus(false);
-                        setPropertiesOpen(true);
-                      }}
+                      onRowKeyDown={onRowKeyDown}
+                      onOpenProperties={openProperties}
                     />
                   ) : (
                     <TaskRow
@@ -3887,25 +3932,17 @@ export function TaskListCard({
                       base={base}
                       ctx={ctx}
                       columns={shown.visible}
-                      selection={selection}
-                      dnd={dnd}
+                      selected={selection?.ids.has(row.task.id)}
+                      {...motionOf({ kind: 'task', id: row.task.id })}
+                      onPress={onPress}
                       level={row.level}
                       posinset={row.posinset}
                       setsize={row.setsize}
-                      files={
-                        hasTorrentFiles(row.task)
-                          ? {
-                              open: openTorrents.has(row.task.id),
-                              onToggle: () => showFiles(row.task.id, !openTorrents.has(row.task.id)),
-                            }
-                          : undefined
-                      }
+                      filesOpen={hasTorrentFiles(row.task) ? openTorrents.has(row.task.id) : undefined}
+                      onToggleFiles={toggleFiles}
                       current={keys.currentKey === row.key}
-                      onKeyDown={(e) => keys.onRowKeyDown(e, row.key)}
-                      onOpenProperties={() => {
-                        setPropertiesAutoFocus(false);
-                        setPropertiesOpen(true);
-                      }}
+                      onRowKeyDown={onRowKeyDown}
+                      onOpenProperties={openProperties}
                     />
                   ),
                 )}

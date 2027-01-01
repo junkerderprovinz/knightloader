@@ -2298,39 +2298,47 @@ export const HEAD_LABEL = 'text-meta font-semibold uppercase tracking-wide';
 /** The padding of a head's button on both sides of its word. */
 const HEAD_PAD = 16;
 
+type HeadWidths = Partial<Record<ColumnId, number>>;
+
+// By the translator, which is a new function for every language.
+const headsOf = new WeakMap<object, HeadWidths>();
+
 /**
  * useHeadWidths is the width each column's head needs to show its word whole
  * in the reader's language. A default width is one number for 42 languages,
  * sized for what the cells hold: the speed column's 88px carry "1,024 MB/s",
  * and its German head, "Geschwindigkeit", needs 133. A default wide enough for
  * the longest head would take that room from the name in every language.
- * Empty until measured, and where nothing is laid out.
+ * Empty until measured, and where nothing is laid out. Measuring lays out the
+ * whole page, so the widths of a language are kept for the next list.
  */
-export function useHeadWidths(profile: ListProfile): Partial<Record<ColumnId, number>> {
+export function useHeadWidths(): HeadWidths {
   const { t } = useT();
-  const [heads, setHeads] = useState<Partial<Record<ColumnId, number>>>({});
+  const [heads, setHeads] = useState<HeadWidths>(() => headsOf.get(t) ?? {});
   useLayoutEffect(() => {
-    let live = true;
+    const known = headsOf.get(t);
+    if (known) {
+      setHeads(known);
+      return;
+    }
     const measure = () => {
       const probe = document.createElement('span');
       probe.className = `${HEAD_LABEL} invisible absolute whitespace-nowrap`;
       document.body.append(probe);
-      const next: Partial<Record<ColumnId, number>> = {};
+      const next: HeadWidths = {};
       for (const c of COLUMNS) {
         probe.textContent = t(c.labelKey);
         const width = probe.getBoundingClientRect().width;
         if (width > 0) next[c.id] = Math.ceil(width) + HEAD_PAD;
       }
       probe.remove();
-      if (live) setHeads((was) => (JSON.stringify(was) === JSON.stringify(next) ? was : next));
+      headsOf.set(t, next);
+      setHeads((was) => (JSON.stringify(was) === JSON.stringify(next) ? was : next));
     };
     measure();
     // The words are set in a web font, which can arrive after the first pass.
-    void document.fonts?.ready.then(() => live && measure());
-    return () => {
-      live = false;
-    };
-  }, [t, profile]);
+    void document.fonts?.ready.then(measure);
+  }, [t]);
   return heads;
 }
 
@@ -2342,7 +2350,7 @@ export function useHeadWidths(profile: ListProfile): Partial<Record<ColumnId, nu
 export function resolveLayout(
   profile: ListProfile,
   stored: ColumnLayout | null | undefined,
-  heads: Partial<Record<ColumnId, number>> = {},
+  heads: HeadWidths = {},
 ): ResolvedLayout {
   // A layout from before the stamp takes this build's order once; everything
   // that is genuinely a preference (which columns are off, how wide they are)

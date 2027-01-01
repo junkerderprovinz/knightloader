@@ -91,6 +91,36 @@ const VIRTUALIZE_ABOVE = 150;
 // mounted row.
 const OVERSCAN = 12;
 
+// A list opens with this margin and gets the whole one after the page has
+// faded in: mounting and laying out a row is what makes a long list slow to
+// open, and nobody sees the margin.
+const OPENING_OVERSCAN = 2;
+const OPENING_MS = 300;
+
+/** The part of the strip in sight, in strip coordinates. */
+interface Sight {
+  top: number;
+  bottom: number;
+}
+
+// Where the last list ended in the window. The next one usually stands in the
+// same place, so its first render already draws the right rows.
+let lastBottom = 0;
+
+function sightOf(strip: HTMLElement): Sight {
+  const r = strip.getBoundingClientRect();
+  const bottom = Math.max(1, window.innerHeight - r.top);
+  lastBottom = bottom;
+  return { top: Math.max(0, -r.top), bottom };
+}
+
+function sliceOf(offsets: Float64Array, sight: Sight, overscan: number): { start: number; end: number } {
+  return {
+    start: Math.max(0, firstAfter(offsets, sight.top) - overscan),
+    end: Math.min(offsets.length - 1, firstAfter(offsets, sight.bottom) + 1 + overscan),
+  };
+}
+
 /** The first index whose row ends after y: the first row still on screen. */
 function firstAfter(offsets: Float64Array, y: number): number {
   let lo = 0;
@@ -150,12 +180,19 @@ export function useRowWindow(
   // Seeded to the top of the strip so the first render is already windowed; a
   // whole-table first pass at 5000 rows cost 3.4s. The layout effect corrects
   // any other position before paint.
-  const [viewport, setViewport] = useState(() => ({
-    top: 0,
-    height: typeof window === 'undefined' ? 0 : window.innerHeight,
-  }));
+  const [sight, setSight] = useState<Sight>(() => ({ top: 0, bottom: lastBottom || window.innerHeight }));
+  const [overscan, setOverscan] = useState(OPENING_OVERSCAN);
 
   const on = rows.length > VIRTUALIZE_ABOVE;
+
+  useEffect(() => {
+    if (!on) return;
+    const timer = setTimeout(() => setOverscan(OVERSCAN), OPENING_MS);
+    return () => {
+      clearTimeout(timer);
+      setOverscan(OPENING_OVERSCAN);
+    };
+  }, [on]);
 
   // Running row offsets, recomputed on row or measurement changes, not scroll.
   const offsets = useMemo(() => {
@@ -182,6 +219,18 @@ export function useRowWindow(
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [rows, measured, unmeasured]);
 
+  // A scroll that leaves the same rows in the window keeps the old position, so
+  // the list is not drawn again for it.
+  const look = useRef<(strip: HTMLElement) => void>(() => {});
+  look.current = (strip) => {
+    const next = sightOf(strip);
+    setSight((was) => {
+      const a = sliceOf(offsets, was, overscan);
+      const b = sliceOf(offsets, next, overscan);
+      return a.start === b.start && a.end === b.end ? was : next;
+    });
+  };
+
   // After every commit, since the strip can move without a scroll, for example
   // when the toolbar above it wraps.
   useLayoutEffect(() => {
@@ -190,22 +239,14 @@ export function useRowWindow(
     const el = stripRef.current;
     if (!el) return;
     if (measureRows(el, heights.current, estimate.current)) setMeasured((n) => n + 1);
-    const r = el.getBoundingClientRect();
-    const top = Math.max(0, -r.top);
-    const height = window.innerHeight;
-    setViewport((p) => (Math.abs(p.top - top) < 1 && p.height === height ? p : { top, height }));
+    look.current(el);
   });
 
   useEffect(() => {
     let frame = 0;
     const read = () => {
       frame = 0;
-      const el = stripRef.current;
-      if (!el) return;
-      const r = el.getBoundingClientRect();
-      const top = Math.max(0, -r.top);
-      const height = window.innerHeight;
-      setViewport((p) => (Math.abs(p.top - top) < 1 && p.height === height ? p : { top, height }));
+      if (stripRef.current) look.current(stripRef.current);
     };
     // At most one read per frame.
     const schedule = () => {
@@ -227,9 +268,8 @@ export function useRowWindow(
   const topOf = (i: number) => offsets[Math.max(0, Math.min(i, last))];
   const heightOf = (i: number) => (i < 0 || i >= last ? 0 : offsets[i + 1] - offsets[i]);
 
-  if (!on || viewport.height === 0) return { start: 0, end: rows.length, padTop: 0, padBottom: 0, topOf, heightOf };
-  const start = Math.max(0, firstAfter(offsets, viewport.top) - OVERSCAN);
-  const end = Math.min(rows.length, firstAfter(offsets, viewport.top + viewport.height) + 1 + OVERSCAN);
+  if (!on) return { start: 0, end: rows.length, padTop: 0, padBottom: 0, topOf, heightOf };
+  const { start, end } = sliceOf(offsets, sight, overscan);
   return { start, end, padTop: offsets[start], padBottom: offsets[rows.length] - offsets[end], topOf, heightOf };
 }
 
@@ -244,6 +284,7 @@ function measureRows(
   heights: Map<string, number>,
   estimate: { package: number; task: number },
 ): boolean {
+  const assumed = { ...estimate };
   let changed = false;
   let pkgSum = 0;
   let pkgCount = 0;
@@ -253,7 +294,8 @@ function measureRows(
     const key = el.dataset.rowKey ?? '';
     const h = el.getBoundingClientRect().height;
     if (h <= 0) return;
-    if (el.dataset.rowKind === 'package') {
+    const kind = el.dataset.rowKind === 'package' ? 'package' : 'task';
+    if (kind === 'package') {
       pkgSum += h;
       pkgCount++;
     } else {
@@ -261,10 +303,10 @@ function measureRows(
       taskCount++;
     }
     const known = heights.get(key);
-    if (known === undefined || Math.abs(known - h) >= 0.5) {
-      heights.set(key, h);
-      changed = true;
-    }
+    if (known !== undefined && Math.abs(known - h) < 0.5) return;
+    heights.set(key, h);
+    // A row as tall as its estimate moves nothing below it.
+    if (Math.abs((known ?? assumed[kind]) - h) >= 0.5) changed = true;
   });
   // Unmeasured rows are estimated from the average of their drawn siblings.
   if (pkgCount > 0) {
