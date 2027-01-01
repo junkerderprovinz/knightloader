@@ -495,6 +495,10 @@ type Task struct {
 	Status    Status    `json:"status"`
 	Error     string    `json:"error,omitempty"`
 	CreatedAt time.Time `json:"createdAt"`
+	// QueuedAt is when the link left the collector, the same moment for every
+	// link of one start. Zero while it is still collected, and on a link that
+	// was queued before this was recorded.
+	QueuedAt time.Time `json:"queuedAt,omitzero"`
 
 	// Dir overrides the download destination for this task; empty means the
 	// folder derived from settings and package.

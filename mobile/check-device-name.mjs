@@ -143,6 +143,7 @@ const client2 = compile(src('api', 'client.ts'), {
     },
   },
   './moved': { MOVED_PATH: '/moved', askDue: () => false, currentConnection: (c) => c, parseMoved: () => null, rememberMove: () => {} },
+  './queueOrder': { inQueueOrder: (tasks) => tasks },
   './sha256': { toHex: (b) => Buffer.from(b).toString('hex'), fromHex: (h) => new Uint8Array(Buffer.from(h, 'hex')) },
   '../storage/relayIdentity': { memberOptions: async () => ({ selfId: 'phone-1', memberSeed: null }), leaveGroupIdentity: async () => {} },
   '../storage/connections': { followConnections: async () => false, listConnections: async () => [], removeGroupConnections: async () => {} },

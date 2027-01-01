@@ -64,6 +64,7 @@ const client = compile(src('api', 'client.ts'), {
     },
   },
   './moved': { MOVED_PATH: '/moved', askDue: () => false, currentConnection: (c) => c, parseMoved: () => null, rememberMove: () => {} },
+  './queueOrder': { inQueueOrder: (tasks) => tasks },
   './sha256': sha,
   '../storage/relayIdentity': identity,
   '../storage/connections': {
@@ -120,6 +121,7 @@ const lastRemoves = compile(src('api', 'client.ts'), {
     relayClientFor: () => ({ proxy: async () => ({ status: 410, bytes: Buffer.from('removed'), body: 'removed' }) }),
   },
   './moved': { MOVED_PATH: '/moved', askDue: () => false, currentConnection: (c) => c, parseMoved: () => null, rememberMove: () => {} },
+  './queueOrder': { inQueueOrder: (tasks) => tasks },
   './sha256': sha,
   '../storage/relayIdentity': again,
   '../storage/connections': {

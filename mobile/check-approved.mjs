@@ -85,6 +85,7 @@ function phone(saved, star) {
     './captcha': { WATCHED: [], widgetPagePath: () => '' },
     './relayClient': { closeRelayClient: () => {}, relayClientFor: () => relay },
     './moved': moved,
+    './queueOrder': { inQueueOrder: (tasks) => tasks },
     './sha256': sha,
     '../storage/relayIdentity': { memberOptions: async () => ({}), leaveGroupIdentity: async () => {} },
     '../storage/connections': connections,

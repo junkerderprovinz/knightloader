@@ -27,7 +27,7 @@ Finished packages and torrents move to cards of their own below the list. They l
 
 ## Change the order {#order}
 
-Priority comes first, and within one priority the place in the queue counts. The list starts out sorted by name, and any sorting changes only what you see. To see what runs next, right-click the empty space under the list and choose **Sort > Queue order**. If the page also shows the cards **Finished** or **Torrents**, the way is **Sort > Download list > Queue order**.
+Priority comes first, and within one priority the place in the queue counts. Packages wait in the order you started them, and the links of a package go by name. The list starts out sorted by name, and any sorting changes only what you see. To see what runs next, right-click the empty space under the list and choose **Sort > Queue order**. If the page also shows the cards **Finished** or **Torrents**, the way is **Sort > Download list > Queue order**.
 
 - **Drag** a link or a package up or down in this view. Dropped among links with another priority, it takes that priority.
 - Right-click and choose **Priority**, from **Highest** to **Lowest**.

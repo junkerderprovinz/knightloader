@@ -64,6 +64,8 @@ export interface Task {
   errorCode?: string;
   errorParams?: Record<string, string>;
   createdAt: string;
+  /** When the link left the collector; absent while it is still in there. */
+  queuedAt?: string;
   dir?: string;
   /** Where the unpacked files go; absent leaves it to the settings. */
   extractDir?: string;

@@ -27,7 +27,7 @@ Fertige Pakete und Torrents wandern in eigene Karten unter der Liste. Nach 30 Ta
 
 ## Die Reihenfolge ändern {#order}
 
-Zuerst zählt die Priorität, bei gleicher Priorität der Platz in der Warteschlange. Die Liste ist anfangs nach Namen sortiert, und jede Sortierung ändert nur deine Ansicht. Willst du sehen, was als Nächstes drankommt, klick mit der rechten Maustaste auf die leere Fläche unter der Liste und wähl **Sortieren > Reihenfolge der Warteschlange**. Zeigt die Seite auch die Karten **Fertig** oder **Torrents**, heißt der Weg **Sortieren > Downloadliste > Reihenfolge der Warteschlange**.
+Zuerst zählt die Priorität, bei gleicher Priorität der Platz in der Warteschlange. Pakete warten in der Reihenfolge, in der du sie gestartet hast, und die Links eines Pakets laufen nach Namen. Die Liste ist anfangs nach Namen sortiert, und jede Sortierung ändert nur deine Ansicht. Willst du sehen, was als Nächstes drankommt, klick mit der rechten Maustaste auf die leere Fläche unter der Liste und wähl **Sortieren > Reihenfolge der Warteschlange**. Zeigt die Seite auch die Karten **Fertig** oder **Torrents**, heißt der Weg **Sortieren > Downloadliste > Reihenfolge der Warteschlange**.
 
 - **Zieh** in dieser Ansicht einen Link oder ein Paket nach oben oder unten. Legst du ihn zwischen Links mit anderer Priorität ab, übernimmt er sie.
 - Klick mit der rechten Maustaste und wähl eine **Priorität** von **Höchste** bis **Niedrigste**.

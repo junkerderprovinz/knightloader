@@ -4,6 +4,7 @@ package app
 // decides whether anything leaves it at all.
 
 import (
+	"cmp"
 	"errors"
 	"fmt"
 	"log"
@@ -151,8 +152,11 @@ func (a *App) startTasks(ids []string, byHand bool, answer confirm.Config) Start
 	// toStart was filled from a map, so equal stamps need a tiebreak that
 	// does not change from one run to the next.
 	sortByAge(toStart)
+	now, placed := a.stamps.next(), false
 	for _, t := range toStart {
 		t.Status = core.StatusQueued
+		t.QueuedAt = now
+		placed = placed || t.Position != 0
 		// A confirmed link has no countdown pending.
 		t.ConfirmDue = time.Time{}
 		// The reason goes with the error sentence, or the interface would
@@ -180,16 +184,22 @@ func (a *App) startTasks(ids []string, byHand bool, answer confirm.Config) Start
 		}
 	}
 	// AddAtTop: a batch leaving the collector plays next, using the same
-	// renumbering as a manual "move to top". Only the tasks that just changed
+	// renumbering as a manual "move to top". Without it a batch joins the back,
+	// which takes a renumbering only where a move in the collector gave its
+	// links a place among the waiting ones. Only the tasks that just changed
 	// status are moved, never the raw ids, so an unknown id cannot renumber a
 	// band.
 	var moved []*core.Task
-	if addAtTop && len(toStart) > 0 {
-		atTop := make(map[string]bool, len(toStart))
+	if len(toStart) > 0 && (addAtTop || placed) {
+		batch := make(map[string]bool, len(toStart))
 		for _, t := range toStart {
-			atTop[t.ID] = true
+			batch[t.ID] = true
 		}
-		moved = a.renumberLocked(atTop, MoveTop)
+		where := MoveBottom
+		if addAtTop {
+			where = MoveTop
+		}
+		moved = a.renumberLocked(batch, where)
 	}
 	a.dispatchLocked()
 	// Copied after dispatching: dispatch settles the tasks it refuses (a
@@ -201,7 +211,7 @@ func (a *App) startTasks(ids []string, byHand bool, answer confirm.Config) Start
 		named[t.ID] = true
 		copies = append(copies, a.copyLocked(t))
 	}
-	// The tasks AddAtTop pushed down changed position too.
+	// The tasks the batch moved past changed position too.
 	for _, t := range moved {
 		if !named[t.ID] {
 			copies = append(copies, a.copyLocked(t))
@@ -699,13 +709,9 @@ func movable(t *core.Task) bool {
 }
 
 // sortQueueLocked puts the wait queue in the order the user asked for: higher
-// priority first, then the manual position, then the order the download list
-// shows by default, package names and then link names, and last oldest first.
-// Without the names a site that hands over a package's links last one first
-// would have its list downloaded from the bottom up. Caller holds a.mu.
+// priority first, then the order of waitOrderLocked. Caller holds a.mu.
 func (a *App) sortQueueLocked() {
-	// The list's Intl.Collator: numbers by their value, case and accents alike.
-	names := collate.New(language.Und, collate.Loose, collate.Numeric)
+	order := a.waitOrderLocked()
 	sort.SliceStable(a.queue, func(i, j int) bool {
 		x, y := a.tasks[a.queue[i]], a.tasks[a.queue[j]]
 		if x == nil || y == nil {
@@ -720,17 +726,46 @@ func (a *App) sortQueueLocked() {
 		if x.Priority != y.Priority {
 			return x.Priority > y.Priority
 		}
-		if x.Position != y.Position {
-			return x.Position < y.Position
+		return order(x, y) < 0
+	})
+}
+
+// waitOrderLocked compares two tasks that left the collector: the manual
+// position first, then the package that was started first, then the names.
+// A package stays together at the place of its first link and goes by link
+// names, as the download list shows it, since a site can hand over its links
+// last one first. Caller holds a.mu.
+func (a *App) waitOrderLocked() func(x, y *core.Task) int {
+	// The list's Intl.Collator: numbers by their value, case and accents alike.
+	names := collate.New(language.Und, collate.Loose, collate.Numeric)
+	since := map[string]time.Time{}
+	for _, t := range a.tasks {
+		if t.Status == core.StatusCollected || !movable(t) {
+			continue
+		}
+		at := t.QueuedAt
+		if at.IsZero() {
+			at = t.CreatedAt
+		}
+		if first, ok := since[listGroup(t)]; !ok || at.Before(first) {
+			since[listGroup(t)] = at
+		}
+	}
+	return func(x, y *core.Task) int {
+		if d := cmp.Compare(x.Position, y.Position); d != 0 {
+			return d
+		}
+		if d := since[listGroup(x)].Compare(since[listGroup(y)]); d != 0 {
+			return d
 		}
 		if d := names.CompareString(listGroup(x), listGroup(y)); d != 0 {
-			return d < 0
+			return d
 		}
 		if d := names.CompareString(x.Name, y.Name); d != 0 {
-			return d < 0
+			return d
 		}
-		return x.CreatedAt.Before(y.CreatedAt)
-	})
+		return x.CreatedAt.Compare(y.CreatedAt)
+	}
 }
 
 // listGroup is what the download list sorts a link's group by: its package,
@@ -932,13 +967,23 @@ func (a *App) bandsLocked() [][]*core.Task {
 		k := key{forced: t.Forced, priority: t.Priority}
 		groups[k] = append(groups[k], t)
 	}
+	order := a.waitOrderLocked()
 	out := make([][]*core.Task, 0, len(groups))
 	for _, g := range groups {
 		sort.SliceStable(g, func(i, j int) bool {
-			if g[i].Position != g[j].Position {
-				return g[i].Position < g[j].Position
+			x, y := g[i], g[j]
+			if x.Position != y.Position {
+				return x.Position < y.Position
 			}
-			return g[i].CreatedAt.Before(g[j].CreatedAt)
+			// The collector shows its links in the order they came in.
+			inX, inY := x.Status == core.StatusCollected, y.Status == core.StatusCollected
+			if inX != inY {
+				return inY
+			}
+			if inX {
+				return x.CreatedAt.Before(y.CreatedAt)
+			}
+			return order(x, y) < 0
 		})
 		out = append(out, g)
 	}

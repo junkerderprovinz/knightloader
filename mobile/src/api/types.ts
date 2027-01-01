@@ -46,6 +46,9 @@ export interface Task {
   rejectCode?: string;
   rejectParams?: Record<string, string>;
   createdAt: string;
+  /** When the link left the collector; absent while it is still in there and
+   *  from an instance older than 3.2.8. */
+  queuedAt?: string;
   dir?: string;
   online?: string;
   retries?: number;

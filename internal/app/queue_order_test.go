@@ -333,12 +333,89 @@ func TestAPackageDownloadsInTheOrderTheListShowsItsLinks(t *testing.T) {
 	wantOrder(t, a, "b1 b2 w t9 t10")
 }
 
-func TestPackagesWithoutAPositionDownloadInTheOrderOfTheirNames(t *testing.T) {
-	a := newQueueApp(t)
-	stage(a, "z", "a")
+// fillSlots takes every download slot, so what is started next stays in the
+// wait queue.
+func fillSlots(a *App) {
 	a.mu.Lock()
-	a.tasks["z"].Package, a.tasks["z"].Name = "Zeitreise", "Teil 1"
-	a.tasks["a"].Package, a.tasks["a"].Name = "Almauftrieb", "Teil 1"
-	a.mu.Unlock()
+	defer a.mu.Unlock()
+	for i := 0; i < 4; i++ {
+		id := fmt.Sprintf("busy%d", i)
+		a.tasks[id] = &core.Task{ID: id, URL: "https://host.example/" + id,
+			Status: core.StatusRunning, Enabled: true}
+		a.active[id] = true
+		a.started[id] = true
+	}
+}
+
+// inCollector puts a link of a package in the collector.
+func inCollector(t *testing.T, a *App, id, pkg, name string) {
+	t.Helper()
+	putTask(t, a, collectedTask(id, func(c *core.Task) { c.Package, c.Name = pkg, name }))
+}
+
+// The links came in the other way round, and only the start counts.
+func TestPackagesDownloadInTheOrderTheyWereStarted(t *testing.T) {
+	a := newQueueApp(t)
+	fillSlots(a)
+	inCollector(t, a, "a2", "Almauftrieb", "Teil 2")
+	inCollector(t, a, "a1", "Almauftrieb", "Teil 1")
+	inCollector(t, a, "z2", "Zeitreise", "Teil 2")
+	inCollector(t, a, "z1", "Zeitreise", "Teil 1")
+
+	a.StartTasks([]string{"z1", "z2"})
+	a.StartTasks(nil)
+	wantOrder(t, a, "z1 z2 a1 a2")
+}
+
+func TestPackagesStartedTogetherDownloadInTheOrderOfTheirNames(t *testing.T) {
+	a := newQueueApp(t)
+	fillSlots(a)
+	inCollector(t, a, "z", "Zeitreise", "Teil 1")
+	inCollector(t, a, "a", "Almauftrieb", "Teil 1")
+
+	a.StartTasks(nil)
 	wantOrder(t, a, "a z")
+}
+
+func TestALinkAddedToAWaitingPackageDownloadsWithIt(t *testing.T) {
+	a := newQueueApp(t)
+	fillSlots(a)
+	inCollector(t, a, "z2", "Zeitreise", "Teil 2")
+	a.StartTasks(nil)
+	inCollector(t, a, "a", "Almauftrieb", "Teil 1")
+	a.StartTasks(nil)
+	inCollector(t, a, "z1", "Zeitreise", "Teil 1")
+	a.StartTasks(nil)
+	wantOrder(t, a, "z1 z2 a")
+}
+
+// A move numbers the whole band, collector included, and those numbers say
+// nothing about the download queue.
+func TestLinksOrderedInTheCollectorStillJoinTheBackOfTheQueue(t *testing.T) {
+	a := newQueueApp(t)
+	fillSlots(a)
+	inCollector(t, a, "a1", "Almauftrieb", "Teil 1")
+	inCollector(t, a, "a2", "Almauftrieb", "Teil 2")
+	inCollector(t, a, "z", "Zeitreise", "Teil 1")
+	a.StartTasks([]string{"z"})
+	a.MoveIn(Selection{Ids: []string{"a2"}}, MoveTop)
+
+	a.StartTasks(nil)
+	wantOrder(t, a, "z a2 a1")
+}
+
+func TestABatchPutAtTheFrontKeepsTheOrderOfItsNames(t *testing.T) {
+	a := newQueueApp(t)
+	cfg := a.Settings.Get()
+	cfg.AddAtTop = true
+	if _, err := a.ApplySettings(cfg); err != nil {
+		t.Fatal(err)
+	}
+	fillSlots(a)
+	inCollector(t, a, "z", "Zeitreise", "Teil 1")
+	a.StartTasks(nil)
+	inCollector(t, a, "a2", "Almauftrieb", "Teil 2")
+	inCollector(t, a, "a1", "Almauftrieb", "Teil 1")
+	a.StartTasks(nil)
+	wantOrder(t, a, "a1 a2 z")
 }

@@ -6,6 +6,7 @@ import { useReportListView } from '../lib/listview';
 import { useT } from '../lib/i18n';
 import { useInstanceScope } from '../lib/instance';
 import { splitByCard, useListCards, type ListCard } from '../lib/listCards';
+import { inQueueOrder } from '../lib/queueOrder';
 import { useUIState } from '../lib/uistate';
 import { PageHeader, EmptyState, IconBadge } from '../components/ui';
 import {
@@ -141,23 +142,17 @@ export function Downloads() {
   // bytes the list never shows.
   const all = useMemo(() => Object.values(tasks), [tasks]);
 
-  const list = useMemo(
-    () =>
-      all
-        .filter((x) => x.status !== 'collected')
-        .sort((a, b) => {
-          // Everything still in the queue first, by queue position (what a
-          // reorder writes), then everything settled, oldest first. One key per
-          // half keeps the order total, so a failed link cannot anchor its
-          // package near the top and make a drag look ignored.
-          const settledA = a.status === 'done' || a.status === 'error' ? 1 : 0;
-          const settledB = b.status === 'done' || b.status === 'error' ? 1 : 0;
-          if (settledA !== settledB) return settledA - settledB;
-          if (settledA === 0) return a.position - b.position;
-          return a.createdAt < b.createdAt ? -1 : 1;
-        }),
-    [all],
-  );
+  // Everything still in the queue first, in the order it will run (what a
+  // reorder writes), then everything settled, oldest first. A failed link thus
+  // cannot anchor its package near the top and make a drag look ignored.
+  const list = useMemo(() => {
+    const settled = (x: Task) => x.status === 'done' || x.status === 'error';
+    const shown = all.filter((x) => x.status !== 'collected');
+    return [
+      ...inQueueOrder(shown.filter((x) => !settled(x))),
+      ...shown.filter(settled).sort((a, b) => (a.createdAt < b.createdAt ? -1 : 1)),
+    ];
+  }, [all]);
 
   // The scroll the overview asked for, once the list is there. Without a
   // finished torrent there is no Torrents card, and the page stays at the top.

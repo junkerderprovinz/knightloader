@@ -12,6 +12,7 @@ import type {
 import { WATCHED, widgetPagePath } from './captcha';
 import { closeRelayClient, relayClientFor, type RelayClient, type RelayProxyResult } from './relayClient';
 import { MOVED_PATH, askDue, currentConnection, parseMoved, rememberMove } from './moved';
+import { inQueueOrder } from './queueOrder';
 import { fromHex } from './sha256';
 import type { InstanceAppearance } from '../theme/appearance';
 import type { CardSwitches } from './taskState';
@@ -395,7 +396,7 @@ export function pollTasks(
   // last state on the rows. An idle list costs one request per cycle.
   let following = false;
   const read = async () => {
-    const tasks = (await fetchTasks(conn, base)).slice().sort((a, b) => a.position - b.position);
+    const tasks = inQueueOrder(await fetchTasks(conn, base));
     const unpacking = tasks.some((t) => t.status === 'extracting');
     // An instance too old to forward the route refuses it, and the rows keep
     // their download bars.

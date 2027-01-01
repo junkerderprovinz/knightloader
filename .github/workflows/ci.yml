@@ -881,6 +881,9 @@ jobs:
       - name: Leaving one group
         run: node check-leave-group.mjs
 
+      - name: Queue order
+        run: node check-queue-order.mjs
+
       - name: The saved list follows the group
         run: node check-group-list.mjs
 
