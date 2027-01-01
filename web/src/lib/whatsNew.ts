@@ -52,18 +52,10 @@ const SECURITY = ['/settings/access'];
 /** Every release that brought something new, newest first. */
 export const RELEASES: Release[] = [
   {
-    version: '3.2.8',
-    changes: [{ id: 'lock-picture', text: 'whatsnew.change.lockPicture', names: { name: 'settings.signInScene' } }],
-  },
-  {
-    version: '3.2.7',
+    version: '3.3.0',
     changes: [
+      { id: 'lock-picture', text: 'whatsnew.change.lockPicture', names: { name: 'settings.signInScene' } },
       { id: 'signin-scene', to: ['/settings/appearance'], text: 'whatsnew.change.signInScene', names: { name: 'settings.signInScene' } },
-    ],
-  },
-  {
-    version: '3.2.6',
-    changes: [
       { id: 'remove-choice', text: 'whatsnew.change.removeChoice' },
       // The switch is drawn in the Linux desktop app only, so any other shows no way there.
       { id: 'system-programs', text: 'whatsnew.change.systemPrograms', names: { name: 'componentsCard.system' } },
@@ -78,11 +70,6 @@ export const RELEASES: Release[] = [
       },
       { id: 'extract-folder', text: 'whatsnew.change.extractFolder', names: { name: 'menu.setExtractFolder' } },
       { id: 'phone-give', text: 'whatsnew.change.phoneGive' },
-    ],
-  },
-  {
-    version: '3.2.5',
-    changes: [
       { id: 'speed-unit', to: ['/settings/appearance'], text: 'whatsnew.change.speedUnit', names: { name: 'settings.speedUnit' } },
       {
         id: 'channel-tiles',
@@ -111,15 +98,7 @@ export const RELEASES: Release[] = [
         text: 'whatsnew.change.overviewLine',
         names: { overview: 'nav.overview', instances: 'nav.instances' },
       },
-    ],
-  },
-  {
-    version: '3.2.2',
-    changes: [{ id: 'archive-org', text: 'whatsnew.change.archiveOrg', names: { name: 'accounts.hoster.title' } }],
-  },
-  {
-    version: '3.2.1',
-    changes: [
+      { id: 'archive-org', text: 'whatsnew.change.archiveOrg', names: { name: 'accounts.hoster.title' } },
       { id: 'encryption', to: SECURITY, text: 'whatsnew.change.encryption', names: { page: 'settings.nav.access' } },
       { id: 'recovery-codes', to: SECURITY, text: 'whatsnew.change.recoveryCodes' },
       { id: 'locked-start', text: 'whatsnew.change.lockedStart' },

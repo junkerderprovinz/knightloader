@@ -1,1 +1,0 @@
-The app is the same as before. The news is on your instances: you can change their password at any time, even with the sign-in switched off.

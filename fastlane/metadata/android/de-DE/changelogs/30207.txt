@@ -1,5 +1,0 @@
-Tipp einen Farbcode ein, und das Feld merkt sich jedes Zeichen, auch wenn der Code erst halb fertig ist. Außerdem bleibt es über der Tastatur, damit du siehst, in welcher Farbe du deine Rüstung bestellst.
-
-Das Formular für Abos geht der Tastatur jetzt auch aus dem Weg.
-
-Und ein Fehlerbericht ist nie mehr ein leerer Umschlag. Ein Bote ohne Botschaft ist bloß jemand auf einem Pferd.

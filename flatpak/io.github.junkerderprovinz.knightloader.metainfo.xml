@@ -77,45 +77,12 @@
   <content_rating type="oars-1.1"/>
 
   <releases>
-    <release version="3.2.8" date="2027-01-01">
+    <release version="3.3.0" date="2027-01-01">
       <description>
         <p>The knight has learned to read seals: updates without KnightLoader's own signature stay outside the gate. He also checks every parcel before he shelves it, so no error page ends up dressed as your download.</p>
-      </description>
-    </release>
-    <release version="3.2.7" date="2026-12-31">
-      <description>
-        <p>The gate got a makeover. The sign-in page now greets you with a shield made of particles, cut paper or stained glass, and all three take a wrong password personally. Pick yours under Settings, Appearance, or keep the plain card if you like your gates boring.</p>
-      </description>
-    </release>
-    <release version="3.2.6" date="2026-12-31">
-      <description>
-        <p>Removing a download asks how thorough the knight should be, and yt-dlp, FFmpeg, Deno and UnRAR may come from your own system: he travels light.</p>
-      </description>
-    </release>
-    <release version="3.2.5" date="2026-12-26">
-      <description>
-        <p>Downloads that ran out of a hoster's volume get back to work by themselves once it is back, and speeds can read in Mbit/s: same speed, bigger number.</p>
-      </description>
-    </release>
-    <release version="3.2.4" date="2026-12-24">
-      <description>
-        <p>When you reach Uploady's daily limit, your files wait a day and no more captchas come up.</p>
-      </description>
-    </release>
-    <release version="3.2.3" date="2026-12-23">
-      <description>
-        <p>Your password can be changed at any time, even with the sign-in switched off. Uploady downloads start after the captcha.</p>
-      </description>
-    </release>
-    <release version="3.2.2" date="2026-12-23">
-      <description>
-        <p>Downloads from archive.org with your own login again and opens an item into its files. An idle KnightLoader leaves the CPU alone, where it could keep several cores busy before.</p>
-      </description>
-    </release>
-    <release version="3.2.1" date="2026-12-23">
-      <description>
         <p>One password for everything. The password you sign in with encrypts what KnightLoader keeps and locks your backups, and the desktop app can have one too. Five recovery codes open your data on another machine if you forget it.</p>
         <p>The backup password and the master password are gone. Backups locked with the old backup password still open with it.</p>
+        <p>The gate got a makeover. The sign-in page now greets you with a shield made of particles, cut paper or stained glass, and all three take a wrong password personally. Pick yours under Settings, Appearance, or keep the plain card if you like your gates boring.</p>
       </description>
     </release>
     <release version="3.2.0" date="2026-12-23">

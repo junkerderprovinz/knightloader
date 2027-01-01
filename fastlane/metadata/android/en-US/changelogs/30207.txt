@@ -1,5 +1,0 @@
-Type a colour code and the field keeps every character, half-finished ones too. It also stays above the keyboard, so you can see which shade of armour you are ordering.
-
-The subscription form ducks out of the keyboard's way as well.
-
-And a bug report is never an empty envelope now. A messenger without a message is just a man on a horse.
