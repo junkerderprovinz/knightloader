@@ -60,6 +60,8 @@ type Tray struct {
 	// captchas only while it is shown and not minimised.
 	shown     bool
 	minimised bool
+	// maximise is set while a window left maximised starts hidden.
+	maximise bool
 
 	// halted mirrors the queue's master switch for the menu's Stop queue and
 	// Start queue entry.
@@ -163,11 +165,21 @@ func (t *Tray) attach(wails *application.App, win *application.WebviewWindow) {
 	win.OnWindowEvent(events.Common.WindowUnMinimise, func(*application.WindowEvent) { t.minimisedTo(false) })
 	win.OnWindowEvent(events.Common.WindowRestore, func(*application.WindowEvent) { t.minimisedTo(false) })
 
+	t.followWindow(win)
+	// On Linux the screens are not known yet when the program reports its start.
+	var placed sync.Once
+	win.OnWindowEvent(events.Linux.WindowLoadFinished, func(*application.WindowEvent) {
+		placed.Do(func() { t.bringBack(win, wails.Screen.GetAll()) })
+	})
+
 	if t.isTrayAvailable() {
 		t.overview = t.newOverview(wails)
 		t.startTray(wails)
 	}
 	wails.Event.OnApplicationEvent(events.Common.ApplicationStarted, func(*application.ApplicationEvent) {
+		if runtime.GOOS != "linux" {
+			t.bringBack(win, wails.Screen.GetAll())
+		}
 		t.reportVisible()
 		if msg, show := t.startupNotice(); show {
 			wails.Dialog.Warning().SetTitle("System tray unavailable").SetMessage(msg).Show()
@@ -234,9 +246,14 @@ func (t *Tray) show() {
 	t.mu.Lock()
 	t.shown = true
 	t.minimised = false
+	maximise := t.maximise
+	t.maximise = false
 	win := t.win
 	t.mu.Unlock()
 	if win != nil {
+		if maximise {
+			win.Maximise()
+		}
 		win.Show()
 		win.UnMinimise()
 	}

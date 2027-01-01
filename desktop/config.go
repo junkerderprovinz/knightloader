@@ -43,8 +43,9 @@ type Config struct {
 	Words TrayWords `json:"words"`
 	// The size somebody gave the small window at the tray icon, zero for the
 	// default.
-	OverviewWidth  int `json:"overviewWidth,omitempty"`
-	OverviewHeight int `json:"overviewHeight,omitempty"`
+	OverviewWidth  int         `json:"overviewWidth,omitempty"`
+	OverviewHeight int         `json:"overviewHeight,omitempty"`
+	Window         WindowPlace `json:"window,omitzero"`
 	// Oled is whether the page last showed OLED's black, so the next start
 	// opens on it instead of flashing grey around the page.
 	Oled bool `json:"oled,omitempty"`
