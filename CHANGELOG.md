@@ -58,16 +58,23 @@ Firefox Add-ons and the app to Google Play, each only when it changed.
 - **The desktop window comes back where you left it**, at the same size and maximised if it was. Under Wayland the position is up to the window manager. Thanks to [@IchIchIch](https://github.com/IchIchIch) for the idea ([#429](https://github.com/junkerderprovinz/knightloader/issues/429)).
 - **The key is all KnightLoader asks for when a hoster works with an API key alone.** The field for a user name is gone there.
 - **Rules name the priority the way the download list does**, from Highest down to Lowest, instead of a number.
-- **Long lists stay smooth in Chrome and Edge** while entries are added.
+- **Long lists are much quicker in the Linux desktop app.** With hundreds of links, unfolding a package, switching pages and opening a menu made the window stall, and it got worse while downloads finished. Thanks to [@IchIchIch](https://github.com/IchIchIch) for the detailed report ([#431](https://github.com/junkerderprovinz/knightloader/issues/431)). Long lists also stay smooth in Chrome and Edge while entries are added.
+- **Many finished downloads no longer fill the screen with messages.** The newest three show, and Events has them all.
 - **Clearer hints and a clearer manual.** People who did not know KnightLoader read both and marked every sentence they stumbled over. A dozen hints described something else than the app does, for example what happens to a download after a restart.
 
 ### Fixed
 
 - **A free Rapidgator download failed after a solved captcha.** KnightLoader 3.2.6 and 3.2.7 overlooked the download link when Rapidgator names it in the page's script. Thanks to [@Sereyon](https://github.com/Sereyon) for the report ([#427](https://github.com/junkerderprovinz/knightloader/issues/427)).
 - **New packages overtook the ones already waiting** when their name came first in the alphabet. Packages download in the order you started them, and the queue order view shows the same. Thanks to [@IchIchIch](https://github.com/IchIchIch) for the report ([#428](https://github.com/junkerderprovinz/knightloader/issues/428)).
+- **Start all hid behind a long list** in the Linux desktop app. It stays in the corner while the list scrolls. Thanks to [@IchIchIch](https://github.com/IchIchIch) for the report ([#432](https://github.com/junkerderprovinz/knightloader/issues/432)).
+- **The Linux desktop app stayed empty** on a system whose language is set to `C`.
 - **A download could be reported done although the file was damaged.** It happened when a server answered with an error page or the wrong part of the file, or when a download was paused right after its start. KnightLoader checks each answer before it writes it.
 - **A file whose size the server does not tell could end too early** after a pause or a lost connection. It is read to the end.
 - **A download you deleted while it was starting or pausing came back** and fetched its file again.
+- **A paused download whose file was deleted ended with holes** and was reported done. It starts over.
+- **Parts of a RAR set with the same name could not be unpacked.** Some link lists cut long titles, and every part arrives as `Title.rar`. KnightLoader takes the number back from the link.
+- **An archive that failed on a full disk stayed failed.** It unpacks by itself once there is room.
+- **Several downloads could fill the disk together**, except on Windows. What the running ones still have to fetch counts as taken. Thanks to [@faritvidal](https://github.com/faritvidal) for finding and fixing all four ([#430](https://github.com/junkerderprovinz/knightloader/pull/430)).
 - **The Click'n'Load switch was forgotten after a restart.** It stays the way you set it, unless `KL_CNL` decides.
 - **On the Mac, KnightLoader did not find an FFmpeg from Homebrew** when it was opened from the Finder.
 - **On Windows, a virus scanner could get in the way** when KnightLoader deleted or read a file it had just written. It waits a moment and tries again.
