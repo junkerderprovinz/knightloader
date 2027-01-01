@@ -77,6 +77,11 @@
   <content_rating type="oars-1.1"/>
 
   <releases>
+    <release version="3.2.8" date="2027-01-01">
+      <description>
+        <p>The knight has learned to read seals: updates without KnightLoader's own signature stay outside the gate. He also checks every parcel before he shelves it, so no error page ends up dressed as your download.</p>
+      </description>
+    </release>
     <release version="3.2.7" date="2026-12-31">
       <description>
         <p>The gate got a makeover. The sign-in page now greets you with a shield made of particles, cut paper or stained glass, and all three take a wrong password personally. Pick yours under Settings, Appearance, or keep the plain card if you like your gates boring.</p>

@@ -1,0 +1,5 @@
+Sperr die App, und ein richtiges Tor fällt zu: ein Schild aus Teilchen, aus Papier oder aus buntem Glas. Beim falschen Finger wird es knallrot vor Zorn, beim richtigen fliegt es auf. Dein Tor suchst du dir unter Einstellungen, Aussehen aus.
+
+Der gelbe Knopf lässt seine Knappen jetzt ordentlich in einer Spalte antreten.
+
+Android zeigt eine Berechtigung mehr an. Die ist nur dafür da, deinen Finger zu fragen, wer du bist.
