@@ -58,15 +58,18 @@ var (
 	markup            = regexp.MustCompile(`<[^>]*>`)
 	pageTitle         = regexp.MustCompile(`(?is)<title>(.*?)</title>`)
 	scriptCall        = regexp.MustCompile(`'(/download/[A-Za-z]+)'`)
+	downloadHost      = regexp.MustCompile(`https?://([\w.:-]+)/download/`)
 	pageName          = regexp.MustCompile(`^[A-Za-z]{1,24}$`)
 	// Each is a way the page after the answer carries the link, as
-	// JDownloader's plugin and other clients read it. The last takes any
-	// link on the page that leads to the file, such as the download button.
+	// JDownloader's plugin and other clients read it. A link to another
+	// server counts only where the page follows it, since the page shows the
+	// file's name as well. One to Rapidgator's own counts anywhere.
 	freeLinks = []*regexp.Regexp{
 		regexp.MustCompile(`'(https?://[A-Za-z0-9\-_]+\.[^/]+//\?r=download/index&session_id=[A-Za-z0-9]+)'`),
 		regexp.MustCompile(`location\.href\s*=\s*'(https?://[^']+)'`),
 		regexp.MustCompile(`var download_link\s*=\s*'(https?://[^']+)'`),
-		regexp.MustCompile(`href\s*=\s*["'](https?://[^/'"<>\s]+/download/[^'"<>\s]+)["']`),
+		regexp.MustCompile(`(?:(?:href|location|download_link)\s*=|return)\s*["'](https?://[^/'"<>\s]+/download/[^'"<>\s]+)["']`),
+		regexp.MustCompile(`(https?://(?:\w[\w-]*\.)*rapidgator\.net(?::\d+)?/download/[^'"<>\s]+)`),
 	}
 	// stepLink is a link back into the steps before the download rather
 	// than to the file.
@@ -282,7 +285,8 @@ func (s *session) explain(what, id string, sent time.Duration, body string, resp
 
 // pageSummary says what a page is without a session id, token or query, since
 // the line ends up in public issues: its status and path, its title, whether
-// the captcha form is back and which of the site's calls its scripts make.
+// the captcha form is back, which of the site's calls its scripts make and
+// which servers its links under /download/ name.
 func pageSummary(body string, resp *http.Response) string {
 	title := "no title"
 	if m := pageTitle.FindStringSubmatch(body); m != nil {
@@ -302,7 +306,17 @@ func pageSummary(body string, resp *http.Response) string {
 	if len(seen) > 0 {
 		calls = "script calls " + strings.Join(seen, ", ")
 	}
-	return fmt.Sprintf("status %d at %s, %s, %s, %s", resp.StatusCode, sitePath(resp.Request.URL.Path), title, form, calls)
+	links := ""
+	var hosts []string
+	for _, m := range downloadHost.FindAllStringSubmatch(body, -1) {
+		if !slices.Contains(hosts, m[1]) {
+			hosts = append(hosts, m[1])
+		}
+	}
+	if len(hosts) > 0 {
+		links = ", links under /download/ on " + strings.Join(hosts, ", ")
+	}
+	return fmt.Sprintf("status %d at %s, %s, %s, %s%s", resp.StatusCode, sitePath(resp.Request.URL.Path), title, form, calls, links)
 }
 
 // sitePath is path up to its first part that names no page of the site, such

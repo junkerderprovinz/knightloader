@@ -97,6 +97,8 @@ const (
 	LinkVariable
 	// LinkButton puts the link on the download button itself.
 	LinkButton
+	// LinkFunction has a function of the script return the link.
+	LinkFunction
 	// NoLink shows a download button whose link a further call of its script
 	// would fetch.
 	NoLink
@@ -287,6 +289,8 @@ func (s *Server) readyPage(w http.ResponseWriter, r *http.Request, run *freeRun)
 	case LinkButton:
 		fmt.Fprintf(w, "<html><body><div class=\"download-ready\"><a href=\"%s\" class=\"btn btn-download\">CLICK HERE TO DOWNLOAD</a></div>"+
 			"<script>var download_link = '';</script></body></html>", direct)
+	case LinkFunction:
+		fmt.Fprintf(w, "<html><body><div class=\"download-ready\">%s</div><script>function getUrl() { return '%s'; }</script></body></html>", button, direct)
 	case NoLink:
 		fmt.Fprintf(w, "<html><head><title>Download file %s</title></head><body><div class=\"download-ready\">%s</div>"+
 			"<script>$.getJSON('/download/AjaxShowLink', {sid: '%s'});</script>%s</body></html>", name, button, run.sid, script)

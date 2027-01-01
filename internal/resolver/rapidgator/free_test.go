@@ -6,6 +6,8 @@ import (
 	"errors"
 	"io"
 	"log"
+	"net/http"
+	"net/url"
 	"os"
 	"slices"
 	"strings"
@@ -135,6 +137,7 @@ func TestTheLinkAfterAnAcceptedAnswerIsFoundInEachFormThePageCarriesIt(t *testin
 		{"a session link the script goes to", rgtest.SessionScript},
 		{"the script's download_link the button follows", rgtest.LinkVariable},
 		{"the link on the download button", rgtest.LinkButton},
+		{"a function of the script that returns the link", rgtest.LinkFunction},
 	} {
 		t.Run(tt.name, func(t *testing.T) {
 			srv := rgtest.New(t)
@@ -391,6 +394,38 @@ func TestALoggedPathKeepsTheSitesPageNamesAndDropsWhatFollowsAnID(t *testing.T) 
 		if got := sitePath(tt.path); got != tt.want {
 			t.Errorf("sitePath(%q) = %q, want %q", tt.path, got, tt.want)
 		}
+	}
+}
+
+func TestALinkToRapidgatorsOwnServersCountsAnywhereOnThePage(t *testing.T) {
+	const link = "https://pr_srv12.rapidgator.net/download/abc/a.rar"
+	for _, page := range []string{
+		`<script>var url = "` + link + `";</script>`,
+		`<script>window.open('` + link + `')</script>`,
+		`<button data-url="` + link + `">Download</button>`,
+		`<p>` + link + `</p>`,
+	} {
+		if got, err := freeLink(page); err != nil || got != link {
+			t.Errorf("%s gave %q, %v", page, got, err)
+		}
+	}
+	for _, page := range []string{
+		`<p>https://rapidgator.net.other.example/download/x</p>`,
+		`<p>https://notrapidgator.net/download/x</p>`,
+		`<script>var captchaUrl = 'https://rapidgator.net/download/captcha';</script>`,
+	} {
+		if got, err := freeLink(page); err == nil {
+			t.Errorf("%s gave %q", page, got)
+		}
+	}
+}
+
+func TestThePageSummaryNamesTheServersOfLinksItDoesNotTake(t *testing.T) {
+	u, _ := url.Parse("https://rapidgator.net/download/captcha")
+	resp := &http.Response{StatusCode: http.StatusOK, Request: &http.Request{URL: u}}
+	got := pageSummary(`<p>https://files.example/download/abc/a.rar https://files.example/download/abc/b.rar</p>`, resp)
+	if !strings.HasSuffix(got, ", links under /download/ on files.example") {
+		t.Errorf("summary = %q", got)
 	}
 }
 
