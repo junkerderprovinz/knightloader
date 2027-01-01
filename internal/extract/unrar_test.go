@@ -123,6 +123,34 @@ func TestUnrarFailuresReadLikeTheBuiltInReaders(t *testing.T) {
 	}
 }
 
+// UnRAR 7 can say "Write error in the file" on a full disk and no more, and the
+// disk has room again once it has deleted the unfinished file.
+func TestAWriteErrorWithoutRoomIsAFullDisk(t *testing.T) {
+	bin, script := "unrar", "#!/bin/sh\necho 'Write error in the file movie.bin' >&2\nexit 5\n"
+	if runtime.GOOS == "windows" {
+		bin, script = "unrar.bat", "@echo Write error in the file movie.bin 1>&2\r\n@exit /b 5\r\n"
+	}
+	bin = filepath.Join(t.TempDir(), bin)
+	if err := os.WriteFile(bin, []byte(script), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	prev := freeSpace
+	t.Cleanup(func() { freeSpace = prev })
+	for during, full := range map[uint64]bool{0: true, 10 << 30: false} {
+		looks := 0
+		freeSpace = func(string) (uint64, bool) {
+			if looks++; looks > 1 {
+				return 10 << 30, true
+			}
+			return during, true
+		}
+		_, err := extractRarWith(bin, "set.rar", target{dir: t.TempDir()}, "")
+		if err == nil || errors.Is(err, syscall.ENOSPC) != full {
+			t.Errorf("with %d bytes free: %v, want a full disk %v", during, err, full)
+		}
+	}
+}
+
 // An UnRAR that cannot be started leaves the set to rardecode.
 func TestARarSetUnpacksWhenUnrarDoesNotStart(t *testing.T) {
 	withUnrar(t, filepath.Join(t.TempDir(), "no-such-unrar"))

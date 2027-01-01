@@ -12,6 +12,7 @@ import (
 	"errors"
 	"fmt"
 	"io/fs"
+	"math"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -25,6 +26,7 @@ import (
 
 	"github.com/nwaples/rardecode/v2"
 
+	"github.com/junkerderprovinz/knightloader/internal/diskspace"
 	"github.com/junkerderprovinz/knightloader/internal/filemode"
 	"github.com/junkerderprovinz/knightloader/internal/nowindow"
 	"github.com/junkerderprovinz/knightloader/internal/webmark"
@@ -230,6 +232,13 @@ func unrarContext() context.Context {
 	return context.Background()
 }
 
+// fullBelow is the free space under which a failed write is put down to a full
+// disk. It is what a fast disk takes between two looks of watchStage.
+const fullBelow = 1 << 30
+
+// freeSpace is a variable so tests can simulate a full disk.
+var freeSpace = diskspace.Free
+
 // unrarWatchEvery is how often the bytes UnRAR has written are counted for
 // the job's progress.
 const unrarWatchEvery = 500 * time.Millisecond
@@ -258,14 +267,11 @@ func extractRarWith(bin, path string, dest target, password string) (*Result, er
 		return nil, fmt.Errorf("%w: %w", errUnrarDidNotStart, err)
 	}
 	stop := make(chan struct{})
-	watched := make(chan struct{})
-	go func() {
-		defer close(watched)
-		watchStage(stage, stop, cancel)
-	}()
+	watched := make(chan uint64, 1)
+	go func() { watched <- watchStage(stage, stop, cancel) }()
 	err = cmd.Wait()
 	close(stop)
-	<-watched
+	lowest := <-watched
 	if err != nil {
 		if ctx.Err() != nil {
 			return nil, context.Cause(ctx)
@@ -277,7 +283,13 @@ func extractRarWith(bin, path string, dest target, password string) (*Result, er
 		// A warning is a file UnRAR could not set a time or attribute on,
 		// which leaves every byte where it belongs.
 		if exit.ExitCode() != unrarWarning {
-			return nil, unrarError(exit.ExitCode(), stderr.String(), path)
+			err := unrarError(exit.ExitCode(), stderr.String(), path)
+			// UnRAR does not always say why a write failed, and it deletes the
+			// unfinished file before it exits.
+			if exit.ExitCode() == unrarWrite && !errors.Is(err, syscall.ENOSPC) && lowest < fullBelow {
+				err = fmt.Errorf("%w: %w", err, syscall.ENOSPC)
+			}
+			return nil, err
 		}
 	}
 	res := &Result{Dir: dest.dir}
@@ -290,16 +302,18 @@ func extractRarWith(bin, path string, dest target, password string) (*Result, er
 
 // watchStage feeds the job the bytes written under stage so far, until stop
 // closes, and cancels UnRAR once they pass the job's limit. A file UnRAR has not
-// finished counts with what it holds already.
-func watchStage(stage string, stop <-chan struct{}, cancel context.CancelCauseFunc) {
+// finished counts with what it holds already. It returns the least free space it
+// saw, the largest number there is where none could be read.
+func watchStage(stage string, stop <-chan struct{}, cancel context.CancelCauseFunc) uint64 {
 	s := bound.Load()
-	if s == nil {
-		return
-	}
+	lowest := uint64(math.MaxUint64)
 	var counted int64
 	tick := time.NewTicker(unrarWatchEvery)
 	defer tick.Stop()
 	for {
+		if free, ok := freeSpace(stage); ok {
+			lowest = min(lowest, free)
+		}
 		var total int64
 		_ = filepath.WalkDir(stage, func(_ string, d fs.DirEntry, err error) error {
 			if err == nil && d.Type().IsRegular() {
@@ -309,7 +323,7 @@ func watchStage(stage string, stop <-chan struct{}, cancel context.CancelCauseFu
 			}
 			return nil
 		})
-		if total > counted {
+		if s != nil && total > counted {
 			if s.exceeds(total - counted) {
 				cancel(ErrStreamTooLarge)
 			}
@@ -319,7 +333,7 @@ func watchStage(stage string, stop <-chan struct{}, cancel context.CancelCauseFu
 		}
 		select {
 		case <-stop:
-			return
+			return lowest
 		case <-tick.C:
 		}
 	}

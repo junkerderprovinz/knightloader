@@ -49,6 +49,17 @@ func Usage(path string) (Space, bool) {
 	return usage(dir)
 }
 
+// Volume names the volume path sits on, so two folders can be told to share
+// one, and reports whether this build could find out. Like Free it answers for
+// the nearest existing folder.
+func Volume(path string) (string, bool) {
+	dir, ok := existingAncestor(path)
+	if !ok {
+		return "", false
+	}
+	return volume(dir)
+}
+
 // existingAncestor is path itself when it exists, else the nearest existing
 // directory above it, or false when there is none. Download folders are
 // created lazily, so asking about a missing one is the normal case, and the

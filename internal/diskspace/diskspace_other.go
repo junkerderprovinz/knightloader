@@ -10,3 +10,5 @@ const supported = false
 func free(string) (uint64, bool) { return 0, false }
 
 func usage(string) (Space, bool) { return Space{}, false }
+
+func volume(string) (string, bool) { return "", false }

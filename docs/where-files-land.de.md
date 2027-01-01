@@ -70,6 +70,12 @@ Soll ein Archiv oder ein ganzes Paket, also eine Gruppe zusammengehöriger Datei
 
 Passwörter, die du oft brauchst, kommen unter **Archiv-Passwörter**, eines pro Zeile. Gilt eines nur für einen Schwung Links, trag es beim Hinzufügen unter **Optionen** ein. Steht bei einem Archiv **Braucht ein Passwort**, klick es mit rechts an und wähl **Archiv-Passwort**. Danach wählst du **Archiv > Jetzt entpacken**.
 
+Willst du Platz sparen, stell **Das Archiv selbst** auf Löschen. Ist ein Archiv fehlerfrei entpackt, verschwinden alle seine Teile. Klappt das Entpacken nicht, bleibt es liegen, und du musst es nicht noch einmal laden.
+
+Ist die Platte voll, entpackt KnightLoader das Archiv von selbst, sobald genug Platz da ist. Gebraucht wird die Größe des Archivs zusätzlich zur eingestellten Reserve und mindestens 1 GB mehr, als beim letzten Versuch frei war.
+
+Manche Linklisten kürzen lange Titel, und jeder Teil eines Archivs kommt als `Titel.rar` an. Steht die Nummer noch im Link, setzt KnightLoader sie wieder ein: `Titel.part1.rar`, `Titel.part2.rar`.
+
 ## Dateien auf Schäden prüfen {#checksums}
 
 An einer Prüfsumme, einer kurzen Zeichenfolge, erkennt KnightLoader, ob eine Datei heil angekommen ist. Sie steht in einer `.sfv`-, `.md5`- oder `.sha`-Datei, die mitkam, oder im Dateinamen, etwa `film [1A2B3C4D].mkv`. Am fertigen Download liest du dann **Prüfsumme stimmt** oder **Prüfsumme stimmt nicht**. Gibt es keine Prüfsumme, steht dort nichts.

@@ -2,7 +2,10 @@
 
 package diskspace
 
-import "syscall"
+import (
+	"fmt"
+	"syscall"
+)
 
 // supported lets the test tell a platform that cannot answer from an
 // implementation that stopped working.
@@ -53,4 +56,13 @@ func usage(path string) (Space, bool) {
 		return uint64(n) * uint64(bsize)
 	}
 	return spaceFrom(bytes(int64(st.Bavail)), bytes(int64(st.Bfree)), bytes(int64(st.Blocks))), true
+}
+
+// volume is the device number, whose type differs on each kernel in the tag.
+func volume(path string) (string, bool) {
+	var st syscall.Stat_t
+	if err := syscall.Stat(path, &st); err != nil {
+		return "", false
+	}
+	return fmt.Sprint(st.Dev), true
 }

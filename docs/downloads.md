@@ -60,7 +60,7 @@ The limits are under **Settings > Downloads**. The **Quick settings** button in 
 | **Connections per download** | 0, automatic | Connections for one file |
 | **Speed limit** | 0, no limit | The speed of everything together |
 | **Volume cap** | 0, no cap | How much you download in a month. **When the cap is reached** decides whether downloads stop, slow down or go on. |
-| **Headroom per download** | 0.5 GB | The space on the disk. This much has to be free after a download, or it does not start. |
+| **Headroom per download** | 0.5 GB | The space on the disk. This much has to be free after a download, or it does not start. What running downloads still have to fetch counts as taken. |
 
 For a hoster that needs other numbers, add a row under **Settings > Network**, in the card **Per-host exceptions**.
 

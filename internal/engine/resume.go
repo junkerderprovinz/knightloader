@@ -391,6 +391,43 @@ func wholeFile(path string, size int64) bool {
 	return err == nil && fi.Mode().IsRegular() && fi.Size() == size
 }
 
+// startOver starts a paused transfer afresh when the file it was writing is
+// gone or was replaced, and reports whether it did. Continued, the library
+// would make an empty file in its place and fetch only the ranges it still
+// missed.
+func (e *Engine) startOver(taskID string) bool {
+	e.mu.Lock()
+	gid := e.toGopeed[taskID]
+	j, known := e.jobs[taskID]
+	e.mu.Unlock()
+	if gid == "" || !known {
+		return false
+	}
+	t := e.d.GetTask(gid)
+	if t == nil || t.Status != base.DownloadStatusPause || !resumable(t) {
+		return false
+	}
+	file, ours := heldFile(t)
+	if ours {
+		return false
+	}
+	e.mu.Lock()
+	if e.closed || e.toGopeed[taskID] != gid {
+		e.mu.Unlock()
+		return false
+	}
+	// Held as after a failure, so takeUp drops the old transfer and leaves
+	// alone whatever file is there now.
+	delete(e.toGopeed, taskID)
+	delete(e.toKL, gid)
+	delete(e.files, gid)
+	e.restored[taskID] = gid
+	e.mu.Unlock()
+	log.Printf("%s is gone or was replaced while its download was paused; starting over (task %s)", file, taskID)
+	e.Start(j)
+	return true
+}
+
 // Resumes reports whether the next Start of the task carries on writing file,
 // with a transfer of it from before a restart or a failure. The caller leaves
 // the file where it is then; if the server does not send it in ranges, the

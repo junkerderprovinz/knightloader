@@ -19,6 +19,7 @@ import (
 	"github.com/GopeedLab/gopeed/pkg/download"
 
 	"github.com/junkerderprovinz/knightloader/internal/core"
+	"github.com/junkerderprovinz/knightloader/internal/proxycfg"
 )
 
 // slowOrigin serves one file with ranges at a pace a test can act in the
@@ -287,6 +288,49 @@ func TestAPauseDuringAReconnectStaysPaused(t *testing.T) {
 	}
 	if u.last().Status == core.StatusDone {
 		t.Error("a paused task ran to the end")
+	}
+}
+
+// A pause that waits for a reconnect also stops the download that reconnect
+// starts over because its file is gone.
+func TestAPauseDuringAReconnectHoldsTheDownloadItStartsOver(t *testing.T) {
+	e, _, u, dir := startSlow(t)
+	paused := make(chan struct{})
+	e.reconnect("t1", func(gid string) error {
+		go func() {
+			e.Pause("t1")
+			close(paused)
+		}()
+		waitUntil(t, "the pause waiting", func() bool {
+			e.mu.Lock()
+			defer e.mu.Unlock()
+			return e.pausing[gid] > 0
+		})
+		return os.Remove(filepath.Join(dir, "f.bin"))
+	})
+	<-paused
+	waitUntil(t, "the new start held by the pause", func() bool {
+		e.mu.Lock()
+		_, parked := e.parked["t1"]
+		e.mu.Unlock()
+		return parked || u.last().Status == core.StatusPaused
+	})
+}
+
+// A download that starts over while it changes its route goes over the new one,
+// so nothing leaves past a proxy that does not answer.
+func TestARerouteThatStartsOverTakesTheNewRoute(t *testing.T) {
+	e, o, u, dir := startSlow(t)
+	if err := os.Truncate(filepath.Join(dir, "f.bin"), int64(len(o.data))+1); err != nil {
+		t.Fatal(err)
+	}
+	before := u.count()
+	if !e.Reroute("t1", proxycfg.Route{ID: "vpn", Scheme: "http", Host: "127.0.0.1:9"}) {
+		t.Fatal("a running download was not rerouted")
+	}
+	waitUntil(t, "the download settling", func() bool { return settledSince(u, before) })
+	if s := u.last().Status; s != core.StatusError {
+		t.Errorf("settled as %s, want the error of the unreachable proxy", s)
 	}
 }
 

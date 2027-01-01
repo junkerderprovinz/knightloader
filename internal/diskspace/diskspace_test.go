@@ -136,3 +136,14 @@ func TestUsageSaysSoWhenItCannotMeasure(t *testing.T) {
 		t.Error("Usage reported ok for a volume of no size: one that cannot be measured must answer ok=false, never zeroes that read as a disk")
 	}
 }
+
+func TestTwoFoldersOfOneVolumeHaveOneName(t *testing.T) {
+	base := t.TempDir()
+	here, ok := Volume(base)
+	if ok != supported {
+		t.Fatalf("Volume answered ok=%v on a build whose supported is %v", ok, supported)
+	}
+	if there, _ := Volume(filepath.Join(base, "not", "created", "yet")); there != here {
+		t.Errorf("a folder below %q is on %q, want %q", base, there, here)
+	}
+}

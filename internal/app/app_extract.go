@@ -99,6 +99,8 @@ type extractJob struct {
 	ExtractJob
 	path   string
 	cancel context.CancelFunc
+	// room is the free space where it unpacks, read when it started.
+	room uint64
 	// dropped marks a running job called off by a reset. The row belongs to
 	// the new download, which may finish and queue the next unpacking before
 	// this one has wound up.
@@ -113,6 +115,9 @@ type unpackState struct {
 	jobs  map[string]*extractJob
 	order []string
 	busy  bool
+	// fullAt is the room the last unpacking of each task's archive had before it
+	// failed on a full disk (retryFullUnpacks).
+	fullAt map[string]uint64
 	// steps are the job states not yet on the event bus, oldest first, and
 	// stepMu is held by whoever publishes them, so they arrive in order.
 	steps  []ExtractJob
@@ -445,7 +450,7 @@ func (a *App) disposable(paths []string) []string {
 // use. Caller holds a.mu.
 func (a *App) unpackLocked() *unpackState {
 	if a.unpack == nil {
-		a.unpack = &unpackState{jobs: map[string]*extractJob{}}
+		a.unpack = &unpackState{jobs: map[string]*extractJob{}, fullAt: map[string]uint64{}}
 	}
 	return a.unpack
 }
@@ -610,6 +615,11 @@ func (a *App) runExtractions() {
 			continue
 		}
 		into := cmp.Or(opts.Dest, filepath.Dir(path))
+		if free, ok := freeSpace(into); ok {
+			a.mu.Lock()
+			job.room = free
+			a.mu.Unlock()
+		}
 		full := false
 		out, err := extract.Run(ctx, extract.Request{
 			Path:    path,
@@ -785,6 +795,14 @@ func (a *App) settleExtraction(jobID string, opts extract.Options, siblings []st
 	if failed != nil {
 		j.Error = failed.Error()
 		j.ErrorCode, j.ErrorParams = unpackCode(failed)
+	}
+	delete(a.unpackLocked().fullAt, j.TaskID)
+	if j.Status == ExtractFailed && j.ErrorCode == core.CodeDiskFull {
+		// Btrfs and ZFS give the room of the deleted output back a little later,
+		// which must not pass for a gain.
+		if free, ok := freeSpace(cmp.Or(opts.Dest, filepath.Dir(j.path))); ok {
+			a.unpackLocked().fullAt[j.TaskID] = max(free, j.room)
+		}
 	}
 	snap := j.ExtractJob
 

@@ -907,6 +907,7 @@ func open(dataDir string, key *appkey.Key, box *lockbox.Box) (*App, error) {
 	for _, t := range existing {
 		unlocking := dropUnlockNote(t)
 		named := cutStoredName(t) || unlocking
+		named = restoreVolumeName(t) || named
 		changed, enqueue := a.reviveOnBoot(t, resume, queueWasLive)
 		// A row a container or a watched list named before Filename existed
 		// keeps that name explicitly from here on, so the engine writes it from

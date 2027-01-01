@@ -74,6 +74,13 @@ func (e *Engine) Hold(taskID string) bool {
 		<-r.done
 	}
 	e.mu.Lock()
+	// A reconnect that finds its file gone starts the task over, and then it is
+	// the new transfer that writes.
+	if e.starting[taskID] != nil || cmp.Or(e.toGopeed[taskID], e.restored[taskID]) != gid {
+		delete(e.holds, taskID)
+		e.mu.Unlock()
+		return e.Hold(taskID)
+	}
 	h.pausing = true
 	e.mu.Unlock()
 	// The library refuses to pause what has already stopped, and reports
@@ -166,6 +173,9 @@ func (e *Engine) Release(taskID string, moved func(string) string, resume bool) 
 	}
 	if m != nil {
 		e.resumeMend(taskID)
+		return
+	}
+	if e.startOver(taskID) {
 		return
 	}
 	_ = e.d.Continue(&download.TaskFilter{IDs: []string{gid}})

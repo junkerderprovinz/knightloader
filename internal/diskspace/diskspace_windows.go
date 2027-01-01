@@ -2,7 +2,11 @@
 
 package diskspace
 
-import "golang.org/x/sys/windows"
+import (
+	"strings"
+
+	"golang.org/x/sys/windows"
+)
 
 const supported = true
 
@@ -35,4 +39,17 @@ func usage(path string) (Space, bool) {
 		return Space{}, false
 	}
 	return spaceFrom(availToCaller, totalFree, total), true
+}
+
+// volume is the folder the volume is mounted at, in one spelling.
+func volume(path string) (string, bool) {
+	p, err := windows.UTF16PtrFromString(path)
+	if err != nil {
+		return "", false
+	}
+	buf := make([]uint16, windows.MAX_PATH+1)
+	if err := windows.GetVolumePathName(p, &buf[0], uint32(len(buf))); err != nil {
+		return "", false
+	}
+	return strings.ToLower(windows.UTF16ToString(buf)), true
 }

@@ -160,6 +160,30 @@ func TestAPauseReportedAfterAHoldReachesTheApp(t *testing.T) {
 	}
 }
 
+// A hold that waits for a reconnect also stops the download that reconnect
+// starts over because its file is gone.
+func TestAHoldDuringAReconnectStopsTheDownloadItStartsOver(t *testing.T) {
+	e, o, _, dir := startSlow(t)
+	held := make(chan bool, 1)
+	e.reconnect("t1", func(string) error {
+		go func() { held <- e.Hold("t1") }()
+		waitUntil(t, "the hold waiting", func() bool {
+			e.mu.Lock()
+			defer e.mu.Unlock()
+			return e.holds["t1"] != nil
+		})
+		return os.Remove(filepath.Join(dir, "f.bin"))
+	})
+	if !<-held {
+		t.Fatal("the download started over was not held")
+	}
+	before := o.requests()
+	time.Sleep(time.Second)
+	if n := o.requests(); n > before {
+		t.Errorf("%d requests went out while the download was held", n-before)
+	}
+}
+
 // What the engine has no transfer for, or only a torrent, is not held.
 func TestHoldLeavesWhatItCannotCarryOver(t *testing.T) {
 	e, err := New(t.TempDir(), func(string, core.Update) {})

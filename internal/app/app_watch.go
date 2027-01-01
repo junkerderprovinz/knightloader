@@ -240,7 +240,7 @@ func (a *App) applyWatchJobOptions(staged, ids []string, j watch.Job) {
 	// on twenty tasks would point them all at one file, and so would one name
 	// on every row of a yt-dlp link.
 	if j.Filename != "" && len(staged) == 1 {
-		filename := j.Filename
+		filename := a.keepVolumeOf(staged[0], strings.TrimSpace(j.Filename))
 		if err := a.SetTaskOptions(staged, TaskOptions{Filename: &filename}); err != nil {
 			log.Printf("dropped job: %v", err)
 		}

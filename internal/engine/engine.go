@@ -922,8 +922,12 @@ func (e *Engine) Pause(taskID string) {
 	}()
 	if r != nil {
 		<-r.done
+		// A reconnect that finds its file gone starts the task over.
+		if e.markStart(taskID, (*start).pause) {
+			return
+		}
 	}
-	_ = e.d.Pause(&download.TaskFilter{IDs: []string{gid}})
+	e.filterOp(taskID, e.d.Pause)
 }
 
 func (e *Engine) Resume(taskID string) {
@@ -932,6 +936,9 @@ func (e *Engine) Resume(taskID string) {
 	}
 	if run := e.runOf(taskID); run != nil {
 		e.resumeTorrent(run)
+		return
+	}
+	if e.startOver(taskID) {
 		return
 	}
 	e.filterOp(taskID, e.d.Continue)
@@ -1052,6 +1059,9 @@ func (e *Engine) reconnect(taskID string, between func(gid string) error) bool {
 		return false
 	}
 	ok := between == nil || between(gid) == nil
+	if e.startOver(taskID) {
+		return ok
+	}
 	e.mu.Lock()
 	r.resumed = true
 	e.mu.Unlock()

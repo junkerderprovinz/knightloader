@@ -1064,7 +1064,7 @@ func (a *App) stage(u, name string, sizeHint int64, in intake) *core.Task {
 	// A name from a container or a page is somebody else's, and the task's
 	// file is found by joining it to a folder.
 	if n := collide.BaseName(strings.TrimSpace(name)); n != "" {
-		cand.Filename = n
+		cand.Filename = extract.KeepVolume(n, volumeInLink(u))
 	}
 	// First pass, before anything is fetched: rules on URL, hoster or source
 	// save the network round trip.
@@ -1194,6 +1194,8 @@ func (a *App) stage(u, name string, sizeHint int64, in intake) *core.Task {
 	// placeholder must not replace a name the link arrived with.
 	if name := collide.BaseName(result.Name); name != "" && result.Name != u && !namedTakeover(t) {
 		t.Name = name
+		// A link whose address does not name the file has it from the hoster.
+		t.Filename = extract.KeepVolume(t.Filename, name)
 	}
 	if result.Size > 0 {
 		t.Size = result.Size

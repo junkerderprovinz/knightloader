@@ -841,6 +841,13 @@ func (a *App) dispatchLocked() {
 	}
 	var rest []string
 	space := newSpaceCheck(cfg)
+	if !fileTakesItsRoomAtOnce {
+		for id := range a.active {
+			if t := a.tasks[id]; t != nil {
+				space.commit(a.writesInto(t), t)
+			}
+		}
+	}
 	// The queue as the pass began, so tasks that start in this pass get their
 	// waiting reason cleared too.
 	before := append([]string(nil), a.queue...)

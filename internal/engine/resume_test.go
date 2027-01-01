@@ -968,3 +968,76 @@ func TestARecordTheKeyDoesNotOpenIsKept(t *testing.T) {
 		t.Errorf("the record is gone: %v", err)
 	}
 }
+
+// A half file deleted while its download is paused is not carried on either:
+// the library would make an empty one of the full size, fetch only what it had
+// not counted yet, and call a file with holes in it done.
+func TestAPausedDownloadWhoseFileWasDeletedStartsOver(t *testing.T) {
+	t.Parallel()
+	if raceEnabled {
+		t.Skip("gopeed v1.9.3 has internal data races in every real HTTP transfer; see startSlow")
+	}
+	o := newSlowOrigin(t, 16<<20)
+	u := &updates{}
+	e, err := Open(t.TempDir(), t.TempDir(), u.add)
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { e.Close() })
+	j := Job{TaskID: "t1", URL: o.srv.URL + "/big.bin", Conns: 4}
+	e.Start(j)
+	waitUntil(t, "the first megabyte", func() bool { return u.loaded() >= 1<<20 })
+	e.Pause(j.TaskID)
+	waitUntil(t, "the pause", func() bool { return u.last().Status == core.StatusPaused })
+	if err := os.Remove(u.last().File); err != nil {
+		t.Fatal(err)
+	}
+	before := u.count()
+	e.Resume(j.TaskID)
+	waitUntil(t, "the download settling", func() bool { return settledSince(u, before) })
+	if last := u.last(); last.Status != core.StatusDone {
+		t.Fatalf("settled as %s (%s), want done", last.Status, last.Err)
+	}
+	got, err := os.ReadFile(u.last().File)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !bytes.Equal(got, o.data) {
+		t.Errorf("the finished file (%d bytes) is not what the origin served (%d bytes)", len(got), len(o.data))
+	}
+}
+
+// The library counts what it has every half second, so a download paused before
+// that has bytes it reports none of.
+func TestADownloadPausedBeforeItsFirstCountStartsOverWithoutItsFile(t *testing.T) {
+	t.Parallel()
+	if raceEnabled {
+		t.Skip("gopeed v1.9.3 has internal data races in every real HTTP transfer; see startSlow")
+	}
+	o := newSlowOrigin(t, 4<<20)
+	u := &updates{}
+	dir := t.TempDir()
+	e, err := New(dir, u.add)
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { e.Close() })
+	file := filepath.Join(dir, "f.bin")
+	e.Start(Job{TaskID: "t1", URL: o.srv.URL + "/f.bin", Conns: 4, Dir: dir})
+	waitUntil(t, "the file", func() bool { return wholeFile(file, 4<<20) })
+	e.Pause("t1")
+	waitUntil(t, "the pause", func() bool { return u.last().Status == core.StatusPaused })
+	if err := os.Remove(file); err != nil {
+		t.Fatal(err)
+	}
+	before := u.count()
+	e.Resume("t1")
+	waitUntil(t, "the download settling", func() bool { return settledSince(u, before) })
+	got, err := os.ReadFile(file)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !bytes.Equal(got, o.data) {
+		t.Error("the finished file is not what the origin served")
+	}
+}

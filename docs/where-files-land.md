@@ -70,6 +70,12 @@ To send one archive or a whole package, which is a group of files that belong to
 
 Put passwords you need often under **Archive passwords**, one per line. For a single batch, enter one under **Options** when you add the links. If an archive says **Needs a password**, right-click it and choose **Archive password**. Then choose **Archive > Unpack now**.
 
+To save space, set **The archive itself** to delete. Every part of an archive then goes once it has unpacked without an error. An archive that failed stays, so it does not have to be downloaded again.
+
+If the disk is full, the archive unpacks by itself as soon as there is room: the size of the archive on top of the space the settings keep free, and at least 1 GB more than the last try had.
+
+Some link lists cut long titles, and every part of a set arrives as `Title.rar`. If the link still names the part, KnightLoader puts the number back: `Title.part1.rar`, `Title.part2.rar`.
+
 ## Check files for damage {#checksums}
 
 A checksum is a short string of characters that tells KnightLoader whether a file arrived undamaged. It is in an `.sfv`, `.md5` or `.sha` file that came with the download, or in the file name, as in `film [1A2B3C4D].mkv`. The finished download then says **Checksum verified** or **Checksum does not match**. Without a checksum it says nothing.

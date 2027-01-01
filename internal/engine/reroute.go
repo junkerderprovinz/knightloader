@@ -35,22 +35,24 @@ func (e *Engine) Reroute(taskID string, r proxycfg.Route) bool {
 	}
 	j.Route, j.URL = r, t.Meta.Req.URL
 	proxy := e.proxyFor(e.ctx, j)
-	patch := func(gid string) error { return e.d.Patch(gid, &base.Request{Proxy: proxy}, nil) }
-	var moved bool
-	if t.Status == base.DownloadStatusRunning {
-		moved = e.reconnect(taskID, patch)
-	} else {
-		moved = patch(gid) == nil
-	}
-	if moved {
+	// The job takes the route along with the transfer, since a reconnect that
+	// finds its file gone starts over from the job.
+	patch := func(gid string) error {
+		if err := e.d.Patch(gid, &base.Request{Proxy: proxy}, nil); err != nil {
+			return err
+		}
 		e.mu.Lock()
+		defer e.mu.Unlock()
 		if j, ok := e.jobs[taskID]; ok {
 			j.Route = r
 			e.jobs[taskID] = j
 		}
-		e.mu.Unlock()
+		return nil
 	}
-	return moved
+	if t.Status == base.DownloadStatusRunning {
+		return e.reconnect(taskID, patch)
+	}
+	return patch(gid) == nil
 }
 
 // rerouteMend moves m onto r. A run under way holds a client for its old

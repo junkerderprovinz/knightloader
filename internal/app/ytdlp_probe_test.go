@@ -34,7 +34,9 @@ type fakeYtdlpBackend struct {
 	// nil, subtitles, pictures and the description.
 	offers ytdlp.ProbeResult
 	err    error
-	done   chan struct{}
+	// release holds the answer back until it is closed. Nil answers at once.
+	release chan struct{}
+	done    chan struct{}
 	// closeOnce keeps a second probe from closing done twice, which would panic
 	// and abort every remaining test in the package instead of failing one. The
 	// second call is logged, so whatever probes twice is still a finding.
@@ -72,7 +74,14 @@ func (fakeYtdlpBackend) Pause(string)                                    {}
 func (fakeYtdlpBackend) Resume(string)                                   {}
 func (fakeYtdlpBackend) Remove(string, bool)                             {}
 
-func (f fakeYtdlpBackend) ProbeTitle(_ context.Context, url string, _ map[string]string) (ytdlp.ProbeResult, error) {
+func (f fakeYtdlpBackend) ProbeTitle(ctx context.Context, url string, _ map[string]string) (ytdlp.ProbeResult, error) {
+	if f.release != nil {
+		select {
+		case <-f.release:
+		case <-ctx.Done():
+			return ytdlp.ProbeResult{}, ctx.Err()
+		}
+	}
 	if n := f.probes.add(url); n > 1 {
 		// Logged rather than failed here: t.Fatal from a background goroutine
 		// is illegal, and whatever the second probe writes fails its own

@@ -28,10 +28,14 @@ func videoDownloadedBefore(t *testing.T, a *App, id, url, key, file string) time
 }
 
 // probedAs wires a yt-dlp whose probe names every link the video key.
-func probedAs(a *App, extractor, id string) {
+func probedAs(a *App, extractor, id string) { probedAsAfter(a, extractor, id, nil) }
+
+// probedAsAfter is probedAs with the answer held back until release is closed.
+func probedAsAfter(a *App, extractor, id string, release chan struct{}) {
 	fake, _ := newFakeYtdlp()
 	fake.title = "Never Gonna Give You Up"
 	fake.offers = ytdlp.ProbeResult{Extractor: extractor, ID: id}
+	fake.release = release
 	wireYtdlp(a, fake)
 }
 
@@ -63,11 +67,13 @@ func TestTheSameVideoUnderAnotherLinkIsRejectedWithTheDownloadItRepeats(t *testi
 // probe has said so, and then its whole family moves to the rejected links.
 func TestAVideoKnownOnlyAfterItsProbeIsRejectedWithItsWholeFamily(t *testing.T) {
 	a := historyApp(t, nil)
-	probedAs(a, "Youtube", "dQw4w9WgXcQ")
+	release := make(chan struct{})
+	probedAsAfter(a, "Youtube", "dQw4w9WgXcQ", release)
 	videoDownloadedBefore(t, a, "old", "https://www.youtube.com/watch?v=dQw4w9WgXcQ", rickRoll, "clip.mp4")
 
 	const link = "https://www.youtube.com/watch?v=dQw4w9WgXcQ&list=PL0123456789"
 	staged := onlyTask(t, a.AddLinks([]string{link}, ""))
+	close(release)
 	if staged.Skipped {
 		t.Fatalf("the link was rejected before its probe (%s)", staged.SkipReason)
 	}

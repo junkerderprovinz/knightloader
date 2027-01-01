@@ -13,8 +13,13 @@ package app
 // visible reason.
 
 import (
+	"cmp"
 	"log"
+	"os"
+	"path/filepath"
+	"runtime"
 	"slices"
+	"strings"
 	"sync"
 	"time"
 
@@ -80,8 +85,54 @@ func (a *App) diskWatchLoop() {
 		case <-tick.C:
 			a.diskPass()
 			a.retryDiskWaits()
+			a.retryFullUnpacks()
 		}
 	}
+}
+
+// unpackRetryGain is how much more room than the last try had an unpacking waits
+// for. How large an archive unpacks is only known once it has, so one that never
+// fits would otherwise be tried on every pass.
+const unpackRetryGain = 1 << 30
+
+// retryFullUnpacks queues the unpackings that failed on a full disk again once
+// there is room for them: as much as the archive takes itself, beside what the
+// settings keep free.
+func (a *App) retryFullUnpacks() {
+	cfg := a.Settings.Get()
+	var started []taskCopy
+	a.mu.Lock()
+	for id, t := range a.tasks {
+		if t == nil || t.Status != core.StatusDone || t.Unpack != core.UnpackFailed || t.ErrorCode != core.CodeDiskFull ||
+			!strings.HasPrefix(t.Error, extractErrorPrefix) || a.relocating[id] || a.usenetHeldLocked(t) {
+			continue
+		}
+		target, path := a.extractionDueLocked(t, cfg)
+		if target != t {
+			continue
+		}
+		if _, err := os.Stat(path); err != nil {
+			continue
+		}
+		var size int64
+		for _, part := range a.volumeSetLocked(t) {
+			size += part.Size
+		}
+		into := cmp.Or(a.unpackPlanFor(t, cfg).Dest, filepath.Dir(path))
+		free, ok := freeSpace(into)
+		if !ok || free < uint64(size)+uint64(max(cfg.DiskReserve, cfg.DiskCriticalSpace, 0)) {
+			continue
+		}
+		if last, failed := a.unpackLocked().fullAt[id]; failed && free < last+unpackRetryGain {
+			continue
+		}
+		if a.enqueueExtractLocked(target, path) != nil {
+			log.Printf("there is room again, so the archive is unpacked once more%s", taskTag(id))
+			started = append(started, a.copyLocked(target))
+		}
+	}
+	a.mu.Unlock()
+	a.publishTasks(started)
 }
 
 // retryDiskWaits runs the dispatcher again while downloads wait for room.
@@ -176,11 +227,18 @@ type spaceCheck struct {
 	// reported at all, which a zero byte count cannot express.
 	free  map[string]uint64
 	known map[string]bool
-	// promised is what this pass has already committed to each folder. The
-	// engine pre-allocates the full file, so transfers from earlier passes are
-	// already out of the reported number.
+	// promised is what is already committed to each volume: the downloads this
+	// pass started and, unless fileTakesItsRoomAtOnce, what the running ones
+	// still have to fetch.
 	promised map[string]int64
+	// volumes is the volume of each folder, see volumeAt.
+	volumes map[string]string
 }
+
+// fileTakesItsRoomAtOnce reports whether giving a file its full size takes the
+// room for it. NTFS does; elsewhere the file is sparse and takes room only as
+// bytes arrive, so the volume still counts the rest of it as free.
+const fileTakesItsRoomAtOnce = runtime.GOOS == "windows"
 
 // newSpaceCheck builds the per-pass view.
 func newSpaceCheck(cfg settings.Settings) *spaceCheck {
@@ -189,6 +247,7 @@ func newSpaceCheck(cfg settings.Settings) *spaceCheck {
 		free:     map[string]uint64{},
 		known:    map[string]bool{},
 		promised: map[string]int64{},
+		volumes:  map[string]string{},
 	}
 }
 
@@ -206,6 +265,20 @@ func (s *spaceCheck) freeAt(dir string) (uint64, bool) {
 	s.free[dir] = got
 	s.known[dir] = ok
 	return got, ok
+}
+
+// volumeAt names the volume dir is on, looked up once per pass. A folder whose
+// volume is unknown stands for itself.
+func (s *spaceCheck) volumeAt(dir string) string {
+	if v, seen := s.volumes[dir]; seen {
+		return v
+	}
+	v, ok := diskspace.Volume(dir)
+	if !ok {
+		v = dir
+	}
+	s.volumes[dir] = v
+	return v
 }
 
 // writesInto is the folder t ends up in and, where one is set, the working
@@ -247,7 +320,7 @@ func (s *spaceCheck) admitTo(dir string, t *core.Task) core.Waiting {
 		return core.WaitingNone
 	}
 	// Saturate at zero; free is unsigned.
-	if p := uint64(s.promised[dir]); p >= free {
+	if p := uint64(s.promised[s.volumeAt(dir)]); p >= free {
 		free = 0
 	} else {
 		free -= p
@@ -267,15 +340,18 @@ func (s *spaceCheck) admitTo(dir string, t *core.Task) core.Waiting {
 	return core.WaitingNone
 }
 
-// commit books a task the pass just started against its folders, so the next
-// task in the same pass sees what is left.
+// commit books what t still has to fetch against the volumes it writes into,
+// once for each, so the next task sees what is left.
 func (s *spaceCheck) commit(dirs []string, t *core.Task) {
 	if s.off() {
 		return
 	}
-	if need := remainingBytes(t); need > 0 {
-		for _, dir := range dirs {
-			s.promised[dir] += need
+	need := remainingBytes(t)
+	booked := map[string]bool{}
+	for _, dir := range dirs {
+		if v := s.volumeAt(dir); !booked[v] {
+			booked[v] = true
+			s.promised[v] += need
 		}
 	}
 }

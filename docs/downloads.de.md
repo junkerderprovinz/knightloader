@@ -60,7 +60,7 @@ Die Limits stehen unter **Einstellungen > Downloads**. Die gängigen findest du 
 | **Verbindungen pro Download** | 0, automatisch | Verbindungen für eine Datei |
 | **Tempolimit** | 0, kein Limit | Die Geschwindigkeit von allem zusammen |
 | **Volumendeckel** | 0, kein Deckel | Wie viel du in einem Monat herunterlädst. **Wenn der Deckel erreicht ist** bestimmt, ob Downloads anhalten, langsamer werden oder weiterlaufen. |
-| **Reserve pro Download** | 0,5 GB | Den Platz auf der Platte. So viel muss nach einem Download noch frei sein, sonst startet er nicht. |
+| **Reserve pro Download** | 0,5 GB | Den Platz auf der Platte. So viel muss nach einem Download noch frei sein, sonst startet er nicht. Was laufende Downloads noch laden müssen, zählt als belegt. |
 
 Braucht ein Hoster andere Werte, leg unter **Einstellungen > Netzwerk** auf der Karte **Ausnahmen pro Hoster** eine Zeile für ihn an.
 
