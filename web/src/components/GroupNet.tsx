@@ -3,10 +3,11 @@
 // lists, so a member that comes or goes redraws it, and a node and its entry
 // on the page light up together. A line through the relay is dashed, and links
 // handed over travel along their line as a parcel.
+import { KIND_GLYPHS, instanceKindOf } from '@glimstone/core';
 import { useEffect, useRef, useState, type FocusEvent, type PointerEvent, type ReactNode } from 'react';
 import logoUrl from '../assets/logo.svg';
 import { useStillPictures } from '../lib/motion';
-import { Kit, Lit, fitWidth, type KitName } from './pictures/art';
+import { Kit, Lit } from './pictures/art';
 import { HUE, TRAVEL } from './pictures/scene';
 
 export interface NetNode {
@@ -94,34 +95,34 @@ function NodeLabel({ at: [x, y, w, h, align], name, sub }: { at: Label; name: st
   );
 }
 
-// What kind a node is, drawn from the kit on the disc at the shield's foot.
-// A map, since another instance names its own kind.
-const KIND_THING = new Map<string, KitName>([
-  ['mobile', 'phone'],
-  ['desktop', 'computer'],
-  ['container', 'container'],
-  ['server', 'server'],
-  ['extension', 'puzzle'],
-]);
-
 /**
  * Shape is the KnightLoader shield every node wears, since every one of them
- * is KnightLoader, standing free, with what kind it is on a disc at its foot.
+ * is KnightLoader, standing free, with the glyph of its kind on a disc at its
+ * foot, the one its row on the Pairing page has.
  */
 function Shape({ deployment, x, y, size = 50 }: { deployment?: string; x: number; y: number; size?: number }) {
-  const thing = KIND_THING.get(deployment ?? '');
+  const kind = instanceKindOf(deployment);
   // The shield keeps its own proportions inside the square, so its right
   // edge stands at about 0.3 of the size from the middle.
   const bx = x + size * 0.3;
   const by = y + size * 0.32;
   const radius = size * 0.23;
+  const side = radius * 1.7;
   return (
     <>
       <image href={logoUrl} x={x - size / 2} y={y - size / 2} width={size} height={size} />
-      {thing && (
+      {kind && (
         <g className="kl-net-badge">
           <Lit tone="stone" shape={{ cx: bx, cy: by, r: radius }} />
-          <Kit name={thing} x={bx} y={by} width={fitWidth(thing, radius * 1.5)} />
+          <svg
+            className="kl-net-kind"
+            x={bx - side / 2}
+            y={by - side / 2}
+            width={side}
+            height={side}
+            viewBox={KIND_GLYPHS[kind].viewBox}
+            dangerouslySetInnerHTML={{ __html: KIND_GLYPHS[kind].svg }}
+          />
         </g>
       )}
     </>

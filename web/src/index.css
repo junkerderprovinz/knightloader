@@ -1466,6 +1466,9 @@ div:has(> .kl-net-wide) {
 .kl-net-node:is(:hover, :focus-visible) .kl-net-ring {
   opacity: 1;
 }
+.kl-net-kind {
+  fill: var(--stone-text);
+}
 
 /* The info bubble, rendered at body level so nothing can clip it, and centred
    under the icon by translating it back half its own width. */
