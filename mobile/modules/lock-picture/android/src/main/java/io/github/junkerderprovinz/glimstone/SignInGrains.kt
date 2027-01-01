@@ -5,6 +5,7 @@ import android.graphics.Paint
 import android.graphics.RadialGradient
 import android.graphics.Shader
 import kotlin.math.abs
+import kotlin.math.atan2
 import kotlin.math.cos
 import kotlin.math.exp
 import kotlin.math.hypot
@@ -25,6 +26,8 @@ internal class GrainsPainter(private val mark: GlimSignInMark) : SignInPainter {
     private var u = FloatArray(0)
     private var v = FloatArray(0)
     private var own = FloatArray(0)
+    private var outX = FloatArray(0)
+    private var outY = FloatArray(0)
     private var colour = IntArray(0)
     private var points = FloatArray(0)
     private var rows = 0
@@ -52,19 +55,28 @@ internal class GrainsPainter(private val mark: GlimSignInMark) : SignInPainter {
         v = FloatArray(count) { order[it] / n / n.toFloat() - 0.5f }
         own = FloatArray(count) { rand(order[it] * 4) }
         colour = IntArray(count) { shade(order[it]) }
+        outX = FloatArray(count)
+        outY = FloatArray(count)
         points = FloatArray(count * 2)
         for (i in 0 until count) {
             val a = rand(order[i] * 4 + 1)
             val b = rand(order[i] * 4 + 2)
             x[i] = if (f.phone) a * f.w else -60 - a * f.w * 0.6f
             y[i] = if (f.phone) -40 - b * f.h * 0.7f else b * f.h
+            // Each goes its own distance and a little aside, or the logo would only look larger.
+            val way = atan2(v[i], u[i]) + own[i] * 31 % 1 - 0.5f
+            val far = 0.1f + own[i] * 57 % 1 * 0.7f
+            outX[i] = cos(way) * far
+            outY[i] = sin(way) * far
         }
     }
 
     override fun paint(canvas: Canvas, f: SignInFrame) {
+        val red = 0.85f * (1 - smooth(0.5f, 1.2f, f.bad))
         val wideGlow = f.r * 2.4f
-        val middle = if (f.dark) mark.colours[2].fade(0.34f) else mark.colours[3].fade(0.26f)
-        glow.shader = RadialGradient(f.x, f.y, wideGlow, middle, mark.colours[2].fade(0f), Shader.TileMode.CLAMP)
+        val edge = mix(mark.colours[2], REFUSED, red)
+        val middle = if (f.dark) edge.fade(0.34f) else mix(mark.colours[3], REFUSED, red).fade(0.26f)
+        glow.shader = RadialGradient(f.x, f.y, wideGlow, middle, edge.fade(0f), Shader.TileMode.CLAMP)
         glow.alpha = ((1 - smooth(0.4f, 1f, f.away)) * 255).roundToInt()
         canvas.drawRect(0f, 0f, f.w, f.h, glow)
 
@@ -73,20 +85,20 @@ internal class GrainsPainter(private val mark: GlimSignInMark) : SignInPainter {
         val side = f.r * 2 * mark.grow / rows
         // A grain is a little larger than its cell, so the logo shows no grid.
         ink.strokeWidth = side * 1.3f
-        if (f.away == 0f) drawSettled(canvas, side * 0.65f)
+        if (f.away == 0f) drawSettled(canvas, side * 0.65f, red)
         for (i in (if (f.away == 0f) settled else 0) until count) {
             val t = if (i < settled) 0f else stream(i, f)
             val width = if (i < settled) side * 1.3f else side * (1.05f - t * 0.6f)
             val left = if (f.away == 0f) 1f else 1 - smooth(0.35f + own[i] * 0.3f, 1.1f, f.away)
             if (left <= 0f) continue
-            ink.color = colour[i].fade((1 - t) * left)
+            ink.color = mix(colour[i], REFUSED, red).fade((1 - t) * left)
             ink.strokeWidth = width
             canvas.drawPoint(x[i] + width / 2, y[i] + width / 2, ink)
         }
     }
 
     /** Draws the grains at rest with one call for each colour. */
-    private fun drawSettled(canvas: Canvas, half: Float) {
+    private fun drawSettled(canvas: Canvas, half: Float, red: Float) {
         var from = 0
         while (from < settled) {
             var to = from
@@ -95,7 +107,7 @@ internal class GrainsPainter(private val mark: GlimSignInMark) : SignInPainter {
                 points[to * 2 + 1] = y[to] + half
                 to++
             }
-            ink.color = colour[from]
+            ink.color = mix(colour[from], REFUSED, red)
             canvas.drawPoints(points, from * 2, (to - from) * 2, ink)
             from = to
         }
@@ -122,6 +134,13 @@ internal class GrainsPainter(private val mark: GlimSignInMark) : SignInPainter {
                 y[i] = homeY
             }
         }
+        val burst = f.bad < BURST
+        if (burst) {
+            val goX = outX[i] * f.r * f.reach
+            val goY = outY[i] * f.r * f.reach
+            toX += if (f.phone) goX else shortOf(goX, f.wall - toX)
+            toY += if (f.phone) shortOf(goY, f.wall - toY) else goY
+        }
         if (f.still) {
             x[i] = toX
             y[i] = toY
@@ -129,15 +148,12 @@ internal class GrainsPainter(private val mark: GlimSignInMark) : SignInPainter {
         }
 
         val dt = f.dt
-        val falling = f.bad < 0.75f
         if (f.away > 0f) {
             val wind = 2600 * (0.4f + q * 12 % 1) * min(1f, f.away * 2.4f)
             vx[i] += ((if (f.phone) 0f else wind) + sin(y[i] * 0.02f + f.s * 5) * 900) * dt
             vy[i] += ((if (f.phone) wind else 0f) + cos(x[i] * 0.02f + f.s * 4) * 900) * dt
-        } else if (falling) {
-            vy[i] += (525 + q * 3150) * dt
         } else {
-            val pull = 60 * min(1f, f.s / 1.4f)
+            val pull = if (burst) 300f else 60 * min(1f, f.s / 1.4f)
             vx[i] += (toX - x[i]) * pull * dt
             vy[i] += (toY - y[i]) * pull * dt
         }
@@ -160,20 +176,22 @@ internal class GrainsPainter(private val mark: GlimSignInMark) : SignInPainter {
             vx[i] += dx * push
             vy[i] += dy * push
         }
-        val damp = exp(-dt * if (f.away > 0f) 0.6f else 7f)
+        val damp = exp(-dt * if (f.away > 0f) 0.6f else if (burst) 30f else 7f)
         vx[i] *= damp
         vy[i] *= damp
         x[i] += vx[i] * dt
         y[i] += vy[i] * dt
-        if (falling && y[i] > f.h - 4) {
-            y[i] = f.h - 4
-            vy[i] = 0f
-        }
     }
+
+    /** [way] slowed down towards a wall that is [room] away, which it never passes. */
+    private fun shortOf(way: Float, room: Float) = if (way > 0) max(0f, room) * (1 - exp(-way / max(1f, room))) else way
 
     private companion object {
         /** The share of grains that never settle. */
         const val LOOSE = 0.075f
+
+        /** How long a refusal drives the grains apart, in seconds. */
+        const val BURST = 0.45f
         const val OPAQUE = 0xFF shl 24
     }
 }

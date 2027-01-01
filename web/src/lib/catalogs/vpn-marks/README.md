@@ -85,9 +85,8 @@ left out:
   logo of <https://www.hotspotshield.com/>.
 - `levpn.svg`: <https://cdn.le-vpn.com/icons/favicon.svg>, from
   <https://www.le-vpn.com/>, without the layer name on its root, which a wrong
-  encoding garbled. `levpn-hover.svg` is its ring and its shield in one
-  colour, the crest cut out of the shield, since the white discs between them
-  would swallow the shield on the lit tile.
+  encoding garbled. `levpn-hover.svg` is its disc in one colour, with
+  the shield cut out and the crest standing in it.
 - `obscura.svg`: <https://obscura.com/favicon.svg>, from <https://obscura.com/>,
   where Obscura VPN lives.
 - `privatevpn.svg`: the shield and cloud of

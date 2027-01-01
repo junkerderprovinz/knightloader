@@ -66,7 +66,9 @@ each as the brand draws it:
   2 is cut out of a box of its blue, and on the light ground the white
   letters take that slate.
 - `mydebrid.svg`: the M of MyDebrid's logo.
-- `rapidgator.svg`: Rapidgator's rg on its orange plate.
+- `rapidgator.svg`: Rapidgator's rg on its orange plate. `rapidgator-hover.svg`,
+  the lit tile's drawing, is the whole plate in one colour with the rg cut out
+  of it.
 - `zevera.svg`: Zevera's V in its ring, lit in its yellow, `#ffce32`, with the
   ring drawn a little heavier so it holds at a tile's size. The white spot in
   the notch of the V keeps its white on the lit tile.

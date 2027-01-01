@@ -91,11 +91,14 @@ class GlimSignInSceneView(context: Context) : View(context) {
 
     /** Sends a small wave through the picture, for a key or a press of the button. */
     fun strike() {
+        // A still picture is drawn again when its place changes and would show the wave for good.
+        if (frame.still) return
         frame.struck = 0f
         wake()
     }
 
     fun refuse() {
+        if (frame.still) return
         frame.bad = 0f
         wake()
     }
@@ -124,7 +127,7 @@ class GlimSignInSceneView(context: Context) : View(context) {
 
     private fun measurePlace() {
         if (width == 0 || height == 0 || formTop == 0f || painter == null) return invalidate()
-        val next = signInPlace(scene, width / density, height / density, formLeft, formTop)
+        val next = signInPlace(scene, width / density, height / density, formLeft, formTop, mark?.grow ?: 1f)
         goal = next
         if (frame.still || next.w != frame.w || next.h != frame.h) {
             frame.w = next.w

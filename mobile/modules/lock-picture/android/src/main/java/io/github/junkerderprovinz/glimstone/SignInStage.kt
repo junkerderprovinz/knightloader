@@ -71,8 +71,9 @@ internal fun signInWide(w: Float) = w >= WIDE
 /**
  * Where the picture stands on a page of [w] by [h]. [left] and [top] are the
  * corner of the app's name and what follows it, which the picture stays clear of.
+ * The particles draw the logo larger than its place by [grow].
  */
-internal fun signInPlace(scene: GlimSignInScene, w: Float, h: Float, left: Float, top: Float): SignInPlace {
+internal fun signInPlace(scene: GlimSignInScene, w: Float, h: Float, left: Float, top: Float, grow: Float = 1f): SignInPlace {
     val (high, wide, narrow) = when (scene) {
         GlimSignInScene.Paper -> Triple(0.58f, 0.34f, 0.67f)
         GlimSignInScene.Glass -> Triple(0.66f, 0.4f, 0.74f)
@@ -80,7 +81,8 @@ internal fun signInPlace(scene: GlimSignInScene, w: Float, h: Float, left: Float
     }
     if (signInWide(w)) return SignInPlace(w, h, false, w * 0.28f, h / 2, min(h * high, w * wide) / 2, min(w * 0.665f, left - w * 0.012f))
     val y = min(h * 0.27f, top / 2)
-    return SignInPlace(w, h, true, w / 2, y, min(w * narrow / 2, y * 0.9f), min(h * 0.625f, top - h * 0.05f))
+    val room = y * 0.9f / if (scene == GlimSignInScene.Grains) grow else 1f
+    return SignInPlace(w, h, true, w / 2, y, min(w * narrow / 2, room), min(h * 0.625f, top - h * 0.05f))
 }
 
 internal fun signInPainter(scene: GlimSignInScene, mark: GlimSignInMark): SignInPainter = when (scene) {
@@ -111,5 +113,8 @@ internal fun mix(a: Int, b: Int, t: Float): Int {
     fun part(from: Int, to: Int) = (from + (to - from) * t).roundToInt()
     return Color.rgb(part(Color.red(a), Color.red(b)), part(Color.green(a), Color.green(b)), part(Color.blue(a), Color.blue(b)))
 }
+
+/** What the particles and the plain card's logo turn on a refusal. */
+internal val REFUSED = Color.rgb(226, 44, 46)
 
 internal fun Int.fade(alpha: Float): Int = (this and 0xFFFFFF) or ((unit(alpha) * 255).roundToInt() shl 24)

@@ -35,7 +35,7 @@ fun glimSignInSketch(scene: GlimSignInScene, mark: GlimSignInMark, page: GlimSig
         canvas.drawBitmap(logo, null, RectF(160 - side / 2, 150 - side / 2, 160 + side / 2, 150 + side / 2), Paint(Paint.FILTER_BITMAP_FLAG))
     } else {
         top = 300f
-        val place = signInPlace(scene, SKETCH_W, SKETCH_H, 24f, top)
+        val place = signInPlace(scene, SKETCH_W, SKETCH_H, 24f, top, mark.grow)
         val frame = SignInFrame().apply {
             w = place.w
             h = place.h
