@@ -72,7 +72,7 @@ Passwörter, die du oft brauchst, kommen unter **Archiv-Passwörter**, eines pro
 
 Willst du Platz sparen, stell **Das Archiv selbst** auf Löschen. Ist ein Archiv fehlerfrei entpackt, verschwinden alle seine Teile. Klappt das Entpacken nicht, bleibt es liegen, und du musst es nicht noch einmal laden.
 
-Ist die Platte voll, entpackt KnightLoader das Archiv von selbst, sobald genug Platz da ist. Gebraucht wird die Größe des Archivs zusätzlich zur eingestellten Reserve und mindestens 1 GB mehr, als beim letzten Versuch frei war.
+Scheitert das Entpacken, weil die Platte voll ist, versucht KnightLoader es von selbst noch einmal, sobald genug Platz da ist. Zusätzlich zum Platz, den die Einstellungen frei halten, muss so viel frei sein, wie das Archiv groß ist. Außerdem muss es mindestens 1 GB mehr sein als beim letzten Versuch.
 
 Manche Linklisten kürzen lange Titel, und jeder Teil eines Archivs kommt als `Titel.rar` an. Steht die Nummer noch im Link, setzt KnightLoader sie wieder ein: `Titel.part1.rar`, `Titel.part2.rar`.
 

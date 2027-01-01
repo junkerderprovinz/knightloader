@@ -70,11 +70,11 @@ To send one archive or a whole package, which is a group of files that belong to
 
 Put passwords you need often under **Archive passwords**, one per line. For a single batch, enter one under **Options** when you add the links. If an archive says **Needs a password**, right-click it and choose **Archive password**. Then choose **Archive > Unpack now**.
 
-To save space, set **The archive itself** to delete. Every part of an archive then goes once it has unpacked without an error. An archive that failed stays, so it does not have to be downloaded again.
+To save space, **The archive itself** can delete an archive after unpacking. All its parts are deleted then, but only if it unpacked without an error. An archive that failed stays, so you do not have to download it again.
 
-If the disk is full, the archive unpacks by itself as soon as there is room: the size of the archive on top of the space the settings keep free, and at least 1 GB more than the last try had.
+An archive that failed because the disk was full unpacks by itself once there is room. Besides the space that the settings keep free, as much has to be free as the archive is large. It also has to be at least 1 GB more than at the last try.
 
-Some link lists cut long titles, and every part of a set arrives as `Title.rar`. If the link still names the part, KnightLoader puts the number back: `Title.part1.rar`, `Title.part2.rar`.
+Some link lists cut long titles, and every part of a set arrives as `Title.rar`. If the file name in the link still has the number, KnightLoader adds it: `Title.part1.rar`, `Title.part2.rar`.
 
 ## Check files for damage {#checksums}
 
