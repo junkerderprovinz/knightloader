@@ -714,3 +714,29 @@ func TestTheProbeNamesTheChromiumOfTheImage(t *testing.T) {
 		t.Errorf("chromium = %+v, want 159.0.8154.58 from the environment", got)
 	}
 }
+
+func TestATrustedFetchedCopyIsTakenUnrunUntilItsFileChanges(t *testing.T) {
+	isolate(t)
+	dir := t.TempDir()
+	t.Setenv("KL_YTDLP", "/somewhere/yt-dlp")
+	t.Setenv(fakeEnv, "fail")
+	fakeYtdlp(t, BinaryPath(dir))
+	if err := saveRecord(dir, ManagedRecord{Tag: "2026.08.11"}); err != nil {
+		t.Fatal(err)
+	}
+	id, _ := Identify(BinaryPath(dir))
+	SaveAnswer(dir, id)
+	if _, source, _ := ResolveYtdlpTrusting(dir, LastAnswer(dir)); source != SourceManaged {
+		t.Errorf("an unchanged trusted copy resolved to %q", source)
+	}
+	if _, source, _ := ResolveYtdlp(dir); source != SourceEnv {
+		t.Errorf("without trust a copy that does not start resolved to %q", source)
+	}
+	later := time.Now().Add(time.Hour)
+	if err := os.Chtimes(BinaryPath(dir), later, later); err != nil {
+		t.Fatal(err)
+	}
+	if _, source, _ := ResolveYtdlpTrusting(dir, LastAnswer(dir)); source != SourceEnv {
+		t.Errorf("a trusted copy whose file changed resolved to %q", source)
+	}
+}

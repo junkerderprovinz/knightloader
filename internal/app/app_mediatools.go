@@ -67,6 +67,22 @@ func (a *App) YtdlpLatest(ctx context.Context) mediatools.Latest {
 	return a.latestYtdlp(ctx, a.MediaTools().Ytdlp.Version)
 }
 
+// recheckYtdlp runs the yt-dlp a start took without running it, and rewires the
+// backends when it no longer starts: a program can stop working without its
+// file changing. One the start did not choose is never run.
+func (a *App) recheckYtdlp(trusted mediatools.Binary) {
+	if !a.ytdlpRuns.Uses(trusted) {
+		return
+	}
+	err := mediatools.Recheck(a.ctx, trusted)
+	if err == nil || a.ctx.Err() != nil || !a.ytdlpRuns.Distrust(trusted) {
+		return
+	}
+	log.Printf("yt-dlp: %s answered last time and no longer does: %v", trusted.Path, err)
+	a.mediaToolsProber().Invalidate()
+	a.rewireBackends()
+}
+
 // UpdateYtdlp fetches, verifies, smoke-tests and installs the newest yt-dlp,
 // then puts it in force without a restart.
 func (a *App) UpdateYtdlp(ctx context.Context) (mediatools.ManagedRecord, error) {

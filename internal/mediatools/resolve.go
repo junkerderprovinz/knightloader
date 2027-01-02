@@ -101,6 +101,12 @@ const probeTimeout = 10 * time.Second
 // otherwise. It is never a reason to refuse: this function always returns
 // something to run, even if that something is the bare word "yt-dlp".
 func ResolveYtdlp(dataDir string) (path string, source Source, detail string) {
+	return ResolveYtdlpTrusting(dataDir, Binary{})
+}
+
+// ResolveYtdlpTrusting is ResolveYtdlp for a start, which takes the managed
+// copy without running it while it is still the file trusted names.
+func ResolveYtdlpTrusting(dataDir string, trusted Binary) (path string, source Source, detail string) {
 	if dataDir != "" && !SystemOnly() {
 		managed := BinaryPath(dataDir)
 		rec, err := LoadRecord(dataDir)
@@ -113,6 +119,8 @@ func ResolveYtdlp(dataDir string) (path string, source Source, detail string) {
 		default:
 			if _, statErr := os.Stat(managed); statErr != nil {
 				detail = fmt.Sprintf("a fetched copy is recorded at %s and the file is not there", managed)
+			} else if id, ok := Identify(managed); ok && id == trusted {
+				return managed, SourceManaged, ""
 			} else if runErr := runsAtAll(managed); runErr != nil {
 				detail = fmt.Sprintf("the fetched copy at %s does not start: %v", managed, runErr)
 			} else {
