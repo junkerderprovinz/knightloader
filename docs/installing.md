@@ -159,7 +159,7 @@ Take it from the [latest release](https://github.com/junkerderprovinz/knightload
 | Download | What it does |
 |---|---|
 | Installer | installs for everyone on the computer, asks for an administrator once and updates itself after that |
-| Zip | a portable copy that runs from any folder and updates itself there |
+| Portable | a single file that runs from any folder and updates itself there |
 
 Settings and accounts are in `%APPDATA%\KnightLoader`. They stay when you uninstall KnightLoader, and so do your downloads.
 
@@ -232,7 +232,7 @@ pacman installs yt-dlp, FFmpeg, Deno and UnRAR with it and keeps them current. F
 | Installation | How it updates |
 |---|---|
 | Container | [you pull the new image](#updating-the-container) |
-| Windows, macOS, Linux installer, zip, AppImage | by itself, once a day |
+| Windows, macOS, Linux installer, portable version, zip, AppImage | by itself, once a day |
 | Flatpak | `flatpak update` |
 | Arch package | you build the newer one |
 | Android app | F-Droid |

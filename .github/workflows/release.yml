@@ -423,6 +423,10 @@ jobs:
               cp "$f" "dist/$name"
             done
           done
+          for slug in windows-amd64 windows-arm64; do
+            unzip -p "dist/knightloader-${slug}.zip" KnightLoader.exe > "dist/knightloader-${slug}-portable.exe"
+            cp "dist/knightloader-${slug}-portable.exe" "dist/knightloader-${v}-${slug}-portable.exe"
+          done
           for f in bundles/knightloader-*-appimage/knightloader-*.AppImage; do
             name="${f##*/}"
             cp "$f" "dist/${name/knightloader-/knightloader-${v}-}"

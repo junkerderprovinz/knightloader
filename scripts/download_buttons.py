@@ -15,6 +15,8 @@ CHROME_WEB_STORE = "https://chromewebstore.google.com/detail/knightloader/elofnn
 BUTTONS = {
     "windows": RELEASE + "knightloader-windows-amd64-installer.exe",
     "windows-arm": RELEASE + "knightloader-windows-arm64-installer.exe",
+    "windows-portable": RELEASE + "knightloader-windows-amd64-portable.exe",
+    "windows-portable-arm": RELEASE + "knightloader-windows-arm64-portable.exe",
     "macos": RELEASE + "knightloader-macos-universal.zip",
     "linux": RELEASE + "knightloader-linux-amd64-installer",
     "linux-arm": RELEASE + "knightloader-linux-arm64-installer",

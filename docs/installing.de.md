@@ -159,7 +159,7 @@ Du findest sie in der [neuesten Version](https://github.com/junkerderprovinz/kni
 | Download | Was er macht |
 |---|---|
 | Installer | installiert für alle am Rechner, fragt einmal nach einem Administrator und aktualisiert sich danach selbst |
-| Zip | eine portable Kopie, die aus jedem Ordner läuft und sich dort selbst aktualisiert |
+| Portable | eine einzige Datei, die aus jedem Ordner läuft und sich dort selbst aktualisiert |
 
 Einstellungen und Konten liegen in `%APPDATA%\KnightLoader`. Wenn du KnightLoader deinstallierst, bleiben sie erhalten, deine Downloads ebenso.
 
@@ -232,7 +232,7 @@ pacman installiert yt-dlp, FFmpeg, Deno und UnRAR mit und hält sie aktuell. Fü
 | Installation | So kommt das Update |
 |---|---|
 | Container | [du holst das neue Image](#updating-the-container) |
-| Windows, macOS, Linux-Installer, Zip, AppImage | von selbst, einmal am Tag |
+| Windows, macOS, Linux-Installer, portable Version, Zip, AppImage | von selbst, einmal am Tag |
 | Flatpak | `flatpak update` |
 | Arch-Paket | du baust das neuere |
 | Android-App | F-Droid |
