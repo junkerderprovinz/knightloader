@@ -7,6 +7,7 @@ package app
 
 import (
 	"context"
+	"errors"
 	"testing"
 	"time"
 
@@ -127,5 +128,124 @@ func TestAccountHealthStripNeverBlocksOnLiveCall(t *testing.T) {
 	case <-reached:
 		t.Fatal("the live fetcher was invoked on the read path; AccountStates must only read the cache")
 	default:
+	}
+}
+
+// checkedApp holds one account whose service answers the check and the reading
+// with what the test sets.
+func checkedApp(t *testing.T, service string) (a *App, check *error, read func(AccountHealth, bool, error)) {
+	t.Helper()
+	a = newAccountsTestApp(t)
+	if err := a.Accounts.SetCredential(service, "", accounts.Credential{APIKey: "k"}); err != nil {
+		t.Fatal(err)
+	}
+	var refused error
+	var health AccountHealth
+	var reads bool
+	var failed error
+	origProbe, origFetch := probeCredential, accountInfoFetcher
+	probeCredential = func(context.Context, string, accounts.Credential) (bool, int, error) {
+		if refused != nil {
+			return false, 0, refused
+		}
+		return true, 7, nil
+	}
+	accountInfoFetcher = func(context.Context, string, accounts.Credential) (AccountHealth, bool, error) {
+		return health, reads, failed
+	}
+	t.Cleanup(func() { probeCredential, accountInfoFetcher = origProbe, origFetch })
+	return a, &refused, func(h AccountHealth, ok bool, err error) { health, reads, failed = h, ok, err }
+}
+
+func onlyRow(t *testing.T, a *App) AccountState {
+	t.Helper()
+	rows := a.AccountStates()
+	if len(rows) != 1 {
+		t.Fatalf("AccountStates() = %+v, want one row", rows)
+	}
+	return rows[0]
+}
+
+func TestAPassedCheckStaysOnTheAccountsPage(t *testing.T) {
+	a, _, _ := checkedApp(t, "offcloud")
+
+	a.TestAccount("offcloud", "")
+
+	if row := onlyRow(t, a); !row.OK || row.Detail == "" || row.Hosts != 7 {
+		t.Errorf("the next read of the page shows %+v, want the check that passed", row)
+	}
+}
+
+func TestACheckByHandReadsThePlanAgain(t *testing.T) {
+	a, _, read := checkedApp(t, "realdebrid")
+	read(AccountHealth{Tier: "premium", Traffic: TrafficState{Unlimited: true}}, true, nil)
+
+	if st := a.TestAccount("realdebrid", ""); st.Tier != "premium" || st.TrafficLeft != "∞" {
+		t.Errorf("the check answered tier %q and traffic %q, want the fresh reading", st.Tier, st.TrafficLeft)
+	}
+	if row := onlyRow(t, a); row.Tier != "premium" || !row.OK {
+		t.Errorf("the next read of the page shows %+v, want the fresh reading", row)
+	}
+}
+
+func TestAFailedCheckStaysUntilTheServiceAnswersAgain(t *testing.T) {
+	a, refused, read := checkedApp(t, "realdebrid")
+	read(AccountHealth{Tier: "premium"}, true, nil)
+	a.refreshAccountHealth()
+	*refused = errors.New("realdebrid: 401 Unauthorized")
+
+	if st := a.TestAccount("realdebrid", ""); st.OK || st.Detail != (*refused).Error() {
+		t.Errorf("the check answered OK %t and %q, want the refusal", st.OK, st.Detail)
+	}
+	if row := onlyRow(t, a); row.OK || row.Detail != (*refused).Error() {
+		t.Errorf("the next read of the page shows OK %t and %q, want the refusal", row.OK, row.Detail)
+	}
+
+	a.refreshAccountHealth()
+
+	if row := onlyRow(t, a); !row.OK {
+		t.Errorf("the row still shows %q after a reading that worked", row.Detail)
+	}
+}
+
+func TestTheSweepChecksAServiceWithoutAReading(t *testing.T) {
+	for _, service := range []string{"offcloud", "2captcha"} {
+		a, _, _ := checkedApp(t, service)
+
+		a.refreshAccountHealth()
+
+		if row := onlyRow(t, a); !row.OK || row.Detail == "" {
+			t.Errorf("%s: the row shows %+v after the sweep, want it checked", service, row)
+		}
+	}
+}
+
+func TestTheSweepReportsARefusedKeyButNotAnUnreachableService(t *testing.T) {
+	a, _, read := checkedApp(t, "realdebrid")
+
+	read(AccountHealth{}, true, errors.New("dial tcp: connection refused"))
+	a.refreshAccountHealth()
+	if row := onlyRow(t, a); row.Detail != "" {
+		t.Errorf("an unreachable service left %q on the row", row.Detail)
+	}
+
+	read(AccountHealth{}, true, errors.New("realdebrid: 401 Unauthorized"))
+	a.refreshAccountHealth()
+	if row := onlyRow(t, a); row.OK || row.Detail == "" {
+		t.Errorf("the row shows %+v, want the refused key", row)
+	}
+}
+
+func TestANewCredentialForgetsTheOldCheck(t *testing.T) {
+	a, _, read := checkedApp(t, "2captcha")
+	read(AccountHealth{Tier: "premium"}, true, nil)
+	a.TestAccount("2captcha", "")
+
+	if err := a.SetAccountCredential("2captcha", "", accounts.Credential{APIKey: "other"}); err != nil {
+		t.Fatal(err)
+	}
+
+	if row := onlyRow(t, a); row.Tier != tierUnknown || row.Detail != "" {
+		t.Errorf("the row shows %+v, want nothing of the old key", row)
 	}
 }

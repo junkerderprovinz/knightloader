@@ -161,6 +161,7 @@ func main() {
 	// A site signed in to in a browser here is signed in to in the app.
 	a.StartBrowserSessions()
 	a.StartXFSLogins()
+	a.StartAccountHealthNow()
 	a.StartOfflineHosterCheck()
 	// The qBittorrent that carries the torrents, fetched by the first start too.
 	if os.Getenv("KL_QBITTORRENT") != "0" {

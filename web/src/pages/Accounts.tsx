@@ -852,6 +852,8 @@ function CredentialDialog({
         }
       }
       await saveAccountCredential(picked.id, account, credential());
+      // The row then opens with its plan instead of waiting for the next check.
+      if (!force) await testAccount(picked.id, account).catch(() => undefined);
       toast(t('accounts.saved'), 'ok');
       await onSaved();
       onClose();

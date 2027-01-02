@@ -1128,8 +1128,55 @@ var (
 type accountHealthState struct {
 	startOnce sync.Once
 
-	mu   sync.RWMutex
-	rows map[string]AccountHealth // keyed by metaKey(service, account)
+	mu sync.RWMutex
+	// Both are keyed by metaKey(service, account).
+	rows   map[string]AccountHealth
+	checks map[string]accountCheck
+}
+
+// accountCheck is how the last check of an account's credential came out.
+type accountCheck struct {
+	ok     bool
+	hosts  int
+	detail string
+}
+
+func (st *accountHealthState) remember(key string, c accountCheck) {
+	st.mu.Lock()
+	defer st.mu.Unlock()
+	st.checks[key] = c
+}
+
+// checkOnce checks the credential of a service that gives no reading.
+func (st *accountHealthState) checkOnce(ctx context.Context, key, service string, cred accounts.Credential) {
+	ok, hosts, err := probeCredential(ctx, service, cred)
+	if err != nil {
+		st.rememberRefusal(key, err)
+		return
+	}
+	st.remember(key, accountCheck{ok: ok, hosts: hosts, detail: credentialAccepted})
+}
+
+// rememberRefusal keeps err when the service turned the key down. Any other
+// failure says nothing about the account.
+func (st *accountHealthState) rememberRefusal(key string, err error) {
+	if classify(failure{err: err, text: err.Error()}) == core.ReasonAuth {
+		st.remember(key, accountCheck{detail: err.Error()})
+	}
+}
+
+func (st *accountHealthState) lastCheck(key string) (accountCheck, bool) {
+	st.mu.RLock()
+	defer st.mu.RUnlock()
+	c, ok := st.checks[key]
+	return c, ok
+}
+
+func (st *accountHealthState) forget(key string) {
+	st.mu.Lock()
+	defer st.mu.Unlock()
+	delete(st.rows, key)
+	delete(st.checks, key)
 }
 
 // healthState returns this App's health cache, creating it and starting its
@@ -1138,13 +1185,16 @@ func (a *App) healthState() *accountHealthState {
 	accountHealthMu.Lock()
 	st, ok := accountHealthByApp[a]
 	if !ok {
-		st = &accountHealthState{rows: map[string]AccountHealth{}}
+		st = &accountHealthState{rows: map[string]AccountHealth{}, checks: map[string]accountCheck{}}
 		accountHealthByApp[a] = st
 	}
 	accountHealthMu.Unlock()
 	st.startOnce.Do(func() { a.spawn(a.accountHealthLoop) })
 	return st
 }
+
+// credentialAccepted is the Detail of a row whose check passed.
+const credentialAccepted = "credential accepted"
 
 // tierUnknown is the tier of an account nothing has read yet, as opposed to a
 // plan name a provider chose.
@@ -1170,11 +1220,17 @@ func (a *App) fillHealth(st *AccountState) {
 	st.Traffic = h.Traffic
 	st.Expiry = h.Expiry
 	st.TrafficLeft = fmtTrafficLeft(h.Traffic)
+	if st.Detail != "" {
+		return
+	}
+	if c, ok := a.healthState().lastCheck(st.ID); ok {
+		st.OK, st.Hosts, st.Detail = c.ok, c.hosts, c.detail
+		return
+	}
 	// A successful reading is a check too, so the row should not say "not
-	// checked" beside its numbers. An existing Detail, such as an error from
-	// TestAccount's live check, is kept.
-	if h.Tier != "" && h.Tier != tierUnknown && st.Detail == "" {
-		st.OK, st.Detail = true, "credential accepted"
+	// checked" beside its numbers.
+	if h.Tier != "" && h.Tier != tierUnknown {
+		st.OK, st.Detail = true, credentialAccepted
 	}
 }
 
@@ -1252,8 +1308,9 @@ func (a *App) refreshAccountHealth() {
 }
 
 // refreshOneAccountHealth reads one account's tier, traffic and expiry into
-// the cache. It is the only writer of accountHealthState.rows. Disabled or
-// unconfigured accounts are skipped, but their last reading is kept.
+// the cache, or checks the credential once where the service offers no such
+// reading. Disabled or unconfigured accounts are skipped, but their last
+// reading is kept.
 func (a *App) refreshOneAccountHealth(st *accountHealthState, svc accounts.Service, account string) {
 	if !a.accountEnabled(svc.ID, account) {
 		return
@@ -1264,19 +1321,26 @@ func (a *App) refreshOneAccountHealth(st *accountHealthState, svc accounts.Servi
 	}
 	ctx, cancel := context.WithTimeout(a.ctx, accountHealthTimeout)
 	defer cancel()
+	key := metaKey(svc.ID, account)
 	health, ok, err := accountInfoFetcher(ctx, svc.ID, cred)
 	if !ok {
-		return // the service offers no health reading
+		if c, _ := st.lastCheck(key); !c.ok {
+			st.checkOnce(ctx, key, svc.ID, cred)
+		}
+		return
 	}
 	if err != nil {
-		// The last good reading stays; one failed request says nothing about
-		// the account.
+		// The last good reading stays.
 		log.Printf("%s account health unavailable (%v); keeping the last reading", svc.Label, err)
+		st.rememberRefusal(key, err)
 		return
 	}
 	st.mu.Lock()
-	prev, had := st.rows[metaKey(svc.ID, account)]
-	st.rows[metaKey(svc.ID, account)] = health
+	prev, had := st.rows[key]
+	st.rows[key] = health
+	if c := st.checks[key]; !c.ok {
+		delete(st.checks, key)
+	}
 	st.mu.Unlock()
 	// Both readings, so the trigger fires on the crossing rather than on the
 	// state (see fireAccountExpiry). Outside st.mu, since subscribers run on
@@ -1472,6 +1536,7 @@ func (a *App) SetAccountCredential(service, account string, cred accounts.Creden
 	}
 	// A new credential starts without the old one's health verdict.
 	a.acctHealthTracker().Reset(service, account)
+	a.healthState().forget(metaKey(service, account))
 	a.rewireBackends()
 	return nil
 }
@@ -1544,12 +1609,12 @@ func (a *App) VerifyCredential(service string, cred accounts.Credential) (ok boo
 	if err != nil {
 		return false, 0, err.Error()
 	}
-	return true, hosts, "credential accepted"
+	return true, hosts, credentialAccepted
 }
 
 // TestAccount rechecks a stored account against its service: the per-row
-// Refresh. It changes no routing and does not touch the ticker's cache, but
-// feeds the result into the account health tracker.
+// Refresh. It changes no routing. The result goes into the account health
+// tracker and the cache every later row is filled from.
 func (a *App) TestAccount(service, account string) AccountState {
 	svc, known := accounts.Lookup(service)
 	st := AccountState{
@@ -1583,7 +1648,8 @@ func (a *App) TestAccount(service, account string) AccountState {
 		return st
 	}
 	if err != nil {
-		st.Detail = err.Error()
+		st.OK, st.Hosts, st.Detail = false, 0, err.Error()
+		a.healthState().remember(st.ID, accountCheck{detail: st.Detail})
 		a.reportAccountFailure(service, account, classify(failure{err: err, text: err.Error()}), err.Error())
 		return st
 	}
@@ -1594,7 +1660,10 @@ func (a *App) TestAccount(service, account string) AccountState {
 	a.liftSiteBenchesLocked(service)
 	a.dispatchLocked()
 	a.mu.Unlock()
-	st.OK, st.Hosts, st.Detail = ok, hosts, "credential accepted"
+	st.OK, st.Hosts, st.Detail = ok, hosts, credentialAccepted
+	a.healthState().remember(st.ID, accountCheck{ok: ok, hosts: hosts, detail: st.Detail})
+	a.refreshOneAccountHealth(a.healthState(), svc, account)
+	a.fillHealth(&st)
 	st.Paused = a.accountPauses(service, account)
 	return st
 }

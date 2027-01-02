@@ -575,6 +575,7 @@ func (a *App) ApplyJDImport(token string, ids []string, check JDSettingsCheck) (
 			continue
 		}
 		a.acctHealthTracker().Reset(acc.service, acc.account)
+		a.healthState().forget(metaKey(acc.service, acc.account))
 		if !acc.enabled {
 			a.setAccountEnabledQuiet(acc.service, acc.account, false)
 		}

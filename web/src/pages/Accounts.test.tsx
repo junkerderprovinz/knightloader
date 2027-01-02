@@ -889,6 +889,36 @@ describe('every connected service as a connection row', () => {
     expect(row('Real-Debrid').querySelector('.glim-connection-foot > [role="status"]')?.textContent).toBe('The key was refused (401)');
   });
 
+  it('checks a key again once it is saved, so the row opens with its plan', async () => {
+    const asked: string[] = [];
+    let saved = account({ ok: false, detail: '', tier: 'unknown' });
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (url: string, init?: RequestInit) => {
+        if (init?.method === 'POST') asked.push(url);
+        if (url === '/api/accounts/verify') return reply({ ok: true, hosts: 3, detail: '' });
+        if (url === '/api/accounts/test') return reply((saved = account({})));
+        if (url === '/api/accounts' && init?.method !== 'POST') return reply([saved]);
+        if (url in answers) return reply(answers[url]);
+        if (url === '/api/settings') return reply({ premiumOnly: false });
+        if (url === '/api/features') return reply({ modules: [], pages: [] });
+        return reply([]);
+      }),
+    );
+    await act(async () => root.render(page));
+    expect(row('Real-Debrid').querySelector('.glim-connection-badges')?.textContent).toBe('Not checked');
+    const edit = [...row('Real-Debrid').querySelectorAll('button')].find((b) => b.textContent === 'Edit')!;
+    await act(async () => edit.click());
+    const key = document.querySelector<HTMLInputElement>('[role="dialog"] input[type="password"]')!;
+    await act(async () => {
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(key, 'new-key');
+      key.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    await act(async () => button('Save').click());
+    expect(asked).toEqual(['/api/accounts/verify', '/api/accounts', '/api/accounts/test']);
+    expect(row('Real-Debrid').querySelector('.glim-connection-badges')?.textContent).toBe('Connected');
+  });
+
   it('keeps an account from the environment and says where it is set', async () => {
     answers['/api/accounts'] = [account({ id: 'premiumize', service: 'premiumize', fromEnv: true, envVar: 'KL_PREMIUMIZE' })];
     await act(async () => root.render(page));
