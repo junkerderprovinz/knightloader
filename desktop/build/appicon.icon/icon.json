@@ -1,0 +1,67 @@
+{
+  "fill": {
+    "solid": "extended-srgb:0.08627,0.08627,0.08627,1.00000"
+  },
+  "groups": [
+    {
+      "layers": [
+        {
+          "image-name": "hilt.svg",
+          "name": "hilt"
+        },
+        {
+          "image-name": "blade.svg",
+          "name": "blade"
+        }
+      ],
+      "shadow": {
+        "kind": "neutral",
+        "opacity": 0.6
+      },
+      "specular": true,
+      "translucency": {
+        "enabled": false,
+        "value": 0
+      }
+    },
+    {
+      "layers": [
+        {
+          "image-name": "rim.svg",
+          "name": "rim"
+        }
+      ],
+      "shadow": {
+        "kind": "neutral",
+        "opacity": 0.5
+      },
+      "specular": true,
+      "translucency": {
+        "enabled": false,
+        "value": 0
+      }
+    },
+    {
+      "layers": [
+        {
+          "image-name": "field.svg",
+          "name": "field"
+        }
+      ],
+      "shadow": {
+        "kind": "neutral",
+        "opacity": 0.3
+      },
+      "specular": true,
+      "translucency": {
+        "enabled": true,
+        "value": 0.4
+      }
+    }
+  ],
+  "supported-platforms": {
+    "squares": [
+      "macOS"
+    ]
+  }
+}

@@ -75,7 +75,7 @@ func main() {
 	wails := application.New(application.Options{
 		Name:        "KnightLoader",
 		Description: "Self-hosted, cross-platform download manager",
-		Icon:        appIcon,
+		Icon:        appIconForPlatform(),
 		// The API is the whole asset server, the interface included, so the
 		// window opens no port of its own.
 		Assets: application.AssetOptions{Handler: assets, Middleware: ownPageOnly},

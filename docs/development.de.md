@@ -37,6 +37,8 @@ Das Ergebnis liegt in `desktop/build/bin`. Mit `--installer` kommt in `desktop/b
 
 Linux braucht `libgtk-3-dev` und `libwebkit2gtk-4.1-dev`, und das CLI installierst du dort mit `go install -tags gtk3 ...`. Ohne das Tag sucht es GTK 4, und die Fehlermeldung nennt ein fehlendes Paket.
 
+macOS braucht Xcode 26 oder neuer, das das Symbol der App kompiliert. Die Command Line Tools allein reichen nicht.
+
 Jedes Release-Tag baut `windows/amd64`, `windows/arm64`, `darwin/universal`, `linux/amd64` und `linux/arm64` und hängt sie an das Release an.
 
 ### Das Container-Image {#image}
