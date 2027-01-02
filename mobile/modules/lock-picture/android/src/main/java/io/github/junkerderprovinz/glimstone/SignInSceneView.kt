@@ -121,7 +121,6 @@ class GlimSignInSceneView(context: Context) : View(context) {
 
     private fun wake() {
         quiet = 0f
-        last = SystemClock.uptimeMillis()
         postInvalidateOnAnimation()
     }
 
