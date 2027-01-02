@@ -83,7 +83,11 @@ import (
 // There is one slot per account (resolver.SlotID), all accounts of a service
 // at the same priority in routedAccounts' order, so the fallback chain tries a
 // second key of a service before moving on to the next service.
-func (a *App) rewireBackends() {
+func (a *App) rewireBackends() { a.rewireTrusting(mediatools.Binary{}) }
+
+// rewireTrusting is rewireBackends for a start, which takes the yt-dlp that
+// answered last time without waiting for it to answer again (recheckYtdlp).
+func (a *App) rewireTrusting(trusted mediatools.Binary) {
 	// One pass at a time, so a slow pass that read the accounts earlier cannot
 	// publish its older view over a later one.
 	a.rewireMu.Lock()
@@ -122,7 +126,7 @@ func (a *App) rewireBackends() {
 
 	// Whether yt-dlp runs is known before the debrid services are wired, since
 	// it decides which of their hosts they claim.
-	ytbin, ytsource, ytdetail := mediatools.ResolveYtdlp(a.DataDir)
+	ytbin, ytsource, ytdetail := mediatools.ResolveYtdlpTrusting(a.DataDir, trusted)
 	yb := a.ytdlpBackend(ytbin)
 	// yt-dlp finds an ffmpeg on PATH by itself and has to be told about the
 	// one fetched into the data folder.
@@ -136,7 +140,15 @@ func (a *App) rewireBackends() {
 	}
 	yb.SetFFmpeg(ffmpegAt, ffprobeAt)
 	yb.SetDeno(mediatools.DenoForYtdlp(a.DataDir))
+	if yb.Uses(trusted) {
+		yb.Trust(trusted)
+	}
 	ytdlpRunning := yb.Available()
+	var answered mediatools.Binary
+	if ytdlpRunning {
+		answered = yb.Answered()
+	}
+	mediatools.SaveAnswer(a.DataDir, answered)
 	// Streaming sites a debrid service also lists stay with yt-dlp while it
 	// runs, as for TorBox: a debrid unlock gives a YouTube link no variant rows
 	// and no title.

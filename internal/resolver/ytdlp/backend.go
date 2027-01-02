@@ -29,6 +29,7 @@ import (
 	"github.com/junkerderprovinz/knightloader/internal/filemode"
 	"github.com/junkerderprovinz/knightloader/internal/fsretry"
 	"github.com/junkerderprovinz/knightloader/internal/httpx"
+	"github.com/junkerderprovinz/knightloader/internal/mediatools"
 	"github.com/junkerderprovinz/knightloader/internal/nowindow"
 	"github.com/junkerderprovinz/knightloader/internal/realpath"
 	"github.com/junkerderprovinz/knightloader/internal/workdir"
@@ -117,30 +118,8 @@ type Backend struct {
 	// answered is the binary that last answered --version, so Available
 	// spawns it again only once the file changes. checking is set while a
 	// slow check runs in the background.
-	answered binaryID
+	answered mediatools.Binary
 	checking bool
-}
-
-// binaryID tells one yt-dlp file from another, and from the same file after
-// an update replaced it.
-type binaryID struct {
-	path string
-	size int64
-	mod  time.Time
-}
-
-// identify finds the file bin names, looking it up on PATH when it is a bare
-// name. ok is false when there is no such file.
-func identify(bin string) (binaryID, bool) {
-	path, err := exec.LookPath(bin)
-	if err != nil {
-		return binaryID{}, false
-	}
-	fi, err := os.Stat(path)
-	if err != nil {
-		return binaryID{}, false
-	}
-	return binaryID{path: path, size: fi.Size(), mod: fi.ModTime()}, true
 }
 
 // taskParts is what a task's runs wrote and the folder they wrote it in, the
@@ -263,7 +242,7 @@ func (b *Backend) ffprobeBinary() string {
 // Available reports whether the yt-dlp binary runs.
 func (b *Backend) Available() bool {
 	bin := b.binary()
-	id, known := identify(bin)
+	id, known := mediatools.Identify(bin)
 	b.mu.Lock()
 	if known && b.answered == id {
 		b.mu.Unlock()
@@ -289,7 +268,7 @@ func (b *Backend) Available() bool {
 
 // checkSlowly gives a yt-dlp that ran out of the quick check's time a longer
 // one in the background. Once it answers, the next Available takes it.
-func (b *Backend) checkSlowly(bin string, id binaryID) {
+func (b *Backend) checkSlowly(bin string, id mediatools.Binary) {
 	b.mu.Lock()
 	b.checking = true
 	b.mu.Unlock()
@@ -307,13 +286,45 @@ func (b *Backend) checkSlowly(bin string, id binaryID) {
 	}()
 }
 
-func (b *Backend) remember(id binaryID, known bool) {
+func (b *Backend) remember(id mediatools.Binary, known bool) {
 	if !known {
 		return
 	}
 	b.mu.Lock()
 	b.answered = id
 	b.mu.Unlock()
+}
+
+// Trust has Available take id without running it, until its file changes.
+func (b *Backend) Trust(id mediatools.Binary) {
+	b.mu.Lock()
+	b.answered = id
+	b.mu.Unlock()
+}
+
+// Distrust has the next Available run id again. It reports false, and changes
+// nothing, when another yt-dlp has answered since.
+func (b *Backend) Distrust(id mediatools.Binary) bool {
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	if b.answered != id {
+		return false
+	}
+	b.answered = mediatools.Binary{}
+	return true
+}
+
+// Answered is the yt-dlp Available last took.
+func (b *Backend) Answered() mediatools.Binary {
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	return b.answered
+}
+
+// Uses reports whether id is the file the next run starts.
+func (b *Backend) Uses(id mediatools.Binary) bool {
+	now, ok := mediatools.Identify(b.binary())
+	return ok && now == id
 }
 
 func (b *Backend) Download(taskID, url string, _ map[string]string, _ int) {

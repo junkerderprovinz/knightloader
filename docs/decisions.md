@@ -231,6 +231,11 @@ switch says. When each component was last asked after is kept in
 `tools/checks.json` in the data folder, so a restart does not ask again before
 one is due.
 
+The yt-dlp that last answered is kept in `tools/ytdlp-answer.json` with its size
+and modification time. A start takes an unchanged one without waiting for it,
+since the macOS build needs seconds to answer, and checks it in the background.
+If it no longer starts, the app switches to another copy.
+
 **Not built:** a switch per component, and a switch that only checks. One
 switch is what somebody looking for "keep this current" expects to find, and a
 check that downloads nothing changes nothing either. An automatic run also
