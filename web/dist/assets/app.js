@@ -1847,7 +1847,7 @@ JDownloader got the boot. I opened the castle gate, gave it a hearty kick in the
 - **A bug report from the phone app could be an empty file** if you attached it before it was finished. It has the phone's details from the start ([#423](https://github.com/junkerderprovinz/knightloader/issues/423)).
 - **The bug report form sent you to the wrong place for the version.** It names the page that shows it ([#411](https://github.com/junkerderprovinz/knightloader/issues/411)).
 - **The permissions in the fortress show each app's logo** instead of the same symbol for all.
-`,"3.3.1":`**TL;DR:** The link to a Rapidgator folder brings in every file in it. The desktop app checks your accounts as soon as it starts, and the result of a check stays on the page. There is nothing to do after the update.
+`,"3.3.1":`**TL;DR:** The link to a Rapidgator folder brings in every file in it. The desktop app checks your accounts as soon as it starts, and the result of a check stays on the page. On a Mac, its window opens without the long wait. There is nothing to do after the update.
 
 ## ✨ Added
 
@@ -1855,6 +1855,7 @@ JDownloader got the boot. I opened the castle gate, gave it a hearty kick in the
 
 ## ⚡ Improved
 
+- **On a Mac, the app opens without waiting for yt-dlp.** The copy KnightLoader fetched was tested before the window appeared, which held up every start by about 13 seconds. An unchanged copy is now tested in the background. Thanks to @giuseppebisemi for finding this and for the fix ([#434](https://github.com/junkerderprovinz/knightloader/issues/434), [#437](https://github.com/junkerderprovinz/knightloader/pull/437)).
 - **A new account shows its plan as soon as you save it.** It used to say "Not checked" until the next round.
 - **The picture on the sign-in page follows your finger.** Drag across the particles, the paper or the glass on a phone and they move with you, in the browser and on the phone app's lock screen.
 
@@ -3252,7 +3253,7 @@ JDownloader got the boot. I opened the castle gate, gave it a hearty kick in the
 - **A bug report from the phone app could be an empty file** if you attached it before it was finished. It has the phone's details from the start ([#423](https://github.com/junkerderprovinz/knightloader/issues/423)).
 - **The bug report form sent you to the wrong place for the version.** It names the page that shows it ([#411](https://github.com/junkerderprovinz/knightloader/issues/411)).
 - **The permissions in the fortress show each app's logo** instead of the same symbol for all.
-`,"3.3.1":`**TL;DR:** The link to a Rapidgator folder brings in every file in it. The desktop app checks your accounts as soon as it starts, and the result of a check stays on the page. There is nothing to do after the update.
+`,"3.3.1":`**TL;DR:** The link to a Rapidgator folder brings in every file in it. The desktop app checks your accounts as soon as it starts, and the result of a check stays on the page. On a Mac, its window opens without the long wait. There is nothing to do after the update.
 
 ## ✨ Added
 
@@ -3260,6 +3261,7 @@ JDownloader got the boot. I opened the castle gate, gave it a hearty kick in the
 
 ## ⚡ Improved
 
+- **On a Mac, the app opens without waiting for yt-dlp.** The copy KnightLoader fetched was tested before the window appeared, which held up every start by about 13 seconds. An unchanged copy is now tested in the background. Thanks to @giuseppebisemi for finding this and for the fix ([#434](https://github.com/junkerderprovinz/knightloader/issues/434), [#437](https://github.com/junkerderprovinz/knightloader/pull/437)).
 - **A new account shows its plan as soon as you save it.** It used to say "Not checked" until the next round.
 - **The picture on the sign-in page follows your finger.** Drag across the particles, the paper or the glass on a phone and they move with you, in the browser and on the phone app's lock screen.
 

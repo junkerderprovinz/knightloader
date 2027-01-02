@@ -38,7 +38,7 @@ Firefox Add-ons and the app to Google Play, each only when it changed.
 
 ## [3.3.1] - 2027-01-02
 
-**TL;DR:** The link to a Rapidgator folder brings in every file in it. The desktop app checks your accounts as soon as it starts, and the result of a check stays on the page. There is nothing to do after the update.
+**TL;DR:** The link to a Rapidgator folder brings in every file in it. The desktop app checks your accounts as soon as it starts, and the result of a check stays on the page. On a Mac, its window opens without the long wait. There is nothing to do after the update.
 
 ### Added
 
@@ -46,6 +46,7 @@ Firefox Add-ons and the app to Google Play, each only when it changed.
 
 ### Improved
 
+- **On a Mac, the app opens without waiting for yt-dlp.** The copy KnightLoader fetched was tested before the window appeared, which held up every start by about 13 seconds. An unchanged copy is now tested in the background. Thanks to giuseppebisemi for finding this and for the fix ([#434](https://github.com/junkerderprovinz/knightloader/issues/434), [#437](https://github.com/junkerderprovinz/knightloader/pull/437)).
 - **A new account shows its plan as soon as you save it.** It used to say "Not checked" until the next round.
 - **The picture on the sign-in page follows your finger.** Drag across the particles, the paper or the glass on a phone and they move with you, in the browser and on the phone app's lock screen.
 
