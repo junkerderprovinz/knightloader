@@ -52,6 +52,10 @@ const SECURITY = ['/settings/access'];
 /** Every release that brought something new, newest first. */
 export const RELEASES: Release[] = [
   {
+    version: '3.3.1',
+    changes: [{ id: 'rapidgator-folders', text: 'whatsnew.change.rapidgatorFolders' }],
+  },
+  {
     version: '3.3.0',
     changes: [
       { id: 'lock-picture', text: 'whatsnew.change.lockPicture', names: { name: 'settings.signInScene' } },

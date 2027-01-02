@@ -77,6 +77,13 @@
   <content_rating type="oars-1.1"/>
 
   <releases>
+    <release version="3.3.1" date="2027-01-02">
+      <description>
+        <p>Throw a whole Rapidgator folder at the knight and he carries every file home, subfolders and all.</p>
+        <p>He also counts his accounts first thing in the morning now and remembers what he found. No more blank stare and "Not checked" half a minute after he looked.</p>
+        <p>And in 24 languages he has finally decided how to greet you. No more bowing in one sentence and elbowing you in the next.</p>
+      </description>
+    </release>
     <release version="3.3.0" date="2027-01-01">
       <description>
         <p>The knight has learned to read seals: updates without KnightLoader's own signature stay outside the gate. He also checks every parcel before he shelves it, so no error page ends up dressed as your download.</p>

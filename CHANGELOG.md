@@ -36,6 +36,28 @@ release is a fixed download. Once a release is out and is the newest one,
 `stores.yml` sends the extension to the Chrome Web Store, Edge Add-ons and
 Firefox Add-ons and the app to Google Play, each only when it changed.
 
+## [3.3.1] - 2027-01-02
+
+**TL;DR:** The link to a Rapidgator folder brings in every file in it. The desktop app checks your accounts as soon as it starts, and the result of a check stays on the page. There is nothing to do after the update.
+
+### Added
+
+- **Rapidgator folder links.** Paste the link to a shared folder, and the link collector lists every file in it with its size, subfolders included. It works without a Rapidgator account too. Thanks to IchIchIch for the idea ([#433](https://github.com/junkerderprovinz/knightloader/issues/433)).
+
+### Improved
+
+- **A new account shows its plan as soon as you save it.** It used to say "Not checked" until the next round.
+- **The picture on the sign-in page follows your finger.** Drag across the particles, the paper or the glass on a phone and they move with you, in the browser and on the phone app's lock screen.
+
+### Fixed
+
+- **Accounts keep the result of their last check.** The desktop app left them at "Not checked" for the first 15 minutes, and a successful refresh was forgotten after half a minute. Thanks to IchIchIch for tracking down both causes ([#436](https://github.com/junkerderprovinz/knightloader/issues/436)).
+- **A refresh that fails looks like it.** An account that had worked before could show a green tick although the service had just turned its key down.
+
+### Translations
+
+- **Your language speaks to you in one way.** 24 languages mixed the formal and the familiar form, sometimes on the same page.
+
 ## [3.3.0] - 2027-01-01
 
 **TL;DR:** One password now signs you in, encrypts what KnightLoader keeps and locks your backups. KnightLoader also went through a complete security review, and its sign-in page and the phone's lock screen can stand in a picture of the logo. If you run it without a password behind your own domain, open it once by its IP address after the update and allow the domain there. Everyone else has nothing to do.
