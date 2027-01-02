@@ -1,8 +1,8 @@
 // Composes the app icons from the logo. The desktop app's icon is the logo on
-// a transparent ground, because the taskbar, the Dock and the installer draw
-// their own behind it. The container icon, knightloader-appicon.png, puts it on
+// a transparent ground, because the taskbar and the installer draw their
+// own behind it. The container icon, knightloader-appicon.png, puts it on
 // GlimStone's --carbon-bg in a square tile, left unrounded because Unraid
-// applies its own mask. Wails builds the .icns from desktop/build/appicon.png.
+// applies its own mask. The Mac app's icon comes from gen-macicon.mjs.
 // desktop/build/appicon.ico has a frame drawn for each size Windows shows the
 // program at, the taskbar's 24 to 48 px included, with the logo the full height
 // of the frame as other programs' icons are.

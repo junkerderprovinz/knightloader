@@ -34,10 +34,14 @@
 // the server module, as in the container build. Wails' generated files
 // (manifest, version resource, Info.plist, the installer's helper macros, the
 // icons) are written into desktop/build on every run and ignored by git.
+//
+// The Mac icon is an Icon Composer document that only Xcode 26 or later can
+// compile, so the macOS build needs the whole of Xcode rather than its command
+// line tools.
 
 import { spawnSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
-import { chmodSync, cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { chmodSync, cpSync, existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs'
 import { basename, dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -264,6 +268,27 @@ function writeWindowsVersion() {
   writeFileSync(join(desktop, 'build', 'windows', 'info.json'), JSON.stringify(info, null, '\t') + '\n')
 }
 
+// Xcode draws the Mac icon from desktop/build/appicon.icon: the layers in
+// Assets.car for macOS 26 and later, and flat renderings of them for the
+// systems before it, there and in the .icns that Info.plist names.
+function compileMacIcon(resources, minimumSystem) {
+  run('xcrun', [
+    'actool', 'build/appicon.icon', '--compile', resources, '--app-icon', 'appicon',
+    '--platform', 'macosx', '--target-device', 'mac', '--minimum-deployment-target', minimumSystem,
+    '--output-partial-info-plist', join(desktop, 'build', 'darwin', 'icon.plist'),
+    '--output-format', 'human-readable-text', '--warnings', '--errors',
+  ])
+  // An Xcode that does not know the format can leave files out and still
+  // report success.
+  for (const file of ['Assets.car', 'appicon.icns']) {
+    if (!existsSync(join(resources, file))) {
+      console.error(`actool wrote no ${file}; the Mac icon needs Xcode 26 or later`)
+      process.exit(1)
+    }
+  }
+  renameSync(join(resources, 'appicon.icns'), join(resources, 'icons.icns'))
+}
+
 console.log(`building KnightLoader ${version}, ${dlcFlags ? 'with' : 'without'} the DLC key`)
 const unrar = await fetchUnrar()
 
@@ -279,7 +304,7 @@ run('wails3', [
 ])
 run('wails3', [
   'generate', 'icons', '-input', 'build/appicon.png',
-  '-windowsfilename', 'build/windows/icon.ico', '-macfilename', 'build/darwin/icons.icns',
+  '-windowsfilename', 'build/windows/icon.ico', '-macfilename', '',
 ])
 // Wails scales every frame of its .ico down from the one large PNG. The
 // committed one has each size drawn for itself, the logo the full height of
@@ -319,7 +344,9 @@ if (process.platform === 'win32') {
 } else if (process.platform === 'darwin') {
   // Both architectures in one binary, so one download serves every Mac. The
   // deployment target matches what Wails' own template builds for.
-  const mac = { MACOSX_DEPLOYMENT_TARGET: '12.0', CGO_CFLAGS: '-mmacosx-version-min=12.0', CGO_LDFLAGS: '-mmacosx-version-min=12.0' }
+  const minimumSystem = '12.0'
+  const minimumFlag = `-mmacosx-version-min=${minimumSystem}`
+  const mac = { MACOSX_DEPLOYMENT_TARGET: minimumSystem, CGO_CFLAGS: minimumFlag, CGO_LDFLAGS: minimumFlag }
   for (const a of ['amd64', 'arm64']) {
     goBuild(join(bin, `KnightLoader-${a}`), { goos: 'darwin', goarch: a, cgo: '1', tags: tags(), env: mac })
   }
@@ -329,7 +356,7 @@ if (process.platform === 'win32') {
   run('lipo', ['-create', '-output', join(app, 'MacOS', 'KnightLoader'), join(bin, 'KnightLoader-amd64'), join(bin, 'KnightLoader-arm64')])
   rmSync(join(bin, 'KnightLoader-amd64'))
   rmSync(join(bin, 'KnightLoader-arm64'))
-  cpSync(join(desktop, 'build', 'darwin', 'icons.icns'), join(app, 'Resources', 'icons.icns'))
+  compileMacIcon(join(app, 'Resources'), minimumSystem)
   cpSync(join(desktop, 'build', 'darwin', 'Info.plist'), join(app, 'Info.plist'))
   placeUnrar(unrar, join(app, 'MacOS'), join(app, 'Resources'))
   // An ad-hoc signature over the whole bundle, as Wails' own template does:

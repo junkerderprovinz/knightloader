@@ -21,10 +21,12 @@ web/node_modules/
 # manifest and version resource, the macOS Info.plist and icon, the
 # installer's helper macros and the WebView2 bootstrapper it carries, and the
 # build output. What is committed is what Wails cannot write for us: the icons
-# gen-appicon.mjs draws, the build configuration and the installer script.
+# gen-appicon.mjs and gen-macicon.mjs draw, the build configuration and the
+# installer script.
 desktop/build/*
 !desktop/build/appicon.png
 !desktop/build/appicon.ico
+!desktop/build/appicon.icon/
 !desktop/build/config.yml
 !desktop/build/windows/
 desktop/build/windows/*

@@ -59,6 +59,9 @@ Linux needs `libgtk-3-dev` and `libwebkit2gtk-4.1-dev`, and the CLI installed
 with `go install -tags gtk3 ...`. Without the tag it looks for GTK 4, and the
 error names a missing package.
 
+macOS needs Xcode 26 or later, which compiles the app's icon. The command line
+tools alone are not enough.
+
 Every release tag builds `windows/amd64`, `windows/arm64`, `darwin/universal`,
 `linux/amd64` and `linux/arm64`, and attaches them to the release.
 
