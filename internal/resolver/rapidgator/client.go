@@ -279,28 +279,36 @@ func (c *Client) Page(ctx context.Context, link string) (page, error) {
 	if !ok {
 		return page{}, fmt.Errorf("rapidgator: %s is not a link to a file", link)
 	}
-	req, err := http.NewRequestWithContext(ctx, http.MethodGet, c.site+"/file/"+fileIDOf(norm), nil)
-	if err != nil {
-		return page{}, err
-	}
-	// English pages, which the patterns are written for.
-	req.Header.Set("Accept-Language", "en-US,en;q=0.8")
-	req.AddCookie(&http.Cookie{Name: "lang", Value: "en"})
-	resp, err := c.hc.Do(req)
-	if err != nil {
-		return page{}, err
-	}
-	defer resp.Body.Close()
-	body, err := io.ReadAll(io.LimitReader(resp.Body, maxBody))
+	body, resp, err := c.get(ctx, "/file/"+fileIDOf(norm))
 	if err != nil {
 		return page{}, err
 	}
 	// A missing file sends the browser on to the premium page.
-	if resp.StatusCode == http.StatusNotFound || !strings.HasPrefix(resp.Request.URL.Path, "/file/") || notFound.Match(body) {
+	if resp.StatusCode == http.StatusNotFound || !strings.HasPrefix(resp.Request.URL.Path, "/file/") || notFound.MatchString(body) {
 		return page{}, ErrGone
 	}
 	if resp.StatusCode != http.StatusOK {
 		return page{}, fmt.Errorf("rapidgator: the file page answered %d", resp.StatusCode)
 	}
-	return readPage(string(body)), nil
+	return readPage(body), nil
+}
+
+// get reads a public page in English, which the patterns are written for.
+func (c *Client) get(ctx context.Context, path string) (string, *http.Response, error) {
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, c.site+path, nil)
+	if err != nil {
+		return "", nil, err
+	}
+	req.Header.Set("Accept-Language", "en-US,en;q=0.8")
+	req.AddCookie(&http.Cookie{Name: "lang", Value: "en"})
+	resp, err := c.hc.Do(req)
+	if err != nil {
+		return "", nil, err
+	}
+	defer resp.Body.Close()
+	body, err := io.ReadAll(io.LimitReader(resp.Body, maxBody))
+	if err != nil {
+		return "", nil, err
+	}
+	return string(body), resp, nil
 }

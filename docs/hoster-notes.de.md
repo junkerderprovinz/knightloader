@@ -50,7 +50,7 @@ In der Spalte **Konto nötig?** heißt **Nein**, dass du für den Hoster keine A
 | <a id="onedrive-and-sharepoint"></a>OneDrive und SharePoint | Nein | Kein Captcha | Ordner gehen. Freigaben mit Passwort oder nur für bestimmte Konten gehen nicht. |
 | <a id="pcloud"></a>pCloud | Nein | Kein Captcha | Ordner gehen. Gesperrte Links brauchen das **Link-Passwort**. |
 | [Pixeldrain](#pixeldrain) | Optional | 6 GB am Tag mit voller Geschwindigkeit, dann 1 MiB/s | Du meldest dich mit einem API-Schlüssel an. Listen gehen, `/d/`-Links nur per Debrid. |
-| <a id="rapidgator"></a>Rapidgator | Optional | Countdown und Turnstile, Wartezeit zwischen Dateien, Größenlimit | Zwei-Faktor geht, und die Zeile sagt, wann ein neuer Code nötig ist. |
+| <a id="rapidgator"></a>Rapidgator | Optional | Countdown und Turnstile, Wartezeit zwischen Dateien, Größenlimit | Zwei-Faktor geht, und die Zeile sagt, wann ein neuer Code nötig ist. Ein Link zu einem öffentlichen Ordner holt alle Dateien darin samt Unterordnern, auch ohne Zugang. |
 | <a id="sendspace"></a>Sendspace | Nein | Kein Captcha, Limit pro Stunde oder Tag | Ordner nur per Debrid. Gesperrte Dateien gehen nicht. |
 | <a id="smash"></a>Smash | Nein | Kein Captcha | Gesperrte Transfers brauchen das **Link-Passwort**. Fragt der Absender nach deiner E-Mail-Adresse, nimm den Link aus der Mail von Smash. |
 | <a id="streamtape"></a>Streamtape | Nein | Kein Captcha, keine Wartezeit | |

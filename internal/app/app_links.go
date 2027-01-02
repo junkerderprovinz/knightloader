@@ -782,6 +782,9 @@ func (a *App) crawl(u string, within *httpx.Scope, password string) []crawler.Re
 	if res := a.Registry.For(u); res != nil && res.Info().ID == remotefs.ResolverID {
 		return a.listRemoteDir(res, u, within)
 	}
+	if folders := a.folderOpenerFor(u); folders != nil {
+		return a.listFolder(folders, u, password, within)
+	}
 	// The same holds for a folder on MEGA, Pixeldrain, Gofile, Mediafire or a
 	// cloud share, as long as our own client for it is the one that takes the
 	// link.

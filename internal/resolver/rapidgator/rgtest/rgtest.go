@@ -59,6 +59,7 @@ type Server struct {
 	mu       sync.Mutex
 	accounts map[string]*Account
 	files    map[string]File
+	folders  map[string]Folder
 	tokens   map[string]*Account
 	fail     map[string][]failure
 	delay    int
@@ -83,6 +84,8 @@ type Server struct {
 	// refusals are what the next answers are turned down with, whatever
 	// they are.
 	refusals []string
+	// rowsPerPage is how many lines a folder page shows.
+	rowsPerPage int
 }
 
 // ReadyPage is how the page after an accepted answer carries the download
@@ -136,14 +139,16 @@ type failure struct {
 // New starts a server that closes when the test ends.
 func New(t *testing.T) *Server {
 	s := &Server{
-		accounts:   map[string]*Account{},
-		files:      map[string]File{},
-		tokens:     map[string]*Account{},
-		fail:       map[string][]failure{},
-		secs:       180,
-		sessions:   map[string]*freeRun{},
-		captchaKey: SiteKey,
-		now:        time.Now,
+		accounts:    map[string]*Account{},
+		files:       map[string]File{},
+		folders:     map[string]Folder{},
+		tokens:      map[string]*Account{},
+		fail:        map[string][]failure{},
+		secs:        180,
+		sessions:    map[string]*freeRun{},
+		captchaKey:  SiteKey,
+		now:         time.Now,
+		rowsPerPage: 100,
 	}
 	s.Server = httptest.NewServer(http.HandlerFunc(s.serve))
 	t.Cleanup(s.Close)
@@ -412,6 +417,8 @@ func (s *Server) serve(w http.ResponseWriter, r *http.Request) {
 		http.ServeContent(w, r, f.Name, time.Time{}, bytes.NewReader(f.Body))
 	case strings.HasPrefix(path, "/file/"):
 		s.page(w, r, strings.TrimPrefix(path, "/file/"))
+	case strings.HasPrefix(path, "/folder/"):
+		s.folder(w, r, strings.TrimPrefix(path, "/folder/"))
 	default:
 		w.Header().Set("Content-Type", "text/html; charset=UTF-8")
 		fmt.Fprint(w, "<html><head><title>Rapidgator: Premium</title></head><body></body></html>")

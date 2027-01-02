@@ -55,7 +55,8 @@ func handRapidgator(a *App, srv *rgtest.Server, got handedLinks) *rapidgator.Bac
 	fb := rapidgator.NewFreeBackend(rapidgator.NewClient(srv.URL, srv.Client()), got, a.onUpdate)
 	useOwnHoster(a, &ownHoster{id: rapidgator.ResolverID, site: rapidgator.Site, normalize: rapidgator.Normalize,
 		be: b, res: rapidgator.Resolver{Backend: b},
-		free: a.newOwnFree(rapidgator.FreeResolverID, rapidgator.Site, rapidgator.FreeResolver{}, fb.Free, fb)})
+		free:    a.newOwnFree(rapidgator.FreeResolverID, rapidgator.Site, rapidgator.FreeResolver{}, fb.Free, fb),
+		folders: rapidgator.Folders{Client: rapidgator.NewClient(srv.URL, srv.Client())}})
 	return b
 }
 

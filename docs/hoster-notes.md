@@ -50,7 +50,7 @@ Under **Account needed?**, **No** means you cannot enter a login for the hoster.
 | <a id="onedrive-and-sharepoint"></a>OneDrive and SharePoint | No | No captcha | Folders open. Shares with a password or for certain accounts do not work. |
 | <a id="pcloud"></a>pCloud | No | No captcha | Folders open. Locked links need the **Link password**. |
 | [Pixeldrain](#pixeldrain) | Optional | 6 GB a day at full speed, then 1 MiB/s | The login is an API key. Lists open, `/d/` links are debrid only. |
-| <a id="rapidgator"></a>Rapidgator | Optional | Countdown and Turnstile, waits between files, size limit | Two-factor works, and the row says when it needs a new code. |
+| <a id="rapidgator"></a>Rapidgator | Optional | Countdown and Turnstile, waits between files, size limit | Two-factor works, and the row says when it needs a new code. A link to a public folder adds every file in it, subfolders included, also without a login. |
 | <a id="sendspace"></a>Sendspace | No | No captcha, hourly or daily limit | Folders are debrid only. Locked files do not work. |
 | <a id="smash"></a>Smash | No | No captcha | Locked transfers need the **Link password**. If the sender asks for your email, use the link from Smash's mail. |
 | <a id="streamtape"></a>Streamtape | No | No captcha, no wait | |

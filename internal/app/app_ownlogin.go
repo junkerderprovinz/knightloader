@@ -73,6 +73,27 @@ type ownHoster struct {
 	// free downloads the hoster's links without a login, nil for a hoster
 	// without free downloads.
 	free *ownFree
+	// folders opens the hoster's public folder links, nil where KnightLoader
+	// does not read them.
+	folders folderOpener
+}
+
+// folderOpener opens the folder links it matches without a login, whichever
+// service then downloads the files.
+type folderOpener interface {
+	resolver.FolderLister
+	Match(url string) bool
+}
+
+// folderOpenerFor is what opens u as a hoster's public folder, nil for any
+// other link.
+func (a *App) folderOpenerFor(u string) folderOpener {
+	for _, h := range a.ownHosters(engineHandoff{a.Engine, a}) {
+		if h.folders != nil && h.folders.Match(u) {
+			return h.folders
+		}
+	}
+	return nil
 }
 
 // ownFree is the free client of a hoster KnightLoader signs in to itself. It
@@ -205,7 +226,8 @@ func (a *App) ownHosters(eng engineHandoff) []*ownHoster {
 	rgFree := rapidgator.NewFreeBackend(rapidgator.NewClient(rapidgator.DefaultSite, hc), eng, a.onUpdate)
 	a.own = append(a.own, &ownHoster{id: rapidgator.ResolverID, site: rapidgator.Site,
 		normalize: rapidgator.Normalize, be: rg, res: rapidgator.Resolver{Backend: rg},
-		free: a.newOwnFree(rapidgator.FreeResolverID, rapidgator.Site, rapidgator.FreeResolver{}, rgFree.Free, rgFree)})
+		free:    a.newOwnFree(rapidgator.FreeResolverID, rapidgator.Site, rapidgator.FreeResolver{}, rgFree.Free, rgFree),
+		folders: rapidgator.Folders{Client: rapidgator.NewClient(rapidgator.DefaultSite, hc), Pause: rapidgator.FolderPause}})
 	for _, h := range keep2share.Hosts {
 		b := keep2share.NewBackend(h, keep2share.NewClient(h.API, hc), eng, a.onUpdate)
 		b.Checked, b.Saved = a.refreshPremiumHolds, a.keepOwnSession(h.Site)
