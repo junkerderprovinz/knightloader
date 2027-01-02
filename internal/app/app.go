@@ -876,7 +876,8 @@ func open(dataDir string, key *appkey.Key, box *lockbox.Box) (*App, error) {
 
 	a.switchOffUnorderedSolvers()
 	mediatools.UseSystem(a.SystemPrograms())
-	a.rewireBackends()
+	trustedYtdlp := mediatools.LastAnswer(dataDir)
+	a.rewireTrusting(trustedYtdlp)
 	a.applyWatchFolders(cfg.Get())
 	// At boot as well as on save, so an enabled log file is written from the
 	// start. logring.OpenFile replays the lines logged before this point.
@@ -1041,6 +1042,8 @@ func open(dataDir string, key *appkey.Key, box *lockbox.Box) (*App, error) {
 	if key != nil {
 		a.spawn(a.sweepKeyCopies)
 	}
+	// Last, because a yt-dlp that no longer starts rewires the backends.
+	a.spawn(func() { a.recheckYtdlp(trustedYtdlp) })
 	return a, nil
 }
 
