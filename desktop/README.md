@@ -38,7 +38,8 @@ Info.plist and the installer's helper macros into `build/` from
 `build/config.yml`, and git ignores all of them. The interface is the
 committed `web/dist`, so run `npm run build` in `web/` first after changing
 it. On Linux, install the CLI with `-tags gtk3`; without it the CLI wants
-GTK 4.
+GTK 4. On macOS the build needs Xcode 26 or later, which compiles the app's
+icon, `build/appicon.icon`; the command line tools alone cannot.
 
 ## Updates
 

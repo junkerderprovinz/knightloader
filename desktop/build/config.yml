@@ -10,3 +10,5 @@ info:
   description: "Self-hosted, cross-platform download manager"
   copyright: "junkerderprovinz"
   comments: "Self-hosted, cross-platform download manager"
+  # The name macOS 26 and later look the icon up by in the bundle's Assets.car.
+  cfBundleIconName: "appicon"
