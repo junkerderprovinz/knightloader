@@ -4949,6 +4949,7 @@ export const fi: Dict = {
   'whatsnew.change.removeChoice': 'Kun poistat latauksen, valitset, mitä lähtee mukana: vain linkki, myös puretut arkistot vai kaikki tiedostot. KnightLoader muistaa valintasi.',
   'whatsnew.change.systemPrograms': 'Linuxissa ”{name}” ottaa yt-dlp:n, FFmpegin, Denon ja UnRARin paketinhallinnastasi.',
   'whatsnew.change.torrentsOff': 'Kun torrentit on kytketty pois, qBittorrentia ei ladata eikä käynnistetä.',
+  'whatsnew.change.rapidgatorFolders': 'Rapidgator-kansion linkki tuo kaikki sen tiedostot, myös alikansioista.',
   'whatsnew.change.vidara': 'Vidaran videot toimivat, käyttipä sivusto sinä päivänä mitä osoitetta tahansa.',
   'whatsnew.change.terabytez': 'TeraBytez toimii omalla tililläsi, ja ilmainen riittää.',
   'whatsnew.change.unpackEvents': 'Laukaisimella ”{name}” skripti voi seurata purkamisen jokaista vaihetta.',

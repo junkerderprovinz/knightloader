@@ -359,7 +359,7 @@ export const es: Dict = {
   'settings.saved': 'Guardado.',
 
   'settings.downloadDir': 'Carpeta de descargas',
-  'settings.downloadDirHint': 'Ruta absoluta. Déjelo vacío para usar la carpeta integrada.',
+  'settings.downloadDirHint': 'Ruta absoluta. Déjalo vacío para usar la carpeta integrada.',
   'settings.subfolderByPackage': 'Colocar cada paquete en su propia subcarpeta',
   'settings.maxRetries': 'Reintentos automáticos',
   'settings.resumeOnStart': 'Tras un reinicio',
@@ -1263,7 +1263,7 @@ export const es: Dict = {
   'folders.tail': 'Se conserva',
   'folders.tailHint': 'Al explorar solo se sustituye la parte fija de la carpeta. Las variables se vuelven a poner al final, así que su esquema de nombres no se pierde.',
   'folders.roots': 'Raíces',
-  'folders.truncated': 'Solo se muestran las primeras {n} carpetas. Escriba una ruta para ir directamente a una.',
+  'folders.truncated': 'Solo se muestran las primeras {n} carpetas. Escribe una ruta para ir directamente a una.',
 
   'folders.newFolder': 'Nueva carpeta',
   'folders.newName': 'Nombre de la nueva carpeta',
@@ -1300,7 +1300,7 @@ export const es: Dict = {
 
   'settings.archives.handles': 'Abre',
   'settings.archives.destination': 'Extraer en',
-  'settings.archives.destinationHint': 'Dónde aterrizan los archivos extraídos. Déjelo vacío y se colocan junto al comprimido.',
+  'settings.archives.destinationHint': 'Dónde aterrizan los archivos extraídos. Déjalo vacío y se colocan junto al comprimido.',
   'settings.archives.besideArchive': 'Junto al comprimido',
   'settings.archives.subfolder': 'Una carpeta por paquete',
   'settings.archives.subfolderHint': 'Pone cada paquete en una carpeta propia bajo el destino. No hace nada mientras los archivos aterricen junto al comprimido, donde la carpeta del paquete ya es su destino.',
@@ -1991,7 +1991,7 @@ export const es: Dict = {
   'settings.system.restoreKeyInvalid': 'Una clave de cifrado tiene 64 caracteres hexadecimales, tal como la muestra openssl rand -hex 32.',
   'settings.system.restoreKeyLabel': 'Clave de cifrado de la copia',
   'settings.system.restoreKeyHint': 'Solo para una copia de una instancia con otra clave de cifrado: su KL_APP_KEY. Déjalo vacío para una copia de esta instancia.',
-  'settings.system.restoreNewerSchema': 'La base de datos de esta copia de seguridad viene de una versión más reciente de KnightLoader. Actualice primero esta instancia y vuelva a restaurarla.',
+  'settings.system.restoreNewerSchema': 'La base de datos de esta copia de seguridad viene de una versión más reciente de KnightLoader. Actualiza primero esta instancia y vuelve a restaurarla.',
   'settings.system.restoreStaged': 'La copia de seguridad está lista y se aplica en cuanto KnightLoader se haya reiniciado.',
   'settings.system.backupPassword': 'Contraseña',
   'settings.system.backupFailed': 'No se pudo crear la copia de seguridad: {error}',
@@ -4939,6 +4939,7 @@ export const es: Dict = {
   'whatsnew.change.removeChoice': 'Al quitar una descarga eliges qué se va: solo el enlace, también los comprimidos ya extraídos o todos los archivos. KnightLoader recuerda tu elección.',
   'whatsnew.change.systemPrograms': 'En Linux, «{name}» toma yt-dlp, FFmpeg, Deno y UnRAR de tu gestor de paquetes.',
   'whatsnew.change.torrentsOff': 'Con los torrents desactivados, qBittorrent ni se descarga ni se ejecuta.',
+  'whatsnew.change.rapidgatorFolders': 'El enlace a una carpeta de Rapidgator trae todos sus archivos, también los de las subcarpetas.',
   'whatsnew.change.vidara': 'Los vídeos de Vidara funcionan, sea cual sea la dirección que el sitio use ese día.',
   'whatsnew.change.terabytez': 'TeraBytez funciona con tu propia cuenta, y basta con una gratuita.',
   'whatsnew.change.unpackEvents': 'Con el activador «{name}», un script puede seguir cada paso de la extracción.',

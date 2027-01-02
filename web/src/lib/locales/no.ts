@@ -4951,6 +4951,7 @@ export const no: Dict = {
   'whatsnew.change.removeChoice': 'Når du fjerner en nedlasting, velger du hva som blir med: bare lenken, også de utpakkede arkivene eller alle filer. KnightLoader husker valget ditt.',
   'whatsnew.change.systemPrograms': 'På Linux henter «{name}» yt-dlp, FFmpeg, Deno og UnRAR fra pakkebehandleren din.',
   'whatsnew.change.torrentsOff': 'Når torrenter er slått av, blir qBittorrent verken lastet ned eller startet.',
+  'whatsnew.change.rapidgatorFolders': 'Lenken til en Rapidgator-mappe henter alle filene i den, også fra undermapper.',
   'whatsnew.change.vidara': 'Videoer fra Vidara virker, uansett hvilken adresse siden bruker den dagen.',
   'whatsnew.change.terabytez': 'TeraBytez virker med din egen konto, og en gratis holder.',
   'whatsnew.change.unpackEvents': 'Med utløseren «{name}» kan et skript følge hvert steg i utpakkingen.',

@@ -4947,6 +4947,7 @@ export const th: Dict = {
   'whatsnew.change.removeChoice': 'เมื่อลบการดาวน์โหลด คุณเลือกได้ว่าจะลบอะไรไปด้วย: เฉพาะลิงก์ รวมไฟล์เก็บถาวรที่แตกแล้ว หรือไฟล์ทั้งหมด KnightLoader จะจำตัวเลือกของคุณไว้',
   'whatsnew.change.systemPrograms': 'บน Linux “{name}” จะใช้ yt-dlp, FFmpeg, Deno และ UnRAR จากตัวจัดการแพ็กเกจของคุณ',
   'whatsnew.change.torrentsOff': 'เมื่อปิดทอร์เรนต์ไว้ qBittorrent จะไม่ถูกดาวน์โหลดและไม่ทำงาน',
+  'whatsnew.change.rapidgatorFolders': 'ลิงก์ไปยังโฟลเดอร์ของ Rapidgator จะนำไฟล์ทั้งหมดในนั้นเข้ามา รวมถึงโฟลเดอร์ย่อยด้วย',
   'whatsnew.change.vidara': 'วิดีโอจาก Vidara ใช้งานได้ ไม่ว่าวันนั้นเว็บไซต์จะใช้ที่อยู่ใด',
   'whatsnew.change.terabytez': 'TeraBytez ใช้ได้กับบัญชีของคุณเอง และบัญชีฟรีก็เพียงพอ',
   'whatsnew.change.unpackEvents': 'ด้วยทริกเกอร์ "{name}" สคริปต์ติดตามทุกขั้นตอนของการแตกไฟล์ได้',

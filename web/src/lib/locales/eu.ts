@@ -4944,6 +4944,7 @@ export const eu: Dict = {
   'whatsnew.change.removeChoice': 'Deskarga bat kentzean zer doan aukeratzen duzu: esteka bakarrik, erauzitako artxiboak ere bai, edo fitxategi guztiak. KnightLoaderrek zure aukera gogoratzen du.',
   'whatsnew.change.systemPrograms': 'Linuxen, «{name}» aukerak zure pakete-kudeatzailetik hartzen ditu yt-dlp, FFmpeg, Deno eta UnRAR.',
   'whatsnew.change.torrentsOff': 'Torrentak itzalita daudenean, qBittorrent ez da deskargatzen ezta exekutatzen ere.',
+  'whatsnew.change.rapidgatorFolders': 'Rapidgatorreko karpeta baten estekak barruko fitxategi guztiak ekartzen ditu, azpikarpetetakoak barne.',
   'whatsnew.change.vidara': 'Vidarako bideoek funtzionatzen dute, guneak egun horretan edozein helbide erabilita ere.',
   'whatsnew.change.terabytez': 'TeraBytezek zure kontuarekin funtzionatzen du, eta doakoa nahikoa da.',
   'whatsnew.change.unpackEvents': '«{name}» abiarazlearekin, script batek erauzketaren urrats bakoitza jarrai dezake.',

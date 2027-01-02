@@ -199,7 +199,7 @@ export const ca: Dict = {
   'torrent.skipFile': 'Omet aquest fitxer',
   'torrent.lastFile': 'Un torrent necessita almenys un fitxer. Primer activa’n un altre.',
   'packages.delete': 'Suprimeix aquest paquet',
-  'packages.deleteConfirmTitle': 'Voleu suprimir el paquet?',
+  'packages.deleteConfirmTitle': 'Vols suprimir el paquet?',
 
   'captcha.screenTitle': 'Captchas',
   'captcha.title': 'Cal un captcha',
@@ -704,7 +704,7 @@ export const ca: Dict = {
   'priority.lower': 'Més baixa',
   'priority.lowest': 'La més baixa',
   'actions.remove': 'Elimina',
-  'actions.removeLinkTitle': 'Voleu suprimir l\'enllaç?',
+  'actions.removeLinkTitle': 'Vols suprimir l\'enllaç?',
   'actions.removed': "S'han tret {n} baixades.",
   'actions.undo': 'Desfés',
   'actions.undone': '{n} baixades de tornada a la llista.',

@@ -4933,6 +4933,7 @@ export const pl: Dict = {
   'whatsnew.change.removeChoice': 'Przy usuwaniu pobierania wybierasz, co zniknie razem z nim: tylko link, także rozpakowane archiwa czy wszystkie pliki. KnightLoader zapamiętuje twój wybór.',
   'whatsnew.change.systemPrograms': 'W Linuksie „{name}” bierze yt-dlp, FFmpeg, Deno i UnRAR z twojego menedżera pakietów.',
   'whatsnew.change.torrentsOff': 'Gdy torrenty są wyłączone, qBittorrent nie jest ani pobierany, ani uruchamiany.',
+  'whatsnew.change.rapidgatorFolders': 'Link do folderu w Rapidgatorze dodaje wszystkie pliki, które w nim są, także z podfolderów.',
   'whatsnew.change.vidara': 'Filmy z Vidary działają, bez względu na to, jakiego adresu strona akurat używa.',
   'whatsnew.change.terabytez': 'TeraBytez działa z twoim własnym kontem, a darmowe wystarczy.',
   'whatsnew.change.unpackEvents': 'Dzięki wyzwalaczowi „{name}” skrypt może śledzić każdy krok rozpakowywania.',

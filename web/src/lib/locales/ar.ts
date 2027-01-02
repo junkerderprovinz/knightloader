@@ -4946,6 +4946,7 @@ export const ar: Dict = {
   'whatsnew.change.removeChoice': 'عند إزالة تنزيل تختار ما يُزال معه: الرابط فقط، أو الأرشيفات المفكوكة أيضًا، أو كل الملفات. ويتذكر KnightLoader اختيارك.',
   'whatsnew.change.systemPrograms': 'على Linux يأخذ «{name}» برامج yt-dlp وFFmpeg وDeno وUnRAR من مدير الحزم لديك.',
   'whatsnew.change.torrentsOff': 'عند إيقاف التورنت لا يُنزَّل qBittorrent ولا يعمل.',
+  'whatsnew.change.rapidgatorFolders': 'رابط مجلد Rapidgator يجلب كل الملفات التي فيه، بما فيها ملفات المجلدات الفرعية.',
   'whatsnew.change.vidara': 'تعمل مقاطع الفيديو من Vidara مهما كان العنوان الذي يستخدمه الموقع في ذلك اليوم.',
   'whatsnew.change.terabytez': 'يعمل TeraBytez بحسابك الخاص، ويكفي حساب مجاني.',
   'whatsnew.change.unpackEvents': 'باستخدام المشغّل «{name}» يمكن لبرنامج نصي أن يتابع كل خطوة من فك الضغط.',

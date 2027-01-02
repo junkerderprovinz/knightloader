@@ -199,7 +199,7 @@ export const ro: Dict = {
   'torrent.skipFile': 'Omite acest fișier',
   'torrent.lastFile': 'Un torrent are nevoie de cel puțin un fișier. Pornește mai întâi altul.',
   'packages.delete': 'Elimină acest pachet',
-  'packages.deleteConfirmTitle': 'Eliminați pachetul?',
+  'packages.deleteConfirmTitle': 'Elimini pachetul?',
 
   'captcha.screenTitle': 'Captcha-uri',
   'captcha.title': 'Captcha necesară',
@@ -703,7 +703,7 @@ export const ro: Dict = {
   'priority.lower': 'Mai mică',
   'priority.lowest': 'Cea mai mică',
   'actions.remove': 'Elimină',
-  'actions.removeLinkTitle': 'Eliminați linkul?',
+  'actions.removeLinkTitle': 'Elimini linkul?',
   'actions.removed': '{n} descărcări eliminate.',
   'actions.undo': 'Anulează',
   'actions.undone': '{n} descărcări înapoi în listă.',

@@ -4932,6 +4932,7 @@ export const zh: Dict = {
   'whatsnew.change.removeChoice': '移除下载时，你可以选择一并去掉什么：仅链接、连同已解压的压缩包，或所有文件。KnightLoader 会记住你的选择。',
   'whatsnew.change.systemPrograms': '在 Linux 上，“{name}”会使用包管理器提供的 yt-dlp、FFmpeg、Deno 和 UnRAR。',
   'whatsnew.change.torrentsOff': '关闭 Torrent 后，qBittorrent 既不会下载，也不会运行。',
+  'whatsnew.change.rapidgatorFolders': 'Rapidgator 文件夹的链接会带入其中的所有文件，包括子文件夹。',
   'whatsnew.change.vidara': '无论 Vidara 当天使用哪个网址，它的视频都能下载。',
   'whatsnew.change.terabytez': 'TeraBytez 可以用你自己的账户，免费账户就够了。',
   'whatsnew.change.unpackEvents': '使用触发器“{name}”，脚本可以跟踪解压的每一步。',

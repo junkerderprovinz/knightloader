@@ -4945,6 +4945,7 @@ export const gl: Dict = {
   'whatsnew.change.removeChoice': 'Ao quitar unha descarga escolles que marcha: só a ligazón, tamén os arquivos extraídos ou todos os ficheiros. KnightLoader lembra a túa escolla.',
   'whatsnew.change.systemPrograms': 'En Linux, «{name}» colle yt-dlp, FFmpeg, Deno e UnRAR do teu xestor de paquetes.',
   'whatsnew.change.torrentsOff': 'Cos torrents desactivados, qBittorrent nin se descarga nin se executa.',
+  'whatsnew.change.rapidgatorFolders': 'A ligazón a un cartafol de Rapidgator trae todos os seus ficheiros, tamén os dos subcartafoles.',
   'whatsnew.change.vidara': 'Os vídeos de Vidara funcionan, sexa cal sexa o enderezo que use o sitio ese día.',
   'whatsnew.change.terabytez': 'TeraBytez funciona coa túa propia conta, e abonda cunha gratuíta.',
   'whatsnew.change.unpackEvents': 'Co activador «{name}», un script pode seguir cada paso da extracción.',

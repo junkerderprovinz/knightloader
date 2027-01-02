@@ -4939,6 +4939,7 @@ export const et: Dict = {
   'whatsnew.change.removeChoice': 'Allalaadimist eemaldades valid, mis kaasa läheb: ainult link, ka lahti pakitud arhiivid või kõik failid. KnightLoader jätab su valiku meelde.',
   'whatsnew.change.systemPrograms': 'Linuxis võtab „{name}“ yt-dlp, FFmpegi, Deno ja UnRARi sinu paketihaldurist.',
   'whatsnew.change.torrentsOff': 'Kui torrentid on välja lülitatud, siis qBittorrentit ei laadita alla ega käivitata.',
+  'whatsnew.change.rapidgatorFolders': 'Rapidgatori kausta link toob kaasa kõik selles olevad failid, ka alamkaustadest.',
   'whatsnew.change.vidara': 'Vidara videod töötavad, olgu saidi aadress sel päeval milline tahes.',
   'whatsnew.change.terabytez': 'TeraBytez töötab sinu enda kontoga ja tasuta kontost piisab.',
   'whatsnew.change.unpackEvents': 'Käivitiga „{name}“ saab skript jälgida lahtipakkimise iga sammu.',

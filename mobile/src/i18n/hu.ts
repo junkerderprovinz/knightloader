@@ -646,7 +646,7 @@ export const hu: Dict = {
   'failure.debridImport.line': 'A debrid fiókból importálva, amit a 2.0 már nem csinál.',
   'failure.debridImport.next': 'Add hozzá újra a linket.',
   'failure.connectionUnusable.line': 'A letöltések nem mehetnek át ezen: {connection}, ezért ez leállt ahelyett, hogy proxy nélkül menne ki.',
-  'failure.connectionUnusable.next': 'Állítsa ezt a kapcsolatot SOCKS5-re vagy HTTP-re a webes felület Kimenő kapcsolatok részében, majd próbálja újra.',
+  'failure.connectionUnusable.next': 'Állítsd ezt a kapcsolatot SOCKS5-re vagy HTTP-re a webes felület Kimenő kapcsolatok részében, majd próbáld újra.',
   'failure.captcha.line': 'A tárhely egy captcha megoldását kéri.',
   'failure.captcha.next': 'Válaszolj a captchára a Captchák képernyőn, vagy adj hozzá egy captcha-fiókot a webes felületen.',
   'failure.captchaPhone.line': 'Senki sem válaszolt időben a tárhely Cloudflare Turnstile feladványára.',

@@ -4948,6 +4948,7 @@ export const vi: Dict = {
   'whatsnew.change.removeChoice': 'Khi xóa một bản tải xuống, bạn chọn những gì đi cùng: chỉ liên kết, cả kho lưu trữ đã giải nén, hoặc mọi tệp. KnightLoader nhớ lựa chọn của bạn.',
   'whatsnew.change.systemPrograms': 'Trên Linux, “{name}” lấy yt-dlp, FFmpeg, Deno và UnRAR từ trình quản lý gói của bạn.',
   'whatsnew.change.torrentsOff': 'Khi tắt torrent, qBittorrent không được tải về và cũng không chạy.',
+  'whatsnew.change.rapidgatorFolders': 'Liên kết đến một thư mục Rapidgator đưa vào mọi tệp trong đó, kể cả thư mục con.',
   'whatsnew.change.vidara': 'Video từ Vidara dùng được, dù hôm đó trang web dùng địa chỉ nào.',
   'whatsnew.change.terabytez': 'TeraBytez dùng được với tài khoản của chính bạn, và tài khoản miễn phí là đủ.',
   'whatsnew.change.unpackEvents': 'Với trình kích hoạt "{name}", một tập lệnh có thể theo dõi từng bước giải nén.',

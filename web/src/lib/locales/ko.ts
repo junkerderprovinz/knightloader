@@ -4936,6 +4936,7 @@ export const ko: Dict = {
   'whatsnew.change.removeChoice': '다운로드를 제거할 때 함께 지울 것을 고릅니다. 링크만, 압축을 푼 압축 파일까지, 또는 모든 파일입니다. KnightLoader가 선택을 기억합니다.',
   'whatsnew.change.systemPrograms': 'Linux에서 “{name}”은 yt-dlp, FFmpeg, Deno, UnRAR을 패키지 관리자에서 가져옵니다.',
   'whatsnew.change.torrentsOff': '토렌트가 꺼져 있으면 qBittorrent를 다운로드하지도 실행하지도 않습니다.',
+  'whatsnew.change.rapidgatorFolders': 'Rapidgator 폴더 링크를 넣으면 하위 폴더까지 그 안의 모든 파일을 가져옵니다.',
   'whatsnew.change.vidara': 'Vidara의 동영상은 사이트가 그날 어떤 주소를 쓰든 작동합니다.',
   'whatsnew.change.terabytez': 'TeraBytez는 본인 계정으로 작동하며 무료 계정이면 충분합니다.',
   'whatsnew.change.unpackEvents': '트리거 "{name}"를 쓰면 스크립트가 압축 해제의 모든 단계를 따라갈 수 있습니다.',

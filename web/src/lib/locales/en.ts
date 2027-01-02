@@ -4665,6 +4665,7 @@ export const en = {
   'whatsnew.change.removeChoice': 'Removing a download asks what goes with it: only the link, the unpacked archives too, or all files. KnightLoader remembers your choice.',
   'whatsnew.change.systemPrograms': 'On Linux, "{name}" takes yt-dlp, FFmpeg, Deno and UnRAR from your package manager.',
   'whatsnew.change.torrentsOff': 'With torrents switched off, qBittorrent is neither downloaded nor running.',
+  'whatsnew.change.rapidgatorFolders': 'The link to a Rapidgator folder brings in every file in it, subfolders included.',
   'whatsnew.change.vidara': 'Videos from Vidara work, whatever address the site uses that day.',
   'whatsnew.change.terabytez': 'TeraBytez works with your own account, and a free one is enough.',
   'whatsnew.change.unpackEvents': 'With the trigger "{name}", a script can follow every step of unpacking.',

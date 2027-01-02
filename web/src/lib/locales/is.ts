@@ -4944,6 +4944,7 @@ export const is: Dict = {
   'whatsnew.change.removeChoice': 'Þegar þú fjarlægir niðurhal velurðu hvað fer með því: aðeins tengillinn, líka afþjappaðar safnskrár eða allar skrár. KnightLoader man valið þitt.',
   'whatsnew.change.systemPrograms': 'Á Linux sækir „{name}“ yt-dlp, FFmpeg, Deno og UnRAR í pakkastjórann þinn.',
   'whatsnew.change.torrentsOff': 'Þegar slökkt er á torrentum er qBittorrent hvorki sótt né keyrt.',
+  'whatsnew.change.rapidgatorFolders': 'Tengill á Rapidgator-möppu sækir allar skrár í henni, líka úr undirmöppum.',
   'whatsnew.change.vidara': 'Myndbönd frá Vidara virka, sama hvaða vistfang síðan notar þann daginn.',
   'whatsnew.change.terabytez': 'TeraBytez virkar með þínum eigin aðgangi og ókeypis aðgangur nægir.',
   'whatsnew.change.unpackEvents': 'Með ræsinum „{name}“ getur skrifta fylgst með hverju skrefi afþjöppunar.',

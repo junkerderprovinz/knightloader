@@ -4945,6 +4945,7 @@ export const ja: Dict = {
   'whatsnew.change.removeChoice': 'ダウンロードを外すとき、一緒に消すものを選べます。リンクだけ、展開済みの書庫も、またはすべてのファイルです。KnightLoader は選択を覚えています。',
   'whatsnew.change.systemPrograms': 'Linux では「{name}」が yt-dlp、FFmpeg、Deno、UnRAR をパッケージマネージャーのものに切り替えます。',
   'whatsnew.change.torrentsOff': 'トレントがオフのときは、qBittorrent をダウンロードも起動もしません。',
+  'whatsnew.change.rapidgatorFolders': 'Rapidgator のフォルダーのリンクから、サブフォルダーも含めて中のファイルをすべて取り込めます。',
   'whatsnew.change.vidara': 'Vidara の動画は、サイトがその日どのアドレスを使っていてもダウンロードできます。',
   'whatsnew.change.terabytez': 'TeraBytez は自分のアカウントで使えます。無料のもので十分です。',
   'whatsnew.change.unpackEvents': 'トリガー「{name}」を使うと、スクリプトが展開のすべての段階を追えます。',

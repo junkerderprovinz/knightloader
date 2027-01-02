@@ -4428,6 +4428,7 @@ export const de: Dict = {
   'whatsnew.change.removeChoice': 'Beim Entfernen wählst du, was mitgeht: nur der Link, auch die entpackten Archive oder alle Dateien. KnightLoader merkt sich deine Wahl.',
   'whatsnew.change.systemPrograms': 'Unter Linux nimmt „{name}“ yt-dlp, FFmpeg, Deno und UnRAR aus deiner Paketverwaltung.',
   'whatsnew.change.torrentsOff': 'Sind Torrents ausgeschaltet, wird qBittorrent weder geladen noch gestartet.',
+  'whatsnew.change.rapidgatorFolders': 'Der Link zu einem Rapidgator-Ordner bringt jede Datei darin mit, auch aus Unterordnern.',
   'whatsnew.change.vidara': 'Videos von Vidara funktionieren, egal welche Adresse die Seite gerade benutzt.',
   'whatsnew.change.terabytez': 'TeraBytez funktioniert mit deinem eigenen Konto, ein kostenloses reicht.',
   'whatsnew.change.unpackEvents': 'Mit dem Auslöser „{name}“ kann ein Skript jeden Schritt beim Entpacken mitverfolgen.',

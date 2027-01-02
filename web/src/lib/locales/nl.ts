@@ -4931,6 +4931,7 @@ export const nl: Dict = {
   'whatsnew.change.removeChoice': 'Bij het verwijderen van een download kies je wat er meegaat: alleen de link, ook de uitgepakte archieven of alle bestanden. KnightLoader onthoudt je keuze.',
   'whatsnew.change.systemPrograms': 'Op Linux haalt “{name}” yt-dlp, FFmpeg, Deno en UnRAR uit je pakketbeheer.',
   'whatsnew.change.torrentsOff': 'Staan torrents uit, dan wordt qBittorrent niet gedownload en niet gestart.',
+  'whatsnew.change.rapidgatorFolders': 'De link naar een map op Rapidgator haalt alle bestanden erin op, ook die uit submappen.',
   'whatsnew.change.vidara': 'Video\'s van Vidara werken, welk adres de site die dag ook gebruikt.',
   'whatsnew.change.terabytez': 'TeraBytez werkt met je eigen account, en een gratis account is genoeg.',
   'whatsnew.change.unpackEvents': 'Met de trigger "{name}" kan een script elke stap van het uitpakken volgen.',

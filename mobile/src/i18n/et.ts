@@ -10,7 +10,7 @@ export const et: Dict = {
 
   'connections.addButton': '+ Ühendus',
   'connections.empty': 'Ühtegi ühendust pole veel salvestatud.',
-  'connections.emptyButton': 'Lisage oma esimene ühendus',
+  'connections.emptyButton': 'Lisa oma esimene ühendus',
   'connections.remove': 'Eemalda',
 
 
@@ -263,7 +263,7 @@ export const et: Dict = {
   'addDownload.titlePeer': 'Lisa lingid eksemplarile {name}',
   'addDownload.hint': 'Üks link rea kohta, samamoodi nagu veebiliidese kleepimisväljal.',
   'addDownload.placeholder': 'https://…',
-  'addDownload.errorEmpty': 'Kleepige vähemalt üks link.',
+  'addDownload.errorEmpty': 'Kleebi vähemalt üks link.',
   'addDownload.errorServer': 'Server: {message}',
   'addDownload.errorSend': 'Linkide saatmine ebaõnnestus: {message}',
   'addFile.choose': 'Vali fail',
